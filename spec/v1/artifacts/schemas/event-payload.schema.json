@@ -2993,11 +2993,12 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63}){0,3}$"
           },
           "maxItems": 64,
           "uniqueItems": true,
-          "description": "Registered preservable paths for the target in strictly increasing UTF-8 order. Subsequent intersections must strictly shrink."
+          "description": "Strict UTF-8 ascending subset of caller_preservable_paths in target_redaction_policies. Omission means empty. Mandatory skeleton paths are implicit. Every subsequent intersection must strictly shrink."
         }
       },
       "additionalProperties": false
@@ -3069,7 +3070,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "device_signature": {
-          "$ref": "#/$defs/signature_material"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         },
         "recovery_session_id": {
           "$ref": "#/$defs/device_authorize_recovery_session_id"
@@ -4809,11 +4810,12 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 128
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63}){0,3}$"
           },
           "maxItems": 64,
           "uniqueItems": true,
-          "description": "Registered preservable paths for the target in strictly increasing UTF-8 order. Subsequent intersections must strictly shrink."
+          "description": "Strict UTF-8 ascending subset of caller_preservable_paths in target_redaction_policies. Omission means empty. Mandatory skeleton paths are implicit. Every subsequent intersection must strictly shrink."
         }
       },
       "additionalProperties": false
@@ -4926,8 +4928,7 @@
       ],
       "properties": {
         "profile": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Interop profile id, e.g. ak.profile.mimi_interop.v1."
+          "const": "ak.profile.mimi_interop.v1"
         },
         "mimi_room_uri": {
           "$ref": "./mimi-interop.schema.json#/$defs/mimi_room_uri",
@@ -4974,8 +4975,13 @@
           "description": "MLS group id. MUST be present for E2EE MIMI rooms."
         },
         "content_profile": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "MIMI content profile, e.g. application/mimi-content."
+          "type": "string",
+          "enum": [
+            "application/mimi-content",
+            "text/plain;charset=utf-8",
+            "text/markdown;variant=GFM-MIMI",
+            "application/vnd.arkret.content+json"
+          ]
         },
         "policy_revision": {
           "type": "integer",
@@ -4991,7 +4997,7 @@
             "revoked",
             "migrating"
           ],
-          "description": "Lifecycle state of the binding. Initial status MUST be proposed or accepted; legal transitions are defined in zh/extensions/mimi-interop.md §4.2. accepted bindings authorize projection; revoked bindings stop new MIMI writes; migrating stops new writes until a verified migration proof returns the binding to accepted or revoked."
+          "description": "Lifecycle state of the binding. Initial status MUST be proposed or accepted; legal transitions are defined in zh/extensions/mimi-interop.md §4.2. accepted bindings authorize projection; revoked bindings stop new MIMI writes; migrating stops new writes until a verified migration proof returns the binding to accepted or revoked. Authority admission rejects an illegal initial status, any illegal transition, and every write after revoked with mimi_room_binding_status_transition_invalid."
         },
         "migration_outcome": {
           "type": "string",

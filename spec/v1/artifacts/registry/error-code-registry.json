@@ -1550,6 +1550,14 @@
       "status": "active"
     },
     {
+      "code": "redaction_preserve_invalid_path",
+      "applies_to": [
+        "event_envelope"
+      ],
+      "description": "A redaction preserve path is outside the target caller_preservable_paths set. Reject with schema_violation before writing.",
+      "status": "active"
+    },
+    {
       "code": "payload_digest_mismatch",
       "applies_to": [
         "crypto"

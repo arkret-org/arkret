@@ -782,24 +782,28 @@
         },
         "identity_event_ids": {
           "type": "array",
-          "description": "Effective ak.member.identity.update event ids for this actor after replacement refs are applied.",
+          "description": "Exactly one current ak.member.identity.update event ID. Select by authoritative row revision. Omit if absent or undisclosed.",
           "items": {
             "type": "string",
             "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 1
         },
         "member_display_state_digest": {
           "type": "string",
-          "pattern": "^(sha256|blake3):[0-9a-f]{64}$",
-          "description": "Digest over the effective identity event references plus the current visible handle claim digest set for this roster entry."
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Required exactly when subject_account_id is disclosed. SHA-256 over JCS of identity_event_id (null if absent) and the UTF-8 sorted unique visible handle_claim_digests."
         },
         "identity_events": {
           "type": "array",
-          "description": "Optional inline effective ak.member.identity.update Event envelopes. When present these are the original events, not query-time re-encryption or projection rewrites. MUST be omitted unless subject_account_id is disclosed, because plaintext or decryptable identity events can disclose the same member subject.",
+          "description": "Exactly one current ak.member.identity.update original event envelope. Select by authoritative row revision. Omit if absent or undisclosed.",
           "items": {
             "$ref": "./event-envelope.schema.json#/$defs/shared_event_envelope"
-          }
+          },
+          "minItems": 1,
+          "maxItems": 1
         },
         "handle_claim_digests": {
           "type": "array",
@@ -834,6 +838,15 @@
         ],
         "handle_claims_limited": [
           "subject_account_id"
+        ],
+        "identity_event_ids": [
+          "subject_account_id"
+        ],
+        "member_display_state_digest": [
+          "subject_account_id"
+        ],
+        "subject_account_id": [
+          "member_display_state_digest"
         ]
       },
       "additionalProperties": false,

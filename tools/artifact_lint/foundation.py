@@ -789,9 +789,12 @@ def check_mimi_room_binding_migration(lint: Lint) -> None:
         lint.fail(event_path, "MIMI migration outcome and proof must be paired")
     interop = (load_json(lint, interop_path) or {}).get("$defs") or {}
     mirrored = (((interop.get("room_binding") or {}).get("properties") or {}).get("payload") or {})
-    mirrored_fields = mirrored.get("properties") or {}
-    if mirrored.get("dependentRequired") != paired or mirrored_fields.get("migration_proof", {}).get("$ref") != "./event-payload.schema.json#/$defs/mimi_room_binding_migration_proof" or mirrored_fields.get("migration_outcome", {}).get("enum") != fields.get("migration_outcome", {}).get("enum"):
-        lint.fail(interop_path, "MIMI interop payload migration fields drift from the Event payload")
+    if mirrored != {"$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload"}:
+        lint.fail(interop_path, "MIMI room binding must reuse the canonical Event payload")
+    if fields.get("profile", {}).get("const") != "ak.profile.mimi_interop.v1" or fields.get("content_profile", {}).get("enum") != [
+        "application/mimi-content", "text/plain;charset=utf-8", "text/markdown;variant=GFM-MIMI", "application/vnd.arkret.content+json"
+    ]:
+        lint.fail(event_path, "Native MIMI binding profiles are closed")
     reasons = (load_json(lint, errors_path) or {}).get("reason_codes") or []
     if not any(row.get("code") == "mimi_room_binding_migration_proof_invalid" and row.get("status") == "active" for row in reasons):
         lint.fail(errors_path, "MIMI migration proof rejection reason must be active")

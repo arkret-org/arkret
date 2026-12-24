@@ -179,6 +179,30 @@ def check_redactable_field_registry(lint: Lint) -> None:
         lint.fail(REGISTRY_PATH, "redactable_fields must be a non-empty array")
         return
 
+    policies = data.get("target_redaction_policies")
+    expected = {"event", "message", "space", "strand", "relation", "actor_profile", "realm_custom"}
+    groups = {"mandatory_retained_system_paths", "always_erased_content_paths", "caller_preservable_paths"}
+    if not isinstance(policies, dict) or set(policies) != expected:
+        lint.fail(REGISTRY_PATH, "target_redaction_policies must cover exactly the registered target families")
+    else:
+        for kind, policy in policies.items():
+            if not isinstance(policy, dict) or set(policy) != groups:
+                lint.fail(REGISTRY_PATH, f"{kind}: incomplete redaction policy")
+                continue
+            if any(not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths)
+                   or paths != sorted(set(paths)) for paths in policy.values()):
+                lint.fail(REGISTRY_PATH, f"{kind}: redaction paths must be sorted unique strings")
+                continue
+            flat = [p for paths in policy.values() for p in paths]
+            allowed = policy["caller_preservable_paths"]
+            if len(flat) != len(set(flat)) or len(allowed) > 64 or any(
+                    p not in {"actor_id", "created_by", "created_at", "updated_by", "updated_at"} for p in allowed):
+                lint.fail(REGISTRY_PATH, f"{kind}: overlapping or unsafe redaction paths")
+            erased = policy["always_erased_content_paths"]
+            for row in rows:
+                if isinstance(row, dict) and row.get("object_kind") == kind and row.get("path") not in erased:
+                    lint.fail(REGISTRY_PATH, f"{kind}: content slot must always be erased")
+
     active_event_kinds = _active_event_kinds(lint)
     registered: dict[tuple[str, str], dict[str, Any]] = {}
     schema_cache: dict[str, Any] = {}

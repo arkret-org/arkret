@@ -271,6 +271,9 @@ Human PCR 只允许四分支。仅 `accepted_device` 必须携带 §5.2.2 的 `p
 
 #### 5.2.2 `accepted_device` target proof（normative）
 
+`target_proof.device_signature` 与 `accepted_device` 的 `payload.device_signature`（含当前状态投影）只能使用 `ed25519_signature`，即裸 64 字节签名的 86 字符无填充 Base64URL，末字符必须属于 `[AQgw]`。创建配对时在任何写入前，以 `device_public_key_did` 验证 `ak.device_authorize_accepted_device_possession_proof.v1` 原签，对象、填充、长度或残余位错误、公钥失配一律以 400 或 422 拒绝且零写入。批准接纳与新设备本地装配前必须各自逐字符比对两处签名并独立重验。
+
+
 候选设备在获知服务器分配字段前构造 `device_pairing_target_proof`。从该对象排除 `device_signature`，其余字段恰为 `account_id, device_id, device_public_key_did, hpke_key, algorithms, gate_audience_uri, client_nonce, issued_at`。签名输入为 `UTF8("ak.device_authorize_accepted_device_possession_proof.v1") || 0x0A || JCS(input)`，以新设备 Ed25519 身份钥直接签名。公钥 DID 必须解码为提交的同一把钥。目标证明首次接纳按 `ak.time_tolerance.target_proof.v1` 校验 `issued_at`。同包 `candidate_pop` 的 `candidate_issued_at` 独立执行配对年龄窗，两份证明均须通过。精确重试不重新计算创建期限。
 
 批准设备核候选签名及完整 AccountId，按 §2.1.2 复算完整服务器挑战。它在 `ak.device.authorize` 的 producer 原签中同时绑定 `pairing_challenge_transcript_digest`、原 `device_signature` 和 `pairing_proof_context={gate_audience_uri,client_nonce,issued_at}`。账号取 Event actor，其余目标成员取 payload，均须与冻结候选一致。验签不依赖已清理的短链记录。候选签名不得覆盖尚未生成的请求号、短码或服务器挑战。批准签名不能替代候选证明。其他授权分支禁止两项配对专用成员。
@@ -297,7 +300,7 @@ Human PCR 只允许四分支。仅 `accepted_device` 必须携带 §5.2.2 的 `p
 
 §5.2.2 的 attestation 签名承诺了完整 `account_id`，但它不能保证“批准方最终把这份 attestation 用在了哪条被接受的 Event 上”。这一半只能由目标设备**事后核对已被接受的授权**保证。因此：目标设备在**完成本地身份装配之前**（即在把该 `device_id` 与 device key 当作某 principal 的成员使用、拉取或安装该 principal 的 E2EE 材料、发布 KeyPackage、写入任何 `ak.self.*` 状态之前），MUST 先取回被接受的那条 `ak.device.authorize` Event 并逐项校验：
 
-1. Event `payload.device_signature` 与自己产出的 attestation `device_signature` **逐字节相同**；
+1. Event `payload.device_signature` 与自己产出的 attestation `device_signature` **逐字节相同**，必须按 §5.2.2 校验唯一的 `ed25519_signature` 编码并用目标公钥独立重验原签；
 2. `payload.device_public_key_did`、`payload.hpke_key`、`payload.algorithms` 与自己 attestation 中的对应值**逐字一致**（含 `algorithms` 的排序与去重结果）；
 3. `payload.device_id` 等于自己的 `device_id`；
 4. `payload.authorization_binding_kind` 为 `accepted_device`；`proof.verification_method` MUST 是该 account actor principal 已验证 `did` 下的 DID URL，取其 bare `did` 经已登记 method adapter 验证后 MUST 满足 `project(did) == Event.actor_id.account_id.principal_id`，且 fragment 逐字等于 `payload.authorized_by`；不得从 principal core 与 device fragment 拼接 verification method；
@@ -1362,9 +1365,11 @@ create-time PoP 的封闭对象由
 只证明持有 device id 字符串或 DPoP key 不满足该条件。session create 的 canonical intent 幂等摘要覆盖完整
 请求（包括 PoP）；同 grant/request_id 异 intent 为 `duplicate_conflict`，精确重试不换 key、不换 challenge。
 
-**创建时内联单因子证明** 请求可携 `recovery_proof`，此时必须携带 `expected_recovery_policy_ref`。只有当前政策明确允许该因子单独完成验证时才能使用。`device_quorum` 必须按原挑战与异步提交路径收集不同设备签名。不得以单设备替代 quorum 或忽略无效的内联证明。
+**创建时内联单因子证明** 请求可携 `recovery_proof`，此时必须携带 `expected_recovery_policy_ref`。仅允许 `did_root`、`recovery_unlock` 或 `trusted_recovery_service` 在当前生效政策明确允许该因子独立授权且 `cooldown_ms == 0` 时使用。正冷却期必须以 `409 recovery_policy_mismatch` 零写入拒绝，客户端应改为创建 pending 会话并在冷却期满后异步提交。`device_quorum` 必须按原挑战与异步提交路径收集不同设备签名。不得以单设备替代 quorum 或忽略无效的内联证明。
 
-签名输入为 `UTF8("ak.identity.inline_recovery_proof.v1") || 0x0A || JCS(inline_recovery_transcript)`。`possession` 是上述由服务端重建并已验签的完整创建转录（含政策引用与 grant 绑定），其余字段逐字取内联证明并排除签名。客户端使用独立 256 bit 随机 nonce，目标 `audience_id` 必须等于已认证的账号归属站。首次验证按 `ak.time_tolerance.inline_recovery.v1` 核 `created_at`，窗口须为正，同时不得超过原 grant 有效期。验证方法必须唯一匹配该政策与当前有效 DID 历史、恢复解锁钥或受信服务的相应授权。受信服务身份必须由政策和已验证方法唯一导出，不能唯一确定则拒绝。
+签名输入为 `UTF8("ak.identity.inline_recovery_proof.v1") || 0x0A || JCS(inline_recovery_transcript)`。`possession` 是上述由服务端重建并已验签的完整创建转录（含政策引用与 grant 绑定），其余字段逐字取内联证明并排除签名。客户端使用独立 256 bit 随机 nonce，目标 `audience_id` 必须等于已认证的账号归属站。首次验证按 `ak.time_tolerance.inline_recovery.v1` 核 `created_at`，窗口须为正，同时不得超过原 grant 有效期。验证方法必须唯一匹配该政策与当前有效 DID 历史、恢复解锁钥或受信服务的相应授权。受信服务必须按[密钥管理 §8.2](../identity/key-management.md)唯一匹配方法、主体与本站受众。服务端要求 `expected_recovery_policy_ref` 精确等于当前生效的 `{policy_id, policy_revision}`，`device_generation` 等于当前授权世代加一，`publication_authority_context_digest` 等于当前发布权限上下文的规范摘要。
+
+内联验证成功时 `proof_summary.kind` 等于原证明种类，`proof_summary.proof_digest = "sha256:" + lowercase_hex(SHA-256(JCS(inline_recovery_transcript)))`，不含签名、域前缀或换行。禁止将其转换成异步证明。按密钥管理 §7.8 原子冻结备份解锁清单，原样保存并返回新挑战供 §7.7.1 使用。
 
 服务端在同一事务内重核政策、账号、设备、世代、发布权限上下文摘要及受众，验证 Ed25519 原签，按完整账号与签名方法占用 nonce，创建独立服务器会话标识与挑战并原子进入 `verified`。原始证明和转录只保留在私有日志。服务器挑战不能替换内联 nonce，两个域的证明不得互换。授权后先查精确幂等结果再检查 nonce，冲突或失败零写入。已验证不授予重锚权限，完成时仍须重验全部围栏。没有内联证明时保留 `pending` 和原有异步提交流程。
 

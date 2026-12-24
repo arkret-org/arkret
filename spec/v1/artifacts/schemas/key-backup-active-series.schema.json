@@ -50,7 +50,7 @@
       "items": {
         "$ref": "#/$defs/backup_series_id"
       },
-      "description": "Exclude all confirmed erased series on each new signature. Never trim an unerased series to fit.",
+      "description": "For secret_storage, exactly all superseded series not erased after this commit, in strictly increasing UTF-8 byte order. First activation uses []. Exclude erased IDs permanently. Never trim an unerased series to fit.",
       "maxItems": 64
     },
     "source_commit_ref": {

@@ -80,5 +80,182 @@
       ],
       "description": "Synthesis track body, encrypted form. Exclusive with tracks.synthesis.content and writable only while the track is active."
     }
-  ]
+  ],
+  "target_redaction_policies": {
+    "event": {
+      "mandatory_retained_system_paths": [
+        "event_id",
+        "kind",
+        "scope_ref"
+      ],
+      "always_erased_content_paths": [
+        "payload",
+        "producer_proof"
+      ],
+      "caller_preservable_paths": [
+        "actor_id",
+        "created_at"
+      ]
+    },
+    "message": {
+      "mandatory_retained_system_paths": [
+        "effective_scope",
+        "id",
+        "redaction_event_id",
+        "revision_root_id",
+        "schema",
+        "state",
+        "state_changed_at",
+        "strand_id"
+      ],
+      "always_erased_content_paths": [
+        "content",
+        "edited_at",
+        "encrypted_content",
+        "encrypted_metadata",
+        "metadata"
+      ],
+      "caller_preservable_paths": [
+        "created_at",
+        "created_by",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "strand": {
+      "mandatory_retained_system_paths": [
+        "id",
+        "realm_id",
+        "schema",
+        "schema_refs",
+        "stage",
+        "stage_changed_at",
+        "state",
+        "state_changed_at",
+        "synthesis_revision",
+        "tracks.synthesis.primary"
+      ],
+      "always_erased_content_paths": [
+        "agent_participation",
+        "chat_rank",
+        "content",
+        "encrypted_content",
+        "encrypted_metadata",
+        "metadata",
+        "topic",
+        "tracks.synthesis.content",
+        "tracks.synthesis.encrypted_content"
+      ],
+      "caller_preservable_paths": [
+        "created_at",
+        "created_by",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "space": {
+      "mandatory_retained_system_paths": [
+        "id",
+        "kind",
+        "parent_space_id",
+        "rank",
+        "realm_id",
+        "schema",
+        "schema_refs",
+        "state",
+        "state_changed_at"
+      ],
+      "always_erased_content_paths": [
+        "avatar_blob_ref",
+        "encrypted_metadata",
+        "fields",
+        "labels",
+        "summary",
+        "title"
+      ],
+      "caller_preservable_paths": [
+        "created_at",
+        "created_by",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "relation": {
+      "mandatory_retained_system_paths": [
+        "effective_scope",
+        "from_ref",
+        "id",
+        "rank",
+        "realm_id",
+        "relation_kind",
+        "schema",
+        "state",
+        "state_changed_at",
+        "to_ref"
+      ],
+      "always_erased_content_paths": [
+        "encrypted_fields",
+        "fields"
+      ],
+      "caller_preservable_paths": [
+        "created_at",
+        "created_by",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "actor_profile": {
+      "mandatory_retained_system_paths": [
+        "accountable_principal_ids",
+        "actor_kind",
+        "id",
+        "principal_id",
+        "realm_id",
+        "schema"
+      ],
+      "always_erased_content_paths": [
+        "agent_slug",
+        "avatar_blob_ref",
+        "display_name",
+        "handle",
+        "profile_fields",
+        "resolution"
+      ],
+      "caller_preservable_paths": [
+        "actor_id",
+        "created_at",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "realm_custom": {
+      "mandatory_retained_system_paths": [
+        "id",
+        "realm_id",
+        "schema",
+        "state",
+        "state_changed_at"
+      ],
+      "always_erased_content_paths": [
+        "encrypted_*"
+      ],
+      "caller_preservable_paths": [
+        "actor_id",
+        "created_at",
+        "created_by",
+        "updated_at",
+        "updated_by"
+      ]
+    }
+  },
+  "target_redaction_rules": {
+    "max_caller_paths": 64,
+    "custom_opt_in": "preservable_on_redaction",
+    "custom_exclusion": "redactable",
+    "default_preserve": [],
+    "encrypted_prefix": "encrypted_",
+    "forbidden_event_kinds": [
+      "ak.poll.close"
+    ]
+  }
 }

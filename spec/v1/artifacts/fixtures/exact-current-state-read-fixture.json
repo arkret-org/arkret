@@ -1061,11 +1061,17 @@
     },
     {
       "case_id": "ordinary_watermark",
-      "pending_count": 512,
+      "pending_count": 256,
       "allow_new_review": false,
       "allow_new_hard_deny": true,
       "allow_resolve": true,
-      "allow_lift": true
+      "allow_lift": true,
+      "emergency_count": 768,
+      "issuer_bytes": 512,
+      "target_bytes": 512,
+      "pending_reservation": 960,
+      "ordinary_effective_limit": 262144,
+      "emergency_effective_limit": 1032192
     },
     {
       "case_id": "strict_intersection",

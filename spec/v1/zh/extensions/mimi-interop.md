@@ -176,7 +176,7 @@ mimi://mimi.example.com/rooms/01JSMIMI
 
 实现 MUST NOT 改用 hash 化 subject、URI 片段截取，或在 payload 中另立一个 caller 分配的 room 标识符作为 subject——后者会给同一 room URI 制造第二个身份，使 §4 的 1:1 语义无法在 wire 上强制。canonical 形态与 subject 编码的正反例由 [`ak.vector.encoding.state_selector_uri.v1`](../../artifacts/registry/vector-registry.json) 唯一闭合。
 
-`ak.mimi.room_binding` 的完整 payload 形态（含 `hub_provider_id`、`follower_provider_ids`、`content_profile`、`policy_revision`、`local_provider_role` 等全部字段）以 [`../../artifacts/schemas/mimi-interop.schema.json`](../../artifacts/schemas/mimi-interop.schema.json) 为权威机读真源；下文逐字段说明不替代该 schema。
+原生 `ak.mimi.room_binding` 唯一的闭合载荷定义是 [mimi_room_binding_payload](../../artifacts/schemas/event-payload.schema.json#/$defs/mimi_room_binding_payload)。[互操作包装](../../artifacts/schemas/mimi-interop.schema.json#/$defs/room_binding) 直接引用该定义，Current 值沿用相同字段约束。外层、载荷和 binding_scope 拒绝未知成员。原生 `profile` MUST 等于 `ak.profile.mimi_interop.v1`。可选 `content_profile` 仅允许 `application/mimi-content`、`text/plain;charset=utf-8`、`text/markdown;variant=GFM-MIMI` 或 `application/vnd.arkret.content+json`。§9.2 对外部线级包络的兼容性不扩展原生绑定。未知值、未成对的迁移证明与结果均在写入前按 Schema 拒绝。
 
 ```json fragment
 {

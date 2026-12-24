@@ -30,13 +30,18 @@
       ],
       "membership_removals": [],
       "widget_token_refs": [],
-      "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
+      "service_id": "ak:did_core:webvh:z6mkfixtureapplet",
+      "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+      "planned_fence_refs": [
+        "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime",
+        "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget"
+      ]
     },
-    "revoke_plan_jcs": "{\"applet_id\":\"ak:applet:019a6aa0-0000-7000-8000-000000000000\",\"capability_revocations\":[{\"event_kind\":\"ak.capability.revoke\",\"expected_commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"grant_id\":\"ak:grant:AR9qVnHK4a0914zPmH5CRZLTjSSV_8ghJKuGGivDaExf\",\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"}],\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"membership_removals\":[],\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"revoke_mode\":\"revoke_all\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"widget_token_refs\":[]}",
-    "expected_revoke_plan_digest": "sha256:d0b10a0b83a198e41abad49ac852992cae6d8d4eb12acc56e5961f877ae8b5a9"
+    "revoke_plan_jcs": "{\"applet_id\":\"ak:applet:019a6aa0-0000-7000-8000-000000000000\",\"capability_revocations\":[{\"event_kind\":\"ak.capability.revoke\",\"expected_commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"grant_id\":\"ak:grant:AR9qVnHK4a0914zPmH5CRZLTjSSV_8ghJKuGGivDaExf\",\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"}],\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"membership_removals\":[],\"planned_fence_refs\":[\"ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime\",\"ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget\"],\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"registration_event_id\":\"ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"revoke_mode\":\"revoke_all\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"widget_token_refs\":[]}",
+    "expected_revoke_plan_digest": "sha256:5a1bb231b2ef1bb024e4e4624dfc1126eb9c4137288fb92a55ba22cbea73c961"
   },
   "receipt": {
-    "revoke_plan_digest": "sha256:d0b10a0b83a198e41abad49ac852992cae6d8d4eb12acc56e5961f877ae8b5a9",
+    "revoke_plan_digest": "sha256:5a1bb231b2ef1bb024e4e4624dfc1126eb9c4137288fb92a55ba22cbea73c961",
     "effective_stream_head": {
       "stream_ref": {
         "kind": "realm",
@@ -58,7 +63,8 @@
     ],
     "membership_state_commit_refs": [],
     "local_effect_refs": [
-      "ak:applet:019a6aa0-0000-7000-8000-000000000000"
+      "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime",
+      "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget"
     ]
   },
   "cases": [
@@ -231,6 +237,113 @@
       "case_id": "unknown_content_mapping_receipt",
       "input": {
         "unknown": "content_mapping_receipt"
+      },
+      "expected": 422
+    },
+    {
+      "case_id": "grant_257",
+      "input": {
+        "inventory": "capability_revocations",
+        "active": 256,
+        "add": 1
+      },
+      "expected": 409
+    },
+    {
+      "case_id": "member_257",
+      "input": {
+        "inventory": "membership_removals",
+        "active": 256,
+        "add": 1
+      },
+      "expected": 409
+    },
+    {
+      "case_id": "widget_257",
+      "input": {
+        "inventory": "widget_token_refs",
+        "active": 256,
+        "add": 1
+      },
+      "expected": 409
+    },
+    {
+      "case_id": "expired_widget_frees_slot",
+      "input": {
+        "inventory": "widget_token_refs",
+        "active": 256,
+        "expired": 1,
+        "add": 1
+      },
+      "expected": 256
+    },
+    {
+      "case_id": "atomic_batch_budget",
+      "input": {
+        "inventory": "budget",
+        "grants": 256,
+        "members": 256,
+        "tokens": 256,
+        "approvals": 8
+      },
+      "expected": 6295552
+    },
+    {
+      "case_id": "approval_9",
+      "input": {
+        "inventory": "budget",
+        "grants": 1,
+        "members": 0,
+        "tokens": 0,
+        "approvals": 9
+      },
+      "expected": 422
+    },
+    {
+      "case_id": "first_widget_fence",
+      "input": {
+        "fence": "widget",
+        "already": false
+      },
+      "expected": [
+        "widget"
+      ]
+    },
+    {
+      "case_id": "repeated_widget_fence",
+      "input": {
+        "fence": "widget",
+        "already": true
+      },
+      "expected": []
+    },
+    {
+      "case_id": "empty_plan_reinstall",
+      "input": {
+        "fence": "widget",
+        "already": true,
+        "reinstalled": true
+      },
+      "expected": 409
+    },
+    {
+      "case_id": "mimi_calendar_profile",
+      "input": {
+        "unknown": "profile"
+      },
+      "expected": 422
+    },
+    {
+      "case_id": "mimi_unmapped_content_profile",
+      "input": {
+        "unknown": "content_profile"
+      },
+      "expected": 422
+    },
+    {
+      "case_id": "mimi_unpaired_migration",
+      "input": {
+        "unknown": "migration_outcome"
       },
       "expected": 422
     }

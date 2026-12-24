@@ -4164,11 +4164,11 @@
           "branch": "capability_gated",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:AREaBQQT7adVFN3D8lj8KF253a9PiAWsFnxwz6L76pEl",
+        "confirmed_event_id": "ak:event:AZO1iujWvnbkpROcuifeA8DW50DG7Q9WFUAaEo-cdJOK",
         "commits": {}
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:AREaBQQT7adVFN3D8lj8KF253a9PiAWsFnxwz6L76pEl",
+        "accepted_event_id": "ak:event:AZO1iujWvnbkpROcuifeA8DW50DG7Q9WFUAaEo-cdJOK",
         "owner": "typed_state_writer",
         "writes": [
           {
@@ -4177,7 +4177,7 @@
               "mimi://a/A"
             ],
             "operation": "set",
-            "value_digest": "sha256:fcf99636a441af80054c2fe186db4f728030dc9192dadc62c7366a2c2224d3ee"
+            "value_digest": "sha256:a5ae6fa9c5abbf486036fe3757a34712cd7a5d69b6bc12563fc149b0d6a8777e"
           }
         ]
       },

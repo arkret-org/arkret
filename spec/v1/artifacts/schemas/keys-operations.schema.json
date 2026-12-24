@@ -1081,7 +1081,9 @@
             "active_series_id",
             "current_commit_id",
             "series_pointer_revision",
-            "series_tail_mutation_revision"
+            "series_tail_mutation_revision",
+            "retained_superseded_series_ids",
+            "superseded_retention_revision"
           ],
           "properties": {
             "state": {
@@ -1099,6 +1101,19 @@
             },
             "series_tail_mutation_revision": {
               "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
+            },
+            "retained_superseded_series_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/backup_series_id"
+              },
+              "maxItems": 64,
+              "uniqueItems": true,
+              "description": "All superseded secret_storage series not yet erased at this read cut in strictly increasing UTF-8 byte order."
+            },
+            "superseded_retention_revision": {
+              "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+              "description": "Starts at zero. Advances once for each supersession or first whole-series erasure, independent of active tail mutations."
             }
           },
           "additionalProperties": false

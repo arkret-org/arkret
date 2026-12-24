@@ -1015,9 +1015,11 @@ provenance；它不是 signed active-series payload 内的 `source_commit_ref`�
 `CommittedEventRef`。两者分别由 response schema 与 Event payload schema 封闭，名称相近不建立 wire alias。
 
 每个 class 的 `BackupActiveSeriesPointer` 为 closed 分支：`{state:"absent"}` 或
-`{state:"active", active_series_id, current_commit_id, series_pointer_revision, series_tail_mutation_revision}`。active 来自该 basis 已接受的
+`{state:"active", active_series_id, current_commit_id, series_pointer_revision, series_tail_mutation_revision, retained_superseded_series_ids, superseded_retention_revision}`。active 来自该 basis 已接受的
 exact `ak.key_backup.active_series` current state（人类账号由当前 accepted 人类设备签署），`series_pointer_revision` 为 `positive_uint64_decimal`（首次为 `"1"`，每次切换系列单调加 1），`series_tail_mutation_revision` 为存储端持久维护的 `nonnegative_int64_decimal`（同系列每次成功追加、替换或尾删单调加 1，绝不改写原签 active-series record）；basis 和 class 足以定位结果，不额外携带历史证明或 Event 清单。absent 只表示服务器已完成该 basis 的求值且没有指针；
 未验证、缺依赖、安全确认故障、PCR 不可用必须使请求返回 revision_unavailable，不得以 absent、空列表、字段省略或 null 掩盖。
+
+同账号获授权人类会话或已核验恢复会话直接从该指针发现旧系列。`retained_superseded_series_ids` 是同一读取切面全部未整系擦除的已取代 secret_storage 系列，按 UTF-8 字节严格升序，最多 64 项，无则为 `[]`。`superseded_retention_revision` 是从 `"0"` 开始的 `nonnegative_int64_decimal`，每次原活跃系列被取代或未擦除系列首次完成整系擦除时在同锁下持久加一。同系重锚、尾部变更和重放均不推进；整系擦除不改写 PCR 指针或已签事件。客户端按[安全事务](security-transactions.md)逐项清理或签署完整清单。
 
 普通客户端 MUST 信任本次自己 Station 的结果，检查账号、PCR 与结果形状；不得下载 PCR 闭包、历史 DID、签名清单或独立
 witness 来重建 active 指针。不得把唯一可见 series 猜成 active，也不得由列表到达次序、最大 seq 或 created_at 选出 active。
@@ -1231,7 +1233,9 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 
 恢复权限只授权受限 reanchor/unlock，MUST NOT 自动授予历史内容解密、active backup 删除或任意内容发布；高风险删除仍执行 §7.8.1 的独立 intent 与权限条件，历史内容解密仍以 MLS 与 backup envelope 自身的授权与密钥要求为准。恢复通过不等于备份或历史消息已恢复。
 
-任何允许的恢复方式（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 create request、session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
+创建请求必须绑定完整账号与受限 grant，尚无会话标识及服务端挑战。内联证明只按 [设备生命周期 §14](../crypto-media/device-lifecycle.md) 绑定完整 possession、当前已生效政策引用、下一设备世代、发布上下文、受众、一次性 nonce 和时间窗；仅限冷却期为零且该单因子足以独立授权。
+
+异步提交端点 `ak.self.recovery_session.proof.command.submit.v1` 的四类因子（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
 
 `recovery-session.schema.json#/$defs/publication_authority_context` 的 schema identity 固定
 `pcr_policy` authority model，因此该内嵌 context 不携 `identity_model`；session state 与 proof transcript
@@ -1247,9 +1251,11 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 
 **事先授权**：恢复授权方只能由账号自己经既有合法授权路径写入 accepted recovery policy 的 `methods[kind=trusted_recovery_service].services[]`。产品、部署管理员或 Station MUST NOT 因完成了身份审核而对任意账号取得恢复权；不在该账号 accepted policy 中逐字登记的签发方一律 fail closed。产品内的登录找回与整个账号控制权恢复是两件事，产品授权界面 MUST 明确区分；多个产品共享同一账号时，MUST NOT 默认每个产品都持有整账号恢复权。
 
-**精确授权**：授权 MUST 由 `services[]` 中某一条 entry 的 `authorization_verification_method` 签名，且该 entry 的 `service_id` 与 `audience` MUST 与提交值逐字相等。授权进入签名的 transcript MUST 同时绑定完整 `account_id: AccountId {principal_id, station_id}`、目标新控制密钥（`requesting_device_id` 与冻结的 `requesting_device_public_key_did`）、具体动作（`ak.device.reanchor`）、接收方（`trust_domain` 与 `account_id.station_id`）、本次会话与 challenge（`recovery_session_id`、`policy_id`、`policy_revision`、`challenge`、`session_grant_ref`、`session_grant_cnf_jkt`）以及明确有效期（`created_at` / `expires_at`）。字段集与字节序按 §8.1 与 [`../crypto-media/device-lifecycle.md` §14](../crypto-media/device-lifecycle.md) 的 canonical transcript。任一绑定不同都 MUST `recovery_evidence_unbound`；该授权 MUST NOT 被挪用到另一账号、另一目标密钥、另一动作、另一部署或另一会话。
+**异步提交的精确授权**：授权 MUST 由 `services[]` 中某一条 entry 的 `authorization_verification_method` 签名，且该 entry 的 `service_id` 与 `audience` MUST 与提交值逐字相等。授权进入签名的 transcript MUST 同时绑定完整 `account_id: AccountId {principal_id, station_id}`、目标新控制密钥（`requesting_device_id` 与冻结的 `requesting_device_public_key_did`）、具体动作（`ak.device.reanchor`）、接收方（`trust_domain` 与 `account_id.station_id`）、本次会话与 challenge（`recovery_session_id`、`policy_id`、`policy_revision`、`challenge`、`session_grant_ref`、`session_grant_cnf_jkt`）以及明确有效期（`created_at` / `expires_at`）。字段集与字节序按 §8.1 与 [`../crypto-media/device-lifecycle.md` §14](../crypto-media/device-lifecycle.md) 的 canonical transcript。任一绑定不同都 MUST `recovery_evidence_unbound`；该授权 MUST NOT 被挪用到另一账号、另一目标密钥、另一动作、另一部署或另一会话。
 
-**请求方设备绑定**：`recovery_session_id` MUST 来自接收方为本次会话签发的 challenge，MUST NOT 接受调用方自造的 session id。
+**创建时受托授权**：内联证明的 `verification_method` 必须精确命中当前政策受托服务列表中唯一一项的 `authorization_verification_method`，去掉片段后的 DID 投影必须等于其 `service_id`，并使用当前有效 DID 文档中的对应公钥验签。该项 `audience` 与证明 `audience_id` 均须逐字等于 `account_id.station_id`。零命中、多命中、主体或受众不符均以 `409 recovery_policy_mismatch` 拒绝且零写入。
+
+**异步提交的请求方设备绑定**：`recovery_session_id` MUST 来自接收方为本次会话签发的 challenge，MUST NOT 接受调用方自造的 session id。
 
 - `device_quorum`：每个签名设备 MUST 是该 accepted basis 上未撤销的 accepted device，并按不同设备去重后满足 `min_device_count`。 四种因子通过时原子保存并返回同一 proof_summary，后续状态和 RecoveryReceipt 原样复用其 kind 与 proof_digest。方法、人数与资格只从已验证原证明及策略计算。摘要不能替代原签或完整请求重放比较。
 - `recovery_unlock` / `trusted_recovery_service` / `did_root`：请求方设备 MAY 是尚未授权的新设备。接收方 MUST 验证 `recovery_session_id`、当前 `policy_id` / `policy_revision`、identity model 与 model generation、请求方设备 key 的 proof-of-possession、session challenge、`requesting_device_id` 与冻结的 `requesting_device_public_key_did` 全部一致，MUST NOT 要求该新设备预先存在于 control stream。

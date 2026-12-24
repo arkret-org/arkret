@@ -47,6 +47,78 @@ class RecoverySessionStateContractTest(unittest.TestCase):
         self.assertEqual(FORBIDDEN_DID_PUBLICATION_FIELDS & set(self.state["required"]), set())
 
 
+    def test_pairing_signatures_are_single_canonical_ed25519_carriers(self):
+        from jsonschema import Draft202012Validator
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.exceptions import InvalidSignature
+        from tools.generators.lib.content_history import b64, unb64
+
+        def definitions(name):
+            path = SCHEMA.with_name(name + ".schema.json")
+            return json.loads(path.read_text(encoding="utf-8"))["$defs"]
+
+        profile = Draft202012Validator(definitions("string-profiles")["ed25519_signature"])
+        for schema, name in [("device-pairing", "device_pairing_target_proof"),
+                             ("event-payload", "device_authorize_payload"),
+                             ("current-state", "device_authorization_value")]:
+            field = definitions(schema)[name]["properties"]["device_signature"]
+            self.assertEqual(field["$ref"], "./string-profiles.schema.json#/$defs/ed25519_signature")
+        key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        message = b"ak.device_authorize_accepted_device_possession_proof.v1\n{}"
+        signature = b64(key.sign(message))
+        profile.validate(signature)
+        for invalid in [signature + "=", signature[:-1], signature[:-1] + "B",
+                        {"alg": "ed25519", "signature": signature}]:
+            self.assertFalse(profile.is_valid(invalid))
+        with self.assertRaises(InvalidSignature):
+            Ed25519PrivateKey.from_private_bytes(bytes(32)).public_key().verify(
+                unb64(signature), message)
+
+    def test_inline_transcript_digest_and_retry_precedence(self):
+        from hashlib import sha256
+        from tools.generators.lib.transcript import canonical
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        definitions = json.loads(SCHEMA.read_text(encoding="utf-8"))["$defs"]
+        transcript = definitions["inline_recovery_transcript"]
+        self.assertEqual(set(transcript["required"]), set(transcript["properties"]))
+        self.assertEqual(set(transcript["required"]) - {"possession"},
+                         set(definitions["inline_recovery_proof"]["required"]) - {"signature"})
+        self.assertEqual(transcript["properties"]["possession"]["required"],
+                         ["expected_recovery_policy_ref"])
+        for kind in ("did_root", "recovery_unlock", "trusted_recovery_service"):
+            key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+            body = {"kind": kind, "possession": {"request_id": "request"},
+                    "client_nonce": "A" * 43}
+            canonical_body = canonical(body)
+            signing = b"ak.identity.inline_recovery_proof.v1\n" + canonical_body
+            key.public_key().verify(key.sign(signing), signing)
+            summary = {"kind": kind, "proof_digest": "sha256:" + sha256(canonical_body).hexdigest()}
+            self.assertNotEqual(summary["proof_digest"], "sha256:" + sha256(signing).hexdigest())
+            outcomes, spent = {}, set()
+
+            def create(request_id, digest, live=True):
+                if not live:
+                    return 401
+                if request_id in outcomes:
+                    original, response = outcomes[request_id]
+                    return response if digest == original else 409
+                if body["client_nonce"] in spent:
+                    return 409
+                response = (201, {"state": "verified", "proof_summary": summary,
+                                  "challenge": "server-issued", "recovery_session_id": "session"})
+                outcomes[request_id] = digest, response
+                spent.add(body["client_nonce"])
+                return response
+
+            original = create("request", canonical_body)
+            self.assertEqual(original[0], 201)
+            self.assertEqual(create("request", canonical_body), original)
+            self.assertEqual(create("request", canonical_body, live=False), 401)
+            self.assertEqual(create("request", b"other"), 409)
+            self.assertEqual(create("other", canonical_body), 409)
+            self.assertEqual(len(spent), 1)
+
     def test_attempt_identity_and_replay(self):
         registry = SCHEMA.parents[1] / "registry/operation-registry.json"
         operations = json.loads(registry.read_text(encoding="utf-8"))["operations"]

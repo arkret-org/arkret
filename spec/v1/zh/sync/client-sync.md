@@ -241,12 +241,18 @@ Roster 行在投影侧绑定完整 ActorId、membership current revision 和来�
 | `actor_id` | yes | 完整 ActorId。 |
 | `membership` | yes | `join` 或 `knock`。 |
 | `subject_account_id` | no | 获准披露时的 exact AccountId。 |
-| `identity_event_ids` | no | 当前 identity Event IDs。 |
+| `identity_event_ids` | no | 唯一当前身份事件 ID 的单元素数组。 |
 | `member_display_state_digest` | no | 当前可见身份状态摘要。 |
-| `identity_events` | no | 可选原始 committed identity Events。 |
+| `identity_events` | no | 唯一当前身份事件原件的单元素数组。 |
 | `handle_claim_digests` | no | 当前可见 handle claim digests。 |
 | `handle_claims` | no | 可选 signed handle claim evidence。 |
 | `handle_claims_limited` | no | claims被截断或仅摘要时为 true。 |
+
+仅当获准披露 `subject_account_id` 时 MUST 同时返回 `member_display_state_digest`。无权披露时这两项、两种身份事件字段和全部句柄提示均须省略。获准时以本帧切面的 `current_member_identity_updates` 行修订定位唯一的 `ak.member.identity.update` 原签事件，不得按客户端时间排序或扫描历史补齐。快照和身份变更内联该事件，未变更压缩帧或引用模式仅给其 ID。没有当前行时两种数组均省略，不得传空数组。
+
+展示摘要为 `sha256:` 加以下闭合对象的 JCS UTF-8 字节的 SHA-256 小写十六进制值。对象仅含 `identity_event_id`（当前事件 ID，未写入时为 JSON null）和 `handle_claim_digests`（对订阅者可见且生效的句柄声明规范摘要，按 UTF-8 字节严格升序去重，无则为空数组）。
+
+客户端 MUST 按 `(realm_id, actor_id)` 缓存展示明文并绑定 `(subject_account_id, identity_event_id, member_display_state_digest)`。快照项、增量项或移除通知导致披露撤回、离开名册、绑定变化或身份清空时，立即逐出旧明文和名片，等待新原件期间仅展示未验证占位。必须先核验 `producer_proof`、该切面签名端点与主体及 Actor 的绑定和载荷 Schema。验证失败、缺 MLS epoch 密钥或 AEAD 解密失败时同样 MUST 立即清空，禁止沿用旧明文。
 
 ## 9. Account Data and Private State
 

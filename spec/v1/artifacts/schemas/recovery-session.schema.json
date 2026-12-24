@@ -75,7 +75,7 @@
         },
         "proof_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-          "description": "Digest of the canonical recovery proof transcript that satisfied this session."
+          "description": "SHA-256 of JCS of the applicable transcript. For inline creation, hash inline_recovery_transcript only, without the signature or domain and LF prefix. Preserve the original summary for unlock and recovery."
         }
       },
       "additionalProperties": false
@@ -986,7 +986,7 @@
       "x-arkret-signature-domain": "ak.identity.recovery_device_possession.v1"
     },
     "inline_recovery_proof": {
-      "description": "Time checks: ak.time_tolerance.inline_recovery.v1.",
+      "description": "Time checks: ak.time_tolerance.inline_recovery.v1. Only a single independently sufficient method with cooldown_ms == 0 is eligible. Exactly one trusted service must match the method, controller and receiving Station audience. Replay the original authorized 201 before nonce consumption.",
       "type": "object",
       "required": [
         "kind",
@@ -1085,7 +1085,8 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Bind the next device generation and current publication authority. Sign the domain, LF and canonical transcript without any server-assigned session id or challenge. The verified session still issues its own fresh challenge."
     }
   }
 }

@@ -19,9 +19,6 @@
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
-    "did_core_id": {
-      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-    },
     "mimi_uri": {
       "type": "string",
       "pattern": "^mimi://[^\\s]+$"
@@ -234,110 +231,7 @@
           "const": "ak.mimi.room_binding"
         },
         "payload": {
-          "type": "object",
-          "required": [
-            "profile",
-            "mimi_room_uri",
-            "binding_scope",
-            "hub_provider_id",
-            "local_provider_role",
-            "status"
-          ],
-          "properties": {
-            "profile": {
-              "const": "ak.profile.mimi_interop.v1"
-            },
-            "mimi_room_uri": {
-              "$ref": "#/$defs/mimi_room_uri"
-            },
-            "binding_scope": {
-              "type": "object",
-              "required": [
-                "realm_id",
-                "strand_id"
-              ],
-              "properties": {
-                "realm_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_id"
-                },
-                "strand_id": {
-                  "type": "string",
-                  "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
-                }
-              },
-              "additionalProperties": false
-            },
-            "hub_provider_id": {
-              "$ref": "#/$defs/did_core_id"
-            },
-            "follower_provider_ids": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/did_core_id"
-              },
-              "uniqueItems": true
-            },
-            "local_provider_role": {
-              "type": "string",
-              "enum": [
-                "hub",
-                "follower",
-                "observer"
-              ]
-            },
-            "mls_group_id": {
-              "$ref": "./common-ids.schema.json#/$defs/mls_group_id",
-              "description": "For E2EE projection this value MUST equal the authenticated RFC 9420 GroupInfo/GroupContext group id and the sole group id derived from the current accepted MlsGroupValue.effective_scope. The five-field governance binding has no mls_group_id member; see zh/extensions/mimi-interop.md §4 and zh/models/realm-and-space.md §2.2."
-            },
-            "content_profile": {
-              "type": "string",
-              "enum": [
-                "application/mimi-content",
-                "text/plain;charset=utf-8",
-                "text/markdown;variant=GFM-MIMI",
-                "application/vnd.arkret.content+json"
-              ]
-            },
-            "policy_revision": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            },
-            "status": {
-              "type": "string",
-              "enum": [
-                "proposed",
-                "accepted",
-                "revoked",
-                "migrating"
-              ],
-              "description": "Room binding lifecycle status. Initial status MUST be proposed or accepted; legal transitions are proposed->accepted, proposed->revoked, accepted->migrating, accepted->revoked, migrating->accepted (verified migration proof), migrating->revoked. revoked is the only terminal state; illegal transitions are rejected with mimi_room_binding_status_transition_invalid. Normative state machine: zh/extensions/mimi-interop.md §4.2."
-            },
-            "migration_outcome": {
-              "type": "string",
-              "enum": [
-                "completed",
-                "rolled_back"
-              ],
-              "description": "Outcome of a migrating->accepted transition: completed (candidate topology in effect) or rolled_back (previous accepted topology restored). MUST be paired with migration_proof and absent on other transitions. Normative: zh/extensions/mimi-interop.md §4.2.",
-              "x-arkret-outcome-scope": "mimi_room_binding_migration_execution"
-            },
-            "migration_proof": {
-              "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_migration_proof"
-            },
-            "created_at": {
-              "$ref": "#/$defs/timestamp"
-            }
-          },
-          "dependentRequired": {
-            "migration_outcome": [
-              "migration_proof"
-            ],
-            "migration_proof": [
-              "migration_outcome"
-            ]
-          },
-          "additionalProperties": false
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload"
         }
       },
       "additionalProperties": false

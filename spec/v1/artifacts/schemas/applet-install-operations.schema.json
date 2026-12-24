@@ -198,6 +198,9 @@
                         }
                       }
                     ]
+                  },
+                  "approval_signatures": {
+                    "maxItems": 8
                   }
                 }
               }
@@ -234,6 +237,9 @@
                         }
                       }
                     ]
+                  },
+                  "approval_signatures": {
+                    "maxItems": 8
                   }
                 }
               }
@@ -306,7 +312,9 @@
         "revoke_mode",
         "capability_revocations",
         "membership_removals",
-        "widget_token_refs"
+        "widget_token_refs",
+        "registration_event_id",
+        "planned_fence_refs"
       ],
       "properties": {
         "applet_id": {
@@ -356,6 +364,19 @@
           "items": {
             "$ref": "#/$defs/typed_ref"
           }
+        },
+        "registration_event_id": {
+          "$ref": "#/$defs/event_id"
+        },
+        "planned_fence_refs": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/applet_revoke_local_effect_ref",
+            "pattern": "^ak:applet_fence:ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)$"
+          },
+          "description": "New installation fences, sorted by UTF-8 bytes, each naming registration_event_id."
         }
       },
       "additionalProperties": false,
@@ -500,11 +521,12 @@
         },
         "local_effect_refs": {
           "type": "array",
-          "maxItems": 257,
+          "maxItems": 258,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/applet_revoke_local_effect_ref"
-          }
+          },
+          "description": "Sorted union of planned_fence_refs and widget_token_refs, with no duplicates."
         }
       },
       "additionalProperties": false,

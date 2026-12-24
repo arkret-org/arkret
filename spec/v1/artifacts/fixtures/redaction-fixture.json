@@ -270,8 +270,8 @@
       "instance": {
         "target_ref": "ak:event:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
         "preserve": [
-          "created_at",
-          "actor_id"
+          "actor_id",
+          "created_at"
         ],
         "reason": "privacy_cleanup"
       }
@@ -293,10 +293,8 @@
       "name": "preserved_fields",
       "vector_id": "ak.vector.redaction.preserve_fields.v1",
       "preserve": [
-        "event_id",
-        "created_at",
         "actor_id",
-        "kind"
+        "created_at"
       ]
     },
     {
@@ -558,6 +556,67 @@
           "expected": "event_id_digest_mismatch"
         }
       ]
+    }
+  ],
+  "policy_vectors": [
+    {
+      "target": "strand",
+      "preserve": [
+        "content"
+      ],
+      "status": 422,
+      "writes": 0,
+      "error_code": "schema_violation",
+      "reason_code": "redaction_preserve_invalid_path"
+    },
+    {
+      "target": "strand",
+      "preserve": [
+        "encrypted_content"
+      ],
+      "status": 422,
+      "writes": 0,
+      "error_code": "schema_violation",
+      "reason_code": "redaction_preserve_invalid_path"
+    },
+    {
+      "target": "strand",
+      "preserve": [
+        "tracks.synthesis.content"
+      ],
+      "status": 422,
+      "writes": 0,
+      "error_code": "schema_violation",
+      "reason_code": "redaction_preserve_invalid_path"
+    },
+    {
+      "target": "strand",
+      "preserve": [
+        "not_registered"
+      ],
+      "status": 422,
+      "writes": 0,
+      "error_code": "schema_violation",
+      "reason_code": "redaction_preserve_invalid_path"
+    },
+    {
+      "target": "event",
+      "retained": [
+        "event_id",
+        "kind",
+        "scope_ref"
+      ],
+      "further_tightening": false
+    },
+    {
+      "target": "realm_custom",
+      "initial_count": 33,
+      "accepted_count": 34
+    },
+    {
+      "target": "realm_custom",
+      "initial_count": 64,
+      "accepted_count": 65
     }
   ]
 }

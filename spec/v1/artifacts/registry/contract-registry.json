@@ -12026,6 +12026,14 @@
         "content_addressed": true,
         "storage_recommendation": "Store canonical bundle bytes by digest.",
         "description": "SHA-256 of JCS EndpointAuthBundle, excluding the dictionary wrapper."
+      },
+      {
+        "kind": "applet_fence",
+        "wire_form": "ak:applet_fence:ak:event:<registration-event-token>:<scope>",
+        "payload_pattern": "ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)",
+        "status": "active",
+        "storage_recommendation": "Derive from the installation registration Event ID and the runtime or widget fence.",
+        "description": "Installation-specific local fence reference for Applet atomic revoke. The embedded EventId must be the complete canonical registration_event_id."
       }
     ],
     "id_kinds": [

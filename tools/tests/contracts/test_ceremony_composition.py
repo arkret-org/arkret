@@ -262,6 +262,27 @@ class CeremonyComposition(unittest.TestCase):
                                         head_commit_id="ak:stream_commit:" + "A"*44, next_position=12,
                                         limited=earlier, max_window_event_count=4, complete=delivered))
 
+    def test_roster_single_current_identity_and_disclosure_gate(self):
+        validator = schema_validator(ARTIFACTS/"schemas/account-subscribe-frame.schema.json",
+                                     "#/$defs/member_roster_entry")
+        account = {"principal_id": "ak:did_core:web:alice.example",
+                   "station_id": "ak:did_core:web:station.example"}
+        hidden = dict(actor_id=dict(kind="account", account_id=account), membership="join")
+        digest = "sha256:" + "a"*64
+        visible = dict(hidden, subject_account_id=account, member_display_state_digest=digest)
+        event = "ak:event:" + "A"*44
+        for valid in (hidden, visible, dict(visible, identity_event_ids=[event])):
+            validator.validate(valid)
+        for invalid in (dict(hidden, identity_event_ids=[event]),
+                        dict(hidden, member_display_state_digest=digest),
+                        dict(hidden, subject_account_id=account),
+                        dict(visible, identity_event_ids=[]),
+                        dict(visible, identity_event_ids=[event, "ak:event:" + "B"*44]),
+                        dict(visible, identity_events=[]),
+                        dict(visible, identity_events=[{}, {}]),
+                        dict(visible, member_display_state_digest="blake3:" + "a"*64)):
+            self.assertFalse(validator.is_valid(invalid), invalid)
+
     def test_empty_terminal_page_cannot_claim_progress(self):
         for name, field, header in [
             ("member_roster", "members", {}),

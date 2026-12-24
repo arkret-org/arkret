@@ -74,7 +74,7 @@ flowchart TB
 
 **提交路径（normative）**：`ak.moderation.decision` 以 Event ID 作为稳定 decision identity；`ak.moderation.decision.lift` 的 payload 必须携带该 `decision_event_id` 与目标 moderation result 的 `expected_commit_id`。裁决一律经 `POST /_arkret/self/events` 作为 self-authored Event 提交，不经实现私有运维写路径。治理 Station在同一 commit 事务中检查 decision 当前仍 active、target 一致且 revision 精确匹配；stale lift 拒绝。lift 只解除被指名 decision 的后续治理效力，不删除审计事实，也不复原已经接受的 redaction、已经密码学销毁的 content key 或其它不可逆 effect。
 
-**active decision set 与 effective decision（normative）**：每个 target 的 `moderation_state.value.active_decisions` 按 `decision_event_id` 的 UTF-8 字节严格递增。写入时先按本次 committed_at 移除已到期项，新增决定以本 Event ID 标识，保留 issuer_id、decision、request_canonical_digest 以及存在的 action、reason_code、expires_at。人工说明只留原件。同一签发者的不同决定并存，重复同 action 的永久 hard_deny 拒为 duplicate_conflict。普通新增要求现存不足 512 项，hard_deny 要求不足 2048 项，同时遵守整行 1 MiB 硬上限，不得驱逐禁令。lift 必须在目标 CAS 下只移除指定的有效 quarantine 或 hard_deny，空数组仍推进修订。解除和结案不受新增水位限制。实时门禁取可信当前时间，历史复核取目标提交时间，忽略 expires_at 不晚于该时间的项，不得据此改写持久值或修订。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 StreamCommit，不按本地到达时间选择。
+**active decision set 与 effective decision（normative）**：每个 target 的 `moderation_state.value.active_decisions` 按 `decision_event_id` 的 UTF-8 字节严格递增。写入时先按本次 committed_at 移除已到期项，新增决定以本 Event ID 标识，保留 issuer_id、decision、request_canonical_digest 以及存在的 action、reason_code、expires_at。人工说明只留原件。同一签发者的不同决定并存，重复同 action 的永久 hard_deny 拒为 duplicate_conflict。按 §5.3 在同一事务内核对新增后的条数和预留字节，不得驱逐未解除的决定或截断 issuer_id。lift 必须在目标 CAS 下只移除指定的有效 quarantine 或 hard_deny，空数组仍推进修订。解除和结案不受新增水位限制。实时门禁取可信当前时间，历史复核取目标提交时间，忽略 expires_at 不晚于该时间的项，不得据此改写持久值或修订。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 StreamCommit，不按本地到达时间选择。
 
 **`require_review` 承载与解除（normative）**：active `decision="require_review"` add 本身就是 pending-review 的 canonical 承载；review queue 从这些 active adds 派生，不另造第三套中间态。候选 Event / operation 在 review 期间保持 proposal / observed-only，不得进入 effective state。reviewer 必须用以下封闭路径结束该 gate：
 
@@ -157,6 +157,16 @@ v1 不定义 `organization` 或 `realm` personal-blocklist target。
 - 是否对其隐藏**已可见**历史内容由 Realm Policy 决定；ban 后的 stream backfill 与新 MLS epoch delivery MUST fail closed。其真相源为 [`history-visibility.md` §6](./history-visibility.md) 与 [`../crypto-media/device-lifecycle.md` §12](../crypto-media/device-lifecycle.md)：接收 principal / device 已处于 ban / leave / removed 时不得获得新的 committed Event 或 Welcome delivery。Realm policy 只能在此基础上**更严**。
 
 ### 5.3 Realm 内审核状态边界
+
+**写入容量（规范性）**　权威和副本均先按本次提交时间清理到期项，再计算候选后态。令 N 为全部活跃决定数，B 为完整 `current_moderation_state`（含 selector、此次 revision 与 value）的 JCS UTF-8 字节数。有效字节数 `B_eff = B + Σ max(0, 960 − JCS字节数(e))`，仅对每个活跃 `require_review` 对象 e 计入差额，分隔符已计入 B。预留不入线、不持久化。
+
+| 写入 | 后态条数 | 后态字节 |
+| --- | ---: | ---: |
+| 新增 require_review 或 quarantine | ≤ 256 | B_eff ≤ 262,144 |
+| 新增 hard_deny | ≤ 1,024 | B_eff ≤ 1,032,192 |
+| review.resolve 或 decision.lift | 不增加总数 | 仅校验 B ≤ 1,048,576 |
+
+超限以 `state_entry_limit_exceeded` 整笔拒绝。普通水位以外保留 768 个紧急槽与 770,048 字节。待审对象按至少 960 字节计费，结案移除同候选的全部待审项并至多新增一项，解除只删除一项。替代项必须符合紧凑项的字段约束。1,032,192 与物理上限之间另留 16 KiB，覆盖修订位数变化。
 
 v1 不定义可复制的 Realm 级 blocklist、server ACL 或 content-filter policy Event。Realm 内持久化治理动作由既有原语直接表达：成员封禁使用 `ak.member.state{membership=ban}`，内容撤回使用 `ak.message.redact`，隔离、复核及其解除使用 committed `ak.moderation.decision` / `ak.moderation.review.resolve` / `ak.moderation.decision.lift`。
 

@@ -56,6 +56,47 @@ class RedactableFieldLintTest(unittest.TestCase):
                 return row
         raise AssertionError(f"missing row ({object_kind}, {path})")
 
+    def test_target_classes_are_disjoint_and_complete(self):
+        for path in ["content", "id", "encrypted_metadata", "secret"]:
+            registry = copy.deepcopy(self.registry)
+            policy = registry["target_redaction_policies"]["message"]
+            policy["caller_preservable_paths"] = sorted(policy["caller_preservable_paths"] + [path])
+            self.assertTrue(self._run(registry))
+
+    def test_preserve_vectors_and_maximal_chain(self):
+        fixture = _load(REGISTRY.parent.parent / "fixtures/redaction-fixture.json")
+        policies = self.registry["target_redaction_policies"]
+        for case in fixture["policy_vectors"]:
+            policy = policies[case["target"]]
+            allowed = set(policy["caller_preservable_paths"])
+            if case.get("status") == 422:
+                self.assertFalse(set(case["preserve"]) <= allowed)
+                self.assertEqual(case["reason_code"], "redaction_preserve_invalid_path")
+                self.assertEqual(case["writes"], 0)
+            elif case["target"] == "event":
+                self.assertEqual(case["retained"], policy["mandatory_retained_system_paths"])
+                self.assertFalse(case.get("preserve", []))
+                self.assertFalse(case["further_tightening"])
+            else:
+                n = case["initial_count"]
+                fields = [f"f{i:02}" + "a"*61 for i in range(n)]
+                subject = "ak:space:" + "A"*44
+                rows = []
+                effective = None
+                for count in range(n, -1, -1):
+                    paths = fields[:count]
+                    kept = set(paths) if effective is None else effective.intersection(paths)
+                    self.assertTrue(effective is None or kept < effective)
+                    effective = kept
+                    rows.append({"tag_id": f"ak:event:{count:044d}:0",
+                                 "value": {"target_ref": subject, "reason": "😀"*1024, "preserve": paths}})
+                self.assertEqual(len(rows), case["accepted_count"])
+                self.assertFalse(effective)
+                row = {"selector": {"kind": "object_redaction", "target_ref": subject},
+                       "revision": {"stream_position": 9007199254740991, "commit_id": "ak:stream_commit:"+"A"*44},
+                       "value": {"assertions": list(reversed(rows))}}
+                self.assertLess(len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()), 583644)
+
     def test_committed_registry_passes(self) -> None:
         self.assertEqual(self._run(self.registry), [])
 

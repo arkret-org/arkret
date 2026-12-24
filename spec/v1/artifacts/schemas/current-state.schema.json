@@ -2629,12 +2629,12 @@
       "properties": {
         "active_decisions": {
           "type": "array",
-          "maxItems": 2048,
+          "maxItems": 1024,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/moderation_decision_entry"
           },
-          "description": "Strictly ascending by decision_event_id. Admission and pruning use the covering StreamCommit time."
+          "description": "Strictly increasing decision_event_id after commit-time expiry. Reserve each pending object to 960 bytes. Ordinary additions: 256 entries and 262144 effective row bytes. Emergency additions: 1024 and 1032192. Resolution and lift use the 1048576-byte physical row limit only."
         }
       },
       "additionalProperties": false
@@ -2710,7 +2710,8 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/object_redaction_entry"
-          }
+          },
+          "maxItems": 65
         }
       },
       "additionalProperties": false
@@ -2955,7 +2956,7 @@
           "description": "Approving device commitment to the complete server challenge. The candidate separately signs the original pre-allocation input."
         },
         "device_signature": {
-          "$ref": "./event-payload.schema.json#/$defs/signature_material"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         },
         "device_authorize_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"

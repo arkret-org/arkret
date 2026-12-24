@@ -251,6 +251,10 @@ Bot 由获准的 Applet Service 在本地完成候选创作（保留端点持钥
 Realm admin可通过profile明确登记的创建action初始签发规则批准这两项；只拥有creation grant不能下放业务权限。
 每项创建grant和业务parent均带applet_authority，exact applet/service/epoch，遵循[精细治理](../authz/managed-governance.md)。
 
+G 必须在同一 Realm 权威流和安装锁内，以 `(applet_id, service_id, effective_scope, registration_event_id)` 分别限制三类活跃库存。初装及追加授权、受管主体创建／入群／管理权转入、Widget 令牌签发均须在落笔前核验整批变更后的有效安装授权、依赖该安装驻留的受管成员、活跃 Widget 令牌各不超过 256 项。超过任一上限返回 `409 limit_exceeded` 并回滚全部写入。计数与预览、提交采用相同口径，按各自权威切面排除已撤销或过期的 Grant、转交或独立驻留的成员以及 `invalidated_at` 非空或 `expires_at <= evaluation_time` 的令牌。并发争用最后名额时只能有一个成功。
+
+每份计划必含创世登记 `registration_event_id` 和按 UTF-8 字节升序去重的 `planned_fence_refs`。依模式只列新建围栏，运行期为 `ak:applet_fence:<registration_event_id>:runtime`，Widget 为 `ak:applet_fence:<registration_event_id>:widget`，其中占位符原样代入完整 EventId。全量模式取二者中尚未立起的子集，单模式只选自身。首次零令牌 Widget 撤销仍建围栏，同一安装再次预览则为空。两字段均纳入计划摘要。重装即使沿用登记 epoch 也须更换创世登记，旧计划以新键提交须返回 `409 failed_precondition` 并零写入。
+
 卸载预览与提交使用同一 `AppletRevokePlan`。G 在同一 Realm 权威流锁内按当前完整快照重算计划，并核对 `sha256(JCS(plan)) == request.revoke_plan_digest`、管理员原签、成员状态机及每个 Grant 的 `expected_commit_id`。按计划顺序一一对应，不许重复、夹带或遗漏。过期或 CAS 失败整组零写，需重新预览、确认并签名。
 
 - `revoke_widget_only` 只失效计划内 Widget 令牌并设置相应 Widget 围栏。两组 Event 与对应意图 MUST 均为 `[]`，不得触碰运行期授权和成员。
@@ -345,6 +349,8 @@ scope 限制 MUST 只使用 [`authz/constraint-schema.md`](../authz/constraint-s
 普通业务写入时，除非 Applet 拥有 effective grant，或以委托授权身份显式代表已授权 actor 行事（此时 MUST 满足 [§11](#11-masquerading-与-delegated-agent) delegated agent 的全部字段 `executed_by` / `authorization_ref` / `applet_id` 与对应 reducer 校验），否则 Applet MUST NOT 向 Realm 写入。`ak.key_backup.active_series` 只限 Human `account_actor` 在自身 PCR 流内提交。
 
 ## 7. Applet API
+
+`ak.self.applet.command.revoke.v1` 两组分别至多 256 个提交项，每项 `approval_signatures` 至多 8 个。每项按 12,288 B、外框按 4,096 B 预留，512 项计 6,295,552 B（小于 6.01 MiB）。此预算不放宽 8 MiB 的实际 HTTP 正文上限，不允许拆分单次原子撤销。
 
 Applet API 是 Arkret 节点调用 Applet 的接口。  
 Applet 调用 Arkret 节点时使用常规 Events API / Station sync surface / authz API。
