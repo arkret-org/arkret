@@ -99,7 +99,7 @@ class RealmProfileRoleCarrierTest(unittest.TestCase):
                     with_bad_fields = self.projected_realm(purpose, fields=bad_fields)
                     self.assertFalse(self.realm_validator.is_valid(with_bad_fields))
 
-        # Legal ak.realm.schema whole-set replacement accepts registered ak.schema.*.v1 without altering role,
+        # Legal ak.realm.settings.update schema_refs replacement accepts registered ak.schema.*.v1 without altering role,
         # and rejects ak.profile.*.v1 entries.
         self.assertTrue(
             self.schema_refs_validator.is_valid(

@@ -3469,7 +3469,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "A media token issuer kid must be anchored to ak.realm.media_service.service_id; a rogue issuer kid fails closed with token_issuer_unauthorised.",
+      "description": "A media token issuer kid must be anchored to settings.media_service.service_id; a rogue issuer kid fails closed with token_issuer_unauthorised.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
@@ -4665,7 +4665,7 @@
       "applies_to_fixtures": [
         "security-transaction-resilience-fixture.json"
       ],
-      "description": "Recovery A/B and SecurityRotation crash, response-loss, restart, exact/conflicting replay, staged-secret loss, terminal replay and multi-backup-kind erase ordering.",
+      "description": "Recovery A/B crash, response-loss, restart, exact and conflicting replay, staged-secret loss and terminal replay.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json",
         "spec/v1/zh/identity/security-transactions.md"
@@ -5402,7 +5402,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable authority and state effects for ak.realm.plaintext_visible_services.",
+      "description": "Executable authority and state effects for the plaintext_visible_services field of ak.realm.settings.update.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -5415,7 +5415,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable authority and state effects for ak.realm.preview_policy.",
+      "description": "Executable authority and state effects for the preview_policy field of ak.realm.settings.update.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"

@@ -297,7 +297,7 @@
         "proof_invalid",
         "reauthentication_required"
       ],
-      "description": "High-risk Account Authority gate approval issuance for SecurityRotation creation or irreversible-prefix continuation.",
+      "description": "Account Authority issues a single-use approval bound to the exact device revocation Event and current generation.",
       "codes": []
     },
     {
@@ -636,7 +636,7 @@
         "recording_consent_required",
         "transcription_denied"
       ],
-      "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when ak.realm.media_service does not declare explicit foci[].",
+      "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when settings.media_service does not declare explicit foci[].",
       "codes": []
     },
     {
@@ -1368,7 +1368,7 @@
         "recording_consent_required",
         "transcription_denied"
       ],
-      "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when ak.realm.media_service does not declare explicit foci[].",
+      "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when settings.media_service does not declare explicit foci[].",
       "codes": []
     },
     {

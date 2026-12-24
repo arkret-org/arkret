@@ -123,9 +123,10 @@ class StateFamilyWriterGateTest(unittest.TestCase):
 
         def add_a_redundant_writer(registry):
             for row in registry["event_kinds"]:
-                if row["event_kind"] != "ak.realm.restore":
+                if row["event_kind"] != "ak.realm.lifecycle.set":
                     continue
                 row["state_writes"] = [
+                    *row["state_writes"],
                     {
                         "state_family": "realm_genesis",
                         "state_selector": None,

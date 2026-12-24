@@ -68,7 +68,7 @@ class AgentScopeDisclosureTest(unittest.TestCase):
                          "b5a52d809a2c38c4c10f64f99c9ec78ca5855f078abe626a2042140bf3654a1b")
         self.assertEqual(
             proof["signature"],
-            "K3Coab9YH-g8-2uIy5MReQ1GgeO7DYxmpOVVmreIK5gC3pWCxAiWS6LF8sGm3THio8NNmNCpdbKK1DmF5tTgDA",
+            "O8fdMq-jYJqzuEQ1GyijdYUjtK2kYCoE9ZeRqFrSVGspQTGPDTL3ijaT-gRlrQYIA0_HpqiBKF7eNp4dvMf5Cw",
         )
         self.assertEqual(self.errors(), [])
 

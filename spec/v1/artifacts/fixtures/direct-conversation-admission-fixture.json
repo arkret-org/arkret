@@ -37,10 +37,7 @@
       "positive": {
         "case_id": "archive_freeze_and_reverse_accept",
         "event_kinds": [
-          "ak.realm.archive",
-          "ak.realm.freeze",
-          "ak.realm.restore",
-          "ak.realm.unfreeze"
+          "ak.realm.lifecycle.set"
         ],
         "expected_gate": "ordinary_authority_evaluation"
       },

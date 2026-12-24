@@ -181,14 +181,13 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
     # ---- the exception stays a single exception --------------------------
 
     def test_realm_is_excluded_because_it_has_no_materialized_state(self) -> None:
-        """`ak.realm.archive` writes a facet, not an object lifecycle.
+        """`ak.realm.lifecycle.set` writes a facet, not an object lifecycle.
 
         Registering it with this derivation would require a `state` member the
         Realm schema does not have, and the facet it really writes is a
         different family with a different value.
         """
-        self.assertNotIn("ak.realm.archive", self.producers)
-        self.assertNotIn("ak.realm.restore", self.producers)
+        self.assertNotIn("ak.realm.lifecycle.set", self.producers)
         self.assertIn("Realm 没有 materialized `state` 字段", self.prose)
 
 

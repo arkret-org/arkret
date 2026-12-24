@@ -1009,12 +1009,14 @@ provenance；它不是 signed active-series payload 内的 `source_commit_ref`�
 `CommittedEventRef`。两者分别由 response schema 与 Event payload schema 封闭，名称相近不建立 wire alias。
 
 每个 class 的 `BackupActiveSeriesPointer` 为 closed 分支：`{state:"absent"}` 或
-`{state:"active", active_series_id, series_pointer_revision, series_tail_mutation_revision}`。active 来自该 basis 已接受的
+`{state:"active", active_series_id, current_commit_id, series_pointer_revision, series_tail_mutation_revision}`。active 来自该 basis 已接受的
 exact `ak.key_backup.active_series` current state（人类账号由当前 accepted 人类设备签署），`series_pointer_revision` 为 `positive_uint64_decimal`（首次为 `"1"`，每次切换系列单调加 1），`series_tail_mutation_revision` 为存储端持久维护的 `nonnegative_int64_decimal`（同系列每次成功追加、替换或尾删单调加 1，绝不改写原签 active-series record）；basis 和 class 足以定位结果，不额外携带历史证明或 Event 清单。absent 只表示服务器已完成该 basis 的求值且没有指针；
 未验证、缺依赖、安全确认故障、PCR 不可用必须使请求返回 revision_unavailable，不得以 absent、空列表、字段省略或 null 掩盖。
 
 普通客户端 MUST 信任本次自己 Station 的结果，检查账号、PCR 与结果形状；不得下载 PCR 闭包、历史 DID、签名清单或独立
 witness 来重建 active 指针。不得把唯一可见 series 猜成 active，也不得由列表到达次序、最大 seq 或 created_at 选出 active。
+active 分支的 `current_commit_id` MUST 是该指针行自身的 `revision.commit_id`。PCR 后续的设备撤销等独立提交只会推进外层 `authority_commit_id`，不得改写指针修订。系列尾部追加或尾删也保留该指针修订。读取方 MUST 使用同一确认截面内返回的 `current_commit_id` 构造后继更新，禁止以 PCR head、备份来源提交或系列序号代替。
+
 每次切换必须签入必填的 `expected_commit_id`。首次为 `null`，仅匹配从未写入的指针。其后必须等于同账号同备份类别当前指针的 `revision.commit_id`。权威方在同一 PCR 写锁内核对后提交，失配返回 `failed_precondition` 且零写入。`series_pointer_revision` 只校验派生顺序。首次初始化仅在对应 class 为 absent 时准备 `series_pointer_revision="1"` 的已签 CAS；并发指针出现后必须重新读取，不能改写已签 intent。
 active series 不在当前页不表示它不存在。旧设备上传的“验证标记”不是本结果的来源。
 

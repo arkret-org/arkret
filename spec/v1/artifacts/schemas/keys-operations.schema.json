@@ -1079,6 +1079,7 @@
           "required": [
             "state",
             "active_series_id",
+            "current_commit_id",
             "series_pointer_revision",
             "series_tail_mutation_revision"
           ],
@@ -1088,6 +1089,10 @@
             },
             "active_series_id": {
               "$ref": "#/$defs/backup_series_id"
+            },
+            "current_commit_id": {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+              "description": "Commit of the accepted pointer row at this PCR cut. Use it as expected_commit_id when replacing the pointer."
             },
             "series_pointer_revision": {
               "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"

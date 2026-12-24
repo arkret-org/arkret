@@ -188,7 +188,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 
 `ak.time_tolerance.scheduled_authorization.v1` 适用于显式排期的治理和顶层授权，起点包含、截止排除；普通 temporal 约束的宽限不得提前激活或延长这些授权。
 
-预算有效区间为 `[anchor, deadline)`，刚到 deadline 即不命中；同一求值固定可信 UTC verification time。这里是同一权威时间域内的持续时间预算，不借用§16.1普通时间窗口的对称 skew 宽限，也不得因内省缓存、网络重连或重启延长。若可信时钟只能给出范围，范围全部位于有效区间内才 match，全部不早于 deadline 才 no_match，跨边界或包含起点之前则 unknown。恢复时必须检测时钟回退，不能使已终结 lineage 复活。
+预算有效区间为 `[anchor, deadline)`，刚到 deadline 即不命中；同一求值固定可信 UTC verification time。这里是同一权威时间域内的持续时间预算，不借用§16.1普通时间窗口的起点宽限，也不得因内省缓存、网络重连或重启延长。若可信时钟只能给出范围，范围全部位于有效区间内才 match，全部不早于 deadline 才 no_match，跨边界或包含起点之前则 unknown。恢复时必须检测时钟回退，不能使已终结 lineage 复活。
 
 `ak.time_tolerance.session_budget.v1` 的 `anchor` 取签发方账本的 `session_anchor_at`，求值的 `[earliest, latest]` 必须位于同一签发方 UTC 时间域。可用依据仅限：
 
@@ -1168,7 +1168,7 @@ function matches_temporal(operation, constraint):
     if constraint.not_before:
         result = and3(result, truth(now + skew >= constraint.not_before))
     if constraint.expires_at:
-        result = and3(result, truth(now - skew <= constraint.expires_at))
+        result = and3(result, truth(now < constraint.expires_at))
     if constraint.recurrence:
         result = and3(result, predicate_recurrence(now, skew, constraint.recurrence))
     if constraint.max_duration_ms is not None or constraint.max_session_duration_ms is not None:
@@ -1191,7 +1191,7 @@ function predicate_object_window(created_at, duration_ms, now, skew):
     deadline = add_elapsed_ms_utc(created_at, duration_ms)
     if not deadline:
         return unknown
-    return truth(now - skew <= deadline)
+    return truth(created_at <= now + skew and now < deadline)
 
 function predicate_verified_session_budget(operation, constraint, now):
     applicability = verified_auth_branch(operation)
@@ -1228,7 +1228,7 @@ function budget_interval(anchor, duration_ms, now):
 
 预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration_ms，且无 max_duration_ms、not_before、expires_at、recurrence 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
 
-`operation.target.created_at` MUST 来自 reducer 已验证的 canonical target object / Event，不得信任调用方另传的同名字段。目标不存在、`created_at` 不可验证、duration 无法解析或 UTC 加法溢出时 MUST fail closed。window 是从 target `created_at` 起算的闭区间上界；在 `deadline + skew` 之后不匹配。普通 `not_before` / `expires_at` / `recurrence` 与 object window 同时存在时全部按 AND 求交，伪码不得因 recurrence 命中而提前 `return true` 跳过 edit / redact window。
+`operation.target.created_at` MUST 来自 reducer 已验证的 canonical target object / Event，不得信任调用方另传的同名字段。目标不存在、`created_at` 不可验证、duration 无法解析或 UTC 加法溢出时 MUST fail closed。window 从 target 的 `created_at` 起算，仅起点允许单侧宽限，到达 `deadline` 即不匹配。普通 `not_before` / `expires_at` / `recurrence` 与 object window 同时存在时全部按 AND 求交，伪码不得因 recurrence 命中而提前 `return true` 跳过 edit / redact window。
 
 `predicate_recurrence(now, skew, recurrence)` 的 v1 语义：
 
@@ -1236,7 +1236,7 @@ function budget_interval(anchor, duration_ms, now):
 2. `recurrence.frequency` 缺省为 `daily`。v1 core 只定义 `daily` 与 `weekly` 的互操作命中规则；`monthly` / `custom` MUST 由声明该值的 extension profile 定义完整规则，否则 predicate 为 `unknown`，MUST 按§15.0对 effect 收敛。
 3. `recurrence.days` 存在时，`now` 转换到 `timezone` 后的 weekday MUST 命中该集合；集合值为 `mon` / `tue` / `wed` / `thu` / `fri` / `sat` / `sun`。`frequency="weekly"` 时 `days` MUST 存在且非空；`frequency="daily"` 且 `days` 缺失时表示每天。
 4. `recurrence.window_start` / `recurrence.window_end` 要么同时缺失（表示全天），要么同时出现并按 schema 的本地 `HH:MM[:SS]` 解析。只出现其中一个时 MUST fail closed。二者同时出现时定义本地每日窗口：`window_start <= window_end` 表示同日闭开区间 `[window_start, window_end)`；`window_start > window_end` 表示跨午夜窗口 `[window_start, 24:00) ∪ [00:00, window_end)`。
-5. 窗口边界使用同一 `skew` 容差：`now + skew` 早于窗口起点或 `now - skew` 不早于窗口终点时不匹配；处在容差带内时按匹配处理，避免合法调用因服务端 / 客户端硬漂移在边界两侧产生跨实现分歧。
+5. `skew` 仅用于起点。仅当窗口起点不晚于 `now + skew` 且 `now` 早于终点时，窗口匹配。
 6. 未登记 `frequency` 语义、无法解析的时间、或判断当前候选窗口所需的边界落在 DST gap／未消解 ambiguity 时，predicate MUST 保留 `unknown`，不得猜测或按本地机器时区回退。已证明当前验证区间不与候选窗口相交时可以排除该候选；其它完整可判定候选命中可以证明 recurrence 命中。仅在所有候选均已证明不命中时返回 `no_match`。
 
 ### 16.2 字段访问匹配

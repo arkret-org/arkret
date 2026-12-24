@@ -117,7 +117,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `applet_registration`：在所属 Realm 内以 `applet_id, service_id` 选择 accepted 完整 registration snapshot；安装管理员原 exact read 可取同 selector 的 revision／never_written，仍要求 ak.realm.admin；新增 Service 不覆盖其它 Service，registration Event 与 source_stream_ref 固定为所属 Realm stream；每个新 accepted Event 更新 revision，同安全 epoch 连续段保留授权实例起点，exact 原 Event 重试不新增 revision。registry 的 typed_pair 顺序固定为 AppletId、Service DidCoreId；内部可逆表示为 `applet_registration:<applet_id>:<service_id>`，先解析固定 UUID AppletId，再将余部作为完整 did_core（不得按冒号随意截断其 core），两个成员均按各自类型校验；它不是新增 wire ID、权限或通用 selector。package proof、
   `registration_epoch`、namespace 与 installer authority 全部在置换前验证；
 - `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次 `series_pointer_revision` 只能为 `"1"`（`positive_uint64_decimal`），
-  后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
+  后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；备份列表的 active 分支 MUST 将当前行 `revision.commit_id` 原样投影为 `current_commit_id`，后继切换据此填写 `expected_commit_id`。同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
   `replaces[]` 是读侧 effective-set fold，坏 replacement edge 不得删除被引用 Event；可选
   `expected_commit_id` 对该 fold 的前态作 CAS；

@@ -303,8 +303,8 @@
       "expected_state": "a restart recovers the response once from the same durable cut; no request replay or Agent execution"
     },
     {
-      "case_id": "sidecar_missing_tail_does_not_install_newer_current_or_checkpoint",
-      "name": "sidecar_missing_tail_does_not_install_newer_current_or_checkpoint",
+      "case_id": "sidecar_missing_tail_preserves_stream_checkpoint_and_advances_account_cursor",
+      "name": "sidecar_missing_tail_preserves_stream_checkpoint_and_advances_account_cursor",
       "steps": [
         {
           "step": 0,
@@ -323,7 +323,7 @@
         }
       ],
       "expected": "rejected",
-      "reason": "incomplete same-cut proof cannot partially install current, history, projection verification basis or checkpoint; retain the prior verified authorized cut"
+      "reason": "reject the incomplete stream projection, retain its verified current and stream checkpoint and persist the pending target while healthy streams and the Account cursor advance atomically"
     },
     {
       "case_id": "sidecar_projection_transaction_failure_preserves_prior_cut",

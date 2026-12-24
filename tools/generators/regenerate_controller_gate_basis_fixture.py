@@ -38,7 +38,7 @@ def record(core, sequence, status, previous=None):
     rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(value)).digest())
     proof = {"verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "payload_digest": digest(value), "created_at": value["issued_at"]}
     binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
-    proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(jcs(binding)))
+    proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign((binding["context"] + "\n").encode() + jcs(binding)))
     return dict(value, account_status_record_id=rid, proof=proof)
 
 
@@ -103,7 +103,7 @@ def verify_case(case):
     binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
     if proof["payload_digest"] != digest(core) or proof["created_at"] != head["issued_at"]:
         raise ValueError("record proof metadata")
-    Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).public_key().verify(unb64u(proof["signature"]), jcs(binding))
+    Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).public_key().verify(unb64u(proof["signature"]), (binding["context"] + "\n").encode() + jcs(binding))
     if head["status_sequence"] == 1:
         if head["status"] != "active" or "previous_account_status_record_id" in head:
             raise ValueError("invalid initial binding head")
@@ -144,7 +144,7 @@ def refresh_ledger(data):
         rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(core)).digest())
         proof = {"verification_method": old_proof["verification_method"], "payload_digest": digest(core), "created_at": core["issued_at"]}
         binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
-        proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(jcs(binding)))
+        proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign((binding["context"] + "\n").encode() + jcs(binding)))
         rebuilt[old_id] = dict(core, account_status_record_id=rid, proof=proof)
         return rebuilt[old_id]
 
@@ -178,7 +178,7 @@ def refresh_ledger(data):
         proof["payload_digest"] = digest({k: v for k, v in receipt.items() if k != "proof"})
         binding = {k: v for k, v in proof.items() if k != "signature"}
         binding["context"] = "ak.account_status_replication_receipt_proof.v1"
-        proof["signature"] = b64u(receiver.sign(jcs(binding)))
+        proof["signature"] = b64u(receiver.sign((binding["context"] + "\n").encode() + jcs(binding)))
         if case is kat["accepted"]:
             kat["binding"] = binding
     return data

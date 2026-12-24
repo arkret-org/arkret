@@ -9136,7 +9136,7 @@
           ]
         },
         "read_receipt_policy": {
-          "$comment": "Closed whole-value payload for ak.scope.read_receipt_policy. The signed Event scope_ref selects one Realm; payload never repeats scope identity. No parent policy, inheritance or overrides. minProperties=1 rejects an empty value; omitted members use read-side defaults, never the previous value.",
+          "$comment": "Closed read_receipt_policy in the full Realm settings. The signed Event scope_ref selects one Realm; payload never repeats scope identity. No parent policy, inheritance or overrides. minProperties=1 rejects an empty value; omitted members use read-side defaults, never the previous value.",
           "type": "object",
           "minProperties": 1,
           "properties": {

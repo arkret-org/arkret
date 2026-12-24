@@ -60,13 +60,15 @@ class StateSelectorGrammarTest(unittest.TestCase):
         self.assertGreater(seen, 40)
         self.assertEqual(lint.errors, [])
 
-    def test_literal_gate_cannot_escape_realm_actor_creation(self):
-        for value in ["owner", "governance"]:
-            selector = {"kind":"composite", "components":[{"kind":"canonical_json","field":"payload.actor_id"},{"kind":"literal","value":value}]}
-            self.assertEqual(errors_for(selector,event_kind="ak.realm.actor.create"),[])
-            self.assertTrue(errors_for(selector,event_kind="ak.realm.actor.status.set"))
-        selector["components"][1]["value"]="other"
-        self.assertTrue(errors_for(selector,event_kind="ak.realm.actor.create"))
+    def test_bot_creation_rejects_legacy_composite_literal_selectors(self):
+        for event in ("ak.realm.actor.create", "ak.realm.actor.status.set"):
+            for value in ("owner", "governance", "other"):
+                selector = {"kind": "composite", "components": [
+                    {"kind": "canonical_json", "field": "payload.actor_id"},
+                    {"kind": "literal", "value": value},
+                ]}
+                with self.subTest(event=event, value=value):
+                    self.assertTrue(errors_for(selector, event_kind=event))
 
     def test_a_singleton_is_json_null(self) -> None:
         self.assertEqual(errors_for(None), [])

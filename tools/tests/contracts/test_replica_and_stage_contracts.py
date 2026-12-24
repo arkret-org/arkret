@@ -41,7 +41,7 @@ class ReplicaAndStageContracts(unittest.TestCase):
         signature = proof.pop("signature")
         binding = dict(proof, context="ak.account_status_replication_receipt_proof.v1")
         self.assertEqual(binding, vector["binding"])
-        signed = canonical(binding)
+        signed = (binding["context"] + "\n").encode() + canonical(binding)
         Ed25519PublicKey.from_public_bytes(decode(vector["after_public_key"])).verify(decode(signature), signed)
         with self.assertRaises(InvalidSignature):
             Ed25519PublicKey.from_public_bytes(decode(vector["before_public_key"])).verify(decode(signature), signed)
