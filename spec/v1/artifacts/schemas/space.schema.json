@@ -40,10 +40,10 @@
     "schema_refs": {
       "type": "array",
       "items": {
-        "type": "string"
+        "$ref": "./event-payload.schema.json#/$defs/schema_define_state_payload/properties/value/properties/$id"
       },
       "uniqueItems": true,
-      "description": "Optional schema/profile references that further constrain this Space's contained Strand types, fields, or position invariants."
+      "description": "Optional schema/profile references that further constrain this Space's contained Strand types, fields, or position invariants. Only immutable Realm definitions are valid. Built-in IDs are forbidden."
     },
     "title": {
       "$ref": "string-profiles.schema.json#/$defs/display_text_256"

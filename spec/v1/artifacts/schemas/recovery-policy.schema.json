@@ -241,9 +241,6 @@
       },
       "additionalProperties": false
     },
-    "event_id": {
-      "$ref": "./account-operations.schema.json#/$defs/event_id"
-    },
     "policy_id_ref": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/policy_id"
     },
@@ -329,24 +326,19 @@
       "additionalProperties": false
     },
     "authority_stream_head": {
-      "type": "object",
-      "description": "Authenticated PCR stream checkpoint at evaluated_at. source_commit_ref is the SHA-256 of JCS of the exact CommitStreamHead.",
-      "properties": {
-        "event_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/event_id"
-          },
-          "uniqueItems": true
+      "description": "The exact committed head of the resolved Account PCR at evaluated_at. No local timestamp or digest wrapper.",
+      "allOf": [
+        {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
-        "source_commit_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "observed_at": {
-          "$ref": "#/$defs/timestamp"
+        {
+          "properties": {
+            "stream_ref": {
+              "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+            }
+          }
         }
-      },
-      "additionalProperties": false
+      ]
     },
     "recovery_policy_status_view": {
       "type": "object",

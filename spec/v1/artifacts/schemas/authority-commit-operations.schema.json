@@ -2870,7 +2870,8 @@
         },
         "approval_signatures": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission/properties/approval_signatures",
-          "description": "Complete original necessary Org approvals in original submission order. Optional only when independently verified exact Service delegation and applicable accepted-cut quorum need no finite votes; explicit null and empty arrays are invalid. Ordinary key rotation does not erase a historically valid finite approval."
+          "description": "Complete original necessary Org approvals in original submission order. Optional only when independently verified exact Service delegation and applicable accepted-cut quorum need no finite votes; explicit null and empty arrays are invalid. Ordinary key rotation does not erase a historically valid finite approval.",
+          "maxItems": 16
         },
         "producer_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"

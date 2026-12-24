@@ -390,6 +390,8 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 ```
 ### 7.3 Applet 授权绑定（constraint_subkind=applet_authority）
 
+Applet 管理操作与普通业务提交的协签容量见 §9.2。原子卸载仅消费授权与治理两层，每个卸载项仍至多 16 票。
+
 Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约束：
 
 ```json schema=schemas/grant-constraint.schema.json
@@ -531,7 +533,7 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 
 ### 9.1 预审批
 
-治理动作 `min_approver_count` 以及整数型 `approval_threshold` 取 1 至 8。显式 `approval_principal_ids` 含 1 至 8 个互异主体。违规策略和授权写入返回 `422 schema_violation`。每个 EventAdmissionSubmission 至多附 16 条协签，足够同时承载各需 8 票且名单不交的 Grant 与治理审批。符合两层资格的票按规则兼计，不减免任一层。协签 `approver_did` 是至多 512 字节的 ASCII 裸 DID，`nonce` 用 22 至 256 个 ASCII 非保留字符（字母、数字、点、下划线、波浪线或连字符），随机熵至少 128 位。
+治理动作 `min_approver_count` 以及整数型 `approval_threshold` 取 1 至 8。显式 `approval_principal_ids` 含 1 至 8 个互异主体。违规策略和授权写入返回 `422 schema_violation`。每个普通 `EventAdmissionSubmission` 至多附 64 条协签，存在时不得为空。符合两层资格的票按规则兼计，不减免任一层。协签 `approver_did` 是至多 512 字节的 ASCII 裸 DID，`nonce` 用 22 至 256 个 ASCII 非保留字符（字母、数字、点、下划线、波浪线或连字符），随机熵至少 128 位。
 
 批准人资格 MUST 按目标动作登记的管理或业务 capability 校验，包括 §9.2.2 规定的例外资格。
 
@@ -589,6 +591,10 @@ roster 的有效票，不免除独立 Agent confirmation 等已登记的实际 c
 
 
 ### 9.2 Approval signature（normative）
+
+**按提交载体计数。** 普通 Event 每项的 `approval_signatures` 上限为 64。每条原签只绑定一个 `approval_context`。按不共享票的最坏情况，移动或带初始位置的创建命中 [List WIP](../models/space-hierarchy.md) 时需要授权 8 票、治理 8 票及 `list_wip` 1 票，共 17 票；[管理操作](./managed-governance.md) 最多命中同族 6 条管理策略，每条 8 票，加上授权和治理各 8 票，共 64 票。两种附加审批互斥。任何计票复用均不得跨越签名绑定，§9.3 对符合两层资格的 Grant 票仍适用。Applet 卸载的每个提交项、MLS Commit 提交及组织创世签署事实各自上限均为 16 票。超限返回 422 `schema_violation`，整笔零写入。
+
+单条 Event 上限 1,048,576 B。按每票 3,550 B 或保守包络 8,100 B 估算，64 票分别占 227,200 B 和 518,400 B。接纳方仍 MUST 实测包含所有附件与容器结构的完整请求 JCS，遵守 8,388,608 B 硬上限。普通提交的协签仅留在治理站接纳审计中，禁止注入原始 Event、StreamCommit 或 `committed_replication`。组织创世的专用签署事实沿用其独立证据合同。
 
 **Approval signature** 是 v1 **唯一**的审批证据类型：一个由 approver DID 签发的独立 wire 对象，
 登记为 `ak.schema.approval_signature.v1`

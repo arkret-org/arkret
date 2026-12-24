@@ -845,12 +845,13 @@
           "uniqueItems": true,
           "items": {
             "$ref": "./common-ids.schema.json#/$defs/actor_id"
-          }
+          },
+          "maxItems": 8
         },
         "min_approver_count": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9007199254740991,
+          "maximum": 8,
           "x-arkret-member-role": "count"
         },
         "max_age_ms": {

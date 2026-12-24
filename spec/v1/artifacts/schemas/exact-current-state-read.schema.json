@@ -57,6 +57,9 @@
           "$ref": "./current-state.schema.json#/$defs/current_message_revision/properties/selector"
         },
         {
+          "$ref": "./current-state.schema.json#/$defs/current_object_redaction/properties/selector"
+        },
+        {
           "$ref": "#/$defs/mls_group_exact_current_selector"
         }
       ]
@@ -173,6 +176,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_message_revision"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_object_redaction"
         },
         {
           "allOf": [
@@ -672,7 +678,14 @@
             }
           ],
           "not": {
-            "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector"
+            "anyOf": [
+              {
+                "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector"
+              },
+              {
+                "$ref": "./current-state.schema.json#/$defs/current_object_redaction/properties/selector"
+              }
+            ]
           }
         }
       },

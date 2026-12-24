@@ -1237,7 +1237,19 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 
 异步提交端点 `ak.self.recovery_session.proof.command.submit.v1` 的四类因子（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
 
-**恢复发布权限快照。** 仅本账号已认证的人类设备会话或本账号未过期、未撤销且 DPoP `cnf.jkt` 匹配的受限 RecoverySession grant 可调用 `GET /_arkret/self/recovery-policy`。匿名及跨账号分别拒绝 401、403，禁止通过匿名探测暴露因子、公钥或设备世代。存在 `active_policy` 时必须同时返回 `account_id`、`recovery_policy_ref`、`evaluated_at`、`authority_stream_head` 和同一 PCR 切面的 `current_device_generation`。流头检查点的 `source_commit_ref` 为该切面 CommitStreamHead 的 JCS SHA-256 摘要。至少一条规则可执行时必须同时给出 `publication_authority_context` 和 `publication_authority_context_digest = "sha256:" + lowercase_hex(SHA-256(JCS(publication_authority_context)))`，否则两者均省略。
+**恢复发布权限快照。** 仅本账号已认证的人类设备会话或本账号未过期、未撤销且 DPoP `cnf.jkt` 匹配的受限 RecoverySession grant 可调用 `GET /_arkret/self/recovery-policy`。匿名及跨账号分别拒绝 401、403，禁止通过匿名探测暴露因子、公钥或设备世代。存在 `active_policy` 时必须同时返回 `account_id`、`recovery_policy_ref`、`evaluated_at`、`authority_stream_head` 和同一 PCR 切面的 `current_device_generation`。流头检查点必须直接使用标准 `CommitStreamHead` 三元组，`stream_ref` 限该账号的 PCR Realm 流，`stream_position` 和 `commit_id` 对应评估时的最新已提交位置。外层 `evaluated_at` 是切面的唯一时间戳。缺字段或附带任何额外字段均按 `schema_violation` 拒绝。至少一条规则可执行时必须同时给出 `publication_authority_context` 和 `publication_authority_context_digest = "sha256:" + lowercase_hex(SHA-256(JCS(publication_authority_context)))`，否则两者均省略。
+候选恢复端必须通过身份文档或权威解析确认目标账号的 PCR，逐字核对 `authority_stream_head.stream_ref`。后续读到的流头或恢复收据的前驱 PCR Commit 若落后于该位置、同位异提交或经确认处于另一分支，必须重新拉取权威切面或按冲突中止。流头示例如下。
+
+```json fragment
+{
+  "authority_stream_head": {
+    "stream_ref": {"kind": "realm", "realm_id": "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD"},
+    "stream_position": 7,
+    "commit_id": "ak:stream_commit:AQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD"
+  }
+}
+```
+
 
 读取使用 `evaluated_at`，创建使用 `created_at`，同一次求值不得混用时刻。外层 `authority_commit_id` 与内层 `source_commit_id` 均为 `active_policy.acceptance_basis_commit_id`，普通 PCR 流头推进不改变该值。内外 `scope_ref` 均为该账号的 PCR Realm。内层策略固定使用 `ak.schema.authority_set_policy.v1`、`ak.authority_set.recovery.identity_reanchor.v1` 与 `principal_control`；外层及每条规则仅允许 `["ak.device.reanchor"]`。每个已声明方法产生至多一条规则，`rule_id` 为方法种类。
 

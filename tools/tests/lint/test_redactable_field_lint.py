@@ -137,6 +137,35 @@ class RedactableFieldLintTest(unittest.TestCase):
                           {k: v for k, v in obj.items() if k in compact[name]["properties"]})
             check(ref, dict(attrs, **{forbidden: {} if forbidden in ("metadata", "fields", "payload") else "leak"}), False)
 
+    def test_reserved_profile_bindings_and_relation_instance_id(self):
+        from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
+        base = REGISTRY.parent.parent
+        path = base / "fixtures/redaction-fixture.json"
+        sample = _load(path)["schema_validation_cases"][0]["instance"]
+        def check(ref, obj, valid):
+            lint = Lint()
+            check_json_instance_against_schema(lint, path, "binding", "schemas/" + ref, obj)
+            self.assertEqual(not lint.errors, valid, (ref, lint.errors[:1]))
+
+        payload = "event-payload.schema.json#/$defs/schema_define_state_payload"
+        reserved = _load(base / "schemas/event-payload.schema.json")["$defs"]["schema_define_state_payload"]["properties"]["value"]["properties"]["$id"]["not"]["enum"]
+        self.assertEqual(reserved, sorted(x["schema_id"] for x in _load(base / "registry/schema-registry.json")["schemas"]))
+        calendar = "ak.schema.calendar_event.v1"
+        custom = "ak.schema.test_custom.v1"
+        for schema_id, valid in [(calendar, False), ("ak.schema.strand.v1", False), (custom, True)]:
+            check(payload, {"value":{"$id":schema_id,"$schema":"https://json-schema.org/draft/2020-12/schema"}}, valid)
+            check("space.schema.json#/properties/schema_refs", [schema_id], valid)
+            check("strand.schema.json#/properties/schema_refs", [schema_id], valid or schema_id == calendar)
+        for refs in ([calendar,custom],[custom,calendar]):
+            check("strand.schema.json#/properties/schema_refs", refs, True)
+
+        subject = "current-state.schema.json#/$defs/relation_state_value"
+        active = dict(to_ref=sample["id"],created_at=sample["created_at"],created_by=sample["created_by"])
+        terminal = dict(state="tombstoned",state_changed_at=sample["state_changed_at"])
+        for value in (active,dict(active,**terminal),dict(to_ref=sample["id"],**terminal)):
+            check(subject, value, False)
+            check(subject, dict(value,id=sample["id"].replace(":strand:",":relation:")), True)
+
     def test_direct_subset_and_ascii_target(self):
         import re
         fixture = _load(REGISTRY.parent.parent / "fixtures/redaction-fixture.json")

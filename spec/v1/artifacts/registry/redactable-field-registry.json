@@ -246,6 +246,17 @@
     "merge": "erase-overrides",
     "subsequent_preserve": "strict_subset",
     "unlisted_target_paths": [],
-    "event_stub_schema_ref": "schemas/current-state.schema.json#/$defs/redacted_event_stub_view"
+    "event_stub_schema_ref": "schemas/current-state.schema.json#/$defs/redacted_event_stub_view",
+    "builtin_profiles": {
+      "strand": {
+        "ak.schema.calendar_event.v1": {
+          "caller_preservable_paths": [],
+          "erase_overrides": [
+            "metadata.fields.calendar"
+          ]
+        }
+      },
+      "space": {}
+    }
   }
 }

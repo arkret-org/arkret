@@ -69,22 +69,18 @@ POST /_arkret/edge/push/device-registrations/register
 ```json fragment
 {
   "request_id": "ak:request:01964137-0000-7000-8000-000000000001",
-  "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
   "push_gateway_url": "https://push.example.com/_arkret/edge/push/notify",
   "push_key": "fcm:eJx9k2...",
   "platform": "android",
-  "app_id": "com.arkret.client",
-  "display_name": "Alice's Pixel 9"
+  "app_id": "com.arkret.client"
 }
 ```
 | 字段 | 类型 | 必需 | 说明 |
 |------|------|------|------|
-| `device_id` | id:device | MUST | 设备的 typed id,形态为 `ak:device:<uuidv7>`(与 push-operations.schema.json `device_id` pattern 一致) |
 | `push_gateway_url` | string | MUST | 推送网关的 URL |
 | `push_key` | string | MUST | 设备在推送平台上的注册令牌 |
 | `platform` | string | SHOULD | `android`, `ios`, `web`, `desktop` |
 | `app_id` | string | SHOULD | 应用的包名 / Bundle ID |
-| `display_name` | string | MAY | 用户可读设备名 |
 | `visible_notification_opted_in` | boolean | optional（默认 false） | 同一已认证 Account/device 对 visible 通知的显式授权；仅由设备注册更新，不从 notify 取得。 |
 | `request_id` | RequestId | MUST | 同一注册意图持久复用 |
 | `event` | EventEnvelope | MUST | 当前设备签署的 `ak.device.push_route` active 事件，不含服务端派生目标。 |
@@ -94,6 +90,8 @@ POST /_arkret/edge/push/device-registrations/register
 Push registration 的作用域是认证 session 的完整 `AccountId`。客户端以同一 principal 在两个 Station 登录时，MUST 分别注册互不相关的 push route / `push_target_id`；服务端不得把一个账号的 push token 或伪名复制到另一个账号。self-service 注册请求不重复携带 `account_id`、`principal_id` 或 `recipient_id`，服务端必须从 session grant 取得 exact `AccountId`，并要求当前服务 DID 等于 `account_id.station_id`。
 
 注册和注销的操作登记均为 `actor_private_event`，事件类型为 `ak.device.push_route`。首次接纳时各写入一份私有原件；精确重试和未命中不改变登记类别。行为证据须核对同一账号和设备的私有原件、状态和版本差值，证明共享日志未新增路由事件，并覆盖本站已提交而网关超时后续办成功的情形。证据与日志不得携带令牌明文。
+
+注册意图 `PushRegisterDeviceIntent` 仅含必填的 `request_id`、`push_gateway_url`、`push_key` 和可选非空值 `platform`、`app_id`、`visible_notification_opted_in`。请求为该意图加必填 `event`，外层出现 `device_id`、`display_name` 或其他未知字段一律拒绝为 `422 schema_violation`。Station 必须核验 `event.payload.device_id == session.device_id`，并确认 `event.producer_proof.verification_method` 是当前 PCR 切面授权给该设备的有效签名钥。注册和注销都必须通过原签覆盖的 `registration_intent_digest` 绑定未落流的传输意图，禁止以仅核对设备或通道替代。
 
 **签署与提交顺序（注册和注销共用）**
 
@@ -130,7 +128,7 @@ POST /_arkret/edge/push/device-registrations/unregister
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `registration_id` | opaque string | required | 原注册响应中的确切安装号，账号与设备由当前会话确定 |
+| `registration_id` | opaque string | required | 原注册响应中的确切安装号，账号与设备由当前会话确定。安装号必须参与注销意图摘要并与当前安装逐字匹配，防止重装或轮换后迟到的注销请求误删新安装。 |
 | `event` | EventEnvelope | required | 当前设备签署的 `ak.device.push_route` 撤销事件，绑定本次原安装号。 |
 
 完成身份与事件签名校验后，Station 在通道锁内按原 `registration_id` 分派，必须先区分下列情况再决定是否检查版本。
@@ -142,6 +140,9 @@ POST /_arkret/edge/push/device-registrations/unregister
 成功响应固定为 HTTP 204 且没有 entity body；注册不存在或属于其他主体时也必须按同一幂等成功处理，零写入，不泄露安装归属。已知未决意图不得按缺失处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。 按原安装号精确重试，异主体统一无内容成功且零写入。已知未决不可当作缺失。签名替代收据及其原请求摘要能证明前驱已终结时无需重复撤销。不得清理后继。
 
 ### 3.3 Station 与 Push Gateway 的职责边界（normative）
+
+Station 必须核验 `response.push_target_id == request.push_target_id`，且 `outcomes[].registration_id` 与 `request.devices[].registration_id` 严格一一对应。二者共同标识通知结果。跨目标、重复或缺失的回执均按传输或协议错误处理，禁止计作 `accepted` 或 `duplicate`。
+
 
 设备注册和注销由认证 `AccountId.station_id` 对应的 Station 提供；Gateway 的服务身份、`service_signature` 或 `push_gateway` profile 不授予账号 self-service 注册权。Push 对 Station 仍是可选能力；声明 `ak.operation_bundle.station.push.v1` 时 MUST 同时实现 §3.1 与 §3.2，不提供 `notify`。`push_gateway` 角色通过 `ak.operation_bundle.push_gateway.http_notify.v1` 提供 §5 的 `notify`。同一部署可以同时运行两种角色，但 MUST 按 `ServiceDescribe.service_kind` 分别声明角色及操作束；共享进程或 URL 不合并两种授权。
 

@@ -65,7 +65,7 @@ reference-disclosure 要求。无权、未知或不可证明可披露的 endpoin
 该完整 row MUST 省略，不能将 locked stub、部分 Relation 或未授权 target-side reverse edge
 写入 canonical `entries[]`。重取旧 Snapshot 时也必须重新执行同一披露判定。
 
-**状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 object_redaction。其余状态按成员、scope 与各族附加门披露，通常状态来源修订可早于历史下界。私人 `sidecar_exchange_controls` 行承载加密业务控制，严格排除此豁免。H 在计算行数、排序、分页和摘要前滤除低于 Agent 本次 readable_floor 的全部控制行及修订元数据。
+**状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 `object_redaction`。安装时 MUST 按[当前状态规则](../sync/current-state.md)校验目标、断言和修订，直接从行内 `redacted_message` 或 `redacted_event_stub` 物化最小存根，不得依赖已扣留的原件或复原已擦除字段。其余状态按成员、scope 与各族附加门披露，通常状态来源修订可早于历史下界。私人 `sidecar_exchange_controls` 行承载加密业务控制，严格排除此豁免。H 在计算行数、排序、分页和摘要前滤除低于 Agent 本次 readable_floor 的全部控制行及修订元数据。
 `message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。按[最新载体及目标双重可读规则](../sync/current-state.md)判断。可读时获准活跃聚合的来源修订可早于下界，不附旧负载、原件或密钥。客户端先验清单、页、来源与目标，正文获准显示前不得展示关联。按原键移除，撤回、失权或过期即停显并清理可见关联。安装不推进历史水位。
 重取时逐页重验当前可披露范围，任一已承诺行不再可见则拒绝整次读取。
 承担归约职责的 Station 从 snapshot 边界之后的逐 stream tail 继续运行同一 typed reducer；普通客户端安装可信完整 typed current rows 与原子 checkpoint，再连续承接可信 current 更新，不新增领域归约职责。不得用 generic patch、

@@ -71,10 +71,16 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": {
-        "type": "string",
-        "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
+        "anyOf": [
+          {
+            "const": "ak.schema.calendar_event.v1"
+          },
+          {
+            "$ref": "./event-payload.schema.json#/$defs/schema_define_state_payload/properties/value/properties/$id"
+          }
+        ]
       },
-      "description": "Optional authoritative schema set for profile-defined metadata.fields subtrees. A plain Strand carries no profile subtree and omits this field entirely; when present it MUST list at least one profile schema id. The container self-schema ak.schema.strand.v1 MUST NOT appear here. Every listed profile schema and its metadata.fields namespace MUST co-occur in both directions: the ref without the subtree and the subtree without the ref are both schema_violation, evaluated on the post-patch object by the registered event-kind payload class and reducer. Current-v1 has no per-Event requirements.schema[] carrier.",
+      "description": "Optional authoritative schema set for profile-defined metadata.fields subtrees. A plain Strand carries no profile subtree and omits this field entirely; when present it MUST list at least one profile schema id. The container self-schema ak.schema.strand.v1 MUST NOT appear here. Every listed profile schema and its metadata.fields namespace MUST co-occur in both directions: the ref without the subtree and the subtree without the ref are both schema_violation, evaluated on the post-patch object by the registered event-kind payload class and reducer. Current-v1 has no per-Event requirements.schema[] carrier. Only ak.schema.calendar_event.v1 is an allowed built-in profile. A redacted Strand retains its refs but erases calendar content.",
       "$comment": "Bidirectional co-presence for concrete profiles is enforced in allOf below; see zh/models/strand-and-message.md."
     },
     "agent_participation": {

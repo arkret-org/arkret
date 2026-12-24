@@ -2700,7 +2700,7 @@
     },
     "object_redaction_value": {
       "type": "object",
-      "description": "Closed value of the object_redaction current state: the canonically sorted dot set of committed redaction assertions on one subject. The join is the keyed-set union of models/common-fields.md section 2. Both writers project keyed_set_add and neither removes a dot, because redaction is terminal and audit-sealed and a removal would erase the audit record of the redaction itself. models/event-and-patch.md section 4.2.4 fixes what this value depends on: the two target spellings of one event-derived token are two independent subjects that never merge, the ak:event: spelling trims that Event by preserve[] and MUST NOT move any object state, and several assertions may stand on one subject with no ordering rule. The object's own state=redacted and message.redaction_event_id stay where they are and MUST NOT be mirrored here.",
+      "description": "Immutable sorted assertion dots plus the current, replaceable projection of the subject. Verify identity, effective preserve intersection and revision at the containing row.",
       "required": [
         "assertions"
       ],
@@ -2713,9 +2713,29 @@
           },
           "maxItems": 65,
           "minItems": 1
+        },
+        "redacted_message": {
+          "$ref": "./message.schema.json",
+          "required": [
+            "revision_root_id"
+          ],
+          "properties": {
+            "state": {
+              "const": "redacted"
+            }
+          }
+        },
+        "redacted_event_stub": {
+          "$ref": "#/$defs/redacted_event_stub_view"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "redacted_message",
+          "redacted_event_stub"
+        ]
+      }
     },
     "current_object_redaction": {
       "type": "object",
@@ -2750,7 +2770,75 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
+      "x-arkret-name-role": "current_state",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "properties": {
+                  "target_ref": {
+                    "pattern": "^ak:message:[A-Za-z0-9_-]{44}$"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "required": [
+                  "redacted_message"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "not": {
+                  "required": [
+                    "redacted_message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "properties": {
+                  "target_ref": {
+                    "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "required": [
+                  "redacted_event_stub"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "not": {
+                  "required": [
+                    "redacted_event_stub"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "policy_value": {
       "$ref": "./event-payload.schema.json#/$defs/policy_set_state_payload/properties/value"
@@ -4659,6 +4747,7 @@
     "relation_state_value": {
       "type": "object",
       "required": [
+        "id",
         "to_ref"
       ],
       "properties": {

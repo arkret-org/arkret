@@ -49,7 +49,12 @@ class SnapshotProjection(unittest.TestCase):
                 self.assertTrue(removed)
                 self.assertFalse(removed & fields.keys())
                 self.assertEqual(removed | fields.keys(), shape["properties"].keys())
-                self.assertEqual(set(projected["required"]), set(shape["required"]) - removed)
+                required = set(shape["required"]) - removed
+                if kind == "relation":
+                    # The create shape omits the event-derived id. Every current
+                    # projection, including both terminal shapes, must retain it.
+                    required.add("id")
+                self.assertEqual(set(projected["required"]), required)
                 self.assertFalse(projected["additionalProperties"])
                 base = path + "#" + pointer
                 for name, field in fields.items():

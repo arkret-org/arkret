@@ -1,6 +1,7 @@
 """Mutation checks for push context binding and retired Describe fields."""
 
 import copy
+import hashlib
 import json
 import unittest
 from unittest.mock import patch
@@ -27,6 +28,31 @@ class PushTargetBoundaryTest(unittest.TestCase):
         with patch.object(gate, "load_json", side_effect=load):
             gate.check_push_target_boundary(lint)
         return lint.errors
+
+    def test_signed_registration_intent_matches_sdk_vector(self):
+        from tools.artifact_lint.fixtures import ARTIFACTS
+
+        schema = json.loads((ARTIFACTS / "schemas/push-operations.schema.json").read_text(encoding="utf-8"))
+        request = schema["$defs"]["push_register_device_request_body"]
+        intent = {
+            "request_id": "ak:request:01964137-0000-7000-8000-000000000001",
+            "push_gateway_url": "https://push.example",
+            "push_key": "provider-token",
+        }
+        self.assertFalse(request["additionalProperties"])
+        self.assertEqual(set(request["required"]), set(intent) | {"event"})
+        self.assertEqual(set(request["properties"]) - set(intent),
+                         {"event", "platform", "app_id", "visible_notification_opted_in"})
+
+        def digest(body):
+            envelope = {"body": body, "operation_id": "ak.edge.push.device_registration.command.register.v1"}
+            return hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+        expected = "25334344d097a402359faa0aa99078e5e510cd9db53609efdc2fd9bcd0fa3b46"
+        self.assertEqual(digest(intent), expected)
+        for mutation in [{"push_key": "new-token"}, {"visible_notification_opted_in": False},
+                         {"display_name": "phone"}, {"device_id": "ak:device:01904100-0000-7000-8000-000000000001"}]:
+            self.assertNotEqual(digest(intent | mutation), expected)
 
     def test_committed_material(self):
         self.assertEqual(self.run_gate(), [])

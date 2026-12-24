@@ -112,6 +112,8 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次 `series_pointer_revision` 只能为 `"1"`（`positive_uint64_decimal`），
   后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；备份列表的 active 分支 MUST 将当前行 `revision.commit_id` 原样投影为 `current_commit_id`，后继切换据此填写 `expected_commit_id`。同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择最新完整段载荷。必填 `expected_commit_id` 只在从未写入时为 null，之后必须匹配当前 revision.commit_id；快照不得附带历史段；
+- self 与 peer 的单条精确读支持 `{kind: "object_redaction", target_ref}`。同一 stream_ref 与 governance_generation 下核对当前读取资格和可见性，仅已提交且获准的行返回 present。未知、未撤回、不可见或失权均返回 not_found，严禁 never_written。快照与精确读投影一致。安装快照从已验证存根直接替换本地投影，不需要原件，不得恢复 message_revision。
+
 - self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。同切面先按原创建事实核身份、流和作用域，再核当前成员或代理权限、保留、撤回、历史窗口和实际最新载体，禁止回退旧修订。创建早于下界而最新改写恰在或晚于下界时，只要目标、创建头和载体可读即返回该改写。历史窗口按自身获准切面，禁止跨流比较位置或继承旧授权。扫描与精确读共用[改写创建信息](../models/content-types.md)。
 - `message_revision`：以 MessageId 选择 create / revise chain 的当前 accepted carrier；create 的 id
   由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取已验创建事实（可由改写的 creation_context 证明）、当前 carrier
@@ -130,6 +132,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `strand`：以 `strand_id` 选择 Strand；
   封闭 schema；`relation` 以封闭的 `payload.primary_conflict_domain`（single-component
   `canonical_json` composite）选择一个可直接写关系域，值是带 event-derived RelationId 的完整 Relation。
+  `value.id` 在活跃、普通墓碑和擦除墓碑中始终必填。治理站与副本在重放、快照导入导出、增量、self/peer 精确读及 SDK 反序列化时 MUST 校验该实例的创建事件派生 id，缺失时以 `schema_violation` 拒绝；禁止从域、终态修订或本地缓存补值。仅创建同域新实例时才替换 id。
   create/update/tombstone 都写同一 domain subject并由 payload 的 exact `expected_commit_id` CAS；
   relation identity 字段 create-lock。同 Realm、同起点、同种类的 replace 在同一 Commit 下核旧新域和双前像，tuple 旧行墓碑、新行激活，from 原记录归档且同键只写一次新值。其它换域操作必须分别 tombstone 旧值后 create 新值（见
   [`../models/relation.md` §6](../models/relation.md)）。这些族与 `strand` 是同一对象 current-value 形态。

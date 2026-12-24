@@ -161,11 +161,17 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 
 仅 Strand 和 Space 可扩展四项基础路径。治理站与副本从同 Realm 严格早于首次擦除位点的目标前态读取 `value.schema_refs`，不得采用调用者自报、Realm 默认值或浮动缓存。每项自定义绑定须解析为严格早于对象写入、同 Realm 已提交且 $id 不可变的 `current_schema_definition`。创建或修改绑定时验证定义已存在（缺依赖 409）、合并后含内置不超过 64 项（超限 422），失败零写入。目标不存在返回 404，缺失或无法验证定义绝不授权扩展，副本缺前置提交时因果挂起。无绑定无扩展。首次擦除后冻结绑定。
 
+协议保留 [Schema 注册表](../../artifacts/registry/schema-registry.json) 的全部 schema_id 与协议内置 $id。`ak.schema.define` 即使定义字节相同也不得使用保留 ID，`current_schema_definition` 不得出现同名行。对象创建／更新及擦除前态均须先按集合划分 `schema_refs`：Strand 仅允许内置 `ak.schema.calendar_event.v1`，Space 不允许内置项。抢注或绑定其他内置项均为 422 `schema_violation`，零写入。内置项直接使用协议定义，禁止查 Realm 表。其余 ID 按精确 $id 解析同 Realm 严格早于本次提交的定义，缺失返回 409 `dependency_missing`，零写入。分区和结果不受数组顺序影响。
+
+内置 Profile 不贡献可保留扩展路径，受管键视为显式声明且禁止保留。已绑定日历的 Strand 即使同时引用标注允许保留 calendar 的自定义定义，也须擦除 `metadata.fields.calendar`。请求保留该键因目标已提交的 Profile 约束而失败，返回 409 `failed_precondition`（`redaction_preserve_invalid_path`），零写入。静态非法路径仍为 422。
+
 - Strand 只识别 `properties.metadata.properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=strand_metadata_fields` 的子树根 `properties.<key>`，路径唯一为 `metadata.fields.<key>`。禁用 stage_reason、stage_note、stage_explanation、stage_comment、status。
 - Space 只识别 `properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=space_fields` 的子树根 `properties.<key>`，路径唯一为 `fields.<key>`，禁用 rank。
 - 键匹配 `^[a-z][a-z0-9_]{0,63}$`，禁止 encrypted_ 前缀、内容槽及顶层别名。擦除优先，至少一份定义声明，且所有同名声明必须显式 `preservable_on_redaction: true` 且均无 `redactable: true`。未声明者不参与，除非对应容器以 `additionalProperties: false` 排除该键。仅保留获准且实际存在的叶字段，无剩余叶则删整个容器。
 
 首次有效集为原始 preserve。之后每次提交的原始列表必须是前次有效集的严格真子集，重复、复列已剔除路径、空集后再提交均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）零写入拒绝。点序不等于提交序，可按集合大小重建严格包含链，交集即最终有效集。至多 65 条断言、64 + … + 0 = 2,080 项。按 1,024 个四字节码点的 reason 估算，无可选路径、Event、基础对象、满扩展 Strand 的整行预算分别为 5,385、13,075、21,728、450,896 B，语法包络 580,506 B。每次仍 MUST 实测整行 JCS 不超过 1,048,576 B。
+
+禁止将可收紧的元数据值写入原签撤回载荷或只增断言。仅在同一切面的 object_redaction_value 维护可替换存根。Message 目标必带 redacted_message，Event 目标必带 redacted_event_stub，二者互斥，其他目标均禁止。每次收紧重新投影并物理删除已剔除字段。
 
 成员同步、回填与跨站复制对已擦除 Event 和已撤回 Message 的 create/revise 原件只返回 `CommittedEventWithheldView`，保留 commit 及 event_disclosure.status=withheld，省略 event。禁止改写签名。非签名 `RedactedEventStubView` 仅有 event_id、kind、scope_ref、redaction_revision，actor_id 和 created_at 仅按当前保留集出现，禁止 payload、producer_proof。硬擦除前仅授权法律保留或合规审计可在本地隔离封存原签字节或验证存根。硬擦除销毁 payload 与 producer_proof，所有接口不可恢复。
 

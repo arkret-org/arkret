@@ -207,6 +207,8 @@ Realm 来自已验证 Event envelope。不同 Actor 的 `assigned_to` 因完整 
 
 每个 `(realm_id, primary_conflict_domain)` 只有一个 `relation` current state，value 是完整 Relation 对象并保留 event-derived RelationId。不存在第二组裁决 family，也不存在候选 heads、16 条诊断上限、17-head recovery、分页修复材料或显式组裁决操作。
 
+`current_relation.value.id` 在活跃行、普通墓碑及擦除墓碑中均 **MUST** 出现。创建或 replace 新边使用创建事件派生的 RelationId。普通 tombstone、replace 的旧域墓碑及 `ak.redaction` 必须原样保留同一实例的 id，只有同域再次合法创建或替换出新实例时才切换。冲突域可以复用，终态 revision 标识的是终结提交，二者均不得用于推导缺失 id。
+
 ### 6.2 Create / update / tombstone
 
 三种写入都在治理 Station 的同一 authority-commit transaction 内先比较 payload 的 `expected_commit_id`，再原子写入 domain 当前值：

@@ -709,6 +709,8 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 | `ak.redaction` 命中无活跃子依赖的 Space | `tombstoned` | `active` 或 `archived` | **是** |
 | `ak.redaction` 命中 ActorProfile | `redacted` | `active`（默认） | **是** |
 
+Message 存根的 id 与 revision_root_id 均等于目标，保留原 effective_scope、Realm 的 strand_id、首次 state_changed_at 与 redaction_event_id。Event 存根的 event_id 等于目标且 redaction_revision 等于外层 revision。更新断言与存根必须原子提交，归因和时间字段只保留来源实际具有且属于有效交集的项。
+
 Event 只扣留原件，不改变对象状态。首次擦除和历次合法收紧均在同一提交原子更新断言及目标物化行 revision。收紧不再迁移状态，保留首次 state_changed_at 和 redaction_event_id。按 [§4.2.4](event-and-patch.md) 精确裁剪，未保留的 created_at、created_by、updated_at、updated_by 或 actor_id 必须物理缺席，不得注入操作者、时间或占位值。保留骨架和拓扑引用。Space 和 Relation 的普通墓碑仍要求创建归因，须以同切面 object_redaction 行区分擦除，存在断言时拒绝任何多余字段。
 
 对象裁剪的条件和同事务写入见 [Strand lifecycle](strand-and-message.md#strand-lifecycle-合同入口)。

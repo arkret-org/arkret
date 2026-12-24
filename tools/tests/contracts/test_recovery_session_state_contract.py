@@ -189,6 +189,25 @@ class RecoverySessionStateContractTest(unittest.TestCase):
                     self.assertEqual(submit(other), 409)
 
 
+    def test_recovery_checkpoint_requires_closed_realm_stream_head(self) -> None:
+        from tools.artifact_lint.fixtures import ARTIFACTS, Lint, check_json_instance_against_schema
+        head = {
+            "stream_ref": {"kind": "realm", "realm_id": "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD"},
+            "stream_position": 7,
+            "commit_id": "ak:stream_commit:" + base64.urlsafe_b64encode(bytes([1]) + bytes([3]) * 32).decode(),
+        }
+        def errors(value):
+            lint = Lint()
+            check_json_instance_against_schema(lint, ARTIFACTS / "schemas/recovery-policy.schema.json",
+                "checkpoint", "schemas/recovery-policy.schema.json#/$defs/authority_stream_head", value)
+            return lint.errors
+
+        self.assertFalse(errors(head))
+        for bad in [{}, {"event_ids": []}, dict(head, observed_at="2026-10-01T00:00:00.000Z"),
+                    dict(head, stream_ref=dict(head["stream_ref"], kind="realm_control")),
+                    *[{k: v for k, v in head.items() if k != field} for field in head]]:
+            self.assertTrue(errors(bad), bad)
+
     def test_publication_snapshot_agrees_with_sdk_vectors(self) -> None:
         # This fixture contains only ASCII strings and small integers, so
         # compact sorted JSON equals its RFC 8785 canonical encoding.

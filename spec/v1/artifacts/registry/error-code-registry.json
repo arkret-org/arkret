@@ -1571,7 +1571,7 @@
       "applies_to": [
         "event_envelope"
       ],
-      "description": "A redaction preserve path is outside the target caller_preservable_paths set. Reject with schema_violation before writing.",
+      "description": "Reject a statically ineligible preserve path with 422 schema_violation. A path vetoed by the target’s active built-in profile at the committed pre-state instead fails with 409 failed_precondition. Neither case writes.",
       "status": "active"
     },
     {

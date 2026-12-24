@@ -63,6 +63,10 @@ invoke 按完整 caller 和实际动作／资源匹配；调用人无权时不�
 
 ## 3. 可执行审批与申请生命周期
 
+每个 `management_review_requirement` 的 `approver_actor_ids` 必须包含 1 至 8 个可识别且 principal 互异的 Actor。即使 Account 或 Station 不同，同一签名 principal 也不得重复列入。`min_approver_count` 必须为 1 至名单长度的整数。默认审核与逐规则审核一律适用，违反时 `ak.policy.set` 返回 422 `schema_violation`，零写入。
+
+每个 Realm 在同一接纳事务中分别计算 `policy_kind` 为 `agent` 与 `applet` 的活跃 Policy，每族至多 6 个不同 `policy_id`，跨 scope 合计。已满时仍允许按原 CAS 条件更新既有 Policy。新增第 7 个活跃 Policy 返回 409 `failed_precondition`，reason 为 `state_entry_limit_exceeded`，整笔零写入。仅在正式停用或移除生效后释放名额。单个业务 Event 只匹配一族，且不同时触发 List WIP，故管理审批与授权、治理两层叠加最坏需要 8 + 8 + 6 × 8 = 64 票，见 [审批签名 §9.2](./constraint-schema.md)。
+
 只有 join、publish、create_bot、map_ghost 支持本管理族的 require_review；其它管理操作 **MUST NOT** 配置
 require_review，须用可直接执行的 allow／deny／quarantine 或动作自身已登记审批合同。
 Agent join 与 publish 用完整已 producer 签署的 `ak.member.state`／`ak.agent.interaction.set` Event 作为候选，

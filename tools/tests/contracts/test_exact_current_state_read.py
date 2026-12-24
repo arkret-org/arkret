@@ -84,6 +84,72 @@ class ExactCurrentStateReadTest(unittest.TestCase):
             validator = Draft202012Validator({"$ref": self.schema["$id"] + "#/$defs/" + fragment}, registry=self.resource_registry)
             self.assertEqual(case["expect_valid"], not list(validator.iter_errors(case["instance"])), case["name"])
 
+    def test_withheld_redaction_snapshot_and_scan_converge(self):
+        snapshot = json.loads((ARTIFACTS / "schemas/realm-state-snapshot.schema.json").read_bytes())
+        entries = Draft202012Validator(
+            {"$ref": snapshot["$id"] + "#/$defs/snapshot_page/properties/entries"},
+            registry=self.resource_registry,
+        )
+        cases = {c["case_id"]: c["instance"] for c in self.fixture["schema_validation_cases"]}
+        for kind, member, removed in [
+            ("message", "redacted_message", "created_by"),
+            ("event", "redacted_event_stub", "actor_id"),
+        ]:
+            exact = cases[f"redaction_{kind}_present"]
+            request = cases[f"redaction_{kind}_request"]
+            row = exact["current_state"]
+            self.assertEqual([], list(entries.iter_errors([row])))
+            requester = self.fixture["request"]["selector"]["primary_conflict_domain"]["to_ref"]["account_id"]
+            self.validate_fragment("peer_exact_current_state_read_request_body", {
+                "realm_id": request["stream_ref"]["realm_id"],
+                "requester_account_id": requester,
+                "selector": request["selector"],
+            })
+            self.assertEqual(request["selector"], row["selector"])
+            self.assertEqual(request["stream_ref"], exact["effective_stream_head"]["stream_ref"])
+            value = row["value"]
+            assertions = value["assertions"]
+            self.assertEqual(sorted(a["tag_id"] for a in assertions), [a["tag_id"] for a in assertions])
+            first, tightened = sorted(assertions, key=lambda a: -len(a["value"]["preserve"]))
+            self.assertEqual(set(first["value"]["preserve"]), {"created_at", removed})
+            self.assertEqual(tightened["value"]["preserve"], ["created_at"])
+            for assertion in assertions:
+                target = assertion["value"].get("message_id", assertion["value"].get("target_ref"))
+                self.assertEqual(target, row["selector"]["target_ref"])
+            stub = value[member]
+            self.assertIn("created_at", stub)
+            self.assertNotIn(removed, stub)
+            if kind == "message":
+                self.assertEqual(first["tag_id"], stub["redaction_event_id"] + ":0")
+                self.assertEqual(stub["id"], stub["revision_root_id"])
+                self.assertEqual(stub["id"], row["selector"]["target_ref"])
+                self.assertIn("strand_id", stub)
+            else:
+                self.assertEqual(stub["redaction_revision"], row["revision"])
+                self.assertEqual(stub["event_id"], row["selector"]["target_ref"])
+
+            # A withheld prefix supplies no create/revise bytes. Each replay
+            # step can consume only a covered dot from the same exact scope.
+            def recover(result, position, tag):
+                if result.get("status") != "present" or result["governance_generation"] != exact["governance_generation"]:
+                    return None
+                current = result["current_state"]
+                if result["effective_stream_head"]["stream_ref"] != request["stream_ref"] or current["selector"] != request["selector"]:
+                    return None
+                if not position <= current["revision"]["stream_position"] <= result["effective_stream_head"]["stream_position"]:
+                    return None
+                if not any(a["tag_id"] == tag for a in current["value"]["assertions"]):
+                    return None
+                return current["value"][member]
+
+            for pos, assertion in [(11, first), (12, tightened)]:
+                self.assertEqual(stub, recover(exact, pos, assertion["tag_id"]))
+            self.assertIsNone(recover(exact, 13, first["tag_id"]))
+            self.assertIsNone(recover(exact, 11, first["tag_id"][:-1] + "1"))
+            self.assertIsNone(recover({"status": "not_found"}, 11, first["tag_id"]))
+            self.assertIsNone(recover(dict(exact, governance_generation="5"), 11, first["tag_id"]))
+            self.assertIsNone(recover(dict(exact, effective_stream_head={"stream_ref": {}}), 11, first["tag_id"]))
+
     def test_operation_is_closed_and_read_only(self):
         operation = next(
             row

@@ -27,9 +27,6 @@
     }
   ],
   "$defs": {
-    "device_id": {
-      "$ref": "./account-operations.schema.json#/$defs/device_id"
-    },
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
@@ -325,16 +322,12 @@
     "push_register_device_request_body": {
       "type": "object",
       "required": [
-        "device_id",
         "push_gateway_url",
         "push_key",
         "request_id",
         "event"
       ],
       "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
         "push_gateway_url": {
           "allOf": [
             {
@@ -360,9 +353,6 @@
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
           ]
-        },
-        "display_name": {
-          "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
         "visible_notification_opted_in": {
           "type": "boolean",

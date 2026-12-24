@@ -505,19 +505,16 @@
         "schema_ref": "schemas/push-operations.schema.json#/$defs/push_register_device_request_body",
         "schema_kind": "object",
         "required": [
-          "device_id",
           "push_gateway_url",
           "push_key",
           "request_id",
           "event"
         ],
         "properties": [
-          "device_id",
           "push_gateway_url",
           "push_key",
           "platform",
           "app_id",
-          "display_name",
           "visible_notification_opted_in",
           "request_id",
           "event"

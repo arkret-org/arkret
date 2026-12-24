@@ -66,3 +66,5 @@ across locales; they may be consumed directly regardless of reading language.
 This page exists only to orient English readers. Do not cite it, or any
 `/en/...` route, as an English normative contract — the normative text lives in
 `zh/` and `artifacts/`.
+
+[Approval capacity](../zh/authz/constraint-schema.md) permits 64 signatures per ordinary Event submission. A List move may need 17. [Managed governance](../zh/authz/managed-governance.md) limits each Realm to six active policies per family and eight distinct principals per review roster. Applet revoke items, MLS Commit submissions and organization genesis signer facts each retain a limit of 16.
