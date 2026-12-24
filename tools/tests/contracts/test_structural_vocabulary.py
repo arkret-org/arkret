@@ -1,6 +1,7 @@
 """Check that compact grammar tokens cannot outlive their exact authority."""
 import copy
 import json
+import re
 import unittest
 from unittest.mock import patch
 
@@ -64,6 +65,23 @@ class FixedRegistryMetadataTest(unittest.TestCase):
             "content_encryption_contract": {"schemes": [], "strategies": []},
             "operation_registry": {"operations": []},
         }
+
+    def test_registry_schema_pointers_resolve(self):
+        # Registry metadata is outside the JSON Schema $ref graph. Check
+        # references to individual definitions here as well.
+        schemas = {}
+        pattern = re.compile(r'"((?:schemas/)?[A-Za-z0-9._-]+\.schema\.json)#(/[^"\s]+)"')
+        for registry in sorted((prose.ARTIFACTS / "registry").glob("*.json")):
+            for path, pointer in sorted(set(pattern.findall(registry.read_text("utf-8")))):
+                with self.subTest(registry=registry.name, path=path, pointer=pointer):
+                    name = path.removeprefix("schemas/")
+                    if name not in schemas:
+                        schema = prose.ARTIFACTS / "schemas" / name
+                        schemas[name] = json.loads(schema.read_text("utf-8"))
+                    node = schemas[name]
+                    for token in pointer[1:].split("/"):
+                        key = token.replace("~1", "/").replace("~0", "~")
+                        node = node[int(key) if isinstance(node, list) else key]
 
     def test_current_registered_metadata_is_snake_case(self):
         for name in ("contract-registry.json", "content-encryption-registry.json"):
