@@ -10,7 +10,7 @@ MAXIMUM = 2048 * LIMIT
 ROW = 1_048_576
 CALL_ROW = 4_190_000
 CALL_RESERVE = 2 * (CALL_ROW + 1) + ROW + 1
-BRAKES = {"realm_freeze", "realm_archive", "realm_tombstone"}
+BRAKES = {"realm_lifecycle", "realm_tombstone"}
 CALL_LARGE = {"call_roster", "call_moderation"}
 
 

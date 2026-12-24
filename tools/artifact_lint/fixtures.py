@@ -1619,7 +1619,7 @@ def _recompute_derived_relation(
             wrong("proof signature output MUST be a string")
             return
         signature_segment = output
-        signing_input = canonical_json(inputs["binding_object"])
+        signing_input = inputs["binding_object"]["context"] + "\n" + canonical_json(inputs["binding_object"])
         try:
             signature = base64.urlsafe_b64decode(
                 signature_segment + "=" * (-len(signature_segment) % 4)
@@ -5783,7 +5783,6 @@ BINDING_MEMBERS = (
     "next_epoch",
     "key_access_revision",
 )
-SIDECAR_BINDING_MEMBERS = ("participant_authority_digest",)
 MLS_BINDING_MAX_INPUT_BYTES = 16384
 MLS_BINDING_MAX_NESTING_DEPTH = 8
 MLS_BINDING_MAX_COLLECTION_ITEMS = 64
@@ -5800,33 +5799,22 @@ def _cbor_text(value: str) -> bytes:
 def _deterministic_member_order() -> list[str]:
     """RFC 8949 section 4.2.1 orders map keys by their encoded bytes."""
 
-    members = BINDING_MEMBERS + SIDECAR_BINDING_MEMBERS
+    members = BINDING_MEMBERS
     return [name for _, name in sorted((_cbor_text(name), name) for name in members)]
 
 
 def _binding_member_violation(value: Any, private_realm: str) -> str | None:
-    """Scope-bound member set of a decoded binding.
-
-    Five members are shared by every scope; only the participant digest is
-    Sidecar-specific. The removed reference array is never accepted.
-    """
+    """All effective scopes use the same five-field binding."""
 
     if not isinstance(value, dict):
         return "unsupported_major_type"
     members = set(value)
     if "authority_stream_head" in members:
         return "authority_stream_head_forbidden"
-    if members - set(BINDING_MEMBERS) - set(SIDECAR_BINDING_MEMBERS):
+    if members - set(BINDING_MEMBERS):
         return "unknown_member"
     if set(BINDING_MEMBERS) - members:
         return "missing_member"
-    scope = value.get("effective_scope")
-    is_sidecar = isinstance(scope, dict) and scope.get("kind") == "realm" and scope.get("realm_id") == private_realm
-    present = members & set(SIDECAR_BINDING_MEMBERS)
-    if is_sidecar and present != set(SIDECAR_BINDING_MEMBERS):
-        return "sidecar_member_missing"
-    if not is_sidecar and present:
-        return "non_sidecar_carries_sidecar_member"
     return None
 
 
@@ -5941,77 +5929,6 @@ def _decode_binding(hex_text: str) -> tuple[Any, str | None]:
     return value, None
 
 
-def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str, Any]) -> None:
-    """Check the sole local digest projection, never native authorization."""
-    reference = "schemas/agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage"
-    schema_path = ARTIFACTS / "schemas/agent-operations.schema.json"
-    document = load_json(lint, schema_path)
-    schema = (document or {}).get("$defs", {}).get("sidecar_participant_authority_preimage", {})
-    members = ["domain", "realm_id", "source_realm_id", "controller_account_id", "controller_join_event_id", "desired_agents", "sidecar_kind", "solo_intent_event_id"]
-    properties = schema.get("properties", {})
-    agents = properties.get("desired_agents", {})
-    item = agents.get("items", {})
-    if (schema.get("required") != members[:4] + ["sidecar_kind"] or list(properties) != members
-            or schema.get("else", {}).get("required") != ["desired_agents", "controller_join_event_id"]
-            or schema.get("then", {}).get("required") != ["solo_intent_event_id"]
-            or schema.get("additionalProperties") is not False
-            or properties.get("domain", {}).get("const") != "ak.sidecar.participant_authority.v1"
-            or properties.get("controller_account_id", {}).get("$ref") != "./common-ids.schema.json#/$defs/account_id"
-            or "maxItems" in agents
-            or item.get("required") != ["agent_account_id", "agent_join_event_id", "admission_generation"]
-            or list(item.get("properties", {})) != ["agent_account_id", "agent_join_event_id", "admission_generation"]
-            or item.get("additionalProperties") is not False):
-        lint.fail(schema_path, "Sidecar participant preimage must retain the distinct project and solo branches, without a business count cap")
-    context = (document or {}).get("$defs", {}).get("sidecar_mls_context", {})
-    if "authority_stream_head" in context.get("properties", {}):
-        lint.fail(schema_path, "Sidecar view must not retain the removed authority reference array")
-    vectors = data.get("participant_authority", {})
-    if vectors.get("schema_ref") != reference:
-        lint.fail(path, "Sidecar participant preimage must name its sole schema owner")
-    samples = vectors.get("samples", [])
-    if not isinstance(samples, list):
-        lint.fail(path, "Sidecar participant samples must be a list")
-        return
-    decoded = {}
-    for index, sample in enumerate(samples):
-        try:
-            raw = sample["preimage_utf8"]
-            preimage = json.loads(raw)
-            encoded = canonical_json(preimage).encode("utf-8")
-            if raw.encode("utf-8") != encoded:
-                raise ValueError("preimage is not canonical JSON")
-            digest = "sha256:" + hashlib.sha256(encoded).hexdigest()
-            if sample["expected"] != digest:
-                raise ValueError("stale participant digest")
-            ids = [canonical_json(entry["agent_account_id"]) for entry in preimage["desired_agents"]]
-            if ids != sorted(set(ids), key=lambda value: value.encode("utf-8")):
-                raise ValueError("desired agent IDs must be sorted and unique across incarnations")
-            decoded[sample["name"]] = (preimage, digest)
-        except (KeyError, TypeError, ValueError) as error:
-            lint.fail(path, f"Sidecar participant sample[{index}]: {error}")
-            continue
-        check_json_instance_against_schema(lint, path, f"participant sample[{index}]", reference, preimage)
-    names = {"baseline", "agent_rejoin", "empty_desired"}
-    if set(decoded) != names or len(samples) != len(names):
-        lint.fail(path, "Sidecar participant vectors must cover baseline, Agent rejoin and empty desired")
-        return
-    baseline, digest = decoded["baseline"]
-    for name in ("agent_rejoin",):
-        changed, changed_digest = decoded[name]
-        if changed_digest == digest:
-            lint.fail(path, "Sidecar member incarnation change must change the participant digest")
-        restored = copy.deepcopy(changed)
-        restored["desired_agents"][0]["agent_join_event_id"] = baseline["desired_agents"][0]["agent_join_event_id"]
-        if restored != baseline:
-            lint.fail(path, "Sidecar rejoin vector must isolate a join change with unchanged participant IDs")
-    if decoded["empty_desired"][0]["desired_agents"]:
-        lint.fail(path, "Sidecar empty desired vector must permit controller-only bootstrap")
-    sidecar = next((item for item in data.get("cases", [{}])[0].get("accepted", [])
-                    if item.get("name") == "sidecar_scope_commit"), {})
-    if sidecar.get("binding", {}).get("participant_authority_digest") != digest:
-        lint.fail(path, "Sidecar binding bytes must carry the computed participant digest")
-
-
 def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     """Close the one scope-bound MLS binding across bytes, schema and carriers."""
 
@@ -6019,7 +5936,6 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     data = load_json(lint, path)
     if not isinstance(data, dict):
         return
-    _check_sidecar_participant_authority(lint, path, data)
     vector_id = "ak.vector.mls.governance_binding_closure.v1"
     epoch_vector_id = "ak.vector.mls.governance_epoch_binding.v1"
     if data.get("covers_vectors") != [vector_id, epoch_vector_id]:
@@ -6069,7 +5985,8 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     }
     if {item.get("name") for item in accepted if isinstance(item, dict)} != accepted_names:
         lint.fail(path, f"accepted samples must be exactly {sorted(accepted_names)}")
-    private_realm = json.loads(data["participant_authority"]["samples"][0]["preimage_utf8"])["realm_id"]
+    private_realm = next((sample.get("binding", {}).get("effective_scope", {}).get("realm_id")
+                          for sample in accepted if sample.get("name") == "sidecar_scope_commit"), None)
     seen_scope_kinds: set[str] = set()
     for index, sample in enumerate(accepted):
         if not isinstance(sample, dict):
@@ -6113,11 +6030,9 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     member_set_violations = {
         "unknown_member",
         "missing_member",
-        "sidecar_member_missing",
-        "non_sidecar_carries_sidecar_member",
         "authority_stream_head_forbidden",
     }
-    schema_expressible_violations = member_set_violations - {"sidecar_member_missing", "non_sidecar_carries_sidecar_member"}
+    schema_expressible_violations = member_set_violations
     seen: set[str] = set()
     for index, sample in enumerate(samples):
         if not isinstance(sample, dict):
@@ -6169,8 +6084,6 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     for required in (
         "unknown_member",
         "missing_member",
-        "sidecar_member_missing",
-        "non_sidecar_carries_sidecar_member",
         "authority_stream_head_forbidden",
         "indefinite_length_map",
         "non_minimal_integer",
@@ -6240,29 +6153,11 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
 
     schema_path = ARTIFACTS / "schemas" / "event-payload.schema.json"
     schema = load_json(lint, schema_path)
-    expected_sidecar_handshake = {
-        "effective_scope_kinds": ["realm"],
-        "verified_realm_purposes": ["sidecar"],
-        "proposal_wire_format": "mls_public_message",
-        "commit_wire_format": "mls_public_message",
-        "secret_mac_verification_role": "member",
-        "participant_authority_binding": "own_station_digest_with_membership_incarnations",
-        "consumed_proposal_provenance": "inline_signed_commit",
-        "handshake_disclosure": "sidecar_authorized_only",
-        "application_and_welcome_protection": "unchanged",
-        "creator_bootstrap_transaction": "excluded",
-        "native_authority_role": "controller_owning_station",
-        "native_gate_carrier": "local_or_existing_authority_forward",
-        "membership_and_rfc_role": "scope_governance_station",
-        "membership_cut": "governance_acceptance",
-        "remote_native_recomputation": "forbidden",
-        "private_pcr_disclosure": "forbidden",
-        "membership_history_source": "original_mls_acceptance_provenance",
-    }
-    if (schema or {}).get("x-arkret-sidecar-handshake-contract") != expected_sidecar_handshake:
-        lint.fail(schema_path, "Sidecar handshake must preserve its PublicMessage, member-MAC, own-Station native, governance-cut and restricted-disclosure contract")
-    if ((schema or {}).get("x-arkret-public-handshake-contract") or {}).get("effective_scope_kinds") != ["realm"]:
-        lint.fail(schema_path, "Sidecar handshake must remain separate from the Realm contract")
+    public = (schema or {}).get("x-arkret-public-handshake-contract", {})
+    if (public.get("effective_scope_kinds") != ["realm"] or public.get("secret_mac_verification_role") != "member"
+            or public.get("commit_wire_format") != "mls_public_message"
+            or public.get("handshake_disclosure") != "no_additional_disclosure"):
+        lint.fail(schema_path, "All Realm purposes require common public handshake verification")
     definitions = schema.get("$defs", {}) if isinstance(schema, dict) else {}
     binding_schema = definitions.get("mls_governance_binding")
     if not isinstance(binding_schema, dict):
@@ -6281,15 +6176,9 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
                 lint.fail(schema_path, f"mls_governance_binding.{field} must be uint64")
         if "authority_stream_head" in binding_schema.get("properties", {}):
             lint.fail(schema_path, "Sidecar must not reintroduce its removed reference array")
-        expected_rule = {
-            "if": {"properties": {"effective_scope": {"properties": {"kind": {"const": "call"}}}}},
-            "then": {"not": {"anyOf": [{"required": [member]} for member in SIDECAR_BINDING_MEMBERS]}},
-        }
-        if not any(rule.get("then") == expected_rule["then"] and rule.get("if", {}).get("properties", {}).get(
-                "effective_scope", {}).get("properties", {}).get("kind", {}).get("const") == "call"
-                for rule in binding_schema.get("allOf", [])):
-            lint.fail(schema_path, "Call must reject the private participant digest")
-        if schema["x-arkret-public-handshake-contract"].get("verified_realm_purposes") != ["collaboration", "direct_conversation"]:
+        if set(binding_schema.get("properties", {})) != set(BINDING_MEMBERS):
+            lint.fail(schema_path, "No scope-specific fields may be added to the MLS binding")
+        if public.get("verified_realm_purposes") != ["collaboration", "direct_conversation", "sidecar"]:
             lint.fail(schema_path, "Public handshake requires verified business Realm purposes")
 
     extension_path = ARTIFACTS / "registry" / "mls-extension-registry.json"
@@ -6358,7 +6247,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
     if set(metadata) != {"version", "content_type", "encryption_profile", "encryption_context"}:
         lint.fail(fixture_path, "Encrypted Envelope payload_metadata must be the minimal wire projection")
     context = metadata.get("encryption_context")
-    if not isinstance(context, dict) or set(context) != {"epoch", "group_state_event_id", "content_key_salt", "root_ref", "key_commitment", "protection"}:
+    if not isinstance(context, dict) or set(context) != {"epoch", "group_state_event_id", "content_key_salt", "root_ref", "key_commitment"}:
         lint.fail(fixture_path, "Encrypted Envelope standard MLS context must omit duplicated AAD inputs and counter")
     canonical_metadata = canonical_json(metadata)
     if vector.get("expected_metadata_canonical_bytes_utf8") != canonical_metadata:
@@ -6430,12 +6319,11 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         "content_key_salt",
         "root_ref",
         "key_commitment",
-        "protection",
     ]:
         lint.fail(
             fixture_path,
             "Encrypted Envelope vector must declare encryption_context_members.required as "
-            "[epoch, group_state_event_id, content_key_salt, root_ref, key_commitment, protection]",
+            "[epoch, group_state_event_id, content_key_salt, root_ref, key_commitment]",
         )
     elif context_members.get("registered_optional") != ["routing_context"]:
         lint.fail(
@@ -6965,7 +6853,7 @@ def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> No
         if len(signature) != 64 or base64.urlsafe_b64encode(signature).decode().rstrip("=") != encoded:
             raise ValueError("non-canonical disclosure signature")
         controller = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
-        Ed25519PublicKey.from_public_bytes(controller).verify(signature, canonical_json(binding).encode("utf-8"))
+        Ed25519PublicKey.from_public_bytes(controller).verify(signature, b"ak.agent_requested_scope_disclosure_proof.v1\n" + canonical_json(binding).encode("utf-8"))
     except (InvalidSignature, ValueError, KeyError, TypeError, AttributeError) as exc:
         lint.fail(path, f"Agent scope disclosure proof is invalid: {exc}")
 
@@ -7001,7 +6889,7 @@ def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
         expected = canonical_json(transcript)
         if case.get("canonical_transcript_json") != expected or case.get("public_key_digest") != public_key_digest:
             lint.fail(path, "Agent runtime claim transcript or raw-key digest drifted")
-        Ed25519PublicKey.from_public_bytes(key).verify(signature, expected.encode("utf-8"))
+        Ed25519PublicKey.from_public_bytes(key).verify(signature, b"ak.agent_runtime_key_claim_proof.v1\n" + expected.encode("utf-8"))
     except (InvalidSignature, ValueError, KeyError) as exc:
         lint.fail(path, f"Agent runtime claim has invalid target-bound signature: {exc}")
 
@@ -7261,7 +7149,7 @@ def websocket_signal_fixture_digest_error(frame: Any) -> str | None:
             binding["sender_device_id"] = envelope["sender_device_id"]
         binding["envelope_digest"] = sha256_text(canonical_json({k:v for k,v in envelope.items() if k != "proof"}))
         public = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(key["public_key_base64url"] + "=="))
-        public.verify(base64.urlsafe_b64decode(proof["signature"] + "=="), canonical_json(binding).encode())
+        public.verify(base64.urlsafe_b64decode(proof["signature"] + "=="), b"ak.signal_proof.v1\n" + canonical_json(binding).encode())
     except (KeyError, TypeError, ValueError, InvalidSignature):
         return "Signal proof.envelope_digest reconstruction or signature failed"
 

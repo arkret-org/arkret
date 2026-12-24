@@ -37,7 +37,7 @@ Kernel 仅包含下列安全原语：
 7. self sync、peer federation 与 dependency fetch；
 8. Blob descriptor、上传/下载与内容 digest；
 9. Extension Manifest 的装载、隔离和资源约束；
-10. `RecoveryTransaction` 与 `SecurityRotationTransaction`。
+10. `RecoveryTransaction`。
 
 Kernel Event Envelope 不登记普通产品对象的寻址规则。新增应用 payload type MUST NOT 修改
 Kernel Event、authority-commit 或 federation schema。

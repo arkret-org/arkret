@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'spec/v1/artifacts/fixtures'
 NAMES = ['applet-registration-epoch-fixture.json', 'handle-claim-kat.json',
          'encoding-fixture.json', 'blob-content-key-fixture.json', 'mls-roster-client-roles-fixture.json',
-         'websocket-binding-fixture.json', 'expected-state-digest-kat-fixture.json',
+         'websocket-binding-fixture.json', 
          'did-binding-digest-fixture.json']
 
 
@@ -165,15 +165,26 @@ def build(name, source):
         transcript.update({k: proof[k] for k in ('domain','audience') if k in proof})
         signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         frame['delivery_authority']['key']['public_key_base64url'] = b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
-        proof['signature'] = b64(signer.sign(canonical(transcript).encode()))
+        proof['signature'] = b64(signer.sign(b'ak.signal_proof.v1\n' + canonical(transcript).encode()))
         case['wire_utf8'] = canonical(frame)
-    elif name == 'expected-state-digest-kat-fixture.json':
-        # current-state.md section 2: no domain prefix, just the canonical
-        # complete frozen value. The independent SDK runner still rebuilds
-        # each family's digest_input_value from its source assertions.
-        for case in result['cases']:
-            case['canonical_utf8'] = canonical(case['digest_input_value'])
-            case['expected_digest'] = sha(case['canonical_utf8'])
+        from tools.generators.lib.recovery_commit_kat import SEED, digest, jcs
+        row = next(r for r in result['frame_schema_cases'] if r['name'] == 'events_data')
+        original = row['wire_utf8']
+        frame = json.loads(original)
+        event = frame['payload']['payload']['event']
+        proof = event['producer_proof']
+        key = Ed25519PrivateKey.from_private_bytes(SEED)
+        if b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)) != result['event_filter_basis']['verification_keys'][proof['verification_method']]:
+            raise ValueError("wrong WebSocket test key")
+        body = {k:v for k,v in event.items() if k not in ('producer_proof','event_id')}
+        binding = dict(context="ak.event_proof.v1", event_digest=digest(body),
+                       actor_id=body['actor_id'], verification_method=proof['verification_method'],
+                       created_at=proof['created_at'])
+        proof['signature'] = b64(key.sign(b'ak.event_proof.v1\n' + jcs(binding)))
+        row['wire_utf8'] = canonical(frame)
+        for negative in result['wire_negative_cases']:
+            if negative.get('wire_utf8') == original:
+                negative['wire_utf8'] = row['wire_utf8']
     return result
 
 

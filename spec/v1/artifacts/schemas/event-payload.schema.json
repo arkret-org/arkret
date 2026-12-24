@@ -202,11 +202,17 @@
             }
           ]
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
         "expected_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -487,30 +493,6 @@
           "$ref": "#/$defs/timestamp",
           "description": "Optional: absent means the key authorization is non-expiring and governed solely by revocation (ak.agent.key.revoke / lifecycle cascade)."
         },
-        "supersedes": {
-          "type": "array",
-          "description": "Exact complete signed active authorization basis at first acceptance, sorted byte-lexicographically by (key_id, authorized_event_id). Each original accepted authorization Event identifies its immutable add dot; the verifier independently checks its covering StreamCommit, relevant typed current revision and current active set in the same confirmation transaction. No separate expected_commit_id wire member exists for this family. Omit exactly when the active set is empty; after revoke, reattach follows the registered fresh pairing and activation fence. Same-key reauthorization requires a current active key and names every old dot. Remove observed old-key typed results atomically and add one replacement; stale basis fails closed, and historical rows or prior pairing receipts never restore a revoked key.",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "required": [
-              "key_id",
-              "authorized_event_id"
-            ],
-            "properties": {
-              "key_id": {
-                "$ref": "#/$defs/agent_key_id"
-              },
-              "authorized_event_id": {
-                "$ref": "#/$defs/event_id",
-                "x-arkret-preimage-commitment": "fixed_event"
-              }
-            },
-            "additionalProperties": false
-          },
-          "maxItems": 256
-        },
         "revocation_check_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "Optional freshness source for revocation checking. When expires_at is absent, authorization lifetime is governed by the canonical revocation chain and lifecycle cascade; this field may identify the freshness source used for that check."
@@ -559,7 +541,7 @@
     },
     "agent_key_id": {
       "type": "string",
-      "description": "Stable non-typed signing-key selector within the exact Agent. The same terminal governs authorize, revoke, supersedes, current authorization, authority evidence and current selector. Preserve the literal DID URL or local token vocabulary; require 1 to 256 Unicode code points and exclude the ak: typed-ID namespace. Prefer the DID URL verification method id when it fits this bound; verification_method remains its independent DID URL carrier. The selector alone grants no authority.",
+      "description": "Stable non-typed signing-key selector within the exact Agent. The same terminal governs authorize, revoke, current authorization, authority evidence and current selector. Preserve the literal DID URL or local token vocabulary; require 1 to 256 Unicode code points and exclude the ak: typed-ID namespace. Prefer the DID URL verification method id when it fits this bound; verification_method remains its independent DID URL carrier. The selector alone grants no authority.",
       "minLength": 1,
       "maxLength": 256,
       "not": {
@@ -934,7 +916,8 @@
       "type": "object",
       "description": "Partition controls by verified private Realm and target Strand. Preserve independent Event dots. Validate request and exchange after decryption.",
       "required": [
-        "strand_id"
+        "strand_id",
+        "encrypted_payload"
       ],
       "properties": {
         "strand_id": {
@@ -942,57 +925,9 @@
         },
         "encrypted_payload": {
           "$ref": "#/$defs/encrypted_envelope"
-        },
-        "plaintext_control": {
-          "$ref": "./sidecar-exchange-control.schema.json"
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
-      "additionalProperties": false,
-      "oneOf": [
-        {
-          "required": [
-            "plaintext_control"
-          ]
-        },
-        {
-          "required": [
-            "encrypted_payload"
-          ]
-        }
-      ],
-      "if": {
-        "required": [
-          "plaintext_control"
-        ]
-      },
-      "then": {
-        "required": [
-          "participant_authority_digest",
-          "audience_revision"
-        ]
-      },
-      "else": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "participant_authority_digest"
-              ]
-            },
-            {
-              "required": [
-                "audience_revision"
-              ]
-            }
-          ]
-        }
-      }
+      "additionalProperties": false
     },
     "agent_slug": {
       "$ref": "string-profiles.schema.json#/$defs/agent_slug",
@@ -3091,7 +3026,7 @@
     },
     "device_authorize_payload": {
       "type": "object",
-      "description": "Closed Device authorization. Ordinary Account branches retain their PCR rules. realm_managed_delegation is signed by the owning Realm actor current controller in realm_control; exact full ActorId is injected from the Event, never a payload mirror. Current control and Device row revisions are CAS preconditions. No generation is initialized by this branch.",
+      "description": "Account device authorization in the principal control Realm.",
       "required": [
         "device_id",
         "device_public_key_did",
@@ -3127,8 +3062,7 @@
           }
         },
         "authorized_by": {
-          "$ref": "#/$defs/device_or_principal_ref",
-          "description": "For registration_anchor/pcr_recovery, the ordinary Account principal; for accepted_device or reconfirmation, the approving DeviceId. For realm_managed_delegation, exactly actor_id.realm_actor_id.principal_id, verified through the accepted Realm control method."
+          "$ref": "#/$defs/device_or_principal_ref"
         },
         "authorization_binding_kind": {
           "type": "string",
@@ -3136,25 +3070,14 @@
             "registration_anchor",
             "pcr_recovery",
             "accepted_device",
-            "reconfirmation",
-            "realm_managed_delegation"
-          ],
-          "description": "Ordinary Account branches retain PCR genesis, recovery and paired-device rules. realm_managed_delegation is exclusive to a Realm actor in its owning private realm_control stream, with current controller authority and exact active installation at every authorized business scope."
+            "reconfirmation"
+          ]
         },
         "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
-          "description": "Exact current Account PCR or Realm actor generation, never DID version. registration_anchor=1; pcr_recovery equals sibling reanchor new generation; accepted_device equals Account current generation; realm_managed_delegation equals the actor-local current generation and signed CAS. The Device possession transcript covers it except accepted_device, where the approving Device Event proof covers it."
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
         },
         "scopes": {
-          "oneOf": [
-            {
-              "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
-            },
-            {
-              "$ref": "#/$defs/applet_managed_device_scopes"
-            }
-          ],
-          "description": "realm_managed_delegation MUST use the paired list; all other branches retain the string-list contract. No string codec represents managed scope authority. For native Human Account Device owner-transfer acceptance, omitted scopes retain the original no-explicit-ceiling semantics; an explicit string list MUST literally contain ak.realm.owner.transfer. Empty, unknown, wildcard or explicit null never authorizes this purpose. This checks Device-key use only, not prospective root authority; see capabilities.md section 3.2."
+          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
         },
         "not_before": {
           "$ref": "#/$defs/timestamp"
@@ -3163,34 +3086,14 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "device_signature": {
-          "$ref": "#/$defs/signature_material",
-          "description": "Ed25519 possession proof: registration_anchor uses device_authorize_possession_transcript; pcr_recovery uses device_authorize_recovery_possession_transcript; realm_managed_delegation uses the complete device_authorize_realm_actor_possession_transcript and its separate domain; accepted_device retains device_pairing_target_proof. No signature is included in its own transcript. For reconfirmation this must equal the verified candidate_pop_signature over the exact frozen candidate."
+          "$ref": "#/$defs/signature_material"
         },
         "recovery_session_id": {
-          "$ref": "#/$defs/device_authorize_recovery_session_id",
-          "description": "Required by the pcr_recovery branch and omitted for registration_anchor, ordinary accepted_device pairing and realm_managed_delegation."
+          "$ref": "#/$defs/device_authorize_recovery_session_id"
         },
         "pairing_challenge_transcript_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Approving device commitment to the complete server challenge. The candidate separately signs the original pre-allocation input."
-        },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id",
-          "description": "Required only for realm_managed_delegation and forbidden otherwise. Exact owning Applet from accepted provision provenance. Each new business use independently requires the current active installation at its actual effective_scope and its original signed scope/action pair; creation provenance is not a global installation fence."
-        },
-        "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "expected_device_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "x-arkret-presence-semantics": "distinct"
         },
         "pairing_proof_context": {
           "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
@@ -3234,22 +3137,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "applet_id"
-                  ]
-                },
-                {
-                  "required": [
                     "endpoint_capability_certificate"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_control_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_device_commit_id"
                   ]
                 },
                 {
@@ -3302,22 +3190,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "applet_id"
-                  ]
-                },
-                {
-                  "required": [
                     "endpoint_capability_certificate"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_control_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_device_commit_id"
                   ]
                 },
                 {
@@ -3375,21 +3248,6 @@
                 },
                 {
                   "required": [
-                    "applet_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_control_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_device_commit_id"
-                  ]
-                },
-                {
-                  "required": [
                     "recovery_session_id"
                   ]
                 }
@@ -3435,85 +3293,6 @@
                 {
                   "required": [
                     "account_generation_certificate"
-                  ]
-                },
-                {
-                  "required": [
-                    "applet_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_control_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_device_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "pairing_challenge_transcript_digest"
-                  ]
-                },
-                {
-                  "required": [
-                    "pairing_proof_context"
-                  ]
-                },
-                {
-                  "required": [
-                    "recovery_session_id"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "authorization_binding_kind": {
-                "const": "realm_managed_delegation"
-              }
-            },
-            "required": [
-              "authorization_binding_kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "applet_id",
-              "expires_at",
-              "scopes",
-              "expected_control_commit_id",
-              "expected_device_commit_id"
-            ],
-            "properties": {
-              "authorized_by": {
-                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-              },
-              "authorized_device_generation": {
-                "minimum": 1
-              },
-              "expires_at": {
-                "$ref": "./time.schema.json#/$defs/timestamp"
-              },
-              "scopes": {
-                "$ref": "#/$defs/applet_managed_device_scopes"
-              }
-            },
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "account_generation_certificate"
-                  ]
-                },
-                {
-                  "required": [
-                    "endpoint_capability_certificate"
                   ]
                 },
                 {
@@ -3742,7 +3521,7 @@
     },
     "device_revoke_payload": {
       "type": "object",
-      "description": "Payload for ak.device.revoke. Its exact Account or Realm actor subject is derived exclusively from the Event envelope actor_id; the payload MUST NOT mirror a principal_id. The revocation's control-plane authorization basis is the current authority-committed state (covered by the canonical Event bytes and producer_proof); its permanent cutoff is the accepted StreamCommit covering this Event. First durable canonical acceptance atomically creates ak.schema.device_revocation_state.v1 revocation_pending for the exact reducer-derived current device authorization and generation. The payload carries no checkpoint or generation field, and producers cannot self-report derived pending selectors.",
+      "description": "The actor is derived from the envelope. Acceptance immediately and irreversibly revokes the exact authorized generation.",
       "required": [
         "device_id",
         "reason",
@@ -3927,33 +3706,6 @@
         "rejected",
         "tombstoned"
       ]
-    },
-    "history_access_payload": {
-      "type": "object",
-      "required": [
-        "from",
-        "to"
-      ],
-      "properties": {
-        "from": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/history_access_value"
-            }
-          ]
-        },
-        "to": {
-          "$ref": "#/$defs/history_access_value"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Realm history-access FSM transition. The atomic create unit uses from=null exactly once and chooses either closed initial state. After create the only legal state-changing edge is all_history_for_current_members to since_join; widening and every other new transition are permanently rejected. Exact same-transition/same-basis replay is an idempotent duplicate/no-op."
     },
     "history_access_value": {
       "type": "string",
@@ -4592,7 +4344,8 @@
       "required": [
         "member_actor_id",
         "segment",
-        "identity_payload"
+        "identity_payload",
+        "expected_commit_id"
       ],
       "properties": {
         "member_actor_id": {
@@ -4657,9 +4410,17 @@
             }
           ]
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-          "description": "Optional optimistic concurrency guard for the current effective set of this (realm_id, member_actor_id, segment). When present, it MUST equal sha256 over RFC 8785 JCS of the array of the exact signed payload objects of every update in that effective set, ordered by carrying event_id ascending (the empty set is []), before applying this event (zh/sync/current-state.md section 2); a mismatch is member_identity_state_mismatch with zero writes. It is distinct from the locally derived identity_payload carrier digest and from a roster member_display_state_digest."
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -4960,86 +4721,6 @@
               "message_id"
             ]
           }
-        },
-        {
-          "if": {
-            "required": [
-              "encrypted_content"
-            ]
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "participant_authority_digest"
-                  ]
-                },
-                {
-                  "required": [
-                    "audience_revision"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "dependentRequired": {
-              "participant_authority_digest": [
-                "audience_revision"
-              ],
-              "audience_revision": [
-                "participant_authority_digest"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "metadata"
-            ],
-            "properties": {
-              "metadata": {
-                "required": [
-                  "sidecar_exchange_ref"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "content",
-              "participant_authority_digest",
-              "audience_revision"
-            ],
-            "not": {
-              "required": [
-                "reply_to_id"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "metadata"
-            ],
-            "properties": {
-              "metadata": {
-                "required": [
-                  "sidecar_exchange_binding"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "content",
-              "participant_authority_digest",
-              "audience_revision"
-            ]
-          }
         }
       ],
       "properties": {
@@ -5090,12 +4771,6 @@
             "$ref": "#/$defs/poll_response_head"
           },
           "description": "Each entry binds a poll to the exact response Event being superseded."
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false,
@@ -5200,39 +4875,6 @@
               }
             }
           ]
-        },
-        {
-          "if": {
-            "required": [
-              "encrypted_content"
-            ]
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "participant_authority_digest"
-                  ]
-                },
-                {
-                  "required": [
-                    "audience_revision"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "dependentRequired": {
-              "participant_authority_digest": [
-                "audience_revision"
-              ],
-              "audience_revision": [
-                "participant_authority_digest"
-              ]
-            }
-          }
         }
       ],
       "properties": {
@@ -5287,12 +4929,6 @@
         },
         "reason": {
           "type": "string"
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false
@@ -5365,7 +5001,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991,
-          "description": "Accepted ak.realm.policy_bundle revision this MIMI room binding projects. The facade compares it against the Realm's current committed policy revision and rejects a stale projection."
+          "description": "Accepted ak.realm.settings.update revision this MIMI room binding projects. The facade compares it against the Realm's current committed policy revision and rejects a stale projection."
         },
         "status": {
           "type": "string",
@@ -5598,15 +5234,14 @@
     },
     "mls_governance_binding": {
       "type": "object",
-      "description": "Single closed MLS binding shared by the signed Event payload and GroupContext extension. Five shared members plus one Sidecar-only participant_authority_digest. The digest is the own Station's participant/incarnation intent, not a global current or endpoint-readiness proof. No authority-stream reference array is carried.",
+      "description": "Identical closed five-field MLS binding for all scopes.",
       "x-arkret-deterministic-cbor": {
         "map_key_order": [
           "next_epoch",
           "previous_epoch",
           "effective_scope",
           "key_access_revision",
-          "base_group_state_event_id",
-          "participant_authority_digest"
+          "base_group_state_event_id"
         ],
         "maximum_input_bytes": 16384,
         "maximum_nesting_depth": 8,
@@ -5644,37 +5279,8 @@
         "key_access_revision": {
           "description": "Monotonic unsigned 64-bit counter for changes to future MLS epoch key access. Equality is numeric equality; no digest alias is accepted.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "effective_scope": {
-                "properties": {
-                  "kind": {
-                    "const": "call"
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "participant_authority_digest"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ],
       "additionalProperties": false
     },
     "moderation_decision_lift_payload": {
@@ -5810,7 +5416,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "issuer_kid": {
-          "description": "DID URL (with fragment) of the token issuer service signing key. MUST resolve to a service DID present in the current-epoch ak.realm.media_service.service_id.",
+          "description": "DID URL (with fragment) of the token issuer service signing key. MUST resolve to a service DID present in the current-epoch realm_settings.media_service.service_id.",
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
@@ -5989,65 +5595,6 @@
         "rsvp_response"
       ]
     },
-    "plaintext_visible_services_payload": {
-      "type": "object",
-      "required": [
-        "services"
-      ],
-      "properties": {
-        "services": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": [
-              "service_id",
-              "service_kind",
-              "purposes",
-              "data_classes",
-              "visibility"
-            ],
-            "properties": {
-              "service_id": {
-                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-              },
-              "service_kind": {
-                "type": "string",
-                "minLength": 1
-              },
-              "purposes": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "minItems": 1
-              },
-              "data_classes": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/plaintext_data_class"
-                },
-                "minItems": 1,
-                "uniqueItems": true,
-                "description": "Closed machine-checkable classes of plaintext or reversible derived content this service may receive. Human-readable purposes do not replace this field."
-              },
-              "visibility": {
-                "type": "string",
-                "enum": [
-                  "private_plaintext",
-                  "derived_plaintext"
-                ]
-              },
-              "expires_at": {
-                "$ref": "#/$defs/timestamp"
-              }
-            },
-            "additionalProperties": true
-          }
-        }
-      },
-      "additionalProperties": false
-    },
     "policy_action_state_payload": {
       "type": "object",
       "description": "Closed policy action-log payload. Exactly one policy_id or action_id is present and selects one of two tagged policy_action current state subject branches; the two namespaces never coalesce. value carries the sole v1 approval-action document family.",
@@ -6217,169 +5764,6 @@
         }
       ]
     },
-    "preview_policy_payload": {
-      "type": "object",
-      "required": [
-        "value"
-      ],
-      "properties": {
-        "value": {
-          "type": "object",
-          "required": [
-            "preview_kind",
-            "audiences",
-            "fields"
-          ],
-          "properties": {
-            "preview_kind": {
-              "type": "string",
-              "enum": [
-                "none",
-                "directory_card",
-                "stripped_state",
-                "history_stub",
-                "history_snippet"
-              ]
-            },
-            "audiences": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "anonymous",
-                  "authenticated",
-                  "invited",
-                  "knock_applicant",
-                  "restricted_claim_holder",
-                  "link_token_holder",
-                  "realm_member"
-                ]
-              }
-            },
-            "fields": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "title",
-                  "avatar_blob_ref",
-                  "summary",
-                  "owning_organization_ids",
-                  "join_rule",
-                  "history_access",
-                  "member_count_bucket",
-                  "topic",
-                  "preview_ref",
-                  "server_hints"
-                ]
-              }
-            },
-            "history": {
-              "type": "object",
-              "required": [
-                "range",
-                "content"
-              ],
-              "properties": {
-                "range": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "event_stubs",
-                    "last_n_events",
-                    "since_invite"
-                  ]
-                },
-                "content": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "redacted",
-                    "plaintext_if_unencrypted",
-                    "encrypted_payload_only"
-                  ]
-                },
-                "max_event_count": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 50,
-                  "x-arkret-member-role": "count"
-                },
-                "member_events_allowed": {
-                  "type": "boolean",
-                  "default": false,
-                  "x-arkret-member-role": "permission",
-                  "description": "Whether the stored Realm preview policy permits member events in the disclosed history projection. This permission is not a per-request include switch."
-                },
-                "sender_profile": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "display_name_only",
-                    "full_if_authorized"
-                  ],
-                  "default": "none"
-                }
-              },
-              "additionalProperties": false
-            },
-            "token": {
-              "type": "object",
-              "properties": {
-                "token_required": {
-                  "type": "boolean",
-                  "x-arkret-member-role": "obligation",
-                  "default": false
-                },
-                "ttl_ms": {
-                  "type": "integer",
-                  "minimum": 1000,
-                  "maximum": 604800000
-                },
-                "target_digest_binding_required": {
-                  "type": "boolean",
-                  "x-arkret-member-role": "obligation",
-                  "const": true,
-                  "default": true
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "preview_kind": {
-                    "enum": [
-                      "history_stub",
-                      "history_snippet"
-                    ]
-                  }
-                },
-                "required": [
-                  "preview_kind"
-                ]
-              },
-              "then": {
-                "required": [
-                  "history"
-                ]
-              }
-            }
-          ]
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
     "profile_id": {
       "$ref": "./applet-package.schema.json#/$defs/profile_id"
     },
@@ -6388,7 +5772,8 @@
       "description": "Realm-scoped actor profile override payload for ak.actor_profile.realm_override. actor_profile_id is the Actor Profile being overridden; the envelope scope_ref supplies the Realm where the override applies. resolution, principal_id and actor_kind are forbidden here for the same reasons they are forbidden on the generic profile write surface -- a per-Realm override is still not a place to rebind identity; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
       "required": [
         "actor_profile_id",
-        "patch"
+        "patch",
+        "expected_commit_id"
       ],
       "properties": {
         "actor_profile_id": {
@@ -6429,9 +5814,17 @@
             }
           ]
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-          "description": "Optional guard over the folded current override: sha256 over RFC 8785 JCS of the display object obtained by applying every accepted assertion patch of this target in accepted commit order to {} ({} when there is none), zh/sync/current-state.md section 2. A mismatch rejects with zero writes."
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -6506,30 +5899,6 @@
       },
       "additionalProperties": false
     },
-    "read_receipt_policy_payload": {
-      "$comment": "Closed whole-value payload for ak.scope.read_receipt_policy. The signed Event scope_ref selects one Realm; payload never repeats scope identity. No parent policy, inheritance or overrides. minProperties=1 rejects an empty value; omitted members use read-side defaults, never the previous value.",
-      "type": "object",
-      "minProperties": 1,
-      "properties": {
-        "disclosure": {
-          "type": "string",
-          "enum": [
-            "required",
-            "optional",
-            "disabled"
-          ]
-        },
-        "visibility": {
-          "type": "string",
-          "enum": [
-            "public",
-            "members",
-            "private"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
     "realm_alias_declaration": {
       "type": "object",
       "required": [
@@ -6562,15 +5931,6 @@
       "properties": {
         "tombstone": {
           "const": true
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_archive_payload": {
-      "type": "object",
-      "properties": {
-        "reason": {
-          "type": "string"
         }
       },
       "additionalProperties": false
@@ -6646,15 +6006,6 @@
     },
     "realm_profile_payload": {
       "$ref": "./realm-profile.schema.json"
-    },
-    "realm_freeze_payload": {
-      "type": "object",
-      "properties": {
-        "reason": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
     },
     "realm_ghost_create_payload": {
       "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_create_payload"
@@ -6894,16 +6245,11 @@
       "type": "object",
       "description": "ak.realm.owner.transfer — rotate the controller binding of the Realm authority-root current state. It changes controller_actor_id and increments controller_epoch only: authority_generation, the current state ref and every existing grant are untouched, so the whole authority tree issued by the previous controller stays valid. This is not a reparent — the root never moves.",
       "required": [
-        "expected_state_digest",
         "patch",
-        "successor_acceptance"
+        "successor_acceptance",
+        "expected_commit_id"
       ],
       "properties": {
-        "expected_state_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "JCS SHA-256 digest of the authority-root current state value this Event expects to replace. The reducer MUST compare-and-swap against it and reject a stale value rather than overwrite."
-        },
         "patch": {
           "type": "object",
           "required": [
@@ -6921,6 +6267,18 @@
         "successor_acceptance": {
           "$ref": "./detached-object-signature.schema.json#/$defs/realm_owner_transfer_acceptance_signature",
           "description": "Independent successor acceptance over realm_owner_transfer_acceptance_transcript, never over itself or the final EventId. The current controller then signs the complete Event including this carrier. The receiver independently resolves the patch-selected successor current accepted Device key and limited key-purpose ceiling; outer author Device evidence is insufficient."
+        },
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -6942,12 +6300,12 @@
         "payload_without_successor_acceptance": {
           "type": "object",
           "required": [
-            "expected_state_digest",
+            "expected_commit_id",
             "patch"
           ],
           "properties": {
-            "expected_state_digest": {
-              "$ref": "#/$defs/realm_owner_transfer_payload/properties/expected_state_digest"
+            "expected_commit_id": {
+              "$ref": "#/$defs/realm_owner_transfer_payload/properties/expected_commit_id"
             },
             "patch": {
               "$ref": "#/$defs/realm_owner_transfer_payload/properties/patch"
@@ -6959,151 +6317,6 @@
       "additionalProperties": false,
       "description": "Receiver-derived finite intent for the owner-transfer context. Copy the enclosing scope_ref and full actor_id and exactly the two payload members shown; exclude successor_acceptance, producer_proof and EventId. The fixed context uniquely selects ak.realm.owner.transfer. Scope is the target ordinary Collaboration Realm, checked against the exact current root.",
       "x-arkret-signature-domain": "ak.realm_owner_transfer_acceptance_signature.v1"
-    },
-    "realm_policy_bundle_payload": {
-      "type": "object",
-      "$comment": "Payload for ak.realm.policy_bundle — the payload IS this flat closed object (not a state wrapper); event-envelope.schema.json dispatches the kind directly to this def. The closed property set is the complete set of Realm policy facets that have no independent Event kind. Facets that DO have their own kind and current state (ak.realm.join_rule, ak.realm.history_access, ak.realm.read_receipt_policy, ak.realm.asset_privacy_policy, ak.realm.media_service, ak.realm.plaintext_visible_services, ...) MUST NOT be echoed here. Policy documents are carried only by ak.policy.set.",
-      "description": "Enabled Realm policy component set, written wholesale into the realm_policy_bundle commit-ordered projection current state: every revision restates the complete enabled component set and the Realm object's derived policy fields re-derive from the latest accepted bundle. policy_revision starts at 1 and every later authoritative reducer admission MUST equal previous.policy_revision + 1: rollback uses top-level policy_revision_rollback; a forward gap uses failed_precondition with reason_code policy_revision_gap and produces zero current-state writes. policy_revision MUST cover policy_revision (see contract-registry event-kind row and models/realm-and-space.md section 2.3).",
-      "required": [
-        "policy_revision"
-      ],
-      "minProperties": 1,
-      "properties": {
-        "policy_revision": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991,
-          "description": "Strictly monotonic bundle revision; rollback or gaps are rejected."
-        },
-        "federation_policy": {
-          "$ref": "./realm.schema.json#/properties/federation_policy",
-          "description": "The sole producer carrier of the effective Realm federation policy. High-assurance Realm reducers require closed, restricted, or quarantine and reject open."
-        },
-        "media_service_decryption_allowed": {
-          "type": "boolean",
-          "description": "Whether a media service listed in plaintext_visible_services may decrypt call media. Defaults to false when absent. It is one of three conditions that MUST all hold (ak.realm.media_service declaration + plaintext_visible_services grant + this toggle). Because it changes who may receive media keys, it enters the media scope key_access_revision; a generation that does not cover the current value cannot authorize media decryption. See crypto-media/media-service-binding.md section 8.2.",
-          "x-arkret-member-role": "permission"
-        },
-        "join_policy": {
-          "$ref": "#/$defs/join_policy_component"
-        },
-        "handle_issuer_policies": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 256,
-          "uniqueItems": true,
-          "description": "Ordered Realm handle-issuer trust policy used by primary-handle resolution. Earlier entries have higher tie-break priority; every issuer is domain-scoped.",
-          "items": {
-            "type": "object",
-            "required": [
-              "issuer_id",
-              "authorized_handle_domains",
-              "issuer_class"
-            ],
-            "properties": {
-              "issuer_id": {
-                "$ref": "#/$defs/did_core_id"
-              },
-              "authorized_handle_domains": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 256,
-                "uniqueItems": true,
-                "items": {
-                  "type": "string",
-                  "pattern": "^(?:\\*\\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
-                }
-              },
-              "issuer_class": {
-                "type": "string",
-                "enum": [
-                  "domain_authority",
-                  "delegated_issuer",
-                  "directory_mirror"
-                ]
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "agent_participation": {
-          "$ref": "./realm.schema.json#/properties/agent_participation"
-        },
-        "account_deactivation": {
-          "type": "object",
-          "required": [
-            "member_action"
-          ],
-          "properties": {
-            "member_action": {
-              "type": "string",
-              "enum": [
-                "retain_membership",
-                "leave_all"
-              ],
-              "description": "In ordinary Collaboration, suspend the exact current join or invalidate it permanently. An absent component means leave_all. Erasure pending always invalidates the join. No status record writes a membership revision."
-            }
-          },
-          "additionalProperties": false
-        },
-        "max_authority_lifetime_ms": {
-          "$ref": "./realm.schema.json#/properties/max_authority_lifetime_ms"
-        },
-        "preauth": {
-          "type": "object",
-          "required": [
-            "consent_required"
-          ],
-          "properties": {
-            "consent_required": {
-              "type": "boolean",
-              "description": "When true, every invite into this Realm MUST pass the holder consent admission gate in identity/consent-model.md section 6.1 before the invite Event is submitted. It MUST NOT be read as permission for a cross-Realm authority-commit precondition.",
-              "x-arkret-member-role": "obligation"
-            }
-          },
-          "additionalProperties": false
-        },
-        "invite_link_limits": {
-          "$ref": "./realm-invite-link.schema.json#/$defs/limits"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_set_default_strand_payload": {
-      "type": "object",
-      "description": "Select a projected active Strand in the same Realm, or pass explicit null in strand_id to clear the default pointer. Evaluate expected_default_strand_id and strand_id separately under the same transaction lock. Indeterminate prior state fails with revision_unavailable; guard mismatch or ineligible non-null target fails with failed_precondition. Every accepted new event produces a Commit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome without a new Commit.",
-      "required": [
-        "strand_id"
-      ],
-      "properties": {
-        "strand_id": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/strand_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Required target pointer. A non-null StrandId must resolve to an already projected active Strand in the same Realm; explicit null actively clears default_strand_id without redacting any Strand."
-        },
-        "expected_default_strand_id": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/strand_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared; clients observing a null projection without proof of never-written MUST explicitly sign null. A non-null StrandId matches the current pointer, including when clearing a non-null pointer or after ABA.",
-          "x-arkret-presence-semantics": "distinct"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
     },
     "realm_tombstone_payload": {
       "type": "object",
@@ -7830,8 +7043,17 @@
             }
           ]
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -7851,87 +7073,6 @@
         },
         "effective_at": {
           "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_media_service_payload": {
-      "$comment": "Payload for ak.realm.media_service. The media descriptor lives under payload.value (a state_payload envelope), never flattened onto payload. This def is closed on purpose: the descriptor is the trust root for media token issuance (service_id, ice_configuration_url and every foci[].token_endpoint per zh/crypto-media/media-service-binding.md section 2.1), and it was previously typed only as the open state_payload, which let a deployment carry provider-specific token issuer configuration inside a signed Realm policy current state while a spec-shaped consumer read nothing at all. Issuer configuration -- signing key ids, token audiences, TTLs, backend API credentials -- is deployment configuration of the service named by foci[].token_endpoint. It MUST NOT be carried here: putting it in the current state would make an issuer key rotation require a Realm policy Event holding ak.realm.media_service or ak.policy.manage capability, and would publish issuer internals to every Realm member. See zh/crypto-media/media-service-binding.md section 2.",
-      "type": "object",
-      "required": [
-        "value"
-      ],
-      "properties": {
-        "value": {
-          "type": "object",
-          "required": [
-            "service_id",
-            "foci"
-          ],
-          "properties": {
-            "service_id": {
-              "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-              "description": "Media service principal. Every issued participant_binding.issuer_kid and service_signature.verification_method MUST project onto this DID (media-service-binding.md section 3)."
-            },
-            "modes": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "turn",
-                  "sfu",
-                  "mcu"
-                ]
-              }
-            },
-            "ice_configuration_url": {
-              "type": "string",
-              "format": "uri",
-              "pattern": "^https://[^\\s]+$",
-              "description": "ICE / TURN credential endpoint. Part of the section 2.1 integrity binding.",
-              "x-arkret-member-role": "url"
-            },
-            "foci": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/media_service_focus"
-              },
-              "description": "Non-empty multi-focus list. A descriptor carrying a single flat sfu_endpoint, or no foci at all, MUST fail closed with media_service_foci_required; a server MUST NOT normalize or infer one in the realtime path."
-            },
-            "default_call_mode": {
-              "type": "string",
-              "enum": [
-                "p2p",
-                "sfu",
-                "mcu"
-              ]
-            },
-            "allowed_call_modes": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "p2p",
-                  "sfu",
-                  "mcu"
-                ]
-              }
-            },
-            "recording_supported": {
-              "type": "boolean"
-            },
-            "transcription_supported": {
-              "type": "boolean",
-              "description": "This assigned Media Service supports transcript capture; absent means false. Explicit true does not itself authorize capture or access to plaintext."
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -7995,422 +7136,6 @@
       },
       "additionalProperties": false
     },
-    "realm_join_rule_payload": {
-      "type": "object",
-      "description": "Closed whole-value payload for ak.realm.join_rule.",
-      "required": [
-        "value"
-      ],
-      "properties": {
-        "value": {
-          "type": "string",
-          "enum": [
-            "public",
-            "invite",
-            "knock",
-            "restricted",
-            "knock_restricted",
-            "closed"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_discovery_payload": {
-      "type": "object",
-      "description": "Closed whole-value payload for ak.realm.discovery. Preview field selection is owned exclusively by ak.realm.preview_policy.",
-      "required": [
-        "value"
-      ],
-      "properties": {
-        "value": {
-          "type": "object",
-          "required": [
-            "discoverability"
-          ],
-          "properties": {
-            "discoverability": {
-              "type": "string",
-              "enum": [
-                "public",
-                "listed",
-                "restricted",
-                "unlisted",
-                "invite_only",
-                "secret"
-              ]
-            },
-            "directory_visibility": {
-              "type": "object",
-              "properties": {
-                "public_directory_listed": {
-                  "type": "boolean"
-                },
-                "organization_directory_listed": {
-                  "type": "boolean"
-                },
-                "source_realm_directory_listed": {
-                  "type": "boolean"
-                }
-              },
-              "additionalProperties": false
-            },
-            "allowed_discoverers": {
-              "type": "array",
-              "maxItems": 256,
-              "uniqueItems": true,
-              "items": {
-                "type": "object",
-                "required": [
-                  "selector_kind",
-                  "claim_kind",
-                  "issuer_id"
-                ],
-                "properties": {
-                  "selector_kind": {
-                    "const": "claim"
-                  },
-                  "claim_kind": {
-                    "$ref": "#/$defs/non_empty_string"
-                  },
-                  "organization_id": {
-                    "$ref": "#/$defs/did_core_id"
-                  },
-                  "issuer_id": {
-                    "$ref": "#/$defs/did_core_id"
-                  }
-                },
-                "additionalProperties": false
-              }
-            },
-            "directory_ids": {
-              "type": "array",
-              "maxItems": 64,
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/did_core_id"
-              }
-            },
-            "anti_enumeration": {
-              "type": "object",
-              "properties": {
-                "unlisted_exact_alias_required": {
-                  "type": "boolean",
-                  "x-arkret-member-role": "obligation"
-                },
-                "member_count_mode": {
-                  "type": "string",
-                  "enum": [
-                    "exact",
-                    "bucketed",
-                    "omit"
-                  ]
-                },
-                "not_found_blinding_enabled": {
-                  "type": "boolean"
-                },
-                "member_count_hysteresis": {
-                  "type": "object",
-                  "properties": {
-                    "absolute_count": {
-                      "type": "integer",
-                      "minimum": 2,
-                      "maximum": 9007199254740991,
-                      "x-arkret-member-role": "count"
-                    },
-                    "ratio_basis_points": {
-                      "type": "integer",
-                      "minimum": 1000,
-                      "maximum": 10000,
-                      "description": "Integer basis points: exact ratio = ratio_basis_points / 10000; permitted range 1000..10000 inclusive. Compare using exact integer arithmetic."
-                    }
-                  },
-                  "minProperties": 1,
-                  "additionalProperties": false
-                },
-                "member_count_min_residence_ms": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_asset_privacy_policy_payload": {
-      "type": "object",
-      "description": "Closed whole-value payload for ak.realm.asset_privacy_policy.",
-      "required": [
-        "value"
-      ],
-      "properties": {
-        "value": {
-          "type": "object",
-          "minProperties": 1,
-          "properties": {
-            "download_mode": {
-              "type": "string",
-              "enum": [
-                "direct",
-                "provider_proxy",
-                "ohttp_relay",
-                "client_mirror"
-              ]
-            },
-            "allowed_modes": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "direct",
-                  "provider_proxy",
-                  "ohttp_relay",
-                  "client_mirror"
-                ]
-              },
-              "minItems": 1
-            },
-            "routing_unlinkability_required": {
-              "type": "boolean",
-              "x-arkret-member-role": "obligation",
-              "description": "True prohibits direct modes and permission. Omission evaluates to false without materialization."
-            },
-            "direct_download_allowed": {
-              "type": "boolean",
-              "default": false,
-              "x-arkret-member-role": "permission"
-            },
-            "upload_ids": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/did_core_id"
-              }
-            },
-            "download_proxy_ids": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/did_core_id"
-              }
-            },
-            "ohttp_gateway_ids": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "$ref": "#/$defs/did_core_id"
-              }
-            },
-            "max_plaintext_metadata": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "enum": [
-                  "size_bucket",
-                  "media_type_family",
-                  "content_hash"
-                ]
-              }
-            },
-            "client_digest_check_required": {
-              "type": "boolean",
-              "x-arkret-member-role": "obligation"
-            }
-          },
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "if": {
-                "required": [
-                  "routing_unlinkability_required"
-                ],
-                "properties": {
-                  "routing_unlinkability_required": {
-                    "const": true
-                  }
-                }
-              },
-              "then": {
-                "not": {
-                  "required": [
-                    "direct_download_allowed"
-                  ],
-                  "properties": {
-                    "direct_download_allowed": {
-                      "const": true
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "download_mode"
-                    ],
-                    "properties": {
-                      "download_mode": {
-                        "const": "direct"
-                      }
-                    }
-                  },
-                  {
-                    "required": [
-                      "allowed_modes"
-                    ],
-                    "properties": {
-                      "allowed_modes": {
-                        "contains": {
-                          "const": "direct"
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
-              "then": {
-                "required": [
-                  "direct_download_allowed"
-                ],
-                "properties": {
-                  "direct_download_allowed": {
-                    "const": true
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "direct_download_allowed"
-                ],
-                "properties": {
-                  "direct_download_allowed": {
-                    "const": true
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "allowed_modes": {
-                    "contains": {
-                      "const": "direct"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "download_mode"
-                ],
-                "properties": {
-                  "download_mode": {
-                    "const": "direct"
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "allowed_modes": {
-                    "contains": {
-                      "const": "direct"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "download_mode"
-                ],
-                "properties": {
-                  "download_mode": {
-                    "const": "provider_proxy"
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "allowed_modes": {
-                    "contains": {
-                      "const": "provider_proxy"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "download_mode"
-                ],
-                "properties": {
-                  "download_mode": {
-                    "const": "ohttp_relay"
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "allowed_modes": {
-                    "contains": {
-                      "const": "ohttp_relay"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "required": [
-                  "download_mode"
-                ],
-                "properties": {
-                  "download_mode": {
-                    "const": "client_mirror"
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "allowed_modes": {
-                    "contains": {
-                      "const": "client_mirror"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_schema_payload": {
-      "type": "object",
-      "required": [
-        "schema_refs"
-      ],
-      "properties": {
-        "schema_refs": {
-          "$ref": "./realm.schema.json#/$defs/realm_schema_refs"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Closed whole-value payload for ak.realm.schema. schema_refs is the complete replacement set of activated schema ids; it is not merged with any previous set. Every member MUST be a registered ak.schema.*.vN id, and the core member ak.schema.realm.v1 MUST be present in every update, so the set can never drop self-contained Realm validation. The Realm structural role is carried only by the signed ak.schema.realm_genesis.v1 purpose and is not writable here; policy and deployment profiles have their own carriers."
-    },
     "strand_create_payload": {
       "type": "object",
       "description": "Create payload uses the Strand object schema for wire validation. Semantic validation MUST require payload.object.created_by to match the top-level actor_id and payload.object.created_at to match the top-level created_at before acceptance. stage and stage_changed_at are forbidden on create; the optional business stage axis is initialized only by ak.strand.stage.set.",
@@ -8463,12 +7188,6 @@
             }
           ]
         },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
         "initial_placement": {
           "type": "object",
           "required": [
@@ -8490,15 +7209,7 @@
           "additionalProperties": false
         }
       },
-      "additionalProperties": false,
-      "dependentRequired": {
-        "participant_authority_digest": [
-          "audience_revision"
-        ],
-        "audience_revision": [
-          "participant_authority_digest"
-        ]
-      }
+      "additionalProperties": false
     },
     "strand_id": {
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"
@@ -8714,9 +7425,6 @@
             }
           }
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
         "expected_synthesis_commit_id": {
           "oneOf": [
             {
@@ -8729,11 +7437,17 @@
           "description": "Required for either synthesis content path. The exact synthesis revision used by the author, or null only for authoritative never-written. Independent of the full Strand object digest.",
           "x-arkret-presence-semantics": "distinct"
         },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false,
@@ -8750,7 +7464,7 @@
           },
           "then": {
             "required": [
-              "expected_state_digest"
+              "expected_commit_id"
             ]
           }
         },
@@ -8766,7 +7480,7 @@
           },
           "then": {
             "required": [
-              "expected_state_digest"
+              "expected_commit_id"
             ]
           }
         },
@@ -8805,15 +7519,7 @@
             }
           }
         }
-      ],
-      "dependentRequired": {
-        "participant_authority_digest": [
-          "audience_revision"
-        ],
-        "audience_revision": [
-          "participant_authority_digest"
-        ]
-      }
+      ]
     },
     "strand_reorder_payload": {
       "type": "object",
@@ -8859,10 +7565,11 @@
     },
     "strand_stage_set_payload": {
       "type": "object",
-      "description": "Payload class for ak.strand.stage.set. Mutates Strand.stage / Strand.stage_changed_at. Intentionally carries no reason field — see the shared stage-set contract in zh/models/common-fields.md §5.3 and zh/models/strand-and-message.md §3.2.",
+      "description": "Compare the complete current Strand revision before applying a stage change, including an initial stage and same-value writes.",
       "required": [
         "strand_id",
-        "stage"
+        "stage",
+        "expected_commit_id"
       ],
       "properties": {
         "strand_id": {
@@ -8881,19 +7588,8 @@
             "superseded"
           ]
         },
-        "expected_stage": {
-          "type": "string",
-          "enum": [
-            "draft",
-            "proposed",
-            "planned",
-            "in_progress",
-            "blocked",
-            "done",
-            "cancelled",
-            "superseded"
-          ],
-          "description": "Compare only the locked stage before any same-value handling. Omit exactly when stage is unset. Unrelated edits and ABA do not invalidate a match."
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
       "not": {
@@ -8935,10 +7631,11 @@
     },
     "strand_watch_set_payload": {
       "type": "object",
-      "description": "Own-account watch update. The watcher is the complete Event actor_id; no cross-actor authorization branch. Existing whole-value CAS, current scope authority and explicit public opt-in apply.",
+      "description": "The exact watcher row revision guards writes and clears. A clear preserves the row with null value and a new revision.",
       "required": [
         "strand_id",
-        "level"
+        "level",
+        "expected_commit_id"
       ],
       "properties": {
         "strand_id": {
@@ -8962,35 +7659,17 @@
           "type": "boolean",
           "description": "Opt-in publication of the level value to non-self projection consumers. Default false. muted MUST NOT be exposed even with level_public=true. MUST be omitted when level is null."
         },
-        "expected_value": {
-          "description": "Whole-value CAS against current durable value. Omit only for verified never_written. Explicit null matches present(null) after clearing, which retains its real revision; concrete values compare complete field presence including level_public. A mismatch is failed_precondition.",
+        "expected_commit_id": {
           "oneOf": [
             {
-              "type": "null"
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             {
-              "type": "object",
-              "required": [
-                "level"
-              ],
-              "properties": {
-                "level": {
-                  "type": "string",
-                  "enum": [
-                    "mentions_only",
-                    "participating",
-                    "all",
-                    "muted"
-                  ]
-                },
-                "level_public": {
-                  "type": "boolean"
-                }
-              },
-              "additionalProperties": false
+              "type": "null"
             }
           ],
-          "x-arkret-presence-semantics": "distinct"
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false,
@@ -9172,13 +7851,20 @@
       "type": "object",
       "description": "ak.realm.authority.reset — invalidate every capability grant that descends from this Realm's authority root in one accepted Event. It increments authority_generation only: controller_actor_id and controller_epoch are preserved verbatim, so the reset is not a controller change and never moves the root. Every realm_root grant ref carries the generation it was issued under, so advancing the generation is exactly what makes a whole delegated authority tree stop evaluating; ak.realm.owner.transfer preserves the generation and therefore leaves every child grant valid. The current controller is the only possible author: the compare-and-set below requires the frozen pre-state digest, so this is a deliberate act by the holder of root control, never an automatic takeover of a lost authority.",
       "required": [
-        "expected_state_digest"
+        "expected_commit_id"
       ],
       "properties": {
-        "expected_state_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "JCS SHA-256 digest of the authority-root current state value this Event expects to replace. The reducer MUST compare-and-swap against it and reject a stale value rather than overwrite. The successor generation is uniquely computed from the pre-state this digest freezes, so no counter is carried on the wire."
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -9304,8 +7990,17 @@
             "pattern": "^tracks\\.(?:discussion|synthesis)\\.(?:(?:enabled|primary|profile)|metadata(?:\\.[a-z][a-z0-9_]{0,63})*)$"
           }
         },
-        "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -9370,110 +8065,8 @@
     "realm_actor_create_payload": {
       "$ref": "./realm-actor.schema.json#/$defs/create_payload"
     },
-    "realm_actor_control_update_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/control_update_payload"
-    },
     "realm_actor_status_set_payload": {
       "$ref": "./realm-actor.schema.json#/$defs/status_set_payload"
-    },
-    "realm_actor_devices_reset_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/devices_reset_payload"
-    },
-    "realm_actor_manager_change_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/manager_change_payload"
-    },
-    "device_authorize_realm_actor_possession_transcript": {
-      "type": "object",
-      "required": [
-        "actor_id",
-        "device_id",
-        "device_public_key_did",
-        "hpke_key",
-        "algorithms",
-        "device_key_algorithm",
-        "authorized_by",
-        "authorization_binding_kind",
-        "authorized_device_generation",
-        "not_before",
-        "expires_at",
-        "scopes",
-        "applet_id",
-        "expected_control_commit_id",
-        "expected_device_commit_id"
-      ],
-      "properties": {
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "device_public_key_did": {
-          "$ref": "./common-ids.schema.json#/$defs/device_key_did"
-        },
-        "hpke_key": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Device HPKE public key used for secret/key envelope encryption. It is covered by the possession transcript and by the surrounding root anchor or accepted-device Event proof; services MUST NOT substitute it. For accepted_device pairing its authority is the target device_pairing_target_proof, which the approving device reads only after that attestation verifies."
-        },
-        "algorithms": {
-          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array",
-          "description": "Canonical sorted unique algorithm ids supported by this device. Enters device trust binding transcript together with device_public_key_did and hpke_key. For accepted_device pairing its authority is the target device_pairing_target_proof, not any service-supplied or staged copy."
-        },
-        "device_key_algorithm": {
-          "const": "Ed25519",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "authorized_by": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "authorization_binding_kind": {
-          "const": "realm_managed_delegation"
-        },
-        "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
-          "description": "Exact actor-local accepted generation, bound by the signed control and Device CAS. Never inferred from a DID version, Station epoch or PCR."
-        },
-        "not_before": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "scopes": {
-          "$ref": "#/$defs/applet_managed_device_scopes"
-        },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id",
-          "description": "Exact owning Applet from accepted Realm actor identity; every authorized business scope independently requires its current active installation and grant."
-        },
-        "expected_control_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "expected_device_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.device_authorize_realm_actor_possession_proof.v1"
-    },
-    "realm_actor_recovery_begin_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/recovery_begin_payload"
-    },
-    "realm_actor_control_reset_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/control_reset_payload"
-    },
-    "realm_actor_recovery_set_payload": {
-      "$ref": "./realm-actor.schema.json#/$defs/recovery_set_payload"
     },
     "consent_permission": {
       "type": "object",
@@ -9777,95 +8370,6 @@
       },
       "additionalProperties": false
     },
-    "sidecar_audience_confirm_payload": {
-      "type": "object",
-      "required": [
-        "expected_audience_revision",
-        "participant_authority",
-        "encryption_mode"
-      ],
-      "properties": {
-        "expected_audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "participant_authority": {
-          "$ref": "./agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage"
-        },
-        "encryption_mode": {
-          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
-        },
-        "genesis_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        }
-      },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "participant_authority": {
-                "properties": {
-                  "sidecar_kind": {
-                    "const": "solo"
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "epoch",
-              "genesis_event_id"
-            ],
-            "properties": {
-              "encryption_mode": {
-                "const": "mls_required"
-              }
-            }
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "epoch"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "encryption_mode": {
-                "const": "mls_required"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "genesis_event_id"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "genesis_event_id"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
     "sidecar_permission_set_payload": {
       "type": "object",
       "required": [
@@ -10005,32 +8509,6 @@
         }
       }
     },
-    "sidecar_endpoint_confirm_payload": {
-      "type": "object",
-      "required": [
-        "admission_generation",
-        "endpoint",
-        "authorization_event_id",
-        "audience_event_id"
-      ],
-      "properties": {
-        "admission_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/1"
-        },
-        "authorization_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "audience_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        }
-      },
-      "additionalProperties": false
-    },
     "call_mls_scope": {
       "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/3"
     },
@@ -10043,18 +8521,6 @@
           "$ref": "#/$defs/call_mls_scope"
         }
       ]
-    },
-    "sidecar_solo_begin_payload": {
-      "type": "object",
-      "required": [
-        "expected_audience_revision"
-      ],
-      "properties": {
-        "expected_audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        }
-      },
-      "additionalProperties": false
     },
     "reaction_add_encrypted_payload_plaintext": {
       "type": "object",
@@ -10107,6 +8573,891 @@
       "type": "string",
       "minLength": 0,
       "maxLength": 2048
+    },
+    "realm_actor_update_payload": {
+      "$ref": "./realm-actor.schema.json#/$defs/update_payload"
+    },
+    "realm_settings": {
+      "type": "object",
+      "required": [
+        "join_rule",
+        "discoverability",
+        "history_access",
+        "schema_refs",
+        "default_strand_id",
+        "preview_policy",
+        "asset_privacy_policy",
+        "read_receipt_policy",
+        "search_policy",
+        "plaintext_visible_services",
+        "media_service",
+        "policy_components"
+      ],
+      "properties": {
+        "join_rule": {
+          "type": "string",
+          "enum": [
+            "public",
+            "invite",
+            "knock",
+            "restricted",
+            "knock_restricted",
+            "closed"
+          ]
+        },
+        "discoverability": {
+          "type": "object",
+          "required": [
+            "discoverability"
+          ],
+          "properties": {
+            "discoverability": {
+              "type": "string",
+              "enum": [
+                "public",
+                "listed",
+                "restricted",
+                "unlisted",
+                "invite_only",
+                "secret"
+              ]
+            },
+            "directory_visibility": {
+              "type": "object",
+              "properties": {
+                "public_directory_listed": {
+                  "type": "boolean"
+                },
+                "organization_directory_listed": {
+                  "type": "boolean"
+                },
+                "source_realm_directory_listed": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "allowed_discoverers": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": [
+                  "selector_kind",
+                  "claim_kind",
+                  "issuer_id"
+                ],
+                "properties": {
+                  "selector_kind": {
+                    "const": "claim"
+                  },
+                  "claim_kind": {
+                    "$ref": "#/$defs/non_empty_string"
+                  },
+                  "organization_id": {
+                    "$ref": "#/$defs/did_core_id"
+                  },
+                  "issuer_id": {
+                    "$ref": "#/$defs/did_core_id"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "directory_ids": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/did_core_id"
+              }
+            },
+            "anti_enumeration": {
+              "type": "object",
+              "properties": {
+                "unlisted_exact_alias_required": {
+                  "type": "boolean",
+                  "x-arkret-member-role": "obligation"
+                },
+                "member_count_mode": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "bucketed",
+                    "omit"
+                  ]
+                },
+                "not_found_blinding_enabled": {
+                  "type": "boolean"
+                },
+                "member_count_hysteresis": {
+                  "type": "object",
+                  "properties": {
+                    "absolute_count": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 9007199254740991,
+                      "x-arkret-member-role": "count"
+                    },
+                    "ratio_basis_points": {
+                      "type": "integer",
+                      "minimum": 1000,
+                      "maximum": 10000,
+                      "description": "Integer basis points: exact ratio = ratio_basis_points / 10000; permitted range 1000..10000 inclusive. Compare using exact integer arithmetic."
+                    }
+                  },
+                  "minProperties": 1,
+                  "additionalProperties": false
+                },
+                "member_count_min_residence_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "history_access": {
+          "$ref": "#/$defs/history_access_value"
+        },
+        "schema_refs": {
+          "$ref": "./realm.schema.json#/$defs/realm_schema_refs"
+        },
+        "default_strand_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/strand_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct"
+        },
+        "preview_policy": {
+          "type": "object",
+          "required": [
+            "preview_kind",
+            "audiences",
+            "fields"
+          ],
+          "properties": {
+            "preview_kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "directory_card",
+                "stripped_state",
+                "history_stub",
+                "history_snippet"
+              ]
+            },
+            "audiences": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "anonymous",
+                  "authenticated",
+                  "invited",
+                  "knock_applicant",
+                  "restricted_claim_holder",
+                  "link_token_holder",
+                  "realm_member"
+                ]
+              }
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "title",
+                  "avatar_blob_ref",
+                  "summary",
+                  "owning_organization_ids",
+                  "join_rule",
+                  "history_access",
+                  "member_count_bucket",
+                  "topic",
+                  "preview_ref",
+                  "server_hints"
+                ]
+              }
+            },
+            "history": {
+              "type": "object",
+              "required": [
+                "range",
+                "content"
+              ],
+              "properties": {
+                "range": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "event_stubs",
+                    "last_n_events",
+                    "since_invite"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "redacted",
+                    "plaintext_if_unencrypted",
+                    "encrypted_payload_only"
+                  ]
+                },
+                "max_event_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 50,
+                  "x-arkret-member-role": "count"
+                },
+                "member_events_allowed": {
+                  "type": "boolean",
+                  "default": false,
+                  "x-arkret-member-role": "permission",
+                  "description": "Whether the stored Realm preview policy permits member events in the disclosed history projection. This permission is not a per-request include switch."
+                },
+                "sender_profile": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "display_name_only",
+                    "full_if_authorized"
+                  ],
+                  "default": "none"
+                }
+              },
+              "additionalProperties": false
+            },
+            "token": {
+              "type": "object",
+              "properties": {
+                "token_required": {
+                  "type": "boolean",
+                  "x-arkret-member-role": "obligation",
+                  "default": false
+                },
+                "ttl_ms": {
+                  "type": "integer",
+                  "minimum": 1000,
+                  "maximum": 604800000
+                },
+                "target_digest_binding_required": {
+                  "type": "boolean",
+                  "x-arkret-member-role": "obligation",
+                  "const": true,
+                  "default": true
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "preview_kind": {
+                    "enum": [
+                      "history_stub",
+                      "history_snippet"
+                    ]
+                  }
+                },
+                "required": [
+                  "preview_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "history"
+                ]
+              }
+            }
+          ]
+        },
+        "asset_privacy_policy": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "download_mode": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "provider_proxy",
+                "ohttp_relay",
+                "client_mirror"
+              ]
+            },
+            "allowed_modes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "provider_proxy",
+                  "ohttp_relay",
+                  "client_mirror"
+                ]
+              },
+              "minItems": 1
+            },
+            "routing_unlinkability_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation",
+              "description": "True prohibits direct modes and permission. Omission evaluates to false without materialization."
+            },
+            "direct_download_allowed": {
+              "type": "boolean",
+              "default": false,
+              "x-arkret-member-role": "permission"
+            },
+            "upload_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/did_core_id"
+              }
+            },
+            "download_proxy_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/did_core_id"
+              }
+            },
+            "ohttp_gateway_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/did_core_id"
+              }
+            },
+            "max_plaintext_metadata": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "size_bucket",
+                  "media_type_family",
+                  "content_hash"
+                ]
+              }
+            },
+            "client_digest_check_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "routing_unlinkability_required"
+                ],
+                "properties": {
+                  "routing_unlinkability_required": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "direct_download_allowed"
+                  ],
+                  "properties": {
+                    "direct_download_allowed": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "download_mode"
+                    ],
+                    "properties": {
+                      "download_mode": {
+                        "const": "direct"
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "allowed_modes"
+                    ],
+                    "properties": {
+                      "allowed_modes": {
+                        "contains": {
+                          "const": "direct"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "direct_download_allowed"
+                ],
+                "properties": {
+                  "direct_download_allowed": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "direct_download_allowed"
+                ],
+                "properties": {
+                  "direct_download_allowed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "direct"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "provider_proxy"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "provider_proxy"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "ohttp_relay"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "ohttp_relay"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "client_mirror"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "client_mirror"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "read_receipt_policy": {
+          "$comment": "Closed whole-value payload for ak.scope.read_receipt_policy. The signed Event scope_ref selects one Realm; payload never repeats scope identity. No parent policy, inheritance or overrides. minProperties=1 rejects an empty value; omitted members use read-side defaults, never the previous value.",
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "disclosure": {
+              "type": "string",
+              "enum": [
+                "required",
+                "optional",
+                "disabled"
+              ]
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "public",
+                "members",
+                "private"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "search_policy": {
+          "$ref": "./search-service.schema.json#/$defs/search_policy"
+        },
+        "plaintext_visible_services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "service_id",
+              "service_kind",
+              "purposes",
+              "data_classes",
+              "visibility"
+            ],
+            "properties": {
+              "service_id": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "service_kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purposes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "data_classes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/plaintext_data_class"
+                },
+                "minItems": 1,
+                "uniqueItems": true,
+                "description": "Closed machine-checkable classes of plaintext or reversible derived content this service may receive. Human-readable purposes do not replace this field."
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "private_plaintext",
+                  "derived_plaintext"
+                ]
+              },
+              "expires_at": {
+                "$ref": "#/$defs/timestamp"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "media_service": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "service_id",
+                "foci"
+              ],
+              "properties": {
+                "service_id": {
+                  "$ref": "./common-ids.schema.json#/$defs/did_core_id",
+                  "description": "Media service principal. Every issued participant_binding.issuer_kid and service_signature.verification_method MUST project onto this DID (media-service-binding.md section 3)."
+                },
+                "modes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "turn",
+                      "sfu",
+                      "mcu"
+                    ]
+                  }
+                },
+                "ice_configuration_url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[^\\s]+$",
+                  "description": "ICE / TURN credential endpoint. Part of the section 2.1 integrity binding.",
+                  "x-arkret-member-role": "url"
+                },
+                "foci": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/media_service_focus"
+                  },
+                  "description": "Non-empty multi-focus list. A descriptor carrying a single flat sfu_endpoint, or no foci at all, MUST fail closed with media_service_foci_required; a server MUST NOT normalize or infer one in the realtime path."
+                },
+                "default_call_mode": {
+                  "type": "string",
+                  "enum": [
+                    "p2p",
+                    "sfu",
+                    "mcu"
+                  ]
+                },
+                "allowed_call_modes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "p2p",
+                      "sfu",
+                      "mcu"
+                    ]
+                  }
+                },
+                "recording_supported": {
+                  "type": "boolean"
+                },
+                "transcription_supported": {
+                  "type": "boolean",
+                  "description": "This assigned Media Service supports transcript capture; absent means false. Explicit true does not itself authorize capture or access to plaintext."
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct"
+        },
+        "policy_components": {
+          "type": "object",
+          "description": "Complete policy components. Validate each component and its dependencies against the proposed settings in the same transaction.",
+          "required": [
+            "policy_revision"
+          ],
+          "minProperties": 1,
+          "properties": {
+            "policy_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Strictly monotonic bundle revision; rollback or gaps are rejected."
+            },
+            "federation_policy": {
+              "$ref": "./realm.schema.json#/properties/federation_policy",
+              "description": "The sole producer carrier of the effective Realm federation policy. High-assurance Realm reducers require closed, restricted, or quarantine and reject open."
+            },
+            "media_service_decryption_allowed": {
+              "type": "boolean",
+              "description": "Whether a media service listed in plaintext_visible_services may decrypt call media. Defaults to false when absent. It is one of three conditions that MUST all hold (ak.realm.settings.update declaration + plaintext_visible_services grant + this toggle). Because it changes who may receive media keys, it enters the media scope key_access_revision; a generation that does not cover the current value cannot authorize media decryption. See crypto-media/media-service-binding.md section 8.2.",
+              "x-arkret-member-role": "permission"
+            },
+            "join_policy": {
+              "$ref": "#/$defs/join_policy_component"
+            },
+            "handle_issuer_policies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "uniqueItems": true,
+              "description": "Ordered Realm handle-issuer trust policy used by primary-handle resolution. Earlier entries have higher tie-break priority; every issuer is domain-scoped.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "issuer_id",
+                  "authorized_handle_domains",
+                  "issuer_class"
+                ],
+                "properties": {
+                  "issuer_id": {
+                    "$ref": "#/$defs/did_core_id"
+                  },
+                  "authorized_handle_domains": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 256,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(?:\\*\\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
+                    }
+                  },
+                  "issuer_class": {
+                    "type": "string",
+                    "enum": [
+                      "domain_authority",
+                      "delegated_issuer",
+                      "directory_mirror"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "agent_participation": {
+              "$ref": "./realm.schema.json#/properties/agent_participation"
+            },
+            "account_deactivation": {
+              "type": "object",
+              "required": [
+                "member_action"
+              ],
+              "properties": {
+                "member_action": {
+                  "type": "string",
+                  "enum": [
+                    "retain_membership",
+                    "leave_all"
+                  ],
+                  "description": "In ordinary Collaboration, suspend the exact current join or invalidate it permanently. An absent component means leave_all. Erasure pending always invalidates the join. No status record writes a membership revision."
+                }
+              },
+              "additionalProperties": false
+            },
+            "max_authority_lifetime_ms": {
+              "$ref": "./realm.schema.json#/properties/max_authority_lifetime_ms"
+            },
+            "preauth": {
+              "type": "object",
+              "required": [
+                "consent_required"
+              ],
+              "properties": {
+                "consent_required": {
+                  "type": "boolean",
+                  "description": "When true, every invite into this Realm MUST pass the holder consent admission gate in identity/consent-model.md section 6.1 before the invite Event is submitted. It MUST NOT be read as permission for a cross-Realm authority-commit precondition.",
+                  "x-arkret-member-role": "obligation"
+                }
+              },
+              "additionalProperties": false
+            },
+            "invite_link_limits": {
+              "$ref": "./realm-invite-link.schema.json#/$defs/limits"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_settings_update_payload": {
+      "type": "object",
+      "required": [
+        "expected_commit_id",
+        "settings"
+      ],
+      "properties": {
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
+        },
+        "settings": {
+          "$ref": "#/$defs/realm_settings"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_lifecycle_set_payload": {
+      "type": "object",
+      "required": [
+        "expected_commit_id",
+        "archived",
+        "frozen"
+      ],
+      "properties": {
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "frozen": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "x-arkret-public-handshake-contract": {
@@ -10118,33 +9469,10 @@
     "secret_mac_verification_role": "member",
     "application_and_welcome_protection": "unchanged",
     "replacement_provenance": "consumed_remove_add_not_tuple_equality",
-    "sidecar_policy": "separate_contract",
     "handshake_disclosure": "no_additional_disclosure",
     "verified_realm_purposes": [
       "collaboration",
-      "direct_conversation"
-    ]
-  },
-  "x-arkret-sidecar-handshake-contract": {
-    "effective_scope_kinds": [
-      "realm"
-    ],
-    "proposal_wire_format": "mls_public_message",
-    "commit_wire_format": "mls_public_message",
-    "secret_mac_verification_role": "member",
-    "participant_authority_binding": "own_station_digest_with_membership_incarnations",
-    "consumed_proposal_provenance": "inline_signed_commit",
-    "handshake_disclosure": "sidecar_authorized_only",
-    "application_and_welcome_protection": "unchanged",
-    "creator_bootstrap_transaction": "excluded",
-    "native_authority_role": "controller_owning_station",
-    "native_gate_carrier": "local_or_existing_authority_forward",
-    "membership_and_rfc_role": "scope_governance_station",
-    "membership_cut": "governance_acceptance",
-    "remote_native_recomputation": "forbidden",
-    "private_pcr_disclosure": "forbidden",
-    "membership_history_source": "original_mls_acceptance_provenance",
-    "verified_realm_purposes": [
+      "direct_conversation",
       "sidecar"
     ]
   }

@@ -36,7 +36,7 @@
     },
     {
       "file": "event-payload.schema.json",
-      "pointer": "/$defs/realm_media_service_payload/properties/value/properties/foci",
+      "pointer": "/$defs/realm_settings/properties/media_service/oneOf/0/properties/foci",
       "reason": "foci is the established irregular plural of focus"
     },
     {
@@ -58,11 +58,6 @@
       "file": "sdk-conformance-claim.schema.json",
       "pointer": "/$defs/clause_claim/properties/evidence",
       "reason": "evidence is an established collective mass noun scoped by one conformance clause claim"
-    },
-    {
-      "file": "event-payload.schema.json",
-      "pointer": "/$defs/agent_key_authorize_payload/properties/supersedes",
-      "reason": "An exact operation-grammar operand: the complete observed prior Agent key authorization basis atomically superseded by this replacement. The verb describes the operation relation; it is not a plural domain noun or a reusable suffix exception."
     },
     {
       "file": "event-payload.schema.json",
@@ -230,23 +225,6 @@
         "has_more"
       ],
       "reason": "the Account/Agent key-backup list branch paginates backups; the native Device head branch is not a paginated list",
-      "collection_contract": {
-        "pagination_mode": "bounded_snapshot",
-        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
-        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
-        "ack_mechanism": "none_read_only_snapshot_cursor",
-        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
-      }
-    },
-    {
-      "file": "keys-operations.schema.json",
-      "pointer": "/$defs/realm_actor_archive_inventory_page",
-      "collection_field": "entries",
-      "companion_fields": [
-        "next_cursor",
-        "has_more"
-      ],
-      "reason": "the manager-only archive inventory page advances complete typed entries at the same full Actor and frozen inventory cut",
       "collection_contract": {
         "pagination_mode": "bounded_snapshot",
         "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",

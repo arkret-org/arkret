@@ -275,7 +275,6 @@ def content_grant_actions(catalog: dict[str, Any]) -> list[str]:
     return sorted(
         row["action"] for row in capability_action_rows(catalog)
         if row["action"] not in operations
-        and "signed_timeout_authorization_only" not in row.get("required_evaluator_checks", [])
         and not any(capability_action_flag(row, flag) for flag in CAPABILITY_ACTION_DERIVATION_FLAGS)
     )
 
@@ -1299,8 +1298,7 @@ FIXTURE_BUILD = (
      ("agent-authority-evidence",)),
     ("generate_content_history_fixture",
      ("mls-governance-binding-closure-fixture.json", "tools/data/registries/content-history-public-wire.json"),
-     ("content-history", "content-backup-source")),
-    ("regenerate_realm_actor_backup_fixture", ("content-history-fixture.json",), ("realm-actor-content-backup",)),
+     ("content-history",)),
 )
 
 
@@ -1315,10 +1313,10 @@ MIXED_BUILD = (
     ("regenerate_did_webvh_witness_fixture", ("did-webvh-witness",)),
     ("regenerate_human_pcr_registration_anchor", ("content-bound-event-id", "pcr-genesis")),
     ("regenerate_keypackage_write_transcript_fixture", ("keypackage-write-transcript",)),
-    ("regenerate_mls_timeout_compensation", ("mls-roster-authority", "crypto-signature")),
+    ("regenerate_mls_claims", ("mls-roster-authority", "crypto-signature")),
     ("regenerate_named_primitive_fixtures", ("applet-registration-epoch", "encoding", "blob-content-key",
                                              "mls-roster-client-roles", "websocket-binding",
-                                             "expected-state-digest-kat", "did-binding-digest")),
+                                             "did-binding-digest")),
     ("regenerate_resolution_commitments", ("resolution-commitment", "pcr-genesis")),
     ("regenerate_foreign_human_signer_transcript", ("signer-key-historical-coordinate",)),
     ("regenerate_session_grant_fixture", ("session-grant-issuance",)),
@@ -1431,7 +1429,6 @@ def cmd_check(args: argparse.Namespace) -> int:
     runners = {
         "public_type_semantics": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.checks.check_semantic_naming", "tools.checks.check_public_type_duplicates_suite"], cwd=ROOT).returncode,
         "realm_actor_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_realm_actor_contract"], cwd=ROOT).returncode,
-        "realm_actor_content_backup_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "tools.checks.check_realm_actor_backup_contract"], cwd=ROOT).returncode,
         "applet_management_source_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_applet_management_source"], cwd=ROOT).returncode,
         "applet_device_scope_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_applet_device_scope_contract"], cwd=ROOT).returncode,
         "managed_governance_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_managed_governance_contract"], cwd=ROOT).returncode,
@@ -1477,7 +1474,7 @@ def cmd_check(args: argparse.Namespace) -> int:
              "tools.checks.check_object_member_source_gates",
              "tools.checks.check_scoped_identifier_handles"], cwd=ROOT,
         ).returncode,
-        "mls_join_finality_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mls_join_finality_contract"], cwd=ROOT).returncode,
+        "mls_claim_finality_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mls_claim_finality_contract"], cwd=ROOT).returncode,
         "published_did_registration_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_published_did_registration_contract"], cwd=ROOT).returncode,
         "handle_claim_kat": run_handle_claim_kat_check,
         "content_bound_event_id_kat": run_content_bound_event_id_check,

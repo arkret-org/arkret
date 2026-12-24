@@ -149,7 +149,7 @@ class RecoveryCommitKatTests(unittest.TestCase):
                 binding = dict(context='ak.event_proof.v1', event_digest=digest(body),
                                actor_id=event['actor_id'], verification_method=proof['verification_method'],
                                created_at=proof['created_at'])
-                candidate.public_key().verify(kat.unb64(proof['signature']), kat.jcs(binding))
+                candidate.public_key().verify(kat.unb64(proof['signature']), b"ak.event_proof.v1\n" + kat.jcs(binding))
                 protected = kat.b64u(kat.jcs({'alg': 'Ed25519'}))
                 legacy = (protected + '.' + kat.b64u(kat.jcs(binding))).encode()
                 proof['signature'] = kat.b64u(candidate.sign(legacy))

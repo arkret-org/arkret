@@ -1,4 +1,4 @@
-"""Check J-bound admission receipts, one-use claims, G-escrowed timeout compensation, and G->C disposal."""
+"""Check J-bound admission receipts, one-use claims, leaf allocation and batch closure."""
 import base64
 from copy import deepcopy
 import hashlib
@@ -12,7 +12,7 @@ from referencing import Registry, Resource
 
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
 from tools.generators.generate_mimi_key_material_fixture import ART, digest, jcs
-from tools.checks.check_mls_join_finality_contract import fixture, verifier_key
+from tools.checks.check_mls_claim_finality_contract import fixture, verifier_key
 
 
 class PostJoinAllocationTests(unittest.TestCase):
@@ -194,11 +194,9 @@ class PostJoinAllocationTests(unittest.TestCase):
                             and c.get('within_deadline', True))
                 if c.get('replacement', False):
                     eligible &= c.get('exact_origin', True) and c.get('authority') != 'unresolved'
-                else:
-                    eligible &= c.get('join_position', 10) < c.get('genesis_position', 12)
                 if c['prior'] == 'exact':
                     result = 'original'
-                elif eligible and c['prior'] in ('empty', 'unaccepted_expired'):
+                elif eligible and c['prior'] in ('empty', 'never_claimed', 'unaccepted_expired'):
                     result = 'allocate'
                 else:
                     result = 'reject'
@@ -225,82 +223,6 @@ class PostJoinAllocationTests(unittest.TestCase):
                     dict(signed, replaced_leaf=dict(old, leaf_index=2))):
             self.assertFalse(self.accepts('keypackage-operations','mls_leaf_allocation',bad))
 
-    def test_timeout_authority_and_exact_terminal(self):
-        from cryptography.exceptions import InvalidSignature
-        v = self.vector
-        timeout_comp = v["timeout_compensation"]
-        grant = v["grant"]
-        self.assertEqual(grant["timeout_authorization"], "leave_if_no_admitted_add_and_no_active_leaf")
-        key = verifier_key(grant["target"]["verification_method"], bytes(range(32)))
-        self.assertTrue(verify_signature(grant, key, "ak.mls_join_keypackage_grant.v1" + chr(10)))
-        unsigned = dict(grant)
-        del unsigned["timeout_authorization"]
-        self.assertFalse(self.accepts("keypackage-operations", "mls_join_keypackage_grant", unsigned))
-        self.assertTrue(self.accepts("authority-commit-operations", "mls_join_timeout_compensation", timeout_comp))
-        self.assertEqual(timeout_comp["join_commit_id"], v["accepted_join_ref"])
-        self.assertGreaterEqual(timeout_comp["checked_at"], grant["expires_at"])
-        for field in ("active_leaf_count", "admitted_add_count", "allocated_leaf_index"):
-            self.assertFalse(self.accepts("authority-commit-operations", "mls_join_timeout_compensation",
-                                          dict(timeout_comp, **{field: 1})))
-        record, = v["claim_outcome"]["claims"]
-        msg = dict(event=fixture("mls-roster-authority")["reserved_member_event"],
-                   mls_join_keypackage_grant=v["grant"])
-        self.assertTrue(self.accepts("service-operation-dtos", "EventAdmissionSubmission", msg))
-        for field, value in (("mls_join_timeout_compensation", timeout_comp),
-                             ("post_join_claim_attestation", record["claim_attestation"])):
-            self.assertFalse(self.accepts("service-operation-dtos", "EventAdmissionSubmission",
-                                          dict(msg, **{field: value})))
-        query = dict(join_commit_id=v["accepted_join_ref"],
-                     claim_attestation=record["claim_attestation"])
-        self.assertTrue(self.accepts("keypackage-operations", "mls_join_finality_request_body", query))
-        self.assertFalse(self.accepts("keypackage-operations", "mls_claim_finality_request_body", query))
-        self.assertEqual(set(v["join_claim_terminal_receipts"]),
-                         {"admitted_add", "compensated_timeout_remove", "superseded"})
-        att = record["claim_attestation"]
-        issuer = att["issuer_station_id"]
-        key = verifier_key(att["signature"]["verification_method"], bytes(range(32, 64)))
-
-        def verify_add(proof, home, governor, historical_issuer, phase="verify_add"):
-            if phase != "verify_add":
-                return False
-            if home != governor and historical_issuer != issuer:
-                return False
-            return (proof["issuer_station_id"] == issuer
-                    and proof["target_membership_commit_id"] == timeout_comp["join_commit_id"]
-                    and proof["claim_id"] == record["claim_id"]
-                    and proof["keypackage_ref"] == record["keypackage_ref"]
-                    and verify_signature(proof, key, "ak.keypackage_claim_attestation.v1\n"))
-
-        self.assertTrue(verify_add(att, "G", "G", None))
-        self.assertTrue(verify_add(att, "H", "G", issuer))
-        for wrong in (None, "H"):
-            self.assertFalse(verify_add(att, "H", "G", wrong))
-        for field in ("issuer_station_id", "target_membership_commit_id", "claim_id"):
-            self.assertFalse(verify_add(dict(att, **{field: "other"}), "H", "G", issuer))
-        for phase in ("first", "committed_replication"):
-            self.assertFalse(verify_add(att, "H", "G", issuer, phase))
-        gov_pub = Ed25519PrivateKey.from_private_bytes(bytes([4]) * 32).public_key()
-        for outcome_kind, receipt in v['join_claim_terminal_receipts'].items():
-            self.assertEqual(receipt['terminal_outcome'], outcome_kind)
-            self.assertEqual(receipt['join_commit_id'], v['accepted_join_ref'])
-            self.assertEqual(receipt['claim_id'], record['claim_id'])
-            self.assertEqual(receipt['keypackage_ref'], record['keypackage_ref'])
-            self.assertTrue(self.accepts('keypackage-operations', 'mls_join_claim_terminal_receipt', receipt))
-            self.assertTrue(
-                self.accepts('keypackage-operations', 'mls_join_finality_response_body', {'terminal_receipt': receipt})
-            )
-            unsigned_receipt = {k: val for k, val in receipt.items() if k != 'signature'}
-            gov_pub.verify(
-                base64.urlsafe_b64decode(receipt['signature'] + '=='),
-                b'ak.mls_join_claim_terminal_receipt.v1\n' + jcs(unsigned_receipt),
-            )
-            with self.assertRaises(InvalidSignature):
-                gov_pub.verify(
-                    base64.urlsafe_b64decode(receipt['signature'] + '=='),
-                    b'ak.mls_join_claim_terminal_receipt.v1\n'
-                    + jcs(dict(unsigned_receipt, terminal_outcome='admitted_add' if outcome_kind != 'admitted_add' else 'compensated_timeout_remove')),
-                )
-
     def test_allocation_decisions(self):
         for case in self.vector['decisions']:
             with self.subTest(case=case['name']):
@@ -313,37 +235,6 @@ class PostJoinAllocationTests(unittest.TestCase):
                     result = 'zero_allocation'
                 self.assertEqual(result, case['result'])
 
-    def test_native_compensation_first_admission(self):
-        v = self.vector
-        unit = v['internal_compensation']
-        forward = dict(submission_kind='authority_forward', atomic_submission=unit)
-        evidence = unit['membership_compensation_evidence']
-        catalog = 'authority-commit-operations'
-        self.assertTrue(self.accepts(catalog, 'membership_compensation_unit_submission', unit))
-        self.assertFalse(self.accepts(catalog, 'self_submit_request_body', unit))
-        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body', forward))
-        self.assertFalse(self.accepts(catalog, 'self_submit_request_body', unit['event_submission']))
-        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
-                                     dict(submission_kind='authority_forward', event_submission=unit['event_submission'])))
-        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
-                                     dict(submission_kind='registered_atomic_unit', unit=unit)))
-        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
-                                     dict(forward, atomic_producer_evidence=[])))
-        self.assertEqual(evidence['mls_join_timeout_compensation'], v['timeout_compensation'])
-        self.assertNotIn('delegation', evidence)
-        self.assertNotIn('terminal_certificate', evidence)
-        event = unit['event_submission']['event']
-        proof = event['producer_proof']
-        content = {k: val for k, val in event.items() if k not in ('event_id', 'producer_proof')}
-        self.assertNotIn('event_digest', proof)
-        transcript = dict(context='ak.event_proof.v1', event_digest=digest(content),
-                          actor_id=event['actor_id'], verification_method=proof['verification_method'],
-                          created_at=proof['created_at'])
-        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([4])*32).sign(jcs(transcript)))
-        self.assertEqual(event['authorization_ref'], 'ak.authority.mls_join_timeout_compensation.v1')
-        self.assertEqual(event['payload']['membership'], 'leave')
-        self.assertEqual(event['executed_by']['service_id'], v['join_claim_terminal_receipts']['compensated_timeout_remove']['governor_service_id'])
-
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
         pair['event_submission'] = dict(event=fixture('mls-roster-authority')['reserved_member_event'])
@@ -351,87 +242,6 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertTrue(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
         pair['event_submission']['mls_join_keypackage_grant'] = self.vector['grant']
         self.assertFalse(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
-
-    def test_private_opening_and_governor_signed_replica(self):
-        from cryptography.exceptions import InvalidSignature
-        from tools.generators.lib.native_proof import Ed25519PublicKey
-        from tools.generators.lib.recovery_commit_kat import typed
-        data = fixture('mls-roster-authority')
-        case = data['compensation_replica']
-        replica = case['replica']
-        item = replica['committed_event']
-        unit = self.vector['internal_compensation']
-        event = unit['event_submission']['event']
-        fact = item['producer_signer_fact']
-        commit = item['source_commit']
-        private = dict(nonce=case['private_nonce'], join_commit_id=self.vector['accepted_join_ref'],
-                       member_event=data['reserved_member_event'],
-                       mls_join_keypackage_grant=self.vector['grant'],
-                       compensation_submission=unit)
-        member = private['member_event']
-        grant = private['mls_join_keypackage_grant']
-        timeout_comp = unit['membership_compensation_evidence']['mls_join_timeout_compensation']
-        self.assertEqual(grant['join_event_id'], member['event_id'])
-        self.assertEqual(grant['join_event_envelope_digest'], digest(member))
-        self.assertEqual(timeout_comp['join_commit_id'], self.vector['accepted_join_ref'])
-        self.assertEqual(timeout_comp, self.vector['timeout_compensation'])
-        self.assertEqual(event['payload']['member_actor_id'], grant['target']['actor_id'])
-        self.assertEqual(event['actor_id'], member['actor_id'])
-        self.assertEqual(event['scope_ref'], member['scope_ref'])
-        changed = deepcopy(private)
-        changed['compensation_submission']['membership_compensation_evidence']['mls_join_timeout_compensation']['active_leaf_count'] = 1
-        self.assertNotEqual(fact['compensation_basis_digest'], digest(changed))
-        terminal = self.vector['join_claim_terminal_receipts']['compensated_timeout_remove']
-        self.assertEqual(terminal['winning_terminal_commit_id'], commit['commit_id'])
-        other = data['invite_admissions'][0]['event']
-        self.assertNotEqual(grant['join_event_id'], other['event_id'])
-        self.assertNotEqual(grant['join_event_envelope_digest'], digest(other))
-        self.assertEqual(fact['compensation_basis_digest'], digest(private))
-        for name in private:
-            self.assertNotEqual(fact['compensation_basis_digest'], digest(dict(private, **{name: None})))
-        self.assertLess(case['original_join_position'], case['replica_floor'])
-        self.assertLess(case['replica_floor'], commit['stream_position'])
-        schema = 'authority-commit-operations'
-        definition = 'membership_compensation_federation_submission'
-        self.assertTrue(self.accepts(schema, definition, replica))
-        for name in ('membership_compensation_evidence', 'join_commit_id', 'nonce'):
-            self.assertFalse(self.accepts(schema, definition, dict(replica, **{name: private})))
-        missing = deepcopy(replica)
-        del missing['committed_event']['producer_signer_fact']
-        self.assertFalse(self.accepts(schema, definition, missing))
-        self.assertEqual(item['event_submission']['event'], event)
-        self.assertNotIn(self.vector['accepted_join_ref'], json.dumps(replica))
-        self.assertEqual(commit['event_id'], event['event_id'])
-        self.assertEqual(commit['producer_signer_fact_digest'], digest(fact))
-        self.assertNotEqual(commit['producer_signer_fact_digest'], digest(dict(fact, compensation_basis_digest=digest({}))))
-        body = {k:v for k,v in commit.items() if k != 'signature'}
-        core = {k:v for k,v in body.items() if k != 'commit_id'}
-        self.assertEqual(commit['commit_id'], typed('stream_commit', core))
-        proof = commit['signature']
-        self.assertNotIn('signed_digest', proof)
-        decode = lambda s: base64.urlsafe_b64decode(s + '==')
-        governor = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
-        env = {k:v for k,v in proof.items() if k != 'signature'}
-        env.update(context='ak.stream_commit_signature.v1', signature_algorithm='Ed25519'); env['signed_digest'] = digest(core)
-        governor.verify(decode(proof['signature']), b'ak.stream_commit_signature.v1\n' + jcs(env))
-        signer = fact['executor_signer_fact']
-        self.assertEqual(signer['event_id'], event['event_id'])
-        self.assertEqual(signer['actor'], event['executed_by'])
-        self.assertEqual(signer['accepted_at'], commit['committed_at'])
-        proof = event['producer_proof']
-        self.assertEqual(signer['verification_method'], proof['verification_method'])
-        content = {k:v for k,v in event.items() if k not in ('producer_proof','event_id')}
-        self.assertNotIn('event_digest', proof)
-        binding = dict(context='ak.event_proof.v1', event_digest=digest(content), actor_id=event['actor_id'],
-                       verification_method=proof['verification_method'], created_at=proof['created_at'])
-        signature = proof['signature']
-        signed = jcs(binding)
-
-        executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
-        executor.verify(decode(signature), signed)
-        governor.verify(decode(signature), signed)
-        with self.assertRaises(InvalidSignature):
-            Ed25519PrivateKey.from_private_bytes(bytes([3]) * 32).public_key().verify(decode(signature), signed)
 
     def test_new_request_after_bootstrap(self):
         for case in self.vector['bootstrap_retry_cases']:
@@ -460,7 +270,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                      device_id=device['device_id'], verification_method=device['verification_method'],
                      actor_id=dict(kind='realm', realm_actor_id=dict(
                          realm_id=pair['request']['stream_ref']['realm_id'],
-                         principal_id='ak:did_core:webvh:z6mkfixturebot')))
+                         bot_id='ak:bot:' + 'A' * 44)))
         native = dict(status='resolved', principal_kind='current_realm_device',
                       key=dict(public_key_base64url=answer['key']['public_key_base64url']))
         for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_bundle_id=current['endpoint_bundle_id']),
@@ -477,57 +287,3 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertFalse(self.accepts('signer-key-operations', 'query_response_body',
                                           dict(response, resolutions=[missing, wrong, native, answer, missing])))
 
-    def test_compensation_client_resolutions(self):
-        from tools.generators.lib.native_proof import Ed25519PublicKey
-        from tools.generators.lib.recovery_commit_kat import typed
-        case = fixture('mls-roster-authority')['compensation_replica']
-        cases = case['client_results']
-        decode = lambda value: base64.urlsafe_b64decode(value + '==')
-        for kind, item in [('service', case['replica']['committed_event'])]:
-            with self.subTest(kind=kind):
-                request, response = cases[kind]['request'], cases[kind]['response']
-                self.assertTrue(self.accepts('signer-key-operations', 'query_request_body', request))
-                self.assertTrue(self.accepts('signer-key-operations', 'query_response_body', response))
-                for field in ('request_id', 'stream_ref'):
-                    self.assertEqual(request[field], response[field])
-                self.assertEqual(request['stream_ref'], item['source_commit']['stream_ref'])
-                sel, = request['queries']
-                answer, = response['resolutions']
-                self.assertNotIn('selector', answer)
-                defn = 'compensation_' + kind + '_signer_key_resolution'
-                projection = answer
-                self.assertTrue(self.accepts('signer-key-operations', defn, projection))
-                self.assertFalse(self.accepts('signer-key-operations', defn, dict(answer, endpoint_bundle_id='private')))
-                for field in ('nonce', 'join_commit_id', 'delegation', 'terminal_certificate'):
-                    self.assertFalse(self.accepts('signer-key-operations', defn, dict(projection, **{field: 'private'})))
-                c = item['source_commit']
-                event = item['event_submission']['event']
-                self.assertEqual(sel['committed_event_ref'], dict(event_id=event['event_id'], **{
-                    k: c[k] for k in ('commit_id','stream_position')}))
-                self.assertEqual(event['executed_by'], sel['actor'])
-                ex = dict(event_id=event['event_id'], actor=sel['actor'],
-                          verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])
-                ex.update(answer['key'])
-                self.assertEqual(ex['accepted_at'], c['committed_at'])
-                fact = dict(compensation_basis_digest=answer['compensation_basis_digest'], executor_signer_fact=ex)
-                self.assertEqual(c['producer_signer_fact_digest'], digest(fact))
-                self.assertNotEqual(c['producer_signer_fact_digest'], digest(ex))
-                wrong = dict(fact, executor_signer_fact=dict(ex, accepted_at=0))
-                self.assertNotEqual(c['producer_signer_fact_digest'], digest(wrong))
-                public = Ed25519PublicKey.from_public_bytes(decode(answer['key']['public_key_base64url']))
-                proof = event['producer_proof']
-                content = {k:v for k,v in event.items() if k not in ('event_id','producer_proof')}
-                self.assertEqual(typed('event',content), c['event_id'])
-                self.assertNotIn('event_digest', proof)
-                transcript = dict(context='ak.event_proof.v1',event_digest=digest(content),actor_id=event['actor_id'],
-                                  verification_method=sel['verification_method'],created_at=proof['created_at'])
-                public.verify(decode(proof['signature']), jcs(transcript))
-
-                gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
-                signed = c['signature']
-                c_core = {k:v for k,v in c.items() if k not in ('commit_id','signature')}
-                self.assertEqual(c['commit_id'], typed('stream_commit', c_core))
-                self.assertNotIn('signed_digest', signed)
-                c_env = {k:v for k,v in signed.items() if k != 'signature'}
-                c_env.update(context='ak.stream_commit_signature.v1', signature_algorithm='Ed25519'); c_env['signed_digest'] = digest(c_core)
-                gov.verify(decode(signed['signature']), b'ak.stream_commit_signature.v1\n'+jcs(c_env))

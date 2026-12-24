@@ -586,7 +586,7 @@ def registry_metadata_key_errors(file_name: str, document: Any) -> list[str]:
             errors.append(f"{pointer}: registered metadata owner is missing or not an object")
 
     if file_name == "contract-registry.json":
-        required_root(("realm_actor_contract", "content_backup_contract"))
+        required_root(("realm_actor_contract", "service_change"))
         required_root(("content_encryption_contract", "realm_actor_native_custody"))
         operation_registry = document.get("operation_registry") if isinstance(document, dict) else None
         operations = operation_registry.get("operations") if isinstance(operation_registry, dict) else None

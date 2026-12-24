@@ -74,7 +74,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
             "operations": [{"operation_id": "ak.self.example.read.list.v1",
                             "operation_specific": ["not_found", "audit_reason", "service_failure"]}],
         }
-        error_registry = {"codes": [
+        error_registry = {"reason_codes": [], "codes": [
             {"code": "query_invalid", "http_status": 400, "status": "active", "scope": "both"},
             {"code": "not_found", "http_status": 404, "status": "active", "scope": "both"},
             {"code": "service_failure", "http_status": 502, "status": "active", "scope": "service_call"},

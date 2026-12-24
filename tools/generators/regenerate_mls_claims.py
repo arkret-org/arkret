@@ -1,4 +1,4 @@
-"""Refresh join grants, exact claim evidence and governor commitments."""
+"""Refresh join grants, exact claim evidence and terminal receipts."""
 
 import argparse
 import hashlib
@@ -88,71 +88,8 @@ def refresh_claims(data):
 
 
 def refresh_roster(data):
-    from tools.generators.regenerate_human_pcr_registration_anchor import canonical, event_identity
     refresh_grants(data)
     refresh_claims(data)
-    allocation = data["post_join_allocation"]
-    unit = allocation["internal_compensation"]
-    case = data["compensation_replica"]
-    item = case["replica"]["committed_event"]
-    commit = item["source_commit"]
-    event = unit["event_submission"]["event"]
-    proof = event["producer_proof"]
-    terminal = allocation["join_claim_terminal_receipts"]["compensated_timeout_remove"]
-    event["executed_by"]["service_id"] = terminal["governor_service_id"]
-    proof["verification_method"] = commit["signature"]["verification_method"]
-    content = without(event, "producer_proof", "event_id")
-    event["event_id"], event_digest, _ = event_identity(canonical(content), 1)
-    proof_input = dict(context="ak.event_proof.v1", event_digest=event_digest, actor_id=event["actor_id"],
-                       verification_method=proof["verification_method"], created_at=proof["created_at"])
-    proof["signature"] = b64(GOVERNOR.sign(jcs(proof_input)))
-    item["event_submission"] = unit["event_submission"]
-    commit["event_id"] = event["event_id"]
-    executor = item["producer_signer_fact"]["executor_signer_fact"]
-    executor.update(actor=event["executed_by"], event_id=event["event_id"],
-                    verification_method=proof["verification_method"], public_key_base64url=case["source_governor_public_key"])
-    service = case["client_results"]["service"]
-    query = service["request"]["queries"][0]
-    query.update(actor=event["executed_by"], verification_method=proof["verification_method"])
-    query["committed_event_ref"]["event_id"] = event["event_id"]
-    service["response"]["resolutions"][0]["key"]["public_key_base64url"] = case["source_governor_public_key"]
-    cut = dict(join_commit_id=allocation["accepted_join_ref"], governance_generation=commit["governance_generation"],
-               group_state_event_id=allocation["timeout_compensation"]["group_state_event_id"], checked_at=event["created_at"],
-               admitted_add_count=0, active_leaf_count=0)
-    unit["membership_compensation_evidence"]["mls_join_timeout_compensation"] = cut
-    allocation["timeout_compensation"] = cut
-    data.pop("reserved_timeout_compensation", None)
-    for invite in data["invite_admissions"]:
-        invite.pop("timeout_compensation", None)
-    opening = dict(nonce=case["private_nonce"], join_commit_id=allocation["accepted_join_ref"],
-                   member_event=data["reserved_member_event"],
-                   mls_join_keypackage_grant=allocation["grant"],
-                   compensation_submission=unit)
-    fact = item["producer_signer_fact"]
-    fact["compensation_basis_digest"] = digest(opening)
-    commit = item["source_commit"]
-    commit["producer_signer_fact_digest"] = digest(fact)
-    core = without(commit, "commit_id", "signature")
-    commit["commit_id"] = typed("stream_commit", core)
-    proof = commit["signature"]
-    envelope = dict(without(proof, "signature"), context="ak.stream_commit_signature.v1",
-                    signature_algorithm="Ed25519", signed_digest=digest(core))
-    proof["signature"] = b64(GOVERNOR.sign(b"ak.stream_commit_signature.v1\n" + jcs(envelope)))
-
-    service = case["client_results"]["service"]
-    service["request"]["queries"][0]["committed_event_ref"]["commit_id"] = commit["commit_id"]
-    service["response"]["resolutions"][0]["compensation_basis_digest"] = digest(opening)
-    terminal = allocation["join_claim_terminal_receipts"]["compensated_timeout_remove"]
-    terminal["winning_terminal_commit_id"] = commit["commit_id"]
-    message = b"ak.mls_join_claim_terminal_receipt.v1\n" + jcs(without(terminal, "signature"))
-    terminal["signature"] = b64(GOVERNOR.sign(message))
-
-
-    superseded = dict(terminal, terminal_outcome="superseded",
-                      winning_terminal_commit_id=typed("stream_commit", {"fixture": "replacement-membership"}))
-    message = b"ak.mls_join_claim_terminal_receipt.v1" + bytes([10]) + jcs(without(superseded, "signature"))
-    superseded["signature"] = b64(GOVERNOR.sign(message))
-    allocation["join_claim_terminal_receipts"]["superseded"] = superseded
 
 
 if __name__ == "__main__":
@@ -166,6 +103,6 @@ if __name__ == "__main__":
         rendered = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
         if args.check:
             if rendered != path.read_text(encoding="utf-8"):
-                raise SystemExit(f"{path.name}: MLS timeout compensation drift")
+                raise SystemExit(f"{path.name}: MLS grant and claim drift")
         else:
             path.write_text(rendered, encoding="utf-8", newline="\n")

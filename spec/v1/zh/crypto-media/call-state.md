@@ -162,7 +162,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 - `roster_delta.participant.foci_preferred`：客户端本地 focus 偏好列表；后加入者不得改变已 committed `session_focus`。
 - `roster_delta.participant.participant_id`：来自 token exchange 响应的 SFU-local handle，scope 限 `(call_id, focus_id, sfu_did)`。
 - `roster_delta.participant.participant_binding`：token issuer 对 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)` 的签名承诺。reducer **MUST** 验证：
-  1. `issuer_kid` 解析到的 service DID 出现在当前 epoch `ak.realm.media_service.service_id`；
+  1. `issuer_kid` 解析到的 service DID 出现在当前 epoch `realm_settings.media_service.service_id`；
   2. 从 enclosing Event/Call 取得 `scope_ref` / `call_id`，从该 participant entry 取得 `focus_id` / 完整 `actor_id` / 真实 `endpoint` / `participant_id` / 完整 `media`，并与 binding 的 `expires_at`、`issuer_kid` 重建唯一签名九字段；写入时 entry 的 `focus_id` 必须等于已接受的 selected focus，后续 focus 变化不得重解释旧 entry；
   3. 凭该 binding 新入册或替换一条腿时，Event `created_at` 与覆盖该写入的 `committed_at` 均 MUST 严格早于 `expires_at`。到期不追溯逐出已入册者，不阻止退出或管理减权；
   4. `signature` 通过签名验证。

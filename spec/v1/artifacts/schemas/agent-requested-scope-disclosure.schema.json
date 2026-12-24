@@ -64,7 +64,7 @@
       "items": {
         "$ref": "#/$defs/disclosure_proof"
       },
-      "description": "Exactly one current controller proof. Compute payload_digest as sha256:<lowercase hex> over the JCS body excluding proofs. Bare 64-byte Ed25519 signature signs UTF8('ak.agent_requested_scope_disclosure_proof.v1\\n') || RFC8785_JCS(binding) (or the registered canonical binding object containing context, payload_digest, agent_id, controller_principal_id, verifier_id, audience, challenge, verification_method and created_at). Reconstruct all body bindings from this disclosure. Never accept mirror fields or detached JWS."
+      "description": "Exactly one current controller proof. Compute payload_digest as sha256:<lowercase hex> over the JCS body excluding proofs. Bare 64-byte Ed25519 signature signs UTF8('ak.agent_requested_scope_disclosure_proof.v1\\n') || RFC8785_JCS(binding) (the registered canonical binding object contains context, payload_digest, agent_id, controller_principal_id, verifier_id, audience, challenge, verification_method and created_at). Reconstruct all body bindings from this disclosure. Never accept mirror fields or alternate signature carriers."
     }
   },
   "additionalProperties": false,

@@ -38,9 +38,7 @@ class Ledger:
         self.source_response_body = None
         self.required = ('a', 'b')
         self.consumed = []
-        self.current = {f"realm_actor_{k}": 0 for k in (
-            "identity", "control", "manager", "status", "device_generation", "recovery"
-        )}
+        self.current = {"realm_actor_state": 0}
         self.intent,self.basis=copy.deepcopy(intent),copy.deepcopy(basis)
         self.status='pending';self.effects=0;self.quota=0;self.ttl=1000;self.source_time=0;self.lock=Lock()
     def refresh(self,intent,source_time):
@@ -184,7 +182,7 @@ class AppletManagementSourceTests(unittest.TestCase):
             proof=event['producer_proof'];sig=proof['signature']
             self.assertNotIn('event_digest',proof)
             binding={'context':'ak.event_proof.v1','event_digest':event_digest,'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
-            Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),canonical(binding))
+            Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),b"ak.event_proof.v1\n" + canonical(binding))
             self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['scope_ref']['realm_id']})
             self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_id'],event['event_id'])
             body={k:v for k,v in commit.items() if k not in {'commit_id','signature'}}
@@ -245,7 +243,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertNotIn('event_digest',proof)
         binding={'context':'ak.event_proof.v1','event_digest':'sha256:'+content_hash.hex(),'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
         sig=proof['signature']
-        signing=canonical(binding)
+        signing=b"ak.event_proof.v1\n" + canonical(binding)
         current=Ed25519PublicKey.from_public_bytes(decode(delivery['public_key_base64url']))
         current.verify(decode(sig),signing)
         old=Ed25519PublicKey.from_public_bytes(decode(case['deliveries'][0]['public_key_base64url']))
@@ -329,7 +327,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertEqual(set(d['properties']), {
             'event', 'approval_signatures', 'mls_join_keypackage_grant',
             'mls_group_state_material',
-            'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation',
+            'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation', 'device_revoke_approval',
         })
         self.assertEqual(
             d['properties']['recovery_policy_approval']['$ref'],

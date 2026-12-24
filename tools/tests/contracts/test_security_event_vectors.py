@@ -28,7 +28,7 @@ def verify_event(event, public):
     binding = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
                "event_digest": "sha256:" + digest.hex(), "created_at": proof["created_at"],
                "verification_method": proof["verification_method"]}
-    public.verify(unb64(signature), canonical(binding))
+    public.verify(unb64(signature), b"ak.event_proof.v1\n" + canonical(binding))
     return identity
 
 

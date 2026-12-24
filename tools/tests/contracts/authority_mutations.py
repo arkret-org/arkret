@@ -40,7 +40,7 @@ def mutations(event, cut):
     for field, value in {
         "controller_method": "other", "service_document": {}, "registration_ref": "other", "live_invite": True,
         "encryption_group": "other", "encryption_epoch": "-1", "schedule": [], "author": {}, "redacted": True, "creation_context": {},
-        "audience_revision": "-1", "context": {}, "context_revision": -1, "participant_digest": "stale",
+        "context": {}, "context_revision": -1,
         "pcr_cut": {}, "policy_revision": -1, "allocated_pcr": "other", "foci": [], "call_ended": True,
         "open_call": True, "tombstoned": True, "board_lists": [], "registration_epoch": "different",
         "destination_state": "active", "policy_scope": "foreign", "transaction": {}, "pending_recovery": {},
@@ -50,7 +50,7 @@ def mutations(event, cut):
         "history_cut": None, "recording_service": {}, "recording_allowed": False,
         "pin_scope": {}, "pinned": not cut.get("pinned"), "reacted": not cut.get("reacted"),
         "record_owner": {},
-        "archived": not cut.get("archived"), "parent": "other", "card_count": -1, "state_digest": "other",
+        "archived": not cut.get("archived"), "parent": "other", "card_count": -1, "commit_id": "other",
         "list_snapshot_digest": "stale", "agent_status": "deactivated", "parent_active": False,
         "previous": not cut.get("previous"), "generation": -1, "prior_membership": "ban",
         "join_rule": "closed", "purpose": "direct_conversation", "manager_status": "retired",
@@ -79,7 +79,7 @@ def mutations(event, cut):
     if "invitation" in cut:
         yield "invite", dict(cut, invitation=dict(cut["invitation"], state="revoked"))
     if event["kind"] in ("ak.mls.history_request", "ak.mls.history_grant",
-                         "ak.realm_invite_link.create", "ak.realm.actor.recovery.begin"):
+                         "ak.realm_invite_link.create"):
         yield "expired", dict(cut, committed_at=event["payload"]["expires_at"])
     for container in ("recovery", "proposal", "joins", "edge", "contact"):
         for key in cut.get(container, {}):

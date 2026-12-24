@@ -138,7 +138,7 @@ see_also:
 | `identity/consent-model.md` | 用户同意、披露边界、撤回语义和跨服务 consent proof。 |
 | `identity/contact-and-direct-conversation.md` | 联系人请求 / 接受 / 拒绝 / tombstone、双方方向性 Contact authority、direct conversation resolver、DM Realm 与 DM 主 Strand 形态。 |
 | `identity/key-management.md` | 密钥、恢复、Accountable Actor。 |
-| `identity/security-transactions.md` | RecoveryTransaction / SecurityRotationTransaction 的幂等、恢复与终态合同。 |
+| `identity/security-transactions.md` | RecoveryTransaction 的幂等、恢复与终态合同。 |
 | `identity/account-lifecycle.md` | 账号停用、锁定、擦除、session revocation。 |
 
 ### 4.3 对象模型与交互
@@ -200,7 +200,7 @@ see_also:
 | `sync/client-sync.md` | 客户端增量同步、timeline、服务器当前结果、to_device。 |
 | `sync/signal.md` | encrypted-only Signal Extension send / subscribe rail、可见分类与 TTL。 |
 | `sync/service-surface.md` | 最小服务面与实际服务组合：Station、identity、events、sync、directory、blob、authz、device/key、push、applet、agent、media、moderation。 |
-| `sync/privacy-preserving-search.md` | 客户端加密索引托管、blind-index token、`ak.realm.search_policy` 与 search result fail-closed 语义。 |
+| `sync/privacy-preserving-search.md` | 客户端加密索引托管、blind-index token、`ak.realm.settings.update` 与 search result fail-closed 语义。 |
 | `sync/service-http-binding.md` | 默认 HTTP/JSON binding 路径、请求/响应和标准错误码。 |
 | `sync/invite-addressing.md` | Realm invite 的显式 invite address、online principal locator、introduction evidence、private invite delivery 与 handle/mention 边界。 |
 | `sync/realm-invite-links.md` | Realm 邀请链接的客户端凭据、创建／撤销／接受、有效期、使用次数与账号绑定。 |
@@ -231,7 +231,7 @@ see_also:
 | `crypto-media/content-history.md` | 注册消息格式／备份策略、原件历史交付、PCR24词全恢复与旧端隔离。 |
 | `crypto-media/media-and-blob.md` | Blob metadata、thumbnail、authenticated media、asset privacy policy。 |
 | `crypto-media/webrtc-signaling.md` | 音视频通话 ephemeral 信令、ICE/TURN/STUN、一对一通话、多设备冲突、屏幕共享、推送集成。 |
-| `crypto-media/media-service-binding.md` | 媒体服务发现（`ak.realm.media_service` foci）、token / participant binding 兑换、focus 选举、SFU 权限、媒体 E2EE 帧密钥注入与治理绑定。 |
+| `crypto-media/media-service-binding.md` | 媒体服务发现（`ak.realm.settings.update` foci）、token / participant binding 兑换、focus 选举、SFU 权限、媒体 E2EE 帧密钥注入与治理绑定。 |
 | `crypto-media/call-state.md` | 通话模型与状态机、durable `ak.call.state` 字段语义、录制 / 转写生命周期。 |
 | `crypto-media/bindings/arkret-native.md` | （optional sub-profile）Arkret 原生媒体后端 binding，定义 `ak.profile.media_service_binding.arkret_native.v1`，由 `media-service-binding.md` 引用。 |
 | `crypto-media/bindings/livekit.md` | （optional sub-profile）LiveKit 媒体后端 binding，定义 `ak.profile.media_service_binding.livekit.v1`，由 `media-service-binding.md` 引用。 |

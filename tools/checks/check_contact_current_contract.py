@@ -108,7 +108,7 @@ class ContactCurrentContract(unittest.TestCase):
         self.assertEqual(c['direction_key'],['trust_domain_id','complete_holder_actor_id','complete_peer_actor_id'])
         self.assertFalse(c['cumulative_contact_history_required'])
         self.assertFalse(c['known_closure_overwrites_own_head'])
-        self.assertTrue(c['glare_choice_durable_at_attestation'])
+        self.assertEqual(c['outgoing_terminal_on_signed_response'], 'superseded_by_incoming_response')
         self.assertEqual(c['same_version_conflict_comparison'],'immutable_operation_bytes')
     def test_current_refresh_has_no_prior_mirror_dependency(self):
         branch=next(x for x in self.schema['$defs']['peer_contact_submit_request_body']['oneOf'] if x.get('properties',{}).get('kind',{}).get('const')=='current_refresh')
@@ -128,9 +128,9 @@ class ContactCurrentContract(unittest.TestCase):
         self.assertEqual(material['allOf'][0]['then']['required'],['round_events'])
         self.assertEqual(material['properties']['round_events']['maxItems'],3)
     def test_reference_results_are_not_unconditional_success(self):
-        original={'rule':'consume','input':{'choice':'glare','next_choice':'normal'}}
+        original={'rule':'consume','input':{'choice':'superseded_by_incoming_response','next_choice':'normal'}}
         self.assertFalse(evaluate(original))
-        original['input']['next_choice']='glare';self.assertTrue(evaluate(original))
+        original['input']['next_choice']='superseded_by_incoming_response';self.assertTrue(evaluate(original))
         for fresh in [False,True]:
             self.assertEqual(evaluate({'rule':'freshness','input':{'operation':'founding','remote_fresh':fresh,'known_close':False}}),fresh)
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/key-backup-unlock-proof.schema.json",
   "title": "Arkret Key Backup Unlock Proof",
-  "description": "Exact single-object backup unlock intent signed by the accepted current device or by the verified recovery session frozen replacement identity key. Current authority and immutable object identity are rechecked even on exact replay. Native realm_actor_device is same-scope encrypted predecessor retrieval, not archive decryption authority. realm_actor_manager is exact current-manager archival ciphertext retrieval with a separate private capability. All native challenges bind actual current governor, actor/scope, original manager/policy, target packet/series/digest, audience and request epoch. No Account/PCR or current-key fallback. Native manager_ref/recovery_ref are current requester authority, not an instruction to rewrite or equate the target packet historical author refs. Original packet authorization/source remain frozen. Device series_predecessor unlock is only the exact current selected-series head; full actor/scope/requester/complete envelope digest/challenge bind together. Native envelope_digest is SHA256(JCS(complete original packet including signature_proof.signature)), never signature-excluding supersedes_digest. Exact target packet, ciphertext, current head for Device, current requester and original historical author remain distinct checked bindings. Signature input is UTF8(ak.key_backup_unlock_proof_signature.v1 + LF) || RFC8785_JCS(proof without signature_proof.signature).",
+  "description": "Exact single-object backup unlock intent signed by the accepted current device or by the verified recovery session frozen replacement identity key. Current authority and immutable object identity are rechecked even on exact replay.",
   "type": "object",
   "required": [
     "schema",
@@ -52,9 +52,7 @@
     "kind": {
       "enum": [
         "current_device",
-        "recovery_session",
-        "realm_actor_device",
-        "realm_actor_manager"
+        "recovery_session"
       ]
     },
     "audience": {
@@ -69,55 +67,6 @@
     },
     "content_history": {
       "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
-    },
-    "realm_actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_actor_id"
-    },
-    "effective_scope": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "realm_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm"
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
-    "manager_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-    },
-    "recovery_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-    },
-    "recipient_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-    },
-    "device_authorize_event_id": {
-      "$ref": "./common-ids.schema.json#/$defs/event_id"
-    },
-    "device_generation": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
-    "unlock_kind": {
-      "enum": [
-        "series_predecessor",
-        "archive_recovery"
-      ]
-    },
-    "envelope_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     },
     "issued_at": {
       "$ref": "#/$defs/timestamp"
@@ -203,62 +152,9 @@
             "required": [
               "recovery_session_id"
             ]
-          },
-          {
-            "required": [
-              "envelope_digest"
-            ]
           }
         ]
-      },
-      "allOf": [
-        {
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "realm_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "effective_scope"
-                ]
-              },
-              {
-                "required": [
-                  "manager_ref"
-                ]
-              },
-              {
-                "required": [
-                  "recovery_ref"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_ref"
-                ]
-              },
-              {
-                "required": [
-                  "device_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "device_generation"
-                ]
-              },
-              {
-                "required": [
-                  "unlock_kind"
-                ]
-              }
-            ]
-          }
-        }
-      ]
+      }
     },
     {
       "properties": {
@@ -281,177 +177,6 @@
           {
             "required": [
               "content_history"
-            ]
-          },
-          {
-            "required": [
-              "envelope_digest"
-            ]
-          }
-        ]
-      },
-      "allOf": [
-        {
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "realm_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "effective_scope"
-                ]
-              },
-              {
-                "required": [
-                  "manager_ref"
-                ]
-              },
-              {
-                "required": [
-                  "recovery_ref"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_ref"
-                ]
-              },
-              {
-                "required": [
-                  "device_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "device_generation"
-                ]
-              },
-              {
-                "required": [
-                  "unlock_kind"
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "properties": {
-        "kind": {
-          "const": "realm_actor_device"
-        },
-        "unlock_kind": {
-          "const": "series_predecessor"
-        },
-        "signature_proof": {
-          "properties": {
-            "signature_algorithm": {
-              "const": "Ed25519",
-              "x-arkret-value-ownership": {
-                "class": "external_literal",
-                "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-              }
-            }
-          }
-        }
-      },
-      "required": [
-        "realm_actor_id",
-        "effective_scope",
-        "manager_ref",
-        "recovery_ref",
-        "recipient_ref",
-        "unlock_kind",
-        "challenge_token",
-        "requesting_device_id",
-        "device_authorize_event_id",
-        "device_generation",
-        "envelope_digest"
-      ],
-      "not": {
-        "anyOf": [
-          {
-            "required": [
-              "account_id"
-            ]
-          },
-          {
-            "required": [
-              "recovery_session_id"
-            ]
-          },
-          {
-            "required": [
-              "content_history"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "properties": {
-        "kind": {
-          "const": "realm_actor_manager"
-        },
-        "unlock_kind": {
-          "const": "archive_recovery"
-        },
-        "signature_proof": {
-          "properties": {
-            "signature_algorithm": {
-              "const": "Ed25519",
-              "x-arkret-value-ownership": {
-                "class": "external_literal",
-                "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-              }
-            }
-          }
-        }
-      },
-      "required": [
-        "realm_actor_id",
-        "effective_scope",
-        "manager_ref",
-        "recovery_ref",
-        "recipient_ref",
-        "unlock_kind",
-        "challenge_token",
-        "envelope_digest"
-      ],
-      "not": {
-        "anyOf": [
-          {
-            "required": [
-              "account_id"
-            ]
-          },
-          {
-            "required": [
-              "recovery_session_id"
-            ]
-          },
-          {
-            "required": [
-              "content_history"
-            ]
-          },
-          {
-            "required": [
-              "requesting_device_id"
-            ]
-          },
-          {
-            "required": [
-              "device_authorize_event_id"
-            ]
-          },
-          {
-            "required": [
-              "device_generation"
             ]
           }
         ]

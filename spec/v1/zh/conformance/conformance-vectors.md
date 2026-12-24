@@ -96,7 +96,7 @@ result 都携必填 `source_stream_ref`，逐字等于 `revision.commit_id` 所�
 
 ### 5.15 PCR device_status 同 cut 终局
 
-`ak.vector.security_transaction.resilience.v1` 的 SecurityRotation revoke 分支与 `device-lifecycle.md` §5.5.3 的设备折叠 MUST 联合验证：proposal Event/Commit 与 `revoke_proposal` 同事务写入，终局前为 pending；`accepted` 与 revoke accepted step 原子可见，`rejected` 与 aborted/expired 原子可见，已接纳 proposal 的终止不留下永久 pending；Event/Commit 已 accepted 但 command result rejected 时只清该 dot 的 pending，另一 transaction 的 pending/accepted dot 不变。不同结果、不同覆盖 Commit、缺 Event/Commit、结果先于 proposal、读取未覆盖同一 PCR head 或事务结果不可读都 fail closed；rollback 零 Event/Commit/proposal/terminal，精确重放不增写。
+`ak.vector.security_transaction.resilience.v1` 须验证吊销与批文消费、凭证作废和排除通知的原子性。
 
 `security-transaction-resilience-fixture.json` 固定 closed proposal/result 的形状正反例；行为仍须由 runner 验证，shape fixture 不代替签名与事务验证。v1 不存在 PCR fork 证据摄入或 `conflicted` 折叠（`device-lifecycle.md` §5.5.3）。
 
@@ -278,15 +278,15 @@ v1 不登记通用 identity-link 当前查询或披露操作，因此原四层 d
 其 `contact_round_id`、`revision` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
 `revision` 是下一条 Event 的 revision，`predecessor_event_id` 是当前谱系头而不是该头的前驱；
 过期游标以 `contact_lineage_conflict` 或 `contact_scope_stale` 拒绝，且 MUST 重新读取而不是猜测或原样重试。
-founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 revision 1；normal requester 与 glare 双方
+founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 revision 1；normal requester
 以各自的 request Event ID 作 bootstrap predecessor，首个 successor 的 `revision` MUST 为 2——因此 normal requester 在
-对方接受后立刻收窄 scope 或 tombstone MUST 被接受，而不是当作 glare 专属形状拒绝；三个方向的 `complete_through`
+对方接受后立刻收窄 scope 或 tombstone MUST 被接受；两个方向的 `complete_through`
 与该 revision 1 一致；首个 successor 的 issuer、contact round、head 或 revision 任一不符 MUST 零写入拒绝。
 
 `ak.vector.contact.pending_incoming_prepare.v1` MUST 证明：本 Station 已验证的 incoming request 投影包含
 exact `request_event_id` 与可选的原始 `request_message`；客户端只提交 peer 与 ref、核对准备好的意图并签名，
 不解析请求 Event、也不验证外部 receipt 或历史；服务端加载 durable evidence，并对过期、持有者错误、peer 错误、
-glare 与已消费 slot 一律零写入拒绝；Contact 镜像永不通过 Event resolve 暴露。
+重复响应与已消费 slot 一律零写入拒绝；Contact 镜像永不通过 Event resolve 暴露。
 
 `ak.vector.direct_conversation.founding_unit.v1` MUST 证明：caller 自行作者化的 first-valid founding unit——
 对四个有序 Event ID 的 `founding_unit_digest` 逐字节 KAT，`realm_id` 与 `main_strand_id` 分别由第一与第四个
@@ -400,7 +400,7 @@ tombstone 后携其 revision 可创建新 event-derived RelationId。`relation_k
 `ak.vector.federation.idempotency_after_key_revoke.v1` MUST 证明：已接纳的 closed peer submit 请求在 origin service key 撤销后，以相同 body、签名和 `Idempotency-Key` 重放仍由当前 transport gate 返回 `signature_invalid` 且零新写入，不因历史缓存命中返回成功。key 仍有效但 Realm origin binding 已移除时返回 `capability_denied`；key-state 或授权 basis 变化必须重跑授权。只有当前认证和授权均通过且 basis 不变，才可逐项重放原结果而不重复写入。
 
 `ak.vector.mimi.provider_directory_signature.v1` MUST 证明：provider directory 携带完整的必需安全核心与能力声明，
-其 detached JWS 在 exact canonical unsigned 投影上验证通过；缺必需能力或能力数组为空、被篡改的 endpoint、
+其 Ed25519 裸签名 在 exact canonical unsigned 投影上验证通过；缺必需能力或能力数组为空、被篡改的 endpoint、
 cipher suite、content profile 或 room policy 组件、proof controller 不等于 `service_id`、未知扩展试图改变路由、
 过期的 `created_at`、以开发摘要冒充签名，以及 HTTP 签名有效但 directory JWS 无效（及其反向）一律 MUST 拒绝。
 
@@ -809,7 +809,7 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 - 处置决定折叠和精确解除分别使用 `ak.vector.moderation.decision_behavior.v1` 与 `ak.vector.moderation.decision.lift_behavior.v1`。单笔结案 `ak.moderation.review.resolve` 由 `ak.vector.moderation.review.resolve_behavior.v1` 覆盖同目标双候选、完整待审集合与独立禁令。
 - 预览受众与字段投影使用 `ak.vector.realm.preview_policy_behavior.v1`。
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。
-- 默认 Strand 选择 `ak.realm.default_strand.set` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影 `active` Strand 依次设置与 `A → B → A`、显式 `strand_id: null` 主动清空（含清空已归档默认目标及 `null → null` 推进修订）、主动清空与 `ak.redaction` 条件清空衔接、未投影与已 `redacted` 或 `archived` 非空目标的 `failed_precondition` 拒写、已清空态或非空态省略 `expected_default_strand_id` 拒写、权威前态未决返回 `revision_unavailable`、同值新事件推进 covering Commit 对比精确重放零新提交，以及未授权写入拒绝。
-- 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖首次初始化省略 `expected_stage`（显式 `null` 返回 `schema_violation`）、阶段 `A → B → A`、仅标题或纪要更新推进 Strand `revision` 后匹配 `expected_stage` 仍被接纳、已有阶段时省略或失配 `expected_stage` 返回 `failed_precondition`、权威前态未决返回 `revision_unavailable`、前置条件匹配的同值新事件产生新 Commit 并更新对象修订与通用审计字段而保留 `stage_changed_at`（对比精确重放零新提交）、`archived` Strand 拒绝（`failed_precondition` / `strand_not_active`）、`redacted` 终态拒绝（`strand_already_terminal`）与禁用原因字段的 `schema_violation`。
+- `ak.vector.realm.set_default_strand_behavior.v1` 覆盖默认讨论串使用完整设置行的修订。覆盖创世指针、撤回清空、重复提交与并发设置冲突。
+- `ak.vector.strand.stage.set_behavior.v1` 覆盖阶段首次写入、同值写入和 ABA 测试均检查完整 Strand 行修订。
 
 **具名证据。** 可执行用例以 `case_id` 标识，子变体以 `variant_id` 标识，均匹配 `^[a-z][a-z0-9_]*$`。同一入口内用例 ID 唯一。跨文件使用 `(fixture_ref, case_id)`，需要时再选 `variant_id`。安全判定点使用 `/cases/@case_id=…`，禁止数字位置代替身份。重排不得改变证据。

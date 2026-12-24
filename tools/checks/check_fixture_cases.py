@@ -269,12 +269,6 @@ def execute_case(stem, document, section, row):
         return compare(plan, row["expected_plan"])
     if stem == "realm-actor-signature-kat":
         return signature_kat(row)
-    if stem == "realm-actor-content-backup":
-        if section == "schema_validation_cases":
-            return check_schema(row)
-        from tools.generators.lib.realm_actor_backup_contract import execute_decision_cases
-        predictions = {item["case_id"]: item for item in execute_decision_cases(document)}
-        return compare(predictions[row["case_id"]]["expected"], row["expected"])
     if stem == "private-client-state":
         actual = evaluate(row["action"], row["input"])
     elif stem == "reaction-authority-order":

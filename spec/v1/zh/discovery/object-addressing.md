@@ -141,9 +141,9 @@ v1 定义三种 link 类型：
 | --- | --- | --- |
 | `reference`（默认） | 纯地址 | 走正常 discovery + access gate；**不授予任何权限**。请求方本就能发现/读取时返回对应 preview / 内容，否则 `not_found`。 |
 | `invite` | Realm 地址 + `tok`（RealmInviteLinkToken） | 用户选账号并显式签署接受 Event，由当前 Realm 权威核验、计次并入组；不自动接受，不直接授予内容读取。 |
-| `preview` | 地址 + `tok`（signed preview token），或 requester proof 满足 `ak.realm.preview_policy` | 只授予 policy 限定的 stripped preview / history stub / plaintext Realm snippet；**不授予 membership、write、join routing 或完整历史读取**。 |
+| `preview` | 地址 + `tok`（signed preview token），或 requester proof 满足 `ak.realm.settings.update` | 只授予 policy 限定的 stripped preview / history stub / plaintext Realm snippet；**不授予 membership、write、join routing 或完整历史读取**。 |
 
-`preview` link type 的授权语义由本页 [§4.4](#44-realm-preview-policy-normative) 与 Realm 的 effective `ak.realm.preview_policy` 定义。解析方遇到 preview token 但 Realm 未声明有效 preview policy 时 MUST 按未授权处理并返回统一 `not_found`。Preview token 只扩大到 policy 指定的 preview projection，不得被解释成 invite、membership、`ak.event.read` 或 E2EE key share grant。
+`preview` link type 的授权语义由本页 [§4.4](#44-realm-preview-policy-normative) 与 Realm 的 effective `ak.realm.settings.update` 定义。解析方遇到 preview token 但 Realm 未声明有效 preview policy 时 MUST 按未授权处理并返回统一 `not_found`。Preview token 只扩大到 policy 指定的 preview projection，不得被解释成 invite、membership、`ak.event.read` 或 E2EE key share grant。
 
 ### 4.1 Token wire syntax（normative）
 
@@ -186,7 +186,7 @@ preview token 只按其签名 claims 与有效 preview policy 提供已登记的
 
 ### 4.4 Realm Preview Policy (normative)
 
-`ak.realm.preview_policy` 的 `payload.value` 以 [Preview Policy Schema](../../artifacts/schemas/event-payload.schema.json#/$defs/preview_policy_payload) 为唯一闭合线格式。必填成员为 `preview_kind`、`audiences`、`fields`；可选成员为 `history`、`token`，其中 `history_stub` 与 `history_snippet` 必须携带 `history`。`preview_kind` 只允许 `none`、`directory_card`、`stripped_state`、`history_stub`、`history_snippet`。发出、验证和投影均 MUST 使用原始签名 Event 的同一字段；旧 `mode` 无论单独还是与 `preview_kind` 同时出现均 MUST 拒绝，不转写原件、不保留别名。
+`ak.realm.settings.update` 的 `payload.settings.preview_policy` 以 [Preview Policy Schema](../../artifacts/schemas/event-payload.schema.json#/$defs/realm_settings/properties/preview_policy) 为唯一闭合线格式。必填成员为 `preview_kind`、`audiences`、`fields`；可选成员为 `history`、`token`，其中 `history_stub` 与 `history_snippet` 必须携带 `history`。`preview_kind` 只允许 `none`、`directory_card`、`stripped_state`、`history_stub`、`history_snippet`。发出、验证和投影均 MUST 使用原始签名 Event 的同一字段；旧 `mode` 无论单独还是与 `preview_kind` 同时出现均 MUST 拒绝，不转写原件、不保留别名。
 
 只有当前有效并已接纳的 Realm policy 可提供该受众的预览；只披露 `fields` 明列且在原授权边界内的内容。未声明或无有效 policy MUST fail closed（不披露 history snippet／export；preview link 返回统一 `not_found`）。`none` 不授予预览。公开可发现、可加入、成员历史策略和未启用 MLS 均不得替代有效 policy 或互相推导。
 

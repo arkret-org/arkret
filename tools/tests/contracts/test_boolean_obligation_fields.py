@@ -33,7 +33,7 @@ class ObligationFieldTests(unittest.TestCase):
         )
 
     def test_preview_token_obligations_preserve_required_binding(self):
-        pointer = "/$defs/preview_policy_payload/properties/value/properties/token"
+        pointer = "/$defs/realm_settings/properties/preview_policy/properties/token"
         validator = self.validator("event-payload.schema.json", pointer)
         valid = {"token_required": True, "target_digest_binding_required": True}
         validator.validate({})

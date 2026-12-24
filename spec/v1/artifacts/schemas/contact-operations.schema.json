@@ -131,86 +131,35 @@
       "additionalProperties": false
     },
     "contact_round": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "sorted_pair_member_ids",
-            "request_event_id",
-            "request_acceptance_receipt_digest"
-          ],
-          "properties": {
-            "kind": {
-              "const": "normal"
-            },
-            "sorted_pair_member_ids": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/actor_id"
-              },
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true,
-              "description": "Exactly two distinct full ActorIds, strictly ascending by their RFC 8785 JCS UTF-8 unsigned bytes. Validation rejects noncanonical order without sorting the received array."
-            },
-            "request_event_id": {
-              "$ref": "#/$defs/event_id"
-            },
-            "request_acceptance_receipt_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "required": [
+        "kind",
+        "sorted_pair_member_ids",
+        "request_event_id",
+        "request_acceptance_receipt_digest"
+      ],
+      "properties": {
+        "kind": {
+          "const": "normal"
         },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "sorted_pair_member_ids",
-            "requests"
-          ],
-          "properties": {
-            "kind": {
-              "const": "glare"
-            },
-            "sorted_pair_member_ids": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/actor_id"
-              },
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true,
-              "description": "Exactly two distinct full ActorIds, strictly ascending by their RFC 8785 JCS UTF-8 unsigned bytes. Validation rejects noncanonical order without sorting the received array."
-            },
-            "requests": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "required": [
-                  "request_event_id",
-                  "request_acceptance_receipt_digest"
-                ],
-                "properties": {
-                  "request_event_id": {
-                    "$ref": "#/$defs/event_id"
-                  },
-                  "request_acceptance_receipt_digest": {
-                    "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true,
-              "description": "Exactly two distinct request_event_id values, strictly ascending by the complete typed EventId wire string UTF-8 unsigned bytes. Receipt digest is not a sort key or tiebreaker. Duplicate refs are invalid even with different digests. Receivers reject unsorted input without normalization. The signed request Event author ActorId of requests[0], not the Station receipt issuer_id, is the root-round founder."
-            }
+        "sorted_pair_member_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actor_id"
           },
-          "additionalProperties": false
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "description": "Exactly two distinct full ActorIds, strictly ascending by their RFC 8785 JCS UTF-8 unsigned bytes. Validation rejects noncanonical order without sorting the received array."
+        },
+        "request_event_id": {
+          "$ref": "#/$defs/event_id"
+        },
+        "request_acceptance_receipt_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
-      ]
+      },
+      "additionalProperties": false
     },
     "contact_round_evidence_bundle": {
       "type": "object",
@@ -218,6 +167,7 @@
         "contact_round_id",
         "contact_round",
         "request_receipts",
+        "normal_response_receipt",
         "current_proofs",
         "initial_identity",
         "scope_grants",
@@ -237,27 +187,18 @@
             "$ref": "#/$defs/request_acceptance_receipt"
           },
           "minItems": 1,
-          "maxItems": 2,
+          "maxItems": 1,
           "uniqueItems": true
         },
         "normal_response_receipt": {
           "$ref": "#/$defs/normal_response_acceptance_receipt"
-        },
-        "glare_concurrency_attestations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/glare_concurrency_attestation"
-          },
-          "minItems": 2,
-          "maxItems": 2,
-          "uniqueItems": true
         },
         "current_proofs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/contact_current_proof"
           },
-          "minItems": 1,
+          "minItems": 2,
           "maxItems": 2,
           "uniqueItems": true
         },
@@ -293,69 +234,8 @@
           "description": "Exactly one original confirmed head operation for each opposite directional proof. Scope origins and round Events alone do not necessarily contain the latest head."
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "contact_round": {
-                "properties": {
-                  "kind": {
-                    "const": "glare"
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "contact_round"
-            ]
-          },
-          "then": {
-            "required": [
-              "glare_concurrency_attestations"
-            ],
-            "properties": {
-              "request_receipts": {
-                "minItems": 2,
-                "maxItems": 2
-              },
-              "current_proofs": {
-                "minItems": 2,
-                "maxItems": 2
-              }
-            },
-            "not": {
-              "required": [
-                "normal_response_receipt"
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "normal_response_receipt"
-            ],
-            "properties": {
-              "request_receipts": {
-                "minItems": 1,
-                "maxItems": 1
-              },
-              "current_proofs": {
-                "minItems": 2,
-                "maxItems": 2
-              }
-            },
-            "not": {
-              "required": [
-                "glare_concurrency_attestations"
-              ]
-            }
-          }
-        }
-      ],
       "additionalProperties": false,
-      "description": "Current normal/glare establishment plus immutable first identity and two opposite directional currents. No intermediate round chain. The first identity determines founder; current scope instances authorize separately."
+      "description": "Current normal establishment plus immutable first identity and two opposite directional currents. No intermediate round chain. The first identity determines founder; current scope instances authorize separately."
     },
     "contact_current_proof": {
       "type": "object",
@@ -803,7 +683,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Server-provided exact next operation cursor: same contact_round_id, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester and glare heads are their original requests, without synthetic accepted Events."
+      "description": "Server-provided exact next operation cursor: same contact_round_id, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester heads are their original requests, without synthetic accepted Events."
     },
     "contact_operation_response_body": {
       "oneOf": [
@@ -1320,74 +1200,6 @@
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
-    "glare_concurrency_attestation": {
-      "type": "object",
-      "required": [
-        "trust_domain_id",
-        "contact_round_id",
-        "revision",
-        "request_event_id",
-        "subject_actor_id",
-        "issuer_id",
-        "peer_actor_id",
-        "request_receipt_digests",
-        "unconsumed_slot_checkpoint",
-        "observed_at",
-        "signature"
-      ],
-      "properties": {
-        "trust_domain_id": {
-          "$ref": "./common-ids.schema.json#/$defs/trust_domain"
-        },
-        "initial_contact_round_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "contact_round_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "revision": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "request_event_id": {
-          "$ref": "#/$defs/event_id"
-        },
-        "subject_actor_id": {
-          "$ref": "#/$defs/actor_id",
-          "description": "Exact Contact participant whose Station issued this directional attestation."
-        },
-        "issuer_id": {
-          "$ref": "#/$defs/did_core_id",
-          "description": "Station service authority that signed this attestation at observed_at."
-        },
-        "peer_actor_id": {
-          "$ref": "#/$defs/actor_id",
-          "description": "Exact opposite Contact participant."
-        },
-        "request_receipt_digests": {
-          "type": "array",
-          "items": {
-            "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-          },
-          "minItems": 2,
-          "maxItems": 2,
-          "uniqueItems": true
-        },
-        "unconsumed_slot_checkpoint": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "observed_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "signature": {
-          "$ref": "./detached-object-signature.schema.json"
-        }
-      },
-      "additionalProperties": false,
-      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. revision is the subject request operation revision; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success. Time checks: ak.time_tolerance.glare_concurrency.v1, ak.time_tolerance.glare_signature.v1.",
-      "x-arkret-signature-domain": "ak.contact.glare_concurrency_attestation.v1"
-    },
     "normal_response_acceptance_receipt": {
       "type": "object",
       "description": "Source Station attestation issued only after the exact response Event's command unit is committed and its Contact effect atomically installed. Pending admission or proposal acknowledgement is not this receipt.",
@@ -1398,7 +1210,6 @@
         "request_receipt",
         "response_event_id",
         "producer_signer",
-        "outgoing_slot_absence_digest",
         "accepted_at",
         "issuer_id",
         "signature"
@@ -1430,10 +1241,6 @@
         },
         "producer_signer": {
           "$ref": "#/$defs/contact_producer_signer"
-        },
-        "outgoing_slot_absence_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "H('ak.contact.no_outgoing_slot.v1', outgoing_slot_absence_transcript) over the exact closed transcript defined by identity/contact-and-direct-conversation.md section 2."
         },
         "accepted_at": {
           "$ref": "#/$defs/timestamp"
@@ -1474,29 +1281,6 @@
       ],
       "x-arkret-signature-domain": "ak.contact.normal_response_acceptance_receipt.v1"
     },
-    "peer_contact_authoritative_mirror_receipt": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/peer_contact_mirror_receipt"
-        },
-        {
-          "properties": {
-            "outcome": {
-              "type": "string",
-              "enum": [
-                "accepted",
-                "duplicate"
-              ],
-              "x-arkret-outcome-scope": "peer_contact_admission_attempt"
-            }
-          },
-          "required": [
-            "outcome"
-          ]
-        }
-      ],
-      "description": "Only an accepted or duplicate mirror receipt proves that the immutable signed Contact fact is durably mirrored. A deferred receipt is never authority for proof refresh or glare finalization."
-    },
     "peer_contact_control_receipt": {
       "type": "object",
       "required": [
@@ -1512,8 +1296,7 @@
         "request_kind": {
           "type": "string",
           "enum": [
-            "current_refresh",
-            "glare_finalize"
+            "current_refresh"
           ]
         },
         "request_digest": {
@@ -1530,7 +1313,7 @@
         },
         "control_material_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "H('ak.peer-contact.control-result.v1',{request_digest,state_kind,glare_concurrency_attestation?,current_proof?,material?}) over the exact closed successful result."
+          "description": "H('ak.peer-contact.control-result.v1',{request_digest,state_kind,current_proof?,material?}) over the exact closed successful result."
         },
         "recipient_id": {
           "$ref": "#/$defs/did_core_id"
@@ -1576,7 +1359,7 @@
         }
       ],
       "additionalProperties": false,
-      "description": "The recipient signs every field except signature. This receipt is only for current_refresh, glare_finalize or continuity_checkpoint and cannot stand in for a signed Event mirror receipt.",
+      "description": "The recipient signs every field except signature. This receipt is only for current_refresh and cannot stand in for a signed Event mirror receipt.",
       "x-arkret-signature-domain": "ak.peer_contact.control_receipt.v1"
     },
     "peer_contact_event_submit_response_body": {
@@ -1846,98 +1629,6 @@
           "required": [
             "operation_kind",
             "status",
-            "control_receipt",
-            "glare_concurrency_attestation"
-          ],
-          "properties": {
-            "operation_kind": {
-              "const": "glare_finalize"
-            },
-            "status": {
-              "const": "accepted"
-            },
-            "control_receipt": {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/peer_contact_control_receipt"
-                },
-                {
-                  "properties": {
-                    "request_kind": {
-                      "const": "glare_finalize"
-                    },
-                    "outcome": {
-                      "const": "accepted",
-                      "x-arkret-outcome-scope": "peer_contact_admission_attempt"
-                    }
-                  },
-                  "required": [
-                    "request_kind",
-                    "outcome"
-                  ]
-                }
-              ]
-            },
-            "glare_concurrency_attestation": {
-              "$ref": "#/$defs/glare_concurrency_attestation"
-            },
-            "current_proof": {
-              "$ref": "#/$defs/contact_current_proof"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "operation_kind",
-            "status",
-            "control_receipt",
-            "glare_concurrency_attestation"
-          ],
-          "properties": {
-            "operation_kind": {
-              "const": "glare_finalize"
-            },
-            "status": {
-              "const": "duplicate"
-            },
-            "control_receipt": {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/peer_contact_control_receipt"
-                },
-                {
-                  "properties": {
-                    "request_kind": {
-                      "const": "glare_finalize"
-                    },
-                    "outcome": {
-                      "const": "duplicate",
-                      "x-arkret-outcome-scope": "peer_contact_admission_attempt"
-                    }
-                  },
-                  "required": [
-                    "request_kind",
-                    "outcome"
-                  ]
-                }
-              ]
-            },
-            "glare_concurrency_attestation": {
-              "$ref": "#/$defs/glare_concurrency_attestation"
-            },
-            "current_proof": {
-              "$ref": "#/$defs/contact_current_proof"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "operation_kind",
-            "status",
             "request_kind",
             "control_receipt"
           ],
@@ -1960,54 +1651,6 @@
                   "properties": {
                     "request_kind": {
                       "const": "current_refresh"
-                    },
-                    "outcome": {
-                      "const": "deferred",
-                      "x-arkret-outcome-scope": "peer_contact_admission_attempt"
-                    }
-                  },
-                  "required": [
-                    "request_kind",
-                    "outcome"
-                  ]
-                }
-              ]
-            },
-            "retry_after_ms": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "operation_kind",
-            "status",
-            "request_kind",
-            "control_receipt"
-          ],
-          "properties": {
-            "operation_kind": {
-              "const": "control_deferred"
-            },
-            "status": {
-              "const": "deferred"
-            },
-            "request_kind": {
-              "const": "glare_finalize"
-            },
-            "control_receipt": {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/peer_contact_control_receipt"
-                },
-                {
-                  "properties": {
-                    "request_kind": {
-                      "const": "glare_finalize"
                     },
                     "outcome": {
                       "const": "deferred",
@@ -2732,62 +2375,6 @@
           },
           "additionalProperties": false,
           "description": "Exact-pair source-current read with no prior mirror receipt prerequisite. The Message-Signature Station must host requester and may read only the opposite exact participant. Zero known_revision is local unknown, not never-written proof. Optional initial identity is an assertion to match, not a caller-selected root. Hidden admission and quota outcomes remain opaque."
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "contact_round_id",
-            "contact_round",
-            "request_receipts",
-            "remote_mirror_receipt",
-            "glare_concurrency_attestation",
-            "contact_address"
-          ],
-          "properties": {
-            "kind": {
-              "const": "glare_finalize"
-            },
-            "contact_round_id": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            },
-            "contact_round": {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/contact_round"
-                },
-                {
-                  "properties": {
-                    "kind": {
-                      "const": "glare"
-                    }
-                  },
-                  "required": [
-                    "kind"
-                  ]
-                }
-              ]
-            },
-            "request_receipts": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/request_acceptance_receipt"
-              },
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true
-            },
-            "remote_mirror_receipt": {
-              "$ref": "#/$defs/peer_contact_authoritative_mirror_receipt"
-            },
-            "glare_concurrency_attestation": {
-              "$ref": "#/$defs/glare_concurrency_attestation"
-            },
-            "contact_address": {
-              "$ref": "#/$defs/contact_address"
-            }
-          },
-          "additionalProperties": false
         }
       ],
       "x-arkret-name-role": "request_body"
@@ -2871,7 +2458,7 @@
     },
     "request_acceptance_receipt": {
       "type": "object",
-      "description": "Source Station attestation issued only after the exact request Event's command unit is committed and its Contact effect atomically installed. It may seed normal/glare round evidence; a pending admission receipt cannot occupy this type.",
+      "description": "Source Station attestation issued only after the exact request Event's command unit is committed and its Contact effect atomically installed. It may seed normal round evidence; a pending admission receipt cannot occupy this type.",
       "required": [
         "core",
         "signature"
@@ -3051,7 +2638,8 @@
       "required": [
         "contact_round_id",
         "contact_round",
-        "request_receipts"
+        "request_receipts",
+        "normal_response_receipt"
       ],
       "properties": {
         "contact_round_id": {
@@ -3066,77 +2654,15 @@
             "$ref": "#/$defs/request_acceptance_receipt"
           },
           "minItems": 1,
-          "maxItems": 2,
+          "maxItems": 1,
           "uniqueItems": true
         },
         "normal_response_receipt": {
           "$ref": "#/$defs/normal_response_acceptance_receipt"
-        },
-        "glare_concurrency_attestations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/glare_concurrency_attestation"
-          },
-          "minItems": 2,
-          "maxItems": 2,
-          "uniqueItems": true
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "contact_round": {
-                "properties": {
-                  "kind": {
-                    "const": "glare"
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "contact_round"
-            ]
-          },
-          "then": {
-            "required": [
-              "glare_concurrency_attestations"
-            ],
-            "properties": {
-              "request_receipts": {
-                "minItems": 2,
-                "maxItems": 2
-              }
-            },
-            "not": {
-              "required": [
-                "normal_response_receipt"
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "normal_response_receipt"
-            ],
-            "properties": {
-              "request_receipts": {
-                "minItems": 1,
-                "maxItems": 1
-              }
-            },
-            "not": {
-              "required": [
-                "glare_concurrency_attestations"
-              ]
-            }
-          }
-        }
-      ],
       "additionalProperties": false,
-      "description": "Immutable normal/glare establishment evidence. No freshness, terminal acknowledgement, or history-chain root traversal is encoded here."
+      "description": "Immutable normal establishment evidence. No freshness, terminal acknowledgement, or history-chain root traversal is encoded here."
     },
     "contact_initial_identity": {
       "type": "object",

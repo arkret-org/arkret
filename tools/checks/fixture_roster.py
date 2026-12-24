@@ -89,7 +89,7 @@ def observe(action, a):
         elif replica != current and not (replica is None and a.get("independent")):
             outcome = "claim_failed"
         elif a.get("claim", current) != current:
-            outcome = "membership_compensation_conflict" if a.get("compensate") else "failed_precondition"
+            outcome = "failed_precondition"
         elif a.get("expired") or not a.get("imported", True) or a.get("journal", current) != current:
             outcome = "failed_precondition"
         elif a.get("consumed"):
@@ -132,8 +132,8 @@ def invite(history):
                 joined = step.split("_")[-1]
             case "leave":
                 joined = None
-            case "late_compensation_J1" if joined != "J1":
-                observations.extend(["membership_compensation_conflict", "preserve_" + joined,
+            case "late_add_J1" if joined != "J1":
+                observations.extend(["failed_precondition", "preserve_" + joined,
                                      "preserve_original_invite_terminal"])
             case "device_revoked":
                 authorized = False

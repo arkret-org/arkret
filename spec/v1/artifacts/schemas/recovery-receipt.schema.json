@@ -258,7 +258,7 @@
     },
     "completed_at": {
       "$ref": "#/$defs/timestamp",
-      "description": "Authoring time at which the replacement device signed 'complete this recovery if every check passes'. It is not proof that anything was committed. The durable, linearized commit time is the completed_at of the paired ak.schema.recovery_completion_attestation.v1, which MUST NOT be earlier than this value."
+      "description": "The replacement device authoring time must not exceed the authoritative commit time. Reject the whole transaction with recovery_receipt_completed_at_after_commit before any durable write."
     },
     "signature_proof": {
       "type": "object",

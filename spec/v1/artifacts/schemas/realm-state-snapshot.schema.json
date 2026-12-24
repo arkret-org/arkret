@@ -9,7 +9,6 @@
     "snapshot_id",
     "realm_id",
     "governance_generation",
-    "snapshot_kind",
     "visible_stream_heads",
     "total_entry_count",
     "page_digests",
@@ -27,16 +26,6 @@
     "governance_generation": {
       "description": "Station tenure this snapshot is bound to. Current /head MUST equal the fresh current authority generation. Exact historical by-ref MUST equal its requested basis generation and may precede current authority after a valid handoff; the consuming Account Station or independent auditor resolves that tenure and its exact signing-time service key from the fresh genesis-to-current chain. Unknown/future tenure, wrong signer, old tenure presented as current head, or rollback of saved current/checkpoints MUST be refused. Ordinary clients apply the bound own-Station consumption contract rather than independently resolving governance history.",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-    },
-    "snapshot_kind": {
-      "enum": [
-        "full_recovery",
-        "stream_history"
-      ],
-      "description": "Signed installation snapshot_kind. Only full_recovery can replace a Realm current baseline. stream_history is bound to one Account historical window and MUST NOT clear omitted selectors or advance current checkpoints."
-    },
-    "history_basis": {
-      "$ref": "#/$defs/history_basis"
     },
     "visible_stream_heads": {
       "type": "array",
@@ -106,58 +95,7 @@
     }
   },
   "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "snapshot_kind": {
-            "const": "stream_history"
-          }
-        },
-        "required": [
-          "snapshot_kind"
-        ]
-      },
-      "then": {
-        "required": [
-          "history_basis"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "history_basis"
-          ]
-        }
-      }
-    }
-  ],
   "$defs": {
-    "history_basis": {
-      "type": "object",
-      "required": [
-        "account_id",
-        "stream_ref",
-        "accepted_dependency_refs"
-      ],
-      "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
-        },
-        "accepted_dependency_refs": {
-          "description": "External accepted dependencies only. The Sidecar definition originates on the selected stream and is verified from its position-zero revision.",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
     "self_realm_state_snapshot_view": {
       "description": "Read-only self projection. The signature may be omitted only when authority signatures were not requested. Never admissible as independent authority evidence.",
       "type": "object",
@@ -165,7 +103,6 @@
         "snapshot_id",
         "realm_id",
         "governance_generation",
-        "snapshot_kind",
         "visible_stream_heads",
         "total_entry_count",
         "page_digests",
@@ -181,12 +118,6 @@
         },
         "governance_generation": {
           "$ref": "#/properties/governance_generation"
-        },
-        "snapshot_kind": {
-          "$ref": "#/properties/snapshot_kind"
-        },
-        "history_basis": {
-          "$ref": "#/properties/history_basis"
         },
         "visible_stream_heads": {
           "$ref": "#/properties/visible_stream_heads"
@@ -207,11 +138,6 @@
           "$ref": "#/properties/signature"
         }
       },
-      "allOf": [
-        {
-          "$ref": "#/allOf/0"
-        }
-      ],
       "additionalProperties": false
     },
     "snapshot_page": {

@@ -10,7 +10,7 @@ from referencing import Registry, Resource
 
 from tools.generators.lib.content_history import aad, content_key, content_root, jcs, key_commitment, root_ref, unb64
 from tools.generators.regenerate_human_pcr_registration_anchor import canonical, b64u, sign_raw, event_identity
-from tools.checks.check_mls_join_finality_contract import ART, fixture
+from tools.checks.check_mls_claim_finality_contract import ART, fixture
 
 
 class PollCloseContractTests(unittest.TestCase):
@@ -61,7 +61,7 @@ class PollCloseContractTests(unittest.TestCase):
         expected_root = root_ref(root, vector['root_context'])
         self.assertEqual(context['root_ref'], expected_root)
         self.assertEqual(envelope['encryption_context']['root_ref'], expected_root)
-        self.assertEqual(envelope['encryption_context']['protection']['root_refs'], [expected_root])
+        self.assertEqual(envelope['encryption_context']['root_ref'], expected_root)
         key = content_key(root, context)
         self.assertEqual(key.hex(), vector['key_hex'])
         self.assertEqual(key_commitment(key, context), envelope['encryption_context']['key_commitment'])

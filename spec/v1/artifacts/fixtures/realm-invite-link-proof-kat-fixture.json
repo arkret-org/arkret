@@ -151,7 +151,7 @@
       ]
     },
     "issuer_verification_method": "did:web:issuer.example#signing",
-    "issuer_public_key": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q",
+    "issuer_public_key": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
     "applicant_public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
     "event": {
       "kind": "ak.realm_invite_link.accept",
@@ -197,20 +197,20 @@
                 "verification_method": "did:web:issuer.example#signing",
                 "payload_digest": "sha256:9aee08244f94c23efae72c66f4e724a533f1a192577de9254ae5c7f225f66c5f",
                 "created_at": "2026-08-25T17:33:02.920Z",
-                "signature": "D40qepIQqnU_Gp8wQZxD5cIuc6HEIGO28cxnrnYO-GtfzB6ZXkxGF0xQint1cmt65yY4oYi8qrpbWbPKWftPDA"
+                "signature": "PZoSKdfdx4BkevA9F03V8csBxXnMcBB2FGiyEnnLONuCJhKCFjPoJhPG0IgZsFXkwcYs9MTxGh1N7reErAuZDQ"
               }
             ]
           }
         ]
       },
-      "event_id": "ak:event:AQ0kw0ZDhl0r32pHhiC5GKl_kSvNx8qvoc3-b7_7NHsc",
+      "event_id": "ak:event:Aa3S7ED0ULRRn-_tES3522j5HThPFS3LM-BKRgxVvApr",
       "producer_proof": {
         "created_at": "2026-08-25T17:33:02.920Z",
         "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
-        "signature": "cbobtibY83fgBBLqNOiT5U4xInLMhUMNrCVPGlsYhbVeJ5YlHc-URFzyKr78DZ0UFsR1VQ5Kor3omBdV9hulCA"
+        "signature": "g8FE6LfnFd7tSLHKB5TYmoHcQgDyqKG0zGAsdfmx793YfIL2eJpUf7EAp-zgpA0YTiid4foowHLSIFwz7nXlBA"
       }
     },
-    "reservation_event_digest": "sha256:a48cb6233dea1cfe51fe72047cad0a7055c6dc188b8f50fd9d9401fa4d7c0763",
+    "reservation_event_digest": "sha256:b880296339c07f984c13e7b131e05a77b1f2599bf22e2289e3a334c8b692a77a",
     "cuts": [
       {
         "name": "no_capacity_reserved",
@@ -335,17 +335,17 @@
                 "verification_method": "did:web:issuer.example#signing",
                 "payload_digest": "sha256:9aee08244f94c23efae72c66f4e724a533f1a192577de9254ae5c7f225f66c5f",
                 "created_at": "2026-08-25T17:33:02.920Z",
-                "signature": "D40qepIQqnU_Gp8wQZxD5cIuc6HEIGO28cxnrnYO-GtfzB6ZXkxGF0xQint1cmt65yY4oYi8qrpbWbPKWftPDA"
+                "signature": "PZoSKdfdx4BkevA9F03V8csBxXnMcBB2FGiyEnnLONuCJhKCFjPoJhPG0IgZsFXkwcYs9MTxGh1N7reErAuZDQ"
               }
             ]
           }
         ]
       },
-      "event_id": "ak:event:AbvvvBK5hxdmxqBiSGuzyRv0vk8vPQ8U2kVIBXYoYckL",
+      "event_id": "ak:event:AUioyjEGsOgSChsXpTbHny0LBkn1sWC_Cr1Y8Vh6CNGJ",
       "producer_proof": {
         "created_at": "2026-08-25T17:33:02.920Z",
         "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
-        "signature": "hQ2VGfoQ2LkbGI6_Ubm78oUM00I4dgexZP_fAF_VHuTezozNlaD3CiI5WJQvmW5Tzj9f9Pw_2LBF5wf1v60LCQ"
+        "signature": "ZTcUbJ09mLbB0F5-CwUuh6XcxBrajO0lhiUSTAc1WLugehIkAesV6mwxsAdnFmcT-18R6sPEKggCRuRR1KqjCQ"
       }
     },
     "membership_cases": [

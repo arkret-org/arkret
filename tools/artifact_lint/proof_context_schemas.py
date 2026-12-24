@@ -1141,7 +1141,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
     if (event["actor_id"] != root["controller_actor_id"] or event["actor_id"] != outer["actor_id"]
             or event["producer_proof"]["verification_method"] != outer["verification_method"]):
         raise ValueError("owner-transfer current controller")
-    if event["payload"]["expected_state_digest"] != "sha256:" + hashlib.sha256(_detached_jcs(root)).hexdigest():
+    if event["payload"]["expected_commit_id"] != sample["prestate_commit_id"]:
         raise ValueError("owner-transfer stale root")
     verify_producer(event, outer["public_key_base64url"])
     successor = event["payload"]["patch"]["controller_actor_id"]
@@ -1175,7 +1175,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
         raise ValueError("owner-transfer exact successor Device method")
     intent = {"scope_ref": copy.deepcopy(event["scope_ref"]), "actor_id": copy.deepcopy(event["actor_id"]),
               "payload_without_successor_acceptance": {key: copy.deepcopy(event["payload"][key])
-                   for key in ("expected_state_digest", "patch")}}
+                   for key in ("expected_commit_id", "patch")}}
     if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
                          "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript", intent):
         raise ValueError("owner-transfer closed finite intent")
@@ -1213,13 +1213,14 @@ def run_owner_transfer_case(original: dict, name: str) -> str:
     elif name == "legacy_string": payload["successor_acceptance"] = "storage-boundary-fixture"
     elif name == "open_map": payload["successor_acceptance"] = {"statement": "yes"}
     elif name == "explicit_null": payload["successor_acceptance"] = None
-    elif name == "wrong_context": payload["successor_acceptance"]["context"] = "ak.realm_actor_control_acceptance_signature.v1"
+    elif name == "wrong_context": payload["successor_acceptance"]["context"] = "ak.realm_actor_material_signature.v1"
     elif name == "wrong_algorithm": payload["successor_acceptance"]["signature_algorithm"] = "ES256"
     elif name == "changed_actor_resigned_outer": event["actor_id"]["account_id"]["station_id"] = "ak:did_core:web:other-station.example"
     elif name == "changed_scope_resigned_outer": event["scope_ref"]["realm_id"] = "ak:realm:" + "A" * 44
     elif name == "changed_root_resigned_outer":
         root["controller_epoch"] += 1
-        payload["expected_state_digest"] = "sha256:" + hashlib.sha256(_detached_jcs(root)).hexdigest()
+        sample["prestate_commit_id"] = "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+        payload["expected_commit_id"] = sample["prestate_commit_id"]
     elif name == "changed_patch_resigned_outer": payload["patch"]["controller_actor_id"]["account_id"]["principal_id"] = "ak:did_core:web:third.example"
     elif name == "author_key_as_acceptance":
         payload["successor_acceptance"], _ = make_signature(OWNER_TRANSFER_CONTEXT, owner_transfer_intent(event), OWNER_TRANSFER_AUTHOR_VM, KEY_A_SEED)
@@ -1243,9 +1244,11 @@ def run_owner_transfer_case(original: dict, name: str) -> str:
     elif name == "service_root":
         source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "service", "service_id": "ak:did_core:web:successor.example"}
     elif name == "realm_actor_root":
-        source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "realm", "realm_actor_id": {"realm_id": event["scope_ref"]["realm_id"], "principal_id": "ak:did_core:webvh:z6mkfixturealice"}}
-    elif name == "stale_root": root["authority_generation"] = str(int(root["authority_generation"]) + 1)
-    elif name == "returned_controller_new_epoch": root["controller_epoch"] += 2
+        source["actor_id"] = payload["patch"]["controller_actor_id"] = {"kind": "realm", "realm_actor_id": {"realm_id": event["scope_ref"]["realm_id"], "bot_id": "ak:bot:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}}
+    elif name == "stale_root": sample["prestate_commit_id"] = "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+    elif name == "returned_controller_new_epoch":
+        root["controller_epoch"] += 2
+        sample["prestate_commit_id"] = "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
     elif name == "counter_overflow": root["controller_epoch"] = 9007199254740991
     elif name == "modified_outer_signature":
         text = event["producer_proof"]["signature"]
@@ -1429,8 +1432,7 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         return
 
     expected_contexts = list(DETACHED_SIGNATURE_CONTEXTS)
-    realm_contexts = ["ak.realm_actor_" + name + "_signature.v1" for name in ("creation", "control_acceptance", "manager_acceptance", "material", "recovery_acceptance")]
-    realm_contexts += ["ak.realm_actor_content_backup_" + name + "_signature.v1" for name in ("admission", "offer", "confirmation")]
+    realm_contexts = ["ak.realm_actor_" + name + "_signature.v1" for name in ("manager_acceptance", "material")]
     realm_contexts += [OWNER_TRANSFER_CONTEXT]
     for context in realm_contexts:
         branch = context.removeprefix("ak.").removesuffix(".v1")
@@ -1964,15 +1966,15 @@ _RESULT_PROJECTION_KINDS = frozenset(
 )
 _RESULT_KEYED_SET_KINDS = frozenset({"keyed_set_add", "keyed_set_remove_observed", "keyed_set_remove_dots"})
 
-# The exact Agent supersedes remove of foundation.py lines 1186-1193 is the only
+# The exact Agent locked authorization remove of foundation.py lines 1186-1193 is the only
 # per-item expansion; anything else would be an open-ended loop over arbitrary
 # families.
-_AGENT_SUPERSEDES_FOR_EACH = {"field": "payload.supersedes", "max_items": 256}
-_AGENT_SUPERSEDES_SELECTOR = {
+_AGENT_LOCKED_KEYS_FOR_EACH = {"source": "active_agent_authorizations", "agent_field": "payload.agent_id", "guard": "payload.expected_control_commit_id", "max_items": 256}
+_AGENT_LOCKED_KEYS_SELECTOR = {
     "kind": "composite",
     "components": ["payload.agent_id", "item.key_id"],
 }
-_AGENT_SUPERSEDES_PROJECTION = {
+_AGENT_LOCKED_KEYS_PROJECTION = {
     "kind": "keyed_set_remove_dots",
     "dots": {"agent_authorization_dot": {"field": "item.authorized_event_id"}},
 }
@@ -2273,9 +2275,7 @@ def _check_projection_value_source(lint: Lint, ref: str, value: Any) -> None:
         # one. Only the literal null is admitted -- a general whole-value const
         # would let a row carry protocol state no payload and no envelope
         # supplies, which is exactly the vocabulary this closure keeps out.
-        realm_actor_initializer = value["const"] == "active" and ref.startswith("ak.realm.actor.create.state_writes[")
-        realm_actor_recovery_pause = value["const"] == "paused" and ref.startswith("ak.realm.actor.recovery.begin.state_writes[")
-        if value["const"] is not None and not (realm_actor_initializer or realm_actor_recovery_pause):
+        if value["const"] is not None:
             lint.fail(
                 EVENT_KIND_REGISTRY,
                 f"{ref}.const may only be null; a whole value that is not read from the "
@@ -2960,7 +2960,7 @@ def _check_result_keyed_set_projection(lint: Lint, where: str, write: dict, proj
             lint.fail(
                 EVENT_KIND_REGISTRY,
                 f"{where}.state_projection keyed_set_remove_dots is legal only inside the registered "
-                "for_each supersedes remove; a payload-enumerated dot array with no per-item bound is "
+                "for_each locked authorization remove; a payload-enumerated dot array with no per-item bound is "
                 "an open removal loop",
             )
 
@@ -3067,10 +3067,6 @@ def _check_subject_component(
     if kind == "derivation":
         if event_kind != "ak.mls.commit" or component != {"kind": "derivation", "derivation": "direct_founding_pair_key"}:
             lint.fail(EVENT_KIND_REGISTRY, f"{ref} requires the Direct founding pair selector")
-        return
-    if kind == "literal":
-        if set(component) != {"kind", "value"} or not ((event_kind == "ak.realm.actor.create" and component.get("value") in {"governance", "owner"}) or (event_kind == "ak.realm.actor.recovery.begin" and component.get("value") == "owner")):
-            lint.fail(EVENT_KIND_REGISTRY, f"{ref}: literal selector is restricted to Realm actor creation gates or recovery.begin owner pause")
         return
     if kind == "string_set_digest":
         lint_string_set_digest_component(
@@ -3375,12 +3371,12 @@ def check_result_write_contracts(lint: Lint) -> None:
             if unknown:
                 lint.fail(EVENT_KIND_REGISTRY, f"{where} has unknown member(s) {sorted(unknown)}")
             if "for_each" in write:
-                agent_supersedes = (
+                agent_locked_keys = (
                     kind != "ak.agent.key.authorize"
                     or index != 0
-                    or write["for_each"] != _AGENT_SUPERSEDES_FOR_EACH
-                    or write.get("state_selector") != _AGENT_SUPERSEDES_SELECTOR
-                    or write.get("state_projection") != _AGENT_SUPERSEDES_PROJECTION
+                    or write["for_each"] != _AGENT_LOCKED_KEYS_FOR_EACH
+                    or write.get("state_selector") != _AGENT_LOCKED_KEYS_SELECTOR
+                    or write.get("state_projection") != _AGENT_LOCKED_KEYS_PROJECTION
                 ) is False
                 rank_snapshot = (
                     kind == "ak.space.rebalance_ranks"
@@ -3402,16 +3398,16 @@ def check_result_write_contracts(lint: Lint) -> None:
                         ],
                     }
                 )
-                if not (agent_supersedes or rank_snapshot):
+                if not (agent_locked_keys or rank_snapshot):
                     lint.fail(
                         EVENT_KIND_REGISTRY,
-                        f"{where}.for_each is restricted to Agent supersedes or the locked List snapshot; "
+                        f"{where}.for_each is restricted to Agent locked authorization or the locked List snapshot; "
                         "arbitrary per-item loops have no atomicity or field-source contract",
                     )
             elif kind == "ak.agent.key.authorize" and index == 0:
                 lint.fail(
                     EVENT_KIND_REGISTRY,
-                    f"{where} must enumerate the bounded exact supersedes set before the add",
+                    f"{where} must enumerate the bounded exact locked authorization set before the add",
                 )
             family = write.get("state_family")
             if not isinstance(family, str) or not RESULT_FAMILY_RE.fullmatch(family):

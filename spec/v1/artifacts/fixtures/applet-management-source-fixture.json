@@ -28,16 +28,16 @@
         },
         "created_at": "2026-10-19T08:02:00.000Z",
         "payload": {
-          "grant_id": "ak:grant:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
-          "expected_commit_id": "ak:stream_commit:AUDBLozTLJKBxvq4S8baDZXnr3Msv_jXpZ531opLOCRR"
+          "grant_id": "ak:grant:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
+          "expected_commit_id": "ak:stream_commit:AREaBDbJko7c4mpKo9l3Q9YXZ2_T4flvDvMo7ROBNykI"
         },
         "applet_id": "ak:applet:01904100-0000-7000-8000-000000000011",
         "authorization_ref": "ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-",
-        "event_id": "ak:event:AftM5Za8FINilauBPMvZ8YeIr730DGQBMt1wKcAiwHKo",
+        "event_id": "ak:event:ARDvaEnD8vfGXCMdrJTvHm3Zz4S42JAULfbET3VgP8A9",
         "producer_proof": {
           "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-current",
           "created_at": "2026-10-19T08:02:00.000Z",
-          "signature": "DsjtCnqpcXGWajr962RS09rU9XxZ8J0ELlyl1B5KrzUcw76kSlZeCrM2Mhi96geHC5AWoA-iM1odfxqYIMuxDA"
+          "signature": "A8a3VXvl4eUMc-ukTTf5UlLaj_yTV1NjDuMOw8RfFdBEBRRDoUiMKARDtIvGtZEEq0F7XLyZ1WMMHUTafBs-Cw"
         }
       },
       "body": {
@@ -56,16 +56,16 @@
             },
             "created_at": "2026-10-19T08:02:00.000Z",
             "payload": {
-              "grant_id": "ak:grant:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
-              "expected_commit_id": "ak:stream_commit:AUDBLozTLJKBxvq4S8baDZXnr3Msv_jXpZ531opLOCRR"
+              "grant_id": "ak:grant:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
+              "expected_commit_id": "ak:stream_commit:AREaBDbJko7c4mpKo9l3Q9YXZ2_T4flvDvMo7ROBNykI"
             },
             "applet_id": "ak:applet:01904100-0000-7000-8000-000000000011",
             "authorization_ref": "ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-",
-            "event_id": "ak:event:AftM5Za8FINilauBPMvZ8YeIr730DGQBMt1wKcAiwHKo",
+            "event_id": "ak:event:ARDvaEnD8vfGXCMdrJTvHm3Zz4S42JAULfbET3VgP8A9",
             "producer_proof": {
               "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-current",
               "created_at": "2026-10-19T08:02:00.000Z",
-              "signature": "DsjtCnqpcXGWajr962RS09rU9XxZ8J0ELlyl1B5KrzUcw76kSlZeCrM2Mhi96geHC5AWoA-iM1odfxqYIMuxDA"
+              "signature": "A8a3VXvl4eUMc-ukTTf5UlLaj_yTV1NjDuMOw8RfFdBEBRRDoUiMKARDtIvGtZEEq0F7XLyZ1WMMHUTafBs-Cw"
             }
           }
         ]
@@ -76,15 +76,15 @@
           "@method": "POST",
           "@target-uri": "https://governor.example/_arkret/edge/applets/transactions",
           "@authority": "governor.example",
-          "content-digest": "sha-256=:EFpNzlWQ8eJGnb4MtG1CQi1WkriwHgBRvtXUoQJtMpQ=:",
+          "content-digest": "sha-256=:lbfvtZh9NEsSiMTqp8oTsJHJQgekEZuRcbCnAw+IfL0=:",
           "source-service-id": "ak:did_core:webvh:z6mkfixtureapplet",
           "destination-service-id": "ak:did_core:webvh:z6mkfixturegovernor",
           "idempotency-key": "profile-cleanup-first-current"
         },
         "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"NkVVG2_P4JiWMynSd-5Lbg\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
-        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:EFpNzlWQ8eJGnb4MtG1CQi1WkriwHgBRvtXUoQJtMpQ=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-first-current\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"NkVVG2_P4JiWMynSd-5Lbg\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
+        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:lbfvtZh9NEsSiMTqp8oTsJHJQgekEZuRcbCnAw+IfL0=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-first-current\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"NkVVG2_P4JiWMynSd-5Lbg\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
         "public_key_base64url": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
-        "signature_base64url": "9TBcw7oYrmJ0wAuj8IGPyhp1jaZzW50digCvbM_2zBRpZtPO21RxMFzbPp369HOza8BmBqOy-Ai_FohuodbbCA",
+        "signature_base64url": "6VlJF3I1xeGz_ME6QwxxUoriueyZ7HmP0-KHxtJqDzxePT5rnNsDnKAekIiInIvLhwQwdtTcMcjyLlai2jMtAQ",
         "record": {
           "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "direction": "applet_to_arkret_inbound",
@@ -96,7 +96,7 @@
           "signature_algorithm": "ed25519",
           "registration_epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "idempotency_key": "profile-cleanup-first-current",
-          "content_digest": "sha-256=:EFpNzlWQ8eJGnb4MtG1CQi1WkriwHgBRvtXUoQJtMpQ=:",
+          "content_digest": "sha-256=:lbfvtZh9NEsSiMTqp8oTsJHJQgekEZuRcbCnAw+IfL0=:",
           "covered_components": [
             "@method",
             "@target-uri",
@@ -109,8 +109,8 @@
           "created": 1792396920,
           "expires": 1792396980
         },
-        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:EFpNzlWQ8eJGnb4MtG1CQi1WkriwHgBRvtXUoQJtMpQ=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-first-current\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
-        "stable_digest": "sha256:bdd367a2bfdb8793a3536b60509cd9ae16db78846fd0a99400f085440631ee56"
+        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:lbfvtZh9NEsSiMTqp8oTsJHJQgekEZuRcbCnAw+IfL0=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-first-current\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
+        "stable_digest": "sha256:fa6668d7433b183452457776c2853eb335f6a89d2c8f736a042ad6cf944ef234"
       }
     },
     "source_rows": [
@@ -190,7 +190,7 @@
           "producer_proof": {
             "verification_method": "did:webvh:z6mkfixturealice:alice.example#ak:device:01904100-0000-7000-8000-000000000012",
             "created_at": "2026-09-20T00:00:00.000Z",
-            "signature": "RBa70OCJP_qfyZkdKAo2KSBIA63z94J4Tb915zlHfuRx4aLcWV5_OmxdTH2KyMw-nvwj79UQduZE05dtiJ3HAQ"
+            "signature": "x9adaYc0NV9iV1qf4LkA9xhko3tlBChx-XfdLjVmxxLzSLnv3LBsKXz55UOLWjzGnpwhmbJMDlK2pHcA5PkuBQ"
           }
         },
         "commit": {
@@ -268,7 +268,7 @@
                 "kind": "realm",
                 "realm_actor_id": {
                   "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-                  "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+                  "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
                 }
               },
               "actions": [
@@ -290,7 +290,7 @@
                     "kind": "realm",
                     "realm_actor_id": {
                       "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-                      "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+                      "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
                     }
                   },
                   "registration_epoch": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -313,11 +313,11 @@
           },
           "applet_id": "ak:applet:01904100-0000-7000-8000-000000000011",
           "authorization_ref": "ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-",
-          "event_id": "ak:event:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
+          "event_id": "ak:event:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
           "producer_proof": {
             "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-old",
             "created_at": "2026-09-20T00:00:00.000Z",
-            "signature": "TD1ZAh_ccgVDbS1kE8xzIx4CiH2U7EPWOOGeBmVBiqHQlWal-SxAlaO8oMlsnKlHgkIN8KD-gnx4LAEwHuvIDw"
+            "signature": "022x1vZcb22nMkgT0vS34IGzOk1_cIsPezvqJZ5N4ZetEuzy1n4m4FpobULpCxe8JaxKIJ4Mh59ubjDrB6odDQ"
           }
         },
         "commit": {
@@ -327,20 +327,20 @@
           },
           "stream_position": 2,
           "previous_commit_id": "ak:stream_commit:AQl71eYSFu-iTGSbckkx03E5F8hZbYGh8YvoNo9VKdnq",
-          "event_id": "ak:event:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
+          "event_id": "ak:event:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
           "governance_generation": "0",
           "authority_ref": "ak:event:AUjq4HCbdCDhaykuf3jcJ0p3vU4WOjcaGfPgoCLhc0fn",
           "committed_at": "2026-09-20T00:00:00.000Z",
-          "producer_signer_fact_digest": "sha256:cf057e7288b2dbaa890d28874316aed65add9495714dffc6cbdd43f55690be23",
-          "commit_id": "ak:stream_commit:AUDBLozTLJKBxvq4S8baDZXnr3Msv_jXpZ531opLOCRR",
+          "producer_signer_fact_digest": "sha256:a7f962111347b6786cc308f8f130c749d38d73293ba77bd8b0e4989881459cda",
+          "commit_id": "ak:stream_commit:AREaBDbJko7c4mpKo9l3Q9YXZ2_T4flvDvMo7ROBNykI",
           "signature": {
             "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#authority-signing-key",
             "created_at": "2026-09-20T00:00:00.000Z",
-            "signature": "DnBf-vXDE9i14vRniR9H9m5122YgG9za6O5nlT7vt5WnQN7wfHOrHapJX0G2ACvRKUyKbWN9MdyzUZJhI5wqBg"
+            "signature": "yeilW1PaZctdNZqFPuFWz3ogIJaCt4-HLeLuk3br3GnhK9-8uFkGuvNWTirT32vV9n0tdydhcw3veJN6un6RDw"
           }
         },
         "producer_signer_fact": {
-          "event_id": "ak:event:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
+          "event_id": "ak:event:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
           "actor": {
             "kind": "service",
             "service_id": "ak:did_core:webvh:z6mkfixtureapplet"
@@ -393,21 +393,21 @@
           },
           "created_at": "2026-09-20T00:00:00.000Z",
           "payload": {
-            "grant_id": "ak:grant:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt",
-            "expected_commit_id": "ak:stream_commit:AUDBLozTLJKBxvq4S8baDZXnr3Msv_jXpZ531opLOCRR"
+            "grant_id": "ak:grant:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD",
+            "expected_commit_id": "ak:stream_commit:AREaBDbJko7c4mpKo9l3Q9YXZ2_T4flvDvMo7ROBNykI"
           },
           "applet_id": "ak:applet:01904100-0000-7000-8000-000000000011",
           "authorization_ref": "ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-",
-          "event_id": "ak:event:AcP5nkYJeRxgI61Gq-k7zqlaRIyAvsEiHbv3vh_hZBOe",
+          "event_id": "ak:event:ARffH_T3BsdPxnjg_qfWlKPxhWFMWJQLWbCOy61TRmox",
           "producer_proof": {
             "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-old",
             "created_at": "2026-09-20T00:00:00.000Z",
-            "signature": "EOJpIEEL-2lLAsJPHRQiolbgr-3gOOWk6Ui2gza0HbdRIg059AfAh45h-ACS4657E4I_qHPYmXcQ4va4O_C7Aw"
+            "signature": "Ep-zhP8tOOfU5Anv4V6kT8cmiUzUIwms4lg-NcI2St4AyAqKv4E3neHwODD9pip9IE4CYSW3sNeMtGyQ69PzBg"
           }
         }
       ]
     },
-    "canonical_body_utf8": "{\"applet_id\":\"ak:applet:01904100-0000-7000-8000-000000000011\",\"events\":[{\"actor_id\":{\"kind\":\"service\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\"},\"applet_id\":\"ak:applet:01904100-0000-7000-8000-000000000011\",\"authorization_ref\":\"ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-\",\"created_at\":\"2026-09-20T00:00:00.000Z\",\"event_id\":\"ak:event:AcP5nkYJeRxgI61Gq-k7zqlaRIyAvsEiHbv3vh_hZBOe\",\"kind\":\"ak.capability.revoke\",\"payload\":{\"expected_commit_id\":\"ak:stream_commit:AUDBLozTLJKBxvq4S8baDZXnr3Msv_jXpZ531opLOCRR\",\"grant_id\":\"ak:grant:AfTIiuV-2GFVQuWftPsYUaxO-WrciUtBtfc1z7EfZyQt\"},\"producer_proof\":{\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"EOJpIEEL-2lLAsJPHRQiolbgr-3gOOWk6Ui2gza0HbdRIg059AfAh45h-ACS4657E4I_qHPYmXcQ4va4O_C7Aw\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK\"}}],\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\"}",
+    "canonical_body_utf8": "{\"applet_id\":\"ak:applet:01904100-0000-7000-8000-000000000011\",\"events\":[{\"actor_id\":{\"kind\":\"service\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\"},\"applet_id\":\"ak:applet:01904100-0000-7000-8000-000000000011\",\"authorization_ref\":\"ak:grant:AYuH-GL1Sx_EfNjS9w7lNmy0QVnZCt9OWjaEk68zmLu-\",\"created_at\":\"2026-09-20T00:00:00.000Z\",\"event_id\":\"ak:event:ARffH_T3BsdPxnjg_qfWlKPxhWFMWJQLWbCOy61TRmox\",\"kind\":\"ak.capability.revoke\",\"payload\":{\"expected_commit_id\":\"ak:stream_commit:AREaBDbJko7c4mpKo9l3Q9YXZ2_T4flvDvMo7ROBNykI\",\"grant_id\":\"ak:grant:ATBMCCnrGOETtWV9Xr_I8E_Wc986-q24HHrKsKgOzdrD\"},\"producer_proof\":{\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"Ep-zhP8tOOfU5Anv4V6kT8cmiUzUIwms4lg-NcI2St4AyAqKv4E3neHwODD9pip9IE4CYSW3sNeMtGyQ69PzBg\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK\"}}],\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\"}",
     "authority_public_key_base64url": "JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0",
     "deliveries": [
       {
@@ -416,15 +416,15 @@
           "@method": "POST",
           "@target-uri": "https://governor.example/_arkret/edge/applets/transactions",
           "@authority": "governor.example",
-          "content-digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content-digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "source-service-id": "ak:did_core:webvh:z6mkfixtureapplet",
           "destination-service-id": "ak:did_core:webvh:z6mkfixturegovernor",
           "idempotency-key": "profile-cleanup-1"
         },
         "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396800;expires=1792396860;nonce=\"BwwWCmKZxUOAcLGqc3sU_A\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
-        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396800;expires=1792396860;nonce=\"BwwWCmKZxUOAcLGqc3sU_A\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
+        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396800;expires=1792396860;nonce=\"BwwWCmKZxUOAcLGqc3sU_A\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
         "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-        "signature_base64url": "k8ok32TD16gxS1u2_rfYKKZ7YMeP5dh-DO_k9GDyn1VAUIDwmeIXtE0VxE1ML77sjOsg4oAgZjFnK2gMd9IhAQ",
+        "signature_base64url": "J9MEDs0Fj2B7I4IdT9rpqegLq8fUtGGsJX_ADzpC3azMi_pQB11ktICWPxDTELocH0baC7dMEqhrYQGz5k6YBg",
         "record": {
           "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "direction": "applet_to_arkret_inbound",
@@ -436,7 +436,7 @@
           "signature_algorithm": "ed25519",
           "registration_epoch": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "idempotency_key": "profile-cleanup-1",
-          "content_digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content_digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "covered_components": [
             "@method",
             "@target-uri",
@@ -449,8 +449,8 @@
           "created": 1792396800,
           "expires": 1792396860
         },
-        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"}",
-        "stable_digest": "sha256:ab3df6b3f686ce912a77570710acd840c521bda78a81a2d2e500fb35fcf0900c"
+        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"}",
+        "stable_digest": "sha256:58a787852876911977ee19cf1786f574098cc25c04fd1f2adf14a0ae6c46a26f"
       },
       {
         "name": "fresh_time_retry",
@@ -458,15 +458,15 @@
           "@method": "POST",
           "@target-uri": "https://governor.example/_arkret/edge/applets/transactions",
           "@authority": "governor.example",
-          "content-digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content-digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "source-service-id": "ak:did_core:webvh:z6mkfixtureapplet",
           "destination-service-id": "ak:did_core:webvh:z6mkfixturegovernor",
           "idempotency-key": "profile-cleanup-1"
         },
         "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396860;expires=1792396920;nonce=\"gSOg095x9Z5urpFYaJfLGQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
-        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396860;expires=1792396920;nonce=\"gSOg095x9Z5urpFYaJfLGQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
+        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396860;expires=1792396920;nonce=\"gSOg095x9Z5urpFYaJfLGQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-old\";alg=\"ed25519\"",
         "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-        "signature_base64url": "S3CoqqTE8rgxZ0tPjIN4EH8GtHOaW_VgKV6dGfVapYRjg8A16iUZcf6i74XF3FCVOOOGG2rwm1wiSJzuVEDhBg",
+        "signature_base64url": "DNw-L6V_buchCvT9Ijbejq_4Th2YHk_gCr807EN4sdEGBRi4C-zmLX3SJ1CaHR8HBryaRUoGUvE-2Kr-uVQ3CA",
         "record": {
           "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "direction": "applet_to_arkret_inbound",
@@ -478,7 +478,7 @@
           "signature_algorithm": "ed25519",
           "registration_epoch": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "idempotency_key": "profile-cleanup-1",
-          "content_digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content_digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "covered_components": [
             "@method",
             "@target-uri",
@@ -491,8 +491,8 @@
           "created": 1792396860,
           "expires": 1792396920
         },
-        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"}",
-        "stable_digest": "sha256:ab3df6b3f686ce912a77570710acd840c521bda78a81a2d2e500fb35fcf0900c"
+        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-old\"}",
+        "stable_digest": "sha256:58a787852876911977ee19cf1786f574098cc25c04fd1f2adf14a0ae6c46a26f"
       },
       {
         "name": "current_key_same_identity",
@@ -500,15 +500,15 @@
           "@method": "POST",
           "@target-uri": "https://governor.example/_arkret/edge/applets/transactions",
           "@authority": "governor.example",
-          "content-digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content-digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "source-service-id": "ak:did_core:webvh:z6mkfixtureapplet",
           "destination-service-id": "ak:did_core:webvh:z6mkfixturegovernor",
           "idempotency-key": "profile-cleanup-1"
         },
         "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"FsOwa-XlPOeoQsZSkgZ-0w\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
-        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"FsOwa-XlPOeoQsZSkgZ-0w\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
+        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-1\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"FsOwa-XlPOeoQsZSkgZ-0w\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
         "public_key_base64url": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
-        "signature_base64url": "AhPqy6ZACEknBnDtnqcVn8zyNHv2D29vk6c3VBVUcrYYSpHlp6bU7Wr_484JPepHPlYSPvZQuHcKR6tyC_vCDA",
+        "signature_base64url": "i8YOGk8Dptm5y5Dgu4Edf72BJGdVuD1MKn2WeFW4YTJLcCpRRfLj5YArdBOyDKUFXLGEiXXWCwEYFqYB-5g4Bg",
         "record": {
           "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "direction": "applet_to_arkret_inbound",
@@ -520,7 +520,7 @@
           "signature_algorithm": "ed25519",
           "registration_epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "idempotency_key": "profile-cleanup-1",
-          "content_digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content_digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "covered_components": [
             "@method",
             "@target-uri",
@@ -533,8 +533,8 @@
           "created": 1792396920,
           "expires": 1792396980
         },
-        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
-        "stable_digest": "sha256:1a7529bb7ccfa767032c46e964d9945415d8600b5b79b5be3e3e4b1a17d90d1d"
+        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-1\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
+        "stable_digest": "sha256:cf1139160241c1c9f3ba4d72d05302c1506c4418a9574ce9c4cd8cdb2c905966"
       },
       {
         "name": "current_key_new_identity",
@@ -542,15 +542,15 @@
           "@method": "POST",
           "@target-uri": "https://governor.example/_arkret/edge/applets/transactions",
           "@authority": "governor.example",
-          "content-digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content-digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "source-service-id": "ak:did_core:webvh:z6mkfixtureapplet",
           "destination-service-id": "ak:did_core:webvh:z6mkfixturegovernor",
           "idempotency-key": "profile-cleanup-2"
         },
         "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"zW4bZT69m8Ba-cO3ipG-fQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
-        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-2\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"zW4bZT69m8Ba-cO3ipG-fQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
+        "signature_base_utf8": "\"@method\": POST\n\"@target-uri\": https://governor.example/_arkret/edge/applets/transactions\n\"@authority\": governor.example\n\"content-digest\": sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\n\"source-service-id\": ak:did_core:webvh:z6mkfixtureapplet\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturegovernor\n\"idempotency-key\": profile-cleanup-2\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"content-digest\" \"source-service-id\" \"destination-service-id\" \"idempotency-key\");created=1792396920;expires=1792396980;nonce=\"zW4bZT69m8Ba-cO3ipG-fQ\";keyid=\"did:webvh:z6mkfixtureapplet:applet.example#service-current\";alg=\"ed25519\"",
         "public_key_base64url": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
-        "signature_base64url": "L7r7-9zCH68KPyh1CntLRknTnWRK4p4ONr7bZgLp2vdkzyQnl2RhaI75ycr5u2X8Fqq-RK1Se6bX83bRMWRbAw",
+        "signature_base64url": "-hVskYMjTs7nvddPKS89HCzSUyryIm7JrTkIGZcmkfjrCE3mp9Xbkti-XRzPn1PtbGAY7vmcAizlHAG0cPkwAw",
         "record": {
           "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "direction": "applet_to_arkret_inbound",
@@ -562,7 +562,7 @@
           "signature_algorithm": "ed25519",
           "registration_epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "idempotency_key": "profile-cleanup-2",
-          "content_digest": "sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:",
+          "content_digest": "sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:",
           "covered_components": [
             "@method",
             "@target-uri",
@@ -575,8 +575,8 @@
           "created": 1792396920,
           "expires": 1792396980
         },
-        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:0g6XCOU4LWFRHb5Hg8kuyeNZqAtiFE074X7tWBVsjyg=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-2\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
-        "stable_digest": "sha256:816010b7b9e0d73b642509d7cb72e35d4a8bf2e03526d7bf0ed7f73bb83d9ae2"
+        "stable_canonical_utf8": "{\"content_digest\":\"sha-256=:1Mkiy3Vw42/Q/8z5A6PNafnSrcAtxAIr5oGx+0QdZqw=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixturegovernor\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"profile-cleanup-2\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"verification_key_digest\":\"sha256:24f6ed6acbfe1009c030d7ca567c33ca4830911498236b5561a6c82abec5de28\",\"verification_method\":\"did:webvh:z6mkfixtureapplet:applet.example#service-current\"}",
+        "stable_digest": "sha256:9e4c0af40b2626bf4578fce067d8573e1654a25dd2f8729a07549051c50c8254"
       }
     ]
   },
@@ -682,7 +682,7 @@
           "kind": "realm",
           "realm_actor_id": {
             "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-            "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+            "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
           }
         },
         "creation_refs": [
@@ -698,9 +698,9 @@
         ],
         "evaluated_at": "2026-10-19T08:00:00.000Z"
       },
-      "canonical_hex": "7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f74222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
-      "payload_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f6f7574636f6d652e76310a7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f74222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
-      "signature": "3yEYAau0kKDBtgXc4r2Z3VhESib8SbD1U1x7VN4gLJ4fns5urXnrti2BS6vmj_1NyV_hYWBa2P-p0ZwYUkc5Cg",
+      "canonical_hex": "7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b22626f745f6964223a22616b3a626f743a4151344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
+      "payload_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f6f7574636f6d652e76310a7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b22626f745f6964223a22616b3a626f743a4151344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
+      "signature": "p-Z1dl0L61rXEgS0X4As7t9CB5-QfMgYFP5jwcCX4weQiF8Um2ShXj2MWo2Hejq5Gx1eiXDSTC49hw9y_PfEBg",
       "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body",
       "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#fixture"
     }
@@ -744,12 +744,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -809,12 +804,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -852,12 +842,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -900,12 +885,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -944,12 +924,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1000,12 +975,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1061,12 +1031,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -1118,12 +1083,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -1170,12 +1130,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1227,12 +1182,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1279,12 +1229,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1322,12 +1267,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1382,12 +1322,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1431,12 +1366,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1473,12 +1403,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1527,12 +1452,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1602,12 +1522,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1672,12 +1587,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1735,12 +1645,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -1792,12 +1697,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1854,12 +1754,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -1898,12 +1793,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -1973,12 +1863,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -2027,12 +1912,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -2088,12 +1968,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -2178,12 +2053,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -2271,12 +2141,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -2328,12 +2193,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -2392,9 +2252,9 @@
               },
               "approval_target": {
                 "target_kind": "event",
-                "event_id": "ak:event:AXeSv4tO7kyC66GChlDqso-Rj0NdQ8NrFlaI-TXqzLh1"
+                "event_id": "ak:event:AVauOonCi85thnMecy5MopqVPIzhJK8a1GcxI5nkGNJT"
               },
-              "request_canonical_digest": "sha256:d69dd0fec0ced8c9b4f0682229e4b2a8eddeb6f5e43455063dc8224b5d709803",
+              "request_canonical_digest": "sha256:5af6ea45b2ab50775493b0bc4bf1940173b2bbc36521a4469658c53627d441f0",
               "operation": "ak.self.events.command.submit.v1",
               "action": "ak.applet.bot.provision",
               "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
@@ -2408,7 +2268,7 @@
             },
             "proof": {
               "verification_method": "did:webvh:z6mkfixturemanager:manager.example#ed25519-2026-09-fixture",
-              "signature": "0zarPh50ygNMytisNkdJKAwgrCgvqa6wIwKHBsm0xEHS5EH6WYoQHyasL1FrqPN-rntlHKyOuhvz4MHG5IRLBQ"
+              "signature": "MKDQR_9H6DPq1n21zz1rmv1lCtJIrXG4BDEm5Mdv6lZExq36E42GSHDsFUhL9ItVsOyFgSRcXhTlF2vER6CVAg"
             }
           }
         }
@@ -2417,12 +2277,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [
@@ -2536,12 +2391,7 @@
         "realm_control_events": 0,
         "realm_control_commits": 0,
         "current_rows": {
-          "realm_actor_identity": 0,
-          "realm_actor_control": 0,
-          "realm_actor_manager": 0,
-          "realm_actor_status": 0,
-          "realm_actor_device_generation": 0,
-          "realm_actor_recovery": 0
+          "realm_actor_state": 0
         },
         "quota": 0,
         "consumed_nonces": [],
@@ -2603,12 +2453,7 @@
         "realm_control_events": 1,
         "realm_control_commits": 1,
         "current_rows": {
-          "realm_actor_identity": 1,
-          "realm_actor_control": 1,
-          "realm_actor_manager": 1,
-          "realm_actor_status": 1,
-          "realm_actor_device_generation": 1,
-          "realm_actor_recovery": 1
+          "realm_actor_state": 1
         },
         "quota": 1,
         "consumed_nonces": [

@@ -88,41 +88,23 @@
         "ak.reaction.add",
         "ak.reaction.remove",
         "ak.read_cursor.advance",
-        "ak.realm.actor.control.reset",
-        "ak.realm.actor.control.update",
         "ak.realm.actor.create",
-        "ak.realm.actor.devices.reset",
-        "ak.realm.actor.manager.change",
-        "ak.realm.actor.recovery.begin",
-        "ak.realm.actor.recovery.set",
         "ak.realm.actor.status.set",
+        "ak.realm.actor.update",
         "ak.realm.alias",
-        "ak.realm.archive",
-        "ak.realm.asset_privacy_policy",
         "ak.realm.authority.reset",
         "ak.realm.create",
-        "ak.realm.default_strand.set",
-        "ak.realm.discovery",
-        "ak.realm.freeze",
         "ak.realm.ghost.create",
         "ak.realm.ghost.profile.update",
         "ak.realm.ghost.status.set",
         "ak.realm.governance_station.change",
-        "ak.realm.history_access",
-        "ak.realm.join_rule",
+        "ak.realm.lifecycle.set",
         "ak.realm.link",
-        "ak.realm.media_service",
         "ak.realm.organization",
         "ak.realm.owner.transfer",
-        "ak.realm.plaintext_visible_services",
-        "ak.realm.policy_bundle",
-        "ak.realm.preview_policy",
         "ak.realm.profile",
-        "ak.realm.restore",
-        "ak.realm.schema",
-        "ak.realm.search_policy",
+        "ak.realm.settings.update",
         "ak.realm.tombstone",
-        "ak.realm.unfreeze",
         "ak.realm_invite_link.accept",
         "ak.realm_invite_link.create",
         "ak.realm_invite_link.revoke",
@@ -133,13 +115,9 @@
         "ak.relation.update",
         "ak.rsvp.set",
         "ak.schema.define",
-        "ak.scope.read_receipt_policy",
-        "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
-        "ak.sidecar.endpoint.confirm",
         "ak.sidecar.exchange.control",
         "ak.sidecar.permission.set",
-        "ak.sidecar.solo.begin",
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
@@ -189,9 +167,6 @@
         },
         {
           "$ref": "#/$defs/direct_conversation_bootstrap_authority_ref"
-        },
-        {
-          "$ref": "#/$defs/mls_join_timeout_compensation_authority_ref"
         },
         {
           "$ref": "#/$defs/owned_agent_birth_anchor_authority_ref"
@@ -255,110 +230,32 @@
       },
       "then": {
         "if": {
-          "anyOf": [
-            {
+          "properties": {
+            "actor_id": {
               "properties": {
-                "actor_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                },
                 "kind": {
-                  "enum": [
-                    "ak.realm.actor.control.update",
-                    "ak.realm.actor.status.set",
-                    "ak.realm.actor.devices.reset",
-                    "ak.realm.actor.manager.change",
-                    "ak.device.authorize",
-                    "ak.device.revoke",
-                    "ak.actor_profile.create",
-                    "ak.actor_profile.update"
-                  ]
-                },
-                "scope_ref": {
-                  "$ref": "./realm-actor.schema.json#/$defs/control_scope"
+                  "const": "service"
                 }
               },
               "required": [
-                "actor_id",
-                "kind",
-                "scope_ref"
+                "kind"
+              ],
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            },
+            "kind": {
+              "enum": [
+                "ak.realm.actor.update",
+                "ak.realm.actor.status.set"
               ]
             },
-            {
-              "properties": {
-                "actor_id": {
-                  "allOf": [
-                    {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "const": "service"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "kind": {
-                  "enum": [
-                    "ak.realm.actor.recovery.begin",
-                    "ak.realm.actor.control.reset"
-                  ]
-                },
-                "scope_ref": {
-                  "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-                }
-              },
-              "required": [
-                "actor_id",
-                "kind",
-                "scope_ref"
-              ]
-            },
-            {
-              "properties": {
-                "actor_id": {
-                  "allOf": [
-                    {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "const": "service"
-                        }
-                      },
-                      "required": [
-                        "kind"
-                      ]
-                    }
-                  ]
-                },
-                "kind": {
-                  "const": "ak.key_backup.active_series"
-                },
-                "scope_ref": {
-                  "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-                },
-                "payload": {
-                  "type": "object",
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                    }
-                  },
-                  "required": [
-                    "actor_id"
-                  ]
-                }
-              },
-              "required": [
-                "actor_id",
-                "kind",
-                "scope_ref",
-                "payload"
-              ]
+            "scope_ref": {
+              "$ref": "./realm-actor.schema.json#/$defs/control_scope"
             }
+          },
+          "required": [
+            "actor_id",
+            "kind",
+            "scope_ref"
           ]
         },
         "then": {
@@ -1571,89 +1468,11 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/key_backup_active_series_payload"
+          },
+          "actor_id": {
+            "$ref": "./common-ids.schema.json#/$defs/account_actor"
           }
-        },
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "kind": {
-                  "const": "ak.key_backup.active_series"
-                },
-                "payload": {
-                  "type": "object",
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                    }
-                  },
-                  "required": [
-                    "actor_id"
-                  ]
-                }
-              },
-              "required": [
-                "kind",
-                "payload"
-              ]
-            },
-            "then": {
-              "properties": {
-                "actor_id": {
-                  "allOf": [
-                    {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "const": "service"
-                        }
-                      },
-                      "required": [
-                        "kind"
-                      ]
-                    }
-                  ]
-                },
-                "scope_ref": {
-                  "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-                },
-                "payload": {
-                  "type": "object",
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                    }
-                  },
-                  "required": [
-                    "actor_id"
-                  ]
-                }
-              },
-              "required": [
-                "actor_id",
-                "scope_ref",
-                "applet_id",
-                "payload"
-              ],
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "executed_by"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "authorization_ref"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        ]
+        }
       }
     },
     {
@@ -1778,9 +1597,7 @@
                 },
                 "payload": {
                   "required": [
-                    "content",
-                    "participant_authority_digest",
-                    "audience_revision"
+                    "content"
                   ]
                 }
               }
@@ -1860,9 +1677,7 @@
                 },
                 "payload": {
                   "required": [
-                    "content",
-                    "participant_authority_digest",
-                    "audience_revision"
+                    "content"
                   ]
                 }
               }
@@ -2198,44 +2013,6 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.archive"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_archive_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.asset_privacy_policy"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
             "const": "ak.realm.authority.reset"
           }
         },
@@ -2274,7 +2051,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.discovery"
+            "const": "ak.realm.lifecycle.set"
           }
         },
         "required": [
@@ -2284,26 +2061,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_discovery_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.freeze"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_freeze_payload"
+            "$ref": "./event-payload.schema.json#/$defs/realm_lifecycle_set_payload"
           }
         }
       }
@@ -2331,7 +2089,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.history_access"
+            "const": "ak.realm.settings.update"
           }
         },
         "required": [
@@ -2341,26 +2099,10 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/history_access_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.join_rule"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_join_rule_payload"
+            "$ref": "./event-payload.schema.json#/$defs/realm_settings_update_payload"
+          },
+          "scope_ref": {
+            "$ref": "#/$defs/read_receipt_policy_scope_ref"
           }
         }
       }
@@ -2380,25 +2122,6 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/realm_link_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.media_service"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_media_service_payload"
           }
         }
       }
@@ -2445,63 +2168,6 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.plaintext_visible_services"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/plaintext_visible_services_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.policy_bundle"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_policy_bundle_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.preview_policy"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/preview_policy_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
             "const": "ak.realm.profile"
           }
         },
@@ -2521,104 +2187,6 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.scope.read_receipt_policy"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/read_receipt_policy_payload"
-          },
-          "scope_ref": {
-            "$ref": "#/$defs/read_receipt_policy_scope_ref"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.restore"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_archive_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.schema"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_schema_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.search_policy"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./search-service.schema.json#/$defs/search_policy"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.default_strand.set"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_set_default_strand_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
             "const": "ak.realm.tombstone"
           }
         },
@@ -2630,25 +2198,6 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/realm_tombstone_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.unfreeze"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_freeze_payload"
           }
         }
       }
@@ -2839,28 +2388,6 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload"
-          },
-          "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.sidecar.solo.begin"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/sidecar_solo_begin_payload"
           },
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/0"
@@ -3218,7 +2745,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.actor.control.update"
+            "const": "ak.realm.actor.update"
           }
         },
         "required": [
@@ -3228,7 +2755,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_control_update_payload"
+            "$ref": "./event-payload.schema.json#/$defs/realm_actor_update_payload"
           },
           "scope_ref": {
             "$ref": "./realm-actor.schema.json#/$defs/control_scope"
@@ -3261,50 +2788,6 @@
     {
       "if": {
         "properties": {
-          "kind": {
-            "const": "ak.realm.actor.devices.reset"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_devices_reset_payload"
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.actor.manager.change"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_manager_change_payload"
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
           "scope_ref": {
             "$ref": "./realm-actor.schema.json#/$defs/control_scope"
           }
@@ -3318,18 +2801,8 @@
           "kind": {
             "enum": [
               "ak.realm.actor.create",
-              "ak.realm.actor.control.update",
+              "ak.realm.actor.update",
               "ak.realm.actor.status.set",
-              "ak.realm.actor.devices.reset",
-              "ak.realm.actor.manager.change",
-              "ak.device.authorize",
-              "ak.device.revoke",
-              "ak.actor_profile.create",
-              "ak.actor_profile.update",
-              "ak.realm.actor.recovery.begin",
-              "ak.realm.actor.control.reset",
-              "ak.realm.actor.recovery.set",
-              "ak.key_backup.active_series",
               "ak.realm.ghost.create",
               "ak.realm.ghost.profile.update",
               "ak.realm.ghost.status.set"
@@ -3337,73 +2810,6 @@
           }
         },
         "allOf": [
-          {
-            "if": {
-              "properties": {
-                "kind": {
-                  "const": "ak.key_backup.active_series"
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            },
-            "then": {
-              "properties": {
-                "actor_id": {
-                  "allOf": [
-                    {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "const": "service"
-                        }
-                      },
-                      "required": [
-                        "kind"
-                      ]
-                    }
-                  ]
-                },
-                "scope_ref": {
-                  "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-                },
-                "payload": {
-                  "type": "object",
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                    }
-                  },
-                  "required": [
-                    "actor_id"
-                  ]
-                }
-              },
-              "required": [
-                "actor_id",
-                "scope_ref",
-                "applet_id",
-                "payload"
-              ],
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "executed_by"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "authorization_ref"
-                    ]
-                  }
-                ]
-              }
-            }
-          },
           {
             "if": {
               "not": {
@@ -3471,9 +2877,7 @@
         "properties": {
           "kind": {
             "enum": [
-              "ak.realm.actor.control.update",
-              "ak.realm.actor.devices.reset",
-              "ak.realm.actor.manager.change"
+              "ak.realm.actor.update"
             ]
           }
         },
@@ -3484,7 +2888,15 @@
       "then": {
         "properties": {
           "actor_id": {
-            "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            "properties": {
+              "kind": {
+                "const": "service"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "$ref": "./common-ids.schema.json#/$defs/actor_id"
           }
         },
         "not": {
@@ -3525,7 +2937,15 @@
         "then": {
           "properties": {
             "actor_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+              "properties": {
+                "kind": {
+                  "const": "service"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
             }
           }
         },
@@ -3558,7 +2978,7 @@
       }
     },
     {
-      "if": {
+      "not": {
         "allOf": [
           {
             "properties": {
@@ -3586,177 +3006,6 @@
             ]
           }
         ]
-      },
-      "then": {
-        "properties": {
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.actor.recovery.begin"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_recovery_begin_payload"
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.actor.control.reset"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_control_reset_payload"
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.actor.recovery.set"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/realm_actor_recovery_set_payload"
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "ak.realm.actor.recovery.begin",
-              "ak.realm.actor.control.reset"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "actor_id": {
-            "allOf": [
-              {
-                "$ref": "./common-ids.schema.json#/$defs/actor_id"
-              },
-              {
-                "properties": {
-                  "kind": {
-                    "const": "service"
-                  }
-                }
-              }
-            ]
-          },
-          "kind": {
-            "enum": [
-              "ak.realm.actor.recovery.begin",
-              "ak.realm.actor.control.reset"
-            ]
-          },
-          "scope_ref": {
-            "$ref": "./realm-actor.schema.json#/$defs/control_scope"
-          }
-        },
-        "required": [
-          "applet_id"
-        ],
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "executed_by"
-              ]
-            },
-            {
-              "required": [
-                "authorization_ref"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.realm.actor.recovery.set"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "actor_id": {
-            "allOf": [
-              {
-                "$ref": "./common-ids.schema.json#/$defs/actor_id"
-              },
-              {
-                "properties": {
-                  "kind": {
-                    "const": "account"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        "required": [
-          "applet_id",
-          "authorization_ref"
-        ],
-        "not": {
-          "required": [
-            "executed_by"
-          ]
-        }
       }
     },
     {
@@ -3949,28 +3198,6 @@
               ]
             }
           ]
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.sidecar.audience.confirm"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/sidecar_audience_confirm_payload"
-          },
-          "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
-          }
         }
       }
     },
@@ -4178,53 +3405,6 @@
     {
       "if": {
         "properties": {
-          "kind": {
-            "const": "ak.sidecar.endpoint.confirm"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/sidecar_endpoint_confirm_payload"
-          },
-          "scope_ref": {
-            "$ref": "#/$defs/scope_ref/oneOf/0"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "$ref": "#/allOf/98/if/properties/kind"
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "executed_by"
-              ]
-            },
-            {
-              "required": [
-                "authorization_ref"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/3"
           }
@@ -4259,7 +3439,7 @@
         "if": {
           "properties": {
             "kind": {
-              "$ref": "#/allOf/150/then/properties/kind"
+              "$ref": "#/allOf/125/then/properties/kind"
             }
           }
         },
@@ -4549,11 +3729,6 @@
       "const": "ak.authority.direct_conversation_bootstrap_participant.v1",
       "description": "The winning founder alone may use ak.authority.direct_conversation_bootstrap_participant.v1 with a critical direct_conversation_founding_unit Event ref for Genesis and same-group MLS commits until the first authorized exact-pair winning commit atomically establishes the binding."
     },
-    "mls_join_timeout_compensation_authority_ref": {
-      "type": "string",
-      "const": "ak.authority.mls_join_timeout_compensation.v1",
-      "description": "Profile-scoped non-grant authority constant for G-escrowed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1). Valid only when the current governance Station G activates the pre-signed timeout compensation bound to join_commit_id after expires_at with zero winning Add Commit."
-    },
     "semantic_ref": {
       "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_id.",
       "anyOf": [
@@ -4615,10 +3790,11 @@
     },
     "proof": {
       "type": "object",
-      "description": "Generic detached-JWS proof shape reused by non-Event schemas (snapshot signature, snapshot witness attestations, identity receipts, handle claims, etc.). MUST NOT be used as the shape of Event Envelope `producer_proof` — Event proofs reference $defs/event_proof and bind canonical Event bytes via `event_digest`. Non-Event signed objects MUST define an object-family signing-context constant and include it in the canonical proof binding object with payload_digest; the context constant is not a wire field in this generic shape. New non-Event signed objects MAY $ref this shape; new signed Event-shaped objects MUST instead $ref event_proof.",
+      "description": "Ed25519 proof over the registered domain, LF and RFC 8785 canonical binding. The domain is fixed by the object family.",
       "required": [
         "verification_method",
-        "created_at"
+        "created_at",
+        "signature"
       ],
       "properties": {
         "verification_method": {
@@ -4659,52 +3835,20 @@
           ],
           "description": "Optional role discriminator for non-Event proofs. HandleClaim core, status and revocation carriers make issuer_attestation, holder_acceptance, status_attestation and revocation_authorization load-bearing. governance_authorization marks a resource-governance-key authorization (directory withdraw/takedown-appeal, discovery-directory.md 8.7.1). Generic proof consumers ignore it unless their object-family contract makes it load-bearing."
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\\.\\.[A-Za-z0-9_-]{85}[AQgw]$",
-          "not": {
-            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
-          },
-          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
-        },
         "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
-          "description": "Unpadded Base64URL encoding of the raw 64-byte Ed25519 signature over RFC 8785 canonical bytes of the registered binding object (no JOSE header or Base64URL wrapping). Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },
-      "additionalProperties": false,
-      "x-arkret-carrier-bijection": {
-        "Ed25519": "signature",
-        "ES256": "jws"
-      },
-      "oneOf": [
-        {
-          "required": [
-            "signature"
-          ],
-          "not": {
-            "required": [
-              "jws"
-            ]
-          }
-        },
-        {
-          "required": [
-            "jws"
-          ],
-          "not": {
-            "required": [
-              "signature"
-            ]
-          }
-        }
-      ]
+      "additionalProperties": false
     },
     "producer_event_proof": {
       "type": "object",
       "required": [
         "verification_method",
-        "created_at"
+        "created_at",
+        "signature"
       ],
       "properties": {
         "verification_method": {
@@ -4738,47 +3882,14 @@
           ],
           "description": "Optional role discriminator for handle-claim proofs. Generic proof consumers ignore it unless their object-family contract makes it required."
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\\.\\.[A-Za-z0-9_-]{85}[AQgw]$",
-          "not": {
-            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
-          },
-          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
-        },
         "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
-          "description": "Unpadded Base64URL encoding of the raw 64-byte Ed25519 signature over RFC 8785 canonical bytes of the registered binding object (no JOSE header or Base64URL wrapping). Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },
       "additionalProperties": false,
-      "x-arkret-carrier-bijection": {
-        "Ed25519": "signature",
-        "ES256": "jws"
-      },
-      "description": "Detached producer proof over canonical Event bytes. Wire producer_proof MUST omit event_digest; the verifier validates event_id (33-byte suite 0x01 content address), recomputes the Event body digest excluding event_id and producer_proof, checks equality, and reconstructs event_digest into the canonical binding object. Carrier bijection: Ed25519 MUST carry bare 64-byte signature and omit jws; only the optional ES256 WebCrypto P-256 branch carries RFC 7797 detached jws and omits signature.",
-      "oneOf": [
-        {
-          "required": [
-            "signature"
-          ],
-          "not": {
-            "required": [
-              "jws"
-            ]
-          }
-        },
-        {
-          "required": [
-            "jws"
-          ],
-          "not": {
-            "required": [
-              "signature"
-            ]
-          }
-        }
-      ]
+      "description": "Ed25519 proof over the registered domain, LF and RFC 8785 canonical binding. The domain is fixed by the object family."
     },
     "event_proof": {
       "$ref": "#/$defs/producer_event_proof"
@@ -4852,41 +3963,23 @@
                 "ak.poll.close",
                 "ak.reaction.add",
                 "ak.reaction.remove",
-                "ak.realm.actor.control.reset",
-                "ak.realm.actor.control.update",
                 "ak.realm.actor.create",
-                "ak.realm.actor.devices.reset",
-                "ak.realm.actor.manager.change",
-                "ak.realm.actor.recovery.begin",
-                "ak.realm.actor.recovery.set",
                 "ak.realm.actor.status.set",
+                "ak.realm.actor.update",
                 "ak.realm.alias",
-                "ak.realm.archive",
-                "ak.realm.asset_privacy_policy",
                 "ak.realm.authority.reset",
                 "ak.realm.create",
-                "ak.realm.default_strand.set",
-                "ak.realm.discovery",
-                "ak.realm.freeze",
                 "ak.realm.ghost.create",
                 "ak.realm.ghost.profile.update",
                 "ak.realm.ghost.status.set",
                 "ak.realm.governance_station.change",
-                "ak.realm.history_access",
-                "ak.realm.join_rule",
+                "ak.realm.lifecycle.set",
                 "ak.realm.link",
-                "ak.realm.media_service",
                 "ak.realm.organization",
                 "ak.realm.owner.transfer",
-                "ak.realm.plaintext_visible_services",
-                "ak.realm.policy_bundle",
-                "ak.realm.preview_policy",
                 "ak.realm.profile",
-                "ak.realm.restore",
-                "ak.realm.schema",
-                "ak.realm.search_policy",
+                "ak.realm.settings.update",
                 "ak.realm.tombstone",
-                "ak.realm.unfreeze",
                 "ak.realm_invite_link.accept",
                 "ak.realm_invite_link.create",
                 "ak.realm_invite_link.revoke",
@@ -4897,13 +3990,9 @@
                 "ak.relation.update",
                 "ak.rsvp.set",
                 "ak.schema.define",
-                "ak.scope.read_receipt_policy",
-                "ak.sidecar.audience.confirm",
                 "ak.sidecar.context.attach",
-                "ak.sidecar.endpoint.confirm",
                 "ak.sidecar.exchange.control",
                 "ak.sidecar.permission.set",
-                "ak.sidecar.solo.begin",
                 "ak.space.archive",
                 "ak.space.create",
                 "ak.space.parent",
@@ -4999,41 +4088,23 @@
             "ak.reaction.add",
             "ak.reaction.remove",
             "ak.read_cursor.advance",
-            "ak.realm.actor.control.reset",
-            "ak.realm.actor.control.update",
             "ak.realm.actor.create",
-            "ak.realm.actor.devices.reset",
-            "ak.realm.actor.manager.change",
-            "ak.realm.actor.recovery.begin",
-            "ak.realm.actor.recovery.set",
             "ak.realm.actor.status.set",
+            "ak.realm.actor.update",
             "ak.realm.alias",
-            "ak.realm.archive",
-            "ak.realm.asset_privacy_policy",
             "ak.realm.authority.reset",
             "ak.realm.create",
-            "ak.realm.default_strand.set",
-            "ak.realm.discovery",
-            "ak.realm.freeze",
             "ak.realm.ghost.create",
             "ak.realm.ghost.profile.update",
             "ak.realm.ghost.status.set",
             "ak.realm.governance_station.change",
-            "ak.realm.history_access",
-            "ak.realm.join_rule",
+            "ak.realm.lifecycle.set",
             "ak.realm.link",
-            "ak.realm.media_service",
             "ak.realm.organization",
             "ak.realm.owner.transfer",
-            "ak.realm.plaintext_visible_services",
-            "ak.realm.policy_bundle",
-            "ak.realm.preview_policy",
             "ak.realm.profile",
-            "ak.realm.restore",
-            "ak.realm.schema",
-            "ak.realm.search_policy",
+            "ak.realm.settings.update",
             "ak.realm.tombstone",
-            "ak.realm.unfreeze",
             "ak.realm_invite_link.accept",
             "ak.realm_invite_link.create",
             "ak.realm_invite_link.revoke",
@@ -5044,13 +4115,9 @@
             "ak.relation.update",
             "ak.rsvp.set",
             "ak.schema.define",
-            "ak.scope.read_receipt_policy",
-            "ak.sidecar.audience.confirm",
             "ak.sidecar.context.attach",
-            "ak.sidecar.endpoint.confirm",
             "ak.sidecar.exchange.control",
             "ak.sidecar.permission.set",
-            "ak.sidecar.solo.begin",
             "ak.space.archive",
             "ak.space.create",
             "ak.space.parent",

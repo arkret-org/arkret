@@ -285,7 +285,7 @@ POST /_arkret/edge/applets/actors/resolve
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
+      "bot_id": "ak:bot:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
     }
   }
 }
@@ -304,7 +304,7 @@ POST /_arkret/edge/applets/actors/resolve
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
+      "bot_id": "ak:bot:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
     }
   },
   "display_name": "Slack Bridge"

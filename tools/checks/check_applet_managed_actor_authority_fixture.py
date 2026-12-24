@@ -16,34 +16,26 @@ def run_named_suite(fixture, catalog=None):
     if fixture.get('acceptance_groups') != GROUPS: errors.append('incomplete acceptance groups')
     events={x['event_kind']:x for x in catalog['event_kind_registry']['event_kinds']}
     cases = fixture.get("cases")
-    if not isinstance(cases, list) or len(cases) != 1 or cases[0].get("case_id") != "create_initializes_generation_and_recovery":
+    if not isinstance(cases, list) or len(cases) != 1 or cases[0].get("case_id") != "create_initializes_control_generation":
         return errors + ["missing creation initializer case"]
     case = cases[0]
     if case.get("input") != {"event_kind": "ak.realm.actor.create"}:
         return errors + ["incorrect creation event"]
     writes = events[case["input"]["event_kind"]]["state_writes"]
-    initial = {}
-    for effect in writes:
-        if effect["state_family"] in {"realm_actor_device_generation", "realm_actor_recovery"}:
-            for member in effect["state_projection"]["value_projection"]["members"]:
-                if "literal" in member:
-                    initial[member["name"]] = member["literal"]
-    actual = {"device_generation": initial.get("current_device_generation"),
-              "recovery_kind": initial.get("kind"), "enabled": initial.get("enabled"),
-              "pending": initial.get("pending")}
-    if json.dumps(actual, sort_keys=True) != json.dumps(case.get("expected"), sort_keys=True):
-        errors.append("create_initializes_generation_and_recovery: initializer mismatch")
-    families=[x['state_family'] for x in writes]
-    if families != ['realm_actor_identity','realm_actor_control','realm_actor_manager','realm_actor_device_generation','realm_actor_status','realm_actor_status','realm_actor_recovery']: errors.append('incorrect create effects')
-    generation=next((x for x in writes if x['state_family']=='realm_actor_device_generation'),None)
-    if not generation or generation['state_projection'] != {'kind':'set','value_projection':{'kind':'object','members':[{'name':'current_device_generation','literal':1}]}}: errors.append('generation must initialize to one')
-    recovery=next((x for x in writes if x['state_family']=='realm_actor_recovery'),None)
-    recovery_members=[{'name':'kind','literal':'manager_native'},{'name':'enabled','literal':True},{'name':'pending','literal':None},
-        {'name':'content_backup_recipient','derivation':'realm_actor_content_backup_recipient'},
-        {'name':'content_backup_recipient_ref','derivation':'realm_actor_content_backup_recipient_ref'}]
-    if not recovery or recovery['state_projection'] != {'kind':'set','value_projection':{'kind':'object','members':recovery_members}}: errors.append('recovery must initialize enabled with no pending intent and its exact original archive recipient')
-    for kind in ['ak.device.authorize','ak.realm.actor.control.update','ak.realm.create']:
-        if any(x['state_family']=='realm_actor_device_generation' for x in events[kind].get('state_writes',[])): errors.append(kind+' cannot reset Realm actor generation')
+    contract = catalog["realm_actor_contract"]
+    if contract.get("generation_initializer") != 0 or case.get("expected") != {"control_generation": 0}:
+        errors.append("creation must initialize control generation zero")
+    if contract["current_families"] != ["realm_actor_state"]:
+        errors.append("Bot state requires one current family")
+    lifecycle = {"ak.realm.actor.create", "ak.realm.actor.update", "ak.realm.actor.status.set"}
+    if {name for name in events if name.startswith("ak.realm.actor.")} != lifecycle:
+        errors.append("incorrect lifecycle events")
+    for name, row in events.items():
+        families = [x["state_family"] for x in row.get("state_writes", [])]
+        if name in lifecycle and families != ["realm_actor_state"]:
+            errors.append(name + " must write one Bot state")
+        if name not in lifecycle and "realm_actor_state" in families:
+            errors.append(name + " cannot change Bot state")
     return errors
 
 if __name__=='__main__':
@@ -51,7 +43,7 @@ if __name__=='__main__':
     if errors: raise SystemExit('\n'.join(errors))
     import sys
     if sys.argv[1:] == ["--case-results"]:
-        print(json.dumps([{"case_id": "create_initializes_generation_and_recovery", "assertions": 1}]))
+        print(json.dumps([{"case_id": "create_initializes_control_generation", "assertions": 1}]))
         raise SystemExit(0)
     import unittest
     from tools.checks.check_realm_actor_contract import RealmActorContractTests

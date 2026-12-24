@@ -100,8 +100,8 @@ Space 子树、裸 Realm ID 或未认证配置伪造新的 Arkret current、跨 
 
 ## 5. 明文服务的跨 scope 适用边界
 
-唯一 Realm 名单作者为 `ak.realm.plaintext_visible_services`，current 为
-`realm_plaintext_visible_services`；它完整替换声明集合。每项按现有 payload 声明 service identity、
+唯一 Realm 名单作者为 `ak.realm.settings.update`，current 为
+`realm_settings.plaintext_visible_services`；它完整替换声明集合。每项按现有 payload 声明 service identity、
 `service_kind`、`purposes`、`data_classes`、`visibility` 与可选期限。名单不另造 Sidecar policy，
 `purposes` 自由文本与 ServiceDescribe 自报能力都不能替代 `data_classes` 或实际授权。
 

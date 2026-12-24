@@ -10,30 +10,13 @@ updated: 2026-11-09
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
-Arkret v1 只定义两个 Station 内安全事务：`RecoveryTransaction` 与
-`SecurityRotationTransaction`。它们是 Station 内的 durable orchestration，不得泛化为可执行 Saga/Plan DSL。
+## 1. 恢复资源与接纳边界
 
-`authority-commit-log` §5.1 的登记式 Event 原子单元可以复用请求固定、事务内持久化、重放与恢复机制，
-但本资源仍是固定 durable workflow。已完成的不可逆步骤不会因后续失败整体回滚；不得将它加入 `atomic_unit_registry` 或执行 caller 自选原子步骤。
-
-## 1. 两类资源与共同边界
-
-Human coordinator、PCR接纳与设备终局属于完整 AccountId 的 owning Station，不存在独立Human PCR governor。部署拆进程/拆库必须保持公开原子终局与exact replay；不得共享Coauth/Coland数据库、私钥、配置或业务crate。内部journal/outbox/恢复属于既有部署私有通道，不新增公开RPC、role或通用Saga/Plan DSL。
-
-`SecurityTransaction` 是 closed union：Recovery仅有已完成结果 `{transaction_id,kind:"recovery",account_id,created_at,recovery_receipt,completion_attestation}`；SecurityRotation保留 durable prepared_plan/digest、accepted_steps连续前缀与terminal_outcome。Recovery没有公开prepared/pending/readiness资源，也没有accepted_steps；确定性失败沿operation Problem，临时不可用保留exact重试。
+安全事务资源仅承载 RecoveryTransaction。归属站按完整 AccountId 和 transaction_id 固定原请求与终局，精确重试回放首次结果，异文拒绝。禁止向资源提交助记词、私钥、明文 keybag 或 MLS secret。账号权威与归属站不得共享数据库或私钥。
 
 ### 1.1 标准操作面
 
-| operation | HTTP | 精确职责 |
-| --- | --- | --- |
-| `ak.gate.account.security_rotation_approval.command.issue.v1` | `POST /_arkret/gate/account/security-rotation-approvals` | AA gate 直接高风险认证后签发短期轮换批准（严格区分 `security_rotation_create` 与 `security_rotation_continue_irreversible_prefix`） |
-| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | recovery分支只携 `{kind,recovery_receipt}`，一次完整原子提交并返回省略 `recovery_receipt` 的 `{transaction_id,kind,account_id,created_at,completion_attestation}`；rotation 分支冻结原计划，响应只省略 `prepared_plan`。客户端必须用冻结的请求重算并核对 `prepared_plan_digest` 和请求摘要，再复原完整交易并执行全部步骤约束；上下文丢失必须重新读取完整交易。该操作核销 `security_rotation_create` 批准 |
-| `ak.self.security_transaction.resource.get.v1` | `GET /_arkret/self/security-transactions/{transaction_id}` | 取完整原Recovery完成结果（含 `recovery_receipt` 与 `completion_attestation`）/原Problem或Rotation进度（暂停态提供本人授权 `continuation_basis`）；不以缓存猜终局 |
-| `ak.self.security_transaction.command.continue.v1` | `POST /_arkret/self/security-transactions/{transaction_id}/continue` | 仅用于 1–3 步已过期暂停的 SecurityRotation 凭新 AA 批准（`security_rotation_continue_irreversible_prefix`）续办原事务；拒绝 Recovery、0 步或 4 步终态、未暂停事务及旧 `client_attestation` 请求且零副作用 |
-
-每个首次业务副作用前 MUST 固定 caller 分配的 transaction_id、完整 canonical请求与全部Event/object身份；同完整账号/ID同bytes精确重放，异bytes duplicate_conflict。mnemonic、seed、设备私钥、明文keybag和MLS secret不得进入资源。终态不得新增副作用。
-
-SecurityRotation独立保留：完整typed prepared_plan、`prepared_plan_digest=SHA-256(JCS(prepared_plan))`、accepted_steps连续前缀（最多 4 步）及每步真实耐久效果。prepared_event_unit只用于Rotation，固定operation/request/route/audience的computed view；其request_digest按原已登记suite对exact JCS(request)计算。worker拥有revoke/upload/switch/erase全部四步服务端执行，客户端只观察，不能用continue驱动业务步骤；不再存在第五步 `local_commit` 上报或 `client_step_attestation`。下一步只由kind与prefix长度推导，不增加phase/state/readiness字段。create需AA gate直接高风险认证签发的 `security_rotation_create` 批准，冻结authorizing_device_id；当 1–3 步不可逆前缀因执行窗到期暂停时，Station 在本人授权 GET 中从持久记录推导 `continuation_basis`，continue 仅接受 AA 签发的 `security_rotation_continue_irreversible_prefix` 批准以授予有限新执行窗。任何不可逆步骤后expiry只能暂停新增效果并保留原前缀与对象进度，不能写入永久 `expired`/`aborted` 后复活、回滚撤销或换ID。
+`ak.self.security_transaction.command.create.v1` 接受完整恢复原件。`ak.self.security_transaction.resource.get.v1` 按当前资格读取同一原件与完成证明。
 
 ## 2. RecoveryTransaction 单次提交
 
@@ -73,102 +56,20 @@ issuer业务主键 MUST 为`(issuer_id,operation_id,完整AccountId,receipt.tran
 
 exact replay重验fresh handoff同Account/同holder和当前replacement资格，返回相同U/ref；原body中的PoP窗口/旧handoff digest是已验历史，不与新handoff强行逐字匹配。原issuer链已expired/revoked/superseded沿既有session_grant_replay_*终态，不补发或重复reactivate。若原issuer成功但旧DPoP私钥丢失，AA账号已active，走普通accepted-device issue而非改写原transaction。
 
-客户端 MUST 在首次发送前耐久冻结完整completion请求，同holder重试保留原body并使用fresh外层DPoP和当前有效handoff；网络超时、404或普通鉴权失败不证明原请求未被接纳。若尚无成功结果而冻结PoP已过期，issuer MUST 在上述同一业务主键的串行接纳点先检查已接纳结果及未决issuer operation；已有成功按exact replay处理，无法解释的未决状态不得给出可重签判定。仅当确认没有已接纳结果、没有未决operation且原PoP的expires_at不晚于服务器当前时间时，才返回HTTP 401、type=`https://arkret.org/problems/reauthentication_required`及typed `reason_code=proof_invalid`。这个组合在本operation中专指原body已不能首次接纳；所有首次请求在取得同业务键接纳权后 MUST 重验PoP窗口及当前资格并将串行权保持至原子结果提交，确保先前在途旧请求不能在该否定判定之后迟到接纳。客户端仅凭这个精确组合并在本地CAS确认仍为同一冻结body后，才可保留原R、原业务键、initial_session和holder而重签新PoP／请求摘要；其它同码、reason、HTTP状态或detail文本不得触发替换。此否定判定不创建占位或授予当前权限，重新签发仍须全部fresh认证与资格检查。
+客户端 MUST 在首次发送前耐久冻结完整completion请求，同holder重试保留原body并使用fresh外层DPoP和当前有效handoff；网络超时、404或普通鉴权失败不证明原请求未被接纳。若尚无成功结果而冻结PoP已过期，issuer MUST 在上述同一业务主键的串行接纳点先检查已接纳结果及未决issuer operation；已有成功按exact replay处理，无法解释的未决状态不得给出可重签判定。仅当确认没有已接纳结果、没有未决operation且原PoP的expires_at不晚于服务器当前时间时，才返回HTTP 401、type=`https://arkret.org/problems/unauthenticated`及typed `reason_code=proof_invalid`。这个组合在本operation中专指原body已不能首次接纳；所有首次请求在取得同业务键接纳权后 MUST 重验PoP窗口及当前资格并将串行权保持至原子结果提交，确保先前在途旧请求不能在该否定判定之后迟到接纳。客户端仅凭这个精确组合并在本地CAS确认仍为同一冻结body后，才可保留原R、原业务键、initial_session和holder而重签新PoP／请求摘要；其它同码、reason、HTTP状态或detail文本不得触发替换。此否定判定不创建占位或授予当前权限，重新签发仍须全部fresh认证与资格检查。
 
 PCR成功而response丢失，即使旧recovery grant已到期、AA账号仍deactivated，仍可fresh认证并重交本地冻结receipt，让服务取原C完成原账号恢复；不得要求先Standard后GET C，不延长/升级旧recovery grant。已active且有Standard的用户可exact self GET。尚未accepted且旧session过期必须新恢复，历史C不授现在资格。
 
-## 3. SecurityRotationTransaction
+## 3. 设备紧急吊销
 
-固定绑定 revoke Event、新 secret commitment、唯一 `secret_storage`
-`backup_rotations[]` 与 `erase_confirmation_digest`。数组恰有一项并必须包含
-`previous_series_id`、`new_series_id`、完整 `new_backups[]`、`active_series_event_id` 与完整
-`old_backups[]`。该项或其任一 backup id/digest 在 create 后都不得替换。
+现世代有效人类设备先签署目标明确的 `ak.device.revoke`，再通过 `ak.gate.account.device_revoke_approval.command.issue.v1` 直接完成高风险认证。AA 对完整 account_id、authorizing_device_id、device_generation、revoke_event_id、issuer_id、station_id、issued_at、expires_at 与 verification_method 以域 `ak.device_revoke_approval.v1` 签名。按 `ak.time_tolerance.device_revoke.v1`，批文最长 300 秒，签发起点仅容忍 30 秒未来偏差，截止点排除。批文置于 EventAdmissionSubmission 的 `device_revoke_approval`，不得放入被签 Event 或用于擦除。
 
-预留 `erase_confirmation_digest` 必须使用下列非循环 JCS 投影计算；不得把
-`transaction_request_digest`、`prepared_plan_digest`、digest 自身或运行时 timestamp 纳入
-预留值：
+H 在同一 PCR 事务锁内先识别精确重试，再核对原签、批文、当前代次和委托深度，确认扣除目标及失效下游后至少保留一台有效人类设备。批文一次消费、Event、StreamCommit、不可逆 revoked 记录、目标全部 SessionGrant 与未消费 KeyPackage 作废、各群排除通知入队、账号 `secret_storage_rotation_needed` 置位必须同时提交。任一失败全部回滚。终局与随后备份进度相互独立。
 
-- `erase_confirmation_digest = SHA-256(JCS({schema:
-  "ak.backup_series_erase_confirmation_preimage.v1", transaction_id, series:
-  backup_rotations}))`。
+## 4. 后续换钥与故障恢复
 
-complete erase confirmation 仍必须回显最终
-`transaction_request_digest`/`prepared_plan_digest`；receiver 必须分别核对这些最终引用，并按
-上述投影复算预留 digest。这样 outcome 与最终 plan 逐字绑定，同时不形成 request/plan digest
-的哈希不动点。
+存活设备生成新 secret_storage 系列，PUT 后验证覆盖和实际可恢复性，再以 `ak.key_backup.active_series` 的 `expected_commit_id` 比较并交换。并发失败者重读当前指针，未获胜的候选不构成已取代系列。
 
-`prepared_plan.backup_rotations[]` 的内嵌 binding 是每项 reserved series/object refs 的唯一 source，并同时保存
-closed `new_backup_envelopes: [KeyBackup]` 与 active-series Event prepared unit。envelope 数组必须按
-`backup_id` canonical 升序排列且互异；每项的 `{backup_id,ciphertext_digest}` 必须与
-`binding.new_backups[]` 逐项相等。coordinator 必须验证每份完整 envelope 的签名、归属和 ciphertext digest，
-不得接受开放材料包装或只验证 binding 摘要。公开 transaction/checkpoint 只保存该 typed public plan；
-staged account secret、明文keybag、MLS secret与私钥只能留在zeroizing secure-store slot，
-且终态必须清除。
+`POST /_arkret/self/keys/backups/erase` 的单包分支以 backup_id、挑战和证明绑定原包。整系列分支用 request_id 和 superseded_series_id。归属站在同一备份锁内复核当前账号和设备资格，后台清理也须绑定现世代授权。要求该系列属于同账号 secret_storage、具有已获胜的取代记录且与当前活跃指针不同。不得删除活跃系列、未被取代的候选或 content_epoch_root_deposit。一次事务擦除该系列全部残包并记录终局。仅当本次吊销对应的全部旧材料清理完毕且没有更新的吊销时清除标记。失败保留标记，重试不得恢复设备权限。
 
-```text
-revoke
-→ upload_new_material
-→ switch_authoritative_pointer
-→ erase_old_material   （完整擦除确认持久化即原子完成服务端事务；客户端本地激活为纯本地步骤）
-```
-
-**人类设备首步。** 创建时按 [设备吊销](../crypto-media/device-lifecycle.md#22-设备吊销) 核对权限。worker 首次写入前在账号锁内复核冻结原件、`authorizing_device_id`、当前世代、发起设备 active 状态、委托链和深度。扣除拟待撤目标及链已无效的设备后至少保留一台可用人类设备，否则 `409 failed_precondition`。旧批准不能授权已待撤设备反向撤销。PCR 提交、`revocation_pending` 及 `accepted_steps` 首步同事务写入，失败不写入。已接纳的首步精确重试恢复原结果。
-
-**AA 短期轮换批准与创建前校验（normative）**：创建轮换事务前，客户端 MUST 先在本地安全存储中耐久保存 staged 密钥并以实际新包与正确恢复输入验证可恢复性（见 [`key-management.md`](./key-management.md)）。创建与续办均经 `ak.gate.account.security_rotation_approval.command.issue.v1`（`POST /_arkret/gate/account/security-rotation-approvals`）在 Account Authority gate 完成直接 fresh 高风险认证后取得短期 Ed25519 签名批准（域 `ak.security_rotation_aa_approval.v1`，签名原像 `UTF8("ak.security_rotation_aa_approval.v1\n") || JCS(approval excluding signature)`）：创建分支固定 `rotation_kind="security_rotation_create"`，其 `request_intent_digest` 覆盖排除批准自身的创建意图，首次完整请求包含该批准并冻结 `request_digest`；续办分支固定 `rotation_kind="security_rotation_continue_irreversible_prefix"`，由 AA 以配置内 `issuer_id`、原 `station_id`、完整 `account_id`、`authorizing_device_id`、`device_generation`、`transaction_id`、`prepared_plan_digest`、Station 推导的 `continuation_basis` 与新执行截止 `execution_window_expires_at` 构造具名续办意图摘要并签入批准。Station 首次接纳时按 `ak.time_tolerance.security_rotation.v1` 核 `approval.issued_at`，核对真实性、严格受理截止、用途与当前资格，并将批准消费记录与事务创建或单次新执行窗原子同写；精确重试恢复首次结果、不顺延窗口，异文拒绝。不得借用 RecoveryPolicy 批文、沿用登录凭据充当批准、从内省推算 `auth_time`、跨库读取或放宽独立 Recovery 入口。
-
-每一步必须以 reserved id、前一步已核实的耐久结果和当前 authoritative state 为 precondition（前两步核原 pointer，第三步后核本事务已切换的新 pointer；无关 PCR head 前进不算漂移，真实漂移停办并提示恢复）。新 pointer 未成为权威状态前不得 erase；erase 已接受后不得切回旧 pointer。**四步服务端终局与本地激活**：仅在 `erase_old_material` 的完整擦除确认持久化时，服务端事务原子完成（`accepted_steps` 恰为 4 步，`terminal_outcome.outcome="completed"`，只读重放，不得续办、过期、撤销或再接第五步）；客户端本地激活完全在本地执行：先验四步终局、匹配本地 staged 材料并耐久启用，再清理暂存（崩溃可重入，材料丢失显式恢复，不得因本地失败重做服务端效果）。
-
-**不可逆前缀与过期续办（normative）**：
-
-- **0 步（`accepted_steps` 为空）**：接纳提案不算撤销；先查清结果，未生效且合法终止时，已有 `revoke_proposal` MUST 原子记录 `revoke_command_outcome.outcome="rejected"`，无提案不得造结果；可合法结束为 `aborted` / `expired`，不得续批。
-- **1–3 步（已有不可逆前缀）**：执行窗到期仅暂停新增效果，仍可核账，MUST 保留 `revoke_command_outcome.outcome="accepted"`、原前缀与逐对象擦除进度；MUST NOT 写入永久 `expired`/`aborted` 后复活，亦不得回滚撤销。原 Station 从持久记录推导并在本人授权 GET 中返回 `continuation_basis`（含原请求与计划摘要、已接纳步骤有序摘要、上一执行窗截止 `previous_window_expires_at` 及逐对象 `remaining_work_commitment`，使同停在第三步时“尚欠 A、B”与“只欠 B”可区分；不披露密钥或让客户端填内部工作表）。仅此暂停态可经 `ak.self.security_transaction.command.continue.v1` 凭新 AA 续办批准续办原事务：请求只携带 `aa_rotation_approval`，不并列复制事务 ID、前缀或剩余清单；Station 从路径取 ID，分别校验批准受理期限与新执行截止，并在锁内与权威重算值核对后一次写入批文消费与有限新执行窗（原 `expires_at`、原请求、原计划不变；并发旧依据不得覆盖新窗；同进度多次到期由上一窗截止区分）。每个新效果前重核有效窗、账号、设备资格、代次和该步应有 pointer。
-- **4 步（已终局）**：完整擦除确认与 `completed` 原子保存；只读重放，拒绝任何续办或新增效果。
-
-`revoke` 第一步的 proposal 接纳和命令终局是两个边界。治理 Station 接纳计划中的完整 `ak.device.revoke` Event 与 covering StreamCommit 时，必须在同一 durable commit 保存 `revoke_proposal{proposal_event_id,covering_commit_id}`；此时只形成不可变 pending proposal，不得据此计入 `accepted_steps` 或当成 revoked。worker 对 exact proposal 的效果作终局裁决时，必须将 closed `revoke_command_outcome` 与 `accepted_steps[0]`（accepted）或 `terminal_outcome=aborted|expired`（rejected）原子提交。已有 proposal 的 abort/expiry 不得省略 rejected 结果；尚未接纳 proposal 的 abort/expiry 不得制造结果。相同终局精确重放读取首次保存的资源，不同终局或不同 Commit 引用为冲突。该结果只在完整事务、Event、Commit、PCR current 与本地结果 ledger 的同一快照连接核对后进入 [`device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md) 的 `device_status` 折叠；StreamCommit 的十成员签名对象保持不变。
-
-`erase_old_material` 只由 durable transaction worker 执行，没有公开 self HTTP operation；外部客户端
-不得调用、驱动或重放 erase。worker 从已保存 plan 构造内部请求，包含 transaction/request/plan digest、
-预留 `erase_confirmation_digest`、一条完整 `secret_storage` binding 与当前 `authority_commit_id`，
-不携带也不接受 `AuthorizationLease`。worker 必须先验证：
-
-1. transaction当前next step确为`erase_old_material`；
-2. 唯一new series及其`ak.key_backup.active_series` Event已accepted且仍是authoritative；
-3. target恰等于prepared plan的old backups，任何active、未计划、缺digest或额外backup均拒绝；
-4. transaction 未过期、Account 仍 active、`authorizing_device_id` 仍是该 Account 的 current non-revoked device，且
-   请求所冻结 basis 确认的 `secret_storage` pointer（new series 与 `series_pointer_revision`）仍逐字是当前 authoritative
-   pointer、current `current_device_generation` 未变。任一检查失败都必须在擦除前停线；不得用 create 时的普通
-   session 快照绕过执行时 current/revocation 检查。
-
-请求中的 `authority_commit_id` 是首次判定所在 cut 的 provenance，随请求字节冻结，**不**要求等于续跑时的 PCR head：
-按 [`key-management.md` §7.6](./key-management.md) 的陈旧判据，同一 PCR stream 上此后出现的无关 Commit 不使已冻结
-的 old-backup 清单陈旧，worker 续跑 MUST 复用首次请求字节；只有 pointer 或 generation 改变才在擦除前停线。
-
-worker 的内部 durable 执行结果按 backup kind 保存 `series_records[]`。storage partial failure只能把尚未擦除项标为
-`pending`或`failed_retryable`；已经擦除项必须单调保持`erased`，重启或精确重试不得复活、改写
-digest或重新加入remaining集合。`request_digest`是完整erase request canonical bytes的SHA-256；
-相同transaction id但request digest不同必须`duplicate_conflict`。每个result的
-`erased_backups ∪ remaining_backups`必须恰等于plan中该kind的`old_backups`，两集合不相交且均按
-backup id canonical升序；`status=erased`当且仅当remaining为空，`reason_code`只允许
-`failed_retryable`。只有该series的全部planned objects都确认擦除时，status才可为
-`complete`并返回`ak.schema.backup_series_erase_confirmation.v1`。confirmation只含create时已固定
-的transaction/request/plan与series bytes；receiver 必须核对最终 request/plan 引用，并按本节
-非循环 projection 重算且逐字等于预留 `erase_confirmation_digest`；只有完整 durable confirmation
-核对成功后才可原子追加 accepted erase step。partial outcome、单对象 DELETE 响应、日志或本地 flag
-都不能推进该 step。
-
-## 4. 故障点要求
-
-实现 conformance 必须在每个远端副作用前后注入 crash、response lost、coordinator restart、
-同 id 同/不同 bytes 重试、staged secret 丢失与 terminal replay。任一故障点都只能观察到一个
-transaction 和一组 reserved ids。
-
-上述矩阵由`ak.vector.security_transaction.resilience.v1`、
-`ak.vector.security_transaction.recovery_terminal_commit.v1`与
-`ak.vector_group.security_transaction.v1`固定；runner必须覆盖Recovery A/B与Rotation唯一 `secret_storage`
-backup kind，并输出canonical结果digest供第二个独立实现对拍。Recovery 分支还必须证明提交前无任何权威结果可观察、
-提交后全部结果同时可观察，且不存在 completed 但未 StreamCommit 或 pending 但已 verified 的中间状态。
-
-正例：pointer switch 已成功但响应丢失；重试查询同一 transaction，继续 erase。
-
-反例：response lost 后创建新 transaction 并生成第二个 revoke Event id；即使最终状态相同也
-违反审计与幂等合同。
+验证向量为 `ak.vector.security_transaction.resilience.v1` 和 `ak.vector.security_transaction.recovery_terminal_commit.v1`。

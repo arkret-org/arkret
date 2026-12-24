@@ -121,18 +121,6 @@ def schema_definitions(registry: dict) -> dict:
                         descriptor if admission == "registration_anchor" else {"not": descriptor}
                     }}}},
                 })
-            if admission == "realm_actor_backup":
-                guards.append({
-                    "if": {"allOf": [kind_guard, branch]},
-                    "then": {
-                        "required": ["actor_id", "scope_ref", "applet_id"],
-                        "properties": {
-                            "actor_id": {"$ref": "./common-ids.schema.json#/$defs/actor_id", "properties": {"kind": {"const": "service"}}, "required": ["kind"]},
-                            "scope_ref": {"properties": {"kind": {"const": "realm_control"}}, "required": ["kind"]},
-                        },
-                        "not": {"anyOf": [{"required": ["executed_by"]}, {"required": ["authorization_ref"]}]},
-                    },
-                })
         if row.get("admission") == "conditional":
             guards.append({"if": kind_guard, "then": {"anyOf": [g for a, g in branches if a != "deny"]}})
     result = {
@@ -222,7 +210,7 @@ def synchronize_root_kind(schema: dict, registry: dict, *, check: bool) -> None:
         schema["properties"]["kind"] = projected
     actual_refs = {}
     for index, branch in enumerate(schema["allOf"]):
-        ref = branch.get("then", {}).get("properties", {}).get("payload", {}).get("$ref")
+        ref = (branch.get("then") or {}).get("properties", {}).get("payload", {}).get("$ref")
         if ref is None:
             continue
         guard = branch.get("if", {})

@@ -95,7 +95,7 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 
 每一页及后续交付 MUST 重验当前凭据和披露范围，HTTP 与 WebSocket 执行同一规则。省略、清空、扩大或替换详情 filter 均不得提高权限。其他账号 channel、Realm 详情及业务内容分别按其原授权输出。controller 私有审批、草稿、Sidecar 视图和 human device 队列 MUST 对该 Agent 保密。不得用该订阅交付 Agent Welcome 或推进设备 ACK；领取与确认沿用 §10 的 endpoint 队列。
 
-Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已按当前保护方式生效（明文完成本端确认，加密完成本次启用的 MLS consume）时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
+Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已按当前保护方式生效（明文完成本端确认，加密完成本次启用的 MLS consume）时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
 
 运行时以同一冻结快照完成分页，按 revision 合并增量；断线沿 §2.2 的 cursor 恢复。离线期间已加入又退出的 Realm 不得凭旧 join 进入后续取材。运行时可用发现的 Realm ID 申请限定内容会话；每次 Welcome 领取、consume 和首条业务写入仍分别执行 [Sidecar](../models/sidecar.md) 的当前校验。无需主人或创建 Realm 的客户端同时在线。
 
@@ -137,7 +137,7 @@ Agent signer material 按需返回并绑定 exact Agent、controller、account �
 
 普通协作 Realm 只有一条内容流。已知目标 Realm 的客户端从受权且已验证的快照取得该流的可读起点与 head 后，直接扫描或订阅该流。用于发现个人 Sidecar 等独立流的枚举仍按下述规则执行。
 
-Realm 内的流从 `ak.self.realm_stream.read.list.v1` 分页发现。主人从 `ak.self.sidecar.read.list.v1` 按本地资格分页列出私人流。Agent 只能发现自己已获准的流。仅在主人完成明文整组确认后，H 可向目标 Agent 的已认证服务会话发送 `sidecar_admissions[]`，每条依次必带 `realm_id`、`source_realm_id`、`admission_generation` 与当前整组确认的 `audience_event_id`。同代重签须刷新，换端或全新会话可重取当前全部有效提示。接入提示不推进流位置，不附历史、其他读者、上下文或主人清单。每帧最多 64 条，按账号游标继续，交付前重验。 已生效端的受众原签依据按 [Sidecar §5](../models/sidecar.md) 定向同步，接入提示不充当业务发送依据。
+Realm 内的流从 `ak.self.realm_stream.read.list.v1` 分页发现。主人从 `ak.self.sidecar.read.list.v1` 按本地资格分页列出私人流。Agent 只能发现自己已获准的流。H 在每次投递前按[Sidecar §5](../models/sidecar.md) 核验准入世代、有效 MLS 叶与当前项目资格。
 
 账号 filter 的 `stream_refs` 与 committed-events 订阅的同名参数均按完整 StreamRef 去重，每窗至多 64 条。HTTP POST JSON 与 WebSocket 均用原生对象数组，禁止 URL 内嵌 JSON。账号 `realm_ids` 只限定至多 16 个 Realm 详情。选择私人流无需选中任何 Realm，尤其不要求主人 PCR 或来源项目。未显式选中的私人流不出窗口。仅有 Actor 过滤时不隐式选择私人流，两个条件并用时取交集。隐藏和不存在的流在分页、控制帧及错误上不可区分。
 
@@ -161,7 +161,7 @@ HTTP POST 与 WebSocket 共用 `events_subscribe_parameters`。`stream_refs` 与
 
 ### 5.0 current 与 timeline 的载体边界（normative）
 
-已认证归属站的连续账号增量在本地基线完整、链与尾签验证通过、配套 current 的选择器、来源、修订及权限切面均匹配时，客户端 MUST 原子保存事件、current 和游标，不得重拉 head 或重扫同段。缺项只补缺项，遇断链、重置或权限变化时停止推进并按恢复合同重建可信基线。历史窗口仅用已验缓存或 by-id 获取 basis_snapshot_id 指定的原件，禁止以当前 head 证明历史起点。
+已认证归属站的连续账号增量在本地基线完整、链与尾签验证通过、配套 current 的选择器、来源、修订及权限切面均匹配时，客户端 MUST 原子保存事件、current 和游标，不得重拉 head 或重扫同段。缺项只补缺项，遇断链、重置或权限变化时停止推进并按恢复合同重建可信基线。历史窗口不参与当前态安装。
 
 Timeline 是 committed Event 的展示序列；current 是 own Station返回的 typed result。Timeline 不能替代 current，current 也不能证明客户端已下载全部历史。
 
@@ -190,25 +190,23 @@ timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵�
 完整 immutable 历史事实规则；普通 stream row 的 floor、连续性与 MLS 验证不变。
 对该文 §5.6 的精确 Realm 创世成员原件，当前成员经自己 Station 的 bound Full GET，
 核 RealmID 派生目标、position0／无前驱／generation0和完整原件，再用完整 selector 独立验 producer。
-该创世成员来源不包括 PCR。个人 Sidecar 另以同节的窄快照创建依据取得单条主人原件的验签坐标。两种读取均不改变普通 scan floor、head 或 timeline 已读。
+该创世成员来源不包括 PCR。个人 Sidecar 另以同节的当前快照创建依据取得单条主人原件的验签坐标。两种读取均不改变普通 scan floor、head 或 timeline 已读。
 
 ### 5.2 State At Window Start (limited timeline 边界状态)
 
-窗口上下文分为两类，不可互相冒充：`realm_sync_entry.state_at_window_start` 是 **Realm 级显示预览**（actor 显示行与 Realm metadata），`streams[].window_start_basis` 是**逐流的可验证重建材料**。显示预览 MUST NOT 被当作安全快照，它的存在 MUST NOT 清除任何一条流的 `preview_only`——一个 Realm 显示对象存在，不能把该 bucket 全部 Sidecar 的窗口都标成可重建。
+帧损坏、账号或会话不匹配、无法确定流归属时，客户端 MUST 拒绝整帧且不推进总游标。通过帧级校验后按 `stream_ref` 分别验证 Realm 和 Sidecar。显示投影 `state_at_window_start` 不提供授权依据。
 
-`window_start_basis` 只用于起点 position > 0 的窗口，绑定 exact Realm、exact `stream_ref`、状态所在的 exact committed prefix（`anchor_position` + `anchor_commit_id`：状态在该流直到并含该 Commit 的全部 Commit 之后成立）、承载该逐流完整 selector 集的独立原签 `snapshot_kind="stream_history"` Snapshot（`snapshot_id`）与其 `governance_generation`，以及重建该前缀所依赖的跨流授权依赖的 exact accepted references（`accepted_dependency_refs`，closed 四坐标 `committed_event_ref`）。列出这些引用不引入跨流总序，也不比较跨流位置。起点为 position 0 时无 basis，客户端从该流的 genesis Commit 开始验证连续链，该窗口不因无 basis 而成为 preview。窗口起点恰为 caller 可读 floor 且 floor > 0 时，caller 可读区间内不存在 floor 之前的 Commit，也就没有可向其签发的前缀状态，该流 MUST `preview_only=true`、不携带 basis；floor Commit 本身由 scan `readable_floor` 验证，受限成员**不必**拿到 position 0。起点在 floor 之后的窗口照常以 head 不早于 floor、已向该 caller 签发的 snapshot 作 basis。
+`limited=true` 允许窗口起点与已验头之间存在缺口。共享当前态独立核验同帧或 `/head` 的完整 CurrentState，禁止从截断历史推算窗口前态。展示时核对 readable_floor、窗口内位置与 previous_commit_id 连续性、分段尾签、高敏原签、producer_proof 的历史密钥和 MLS AEAD 绑定。当前态安装不证明缺口已读。
 
-非 preview 窗口引用的 exact `snapshot_id` 必须能由 [`ak.self.realm_state_snapshot.resource.get.v1`](./service-http-binding.md) 向同一认证账号取回原窄签名对象；当前 `/head` 即使来自同一 Realm 也不得替代该窗口引用的 exact `snapshot_id`。own Station 必须从签发承载窗口的 Account stream cursor 起，至少保留该原对象至该 cursor 的 `expires_at`；该边界由 cursor 的 `issued_at`／`expires_at` 合同确定，实际 TTL 不得超过 stream cursor 的 7 天上限，不得误用 barrier cursor 的 1 小时上限。cursor wire 对客户端仍是不透明的，客户端无需解析其过期时刻。Station 若不能在该实际有效期内保留并向该账号披露原对象，必须对该逐流窗口改报 `preview_only=true`，且不得继续给出名义可验的 basis。客户端持久处理该帧之前必须取回并验证所需 basis，按 [server-trusted-results §2.1](./server-trusted-results.md#21-普通客户端消费既有治理结果normative) 核对已持久接纳 Station、完整认证账号及本地会话、请求 exact ref、Realm、snapshot 与 basis 的同一历史任期；原治理链、方法历史、治理签名及 fresh nonce-bound authority bundle 由消费 Account Station 验证，普通客户端不重新执行；客户端再按 [`realm-state-snapshot-schema.md` §4](../conformance/realm-state-snapshot-schema.md) 验证 current rows、heads、floors 和每流 tail。`readable_floor` 仅说明可读下界，不能补造 snapshot slice。 历史 basis 的 signed `history_basis` 必须逐字绑定该认证 AccountId、目标流、anchor 和 accepted dependencies；selector 闭包见 Snapshot §4.1。每次读取重验该原件实际覆盖组件和真实依赖；未包含的无关 scope 撤权不影响目标流。窄原件不覆盖安装 current，不清除其余 selector。签发前不能保证原件可用则逐流 preview；签发后原件不可得或不可披露时按下文拒绝整帧并重新同步，不能用当前 head 顶替或将失败帧原地降级为成功。旧任期 basis 仅用于 exact 历史窗口，不得回退 current 或既有 checkpoint。
+未声明的跳号、断链、缺签、签名无效、公钥不可用、快照或下界异常均 MUST 将该流写入持久 `degraded_streams[stream_ref] = {reason, last_valid_head, pending_target_head}`。在同一本地事务提交隔离记录、健康流、独立账号私有频道和无依赖通知并推进 Account 聚合 cursor。后续帧不得越过未修复缺口，须保留最后可信头并合并待追赶目标。禁止推进受损流的已验或授权水位、执行相关通知、自动回执或密钥树变更。
 
-起点 > 0 的窗口 MAY 返回该逐流 slice，或明确 `preview_only=true`。两条路径都是**逐流**判定：无论 `limited` 值为何，帧不携带足以验证该流窗口起点的 `window_start_basis` 时，该流的 `streams[].preview_only` MUST 为 true。窗口起点状态来自 authority-signed snapshot slice 与对应 stream 的边界 anchor，不从首个可见 Event 的前驱或 producer 时间推导。只有在完成**该条流**所需上下文验证之后，其窗口起点行才能进入普通展示、reducer 输入或 MLS 安装流程。对 floor=0 且能取得 position 0 到目标 head 的完整连续链，verified per-stream scan MAY 解除该流 preview；floor > 0 的不可读历史不能靠客户端回溯补齐。扫描不得用于自建 typed current，current 仍须取 Station 的可信结果。历史 limited timeline 缺 exact basis 时继续失败关闭；live bootstrap 从 current `/head` 接连续 tail。
+总游标不确认一次性交付。H 保留 MlsWelcomeDelivery 和 device_messages 直至验证完成后的独立 consume 或 command.ack。尚不能关联验证的材料随受损流隔离暂存，不得提前确认。保留已验历史、MLS 私态与交付确认记录。单次读取失败不能证明永久失权。
 
-签名 snapshot、row、head、floor 或 tail 任一验证失败时，客户端 MUST 拒绝持久化**整份 Account 帧**，且不得推进 Account 聚合 cursor、不得隐式 ACK；`preview_only` 仅是逐流展示状态，不代表整帧验证失败。这里不得推进的 cursor 专指 Account 聚合 cursor。
-
-**单流取材失败的恢复边界（normative）**：单流 basis/snapshot 取材或验证失败时，客户端 MUST 保留最后耐久 cut、已验证历史、MLS 私态和未消费 ACK；单次 `403`、`404` 或 `503` 均不能单独证明永久失权。重新同步时，Station MUST 按最新认证、可见性与原选择范围重建合法新帧：确定已失权的流 MUST 剔除且不返回其 preview、head 或提示（必要时按既有规则重建相应基线）；仍获权但无法保证按期保留和披露原件的流，仅在本节许可时使用 `preview_only=true`，否则有界重试并显式报告未恢复范围。客户端与服务端均 MUST NOT 略过跨流依赖、原地改写旧帧、把缺失对象判为已读或陷入永久循环，而应让仍可独立验证的健康流与待投递消息在新帧中恢复。
+同位合法异文按 AK-INV-002 保全证据、永久冻结该流并告警。其他受损流独立重取 `/realm-state-snapshots/head`，以 `streams/scan` 的 `after_position` 自最后可信位置连续追至目标，逐次复核当前披露权。修复验真后按 StreamCommitId 与 EventId 持久去重，原子提交水位及副作用记录，每项至多执行一次。失权时停止该流交付，不得影响其他流。
 
 **客户端不重放治理历史（normative）**：共享授权与对象重建由 own Station 负责，客户端只验证输出绑定、producer 输入与所需 MLS bytes / epoch。上一段所说的「重建」在服务端指获准前缀的重建，在客户端只指它本地已有的展示与密码学状态；它 MUST NOT 被理解为授权客户端重放私有治理闭包，也 MUST NOT 把历史窗口当作当前权限。
 
-窗口起点之前的向旧历史回填走 [`ak.self.committed_event.read.scan.v1`](./service-http-binding.md) 的 `before_position`，逐流进行。客户端也 MAY 使用 `after_position:null` 从 caller 的 readable floor 开始按 position 升序取得连续获准历史，再以最后位置继续 `after_position` 扫描。两种方向共享可读区间、Commit 连续性与 readable_floor 验证，不扩张历史读取权。floor > 0 时不能补出不可读前缀或清除缺 exact window basis 导致的 preview_only；任何 scan 都不得自建 typed current。subscribe 面不保留第二套分页机制。
+窗口起点之前的向旧历史回填走 [`ak.self.committed_event.read.scan.v1`](./service-http-binding.md) 的 `before_position`，逐流进行。客户端也 MAY 使用 `after_position:null` 从 caller 的 readable floor 开始按 position 升序取得连续获准历史，再以最后位置继续 `after_position` 扫描。两种方向共享可读区间、Commit 连续性与 readable_floor 验证，不扩张历史读取权。floor > 0 时不能补出不可读前缀；任何 scan 都不得自建 typed current。subscribe 面不保留第二套分页机制。
 
 ## 6. Event Ordering
 
@@ -299,7 +297,7 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
 1. **原生端点与会话强一致校验（H 唯一权威）**：绑定真实当前会话、完整收件人 `ActorId`、目标
    scope／group、原 `keypackage_claim_id`、获胜 `ak.mls.commit` 与队列中该份原签
    `MlsWelcomeDelivery`。Human 分支 MUST 核验有效 Human account、exact
-   `(device_id, device_generation, authorization_event_id)` 且非 revoked／非 `revocation_pending`；
+   `(device_id, device_generation, authorization_event_id)` 且非 revoked；
    同账号多台合法设备各自持有独立队列与 Welcome，新增设备不得挤掉原设备，旧会话、旧恢复世代或同账号另一设备均不得代领。Agent
    分支 MUST 核验 exact `(agent_id, verification_method, current agent_key_authorize_event_id)`、active
    provision／ownership／accountability 与 provision／key／session 上界；旧 runtime、同 key 重新授权前的旧授权记录或授权替换后的旧会话均

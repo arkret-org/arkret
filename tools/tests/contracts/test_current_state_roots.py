@@ -25,24 +25,24 @@ class TypedCurrentRootTests(unittest.TestCase):
         return {
             "selector": {"kind": kind},
             "revision": {"commit_id": "ak:stream_commit:" + "B" * 44, "stream_position": 25},
-            "value": {field: value},
+            "value": {"archived": False, "frozen": False, field: value} if kind == "realm_lifecycle" else {field: value},
         }
 
     def test_archive_restore_and_freeze_unfreeze_are_readable(self):
-        for kind, field in [("realm_archive", "archived"), ("realm_freeze", "frozen")]:
+        for kind, field in [("realm_lifecycle", "archived"), ("realm_lifecycle", "frozen")]:
             for value in [True, False]:
                 with self.subTest(kind=kind, value=value):
                     self.current.validate(self.row(kind, field, value))
 
     def test_reversible_gate_values_remain_closed_and_boolean(self):
-        for kind, field in [("realm_archive", "archived"), ("realm_freeze", "frozen")]:
+        for kind, field in [("realm_lifecycle", "archived"), ("realm_lifecycle", "frozen")]:
             row = self.row(kind, field, True)
             for value in [{field: "true"}, {field: True, "undeclared_authority": True}]:
                 with self.subTest(kind=kind, value=value):
                     self.assertFalse(self.current.is_valid({**row, "value": value}))
 
     def test_unknown_selector_and_source_fields_remain_rejected(self):
-        row = self.row("realm_archive", "archived", True)
+        row = self.row("realm_lifecycle", "archived", True)
         unknown = copy.deepcopy(row)
         unknown["selector"]["kind"] = "unknown_realm_gate"
         self.assertFalse(self.current.is_valid(unknown))

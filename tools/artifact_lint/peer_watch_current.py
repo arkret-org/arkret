@@ -102,10 +102,10 @@ def evaluate_cas(value: dict) -> str:
         return "duplicate"
     if not value.get("pre_state_confirmed", True):
         return "revision_unavailable"
-    if value["has_current"] != value["expected_present"]:
-        return "failed_precondition"
-    if value["has_current"] and value["current_value"] != value["expected_value"]:
-        return "failed_precondition"
+    if "expected_commit_id" not in value:
+        return "schema_violation"
+    if value["expected_commit_id"] != value["current_commit_id"]:
+        return "cas_conflict"
     return "accepted"
 
 
@@ -144,15 +144,15 @@ def contract_errors(catalog: dict, fixture: dict) -> list[str]:
             errors.append("Cross-Station Watch verdict drift: " + case["name"])
     for case in fixture.get("submit_cas_cases", []):
         if evaluate_cas(case) != case["expected"]:
-            errors.append("Watch whole-value CAS verdict drift: " + case["name"])
+            errors.append("Watch revision CAS verdict drift: " + case["name"])
     cas_names = {case["name"] for case in fixture.get("submit_cas_cases", [])}
     if not {
         "written_clear_omission_rejected",
-        "whole_public_flag_mismatch_rejected",
+        "public_flag_write_advances_revision",
         "read_then_concurrent_write_rejected_at_submit",
-        "never_written_explicit_null_rejected",
-        "clear_set_clear_second_clear_matches_concrete_value",
-        "aba_business_value_round_trip_accepted",
+        "never_written_explicit_null_accepted",
+        "clear_set_clear_stale_commit_rejected",
+        "aba_stale_commit_rejected",
         "indeterminate_pre_state_returns_revision_unavailable",
         "same_value_new_event_advances_commit_unlike_exact_replay",
         "exact_event_id_replay_returns_duplicate_zero_commits",

@@ -262,7 +262,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
                   "expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key",
                   "media": {"audio_enabled": True, "video_enabled": False, "screen_share_enabled": False}}
         def transcript(value):
-            return b"ak.media.participant_binding.v1\0" + json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+            return b"ak.media.participant_binding.v1\n" + json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
         key = Ed25519PrivateKey.from_private_bytes(bytes([11]) * 32)
         signature = key.sign(transcript(fields))
         key.public_key().verify(signature, transcript(fields))

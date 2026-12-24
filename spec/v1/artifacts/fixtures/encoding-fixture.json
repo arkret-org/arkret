@@ -48,7 +48,7 @@
         },
         {
           "id": "encryption_context_is_closed_to_the_registered_members",
-          "requirement": "encryption_context requires epoch, group_state_event_id, content_key_salt, root_ref, key_commitment and protection, plus the registered routing_context for reaction Events only; omitting protection or adding a counter, inner encryption_profile/scheme copy, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
+          "requirement": "encryption_context requires epoch, group_state_event_id, content_key_salt, root_ref, key_commitment, plus the registered routing_context for reaction Events only; omitting root_ref or adding a counter, inner encryption_profile/scheme copy, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
           "evidence": [
             "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/encryption_context_members",
             "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=extra_or_null_encryption_context_member_is_refused_not_reinterpreted"
@@ -343,7 +343,7 @@
       "rules": [
         "proof MUST bind event_digest, actor DID, verification_method, and created_at",
         "cross-service / cross-domain verification SHOULD additionally bind domain or audience",
-        "actual ed25519 detached JWS for this binding lives in crypto-signature-fixture.json"
+        "actual ed25519 domain-prefixed raw signature for this binding lives in crypto-signature-fixture.json"
       ]
     },
     {
@@ -419,24 +419,15 @@
           "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
           "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "protection": {
-            "root_refs": [
-              "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-            ],
-            "blob_refs": [],
-            "backup_ids": [
-              "ak:backup:019a0000-0000-7000-8000-000000000001"
-            ]
-          }
+          "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         },
         "encryption_profile": "ak.encryption.epoch_content_aead.v1"
       },
-      "expected_metadata_canonical_bytes_utf8": "{\"content_type\":\"application/json\",\"encryption_context\":{\"content_key_salt\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"epoch\":\"12\",\"group_state_event_id\":\"ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\",\"key_commitment\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"protection\":{\"backup_ids\":[\"ak:backup:019a0000-0000-7000-8000-000000000001\"],\"blob_refs\":[],\"root_refs\":[\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"]},\"root_ref\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"},\"encryption_profile\":\"ak.encryption.epoch_content_aead.v1\",\"version\":\"1.0\"}",
+      "expected_metadata_canonical_bytes_utf8": "{\"content_type\":\"application/json\",\"encryption_context\":{\"content_key_salt\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"epoch\":\"12\",\"group_state_event_id\":\"ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\",\"key_commitment\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"root_ref\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"},\"encryption_profile\":\"ak.encryption.epoch_content_aead.v1\",\"version\":\"1.0\"}",
       "ciphertext_base64url": "Y2lwaGVydGV4dC1leGFtcGxlLTAwMQ",
       "ciphertext_bytes_utf8": "ciphertext-example-001",
       "digest_input_rule": "sha256(canonical_json(payload_metadata) || base64url_decode(ciphertext))",
-      "expected_digest": "sha256:0cbe7c7210ca2ba499a31c38bec52757bb97d617ddac12c910a8a6c4ce0d0399",
+      "expected_digest": "sha256:bddc438447d391fb6f649548002ea2733584a2fd922f33b868f5e7022091c800",
       "rules": [
         "metadata is the exact version/content_type/encryption_profile/encryption_context projection; hash canonical metadata and raw ciphertext, never plaintext",
         "scheme is a registered construction; no unknown scheme fallback",
@@ -467,8 +458,7 @@
           "group_state_event_id",
           "content_key_salt",
           "root_ref",
-          "key_commitment",
-          "protection"
+          "key_commitment"
         ],
         "registered_optional": [
           "routing_context"
@@ -549,7 +539,7 @@
         {
           "case_id": "extra_or_null_encryption_context_member_is_refused_not_reinterpreted",
           "name": "extra_or_null_encryption_context_member_is_refused_not_reinterpreted",
-          "given": "envelopes whose encryption_context omits protection, or adds counter, scheme, encryption_profile, algorithm, scope, mls_group_id or aad_digest, or carries group_state_event_id as null",
+          "given": "envelopes whose encryption_context omits root_ref, or adds counter, scheme, encryption_profile, algorithm, scope, mls_group_id or aad_digest, or carries group_state_event_id as null",
           "action": "validate the envelope",
           "expected": {
             "outcome": "reject",
@@ -560,14 +550,13 @@
               "content_key_salt",
               "root_ref",
               "key_commitment",
-              "protection",
               "routing_context"
             ],
             "other_content_scheme_selected": false,
             "null_placeholder_treated_as_absent": false
           },
           "assertions": [
-            "encryption_context requires all six members (epoch, group_state_event_id, content_key_salt, root_ref, key_commitment, protection) plus optional routing_context for reaction Events only; omitting protection or adding any other member MUST be rejected",
+            "encryption_context requires all five members (epoch, group_state_event_id, content_key_salt, root_ref, key_commitment) plus optional routing_context for reaction Events only; omitting root_ref or adding any other member MUST be rejected",
             "an inner encryption_profile or scheme duplicate inside encryption_context MUST be rejected rather than tolerated or used to select a scheme",
             "a null placeholder is rejected by the closed member schema rather than normalized as absent",
             "routing_context is admitted only for a registered reaction outer Event kind; it is forbidden on every other kind and grants no read or write authority"

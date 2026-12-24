@@ -177,14 +177,14 @@ Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` 
 | `ak.realm.alias` | Realm alias declaration or durable value tombstone（alias 的唯一 wire 承载） |
 | `ak.realm.organization` | Organization-authorized Realm relationship statement or revocation |
 | `ak.realm.link` | Typed Realm link graph edge |
-| `ak.realm.join_rule` | Join rule state |
-| `ak.realm.history_access` | History visibility state |
-| `ak.realm.discovery` | Discoverability state |
-| `ak.realm.preview_policy` | Preview / peek policy state |
-| `ak.scope.read_receipt_policy` | Independently configured Realm scope read receipt disclosure policy state |
+| `ak.realm.settings.update` | Join rule state |
+| `ak.realm.settings.update` | History visibility state |
+| `ak.realm.settings.update` | Discoverability state |
+| `ak.realm.settings.update` | Preview / peek policy state |
+| `ak.realm.settings.update` | Independently configured Realm scope read receipt disclosure policy state |
 | `ak.realm.tombstone` | Terminal Realm tombstone or replacement marker |
-| `ak.realm.archive` | Reversible archive state |
-| `ak.realm.freeze` | Temporary freeze state |
+| `ak.realm.lifecycle.set` | Reversible archive state |
+| `ak.realm.lifecycle.set` | Temporary freeze state |
 | `ak.member.state` | Membership state |
 | `ak.strand.create` | Strand create |
 | `ak.strand.update` | Strand patch |

@@ -826,42 +826,42 @@
       }
     },
     {
-      "case_id": "decision_cases_glare_to_normal",
-      "name": "glare_to_normal",
+      "case_id": "decision_cases_superseded_by_incoming_response_to_normal",
+      "name": "superseded_by_incoming_response_to_normal",
       "rule": "consume",
       "input": {
-        "choice": "glare",
+        "choice": "superseded_by_incoming_response",
         "next_choice": "normal"
       },
       "expected": false
     },
     {
-      "case_id": "decision_cases_glare_to_reject",
-      "name": "glare_to_reject",
+      "case_id": "decision_cases_superseded_by_incoming_response_to_reject",
+      "name": "superseded_by_incoming_response_to_reject",
       "rule": "consume",
       "input": {
-        "choice": "glare",
+        "choice": "superseded_by_incoming_response",
         "next_choice": "reject"
       },
       "expected": false
     },
     {
-      "case_id": "decision_cases_glare_exact_retry",
-      "name": "glare_exact_retry",
+      "case_id": "decision_cases_superseded_by_incoming_response_exact_retry",
+      "name": "superseded_by_incoming_response_exact_retry",
       "rule": "consume",
       "input": {
-        "choice": "glare",
-        "next_choice": "glare"
+        "choice": "superseded_by_incoming_response",
+        "next_choice": "superseded_by_incoming_response"
       },
       "expected": true
     },
     {
-      "case_id": "decision_cases_normal_to_glare",
-      "name": "normal_to_glare",
+      "case_id": "decision_cases_normal_to_superseded_by_incoming_response",
+      "name": "normal_to_superseded_by_incoming_response",
       "rule": "consume",
       "input": {
         "choice": "normal",
-        "next_choice": "glare"
+        "next_choice": "superseded_by_incoming_response"
       },
       "expected": false
     }

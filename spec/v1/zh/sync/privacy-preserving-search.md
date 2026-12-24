@@ -41,7 +41,7 @@ v1 仅允许自愿声明 `ak.profile.search.client_index.v1` 的客户端同步�
 
 ## 4. Realm Search Policy
 
-`ak.realm.search_policy` 写入 Realm policy current state。默认行为是 fail closed：未声明允许的受托 search 服务不得接收 plaintext 或可逆派生数据，也不得接收 blind-index token。
+`ak.realm.settings.update` 写入 Realm policy current state。默认行为是 fail closed：未声明允许的受托 search 服务不得接收 plaintext 或可逆派生数据，也不得接收 blind-index token。
 
 enabled_profile_refs 仅可为空或包含单个 client_index 完整标识，空集关闭同步。allowed_service_ids 和 data_classes 不授予明文访问权，仍须通过独立披露门。禁止使用 blind_tokens、leakage_class 或 token_rotation_cadence_ms 作为活动策略字段。
 

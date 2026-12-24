@@ -66,8 +66,8 @@ def rebuild_producer_vectors(fixture: dict) -> None:
     cases = {case["case_id"]: case for case in fixture["cases"]}
     pair = cases["normal"]["contact_round"]["sorted_pair_member_ids"]
     peers = [{"kind": "human", "account_id": member["account_id"]} for member in pair]
-    request_refs = [row["request_event_id"] for row in cases["glare"]["contact_round"]["requests"]]
-    at = fixture["outgoing_slot_absence"]["case"]["transcript"]["observed_at"]
+    request_refs = [cases["normal"]["contact_round"]["request_event_id"], "ak:event:" + b64u(bytes([1]) + bytes([0x44]) * 32)]
+    at = "2026-08-31T03:59:00.000Z"
     receipts = []
     vectors = []
     for index, event_id in enumerate(request_refs):
@@ -87,16 +87,10 @@ def rebuild_producer_vectors(fixture: dict) -> None:
                         "canonical_unsigned": canonical_json({k:v for k,v in receipt.items() if k != "signature"}),
                         "expected_signed_digest": digest(receipt)})
     cases["normal"]["contact_round"]["request_acceptance_receipt_digest"] = digest(receipts[0])
-    for row, receipt in zip(cases["glare"]["contact_round"]["requests"], receipts):
-        row["request_acceptance_receipt_digest"] = digest(receipt)
     for case in fixture["cases"]:
         case["canonical_contact_round"] = canonical_json(case["contact_round"])
         case["expected_contact_round_id"] = digest(case["contact_round"], fixture["domain"])
-    absence = fixture["outgoing_slot_absence"]["case"]
     round_id = cases["normal"]["expected_contact_round_id"]
-    absence["transcript"]["contact_round_id"] = round_id
-    absence["canonical_transcript"] = canonical_json(absence["transcript"])
-    absence["expected_digest"] = digest(absence["transcript"], fixture["outgoing_slot_absence"]["domain"])
     producer = receipts[1]["core"]["producer_signer"]
     response_ref = "ak:event:" + b64u(bytes([1]) + bytes([0x42]) * 32)
     reject_ref = "ak:event:" + b64u(bytes([1]) + bytes([0x43]) * 32)
@@ -105,7 +99,7 @@ def rebuild_producer_vectors(fixture: dict) -> None:
         ("normal_response_acceptance_receipt", {
             "trust_domain_id": "ak:trust_domain:fixture", "revision": 2, "predecessor_event_id": reject_ref,
             "contact_round_id": round_id, "request_receipt": receipts[0], "response_event_id": response_ref,
-            "producer_signer": producer, "outgoing_slot_absence_digest": absence["expected_digest"],
+            "producer_signer": producer,
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
         ("reject_acceptance_receipt", {
@@ -127,8 +121,8 @@ def rebuild_producer_vectors(fixture: dict) -> None:
         "scope": "Source signature, closed producer descriptor, and complete receipt-to-round digest chain only. Event holder proof and historical Station authority validation require the separate production verifier; these vectors do not claim either.",
         "source_public_key_b64u": TEST_PUBLIC_KEY,
         "source_private_seed_b64u": b64u(bytes(range(32))),
-        "linked_round_cases": ["normal", "glare"],
-        "hash_only_round_cases": ["glare_wire_order_not_digest_order"],
+        "linked_round_cases": ["normal"],
+        "hash_only_round_cases": [],
         "cases": vectors,
         "negative_cases": ["missing_producer_signer", "null_producer_signer", "unknown_member", "short_key", "long_key", "padded_key", "noncanonical_key", "substituted_method", "substituted_key"],
     }
@@ -385,17 +379,9 @@ def canonical_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def canonical_request_order(contact_round: dict) -> bool:
-    requests = contact_round.get("requests")
-    if not isinstance(requests, list) or len(requests) != 2:
-        return False
-    keys = [row["request_event_id"].encode("utf-8") for row in requests]
-    return keys[0] < keys[1]
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true", help="regenerate linked producer/receipt/round/absence vectors")
+    parser.add_argument("--write", action="store_true", help="regenerate linked producer/receipt/round vectors")
     args = parser.parse_args()
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     if args.write:
@@ -423,10 +409,8 @@ def main() -> int:
             or member_bytes != sorted(set(member_bytes))
         ):
             raise SystemExit(f"{name}: sorted_pair_member_ids is not canonical and distinct")
-        if contact_round.get("kind") == "glare":
-            if not canonical_request_order(contact_round):
-                raise SystemExit(f"{name}: glare requests are not canonical and distinct")
-
+        if contact_round.get("kind") != "normal":
+            raise SystemExit(f"{name}: only one signed request may establish a round")
         canonical = canonical_json(contact_round)
         if canonical != case["canonical_contact_round"]:
             raise SystemExit(f"{name}: canonical Contact round bytes drifted")
@@ -437,98 +421,9 @@ def main() -> int:
         round_ids[name] = actual
         round_members[name] = members
 
-    ordering = fixture["request_ordering"]
-    if (
-        ordering["key"] != "request_event_id"
-        or ordering["encoding"] != "complete_wire_string_utf8"
-        or ordering["comparison"] != "unsigned_byte_lexicographic_strict_ascending"
-        or ordering["receipt_digest_is_tiebreaker"] is not False
-        or ordering["receiver_normalizes"] is not False
-    ):
-        raise SystemExit("request ordering contract drifted")
-    for case in ordering["negative_cases"]:
-        if case["expected"] != "reject" or canonical_request_order(case["contact_round"]):
-            raise SystemExit(f"{case['name']}: noncanonical request order was accepted")
-
-    absence = fixture.get("outgoing_slot_absence")
-    if not isinstance(absence, dict):
-        raise SystemExit("missing outgoing-slot-absence KAT")
-    absence_domain = absence.get("domain")
-    if absence_domain != "ak.contact.no_outgoing_slot.v1":
-        raise SystemExit(f"unexpected outgoing-slot-absence domain: {absence_domain!r}")
-    required = absence.get("required_fields")
-    case = absence.get("case", {})
-    transcript = case.get("transcript")
-    if not isinstance(required, list) or not isinstance(transcript, dict):
-        raise SystemExit("invalid outgoing-slot-absence KAT shape")
-    if list(transcript) != required or set(transcript) != set(required):
-        raise SystemExit("outgoing-slot-absence transcript fields/order drifted")
-    members = transcript["sorted_pair_member_ids"]
-    member_bytes = [canonical_json(member).encode() for member in members]
-    if len(members) != 2 or member_bytes != sorted(set(member_bytes)):
-        raise SystemExit("outgoing-slot-absence pair is not canonical and distinct")
-    if transcript["request_slot_owner"] not in members:
-        raise SystemExit("outgoing-slot-absence owner is not an exact pair member")
-    if transcript["contact_round_id"] != round_ids.get("normal"):
-        raise SystemExit("outgoing-slot-absence round id is not the normal-round KAT result")
-    if members != round_members.get("normal"):
-        raise SystemExit("outgoing-slot-absence pair is not the normal-round KAT pair")
-    if transcript["revision"] < 1 or transcript["outgoing_request_state"] != "absent":
-        raise SystemExit("outgoing-slot-absence state is invalid")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z", transcript["observed_at"]):
-        raise SystemExit("outgoing-slot-absence observed_at is not canonical milliseconds")
-    canonical = canonical_json(transcript)
-    if canonical != case.get("canonical_transcript"):
-        raise SystemExit("outgoing-slot-absence canonical bytes drifted")
-    digest = "sha256:" + hashlib.sha256((absence_domain + "\n" + canonical).encode()).hexdigest()
-    if digest != case.get("expected_digest"):
-        raise SystemExit(
-            f"outgoing-slot-absence expected {case.get('expected_digest')}, got {digest}"
-        )
-
-    expected_negatives = {
-        "missing_observed_at",
-        "omitted_predecessor_event_ref",
-        "null_outgoing_request_state",
-        "swapped_pair",
-        "wrong_contact_round_id",
-        "stale_operation_revision",
-        "non_canonical_json",
-    }
-    if set(absence.get("negative_cases", [])) != expected_negatives:
-        raise SystemExit("outgoing-slot-absence negative-case coverage drifted")
-    mutations: dict[str, object] = {}
-    for name in expected_negatives - {"non_canonical_json"}:
-        value = deepcopy(transcript)
-        if name == "missing_observed_at":
-            del value["observed_at"]
-        elif name == "omitted_predecessor_event_ref":
-            del value["predecessor_event_id"]
-        elif name == "null_outgoing_request_state":
-            value["outgoing_request_state"] = None
-        elif name == "swapped_pair":
-            value["sorted_pair_member_ids"].reverse()
-        elif name == "wrong_contact_round_id":
-            value["contact_round_id"] = "sha256:" + "0" * 64
-        elif name == "stale_operation_revision":
-            value["revision"] = value["revision"] - 1
-        mutations[name] = value
-    for name, value in mutations.items():
-        if isinstance(value, dict) and set(value) == set(required):
-            mutated = canonical_json(value)
-            mutated_digest = "sha256:" + hashlib.sha256((absence_domain + "\n" + mutated).encode()).hexdigest()
-            if mutated_digest == digest:
-                raise SystemExit(f"{name}: mutation did not change digest")
-    non_canonical = json.dumps(transcript, ensure_ascii=False, separators=(", ", ": "))
-    if non_canonical == canonical:
-        raise SystemExit("non_canonical_json vector unexpectedly canonical")
-
-    print(
-        f"contact round KAT: {len(fixture['producer_signer_kat']['cases'])} signed producer facts, "
-        f"45 producer mutations, {len(fixture['cases'])} round cases and "
-        f"{len(expected_negatives)} outgoing-slot negatives and "
-        f"{len(ordering['negative_cases'])} request-order negatives OK"
-    )
+    if not round_ids or round_ids != {case["name"]:case["expected_contact_round_id"] for case in fixture["cases"]}:
+        raise SystemExit("missing or inconsistent Contact round")
+    print("Contact round and signed producer vectors OK")
     return 0
 
 

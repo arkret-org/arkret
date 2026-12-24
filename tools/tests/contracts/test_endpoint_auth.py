@@ -317,7 +317,7 @@ class EndpointAuthTest(unittest.TestCase):
 
     def test_three_successive_recoveries_and_missing_prefix(self):
         from tools.generators.lib.realm_actor_contract import native_recovery_fixture, verify_native_recovery
-        from tools.generators.lib.realm_actor_backup_contract import station_resolution
+        from tools.generators.lib.realm_actor_contract import station_resolution
 
         # Use a real fixture log, including its genesis SCID and witness signatures.
         history = native_recovery_fixture(seed_offset=20, station_endpoint="https://governor.example/")
@@ -421,11 +421,10 @@ class AdmissionProjectionTests(unittest.TestCase):
         payload = document("schemas/event-payload.schema.json")["$defs"]["device_authorize_payload"]
         state = document("schemas/current-state.schema.json")["$defs"]
         retained = state["device_authorization_value"]
-        realm = state["realm_actor_device_authorization_value"]
         self.assertNotIn("applet_id", retained["properties"])
-        self.assertEqual(len(BRANCHES), 5)
+        self.assertEqual(len(BRANCHES), 4)
         for kind, (_, _, required, transient) in BRANCHES.items():
-            for model in (payload, realm if kind == "realm_managed_delegation" else retained):
+            for model in (payload, retained):
                 with self.subTest(kind=kind, snapshot=model is not payload):
                     rule, = (r["then"] for r in model["allOf"]
                              if r["if"]["properties"]["authorization_binding_kind"]["const"] == kind)

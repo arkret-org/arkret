@@ -366,9 +366,9 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     if {"kind", "signal_kind", "target", "product_action"} & outer or schema.get("additionalProperties") is not False:
         lint.fail(SIGNAL_SCHEMA, "Signal exact product kind/target must remain encrypted and outer schema closed")
     errors = load_json(lint, ERRORS)
-    code = _find(errors.get("codes") if isinstance(errors, dict) else None, "code", "signal_class_denied") or {}
+    code = _find(errors.get("reason_codes") if isinstance(errors, dict) else None, "code", "signal_class_denied") or {}
     description = str(code.get("description", ""))
-    if code.get("http_status") != 403 or "non-enumerating" not in description or "cannot inspect encrypted product kind" not in description:
+    if code.get("response_status") != 403 or "non-enumerating" not in description or "cannot inspect encrypted product kind" not in description:
         lint.fail(ERRORS, "signal_class_denied must describe only outer-visible non-enumerating failure")
 
     fixture = load_json(lint, SIGNAL_FIXTURE)

@@ -16,84 +16,74 @@
     {
       "case_id": "realm_discovery_accepts_closed_anti_enumeration_policy",
       "name": "realm_discovery_accepts_closed_anti_enumeration_policy",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/discoverability",
       "expect_valid": true,
       "instance": {
-        "value": {
-          "discoverability": "listed",
-          "directory_ids": [
-            "ak:did_core:webvh:z6mkdirectoryfixture"
-          ],
-          "anti_enumeration": {
-            "member_count_mode": "bucketed",
-            "member_count_hysteresis": {
-              "ratio_basis_points": 1500
-            },
-            "member_count_min_residence_ms": 300000
-          }
+        "discoverability": "listed",
+        "directory_ids": [
+          "ak:did_core:webvh:z6mkdirectoryfixture"
+        ],
+        "anti_enumeration": {
+          "member_count_mode": "bucketed",
+          "member_count_hysteresis": {
+            "ratio_basis_points": 1500
+          },
+          "member_count_min_residence_ms": 300000
         }
       }
     },
     {
       "case_id": "realm_discovery_rejects_duplicate_preview_policy",
       "name": "realm_discovery_rejects_duplicate_preview_policy",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/discoverability",
       "expect_valid": false,
       "first_expected_error": "contains:preview",
       "instance": {
-        "value": {
-          "discoverability": "listed",
-          "preview": {
-            "preview_kind": "directory_card",
-            "fields": [
-              "title"
-            ]
-          }
+        "discoverability": "listed",
+        "preview": {
+          "preview_kind": "directory_card",
+          "fields": [
+            "title"
+          ]
         }
       }
     },
     {
       "case_id": "realm_asset_privacy_accepts_explicit_direct_download_gate",
       "name": "realm_asset_privacy_accepts_explicit_direct_download_gate",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy",
       "expect_valid": true,
       "instance": {
-        "value": {
-          "download_mode": "provider_proxy",
-          "direct_download_allowed": false,
-          "client_digest_check_required": true
-        }
+        "download_mode": "provider_proxy",
+        "direct_download_allowed": false,
+        "client_digest_check_required": true
       }
     },
     {
       "case_id": "realm_asset_privacy_rejects_unknown_policy_field",
       "name": "realm_asset_privacy_rejects_unknown_policy_field",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy",
       "expect_valid": false,
       "first_expected_error": "contains:allow_bearer_url",
       "instance": {
-        "value": {
-          "direct_download_allowed": true,
-          "allow_bearer_url": true
-        }
+        "direct_download_allowed": true,
+        "allow_bearer_url": true
       }
     },
     {
       "case_id": "realm_schema_rejects_set_without_core_realm_schema",
       "name": "realm_schema_rejects_set_without_core_realm_schema",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/schema_refs",
       "expect_valid": false,
       "first_expected_error": "contains:does not contain items matching the given schema",
-      "instance": {
-        "schema_refs": [
-          "ak.schema.message.v1"
-        ]
-      }
+      "instance": [
+        "ak.schema.message.v1"
+      ]
     },
     {
       "case_id": "realm_policy_bundle_accepts_domain_scoped_handle_issuer_policies",
       "name": "realm_policy_bundle_accepts_domain_scoped_handle_issuer_policies",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/policy_components",
       "expect_valid": true,
       "instance": {
         "policy_revision": 1,
@@ -112,7 +102,7 @@
     {
       "case_id": "realm_policy_bundle_accepts_empty_enabled_component_set",
       "name": "realm_policy_bundle_accepts_empty_enabled_component_set",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/policy_components",
       "expect_valid": true,
       "instance": {
         "policy_revision": 2
@@ -125,7 +115,7 @@
     {
       "case_id": "realm_policy_bundle_rejects_bare_handle_issuer_strings",
       "name": "realm_policy_bundle_rejects_bare_handle_issuer_strings",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/policy_components",
       "expect_valid": false,
       "first_expected_error": "contains:handle_issuer_policies",
       "instance": {

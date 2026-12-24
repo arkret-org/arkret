@@ -126,7 +126,6 @@
     "expected_digest": "sha256:58a25cfb7c157c8ff5bcb6ebd945bd89bab3ae12e5393870f101d68470a7d344"
   },
   "proof_signing_input": {
-    "kind": "detached_jws",
     "verification_method": "did:webvh:z6mkfixture:issuer.example#key-1",
     "payload_digest": "sha256:4b1c27fca72aaae1bb261bb48716e06915df85b200f932d77ecb7c28df0a9a9c",
     "created_at": "2026-09-01T00:00:00.000Z",

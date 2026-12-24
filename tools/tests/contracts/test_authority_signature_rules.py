@@ -34,7 +34,7 @@ class AuthoritySignatureRules(unittest.TestCase):
                      "mls-cross-station-welcome-replication"):
             for kind, payload in events(read(f"fixtures/{name}-fixture.json")):
                 examples[kind].append(payload)
-        self.assertEqual(len(rules), 18)
+        self.assertEqual(len(rules), 17)
         for kind, rule in rules.items():
             with self.subTest(kind=kind):
                 self.assertIn(kind, active)

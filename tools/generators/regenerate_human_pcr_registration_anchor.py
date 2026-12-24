@@ -313,7 +313,7 @@ def resign(entry: dict[str, Any], seed: bytes, verification_method: str) -> dict
         "verification_method": verification_method,
     }
     proof.pop("jws", None)
-    proof["signature"] = b64u(sign_raw(seed, canonical(binding).encode("utf-8")))
+    proof["signature"] = b64u(sign_raw(seed, b"ak.event_proof.v1\n" + canonical(binding).encode("utf-8")))
     return {
         "context": "ak.event_proof.v1",
         "binding_object": binding,

@@ -108,6 +108,13 @@ def instances(event, write, pre):
         return [None]
     if "field" in each:
         return event["payload"].get(each["field"].removeprefix("payload."), [])
+    if each["source"] == "active_agent_authorizations":
+        if lookup(event, each["guard"]) != pre["control_commit_id"]:
+            raise ValueError("stale control revision")
+        active = pre["active_agent_authorizations"]
+        if len(active) > each["max_items"]:
+            raise ValueError("authorization set exceeds bound")
+        return sorted(active, key=lambda x: (x["key_id"], x["authorized_event_id"]))
     if each["source"] != "active_strand_positions":
         raise ValueError("unknown source")
     positions = sorted(pre["positions"], key=lambda x: (x["rank"], x["strand_id"]))
@@ -175,6 +182,8 @@ def reduce_effects(event, row, private, pre):
                     if pre["current"][family] != resolve(event, projection["from"]):
                         raise ValueError("predecessor")
                     effect["next"] = resolve(event, projection["to"])
+                elif family == "realm_actor_state":
+                    effect["value_digest"] = digest(payload)
                 elif "value" in projection:
                     effect["value_digest"] = digest(resolve(event, projection["value"]))
                 elif "value_projection" in projection:
@@ -205,9 +214,6 @@ def check_bindings(event):
             raise ValueError("controller")
     if kind == "ak.agent.action_request" and actor["account_id"]["principal_id"] != payload["agent_id"]:
         raise ValueError("request author")
-    if kind == "ak.sidecar.audience.confirm":
-        if actor["account_id"] != payload["participant_authority"]["controller_account_id"]:
-            raise ValueError("controller")
     if kind == "ak.audit.erasure_receipt" and actor.get("service_id") != payload["issuer_id"]:
         raise ValueError("issuer")
     if kind in ("ak.contact.accepted", "ak.contact.rejected"):
@@ -215,7 +221,7 @@ def check_bindings(event):
             raise ValueError("self contact")
     for source in {
         "ak.audit.erasure_receipt": ["scope"], "ak.mimi.room_binding": ["binding_scope"],
-        "ak.sidecar.audience.confirm": ["participant_authority"], "ak.space.create": ["object"],
+        "ak.space.create": ["object"],
         "ak.capability.grant": ["grant"], "ak.agent.action_approve": ["target"],
     }.get(kind, []):
         if payload[source]["realm_id"] != realm:
@@ -297,15 +303,15 @@ class EventAcceptance(unittest.TestCase):
         events = {case["input"]["kind"]: case["input"] for case in self.cases}
         fixtures = document("fixtures/release-blocking-event-behavior-fixture.json")["cases"]
         reducers = {
-            "ak.realm.plaintext_visible_services": domain.plaintext_services,
             "ak.audit.erasure_receipt": domain.erasure_receipt,
-            "ak.realm.preview_policy": lambda _, p, c: domain.preview_policy(p, c),
-            "ak.realm.default_strand.set": domain.realm_set_default_strand,
+            "ak.realm.settings.update": domain.realm_settings_update,
             "ak.strand.stage.set": domain.strand_stage_set,
             "ak.strand.watch.set": domain.strand_watch_set,
         }
         for kind, vectors in fixtures.items():
             with self.subTest(kind=kind):
+                if kind in ("preview_policy", "plaintext_visible_services"):
+                    continue  # Field semantics are exercised separately against their closed member schemas.
                 event = events[kind]
                 payload = event["payload"]
                 case = next(v for v in vectors if v["expected"]["decision"] == "accept" and v["payload"] == payload)
@@ -387,13 +393,13 @@ class EventAcceptance(unittest.TestCase):
 
     def test_cross_object_bindings(self):
         events = {case["input"]["kind"]: case["input"] for case in self.cases}
-        for kind in ("ak.audit.erasure_receipt", "ak.mimi.room_binding", "ak.sidecar.audience.confirm",
+        for kind in ("ak.audit.erasure_receipt", "ak.mimi.room_binding",
                      "ak.space.create", "ak.capability.grant", "ak.agent.action_approve"):
             event = copy.deepcopy(events[kind])
             event["scope_ref"]["realm_id"] = "different"
             with self.assertRaisesRegex(ValueError, "realm binding"):
                 check_bindings(event)
-        for kind in ("ak.agent.provision", "ak.sidecar.audience.confirm", "ak.agent.action_request"):
+        for kind in ("ak.agent.provision", "ak.agent.action_request"):
             event = copy.deepcopy(events[kind])
             event["actor_id"]["account_id"]["principal_id"] = "different"
             with self.assertRaisesRegex(ValueError, "controller|request author"):

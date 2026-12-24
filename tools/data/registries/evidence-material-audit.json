@@ -249,18 +249,6 @@
     },
     {
       "file": "authority-commit-operations.schema.json",
-      "key": "membership_compensation_evidence",
-      "occurrences": 2,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation",
-        "commitment"
-      ],
-      "reason": "Closed transport-only aggregate of the caller-signed compensation delegation, terminal failure certificate and exact single-use binding; it is excluded from Event canonical bytes."
-    },
-    {
-      "file": "authority-commit-operations.schema.json",
       "key": "method_history_evidence",
       "occurrences": 1,
       "disposition": "polymorphic_container",
@@ -350,7 +338,7 @@
         "receipt",
         "attestation"
       ],
-      "reason": "Closed Contact container combines original holder-signed facts, source acceptance receipts or lineage confirmations, and normal/glare establishment attestations; it never introduces another authority or bare verified flag."
+      "reason": "Closed Contact container combines original holder-signed facts, source acceptance receipts or lineage confirmations, and normal establishment attestations; it never introduces another authority or bare verified flag."
     },
     {
       "file": "contact-operations.schema.json",
@@ -384,7 +372,7 @@
         "receipt",
         "attestation"
       ],
-      "reason": "Closed Contact container combines original holder-signed facts, source acceptance receipts or lineage confirmations, and normal/glare establishment attestations; it never introduces another authority or bare verified flag."
+      "reason": "Closed Contact container combines original holder-signed facts, source acceptance receipts or lineage confirmations, and normal establishment attestations; it never introduces another authority or bare verified flag."
     },
     {
       "file": "contract-registry.json",
@@ -805,7 +793,7 @@
     {
       "file": "mimi-operations.schema.json",
       "key": "producer_device_evidence",
-      "occurrences": 3,
+      "occurrences": 1,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -854,28 +842,6 @@
       "occurrences": 1,
       "disposition": "registry_contract",
       "reason": "Names the closed request member containing narrowing references; no new authority material is defined."
-    },
-    {
-      "file": "realm-actor.schema.json",
-      "key": "method_history_evidence",
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation"
-      ],
-      "reason": "Native DID continuity material: complete published log/proof/witness and receipt for ordinary updates, and a closed no-receipt signed-log plan for recovery.begin only. The planning branch does not assert publication or completed successor witness verification.",
-      "occurrences": 8
-    },
-    {
-      "file": "realm-actor.schema.json",
-      "key": "published_method_history_evidence",
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation"
-      ],
-      "reason": "Complete published native DID chain, signatures and witness material for the exact accepted recovery target; independently verified at finish.",
-      "occurrences": 1
     },
     {
       "file": "registration-did-evidence.schema.json",
@@ -964,7 +930,7 @@
         "attestation",
         "commitment"
       ],
-      "reason": "Portable Contact round evidence bundle reused verbatim from contact-operations.schema.json; it bundles acceptance receipts, glare concurrency attestations and derived Contact round commitments."
+      "reason": "Portable Contact round evidence bundle reused verbatim from contact-operations.schema.json; it bundles acceptance receipts, signed responses and derived Contact round commitments."
     },
     {
       "file": "service-operation-dtos.schema.json",

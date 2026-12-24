@@ -140,22 +140,6 @@ def human_vector() -> dict[str, Any]:
     }
 
 
-def native_vector(evidence_id: str, entry_index: int) -> dict[str, Any]:
-    from tools.generators.lib.realm_actor_contract import verify_native_recovery
-    source = "realm-actor-content-backup-fixture.json#/native_history"
-    document = json.loads((FIXTURES / source.split("#")[0]).read_text(encoding="utf-8"))
-    history = document["native_history"]
-    verify_native_recovery(history)
-    entry = history["log_entries"][entry_index]
-    did = entry["state"]["id"]
-    return {"evidence_id": evidence_id, "adapter_version": "did:webvh:1.0",
-            "native_history_ref": source, "native_entry_index": entry_index,
-            "verified_entry": entry,
-            "commitment": {"did": did, "method_history_head": "sha256:" + hashlib.sha256(canonical(entry).encode("utf-8")).hexdigest(),
-                           "version_id": entry["versionId"]},
-            "projected_core_id": "ak:did_core:webvh:" + did.split(":", 3)[2]}
-
-
 def resolve(document: Any, pointer: str) -> Any:
     node = document
     for raw in pointer.strip("/").split("/") if pointer else []:
@@ -223,16 +207,13 @@ def main() -> None:
             build_vector("calendar_service", "server-alpha.example", "2026-09-19T10:20:00Z"),
             build_vector("schema_service", "alice.example.net", "2026-09-19T10:30:00Z"),
             build_vector("websocket_service", "server.example", "2026-09-19T10:40:00Z"),
-            native_vector("native_realm_actor_inception", 0),
-            native_vector("native_realm_actor_manager_transition", 2),
         ]
     }
     documents = {
         name: json.loads((FIXTURES / name).read_text(encoding="utf-8"))
         for name in sorted({row["fixture"] for row in rows})
     }
-    native_sources = {"realm-actor-signature-kat-fixture.json", "realm-actor-content-backup-fixture.json",
-                      "agent-authority-evidence-fixture.json"}
+    native_sources = {"agent-authority-evidence-fixture.json"}
     for row in rows:
         commitment = vectors[row["evidence_id"]]["commitment"]
         if row["fixture"] in native_sources:
@@ -270,7 +251,7 @@ def main() -> None:
     key = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
     if key.public_key().public_bytes_raw() != base64.urlsafe_b64decode(claim["claim"]["public_key"]["key"] + "="):
         raise ValueError("runtime PoP conformance key changed")
-    signed = key.sign(claim["canonical_transcript_json"].encode("utf-8"))
+    signed = key.sign(b"ak.agent_runtime_key_claim_proof.v1\n" + claim["canonical_transcript_json"].encode("utf-8"))
     agent = replace(agent, claim["claim"]["proof_of_possession"]["signature"],
                     base64.urlsafe_b64encode(signed).decode("ascii").rstrip("="))
     for case in agent["schema_validation_cases"]:
@@ -288,7 +269,7 @@ def main() -> None:
         **{k: proof[k] for k in ("verification_method", "created_at")},
     }
     # This disclosure uses a raw Ed25519 signature over the canonical binding.
-    message = canonical(binding).encode()
+    message = b"ak.agent_requested_scope_disclosure_proof.v1\n" + canonical(binding).encode()
     key = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED)
     raw = key.sign(message)
     disclosure["proofs"] = [{

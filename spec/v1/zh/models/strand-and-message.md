@@ -46,10 +46,10 @@ Strand 顶层字段不承载额外模式或业务分类；默认入口由 track 
 
 一个 Realm MAY 指定**一个**默认讨论 Strand（"general" 式的常驻讨论入口）。该指针的设计裁决如下，实现 MUST 遵循：
 
-- **权威状态放在 Realm，单指针。** 权威当前值是 Realm 投影的 `default_strand_id`（[`realm.schema.json`](../../artifacts/schemas/realm.schema.json) 的可选 / nullable 字段）。它由 `ak.realm.default_strand.set` 事件投影得到（current state `realm_set_default_strand`、`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出）。**单一指针**避免多个 Strand 各自声明"我是默认"导致的多默认脏态；`null` / 缺省表示该 Realm 没有指定默认 Strand。**Null 归一（normative）**：current state 当前无默认时，`default_strand_id` 的 canonical 形态 MUST 为**显式 `null`**（固定二选一，不允许 "absent" 与 "explicit null" 两种语义并存）。
+- **权威状态放在 Realm，单指针。** 权威当前值是 Realm 投影的 `default_strand_id`（[`realm.schema.json`](../../artifacts/schemas/realm.schema.json) 的可选 / nullable 字段）。它由 `ak.realm.settings.update` 事件投影得到（current state `realm_settings.default_strand_id`、`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出）。**单一指针**避免多个 Strand 各自声明"我是默认"导致的多默认脏态；`null` / 缺省表示该 Realm 没有指定默认 Strand。**Null 归一（normative）**：current state 当前无默认时，`default_strand_id` 的 canonical 形态 MUST 为**显式 `null`**（固定二选一，不允许 "absent" 与 "explicit null" 两种语义并存）。
 - **Strand 侧只暴露派生标记。** Strand 投影（[`StrandView`](../../artifacts/schemas/service-operation-dtos.schema.json)）的 `is_default_strand` 是**派生**字段（`is_default_strand == (strand_id == realm.default_strand_id)`），**不是**独立存储，投影器从 Realm 的 `default_strand_id` 计算得到。Strand 对象本身不持有任何"默认"布尔位。
-- **设置 / 变更 / 主动清空走事件驱动，不强制原子。** 改变或清空默认 Strand 仅通过本 Realm 流的 `ak.realm.default_strand.set` 事件（payload 必填 `{realm_id, strand_id}`，见 [`event-payload.schema.json` `realm_set_default_strand_payload`](../../artifacts/schemas/event-payload.schema.json)）。`strand_id` MUST 显式携带，允许取 `StrandId` 或显式 `null`（表示主动清空默认讨论入口），省略 `strand_id` 仍为 `schema_violation`。授权是标准 Realm-admin 闸门：写入方 MUST 持有 `ak.realm.admin`（aggregate admin 覆盖）或被直接授予同名动作 `ak.realm.default_strand.set`（risk medium，见 [`../authz/capabilities.md` §5.4](../authz/capabilities.md)）。Realm 指针更新与 Strand 创建之间不要求单一原子事务，最终一致即可。
-- **前值与目标分别判断（MUST）**。在同一接纳事务锁内先校验前值 `expected_default_strand_id` 再校验目标 `strand_id`：权威前态未决返回 `revision_unavailable`；`expected_default_strand_id` 省略仅匹配权威确认从未写入（`never_written`），显式 `null` 匹配从未写入或已清空（`{default_strand_id: null}`），非空 `StrandId` MUST 逐字等于当前指针（支持 `A → B → A`）。客户端仅观察到 `default_strand_id == null` 投影且不能证明从未写入时 MUST 显式签入 `expected_default_strand_id: null`；已知当前指针非空而执行主动清空时 MUST 签入原非空 `StrandId`。仅对非空目标 `strand_id` 要求目标为本 Realm 已投影的 `active` Strand；已选目标归档后仍保留原指针，归档期间允许以 `strand_id: null` 主动清空，但不可将归档或已撤回 Strand 新选为非空目标，恢复为 `active` 后方可再选。主动清空不撤回任何 Strand 对象，也不改变 Sidecar 主 Strand 保护。每个通过校验的新事件（含同值重设与 `null → null`）均产生一次新 `StreamCommit` 并推进指针 `revision`；精确重放同一 `EventId` 返回原接纳结果，不再新增提交。目标不合资格或前值失配均以 `failed_precondition` 零写入拒绝。
+- 通过完整设置更新写入或清空 `settings.default_strand_id`，使用设置行的修订。变更默认项需要 Realm 管理权或登记的默认讨论串专项权限。
+- 非空新目标必须为本 Realm 已投影的 active Strand，创世单元在同一事务验证其初始 Strand。已选目标归档后保留指针，允许清空，禁止再次选中归档或已撤回目标。每次新提交均推进设置行修订，重放原签事件不新增提交。
 - **条件清空（MUST）**。仅对本 Realm stream 上已获对象撤回权限的 `ak.redaction`，在同一权威事务锁定 Realm 指针与目标，按注册条件 `matches_default_strand` 比较 `payload.target_ref` 与非空指针。命中时以撤回 Commit 同时写入 `{default_strand_id:null}` 并清除派生标志，无需另授设置权。改指针后再撤回旧目标、仅裁剪 create Event 均不改指针。撤回后不能重选该目标。禁止在其他流撤回 Strand 对象，Sidecar 主 Strand 保护优先。副本按同一提交顺序重放，缺少权威前态不得推测清空或首次写。
 - **客户端确定性发现（MUST NOT 靠实现细节）。** 客户端 MUST 通过下面两种确定性途径之一识别默认讨论 Strand:(a) 读取 Realm 投影的 `default_strand_id`；或 (b) 读取 Strand 投影的 `is_default_strand`。客户端 MUST NOT 依赖"Strand 复用 Realm token""默认 Strand 是创建时间最早的 Strand"等任何实现细节或启发式来推断默认 Strand。
 
@@ -68,7 +68,7 @@ Schema id: `ak.schema.strand.v1`
 | `agent_participation` | no | `object{agent:{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed:boolean}}` | component省略时继承所属 Realm；一旦出现五位全部required且closed，只能逐位收紧，unknown/stale/fork全deny。旧三位/`reply`别名拒绝。第三方mention gate见§9.4.5。 | Agent在Strand scope内的治理上限。 |
 | `metadata` | no | `object` | MAY contain `title`, `summary`, `fields` and profile-defined keys. `metadata.title` 1..512 chars；`metadata.summary` SHOULD <= 2048 chars。 | 用户可读 Strand metadata；scope 激活 MLS 后必须放入 `encrypted_metadata`。 |
 | `encrypted_metadata` | conditional | `EncryptedPayload` | 与 `metadata` 二选一；plaintext 是同一个 Strand metadata object。 | E2EE 场景下包裹 `title` / `summary` / 用户可读 `fields` 等 metadata。 |
-| `topic` | no | `object{space_id:SpaceId,rank:string}` | 普通 Realm 的 Chat 见 §9.4.6，稳定 DM 的 Chat 见 Contact／Direct Conversation §8.3.1。create 必须省略；整体 set/unset 均须提供完整前像的 expected_state_digest。 | Realm 内唯一共享分类；不是 Board position，省略表示未分类。 |
+| `topic` | no | `object{space_id:SpaceId,rank:string}` | 普通 Realm 的 Chat 见 §9.4.6，稳定 DM 的 Chat 见 Contact／Direct Conversation §8.3.1。create 必须省略；整体 set/unset 均须提供完整前像的 expected_commit_id。 | Realm 内唯一共享分类；不是 Board position，省略表示未分类。 |
 | `chat_rank` | no | `string` | §9.4.7；Encoding §9.1 的 1..128 位 ASCII 字母数字 rank，显式 null 非法。 | Realm 平铺 Chats 的共享默认顺序；独立于 Topic 内顺序、Board position 和个人偏好。 |
 | `content` | no | `ContentBlock` | 见 [`content-types.md`](./content-types.md)；与 `encrypted_content` 二选一。 | Strand 自身的正文，即 UI 的 **Description**。它不属于 synthesis / discussion 任一 track。 |
 | `encrypted_content` | conditional | `EncryptedPayload` | 与 `content` 二选一；见 `encrypted-envelope.schema.json`。 | E2EE 场景下包裹 Strand Description 的 ContentBlock。 |
@@ -150,13 +150,13 @@ Schema id: `ak.schema.strand.v1`
   "payload": {
     "strand_id": "ak:strand:...",
     "stage": "blocked",
-    "expected_stage": "in_progress"
+    "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   }
 }
 ```
 - `strand_id`：必填。
 - `stage`：必填，必须是上面 8 值之一。
-- `expected_stage` 仅在阶段未初始化时允许省略（即使 Strand 已有创建或标题／纪要提交），显式 `null` 为 `schema_violation`；权威前态未决返回 `revision_unavailable`。已有阶段 MUST 在同值处理之前按业务值比较 `expected_stage`（允许 `A → B → A` 以及仅标题／正文／纪要更新推进对象 `revision` 后的提交），遗漏或不匹配以 `failed_precondition` 零写入拒绝。通过校验的同值新事件仍产生新 `StreamCommit`、推进 Strand `revision` 并按通用规则更新 `updated_at` / `updated_by`，同时保留 `stage_changed_at`；精确重放同一 `EventId` 返回原结果且不新增提交。
+- `expected_commit_id` 必填且非空，严格匹配 Strand 对象行的 `revision.commit_id`，阶段首次初始化也不例外。标题更新、其它编辑或阶段往返均使旧请求失效。先核 CAS，再处理同值。新的同值提交推进行修订和更新信息，保留 stage_changed_at，精确重放返回原结果。
 
 **Payload 不携带 reason / note / explanation 字段**。stage 变更的"为什么"由人类讨论承担：
 
@@ -172,7 +172,7 @@ Schema id: `ak.schema.strand.v1`
 
 **与 `metadata.fields.*` 的关系**：`metadata.fields.status` 与 `stage` / `stage_reason` / `lifecycle` / `progress_state` 一样是 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的 `hard_reject` 保留名（`status` 是 stage 概念最直接的同义拼写），出现即 `schema_violation`。fine-grained 业务子状态 MUST 使用领域命名 key（例如 `metadata.fields.jira_status`），并把粗粒度进度映射到顶层 `stage`；stage 本身也**不允许**藏在 `metadata.fields` 下。
 
-纪要发布沿用 `ak.strand.update`。`synthesis_revision` 是 reducer 维护的独立纪要槽修订：create 携纪要或显式写 `tracks.synthesis.content`／`tracks.synthesis.encrypted_content`（含清空及同值写）时取本次 accepted Commit 的完整 CurrentRevision，其余标题、优先级、Description、stage 与 track 启停写保留旧值；从未写入时省略。作者不得在 create 或 patch 中提供此派生字段。明密文使用同一槽，不另设版本。发布任一纪要正文路径必须签入 `expected_synthesis_commit_id`，为起草时该槽的 exact CommitId，或仅在完整权威 current 确认从未写入时为 null。G 在同一接纳事务比较此槽，并检查当前写权及 synthesis track 仍存在且启用；冲突返回 failed_precondition，草稿保留并提示冲突，不自动换成最新修订重签。若作者另签整 Strand expected_state_digest，该条件仍独立执行；只写纪要不强制整对象摘要。因此他人仅改卡片字段不阻挡纪要提交，而两份基于同一纪要的并发发布至多一份成功。私有 Sidecar 可独立保存草稿；父群暂不可确认与明确拒绝须分别呈现，项目撤权不使仍有私人资格的 Sidecar 整体只读。
+纪要发布沿用 `ak.strand.update`。`synthesis_revision` 是 reducer 维护的独立纪要槽修订：create 携纪要或显式写 `tracks.synthesis.content`／`tracks.synthesis.encrypted_content`（含清空及同值写）时取本次 accepted Commit 的完整 CurrentRevision，其余标题、优先级、Description、stage 与 track 启停写保留旧值；从未写入时省略。作者不得在 create 或 patch 中提供此派生字段。明密文使用同一槽，不另设版本。发布任一纪要正文路径必须签入 `expected_synthesis_commit_id`，为起草时该槽的 exact CommitId，或仅在完整权威 current 确认从未写入时为 null。G 在同一接纳事务比较此槽，并检查当前写权及 synthesis track 仍存在且启用；冲突返回 failed_precondition，草稿保留并提示冲突，不自动换成最新修订重签。若作者另签整 Strand expected_commit_id，该条件仍独立执行；只写纪要不强制整对象摘要。因此他人仅改卡片字段不阻挡纪要提交，而两份基于同一纪要的并发发布至多一份成功。私有 Sidecar 可独立保存草稿；父群暂不可确认与明确拒绝须分别呈现，项目撤权不使仍有私人资格的 Sidecar 整体只读。
 
 ## 4. Tracks 模型
 
@@ -305,7 +305,7 @@ Track **配置**写入只有 `ak.strand.tracks.update`：开关、primary、prof
 
 Strand authoring 复用 current 的 `{value,source:{event_id,depth}}`，不定义第二份来源镜像。
 标题、描述、字段、track、日历都按 [typed reducer 规则](./event-and-patch.md#3-typed-reducer)
-固定值与来源；多个已观察来源的显式合并由普通 patch 加签名覆盖的 `expected_state_digest` 完成。
+固定值与来源；多个已观察来源的显式合并由普通 patch 加签名覆盖的 `expected_commit_id` 完成。
 日历 schedule checkpoint 仅用于 RSVP 领域投影，不能替代对象 patch 的来源。
 
 **Capability**: `ak.strand.tracks.update` 一个 action 覆盖该 event。
@@ -408,15 +408,15 @@ value shape := { "level": "mentions_only" | "participating" | "all" | "muted",
 | `strand_id` | yes | `id:strand` | 被订阅的 Strand（current state key 之一）。 |
 | `level` | **yes** | `enum / null` | 期望写入的级别；`null` 等价于"清空 current state"（= `mentions_only` 默认行为）。`level=null` 时 `level_public` MUST 省略。 |
 | `level_public` | conditional | `boolean` | Opt-in publication；默认 `false`。仅在 `level` 为非 null 字符串值时允许出现；详见 §8.5。 |
-| `expected_value` | no | `null \| { level, level_public? }` | 按完整业务值比较，只有确认从未写入才可省略。 |
+| `expected_commit_id` | yes | `StreamCommitId \| null` | 当前本人关注行修订，仅在从未写入时为 null。 |
 
 约束：
 
 - `null` value 等价于 `mentions_only`。客户端必须显式 `level: null` 来清空，不允许通过省略 `level` 字段隐式清空——避免 wire 上的歧义。
-- 并发写入在同一事务锁内比较完整 `expected_value`，包括 `level_public` 的存在性：省略仅匹配权威确认的 `never_written`，显式 `null` 仅匹配有 `revision` 的已清空状态（`value: null`），对象值比较完整字段集合。权威前态未决返回 `revision_unavailable`；仅当提交时锁内业务值与 `expected_value` 不同才以 `failed_precondition` 零写入拒绝，业务值 `A → B → A` 及清空→重设→再清空在其余已签前提成立时均可通过。每个通过校验的新事件均产生新提交并推进该 Watch 行 `revision`，精确重放同一 `EventId` 返回原结果且不新增提交。
+- 每次写入或取消关注均推进修订。取消后保留 value 为 null 的当前行，任何基于更早修订的写入均失败，即使业务值相同。精确重放不新增提交。
 - **current state 是 truth source，`watches` Relation 是派生投影**。客户端 MUST NOT 通过 `ak.relation.create / update / delete relation_kind=watches` 直接编辑该 Relation；reducer 收到对该派生 Relation 的直接写入 MUST `schema_violation`（与 [`./realm-and-space.md` §3.6](./realm-and-space.md) 派生 `contains` Relation 的双源约束同模式）。
 - **精确前态读取** 使用 `ak.self.current_state.read.exact.v1`，以目标 Realm 的 `stream_ref` 和 `selector={kind:"strand_watch",strand_id,watcher_actor_id}` 读取本人单行，不列举 watcher。Account Station MUST 从经验证的 current governing Station 在同一次一致观察中核对 current tenure、Strand 的 Realm／effective scope、调用者在该 scope 的当前可读权、该 selector 的 durable typed current row 与对应 stream head。该操作仅供 `watcher_actor_id` 与当前认证的 effective ActorId 完整相等的本人使用；`.others` 写入能力不授予本读取。不可见／不存在／他人 selector 一律 `not_found` 且不得泄露其区别；current authority、membership、head 或 reducer row 未决时 MUST `revision_unavailable`，不能退回本地 Event、snapshot 缺项或旧缓存。
-- 成功响应只在两支中择一：`status=never_written` 表示在所报 `governance_generation` 与 exact `effective_stream_head` 下，该 selector **从未有过 accepted watch 写入**，不携 revision/value；`status=present` 携完整 `current_strand_watch{selector,revision,value}`。已写入又以 `level:null` 清空时仍是 `present`，`value:null` 且 revision 必须存在；绝不能归为 `never_written`。请求和响应的 Realm、selector、effective stream 必须逐字对应。客户端只在经过 current governance 验证、且没有更高 generation 的结果覆盖时使用前态：`never_written` 才可省略 `expected_value`，`present` 必须按完整 value 发送（包括显式 `null` 与 `level_public`）。提交时业务值仍不匹配则拒绝；`failed_precondition` 后必须重读并请用户重新确认，不能改用默认值或自动重试覆盖。handoff 后旧 generation 的结果全部废止并重读。
+- 成功响应只在两支中择一：`status=never_written` 表示在所报 `governance_generation` 与 exact `effective_stream_head` 下，该 selector **从未有过 accepted watch 写入**，不携 revision/value；`status=present` 携完整 `current_strand_watch{selector,revision,value}`。已写入又以 `level:null` 清空时仍是 `present`，`value:null` 且 revision 必须存在；绝不能归为 `never_written`。请求和响应的 Realm、selector、effective stream 必须逐字对应。客户端在确认当前任期与读取依据后，never_written 签入显式 null，present 签入 revision.commit_id。冲突或换届后重读，并重新确认意图。
 - Watch current 的主语包含 watcher 与目标 Strand。原始写入的来源是该 Strand 所属 Realm 的内容流。
 
 ### 8.3.1 跨站本人精确 Watch 读取（normative）
@@ -840,7 +840,7 @@ mode 不影响普通 history 可读权；public 转 private 不撤销旧 fanout�
 | 在同一个 Topic 内排序 | 整体 set 同一 `space_id` 和新的 `rank`。 |
 | 移出 Topic | 对已有 `topic` 显式整体 unset。字段省略表示未分类，Chat 及其消息仍可在原 Strand 读取。 |
 
-三种操作均 MUST 携带 `expected_state_digest`，其值为更新前完整 strand current canonical JSON 的 SHA-256。缺少必要前像、摘要不匹配或同一 patch 的任一操作未获授权时，整次更新零写入。不得写 `topic` 子路径或以 `null` 代替 unset，不派生 Board position 或 canonical `contains`，也不调用 `ak.strand.move/reorder`。Topic 内按 `topic.rank` 升序，格式和插值沿用 [Encoding §9.1](../conformance/encoding.md) 的 1..128 位 ASCII 字母数字规则；同 rank 按 Strand ID 的 canonical bytewise 升序。Topic 自身的排序使用 Space 的 rank，同 rank 按 Space ID。
+三种操作均 MUST 携带 `expected_commit_id`，其值为更新前完整 strand current canonical JSON 的 SHA-256。缺少必要前像、摘要不匹配或同一 patch 的任一操作未获授权时，整次更新零写入。不得写 `topic` 子路径或以 `null` 代替 unset，不派生 Board position 或 canonical `contains`，也不调用 `ak.strand.move/reorder`。Topic 内按 `topic.rank` 升序，格式和插值沿用 [Encoding §9.1](../conformance/encoding.md) 的 1..128 位 ASCII 字母数字规则；同 rank 按 Strand ID 的 canonical bytewise 升序。Topic 自身的排序使用 Space 的 rank，同 rank 按 Space ID。
 
 **谁可调整。** 调整者 MUST 能读取生成摘要所需的完整 Strand 前像，并在 Chat 的 effective scope 具有覆盖实际 Strand 和 `topic` 字段的有效 `ak.strand.update` 授权。set（含换组和排序）须能读取目标 Topic，对无读取权的目标沿用不可枚举的拒绝语义；unset 只校验现有分类和 Chat 的写入权限，可解除已归档 Topic 的引用。管理 Topic 自身沿用 Space 写权限。创建者身份、发消息的资格或持有目标 Space 的管理权限均不单独授予调整权限。
 
@@ -858,7 +858,7 @@ create MAY 在 discussion-primary Strand 上设置合法 `chat_rank`；其它 pr
 
 共享拖动先移除被移动项，再以落点两侧可见相邻项的排序键执行 [Encoding §9.1](../conformance/encoding.md#91-rank-编码normative) 的 `rank_between`，首尾使用哨兵。仅对实际被移动 Strand 发送 `ak.strand.update`，显式整体 set `chat_rank`。恢复该项的确定性缺省位置使用显式整体 unset，且前像中必须已有该字段。不得使用直接值、null、子路径、`ak.strand.move/reorder`、Relation 或 Topic 重分类代替。落回原位零写入；同键或耗尽区间不能生成严格中间键时，拒绝本次移动并提示先调整相邻项，不擅自重排无权修改的 Chat。
 
-set 与 unset 均 MUST 提供 `expected_state_digest`，等于更新前完整 Strand current canonical JSON 的 SHA-256。调整者须能读取完整前像，并具有覆盖该实际 Strand 与 `chat_rank` 字段的有效 `ak.strand.update` 授权；Realm 管理员仍须通过现行授权求值，能发消息、拥有 Topic／Board 或本地个人偏好均不授予此权。整个 patch 按同一 authority cut 原子验证；摘要不匹配、失权、非 active 或其它任一操作失败时零写入。set 另要求当前与 patch 后均为 discussion-primary；active 的非 Chat 可显式 unset 遗留值。不得为结构排序要求消息发送 MLS readiness，现有身份、设备、scope 与权限验证仍适用。稳定 DM 使用 §8.3.1 的既有 participant authority，不新增 root 权限。
+set 与 unset 均 MUST 提供 `expected_commit_id`，等于目标 Strand 行的 revision.commit_id。调整者须能读取完整前像，并具有覆盖该实际 Strand 与 `chat_rank` 字段的有效 `ak.strand.update` 授权；Realm 管理员仍须通过现行授权求值，能发消息、拥有 Topic／Board 或本地个人偏好均不授予此权。整个 patch 按同一 authority cut 原子验证；摘要不匹配、失权、非 active 或其它任一操作失败时零写入。set 另要求当前与 patch 后均为 discussion-primary；active 的非 Chat 可显式 unset 遗留值。不得为结构排序要求消息发送 MLS readiness，现有身份、设备、scope 与权限验证仍适用。稳定 DM 使用 §8.3.1 的既有 participant authority，不新增 root 权限。
 
 归档或主轨道切换保留 `chat_rank`，不级联修改 Topic、Card position 或个人偏好；失去 Chat 资格时列表隐藏，恢复资格后按保留值重现。并发写只按目标 authority stream 的 accepted 次序折叠，不能用客户端时间选择 winner。客户端显示待确认移动时 SHOULD 保留其 pending 状态；收到有效回执后，MUST 等该目标 Strand 的 current revision 覆盖该回执再交接，不能被较旧 current 快照覆盖而闪回。拒绝则撤销该 optimistic effect 并展示可重试错误，不能呈现为共享成功。
 
@@ -985,7 +985,7 @@ entries MUST 按 `UTF8(RFC8785_JCS(actor_id))` 再按 key 的 UTF-8 字节序排
 
 **顺序与基线（normative）**：治理／有职责的消费 Station MUST 按同 stream 已验证连续 Commit 归约，并原子保存 current 与 checkpoint。完整 Snapshot cut C 必须与其 stream head 原子安装；position≤已覆盖 checkpoint 的旧输入只读／去重，不得再改 live current。下一连续 position 及 predecessor 验证成功才归约；更大 position 先缓冲补缺，不得跳过未知语义伪造连续性。同 position 不同有效 identity MUST 按既有 equivocation 失败关闭，不以 EventId、到达时间或墙钟选 winner。
 
-partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUST NOT 宣告完整空集合或清除全集合。普通客户端只安装自己 Station 的可信完整 typed row／Snapshot，不执行 current reducer；历史 scan／stream_history 展示重建不能回灌 live current 或推进其 checkpoint。旧 row／Snapshot 不得覆盖新 revision，current row 也不证明 timeline 或其他 selector 已完整读取。
+partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUST NOT 宣告完整空集合或清除全集合。普通客户端只安装自己 Station 的可信完整 typed row／Snapshot，不执行 current reducer；历史 scan 展示重建不能回灌 live current 或推进其 checkpoint。旧 row／Snapshot 不得覆盖新 revision，current row 也不证明 timeline 或其他 selector 已完整读取。
 
 **内容与隐私（normative）**：annotation／encrypted_payload 仍通过原 Event 的 history floor、当前 scope、redaction、moderation、历史 key 与 AEAD/AAD 合同读取，不经 current 复制。Snapshot 披露 Reaction metadata 仍 MUST 核 target 当前可见性／scope／撤回；旧消息在加入后被合法修订而当前可见时，active metadata 足以恢复 members/count，不要求旧反应原件。已删除 actor／旧 key 不永久留在 current。
 

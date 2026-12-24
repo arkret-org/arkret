@@ -14,7 +14,7 @@ sidebar:
 
 ## 1. 目标与范围
 
-本文件定义 Arkret 多人会议的 **transport-agnostic 媒体服务 backend 绑定**：媒体服务发现（`ak.realm.media_service` 的 multi-focus 描述符）、token / participant binding 兑换、focus 选举与 session 持久化、SFU 权限与 participant identity 交叉校验，以及媒体 E2EE 帧密钥注入与治理绑定。LiveKit / mediasoup / Janus / arkret_native / MoQ-relay 都作为可替换 backend 通过 `foci[].focus_kind` 区分，具体 wire 见 [`bindings/<focus_kind>.md`](./bindings/) 附录。
+本文件定义 Arkret 多人会议的 **transport-agnostic 媒体服务 backend 绑定**：媒体服务发现（`ak.realm.settings.update` 的 multi-focus 描述符）、token / participant binding 兑换、focus 选举与 session 持久化、SFU 权限与 participant identity 交叉校验，以及媒体 E2EE 帧密钥注入与治理绑定。LiveKit / mediasoup / Janus / arkret_native / MoQ-relay 都作为可替换 backend 通过 `foci[].focus_kind` 区分，具体 wire 见 [`bindings/<focus_kind>.md`](./bindings/) 附录。
 
 边界：
 
@@ -23,11 +23,11 @@ sidebar:
 
 ## 2. Realtime Media Services
 
-`ak.realm.media_service` 把媒体服务声明为 **multi-focus 列表 + transport-agnostic backend 描述符**。协议层永不规定 SFU 内部协议；LiveKit / mediasoup / Janus / arkret_native / MoQ-relay 都作为可替换 backend 通过 `foci[].focus_kind` 区分，具体 wire 见 [`bindings/<focus_kind>.md`](./bindings/) 附录。
+`ak.realm.settings.update` 把媒体服务声明为 **multi-focus 列表 + transport-agnostic backend 描述符**。协议层永不规定 SFU 内部协议；LiveKit / mediasoup / Janus / arkret_native / MoQ-relay 都作为可替换 backend 通过 `foci[].focus_kind` 区分，具体 wire 见 [`bindings/<focus_kind>.md`](./bindings/) 附录。
 
 ```json fragment
 {
-  "kind": "ak.realm.media_service",
+  "kind": "ak.realm.settings.update",
   "payload": {
     "value": {
       "service_id": "ak:did_core:webvh:z7ECJ5c1A1o5Xr1AdPqPCBD7L",
@@ -76,19 +76,19 @@ sidebar:
 - `foci[].health_url`（optional）：客户端预检 endpoint，返回 `200` + `{"status":"ok","load":<0..1>}`。**只用于尚未 commit `session_focus` 前**排序本地 `foci_preferred`；一旦 `call_focus` 已存在 `session_focus`，connect 失败 MUST 暴露为 focus 不可用，不得静默切到另一 focus（`session_focus_no_split_brain`）。
 - `foci[].cascade_group`（optional）：声明属于同一 backend cluster 的 focus 集合；客户端可据此向用户披露"跨区域会议由 backend 内部级联"。协议层不规范 SFU-to-SFU cascading 协议；每个 backend 自行实现 mesh，正式 Arkret wire 只公开 `foci[].cascade_group` 与用户可见披露语义。
 
-`ak.realm.media_service` 的媒体描述符位于 `payload.value`；`payload.value.foci[]` MUST 非空。只提供单个 `sfu_endpoint`、把媒体描述符扁平放在 `payload` 下，或缺少 `payload.value.foci[]` MUST fail closed，返回 `schema_violation` 或 `failed_precondition`，原因码 `media_service_foci_required`；服务端不得在实时路径中自动补写、normalize 或推断 focus。
+`ak.realm.settings.update` 的媒体描述符位于 `payload.value`；`payload.value.foci[]` MUST 非空。只提供单个 `sfu_endpoint`、把媒体描述符扁平放在 `payload` 下，或缺少 `payload.value.foci[]` MUST fail closed，返回 `schema_violation` 或 `failed_precondition`，原因码 `media_service_foci_required`；服务端不得在实时路径中自动补写、normalize 或推断 focus。
 
-**字段集合是封闭的（normative）**：`payload.value` 与 `foci[]` 的完整字段集以 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `$defs/realm_media_service_payload` 为权威机读真源，二者都 `additionalProperties: false`；`foci[].focus_id`、`focus_kind`、`token_endpoint` 与 `connect_url` 是 required。**token issuer 的部署配置 MUST NOT 出现在本 current state 中**——签名 key id、token audience、TTL 与 backend API 凭据都是 `foci[].token_endpoint` 所指服务自己的配置，把它们写进本 current state 会有两个后果：轮换一次 issuer key 就需要一条持有 `ak.realm.media_service` / `ak.policy.manage` capability 的 Realm policy Event，且 issuer 内部配置对全体 Realm 成员外露。客户端与 token issuer MUST 都按同一 schema 消费该 current state；任何一侧私自读写未登记字段，都会让另一侧对同一条已签名 current state 解析出不同结果，而这种错配不会被任何东西报错。
+**字段集合是封闭的（normative）**：`payload.value` 与 `foci[]` 的完整字段集以 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `$defs/realm_media_service_payload` 为权威机读真源，二者都 `additionalProperties: false`；`foci[].focus_id`、`focus_kind`、`token_endpoint` 与 `connect_url` 是 required。**token issuer 的部署配置 MUST NOT 出现在本 current state 中**——签名 key id、token audience、TTL 与 backend API 凭据都是 `foci[].token_endpoint` 所指服务自己的配置，把它们写进本 current state 会有两个后果：轮换一次 issuer key 就需要一条持有 `ak.realm.settings.update` / `ak.policy.manage` capability 的 Realm policy Event，且 issuer 内部配置对全体 Realm 成员外露。客户端与 token issuer MUST 都按同一 schema 消费该 current state；任何一侧私自读写未登记字段，都会让另一侧对同一条已签名 current state 解析出不同结果，而这种错配不会被任何东西报错。
 
-修改该 state event 需要 `ak.realm.media_service` 或 `ak.policy.manage` capability。
+修改该 state event 需要 `ak.realm.settings.update` 或 `ak.policy.manage` capability。
 
 ### 2.1 完整性绑定（normative）
 
 **Station 兼任 issuer（current-v1，normative）**：持有真实 `station` Service DID 的 Station MAY 承担媒体 credential issuer 职责。此时 accepted `payload.value.service_id` MUST 指向该 Station；own-Station binding 的 `route.service_kind` MUST 保留 method-native DID Document 实际声明的 `station`，不得改写为 `media_service`。验证方 MUST 独立验证当前 DID 的唯一该角色 ArkretService entry、完整 method authority／防回退与 canonical HTTPS endpoint，并核该 route 对应的已验证 Station Describe 声明 `ak.profile.media_service_binding.v1`、所选 focus 的 backend sub-profile，以及包含 `ak.self.call.media_token.exchange.issue.v1` HTTP binding 的已登记 Station operation bundle。仅有 Station 身份、Describe profile 或可访问 token URL 均不构成媒体授权；还 MUST 命中目标 Realm 当前 accepted assignment，且所有 SFU token endpoint origin 与该 route 一致。签署 key MUST 是与该 route 同一已验证当前 DID Document 的 assertion-capable Ed25519 key，所有签名 verification_method MUST 命中返回的 signing_keys。Station 的此职责不授予媒体明文可见权，也不要求视频流量经过 Station 进程；实际 backend 仍由 focus 描述符选择。独立 `media_service` role 不因本条取得 service_registration_key 资格；其独立身份供给须另行登记，不能由 Station 身份伪装。
 
-`ak.realm.media_service` 的 `service_id` 与 `foci[].token_endpoint` 是媒体 SFU token 签发权与 issuer DID 锚定的**信任根**(见 §3 / §7 与 [`call-state.md` §4.1](./call-state.md))。为保证"谁担保该 `service_id` / endpoint 列表未被篡改",本节固定:
+`ak.realm.settings.update` 的 `service_id` 与 `foci[].token_endpoint` 是媒体 SFU token 签发权与 issuer DID 锚定的**信任根**(见 §3 / §7 与 [`call-state.md` §4.1](./call-state.md))。为保证"谁担保该 `service_id` / endpoint 列表未被篡改",本节固定:
 
-- `ak.realm.media_service` state Event（含 `service_id`、`ice_configuration_url` 与全部 `foci[].token_endpoint`）MUST 通过普通 Event proof、authority-commit admission 与 accepted StreamCommit state 物化；客户端不得接受未进入当前 accepted policy projection 的本地/OOB endpoint。
+- `ak.realm.settings.update` state Event（含 `service_id`、`ice_configuration_url` 与全部 `foci[].token_endpoint`）MUST 通过普通 Event proof、authority-commit admission 与 accepted StreamCommit state 物化；客户端不得接受未进入当前 accepted policy projection 的本地/OOB endpoint。
 - 可选的 `ice_configuration_url` 只描述该服务自己的 ICE endpoint；其 origin 必须属于此 descriptor 的服务。设备始终按 WebRTC §4.1 向本账号的归属 Station 获取 ICE。
 - 普通已登录客户端在把这些字段锚定为 credential issuer DID 前，MUST 通过 [`../sync/server-trusted-results.md` §5.9](../sync/server-trusted-results.md) 的 `ak.self.media_service_binding.read.resolve.v1` 取得自己 Station 在其 exact accepted basis 下给出的已验证 `route` 与 `signing_keys`，并把 `route.service_id` 与本地已安装的该 current state 当前值逐字比较，再核对每个 `foci[].token_endpoint` 的 origin 落在 `route.base_url` 之内；不相等、缺失、stale 或结果窗口已过期时 fail closed（`media_service_binding_uncovered`）。客户端 MUST NOT 自行解析该 service DID 的 method history、witness 记录或 describe，也 MUST NOT 把任意候选 origin 的自报当作 route。服务器、联邦接收方与独立审计者按各自角色继续执行 DID 权威验证。普通 endpoint 变更不改变 MLS key 持有人，因此不得仅为它强制 rekey。
 - `media_service_decryption_allowed` 或 `plaintext_visible_services` 的 accepted effect 改变媒体明文接收者，但不改变 MLS leaf 集合，因此不推进 `key_access_revision`（[`encryption-and-audit.md` §2.4.1](./encryption-and-audit.md) 只由 membership 推进）。解密媒体的 SFU／MCU 只经 §8.1 取得绑定 call、focus 与 participant 的 frame key，是否向它发布只按当前 accepted policy projection 与 §8.2 三层校验判定。
@@ -175,7 +175,7 @@ Content-Type: application/json
 
 - **Backend token branch**：`backend_kind` 与 `backend_token` 形状 MUST 逐项匹配。`arkret_native` branch 是 closed `{verification_method,payload,signature}` object，其中 `payload` 也是 closed typed object；其余 v1 branch 是非空 string。实现不得使用 `Value`、object-as-JSON-string、先尝试 string 再尝试 object，或任何未登记 fallback。
 - **TTL 短期化**：`backend_token` 和 `participant_binding` 的签发方 MUST 按 `ak.time_tolerance.media_token.v1` 约束实际正寿命。验证端按 `ak.time_tolerance.media_token_remaining.v1` 限定 `expires_at` 减本机当前时间的正剩余量；若载体同时绑定可信签发时刻，还须核验起点超前量与实际签发寿命。不得将接收方的偏差额度用于延长签发寿命或到期宽限；推荐上限 SHOULD ≤ 300s。过期前客户端 MUST 重新兑换；backend token 一旦泄漏在 TTL 内通常不可吊销（除非 backend 提供 revocation list），短 TTL 是工程兜底。
-- **Token issuer DID 锚定**：`ak.realm.media_service` 是 `commit-ordered projection` 单值 current state；`participant_binding.issuer_kid` 的 controller bare DID MUST 逐字等于当前 epoch 唯一 settled `ak.realm.media_service.service_id`，具体 key MUST 命中 §2.1 同一 service 结果 `signing_keys` 中的某个 `verification_method`。current state 缺失、必要证明未就绪、安全确认故障或结果 service 不等时均不可用，不存在多 service 列表或“之一”分支；验签不要求逐 token 在线解析 DID。出现新 service / key epoch、binding invalidation 或该结果窗口过期时重新取得 §2.1 的结果，普通客户端不因此获得 DID 权威验证职责。客户端 MUST 拒绝来自未授权 DID 的 token，错误码 `token_issuer_unauthorised`。该规则把 token 签发权与 Realm policy 锁定，防止任意 service 凭空铸造 join token。
+- **Token issuer DID 锚定**：`ak.realm.settings.update` 是 `commit-ordered projection` 单值 current state；`participant_binding.issuer_kid` 的 controller bare DID MUST 逐字等于当前 epoch 唯一 settled `realm_settings.media_service.service_id`，具体 key MUST 命中 §2.1 同一 service 结果 `signing_keys` 中的某个 `verification_method`。current state 缺失、必要证明未就绪、安全确认故障或结果 service 不等时均不可用，不存在多 service 列表或“之一”分支；验签不要求逐 token 在线解析 DID。出现新 service / key epoch、binding invalidation 或该结果窗口过期时重新取得 §2.1 的结果，普通客户端不因此获得 DID 权威验证职责。客户端 MUST 拒绝来自未授权 DID 的 token，错误码 `token_issuer_unauthorised`。该规则把 token 签发权与 Realm policy 锁定，防止任意 service 凭空铸造 join token。
   - **命名与类型（normative）**：`issuer_kid` 是 issuer **key identifier**，不是 issuer service identifier，因此该字段名不得改成 `issuer_id`。其值 MUST 是带 verification-method fragment 的 DID URL（例如 `did:web:media.example#key-1`）；去掉 `#fragment` 后得到的 service DID 才与当前 epoch 的 `service_id` 做锚定。`service_id` 标识服务主体，`issuer_kid` 标识该主体用于本次签名的具体密钥，二者不可互换。
   - **轮换语义（normative）**：`participant_binding` 只承诺本节定义的九字段，**不**绑定签发时的 media_service epoch。issuer 锚定按**写入 `ak.call.state` 时的当前 epoch** `service_id` 判定（[`call-state.md` §4.1](./call-state.md)），因此一次 media_service 轮换（旧 `service_id` 被移出当前 epoch）即时作废由被移出 service 签发、尚在 TTL 内的在途 binding：reducer MUST 以 `token_issuer_unauthorised` 拒绝其落账，客户端 MUST 重新向当前 epoch service 兑换。此活性窗口受原签发寿命限制，不引入跨 epoch binding 复用；实现 MUST NOT 为旧 epoch binding 增设 grace 接受。
 - **`participant_id` 形态**：作为 SFU-local 短期随机 handle，scope 限 `(call_id, focus_id, sfu_did)`；MUST NOT 携带可关联到长期 actor 身份的可识别信息（与 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) pairwise pseudonym 规则对齐），也不得由可公开重算的主体元组确定性派生。完整 ActorId／完整 EndpointId 与 media 范围的绑定职责由下方 `participant_binding` 的签名承诺承担。
@@ -187,34 +187,34 @@ Content-Type: application/json
 
     ```text
     signing_input =
-      "ak.media.participant_binding.v1" || 0x00 ||
+      "ak.media.participant_binding.v1" || 0x0A ||
       canonical_json({ actor_id, call_id, endpoint, expires_at,
                        focus_id, participant_id, scope_ref, media, issuer_kid })
     ```
 
-    固定 ASCII 域分隔 label 后接单字节 `0x00`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio_enabled,video_enabled,screen_share_enabled}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
+    固定 ASCII 域分隔 label 后接单字节 `0x0A`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio_enabled,video_enabled,screen_share_enabled}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
 
 - 按已登记会话分支核验发送方证明及当前资格，高安全部署使用 Arkret-Session 与 client_session_pop。
 - Actor 在 `scope_ref` 拥有 `ak.call.join` capability；`desired_media` 不超过授权（`ak.call.screen_share` 等子 capability 检查）。
-- Realm policy 允许该 `focus_id`（即 focus 出现在当前 `ak.realm.media_service.foci[]` 中）。
+- Realm policy 允许该 `focus_id`（即 focus 出现在当前 `realm_settings.media_service.foci[]` 中）。
 - 如果 `call_focus` 已存在 `session_focus`，请求的 `focus_id` 必须与其完全一致；不一致 MUST 返回 `focus_mismatch`。
 - call state 允许新 participant；且按分层 predicate 校验该 `(actor_id, endpoint)`：actor 在 `scope_ref` 的 Realm membership 为 `join`、account status 不为 `suspended` / `deactivated` / `erasure_pending`、`endpoint` 的 device grant 未 revoked。
-- `ak.realm.media_service` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。
+- `ak.realm.settings.update` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。
 - 如果 backend 将解密媒体（`media_service_decryption_allowed=true`），在最终释放令牌的同一稳定权威切面 MUST 完整执行 §8.2 的授权、警示、父域撤权屏障与通话专属 MLS 组检查（两者分轴独立，任何一方已覆盖都不能证明另一方已覆盖）：
   - **父域检查（`scope_ref`）**：已启用聊天 MLS 的父域 MUST 已覆盖当前 `key_access_revision`（不处于换钥屏障），落后返回 `mls_governance_binding_stale`；仅当权威确认父域从未启用聊天 MLS 且允许明文时方可跳过父域 MLS 检查；缺行、未同步或前态未决按适用的不可用合同拒绝，不得视作明文或首次。
   - **通话组检查（`{kind:"call", parent_scope, call_id}`）与首腿引导**：主动意图的独立证明要求遵循 [WebRTC 信令](./webrtc-signaling.md) 的 `voluntary` 规则，在 M 核准时按最新名册复核，豁免不改变 nonce、端点认证或建组限制。仅当目标为已接纳的 `ringing` 通话、名册从未入册、通话专属 MLS 组从未创世、完整认证 `ActorId` 等于通话创建者且认证端点与创建发起端一致、且 `join_context.kind="voluntary"` 的主动意图经核验有效（按前述规则应携带独立 `proof` 时必须验签，应省略时必须依可信认证与主动意图上下文核验）时，构成**首腿引导**，此时且仅在此时豁免签发绑定的通话组存在性（邀请、刷新、同账号另一端或名册清空重入均不适用；引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限）。其余一切非引导请求均要求该 Call 的通话专属 MLS 组已存在且已覆盖当前 `call_key_access_revision`，组未创世或覆盖落后统一返回 `mls_governance_binding_stale`；新腿入册后经 Add、Welcome 与当前周期完成入组，通话组已创世且已覆盖当前修订时不得把新腿自身入组完成作为首次领取入册绑定的前提。
 
 ### 3.1 签名 domain label 分离（normative）
 
-媒体路径上的每一类 **Ed25519 签名** MUST 以一个**独立的 ASCII domain 分隔 label** 前缀其 `signing_input`，再接单字节 `0x00` 分隔与该签名覆盖的 canonical bytes。该 label 是签名的安全域分离参数：它把"同一 issuer key 在不同用途上产生的签名"彼此隔离，使任一签名 MUST NOT 被验证方在另一用途下重新解释（cross-protocol / cross-purpose signature confusion）。任何 media service（arkret_native / LiveKit / 第三方）MUST 按本表构造签名，任何客户端 / reducer MUST 按对应 label 重建 `signing_input` 再验签；验证方 MUST 在重建时使用其**期望用途**对应的 label，签名方使用了不匹配 label 即视为验签失败。
+媒体路径上的每一类 **Ed25519 签名** MUST 以一个**独立的 ASCII domain 分隔 label** 前缀其 `signing_input`，再接单字节 `0x0A` 分隔与该签名覆盖的 canonical bytes。该 label 是签名的安全域分离参数：它把"同一 issuer key 在不同用途上产生的签名"彼此隔离，使任一签名 MUST NOT 被验证方在另一用途下重新解释（cross-protocol / cross-purpose signature confusion）。任何 media service（arkret_native / LiveKit / 第三方）MUST 按本表构造签名，任何客户端 / reducer MUST 按对应 label 重建 `signing_input` 再验签；验证方 MUST 在重建时使用其**期望用途**对应的 label，签名方使用了不匹配 label 即视为验签失败。
 
 v1 Ed25519 媒体签名点与其 label 常量（逐字节 ASCII）：
 
 | 签名点 | domain label 常量 | signing_input 覆盖 | 定义处 |
 | --- | --- | --- | --- |
-| `participant_binding.signature` | `ak.media.participant_binding.v1` | `label \|\| 0x00 \|\| canonical_json({actor_id, call_id, endpoint, expires_at, focus_id, participant_id, scope_ref, media, issuer_kid})`（九字段，见 §3） | §3（已字节锁，本节仅引用，不改） |
-| `backend_token.signature`（`backend_kind="arkret_native"`） | `ak.media.backend_token.v1` | `label \|\| 0x00 \|\| canonical_json(backend_token.payload)` | [`bindings/arkret-native.md` §2](./bindings/arkret-native.md) |
-| `sfu_signature.signature`（签名输入投影 `ak.schema.media_sfu_answer_binding.v1`，`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x00 \|\| canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
+| `participant_binding.signature` | `ak.media.participant_binding.v1` | `label \|\| 0x0A \|\| canonical_json({actor_id, call_id, endpoint, expires_at, focus_id, participant_id, scope_ref, media, issuer_kid})`（九字段，见 §3） | §3（已字节锁，本节仅引用，不改） |
+| `backend_token.signature`（`backend_kind="arkret_native"`） | `ak.media.backend_token.v1` | `label \|\| 0x0A \|\| canonical_json(backend_token.payload)` | [`bindings/arkret-native.md` §2](./bindings/arkret-native.md) |
+| `sfu_signature.signature`（签名输入投影 `ak.schema.media_sfu_answer_binding.v1`，`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x0A \|\| canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
 
 约束细则：
 
@@ -268,7 +268,7 @@ P2P 起步的通话在并发参与者 > 2 时 MUST 收敛到 SFU（normative 触
 
 SFU MUST verify:
 
-- Realm media service policy allows this `(focus_id, service_id)` 组合（即 focus 出现在当前 `ak.realm.media_service.foci[]`）。
+- Realm media service policy allows this `(focus_id, service_id)` 组合（即 focus 出现在当前 `realm_settings.media_service.foci[]`）。
 - actor has `ak.call.join`（capability registry canonical 命名，参见 [`../authz/capabilities.md`](../authz/capabilities.md) §5）。
 - actor/device is not revoked。
 - call state accepts new participants。
@@ -276,7 +276,7 @@ SFU MUST verify:
 
 客户端 MUST 校验：
 
-- token issuer service DID 出现在当前 `ak.realm.media_service.service_id` / `foci[].token_endpoint` 锚定的 service DID 列表；
+- token issuer service DID 出现在当前 `realm_settings.media_service.service_id` / `foci[].token_endpoint` 锚定的 service DID 列表；
 - token exchange 响应的 `participant_binding.signature` 通过；
 - backend 通知 "X 加入会议" 时携带的 `participant_id` 与 call roster 已确认活跃集合 中的 participant value 一致（见 §7 cross-check）。
 
@@ -346,16 +346,16 @@ Conformance vectors for the full media binding framework：
 
 ### 8.2 治理绑定（normative）
 
-**独立分轴与三时点模型**：`ak.realm.media_service` declares SFU existence; `plaintext_visible_services` grants decryption authority; Event kind `ak.realm.policy_bundle` 的 payload path `media_service_decryption_allowed=true` carries the boolean toggle — 三者与适用的父域／通话组 MLS 屏障 MUST 同时成立才能让 media service 解密。**父域（`scope_ref`）负责成员与撤权屏障，通话专属 MLS 组（`{kind:"call", parent_scope, call_id}`）负责通话密钥；任何一方的覆盖版本都不能证明另一方已覆盖。签发参与者绑定、名册接纳和实际放行媒体／采集启动是三个不同的时点**，成员移除、换钥或授权变化与本次操作串行，不得沿用早先预检结果。纯转发（不引入服务解密权限）不执行服务解密专属门禁，通话自身的 SFrame、成员资格、终态与密钥隔离规则仍执行。
+**独立分轴与三时点模型**：`ak.realm.settings.update` 的 `settings.media_service` 声明 SFU，`settings.plaintext_visible_services` 声明明文可见服务，`settings.policy_components.media_service_decryption_allowed=true` 显式开启媒体解密 — 三者与适用的父域／通话组 MLS 屏障 MUST 同时成立才能让 media service 解密。**父域（`scope_ref`）负责成员与撤权屏障，通话专属 MLS 组（`{kind:"call", parent_scope, call_id}`）负责通话密钥；任何一方的覆盖版本都不能证明另一方已覆盖。签发参与者绑定、名册接纳和实际放行媒体／采集启动是三个不同的时点**，成员移除、换钥或授权变化与本次操作串行，不得沿用早先预检结果。纯转发（不引入服务解密权限）不执行服务解密专属门禁，通话自身的 SFrame、成员资格、终态与密钥隔离规则仍执行。
 
 `media_service_decryption_allowed=true` **不**是一个可单独由 SFU 服务自报或客户端配置的开关。对需要服务解密的请求，在最终释放令牌、实际允许媒体和接纳采集启动各自的稳定权威切面，MUST 同时复核当前授权、服务身份、有效期、策略、`media_plaintext` 与下列 MLS 状态，否则客户端 MUST 拒绝加入会议、SFU MUST 拒绝放行媒体：
 
-1. **进入 `ak.realm.policy_bundle`**：`media_service_decryption_allowed=true` MUST 由一条 `ak.realm.policy_bundle` 显式写入，受 capability `ak.policy.manage` 控制；当前 accepted bundle 未包含该开关时 MUST 视为未开启。
+1. **进入 `ak.realm.settings.update`**：`media_service_decryption_allowed=true` MUST 由一条 `ak.realm.settings.update` 显式写入，受 capability `ak.policy.manage` 控制；当前 accepted bundle 未包含该开关时 MUST 视为未开启。
 2. **进入 `plaintext_visible_services`**：解密媒体的 SFU / MCU service DID MUST 在 Realm policy 的 `plaintext_visible_services[]`（或等价 media plaintext service policy）中显式列出，且该条目的机器可判定 `data_classes[]` MUST 包含 `media_plaintext`。自由文本 `purposes` 只作解释，MUST NOT 单独授权明文。仅出现在 `media_services[]`、仅在 `purposes` 中声称媒体处理用途，或未获 `media_plaintext` data class 的服务 MUST 被视为禁止解密媒体的 SFU；其试图协商解密角色时 MUST 返回 `media_plaintext_service_not_authorised`。
 3. **父域与通话专属 MLS 组独立覆盖**：前两条规则的策略授权只取自当前 accepted policy projection，不进入 `key_access_revision`。在各自权威切面 MUST 分别核验：
    - **父域撤权屏障**：已启用聊天 MLS 的父域 MUST 已覆盖其当前 `key_access_revision`；只有权威确认父域从未启用聊天 MLS 且允许明文时才可跳过父域 MLS 检查；缺行、未同步或无法确认前态按适用的不可用合同拒绝，不得视作明文或首次；父域覆盖落后返回 `mls_governance_binding_stale`。
    - **通话专属组覆盖、首腿引导与实际媒体放行**：在令牌签发切面，仅 §3 定义的创建者原发起端 `ringing` 首次主动建会（首腿引导）可豁免通话组尚未创世；任何非引导令牌请求（含第二腿、邀请、刷新、同主体另一端点、名册清空重入）均要求本 Call 的 `{kind:"call", parent_scope, call_id}` 组已创世且覆盖当前 `call_key_access_revision`，组未创世或覆盖落后返回 `mls_governance_binding_stale`（刷新另须命中活跃的精确绑定且不得扩权）。**首腿引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限**：媒体后端在实际放行媒体或取帧密钥前 MUST 验证对应活跃腿、有效租约以及已创世且已覆盖当前修订的本通话 MLS 组，通话组未完成创世或处于换钥屏障时 MUST 零媒体放行；frame key 只从本通话当前获准周期导出。服务录制或转写 Start 无引导例外（见 [`call-state.md` §5](./call-state.md#5-录制与转写)）：权威确认通话组不存在时以 `failed_precondition` 零写入拒绝，任一适用 MLS 轴落后以 `mls_governance_binding_stale` 零写入拒绝，不得借用父群或同父域另一通电话的周期。
-4. **Downgrade 攻击拒绝**：从 `media_service_decryption_allowed=false` 切换到 `true`（或反向）MUST 走 `ak.realm.policy_bundle` 正常路径并伴随客户端 UI 显著二次确认；UI 未展示警示或用户未完成二次确认时 MUST 在发放 join token / media key 前拒绝（`media_plaintext_warning_required`）。不允许 SFU 直接以 OOB 控制信号宣告自己已"获得解密权"。该切换不推进 `key_access_revision`：SFU 不是 MLS leaf，只取得按 §8.1 绑定 call／focus／participant 的 frame key；切换 accepted 前客户端沿用旧 policy 视图并禁止按 OOB 字段提前授权。
+4. **Downgrade 攻击拒绝**：从 `media_service_decryption_allowed=false` 切换到 `true`（或反向）MUST 走 `ak.realm.settings.update` 正常路径并伴随客户端 UI 显著二次确认；UI 未展示警示或用户未完成二次确认时 MUST 在发放 join token / media key 前拒绝（`media_plaintext_warning_required`）。不允许 SFU 直接以 OOB 控制信号宣告自己已"获得解密权"。该切换不推进 `key_access_revision`：SFU 不是 MLS leaf，只取得按 §8.1 绑定 call／focus／participant 的 frame key；切换 accepted 前客户端沿用旧 policy 视图并禁止按 OOB 字段提前授权。
 **Conformance negative vector** `ak.vector.webrtc.media_plaintext_downgrade.v1` 必须覆盖：(a) 当前 accepted policy 未授权 `media_service_decryption_allowed` ⇒ 拒绝加入；(b) SFU 未列入 `plaintext_visible_services` 而协商解密 ⇒ 拒绝媒体；(c) UI 未显示警示 ⇒ 拒绝加入；(d) 父域聊天 MLS 与通话专属 MLS 独立覆盖、首腿引导资格（错端／邀请／刷新／空名册重入／第二腿抢跑均拒绝）、引导后建组前零媒体交付，以及服务采集缺组 `failed_precondition` 与跨轴落后 `mls_governance_binding_stale` 零写入拒绝。
 
 实际效果：SFU / MCU 不能在 MLS transcript 之外单独变更为可解密媒体的一方。任何看起来“切换成功”但未被当前 accepted policy 授权的状态都是 attack，必须 fail closed。

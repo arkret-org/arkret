@@ -115,7 +115,7 @@ class GovernorLeave(unittest.TestCase):
         check.validate(fact)
         transcript = dict(context="ak.event_proof.v1", event_digest=digest(body),
                           actor_id=governor, verification_method=SERVICE_VM, created_at=body["created_at"])
-        signature = signer.sign(jcs(transcript))
+        signature = signer.sign(b"ak.event_proof.v1\n" + jcs(transcript))
         proof = dict(verification_method=SERVICE_VM, created_at=body["created_at"],
                      signature=b64u(signature))
         validator("event-envelope").validate(dict(body, event_id=event_id, producer_proof=proof))
@@ -132,7 +132,7 @@ class GovernorLeave(unittest.TestCase):
                     set(event["payload"]) != {"call_id", "roster_delta"}):
                 return False
             try:
-                Ed25519PublicKey.from_public_bytes(unb64(public)).verify(raw, jcs(transcript))
+                Ed25519PublicKey.from_public_bytes(unb64(public)).verify(raw, b"ak.event_proof.v1\n" + jcs(transcript))
             except InvalidSignature:
                 return False
             return True

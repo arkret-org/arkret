@@ -142,12 +142,10 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
         source = (ROOT / "tools/artifact_lint/runner.py").read_text(encoding="utf-8")
         self.assertIn("check_detached_object_signature_registration(lint)", source)
 
-    def test_native_custody_context_cannot_be_rebound_to_another_domain(self) -> None:
-        for name in ("admission", "offer", "confirmation"):
-            definition="realm_actor_content_backup_"+name+"_signature"
-            def mutate(document, definition=definition):
-                document["signature_schema"]["$defs"][definition]["$ref"]="#/$defs/realm_actor_material_signature"
-            with self.subTest(name=name):self.assert_red(mutate,"native detached branch")
+    def test_manager_context_cannot_be_rebound_to_another_domain(self):
+        def mutate(document):
+            document["signature_schema"]["$defs"]["realm_actor_manager_acceptance_signature"]["$ref"] = "#/$defs/realm_actor_material_signature"
+        self.assert_red(mutate, "native detached branch")
 
 
 if __name__ == "__main__":

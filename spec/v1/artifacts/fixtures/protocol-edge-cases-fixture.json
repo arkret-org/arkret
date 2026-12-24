@@ -28,7 +28,7 @@
     "ak.vector.device_pairing.code_claim.v1",
     "ak.vector.device_pairing.challenge_transcript.v1",
     "ak.vector.device_pairing.accepted_device_attestation.v1",
-    "ak.vector.sync.window_start_basis.v1",
+    "ak.vector.sync.stream_isolation.v1",
     "ak.vector.sync.stream_scan_permitted_range.v1",
     "ak.vector.sync.stream_enumeration_no_starvation.v1",
     "ak.vector.sync.committed_event_view_integrity.v1",
@@ -1709,7 +1709,6 @@
         "claim_unfinalized_request",
         "claim_consumed_code",
         "claim_current_device_gate_allow",
-        "claim_current_device_gate_revocation_pending",
         "claim_current_device_gate_revoked",
         "claim_current_device_gate_generation_mismatch",
         "claim_current_device_gate_receipt_mismatch_or_expired",
@@ -1764,7 +1763,6 @@
         "exceeding the per-caller-device, per-AccountId or per-service rate budget returns rate_limited; those transport buckets neither replace nor reset the exact-request failure budget",
         "the Station TCB verifies an active Standard human SessionGrant and exact HTTP DPoP JTI, applies all transport buckets, and obtains a fresh current-device decision before it performs any pairing-code lookup",
         "the private current-device decision compares both expected selectors from the signed device_binding against its locked durable current projection; the SessionGrant snapshot alone never authorizes claim",
-        "revocation_pending, revoked, authority_mismatch, generation_mismatch, decision mismatch or staleness, and internal unavailability all fail closed before pending lookup with no code-dependent disclosure and no request-id failure-budget write",
         "only the pairing authority reads its single gate-side pending and abuse ledger; private current-device validation never reads or mirrors pairing state",
         "only a failure after an exact retained request is located can create or increment the ledger row keyed by device_pairing_request_id; an unknown request id or a code that resolves to no exact request creates no row",
         "the first nine counted failures leave staged or ready_for_claim unchanged, while the tenth count, pending-to-expired transition, code consumption and bounded tombstone are one durable transaction",
@@ -1826,64 +1824,58 @@
       }
     },
     {
-      "case_id": "per_stream_window_start_basis",
-      "name": "per_stream_window_start_basis",
-      "vector_id": "ak.vector.sync.window_start_basis.v1",
-      "basis": "realm_sync_entry.streams[].window_start_basis, evaluated once per stream_ref and never inherited from a sibling stream of the same Realm bucket",
+      "case_id": "per_stream_isolation",
+      "name": "per_stream_isolation",
+      "vector_id": "ak.vector.sync.stream_isolation.v1",
+      "basis": "Account frame stream validation after envelope authentication",
       "variants": [
-        "realm_stream_after_committed_prefix",
-        "realm_stream_position_zero_no_basis",
-        "sidecar_stream_starts_at_nonzero_readable_floor",
-        "sidecar_stream_missing_security_context",
-        "realm_display_preview_only_present",
-        "start_after_zero_limited_false_missing_basis",
-        "signed_snapshot_row_head_floor_or_tail_invalid",
-        "verified_scan_full_genesis_to_head",
-        "scan_starts_above_zero_floor",
-        "basis_unavailable_after_cursor_expiry"
+        "healthy",
+        "limited_gap",
+        "unsigned_tail",
+        "undeclared_gap",
+        "equivocation"
       ],
       "expected": {
-        "realm_stream_after_committed_prefix": "verified_window_start",
-        "realm_stream_position_zero_no_basis": "verified_window_start_without_basis",
-        "sidecar_stream_starts_at_nonzero_readable_floor": "preview_only_for_that_stream_only",
-        "sidecar_stream_missing_security_context": "preview_only_for_that_stream_only",
-        "realm_display_preview_only_present": "every_nonzero_start_without_exact_basis_stays_preview_only",
-        "start_after_zero_limited_false_missing_basis": "preview_only_for_that_stream_only",
-        "signed_snapshot_row_head_floor_or_tail_invalid": "reject_entire_account_frame_without_aggregate_cursor_advance",
-        "verified_scan_full_genesis_to_head": "may_clear_preview_without_typed_current_reconstruction",
-        "scan_starts_above_zero_floor": "cannot_clear_preview",
-        "basis_unavailable_after_cursor_expiry": "realm_state_snapshot_unavailable"
+        "healthy": "install",
+        "limited_gap": "install",
+        "unsigned_tail": "isolate",
+        "undeclared_gap": "isolate",
+        "equivocation": "freeze"
       },
       "assertions": [
-        "one frame carries mixed Realm and Sidecar window starts and each stream states its own coverage",
-        "state_at_window_start is display context and MUST NOT clear any stream preview_only",
-        "a position-0 start has no basis and verifies from genesis; every basis carries anchor_position and anchor_commit_id naming the committed prefix of that stream the state is valid after",
-        "a nonzero start missing exact basis MUST be preview_only regardless of limited",
-        "a window starting exactly at a nonzero caller readable floor has no basis and is preview_only; the floor itself is verified through scan readable_floor without requiring position 0",
-        "a snapshot, row, head, floor or tail verification failure rejects the whole Account frame and leaves its aggregate cursor unchanged; preview_only remains a per-stream display state",
-        "a scan clears preview only with the complete continuous position-0-to-target-head chain and cannot build typed current",
-        "the exact signed snapshot remains available to the same authorized account for the actual Account stream cursor lifetime from issued_at through expires_at, at most 7 days; expiry does not require a new wire field"
+        "Persist healthy streams, degraded targets and the aggregate cursor atomically.",
+        "Never acknowledge one-shot deliveries by cursor movement."
       ],
       "given": {
-        "realm_stream_after_committed_prefix": [
-          1,
+        "healthy": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "limited_gap": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "unsigned_tail": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "undeclared_gap": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "equivocation": [
+          true,
+          false,
+          false,
           true
-        ],
-        "realm_stream_position_zero_no_basis": [
-          0,
-          false
-        ],
-        "sidecar_stream_starts_at_nonzero_readable_floor": [
-          4,
-          false
-        ],
-        "sidecar_stream_missing_security_context": [
-          4,
-          false
-        ],
-        "start_after_zero_limited_false_missing_basis": [
-          1,
-          false
         ]
       }
     },

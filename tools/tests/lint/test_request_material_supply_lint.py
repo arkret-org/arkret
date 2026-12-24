@@ -100,26 +100,12 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
             errors,
         )
 
-    def test_caller_signed_referenced_union_branches_are_client_local(self) -> None:
-        # Recovery's R and Rotation's local artifact remain caller-authored.
-        # Continue has only the Rotation artifact after the Recovery merge.
-        errors = self._run()
-        self.assertFalse(
-            [
-                error
-                for error in errors
-                if "ak.self.security_transaction.command.continue.v1" in error
-                and "client_attestation.artifact" in error
-            ],
-            errors,
-        )
-
     def test_referenced_create_union_branches_retain_supply_requirements(self) -> None:
         # The live create union references Recovery's single signed R and the
         # independent Rotation create branch. A required server artifact in
         # one branch cannot be hidden by the other caller-authored branch.
         def mutate(schema):
-            branch = schema["$defs"]["security_rotation_create_request_body"]
+            branch = schema["$defs"]["recovery_create_request_body"]
             branch["required"].append("unregistered_attestation")
             branch["properties"]["unregistered_attestation"] = {"type": "object"}
 

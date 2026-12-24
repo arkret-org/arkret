@@ -25,13 +25,13 @@ class CeremonyComposition(unittest.TestCase):
             self.assertFalse(validator.is_valid({k: v for k, v in scope.items() if k != missing}))
         self.assertFalse(validator.is_valid(dict(scope, match_kind="children")))
 
-    def test_forward_table_deduplicates_history_but_rechecks_each_use(self):
-        from tools.generators.lib.content_backup_source import expand_forward_sources
+    def test_forward_table_requires_a_single_verified_producer(self):
+        from tools.generators.lib.forward_resolution import expand_forward_sources
         source = dict(service_resolution_index=0)
         first = dict(service_id="H", version="one")
         second = dict(service_id="H", version="two")
         body = dict(submission_kind="authority_forward", service_resolutions=[first],
-                    content_backup_sources=[source, source], producer_device_evidence=source)
+                    producer_device_evidence=source)
         calls = []
 
         def verify(entry):
@@ -44,19 +44,16 @@ class CeremonyComposition(unittest.TestCase):
 
         def stable(request):
             expanded = expand_forward_sources(request, verify, authorize)
-            del expanded["producer_device_evidence"]
+            
             return canonical(expanded)
 
         expected = stable(body)
-        self.assertEqual(calls, ["one", "origin_resolution", "origin_resolution", "service_resolution"])
+        self.assertEqual(calls, ["one", "service_resolution"])
         refreshed = dict(body, service_resolutions=[first, second],
                          producer_device_evidence=dict(service_resolution_index=1))
-        self.assertEqual(stable(refreshed), expected)
-        self.assertNotEqual(stable(dict(body, service_resolutions=[second])), expected)
         for bad in (dict(refreshed, service_resolutions=[first, dict(first)]),
                     dict(body, service_resolutions=[first, second]),
                     dict(body, service_resolutions=[]),
-                    dict(refreshed, content_backup_sources=[dict(service_resolution_index=1)]),
                     dict(body, submission_kind="committed_replication"),
                     *(dict(body, producer_device_evidence=dict(service_resolution_index=i))
                       for i in (-1, True, 1, "0"))):
@@ -145,7 +142,7 @@ class CeremonyComposition(unittest.TestCase):
 
     def test_direct_forward_digest_preserves_dictionary_and_all_four_events(self):
         from copy import deepcopy
-        from tools.generators.lib.content_backup_source import direct_device_forward_digest, verify_direct_forward
+        from tools.generators.lib.forward_resolution import direct_device_forward_digest, verify_direct_forward
 
         # Exercise the projection independently of schema and native-history tests.
         forward = "direct_conversation_founding_forward"
@@ -351,25 +348,6 @@ class CeremonyComposition(unittest.TestCase):
         self.assertFalse(validator.is_valid(signal))
         self.assertFalse(validator.is_valid(dict(frames["events_data"], delivery_authority=authority)))
 
-    def test_rotation_create_retains_commitments_without_echoing_plan(self):
-        path = ARTIFACTS / "schemas/security-transaction.schema.json"
-        create = schema_validator(path, "#/$defs/security_transaction_create_response_body")
-        resource = schema_validator(path, "#/$defs/security_rotation_transaction")
-        token = "01964137-0000-7000-8000-000000000001"
-        response = dict(
-            transaction_id="ak:transaction:" + token, kind="security_rotation",
-            account_id=dict(principal_id="ak:did_core:web:alice.example",
-                            station_id="ak:did_core:web:station.example"),
-            authorizing_device_id="ak:device:" + token, accepted_steps=[],
-            created_at="2026-12-16T00:00:00.000Z", expires_at="2026-12-16T00:01:00.000Z",
-            request_digest="sha256:" + "1"*64, prepared_plan_digest="sha256:" + "2"*64,
-        )
-        create.validate(response)
-        self.assertFalse(resource.is_valid(response))
-        self.assertFalse(create.is_valid(dict(response, prepared_plan={})))
-        for field in ("request_digest", "prepared_plan_digest", "authorizing_device_id"):
-            self.assertFalse(create.is_valid({k: v for k, v in response.items() if k != field}))
-
     def test_route_templates_have_no_overlapping_method_and_path(self):
         catalog = artifact("registry/contract-registry.json")["operation_registry"]
         seen = []
@@ -397,7 +375,7 @@ class CeremonyComposition(unittest.TestCase):
         )
         registry = artifact("registry/proof-context-registry.json")
         row = next(r for r in registry["contexts"] if r["context"] == "ak.event_proof.v1")
-        self.assertEqual(row["preimage_construction"], "jcs_binding_object")
+        self.assertEqual(row["preimage_construction"], "domain_prefixed_jcs")
         signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         key_id = "did:key:z" + base58btc_encode(
             b"\xed\x01" + signer.public_key().public_bytes_raw()).removeprefix("z")
@@ -417,7 +395,7 @@ class CeremonyComposition(unittest.TestCase):
                                actor_id=body["actor_id"], **proof)
                 required = {field for field in row["binding_fields"] if not field.endswith("?")}
                 self.assertLessEqual(required, set(binding))
-                message = canonical_json(binding).encode()
+                message = b"ak.event_proof.v1\n" + canonical_json(binding).encode()
                 signature = signer.sign(message)
                 proof["signature"] = base64.urlsafe_b64encode(signature).decode().rstrip("=")
                 event_id = "ak:event:" + base64.urlsafe_b64encode(b"\x01" + digest).decode()
@@ -426,6 +404,6 @@ class CeremonyComposition(unittest.TestCase):
                 for changed in (dict(binding, context=kind), dict(binding, event_digest="sha256:" + "0"*64),
                                 {k: v for k, v in binding.items() if k != "event_digest"}):
                     with self.assertRaises(InvalidSignature):
-                        signer.public_key().verify(signature, canonical_json(changed).encode())
+                        signer.public_key().verify(signature, b"ak.event_proof.v1\n" + canonical_json(changed).encode())
                 with self.assertRaises(InvalidSignature):
                     signer.public_key().verify(bytes([signature[0] ^ 1]) + signature[1:], message)

@@ -59,14 +59,14 @@ WebRTC 信令会暴露设备、网络和媒体能力。所有信令 MUST：
 - `ak.call.record`
 - `ak.call.transcribe`
 - `ak.call.moderate` —— 主持 / 管理操作，含对全体结束 call。v1 不注册独立的 `call.end_for_all`，end-for-all 由 `ak.call.moderate` 授权。
-- `ak.realm.media_service`
+- `ak.realm.settings.update`
 
 默认规则：
 
 - offer / answer / candidate / invite / focus_join 发送、push 响铃与媒体 token 签发都 MUST 在服务端解析到同一父域的 accepted `ak.call.create` 后才可执行；裸 `call_id` 不能创建会话占位。
 - Realm 成员不自动拥有 `ak.call.record`。
 - `ak.call.screen_share` SHOULD 独立授权。
-- `ak.realm.media_service` 只应授予管理员或受信服务。
+- `ak.realm.settings.update` 只应授予管理员或受信服务。
 - 治理站按父域核对入会资格。普通 Realm 核对当前 join 和有效授权，Sidecar 核对主人或已完成当前世代握手的 Agent、join 和 signal.send 权限。两者均要求账号、端点和授权仍有效。
 - `signal_kind=invite` 的产品准入按 §3b 执行，并 MUST 通过 [`identity/consent-model.md` §6.2](../identity/consent-model.md) 的 `voice_call` / `video_call` consent gate；服务端投递、目标客户端响铃 UI 与 media token 签发都不得仅信任发起方 preflight。
 - 外部 guest 加入必须通过 invite 或 meeting-specific guest grant。
@@ -171,7 +171,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 
 ## 4. ICE Server Discovery
 
-客户端向当前账号归属 Station 获取本设备的 ICE servers。媒体服务本身的 multi-focus 声明（`ak.realm.media_service`）见 [`media-service-binding.md` §2](./media-service-binding.md)。
+客户端向当前账号归属 Station 获取本设备的 ICE servers。媒体服务本身的 multi-focus 声明（`ak.realm.settings.update`）见 [`media-service-binding.md` §2](./media-service-binding.md)。
 
 ### 4.1 ICE Config Endpoint
 

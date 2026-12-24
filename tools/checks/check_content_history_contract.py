@@ -321,10 +321,8 @@ class ContentHistoryContractTest(unittest.TestCase):
         item["exporter_secret"] = "A" * 43
         self.invalid("content-encryption.schema.json#/$defs/content_epoch_root", item)
         value = copy.deepcopy(k["envelope"])
-        # Array cardinality for backups depends on the separately verified producer.
-        value["encryption_context"]["protection"]["backup_ids"] = []
         self.validate("encrypted-envelope.schema.json", value)
-        value["encryption_context"]["protection"]["root_refs"] = []
+        del value["encryption_context"]["root_ref"]
         self.invalid("encrypted-envelope.schema.json", value)
 
     def test_recovery_roster_requires_key_projection_only_on_recovery_pages(self):
@@ -590,12 +588,12 @@ class ContentHistoryContractTest(unittest.TestCase):
         f = self.fixture["root_backup"]; actor = f["envelope"]["actor_id"]; signer = Ed25519PrivateKey.from_private_bytes(bytes([211]) * 32)
         current = {"actor_id": actor, "device_id": "ak:device:019a0000-0000-7000-8000-000000000002", "generation": 2, "authorized_generation": 2,
                    "verification_method": "did:key:z6Mknew#device", "public_key_base64url": b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)), "lifecycle": "active", "now": "2026-11-08T00:01:00.000Z"}
-        source = {"subject_actor_id": actor, "reference": self.fixture["hpke_grant"]["grant"]["history_cut"], "protection": self.fixture["kat"]["envelope"]["encryption_context"]["protection"]}
+        source = {"subject_actor_id": actor, "reference": self.fixture["hpke_grant"]["grant"]["history_cut"], "root_refs": [self.fixture["kat"]["envelope"]["encryption_context"]["root_ref"]]}
         proof = {"schema": "ak.schema.key_backup_unlock_proof.v1", "kind": "current_device", "account_id": actor["account_id"], "requesting_device_id": current["device_id"],
                  "backup_kind": "content_epoch_root_deposit", "ciphertext_digest": ciphertext_digest(f["envelope"]),
                  **{k: f["envelope"][k] for k in ("backup_id", "series_id")}, "challenge_token": "A" * 22, "challenge": "A" * 43,
                  "audience": "https://example.test", "service_id": actor["account_id"]["station_id"], "issued_at": "2026-11-08T00:00:00.000Z", "expires_at": "2026-11-08T00:04:00.000Z",
-                 "content_history": {"source": source["reference"], "root_refs": source["protection"]["root_refs"]}, "signature_proof": {"verification_method": current["verification_method"], "signature_algorithm": "Ed25519"}}
+                 "content_history": {"source": source["reference"], "root_refs": source["root_refs"]}, "signature_proof": {"verification_method": current["verification_method"], "signature_algorithm": "Ed25519"}}
         proof["signature_proof"]["signature"] = b64(signer.sign(b"ak.key_backup_unlock_proof_signature.v1\n" + jcs(proof)))
         challenge = {k: v for k, v in proof.items() if k not in ("schema", "kind", "signature_proof")}
         return proof, challenge, current, source
@@ -617,7 +615,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         for field, value in (("challenge", "C" * 42 + "A"), ("ciphertext_digest", "sha256:" + "0" * 64), ("requesting_device_id", self.fixture["kat"]["content_context"]["producer"]["endpoint"]["device_id"])):
             altered = copy.deepcopy(proof); altered[field] = value
             with self.assertRaises(ValueError): authorize_history_read(altered, challenge, current, source, envelope)
-        altered = copy.deepcopy(source); altered["protection"]["root_refs"] = []
+        altered = copy.deepcopy(source); altered["root_refs"] = []
         with self.assertRaises(ValueError): authorize_history_read(proof, challenge, current, altered, envelope)
         expired = copy.deepcopy(current); expired["now"] = "2026-11-08T00:05:00.000Z"
         with self.assertRaises(ValueError): authorize_history_read(proof, challenge, expired, source, envelope)
@@ -823,7 +821,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         reused = copy.deepcopy(inventory); reused["replacement"]["signature_key_base64url"] = self.fixture["kat"]["content_context"]["producer"]["signature_key_base64url"]
         results = [{"state": "rekeyed", "effective_scope": x["effective_scope"], "genesis_event_id": x["genesis_event_id"], "winning_commit": inventory["pcr_cut"],
                     "remaining_old_leaf_count": 0, "root_refs": [self.fixture["kat"]["content_context"]["root_ref"]],
-                    "backup_ids": self.fixture["kat"]["envelope"]["encryption_context"]["protection"]["backup_ids"]} for x in inventory["entries"]]
+                    } for x in inventory["entries"]]
         value = {"inventory_digest": original, "scope_cleanups": results}; self.validate("content-encryption.schema.json#/$defs/cleanup_inventory", value)
         self.assertTrue(cleanup_digest(inventory, results).startswith("sha256:"))
         for rows in (results[:-1], list(reversed(results)), [results[0], results[0]]):
@@ -1083,7 +1081,7 @@ class ScopeRetirementContractTest(unittest.TestCase):
             self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', project_self_delivery(self.kat['self_deliveries'][state]))
             self.verify(cleanup)
             self.assertEqual(signing_bytes(cleanup['retirement_proof']).hex(), self.kat[state + '_signing_hex'])
-            for field, value in [('root_refs', ['sha256:' + '0' * 64]), ('backup_ids', ['unrelated']),
+            for field, value in [('root_refs', ['sha256:' + '0' * 64]),
                                   ('winning_commit', self.inventory['pcr_cut'])]:
                 self.invalid('content-encryption.schema.json#/$defs/scope_cleanup', {**cleanup, field: value})
 

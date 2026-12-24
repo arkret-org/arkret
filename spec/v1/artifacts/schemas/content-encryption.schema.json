@@ -490,45 +490,6 @@
         }
       ]
     },
-    "protection": {
-      "type": "object",
-      "required": [
-        "root_refs",
-        "blob_refs",
-        "backup_ids"
-      ],
-      "properties": {
-        "root_refs": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
-          },
-          "maxItems": 256,
-          "uniqueItems": true,
-          "minItems": 1
-        },
-        "blob_refs": {
-          "type": "array",
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-          },
-          "maxItems": 256,
-          "uniqueItems": true
-        },
-        "backup_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "./key-backup.schema.json#/properties/backup_id"
-          },
-          "maxItems": 256,
-          "uniqueItems": true,
-          "minItems": 0,
-          "description": "Required array. Apply content-history section 3 by verified producer and effective scope. Empty for Owned Agent in Collaboration Realm or Direct. Human and Realm Actor roots require durable backup references. Sidecar Agent deposits depend on owner recovery policy."
-        }
-      },
-      "additionalProperties": false
-    },
     "history_request": {
       "type": "object",
       "required": [
@@ -651,8 +612,7 @@
             "genesis_event_id",
             "winning_commit",
             "remaining_old_leaf_count",
-            "root_refs",
-            "backup_ids"
+            "root_refs"
           ],
           "properties": {
             "state": {
@@ -680,16 +640,6 @@
               "minItems": 1,
               "uniqueItems": true,
               "maxItems": 256
-            },
-            "backup_ids": {
-              "type": "array",
-              "items": {
-                "$ref": "./key-backup.schema.json#/properties/backup_id"
-              },
-              "minItems": 0,
-              "uniqueItems": true,
-              "maxItems": 256,
-              "description": "Required array. Apply content-history section 3 by verified producer and effective scope. Empty for Owned Agent in Collaboration Realm or Direct. Human and Realm Actor roots require durable backup references. Sidecar Agent deposits depend on owner recovery policy."
             }
           },
           "additionalProperties": false
@@ -798,87 +748,6 @@
         },
         "origin_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
-        }
-      },
-      "additionalProperties": false
-    },
-    "backup_source_attestation": {
-      "type": "object",
-      "required": [
-        "event_id",
-        "producer_verification_method",
-        "producer_signature",
-        "producer",
-        "effective_scope",
-        "destination_service_id",
-        "protections_digest",
-        "verification_method",
-        "attested_at",
-        "expires_at",
-        "signature"
-      ],
-      "properties": {
-        "event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "producer_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "producer_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-          "maxLength": 86
-        },
-        "producer": {
-          "$ref": "#/$defs/endpoint",
-          "properties": {
-            "endpoint": {
-              "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
-            }
-          }
-        },
-        "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-        },
-        "destination_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "protections_digest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "attested_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Origin backup-keeper statement for a Human Account Device over the exact complete original Event and registered protection slots. The issuer verifies native accepted root storage, sufficient recipient and permanent retention from first PUT; a signer-only proof or copied ciphertext cannot issue this statement. The statement grants no writer, membership, read or migration authority. Time checks: ak.time_tolerance.content_backup.v1. Applies ak.time_tolerance.content_backup_commit.v1, ak.time_tolerance.content_backup_replay.v1."
-    },
-    "backup_source": {
-      "type": "object",
-      "required": [
-        "attestation",
-        "service_resolution_index"
-      ],
-      "properties": {
-        "attestation": {
-          "$ref": "#/$defs/backup_source_attestation"
-        },
-        "service_resolution_index": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 2,
-          "description": "Zero-based index into the authenticated request service_resolutions array. Resolve and validate the exact Station version before use."
         }
       },
       "additionalProperties": false

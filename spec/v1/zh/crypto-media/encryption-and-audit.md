@@ -186,12 +186,7 @@ v1 没有任何例外：不存在只用 `(realm_id, principal_id)` 匹配 leaf �
    object。实现 MUST NOT 以「握手已公开」为由降低这两者中任何一者的保护。
 6. **握手不新增披露**：公开握手只使用本节已经列出的公开量，MUST NOT 为了让 Station 读懂
    握手而额外披露 Principal、Account、Device 或 Realm 外 locator。
-7. **Sidecar 走独立契约**：`sidecar` 形态的 effective scope **不适用**本节契约，它按
-   [`../models/sidecar.md`](../models/sidecar.md) §6 保持自己独立的 MLS 绑定与握手契约。
-   实现 MUST NOT 把本节的 wire 形态、provenance 持久化义务或验证角色默认套到 sidecar scope 上。
-   §6 显式规定 Sidecar 在自己的受限披露与参与者 authority 门内采用完整 `PublicMessage`，由非成员
-   Station 验证实际公开 transition 并冻结 inline provenance，成员验证 MAC；它不继承 Realm
-   committer 权限或 creator-bootstrap transaction。机器合同为独立的 `x-arkret-sidecar-handshake-contract`。
+7. Sidecar 采用同一公开握手验证器与五字段绑定。仅向获准端点披露握手。H 同时核实[私人准入与单叶创世](../models/sidecar.md)。
 
 **v1 consumed Proposal 的唯一来源（normative）**：MLS transition Event 只有 `ak.mls.genesis` 与
 `ak.mls.commit`，Proposal 仅内联于后者，见 [`authority-commit-log.md` §9](../sync/authority-commit-log.md)。
@@ -417,7 +412,7 @@ effective scope无accepted MLS Genesis时只允许该kind的明文payload；激�
 MLS继续承担成员／epoch及握手，应用ciphertext不再是RFC PrivateMessage。
 
 closed envelope为`{version,content_type,encryption_profile,encryption_context,ciphertext}`。
-context只含epoch、group_state_event_id、content_key_salt、root_ref、key_commitment、protection及已登记routing context。
+context只含epoch、group_state_event_id、content_key_salt、root_ref、key_commitment及已登记routing context。
 原签outer Event、历史scope／group结果、producer原授权共同重建封闭AAD；不得传入header副本、counter或任意算法开关。对于外部桥接 Ghost（`actor_id.kind == "ghost"`、`executed_by = BridgeGatewayActorId`），持久消息走 `epoch_content_aead.v1` 并由接收端从 `mls_roster_authority` 的 Bridge 唯一网关叶子确定性重建 `C_item.producer`，同时核验完整外层 `outer_event`（含 `actor_id` 与 `authorization_ref`）的 AAD、`producer_proof` 及治理站 `producer_signer_fact_digest` 绑定（见 [`../extensions/realm-actors.md` §1.1](../extensions/realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子)）。
 byte-exact KDF、AAD、原件key承诺、nonce和备份耐久规则以[可恢复内容 §2／§3](./content-history.md#2-精确kdf与原件绑定)为准。
 encryption_scheme与Realm encryption_backup_policy不是同一个字段；必须核对原件产生时的已接纳basis，
@@ -469,7 +464,7 @@ MlsGroupValue {
 #### 2.5.1 固定 GroupContext binding
 
 RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一固定的 v1
-`MlsGroupBinding`：五个公共成员，加上仅 Sidecar scope 必需的一个参与者摘要。
+`MlsGroupBinding`：所有作用域固定以下五个成员。
 
 ```text
 {
@@ -478,24 +473,19 @@ RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一�
   previous_epoch,
   next_epoch,
   key_access_revision,
-  participant_authority_digest    // 仅 Sidecar
 }
 ```
 
-静态 JSON 及 deterministic CBOR 解码允许 Realm 具有或省略摘要，Call 禁带。接纳、重放与消费 MUST 依据已验证 Realm 创世双向检查。仅 `purpose=sidecar` 的 Realm 必须携带该摘要（原像及职责见
-[`../models/sidecar.md` §6](../models/sidecar.md)）；缺失或其他用途携带它即 `schema_violation`。
 不存在 authority 引用数组或其兼容分支。三个整数都限于 `0..2^64-1`。外层 map 的
 deterministic-CBOR key 编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、
-`effective_scope`、`key_access_revision`、`base_group_state_event_id`、
-`participant_authority_digest`，缺席成员直接跳过；嵌套 `effective_scope` 同样按 RFC 8949 的编码后 key 字节排序。未知字段、缺字段、
+`effective_scope`、`key_access_revision`、`base_group_state_event_id`；嵌套 `effective_scope` 同样按 RFC 8949 的编码后 key 字节排序。未知字段、缺字段、
 indefinite-length CBOR、非最短整数、重复或乱序 map key、trailing bytes、错误 major type、超出整数范围、
 声明长度超过剩余输入均拒绝，接收方不得规范化后再接受。decoder 在解析前和递归中 MUST 执行共同上限：输入最多
 16384 bytes、嵌套最多 8 层、单个 map/array 最多 64 项；超过任一上限都以 `schema_violation` 拒绝，不得按声明长度
 预分配无界缓冲区。
 
 该集合上限仅限制 decoder 当前解析的 map/array，不是 Sidecar Agent 数量或原生来源数量上限，
-MUST NOT 据此否决 provision、lifecycle、key 或 membership 写入。Sidecar 摘要是 H 的参与意图与所见成员世代承诺，
-不是 G 已取得 H native 全集或全球 current 的声明；两边按各自职责验证，不把摘要相等当完整授权证明。
+MUST NOT 据此否决 provision、lifecycle、key 或 membership 写入。
 
 Genesis 的 epoch transition为 `0 -> 0`；Commit 必须 `next_epoch = previous_epoch + 1`。binding 的 scope、base、epoch
 与 revision必须逐字段匹配 Station 的 current public state和 Commit payload。即使 GroupInfo 签名、ratchet tree、group id
@@ -538,7 +528,7 @@ Station MUST 判定 membership／policy／key-access checkpoint 是否已被 win
 **发送 endpoint 同 cut 授权（normative）**：实际签名方由本治理 Station 托管时，send gate MUST 在读取 current
 `mls_group` result 的同一耐久 cut 判定该发送 endpoint（即其 MLS 发送 leaf 所属 endpoint）的 current authorization，
 不等待 Remove Commit：human 设备按 [`device-lifecycle.md` §8.2.2](./device-lifecycle.md) 同站规则读取本地 PCR，
-已撤销、撤销待定、generation 被 fence 或未授权时分别以 `device_revoked`、`device_revocation_pending`、
+已撤销、generation 被 fence 或未授权时分别以 `device_revoked`、
 `device_generation_fenced`、`device_unauthorized` 零写入拒绝；Agent runtime 读取本地 current `agent_key`，其
 `ak.agent.key.authorize` 已撤销、被替换或过期时以 `capability_denied` 零写入拒绝。跨站实际签名方的撤销由其 account
 Station 在转发前按 §8.2.2 判定。该判定先于 `epoch_update_required` 与 `epoch_mismatch`，不推进 `key_access_revision`。若 current scope 已被 winning Commit 覆盖，
@@ -668,7 +658,7 @@ Genesis 经 `ak.self.events.command.submit.v1` 的普通 Event 分支单独提�
 current authority 与「roster 恰为创建者」。
 
 **Genesis 创建时间（normative）**：每条 `ak.mls.genesis` 仅由外层 Event 的 `created_at` 提供唯一的 canonical UTC 毫秒创建时间。
-本规则适用于所有 effective scope，包括保留独立握手合同的 Sidecar。创建者 MUST 在冻结 unsigned Genesis core
+本规则适用于所有 effective scope，包括Sidecar。创建者 MUST 在冻结 unsigned Genesis core
 时只确定一次该值，仅写入信封；签名、入队、重试与 reload MUST 保持该值和 exact Event 字节，
 不得各取一次墙钟或在重试时刷新时间。它不要求 `producer_proof.created_at` 或服务器 `committed_at` 与之相等，
 也不引入提交时限、时钟容差或以创建时间判断竞争赢家的规则。
@@ -726,7 +716,7 @@ origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原�
 durable 记录，其逻辑键是 `(owner_actor_id, effective_scope, operation)`，`operation` 固定为 `mls_genesis`。
 `owner_actor_id` MUST 是完整 ActorId（普通人类创建者含 `station_id`），`effective_scope` MUST 是 §5.1 的
 canonical typed scope，不能是页面路由、展示用 Realm 名或裸字符串别名。该 transaction 只适用于
-`effective_scope.kind` 为 `realm` 且用途为 collaboration 或 direct_conversation；`sidecar` 用途 按 §2.2.2 第 7 项保持独立握手契约，客户端 MUST NOT
+`effective_scope.kind` 为 `realm` 且用途为 collaboration 或 direct_conversation；`sidecar` 用途 按 §2.2.2 第 7 项在 ensure 内原子创世，客户端 MUST NOT
 为 sidecar scope 打开该记录。`creator_device_id` 与 `creator_signer_method` 是记录的不可变字段但**不进逻辑键**，
 因此同一账号的重载或第二个窗口找到同一条记录，而另一台设备不会静默开出第二次 Genesis。
 

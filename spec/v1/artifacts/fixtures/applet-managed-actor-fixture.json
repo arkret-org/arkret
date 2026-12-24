@@ -23,15 +23,12 @@
   ],
   "cases": [
     {
-      "case_id": "create_initializes_generation_and_recovery",
+      "case_id": "create_initializes_control_generation",
       "input": {
         "event_kind": "ak.realm.actor.create"
       },
       "expected": {
-        "device_generation": 1,
-        "recovery_kind": "manager_native",
-        "enabled": true,
-        "pending": null
+        "control_generation": 0
       }
     }
   ],

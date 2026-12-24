@@ -166,7 +166,7 @@ Grant 的 `subject` 可以是具体 ActorId，也可以是条件选择器。
 
 current-v1 **不定义** authority-policy override current state、role-assignment current state 或 deployment-local owner override。owner 的 direct Event coverage 与 grant issuer ceiling 分别是 fixed reducer semantics bundle 中冻结的 `ak.realm.owner.target_event_kinds` 与 `grant_authority_actions`；偏离默认只能通过本规范已经定义的显式 capability grant、revoke、constraint 与对应 policy control state 表达。实现不得从未知 current state、配置文件、`ServiceDescribe`、membership role 或 UI role 标签扩张/收窄这两个集合。这样 current state 缺席不是 fallback，而是 current-v1 的唯一协议状态。
 
-**Authority-root successor counters（normative）**：`ak.realm.owner.transfer` 与 `ak.realm.authority.reset` 都以签名内的 `expected_state_digest` 对 authority-root current state 做 CAS，故 successor counter 没有 author 可选值。transfer 的 `payload.patch` 只允许 `controller_actor_id`；registered reducer contract 必须从该 digest 锁定的冻结前态计算 `controller_epoch = checked_add(prestate.controller_epoch, 1)`。reset 不携带 `patch`；contract 必须计算 `authority_generation = checked_add(prestate.authority_generation, 1)`。两项加法均受 [`encoding.md` §1](../conformance/encoding.md) JSON safe-integer 上限约束，溢出 MUST 以 `realm_authority_root_conflict` fail closed；不得 wrap、饱和或保留旧值。transfer 保留 authority generation，reset 保留 controller 与 controller epoch。`successor_acceptance` 覆盖下述有限 intent 中除自身以外的完整业务 payload 及 `expected_state_digest`，因此也唯一绑定 computed successor epoch，无需在 wire 上复述它。并发或 stale 前态仍由同一 CAS 拒绝。
+**Authority-root successor counters（normative）**：`ak.realm.owner.transfer` 与 `ak.realm.authority.reset` 都以签名内的 `expected_commit_id` 对 authority-root current state 做 CAS，故 successor counter 没有 author 可选值。transfer 的 `payload.patch` 只允许 `controller_actor_id`；registered reducer contract 必须从该 digest 锁定的冻结前态计算 `controller_epoch = checked_add(prestate.controller_epoch, 1)`。reset 不携带 `patch`；contract 必须计算 `authority_generation = checked_add(prestate.authority_generation, 1)`。两项加法均受 [`encoding.md` §1](../conformance/encoding.md) JSON safe-integer 上限约束，溢出 MUST 以 `realm_authority_root_conflict` fail closed；不得 wrap、饱和或保留旧值。transfer 保留 authority generation，reset 保留 controller 与 controller epoch。`successor_acceptance` 覆盖下述有限 intent 中除自身以外的完整业务 payload 及 `expected_commit_id`，因此也唯一绑定 computed successor epoch，无需在 wire 上复述它。并发或 stale 前态仍由同一 CAS 拒绝。
 
 **普通协作 Realm 的可操作 root 资格（normative）**：普通 Collaboration 首次建根与 owner transfer 的 prospective controller 必须使用相同资格门：完整普通 Human Account，以及该账号真实 current accepted Account Device 的原生身份签署来源。必须核完整 AccountId（含 Station）、已接受主体分类／joined membership、Account lifecycle、具体 Device、原授权 Event、current generation、未撤销及其实际公钥／方法。不能只按 `ActorId` union、DID 文档、membership、`created_by` 或自报公钥推导 root 资格。首次 bootstrap 的 joined membership 沿该原子 unit 的原 staged 规则，不要求建根前已存在成员行；PCR／Agent control／Direct 的专用 genesis 合同及治理 Station 资格不被本段改写。
 
@@ -179,7 +179,7 @@ owned Agent 的普通行为仍须与主人当前行动权求 AND；转根后 `Ro
   scope_ref: enclosing Event.scope_ref,
   actor_id: enclosing Event.actor_id,
   payload_without_successor_acceptance: {
-    expected_state_digest: payload.expected_state_digest,
+    expected_commit_id: payload.expected_commit_id,
     patch: {controller_actor_id: payload.patch.controller_actor_id}
   }
 }
@@ -312,7 +312,7 @@ Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only
 
 **B. 同名 Operation 动作**：带版本的 Action MUST 在动作表登记为 `non_event_surface`，并精确引用同名 Operation。语法及 HTTP 方法按 [API 约定](../sync/api-conventions.md) 的操作合同（包括 `resource.replace.v1` 对应 PUT），例如 `ak.self.committed_event.read.scan.v1`。仅在操作表中的值不是动作，只有先确认为 Operation 才适用 `ak.self.*` 调用面保护规则。
 
-**C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` 只能依签名预约执行，不可由一般 Grant 授予。它把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
+**C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。
 
 **Ghost 精确读取。** ak.realm.ghost.resolve 是 Bridge 专用高风险非事件动作。按 profile 的 non_event_grant_authority_rules 核 ak.realm.admin 签发上界、当前登记申请和精确安装范围。actions 仅含该动作，subject 与 executed_by 均为当前 Service Actor。同一 applet_authority 绑定 applet_id、registration_epoch、执行者及非空 ghost_lookup_namespaces。其它动作禁止携带该列表。恰好一条 applet_authority。可另带至多一条普通 authority_control，仅允许 effect=allow、显式 max_authority_depth=0、authority_regrant_allowed 为 false 或省略，禁止 allowed_managed_actor_roles。其它时间、配额等限制仍生效。违反形状返回 schema_violation。必须以显式管理员 Grant 为来源，禁止 realm_root 或 owner 替代。按 [约束 §7.4](./constraint-schema.md) 逐个检查父授权。禁止作为任何子授权来源，引用返回 failed_precondition（authority_regrant_denied）。创建、安装、审计、代发与读取各自独立。
 
@@ -328,8 +328,8 @@ Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only
 | `ak.key_backup.*` | Key Backup **对象族**（series、active series 等） | 不是调用面 |
 | `ak.sidecar.*` | Sidecar **对象自身**的生命周期（id kind 为 `sidecar`，是顶层对象） | 不是 agent 的子资源 |
 
-`ak.realm.discover` 是 `non_event_surface` 的**目录发现调用**（动词），与 event kind `ak.realm.discovery`
-（名词，写入 `realm_discovery`）不是同一事物：前者是读取面，后者是可发现性声明的状态写入。
+`ak.realm.discover` 是 `non_event_surface` 的**目录发现调用**（动词），与 event kind `ak.realm.settings.update`
+（名词，写入 `realm_settings.discoverability`）不是同一事物：前者是读取面，后者是可发现性声明的状态写入。
 二者同时存在是有意的，MUST NOT 互相替代。
 
 #### 5.0.1 聚合 admin 覆盖集防权限蠕变（normative）
@@ -346,8 +346,8 @@ Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only
 - `ak.realm.discover`
 - `ak.realm.create`
 - `ak.realm.profile`
-- `ak.realm.archive`
-- `ak.realm.freeze`
+- `ak.realm.archive`（归档与恢复的专项权限）
+- `ak.realm.freeze`（冻结与解冻的专项权限）
 - `ak.realm.tombstone`
 - `ak.object.read`
 - `ak.object.read_metadata`
@@ -405,15 +405,15 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.realm.ghost.audit`（high risk、non-event surface；仅真实 Account 持有精确 `realm_ghost` 资源上的具名 Grant 时可读取 §8.2 材料）。
 - `ak.realm.link`（管理 Realm 间关系图，target=`ak.realm.link`）
 - `ak.realm.alias`（high risk；占用、改名或 tombstone Realm 的人类可读 alias，target=`ak.realm.alias`；alias 是用户会键入和转发的地址，夺取或改指它是钓鱼 / 冒名原语，见 [`../discovery/object-addressing.md` §3.3](../discovery/object-addressing.md)）
-- `ak.realm.plaintext_visible_services`（high risk；修改 E2EE 边界外可见明文的服务声明，target=`ak.realm.plaintext_visible_services`）
-- `ak.realm.preview_policy`（high risk；修改加入前 / token-scoped preview 可披露字段、历史 stub 或明文 snippet 的策略，target=`ak.realm.preview_policy`）
+- `ak.realm.plaintext_visible_services`（high risk；修改 E2EE 边界外可见明文的服务声明，target=`ak.realm.settings.update`）
+- `ak.realm.preview_policy`（high risk；修改加入前 / token-scoped preview 可披露字段、历史 stub 或明文 snippet 的策略，target=`ak.realm.settings.update`）
 - Strand 治理 MUST 按具体 `ak.strand.*` 动作或 `ak.realm.admin` 确切收录的动作校验。
 - `ak.realm.member_origin.read`（高风险非 Event 读取）。仅有签发权的当前 root controller 或有效 co-owner 可经冻结 owner 上界发给当前群指定 Human 账号。授权须单动作、单一精确 Realm 资源、不可转授，禁止通配、条件主体和角色推定。发放时提示可逐个查询可见成员并汇总关系的风险。owner、管理员或邀请人均无隐式读取权。上游、期限、撤销、放弃、审批、拒绝及会话范围逐次核验。仅允许 [当前加入查询](../sync/current-state.md)，不授权额外身份披露。
 - `ak.realm.notification.audit`（读取完整 watch 状态含 `muted`；MUST 与 `ak.audit.accessed` 同时持有，详见 [`../models/strand-and-message.md` §8.5](../models/strand-and-message.md)）
 - `ak.schema.define`
 - `ak.capability.grant`
 - `ak.capability.revoke`
-- `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须用精确 `supersedes[]` 列出全部既有 active authorization；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）
+- `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须签入精确 `expected_control_commit_id` 绑定全部活跃授权；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）
 - `ak.agent.key.revoke`（high risk；撤销 agent key，target=`ak.agent.key.revoke`）
 - `ak.agent.provision_identity`（aggregate admin action，target=`ak.agent.provision`，经 `ak.self.agent.command.provision.v1` 发起）。主人设备按 [key-management §3.6.3](../identity/key-management.md#363-agent-pcr-genesis-的构造顺序normative) 提供 did:key 出生锚。已接受的 provision 声明后续独立接纳的 genesis；完成以 genesis 接纳为准。Provisioning 不创建 Realm grants 或 runtime key 授权。
 - `ak.agent.pause`(controller-only;target=`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
@@ -423,7 +423,6 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.agent.action_approve`(controller-only;target=`ak.agent.action_approve`)
 - `ak.agent.action_reject`(controller-only;target=`ak.agent.action_reject`)
 - `ak.sidecar.ensure` 仅授权主人在 H 原子建立 `ak.realm.create` 和主 `ak.strand.create`，不授予普通 Realm 的创建或管理权限。
-- `ak.sidecar.endpoint.confirm`（profile `ak.profile.sidecar.v1`，仅同名 Event）。仅限目标 Agent 在本流当前世代确认自身明文端点，按[分阶段引导](./owned-agent-authority.md)核验，不以回复许可为前提，不授予业务写权。
 - `ak.sidecar.write`（profile action，`target_event_kinds=[ak.message.create]`）。资源仅限本次授权的精确私人流，省略 `allowed_strand_ids`。H 必须在同一切面核对完整主人、当前项目资格、本流有效准入世代及主人显式授予的 `reply_allowed`、实际运行端密钥授权，项目侧写还须核对已关联上下文。已加密的流还须核对该端点已完成 MLS consume。流式预览另须 `ak.message.stream.send`，见 [Signal §3.1](../sync/signal.md)。
 - `ak.sidecar.exchange.control`（controller-only profile action；target 为同名 Event，resource 必须限定自己的原生 Sidecar scope；Agent capability 即使包含普通 Sidecar write 也不得 author control）
 - `ak.agent.replace_participation`（controller-only 签名私有事件 `ak.agent.participation.set`，经 `POST /_arkret/self/actor-private-events` 提交；profile=`ak.profile.agent_participation_policy.v1`）。payload 为 closed `{agent_id,target_scope,selection,expected_server_revision}`，selection 是 required 五位 `{message_creation_allowed,reaction_addition_allowed,reaction_removal_allowed,third_party_mention_delivery_allowed,acting_on_behalf_allowed}`。该操作只保存 controller 偏好并推进 CAS revision，不创建或撤销 capability。实际动作把当前 selection 与 target-local deployment safety、Realm/Strand policy 逐位求交，再独立校验普通 capability、session scope、membership 与 lifecycle；任一 required 输入 unknown/stale/fork 均 fail closed（reason `agent_participation_ceiling_unresolved`：该 gate 把未决 policy 视为全 false，controller 的私有 selection 保持不变）。`message_creation_allowed` 只治理 `ak.message.create`；reactions 分别治理其 action；mention 只治理 fanout；act-on-behalf 必须保留 controller/Agent attribution 与 approval/accountability。提交入口为 `ak.self.actor_private_events.command.submit.v1`。

@@ -294,7 +294,7 @@
     },
     "mimi_submit_message_request_body": {
       "type": "object",
-      "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext and epoch follow registered encrypted slots. Only cross-Station Human Account Device submissions with nonempty registered EpochContentAead slots require and permit content_backup_source. Freeze it before signing producer_device_evidence over the complete request excluding that evidence.",
+      "description": "Original-signed participant Event submission over MIMI room transport. The actual sender endpoint signs event_submission.event directly; facade synthesis and service_attested message provenance do not exist. Ciphertext and epoch follow registered encrypted slots.",
       "required": [
         "event_submission"
       ],
@@ -337,10 +337,6 @@
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
-        "content_backup_source": {
-          "$ref": "./content-encryption.schema.json#/$defs/backup_source",
-          "description": "Only cross-Station Human Account Device submissions with nonempty registered EpochContentAead slots require and permit content_backup_source. Freeze it before signing producer_device_evidence over the complete request excluding that evidence."
-        },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
           "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots.",
@@ -359,10 +355,10 @@
           "description": "Exactly the uncached signed endpoint reference for a cross-Station Human or Personal Agent producer. Forbidden for local, Realm Device and Service producers. The full dictionary is covered by the request signature and the Human forward_body_digest."
         },
         "service_resolutions": {
-          "description": "Exactly for a cross-Station Account Device, in first-use order: content_backup_source when required, then producer_device_evidence. Reuse only the exact same authenticated (service_id, version_id). The table is covered by the MIMI forward_body_digest.",
+          "description": "The sole producer Device resolution is referenced at index zero. Omit the table when unused.",
           "type": "array",
           "minItems": 1,
-          "maxItems": 2,
+          "maxItems": 1,
           "uniqueItems": true,
           "items": {
             "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
@@ -406,20 +402,6 @@
         },
         {
           "if": {
-            "required": [
-              "producer_agent_evidence"
-            ]
-          },
-          "then": {
-            "not": {
-              "required": [
-                "content_backup_source"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
             "properties": {
               "event_submission": {
                 "properties": {
@@ -458,13 +440,6 @@
             "required": [
               "mls_group_id"
             ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "content_backup_source"
-              ]
-            }
           }
         },
         {
@@ -485,72 +460,8 @@
                   "required": [
                     "service_resolutions"
                   ]
-                },
-                {
-                  "required": [
-                    "content_backup_source"
-                  ]
                 }
               ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "content_backup_source"
-            ]
-          },
-          "then": {
-            "properties": {
-              "content_backup_source": {
-                "properties": {
-                  "service_resolution_index": {
-                    "const": 0
-                  }
-                }
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "service_resolutions": {
-                "maxItems": 1
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "service_resolutions"
-            ],
-            "properties": {
-              "service_resolutions": {
-                "minItems": 2
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "producer_device_evidence": {
-                "properties": {
-                  "service_resolution_index": {
-                    "const": 1
-                  }
-                }
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "producer_device_evidence": {
-                "properties": {
-                  "service_resolution_index": {
-                    "const": 0
-                  }
-                }
-              }
             }
           }
         }

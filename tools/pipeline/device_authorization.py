@@ -11,19 +11,13 @@ BRANCHES = {
                          "pairing_proof_context", "expires_at"), ()),
     "reconfirmation": ({"minimum": 2}, "device_id",
                        ("endpoint_capability_certificate", "expires_at"), ()),
-    "realm_managed_delegation": ({"minimum": 1}, "did_core_id",
-                                 ("applet_id", "expires_at", "scopes"),
-                                 ("expected_control_commit_id", "expected_device_commit_id")),
 }
 
 
-def rules(fields, *, snapshot=False, realm=False):
+def rules(fields, *, snapshot=False):
     exclusive = {f for _, _, required, transient in BRANCHES.values()
                  for f in required + transient} - {"expires_at", "scopes"}
     for kind, (generation, author, required, transient) in BRANCHES.items():
-        managed = kind == "realm_managed_delegation"
-        if snapshot and managed != realm:
-            continue
         keys = required if snapshot else required + transient
         props = {"authorized_by": {"$ref": "./common-ids.schema.json#/$defs/" + author},
                  "authorized_device_generation": generation}
@@ -32,8 +26,7 @@ def rules(fields, *, snapshot=False, realm=False):
         if kind == "reconfirmation":
             props["device_signature"] = {"$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"}
         if not snapshot:
-            props["scopes"] = {"$ref": "#/$defs/applet_managed_device_scopes" if managed else
-                               "./applet-package.schema.json#/$defs/non_empty_string_array"}
+            props["scopes"] = {"$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"}
         branch = {"required": list(keys), "properties": props}
         forbidden = sorted((exclusive & set(fields)) - set(keys))
         if forbidden:
@@ -48,13 +41,11 @@ def synchronize(root, *, check):
     schemas = {p: json.loads(p.read_text(encoding="utf-8")) for p in (event, current)}
     payload = schemas[event]["$defs"]["device_authorize_payload"]
     state = schemas[current]["$defs"]["device_authorization_value"]
-    managed = schemas[current]["$defs"]["realm_actor_device_authorization_value"]
     state["properties"].pop("applet_id", None)
     for key in ("account_generation_certificate", "endpoint_capability_certificate"):
         state["properties"][key] = payload["properties"][key]
-    for target in (payload, state, managed):
-        target["allOf"] = list(rules(target["properties"], snapshot=target is not payload,
-                                     realm=target is managed))
+    for target in (payload, state):
+        target["allOf"] = list(rules(target["properties"], snapshot=target is not payload))
     for path, schema in schemas.items():
         if schema != json.loads(path.read_text(encoding="utf-8")):
             if check:

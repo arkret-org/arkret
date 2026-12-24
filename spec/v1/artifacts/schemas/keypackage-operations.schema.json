@@ -2099,7 +2099,6 @@
         "issued_at",
         "expires_at",
         "post_join_claim_max_count",
-        "timeout_authorization",
         "signature"
       ],
       "properties": {
@@ -2136,10 +2135,6 @@
           "x-arkret-member-role": "count",
           "description": "Target authorizes one single-use allocation for this signed grant after its winning membership Commit, for ordinary Human admission only."
         },
-        "timeout_authorization": {
-          "const": "leave_if_no_admitted_add_and_no_active_leaf",
-          "description": "Signed only by the target for the single ordinary Human membership identified by this grant, at or after its expiry, by the current governor after verified succession."
-        },
         "signature": {
           "$ref": "#/$defs/signature"
         }
@@ -2161,7 +2156,7 @@
       "x-arkret-name-role": "request_body"
     },
     "mls_claim_finality_proof": {
-      "description": "Time checks: ak.time_tolerance.mls_finality.v1.",
+      "description": "The current governor binds the exact claim and its irreversible outcome. Expiry alone is insufficient.",
       "type": "object",
       "required": [
         "governance_station_id",
@@ -2193,62 +2188,6 @@
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.mls_claim_finality.v1"
     },
-    "mls_join_claim_terminal_receipt": {
-      "type": "object",
-      "description": "Signed terminal for the exact join and claim. winning_terminal_commit_id identifies the winning Add, timeout leave or superseding membership commit. Never evidence of Welcome consumption. Time checks: ak.time_tolerance.mls_terminal.v1.",
-      "required": [
-        "realm_id",
-        "join_commit_id",
-        "keypackage_ref",
-        "claim_id",
-        "terminal_outcome",
-        "winning_terminal_commit_id",
-        "governor_service_id",
-        "verification_method",
-        "created_at",
-        "signature"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "join_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "keypackage_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
-        },
-        "terminal_outcome": {
-          "type": "string",
-          "enum": [
-            "admitted_add",
-            "compensated_timeout_remove",
-            "superseded"
-          ],
-          "x-arkret-outcome-scope": "mls_join_claim_finality"
-        },
-        "winning_terminal_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "governor_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "verification_method": {
-          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.mls_join_claim_terminal_receipt.v1"
-    },
     "mls_claim_finality_response_body": {
       "oneOf": [
         {
@@ -2259,18 +2198,6 @@
           "properties": {
             "proof": {
               "$ref": "#/$defs/mls_claim_finality_proof"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "terminal_receipt"
-          ],
-          "properties": {
-            "terminal_receipt": {
-              "$ref": "#/$defs/mls_join_claim_terminal_receipt"
             }
           },
           "additionalProperties": false
@@ -2391,7 +2318,7 @@
               "properties": {
                 "kind": {
                   "const": "ak.realm_invite_link.accept",
-                  "x-arkret-value-source": "event-envelope.schema.json#/allOf/133/if/properties/kind"
+                  "x-arkret-value-source": "event-envelope.schema.json#/allOf/111/if/properties/kind"
                 }
               }
             }
@@ -2943,52 +2870,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "mls_join_finality_request_body": {
-      "type": "object",
-      "required": [
-        "join_commit_id",
-        "claim_attestation"
-      ],
-      "properties": {
-        "join_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "claim_attestation": {
-          "$ref": "#/$defs/keypackage_claim_attestation"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
-    },
-    "mls_join_finality_response_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "terminal_receipt"
-          ],
-          "properties": {
-            "terminal_receipt": {
-              "$ref": "#/$defs/mls_join_claim_terminal_receipt"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "pending"
-          ],
-          "properties": {
-            "pending": {
-              "const": true
-            }
-          },
-          "additionalProperties": false
-        }
-      ],
-      "x-arkret-name-role": "response_body"
     },
     "mls_first_leaf": {
       "allOf": [

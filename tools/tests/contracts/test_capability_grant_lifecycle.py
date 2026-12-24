@@ -193,7 +193,7 @@ class CapabilityGrantLifecycleTest(unittest.TestCase):
         self.assertNotIn("realm_effective_policy_outcome", link_schema["$defs"])
         self.assertNotIn("inherits_policy_from", core_link_kinds)
 
-        read_receipt = payloads["read_receipt_policy_payload"]["properties"]
+        read_receipt = payloads["realm_settings"]["properties"]["read_receipt_policy"]["properties"]
         self.assertNotIn("child_privacy_tightening_against_required", read_receipt)
         errors = load(ROOT / "spec/v1/artifacts/registry/error-code-registry.json")
         self.assertNotIn(

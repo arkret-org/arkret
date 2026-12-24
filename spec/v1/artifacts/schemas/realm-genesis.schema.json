@@ -67,14 +67,6 @@
     },
     "source_realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
-    "encryption_mode": {
-      "type": "string",
-      "enum": [
-        "mls_required",
-        "plaintext_allowed"
-      ],
-      "default": "mls_required"
     }
   },
   "allOf": [
@@ -189,8 +181,7 @@
       },
       "then": {
         "required": [
-          "source_realm_id",
-          "encryption_mode"
+          "source_realm_id"
         ],
         "properties": {
           "initial_join_rule": {
@@ -206,17 +197,8 @@
       },
       "else": {
         "not": {
-          "anyOf": [
-            {
-              "required": [
-                "source_realm_id"
-              ]
-            },
-            {
-              "required": [
-                "encryption_mode"
-              ]
-            }
+          "required": [
+            "source_realm_id"
           ]
         }
       }

@@ -21,7 +21,6 @@
     "collapsed",
     "complete",
     "complete_for_authorized_streams",
-    "confirmation_pending",
     "consent_confirmed",
     "created",
     "critical",
@@ -54,7 +53,6 @@
     "organization_directory_listed",
     "pinned",
     "preceded_by_knock",
-    "preview_only",
     "primary",
     "public_directory_listed",
     "rate_limited",
@@ -88,8 +86,6 @@
     "acceptance_sequence",
     "activity_position",
     "after_position",
-    "anchor_position",
-    "archive_revision",
     "attempt",
     "authority_depth",
     "before_position",
@@ -145,11 +141,9 @@
     "width"
   ],
   "set_roles": [
-    "accepted_dependency_refs",
     "accepted_did_methods",
     "accepted_signature_algorithms",
     "accepted_signing_keys",
-    "accepted_steps",
     "accepted_subject_did_methods",
     "allowed_account_ids",
     "allowed_actions",
@@ -184,7 +178,6 @@
     "allowed_tracks",
     "allowed_write_fields",
     "denied_account_ids",
-    "denied_actions",
     "denied_actor_ids",
     "denied_cidrs",
     "denied_facets",
@@ -218,45 +211,33 @@
     "advance": "base",
     "alias": "not_applicable",
     "archive": "base",
-    "asset_privacy_policy": "not_applicable",
     "attach": "base",
     "authorize": "base",
-    "begin": "base",
     "bridge_error": "not_applicable",
     "cancel": "base",
     "change": "base",
     "close": "base",
     "commit": "not_applicable",
-    "confirm": "base",
     "control": "not_applicable",
     "create": "base",
     "deactivate": "base",
     "decision": "not_applicable",
     "define": "base",
-    "discovery": "not_applicable",
     "erasure_receipt": "not_applicable",
-    "freeze": "base",
     "genesis": "not_applicable",
     "grant": "base",
-    "history_access": "not_applicable",
     "history_grant": "not_applicable",
     "history_recovery": "not_applicable",
     "history_request": "not_applicable",
-    "join_rule": "not_applicable",
     "lift": "base",
     "link": "not_applicable",
-    "media_service": "not_applicable",
     "move": "base",
     "organization": "not_applicable",
     "parent": "not_applicable",
     "pause": "base",
-    "plaintext_visible_services": "not_applicable",
-    "policy_bundle": "not_applicable",
-    "preview_policy": "not_applicable",
     "profile": "not_applicable",
     "provision": "base",
     "push_route": "not_applicable",
-    "read_receipt_policy": "not_applicable",
     "realm_override": "not_applicable",
     "reanchor": "base",
     "rebalance_ranks": "base",
@@ -276,14 +257,11 @@
     "revise": "base",
     "revoke": "base",
     "room_binding": "not_applicable",
-    "schema": "not_applicable",
-    "search_policy": "not_applicable",
     "set": "base",
     "start": "base",
     "state": "not_applicable",
     "tombstone": "base",
     "transfer": "base",
-    "unfreeze": "base",
     "update": "base"
   },
   "set_boundaries": {
@@ -291,14 +269,13 @@
     "ak.agent.interaction.set": "agent_controller_self_authored_proof",
     "ak.agent.participation.set": "actor_private_event",
     "ak.policy.set": "ak.policy.set",
-    "ak.realm.actor.recovery.set": "ak.realm.actor.manage",
     "ak.realm.actor.status.set": "ak.realm.actor.manage",
     "ak.realm.ghost.status.set": "ak.realm.ghost.status.set",
     "ak.rsvp.set": "ak.rsvp.set",
     "ak.strand.stage.set": "stage",
     "ak.strand.watch.set": "ak.strand.watch.set",
     "ak.sidecar.permission.set": "sidecar_account_self_authored_proof",
-    "ak.realm.default_strand.set": "ak.realm.default_strand.set"
+    "ak.realm.lifecycle.set": "ak.realm.owner"
   },
   "reviewed_field_scopes": {
     "acceptance_sequence": [
@@ -310,10 +287,6 @@
       "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/0/properties/accepted",
       "service-operation-dtos.schema.json#/$defs/SignalBatchItemOutcome/oneOf/1/properties/accepted"
     ],
-    "accepted_dependency_refs": [
-      "account-subscribe-frame.schema.json#/$defs/realm_stream_window/properties/window_start_basis/properties/accepted_dependency_refs",
-      "realm-state-snapshot.schema.json#/$defs/history_basis/properties/accepted_dependency_refs"
-    ],
     "accepted_did_methods": [
       "did-binding-contracts.schema.json#/$defs/resolver_policy_snapshot/properties/accepted_did_methods"
     ],
@@ -323,18 +296,6 @@
     "accepted_signing_keys": [
       "applet-registration-epoch-evidence.schema.json#/properties/accepted_signing_keys",
       "applet-registration-epoch-transcript.schema.json#/properties/accepted_signing_keys"
-    ],
-    "accepted_steps": [
-      "security-transaction.schema.json#/$defs/security_rotation_create_response_body/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/0/then/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/1/then/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_progress_contract/allOf/2/then/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/0/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/4/if/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/else/then/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/5/then/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/allOf/6/if/properties/accepted_steps",
-      "security-transaction.schema.json#/$defs/security_rotation_transaction/properties/accepted_steps"
     ],
     "accepted_subject_did_methods": [
       "invite-receive-policy.schema.json#/$defs/receive_policy_constraints/properties/accepted_subject_did_methods"
@@ -369,7 +330,7 @@
       "event-payload.schema.json#/$defs/join_policy_gate/oneOf/3/allOf/1/properties/allowed_actor_ids"
     ],
     "allowed_call_modes": [
-      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/allowed_call_modes"
+      "event-payload.schema.json#/$defs/realm_settings/properties/media_service/oneOf/0/properties/allowed_call_modes"
     ],
     "allowed_channel_bindings": [
       "grant-constraint.schema.json#/properties/allowed_channel_bindings"
@@ -385,7 +346,7 @@
       "event-payload.schema.json#/$defs/join_policy_gate/oneOf/3/allOf/1/properties/allowed_did_methods"
     ],
     "allowed_discoverers": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/allowed_discoverers"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/allowed_discoverers"
     ],
     "allowed_endpoints": [
       "grant-constraint.schema.json#/properties/allowed_endpoints",
@@ -411,13 +372,13 @@
       "grant-constraint.schema.json#/properties/allowed_managed_actor_roles"
     ],
     "allowed_modes": [
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/1/if/anyOf/1/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/2/then/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/3/then/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/4/then/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/5/then/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/6/then/properties/allowed_modes",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/properties/allowed_modes"
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/1/if/anyOf/1/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/2/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/3/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/4/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/5/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/allOf/6/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_settings/properties/asset_privacy_policy/properties/allowed_modes"
     ],
     "allowed_object_kinds": [
       "grant-constraint.schema.json#/properties/allowed_object_kinds"
@@ -466,17 +427,9 @@
     "allowed_write_fields": [
       "grant-constraint.schema.json#/properties/allowed_write_fields"
     ],
-    "anchor_position": [
-      "account-subscribe-frame.schema.json#/$defs/realm_stream_window/properties/window_start_basis/properties/anchor_position"
-    ],
-    "archive_revision": [
-      "keys-operations.schema.json#/$defs/realm_actor_archive_inventory_manifest/properties/archive_revision",
-      "keys-operations.schema.json#/$defs/realm_actor_archive_inventory_page/properties/archive_revision",
-      "keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_offer/properties/archive_revision",
-      "keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_offer_signature_input/properties/archive_revision"
-    ],
     "archived": [
-      "current-state.schema.json#/$defs/realm_archive_value/properties/archived"
+      "current-state.schema.json#/$defs/realm_lifecycle_value/properties/archived",
+      "event-payload.schema.json#/$defs/realm_lifecycle_set_payload/properties/archived"
     ],
     "attempt": [
       "signal-message-stream.schema.json#/$defs/abort/allOf/1/properties/attempt",
@@ -513,6 +466,11 @@
       "account-operations.schema.json#/$defs/account_status_record/properties/binding_revision",
       "agent-authority-evidence.schema.json#/$defs/controller_account_gate_basis/oneOf/0/properties/binding_revision"
     ],
+    "claim_confirmed_agent_keypackages": [
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/allOf/0/if/properties/claim_confirmed_agent_keypackages",
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/oneOf/1/anyOf/2/properties/claim_confirmed_agent_keypackages",
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/properties/claim_confirmed_agent_keypackages"
+    ],
     "closed_at_revision": [
       "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/closed_fact/properties/closed_at_revision"
     ],
@@ -528,9 +486,6 @@
     ],
     "complete_for_authorized_streams": [
       "account-state-view.schema.json#/$defs/coverage/properties/complete_for_authorized_streams"
-    ],
-    "confirmation_pending": [
-      "agent-operations.schema.json#/$defs/sidecar_audience_state/properties/confirmation_pending"
     ],
     "consent_confirmed": [
       "call-recording-artifact.schema.json#/$defs/call_recording_retention/properties/consent_confirmed",
@@ -551,26 +506,26 @@
       "service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody/properties/created"
     ],
     "critical": [
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/6/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/10/then/anyOf/6/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
-      "event-admission-overlay.schema.json#/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/2/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/2/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/3/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/3/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/4/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/4/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/6/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/critical",
+      "event-admission-overlay.schema.json#/allOf/5/then/anyOf/6/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/critical",
       "event-envelope.schema.json#/$defs/semantic_ref/anyOf/0/properties/critical",
       "event-envelope.schema.json#/$defs/semantic_ref/anyOf/1/properties/critical",
       "event-envelope.schema.json#/allOf/2/then/properties/semantic_refs/contains/properties/critical",
@@ -593,9 +548,6 @@
     ],
     "denied_account_ids": [
       "event-payload.schema.json#/$defs/join_policy_gate/oneOf/3/allOf/1/properties/denied_account_ids"
-    ],
-    "denied_actions": [
-      "device-revocation-state.schema.json#/$defs/device_revocation_pending_state/allOf/1/properties/denied_actions"
     ],
     "denied_actor_ids": [
       "event-payload.schema.json#/$defs/join_policy_gate/oneOf/3/allOf/1/properties/denied_actor_ids",
@@ -663,13 +615,9 @@
       "applet-package.schema.json#/$defs/e2ee_policy/properties/enabled",
       "applet-package.schema.json#/$defs/ghost_policy/properties/enabled",
       "call-signal-plaintext.schema.json#/$defs/call_signal_screen_state/properties/enabled",
-      "current-state.schema.json#/$defs/realm_actor_recovery_value/properties/enabled",
       "dnd-schedule.schema.json#/$defs/dnd_settings/properties/enabled",
       "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/enabled",
       "push-rules.schema.json#/$defs/push_rule/properties/enabled",
-      "realm-actor.schema.json#/$defs/create_payload/properties/recovery/properties/enabled",
-      "realm-actor.schema.json#/$defs/creation_transcript/properties/recovery/properties/enabled",
-      "realm-actor.schema.json#/$defs/recovery_set_payload/properties/enabled",
       "strand.schema.json#/$defs/strand_track/properties/enabled"
     ],
     "evaluation_locus_resolved": [
@@ -720,14 +668,14 @@
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/allOf/2/else/properties/from",
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/allOf/2/then/properties/from",
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/from",
-      "event-payload.schema.json#/$defs/history_access_payload/properties/from",
       "principal-operations.schema.json#/$defs/history_t0/properties/event_range/properties/from"
     ],
     "from_status_sequence": [
       "account-operations.schema.json#/$defs/account_status_resolve_request_body/properties/from_status_sequence"
     ],
     "frozen": [
-      "current-state.schema.json#/$defs/realm_freeze_value/properties/frozen"
+      "current-state.schema.json#/$defs/realm_lifecycle_value/properties/frozen",
+      "event-payload.schema.json#/$defs/realm_lifecycle_set_payload/properties/frozen"
     ],
     "handle_claims_limited": [
       "account-subscribe-frame.schema.json#/$defs/member_roster_entry/allOf/1/if/properties/handle_claims_limited",
@@ -760,8 +708,6 @@
       "identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence/properties/has_more",
       "keys-operations.schema.json#/$defs/keys_backups_page/allOf/0/if/properties/has_more",
       "keys-operations.schema.json#/$defs/keys_backups_page/properties/has_more",
-      "keys-operations.schema.json#/$defs/realm_actor_archive_inventory_page/allOf/0/if/properties/has_more",
-      "keys-operations.schema.json#/$defs/realm_actor_archive_inventory_page/properties/has_more",
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/allOf/0/if/properties/has_more",
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/has_more",
       "principal-locator.schema.json#/$defs/invite_locator_list_response_body/allOf/0/if/properties/has_more",
@@ -847,7 +793,6 @@
     ],
     "level_public": [
       "current-state.schema.json#/$defs/strand_watch_value/oneOf/1/properties/level_public",
-      "event-payload.schema.json#/$defs/strand_watch_set_payload/properties/expected_value/oneOf/1/properties/level_public",
       "event-payload.schema.json#/$defs/strand_watch_set_payload/properties/level_public"
     ],
     "limit": [
@@ -857,7 +802,6 @@
       "consent-private-operations.schema.json#/$defs/list_command/properties/body/properties/limit",
       "directory-operations.schema.json#/$defs/directory_search_realms_request_body/properties/limit",
       "keys-operations.schema.json#/$defs/keys_backups_list_query/oneOf/0/properties/limit",
-      "keys-operations.schema.json#/$defs/keys_backups_list_query/oneOf/2/properties/limit",
       "query.schema.json#/$defs/query_request_body/properties/limit",
       "query.schema.json#/$defs/search_request_body/properties/limit",
       "service-operation-dtos.schema.json#/$defs/EffectiveGrantsRequestBody/properties/limit"
@@ -896,7 +840,7 @@
       "account-operations.schema.json#/$defs/account_status_resolve_response_body/properties/next_status_sequence"
     ],
     "not_found_blinding_enabled": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/anti_enumeration/properties/not_found_blinding_enabled"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/anti_enumeration/properties/not_found_blinding_enabled"
     ],
     "nth_of_period": [
       "calendar-event.schema.json#/$defs/n_day/properties/nth_of_period"
@@ -906,7 +850,7 @@
       "realm-state-snapshot.schema.json#/properties/retention_and_history_floor/properties/stream_floors/items/properties/oldest_position"
     ],
     "organization_directory_listed": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/directory_visibility/properties/organization_directory_listed"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/directory_visibility/properties/organization_directory_listed"
     ],
     "page_index": [
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/page_index",
@@ -929,7 +873,7 @@
       "current-state.schema.json#/$defs/recovery_policy_state_value/properties/policy_revision",
       "endpoint-auth-bundle.schema.json#/$defs/recovery_policy_core/properties/policy_revision",
       "event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/policy_revision",
-      "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/policy_revision",
+      "event-payload.schema.json#/$defs/realm_settings/properties/policy_components/properties/policy_revision",
       "key-backup.schema.json#/properties/recovery_policy_ref/properties/policy_revision",
       "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/policy_revision",
       "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/2/allOf/1/properties/payload/properties/value/properties/policy_revision",
@@ -949,9 +893,6 @@
       "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/then/properties/current_state/properties/value/properties/preceded_by_knock",
       "exact-current-state-read.schema.json#/$defs/member_join_origin_value/properties/preceded_by_knock"
     ],
-    "preview_only": [
-      "account-subscribe-frame.schema.json#/$defs/realm_stream_window/properties/preview_only"
-    ],
     "primary": [
       "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/primary",
       "strand.schema.json#/$defs/strand_track/properties/primary"
@@ -966,7 +907,7 @@
       "push-operations.schema.json#/$defs/visible_notification/properties/priority"
     ],
     "public_directory_listed": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/directory_visibility/properties/public_directory_listed"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/directory_visibility/properties/public_directory_listed"
     ],
     "rate_limited": [
       "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/rate_limited",
@@ -976,7 +917,7 @@
       "event-payload.schema.json#/$defs/applet_registration_payload/properties/rate_limited"
     ],
     "ratio_basis_points": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/anti_enumeration/properties/member_count_hysteresis/properties/ratio_basis_points"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/anti_enumeration/properties/member_count_hysteresis/properties/ratio_basis_points"
     ],
     "recovery_policy_revision": [
       "event-payload.schema.json#/$defs/device_reanchor_payload/properties/recovery_policy_revision"
@@ -1015,7 +956,6 @@
       "contact-operations.schema.json#/$defs/contact_operation_response_body/oneOf/4/properties/revision",
       "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/own_direction_head/properties/revision",
       "contact-operations.schema.json#/$defs/contact_scope_update_payload/properties/revision",
-      "contact-operations.schema.json#/$defs/glare_concurrency_attestation/properties/revision",
       "contact-operations.schema.json#/$defs/normal_response_acceptance_receipt/allOf/0/if/properties/revision",
       "contact-operations.schema.json#/$defs/normal_response_acceptance_receipt/properties/revision",
       "contact-operations.schema.json#/$defs/reject_acceptance_receipt/allOf/0/if/properties/revision",
@@ -1047,7 +987,6 @@
       "current-state.schema.json#/$defs/current_consent/properties/revision",
       "current-state.schema.json#/$defs/current_device_authorization/properties/revision",
       "current-state.schema.json#/$defs/current_device_generation/properties/revision",
-      "current-state.schema.json#/$defs/current_device_revocation_proposals/properties/revision",
       "current-state.schema.json#/$defs/current_direct_conversation_binding/properties/revision",
       "current-state.schema.json#/$defs/current_identity_accountability/properties/revision",
       "current-state.schema.json#/$defs/current_identity_resolution/properties/revision",
@@ -1066,44 +1005,23 @@
       "current-state.schema.json#/$defs/current_pin/properties/revision",
       "current-state.schema.json#/$defs/current_policy/properties/revision",
       "current-state.schema.json#/$defs/current_policy_action/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_control/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_device_authorization/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_device_generation/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_device_revocation_proposals/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_identity/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_key_backup_active_series/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_manager/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_profile/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_recovery/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_actor_status/properties/revision",
+      "current-state.schema.json#/$defs/current_realm_actor_state/properties/revision",
       "current-state.schema.json#/$defs/current_realm_alias/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_archive/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_asset_privacy_policy/properties/revision",
       "current-state.schema.json#/$defs/current_realm_authority_root/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_discovery/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_freeze/properties/revision",
       "current-state.schema.json#/$defs/current_realm_genesis/properties/revision",
       "current-state.schema.json#/$defs/current_realm_ghost_status/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_history_access/properties/revision",
       "current-state.schema.json#/$defs/current_realm_invite_link_definition/properties/revision",
       "current-state.schema.json#/$defs/current_realm_invite_link_lifecycle/properties/revision",
       "current-state.schema.json#/$defs/current_realm_invite_link_use/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_join_rule/properties/revision",
+      "current-state.schema.json#/$defs/current_realm_lifecycle/properties/revision",
       "current-state.schema.json#/$defs/current_realm_link/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_media_service/properties/revision",
       "current-state.schema.json#/$defs/current_realm_organization/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_plaintext_visible_services/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_policy_bundle/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_preview_policy/properties/revision",
       "current-state.schema.json#/$defs/current_realm_profile/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_schema/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_search_policy/properties/revision",
-      "current-state.schema.json#/$defs/current_realm_set_default_strand/properties/revision",
+      "current-state.schema.json#/$defs/current_realm_settings/properties/revision",
       "current-state.schema.json#/$defs/current_realm_tombstone/properties/revision",
       "current-state.schema.json#/$defs/current_relation/properties/revision",
       "current-state.schema.json#/$defs/current_rsvp/properties/revision",
       "current-state.schema.json#/$defs/current_schema_definition/properties/revision",
-      "current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/revision",
       "current-state.schema.json#/$defs/current_sidecar/properties/revision",
       "current-state.schema.json#/$defs/current_sidecar_context/properties/revision",
       "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/revision",
@@ -1151,8 +1069,8 @@
     "secret_storage_mixed": [
       "key-backup.schema.json#/$defs/upload/properties/secret_storage_mixed",
       "key-backup.schema.json#/allOf/0/if/properties/secret_storage_mixed",
-      "key-backup.schema.json#/allOf/11/then/properties/secret_storage_mixed",
       "key-backup.schema.json#/allOf/4/then/properties/secret_storage_mixed",
+      "key-backup.schema.json#/allOf/9/then/properties/secret_storage_mixed",
       "key-backup.schema.json#/properties/secret_storage_mixed"
     ],
     "sending_enabled": [
@@ -1176,11 +1094,10 @@
       "key-backup.schema.json#/$defs/upload/allOf/13/then/properties/series_sequence",
       "key-backup.schema.json#/$defs/upload/properties/series_sequence",
       "key-backup.schema.json#/allOf/1/if/properties/series_sequence",
-      "key-backup.schema.json#/allOf/13/then/properties/series_sequence",
+      "key-backup.schema.json#/allOf/11/then/properties/series_sequence",
       "key-backup.schema.json#/allOf/2/if/properties/series_sequence",
       "key-backup.schema.json#/properties/series_sequence",
       "keys-operations.schema.json#/$defs/backup_metadata/properties/series_sequence",
-      "keys-operations.schema.json#/$defs/realm_actor_backup_metadata/properties/series_sequence",
       "keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body/if/properties/series_sequence",
       "keys-operations.schema.json#/$defs/sidecar_backup_series_context_response_body/properties/series_sequence",
       "keys-operations.schema.json#/$defs/sidecar_capture_series_context_response_body/if/properties/series_sequence",
@@ -1193,10 +1110,6 @@
       "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
       "authority-commit-operations.schema.json#/$defs/founding_unit_device_evidence/properties/service_resolution_index",
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
-      "content-encryption.schema.json#/$defs/backup_source/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/then/properties/content_backup_source/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/else/properties/producer_device_evidence/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/then/properties/producer_device_evidence/properties/service_resolution_index",
       "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_device_evidence/properties/service_resolution_index"
     ],
     "sidebar_collapsed": [
@@ -1219,7 +1132,7 @@
       "account-subscribe-frame.schema.json#/$defs/realm_list_page/properties/snapshot_revision"
     ],
     "source_realm_directory_listed": [
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/directory_visibility/properties/source_realm_directory_listed"
+      "event-payload.schema.json#/$defs/realm_settings/properties/discoverability/properties/directory_visibility/properties/source_realm_directory_listed"
     ],
     "speaking": [
       "call-signal-plaintext.schema.json#/$defs/call_signal_speaking_data/properties/speaking"
@@ -1292,7 +1205,6 @@
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/allOf/2/if/properties/to",
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/allOf/3/then/properties/to",
       "event-payload.schema.json#/$defs/call_state_payload/properties/transcript_transition/properties/to",
-      "event-payload.schema.json#/$defs/history_access_payload/properties/to",
       "principal-operations.schema.json#/$defs/history_t0/properties/event_range/properties/to"
     ],
     "truncated": [
@@ -1351,7 +1263,6 @@
       "current-state.schema.json#/$defs/current_consent/properties/value",
       "current-state.schema.json#/$defs/current_device_authorization/properties/value",
       "current-state.schema.json#/$defs/current_device_generation/properties/value",
-      "current-state.schema.json#/$defs/current_device_revocation_proposals/properties/value",
       "current-state.schema.json#/$defs/current_direct_conversation_binding/properties/value",
       "current-state.schema.json#/$defs/current_identity_accountability/properties/value",
       "current-state.schema.json#/$defs/current_identity_resolution/properties/value",
@@ -1370,44 +1281,23 @@
       "current-state.schema.json#/$defs/current_pin/properties/value",
       "current-state.schema.json#/$defs/current_policy/properties/value",
       "current-state.schema.json#/$defs/current_policy_action/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_control/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_device_authorization/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_device_generation/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_device_revocation_proposals/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_identity/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_key_backup_active_series/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_manager/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_profile/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_recovery/properties/value",
-      "current-state.schema.json#/$defs/current_realm_actor_status/properties/value",
+      "current-state.schema.json#/$defs/current_realm_actor_state/properties/value",
       "current-state.schema.json#/$defs/current_realm_alias/properties/value",
-      "current-state.schema.json#/$defs/current_realm_archive/properties/value",
-      "current-state.schema.json#/$defs/current_realm_asset_privacy_policy/properties/value",
       "current-state.schema.json#/$defs/current_realm_authority_root/properties/value",
-      "current-state.schema.json#/$defs/current_realm_discovery/properties/value",
-      "current-state.schema.json#/$defs/current_realm_freeze/properties/value",
       "current-state.schema.json#/$defs/current_realm_genesis/properties/value",
       "current-state.schema.json#/$defs/current_realm_ghost_status/properties/value",
-      "current-state.schema.json#/$defs/current_realm_history_access/properties/value",
       "current-state.schema.json#/$defs/current_realm_invite_link_definition/properties/value",
       "current-state.schema.json#/$defs/current_realm_invite_link_lifecycle/properties/value",
       "current-state.schema.json#/$defs/current_realm_invite_link_use/properties/value",
-      "current-state.schema.json#/$defs/current_realm_join_rule/properties/value",
+      "current-state.schema.json#/$defs/current_realm_lifecycle/properties/value",
       "current-state.schema.json#/$defs/current_realm_link/properties/value",
-      "current-state.schema.json#/$defs/current_realm_media_service/properties/value",
       "current-state.schema.json#/$defs/current_realm_organization/properties/value",
-      "current-state.schema.json#/$defs/current_realm_plaintext_visible_services/properties/value",
-      "current-state.schema.json#/$defs/current_realm_policy_bundle/properties/value",
-      "current-state.schema.json#/$defs/current_realm_preview_policy/properties/value",
       "current-state.schema.json#/$defs/current_realm_profile/properties/value",
-      "current-state.schema.json#/$defs/current_realm_schema/properties/value",
-      "current-state.schema.json#/$defs/current_realm_search_policy/properties/value",
-      "current-state.schema.json#/$defs/current_realm_set_default_strand/properties/value",
+      "current-state.schema.json#/$defs/current_realm_settings/properties/value",
       "current-state.schema.json#/$defs/current_realm_tombstone/properties/value",
       "current-state.schema.json#/$defs/current_relation/properties/value",
       "current-state.schema.json#/$defs/current_rsvp/properties/value",
       "current-state.schema.json#/$defs/current_schema_definition/properties/value",
-      "current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/value",
       "current-state.schema.json#/$defs/current_sidecar/properties/value",
       "current-state.schema.json#/$defs/current_sidecar_context/properties/value",
       "current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/value",
@@ -1416,7 +1306,6 @@
       "current-state.schema.json#/$defs/current_strand/properties/value",
       "current-state.schema.json#/$defs/current_strand_position/properties/value",
       "current-state.schema.json#/$defs/current_strand_watch/properties/value",
-      "current-state.schema.json#/$defs/device_revocation_proposal_entry/properties/value",
       "current-state.schema.json#/$defs/member_identity_update_entry/properties/value",
       "current-state.schema.json#/$defs/moderation_decision_entry/properties/value",
       "current-state.schema.json#/$defs/object_redaction_entry/properties/value",
@@ -1427,11 +1316,6 @@
       "event-payload.schema.json#/$defs/policy_set_state_payload/allOf/0/if/properties/value",
       "event-payload.schema.json#/$defs/policy_set_state_payload/if/properties/value",
       "event-payload.schema.json#/$defs/policy_set_state_payload/properties/value",
-      "event-payload.schema.json#/$defs/preview_policy_payload/properties/value",
-      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value",
-      "event-payload.schema.json#/$defs/realm_discovery_payload/properties/value",
-      "event-payload.schema.json#/$defs/realm_join_rule_payload/properties/value",
-      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value",
       "event-payload.schema.json#/$defs/relation_update_payload/properties/patch/properties/encrypted_fields/oneOf/1/properties/value",
       "event-payload.schema.json#/$defs/schema_define_state_payload/properties/value",
       "event-payload.schema.json#/$defs/strand_patch_payload/properties/patch/properties/chat_rank/oneOf/0/properties/value",
@@ -1489,11 +1373,6 @@
     ],
     "writable": [
       "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/writable"
-    ],
-    "claim_confirmed_agent_keypackages": [
-      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/allOf/0/if/properties/claim_confirmed_agent_keypackages",
-      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/oneOf/1/anyOf/4/properties/claim_confirmed_agent_keypackages",
-      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/properties/claim_confirmed_agent_keypackages"
     ]
   }
 }

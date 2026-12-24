@@ -236,7 +236,8 @@
                   "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
                   "patch": {
                     "display_name": "Alice"
-                  }
+                  },
+                  "expected_commit_id": null
                 }
               },
               {
@@ -247,7 +248,8 @@
                     "display_name": {
                       "$op": "unset"
                     }
-                  }
+                  },
+                  "expected_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
                 }
               }
             ]

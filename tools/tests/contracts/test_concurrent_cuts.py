@@ -10,7 +10,6 @@ from tools.formal import (
     explore,
     handoff_inflight,
     idempotency_and_ws_slots,
-    mls_join_compensation,
     pairing_reconfirm,
     rotation,
     search,
@@ -75,11 +74,6 @@ class ConcurrentCuts(unittest.TestCase):
                 uid=1,
             ),
             Progress(
-                mls_join_compensation,
-                lambda s: bool(s.terminal and not s.disposed),
-                weak=("receipt",),
-            ),
-            Progress(
                 agent_ceiling,
                 lambda s: not s.winner,
                 weak=("advance", "seal"),
@@ -120,8 +114,8 @@ class ConcurrentCuts(unittest.TestCase):
             ),
             Progress(
                 rotation,
-                lambda s: s.paused and not s.consumed,
-                weak=("replace", "renew"),
+                lambda s: not s.erased,
+                weak=("approve", ("compare and swap", 1), "erase superseded"),
             ),
         ]
         for model in weak_cases:
@@ -172,17 +166,6 @@ class ConcurrentCuts(unittest.TestCase):
                     "accept replaced qr approve",
                     "expired approver claims",
                     "uncommitted reconfirm",
-                ),
-            ),
-            (
-                mls_join_compensation,
-                lambda s: bool(s.terminal and not s.disposed),
-                (
-                    True,
-                    "accept stale g0",
-                    "add after remove",
-                    "double terminal",
-                    "republish disposed kp",
                 ),
             ),
             (
@@ -241,7 +224,7 @@ class ConcurrentCuts(unittest.TestCase):
             ),
             (
                 rotation,
-                lambda s: s.paused and not s.consumed,
+                lambda s: not s.erased,
                 (
                     "skip approval",
                     "premature finality",
@@ -293,29 +276,6 @@ class ConcurrentCuts(unittest.TestCase):
         self.assertEqual(
             {s.crash for s in p_paths if s.crash},
             {"before commit", "after commit", "before reply"},
-        )
-
-        # 2. mls_join_compensation: J1 reservation migrated G0 -> G1, J2 reentry preserved, stale G0 rejected,
-        # G1 signs terminal disposal to C, and C disposes KeyPackage idempotently.
-        m_paths = explore(mls_join_compensation.State(), mls_join_compensation.edges, mls_join_compensation.check)
-        self.assertTrue(any(s.member == 2 and s.terminal == "superseded" and s.disposed for s in m_paths))
-        m_add_race = next(
-            s for s in m_paths if s.member == 2 and s.terminal == "Add" and s.handoff and s.disposed and s.disposed_by == "G1"
-        )
-        self.assertEqual(
-            replay_path(
-                mls_join_compensation,
-                mls_join_compensation.State(),
-                m_paths[m_add_race] + ("old authority", "republish"),
-            ),
-            m_add_race,
-        )
-        m_comp_handoff = next(
-            s for s in m_paths if s.terminal == "Remove" and s.terminal_by == "G1" and s.disposed_by == "G1"
-        )
-        self.assertEqual(
-            replay_path(mls_join_compensation, mls_join_compensation.State(), m_paths[m_comp_handoff]),
-            m_comp_handoff,
         )
 
         # 3. agent_ceiling: direct non-request confirm + H-attested request-bound winner + G0 -> G1 readback
@@ -445,23 +405,17 @@ class ConcurrentCuts(unittest.TestCase):
         )
         self.assertTrue(any(s.cached == "cleanup" and s.slots == ("1002", "1008") for s in i_paths))
 
-        # 7. rotation: 4 irreversible steps across 2 renewals, 2 erasure objects, and replace vs renew boundary.
         r_paths = rotation.run()
-        r_complete = next(s for s in r_paths if s.prefix == 4 and len(s.consumed) == 2)
-        self.assertEqual(replay_path(rotation, rotation.State(), r_paths[r_complete]), r_complete)
-        for prefix in range(4):
-            paused = next(s for s in r_paths if s.paused and s.prefix == prefix and not s.consumed)
-            action = "renew" if prefix else "replace"
-            self.assertIn(action, dict(rotation.edges(paused)))
+        for complete in (s for s in r_paths if s.erased):
+            self.assertEqual(replay_path(rotation, rotation.State(), r_paths[complete]), complete)
             with self.assertRaises(AssertionError):
-                rotation.check(paused, action, paused._replace(paused=False))
+                rotation.check(complete, "stale swap", complete._replace(pointer=3))
 
-        for paths in (p_paths, m_paths, a_paths, u_paths, h_paths, i_paths, r_paths):
+        for paths in (p_paths, a_paths, u_paths, h_paths, i_paths, r_paths):
             self.assertLess(len(paths), 2000)
 
     def test_atomicity_and_disconnection_mutants(self):
         for module, mutant in ((uaa_mls_race, "split welcome"),
-                               (mls_join_compensation, "forget supersession"),
                                (handoff_inflight, "ready while paused")):
             with self.subTest(mutant=mutant), self.assertRaisesRegex(AssertionError, "counterexample"):
                 explore(module.State(), lambda s: module.edges(s, mutant), module.check)

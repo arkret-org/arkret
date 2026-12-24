@@ -63,7 +63,7 @@ Schema id: `ak.schema.relation.v1`
 [`common-fields.md` §3.3](./common-fields.md)
 的 `object_state_transition_time` 与 `object_update_time` 产出，二者均为
 `max(Event.created_at, accepting StreamCommit.committed_at)`；Relation 不定义第二套局部时间公式。
-不把 reason 复制到 Relation 对象。`target_ref`、`expected_state_digest` 及 update-style `patch`
+不把 reason 复制到 Relation 对象。`target_ref`、`expected_commit_id` 及 update-style `patch`
 都不是 tombstone 字段。
 
 ```text

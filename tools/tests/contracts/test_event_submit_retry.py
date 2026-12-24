@@ -67,7 +67,7 @@ class EventSubmitRetry(unittest.TestCase):
                                  "rejected_zero_writes")
 
     def test_conditionally_covered_component(self):
-        for scenario in ("applet_managed_device", "realm_actor_direct", "service_to_service"):
+        for scenario in ("applet_managed_device", "service_to_service"):
             row, = [s for s in self.signatures["scenarios"]
                     if s["scenario_id"] == f"ak.http_signature.scenario.{scenario}.v1"]
             component, = [c for c in row["conditional_covered_components"] if c["component"] == "idempotency-key"]

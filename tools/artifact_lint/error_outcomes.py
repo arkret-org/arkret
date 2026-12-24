@@ -132,6 +132,7 @@ def compile_outcomes(
         for r in registry.get("codes", [])
         if isinstance(r, dict) and "http_status" in r and r.get("status") == "active"
     }
+    reasons = {r["code"]: r for r in registry["reason_codes"]}
     reason_set = {
         r["code"]
         for r in registry.get("reason_codes", [])
@@ -158,10 +159,10 @@ def compile_outcomes(
         if "http_status" in row:
             raise ValueError("unregistered error or authored HTTP status")
         if "recovery_action" in row:
-            raise ValueError("legacy recovery_action key is forbidden; use client_recovery_action")
-        action = row.get("client_recovery_action")
+            raise ValueError("legacy recovery_action key is forbidden; use recovery_class")
+        action = row.get("recovery_class")
         if not isinstance(action, str) or not action.strip():
-            raise ValueError("missing client_recovery_action")
+            raise ValueError("missing recovery_class")
         response_schema_ref = row.get("response_schema_ref")
         if not isinstance(response_schema_ref, str) or not response_schema_ref.startswith("schemas/"):
             raise ValueError(f"missing or invalid response_schema_ref for {row.get('operation_id')}")
@@ -169,12 +170,21 @@ def compile_outcomes(
         op_id = row["operation_id"]
         code = row["error_code"]
         reason = row.get("reason_code")
-        if op_id not in allowed or code not in code_rows or code not in allowed[op_id]:
+        detail = reasons.get(reason, {})
+        if op_id not in allowed or code not in code_rows or not any(
+            name == code or reasons.get(name, {}).get("problem_code") == code for name in allowed[op_id]
+        ):
             raise ValueError(f"unregistered error or authored HTTP status: {op_id} -> {code}")
         if reason is not None:
             if not isinstance(reason, str) or reason not in reason_set:
                 raise ValueError(f"unregistered reason_code {reason!r} on {op_id}")
-        http_status = _derive_http_status(code_rows[code], row.get("status_context"))
+        base = code_rows[code]
+        if detail.get("problem_code", code) != code:
+            raise ValueError("reason and problem type disagree")
+        if action != detail.get("default_recovery_class", base["default_recovery_class"]):
+            raise ValueError("unregistered recovery_class")
+        status_row = dict(detail, http_status=detail["response_status"]) if "response_status" in detail else base
+        http_status = _derive_http_status(status_row, row.get("status_context"))
 
         if row.get("max_automatic_resubmissions") not in (0, 1):
             raise ValueError("automatic resubmission budget exceeded")
@@ -253,7 +263,7 @@ def compile_outcomes(
         if all(a[k] == b[k] for k in a.keys() & b.keys()):
             same_projection = (
                 a == b
-                and left["client_recovery_action"] == right["client_recovery_action"]
+                and left["recovery_class"] == right["recovery_class"]
                 and left["max_automatic_resubmissions"] == right["max_automatic_resubmissions"]
                 and left["request_inputs"] == right["request_inputs"]
                 and left["response_required"] == right["response_required"]
@@ -345,5 +355,5 @@ def select_recovery(
             for key in keys
         ):
             return None
-        return row["client_recovery_action"]
+        return row["recovery_class"]
     return None

@@ -42,7 +42,6 @@ from tools.artifact_lint import schemas as gate
 CONTRACT_REGISTRY = gate.ARTIFACTS / "registry" / "contract-registry.json"
 FSM_FAMILIES = (
     "agent_status",
-    "realm_history_access",
     "call_recording_state",
     "call_transcript_state",
     "invite_lifecycle",
@@ -168,16 +167,16 @@ class FsmTransitionContractGateTest(unittest.TestCase):
 
     def test_a_whole_value_write_to_an_fsm_family_is_reported(self) -> None:
         def mutate(registry: dict) -> None:
-            write = write_of(registry, "ak.realm.history_access", "realm_history_access")
+            write = write_of(registry, "ak.agent.pause", "agent_status")
             write["state_projection"] = {
                 "kind": "set",
                 "value": {"field": "payload.to"},
             }
 
         reported = self._newly_reported(mutate)
-        # The bypass itself, plus the edge that now has no transition writer:
-        # the `set` was carrying that edge invisibly.
-        self.assertEqual(len(reported), 2, reported)
+        # Bypassing pause also breaks reachability of the paused state.
+        self.assertEqual(len(reported), 3, reported)
+        self.assertTrue(any("unreachable" in e for e in reported))
         self.assertTrue(
             any("without passing allowed_transitions" in e for e in reported), reported
         )

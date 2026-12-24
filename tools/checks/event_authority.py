@@ -45,12 +45,10 @@ ACTION = {
     "ak.call.recording.start": "ak.call.record", "ak.mimi.room_binding": "ak.policy.manage",
     "ak.realm.actor.create": "ak.applet.bot.provision",
     "ak.realm.actor.status.set": "ak.realm.actor.manage",
-    "ak.realm.actor.recovery.set": "ak.realm.actor.manage",
-    "ak.realm.restore": "ak.realm.archive", "ak.realm.unfreeze": "ak.realm.freeze",
-    "ak.redaction": "ak.message.redact", "ak.scope.read_receipt_policy": "ak.policy.manage",
-    "ak.realm.asset_privacy_policy": "ak.policy.manage", "ak.realm.policy_bundle": "ak.policy.manage",
-    **{"ak.realm." + name: "ak.realm.admin" for name in (
-        "discovery", "history_access", "join_rule", "organization", "schema")},
+    "ak.realm.lifecycle.set": "ak.realm.archive",
+    "ak.realm.settings.update": "ak.realm.default_strand.set",
+    "ak.redaction": "ak.message.redact",
+    "ak.realm.organization": "ak.realm.admin",
 }
 
 
@@ -222,18 +220,36 @@ def check_context(event, cut):
         require(p["creation_context"] == cut["creation_context"], "creation context")
     if kind in ("ak.message.revise", "ak.message.redact"):
         require(actor == cut["author"] and not cut["redacted"], "own live message")
-    if kind in ("ak.sidecar.solo.begin", "ak.sidecar.audience.confirm"):
-        require(cut["audience_revision"] == p["expected_audience_revision"] and cut["controller_actor"] == actor,
-                "sidecar revision")
     if kind == "ak.sidecar.context.attach":
         require(p["source_context_ref"] == cut["context"] and p["revision"] == cut["context_revision"] + 1, "context")
     if kind == "ak.sidecar.exchange.control":
-        require(cut["audience_revision"] == p["audience_revision"]
-                and cut["participant_digest"] == p["participant_authority_digest"], "sidecar audience")
+        context = p["encrypted_payload"]["encryption_context"]
+        require(actor == cut["controller_actor"] and context["epoch"] == cut["encryption_epoch"]
+                and context["group_state_event_id"] == cut["encryption_group"], "private MLS context")
     if kind == "ak.mls.history_recovery":
         require(cut["pcr_cut"] == p["pcr_cut"] and actor == cut["record_owner"], "recovery cut")
-    if kind == "ak.realm.policy_bundle":
-        require(cut["policy_revision"] + 1 == p["policy_revision"], "policy revision")
+    if kind == "ak.realm.settings.update":
+        require(not cut["frozen"] and cut["commit_id"] == p["expected_commit_id"], "settings precondition")
+        previous, proposed = cut["settings"], p["settings"]
+        old, new = previous["policy_components"], proposed["policy_components"]
+        if old != new:
+            require(new["policy_revision"] > old["policy_revision"], "policy_revision_rollback")
+            require(new["policy_revision"] == old["policy_revision"] + 1, "policy_revision_gap")
+        if proposed["join_rule"] in ("restricted", "knock_restricted"):
+            require(any(gate["kind"] in ("claim_required", "challenge_response", "parent_membership")
+                        for gate in new.get("join_policy", {}).get("gates", ())), "join_rule_policy_mismatch")
+        require(previous["history_access"] != "since_join" or proposed["history_access"] == "since_join",
+                "history access ratchet")
+        if proposed["default_strand_id"] is not None:
+            target = cut["resources"]["strand_id"]
+            require(target["value"] == proposed["default_strand_id"] and target["scope"] == event["scope_ref"],
+                    "unresolved or foreign default Strand")
+        for field, value in proposed.items():
+            if value != previous[field]:
+                action = {"default_strand_id": "ak.realm.default_strand.set", "media_service": "ak.realm.media_service",
+                          "preview_policy": "ak.realm.preview_policy", "search_policy": "ak.realm.search_policy",
+                          "plaintext_visible_services": "ak.realm.plaintext_visible_services"}.get(field, "ak.realm.admin")
+                allowed(event, cut, action)
     if kind == "ak.agent.provision":
         require(cut["allocated_pcr"] == p["principal_control_realm_id"]
                 and p["agent_slug"] not in cut["occupied_slugs"], "agent allocation")
@@ -275,9 +291,6 @@ def check_sources(event, cut):
     if kind == "ak.realm.ghost.create":
         require(p["applet_id"] == event["applet_id"] and p["authorization_ref"] == event["authorization_ref"],
                 "ghost delegation")
-    if kind in ("ak.realm.actor.recovery.begin", "ak.realm.actor.control.reset"):
-        ref = p.get("replaces_recovery_ref", p.get("recovery_begin_ref"))
-        require(ref == cut["pending_recovery"] and ref["stream_ref"] == event["scope_ref"], "pending recovery")
     if kind == "ak.capability.grant":
         grant = p["grant"]
         require(grant["issuer_actor_id"] == actor == cut["controller_actor"]
@@ -305,8 +318,7 @@ def check_sources(event, cut):
         require(p["recipient"] == cut["recipient"] and p["recipient_hpke_key_base64url"] == cut["hpke"]
                 and p["history_cut"] == cut["history_cut"]
                 and (kind != "ak.mls.history_request" or p["recipient"]["actor_id"] == actor), "history recipient")
-    if kind in ("ak.mls.history_grant", "ak.mls.history_request", "ak.realm_invite_link.create",
-                "ak.realm.actor.recovery.begin"):
+    if kind in ("ak.mls.history_grant", "ak.mls.history_request", "ak.realm_invite_link.create"):
         require(datetime.fromisoformat(cut["committed_at"]) < datetime.fromisoformat(p["expires_at"]), "expired")
     if kind == "ak.call.recording.start":
         require(cut["recording_allowed"] and p["visible_notice"]
@@ -349,7 +361,7 @@ def check_domain(event, cut):
         require(p["expected_card_count"] == cut["card_count"]
                 and p["expected_list_snapshot_digest"] == cut["list_snapshot_digest"], "list predecessor")
     if kind in ("ak.realm.owner.transfer", "ak.realm.authority.reset"):
-        require(p["expected_state_digest"] == cut["state_digest"], "governance predecessor")
+        require(p["expected_commit_id"] == cut["commit_id"], "governance predecessor")
     if kind in {"ak.agent.pause", "ak.agent.resume", "ak.agent.deactivate", "ak.agent.key.authorize"}:
         require(cut["pcr_owner"] == actor and cut["parent_active"] and "executed_by" in event,
                 "controller parent")
@@ -387,8 +399,11 @@ def check_domain(event, cut):
                 "invite state")
         if kind == "ak.invite.accept" or p.get("target_state") == "rejected":
             require(account == cut["invitation"]["invitee"], "invitee")
-    if kind in ("ak.realm.archive", "ak.realm.restore", "ak.realm.freeze", "ak.realm.unfreeze"):
-        require(cut["previous"] == kind.endswith((".restore", ".unfreeze")), "lifecycle")
+    if kind == "ak.realm.lifecycle.set":
+        require(p["expected_commit_id"] == cut["commit_id"], "lifecycle revision")
+        for field, action in (("archived", "ak.realm.archive"), ("frozen", "ak.realm.freeze")):
+            if p[field] != cut.get(field, False):
+                allowed(event, cut, action)
     if kind == "ak.realm.governance_station.change":
         require(cut["purpose"] == "collaboration" and cut["governor"] != p["new_governance_station_id"],
                 "ineligible handoff")
@@ -396,19 +411,12 @@ def check_domain(event, cut):
         require(p["service_id"] == actor["service_id"] and p["applet_id"] == event["applet_id"]
                 and p["creation_authorization_grant_id"] == event["authorization_ref"]
                 and p["creation_scope"]["realm_id"] == realm, "creation scope")
-    if kind.startswith("ak.realm.actor.") or kind == "ak.key_backup.active_series":
-        target = p.get("target_actor_id", p.get("actor_id", actor))
-        require(target == cut["managed_actor"] and target["realm_actor_id"]["realm_id"] == realm
-                and cut["applet_id"] == event["applet_id"], "managed actor")
-        if "expected_generation" in p:
-            require(p["expected_generation"] == cut["generation"]
-                    and p["new_generation"] == cut["generation"] + 1, "generation")
-        if kind in ("ak.realm.actor.recovery.begin", "ak.realm.actor.control.reset", "ak.key_backup.active_series"):
-            require(cut["manager"] == actor and cut["manager_status"] == "current", "manager")
-            if kind == "ak.key_backup.active_series":
-                require(cut["pending"] is None and "retired" not in cut["status_gates"], "backup gate")
-            else:
-                require(cut["recovery_enabled"], "recovery policy")
+    if kind in ("ak.realm.actor.update", "ak.realm.actor.status.set"):
+        target = p.get("target_actor_id", {}).get("realm_actor_id", {"realm_id": realm, "bot_id": p.get("bot_id")})
+        require(cut["managed_actor"] == {"kind": "realm", "realm_actor_id": target}
+                and target["realm_id"] == realm and cut["applet_id"] == event["applet_id"], "managed actor")
+    if kind == "ak.key_backup.active_series":
+        require(p["actor_id"] == actor and actor["kind"] == "account", "backup principal")
     if kind == "ak.mls.commit":
         binding = p["governance_binding"]
         require(p["base_group_state_event_id"] == cut["group_head"]
@@ -462,14 +470,8 @@ def authorize(event, public_key_hex, branch, cut):
             if kind == "ak.audit.erasure_receipt":
                 require(p["issuer_id"] == actor["service_id"]
                         and p["scope"]["storage_boundary"] in source["boundaries"], "erasure issuer")
-        elif branch in ("realm_actor_recovery", "realm_actor_backup"):
-            require(actor["kind"] == "service" and source["class"] == "manager", "manager")
         elif branch == "realm_actor_control":
-            require(actor["kind"] == "realm" and source["class"] == "owner", "control")
-        elif branch == "sidecar_active_endpoint_proof":
-            require(source["class"] == "runtime" and method == p["endpoint"]["verification_method"]
-                    and cut["audience"] == p["audience_event_id"]
-                    and cut["admission_generation"] == p["admission_generation"], "endpoint")
+            require(actor["kind"] == "service" and source["class"] == "manager", "control")
         elif branch == "delegated_pcr_genesis":
             require(source["class"] == "provision" and "executed_by" in event
                     and p["object"]["initial_resolution"]["did"].replace("did:", "ak:did_core:", 1)

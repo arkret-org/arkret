@@ -5,8 +5,8 @@ from __future__ import annotations
 from .core import ARTIFACTS, Lint, load_json, schema_validator
 
 FIXTURE = ARTIFACTS / "fixtures/read-receipt-scope-policy-fixture.json"
-KIND = "ak.scope.read_receipt_policy"
-FAMILY = "scope_read_receipt_policy"
+KIND = "ak.realm.settings.update"
+FAMILY = "realm_settings"
 
 
 def decide(value: dict) -> dict:
@@ -30,11 +30,11 @@ def decide(value: dict) -> dict:
             return denied
         validator = schema_validator(
             ARTIFACTS / "schemas/current-state.schema.json",
-            "#/$defs/current_scope_read_receipt_policy",
+            "#/$defs/current_realm_settings",
         )
         if list(validator.iter_errors({k: v for k, v in row.items() if k != "owner_realm_id"})):
             return denied
-        policy = row["value"]
+        policy = row["value"]["read_receipt_policy"]
     else:
         return denied
     disclosure = policy.get("disclosure", "optional")
@@ -60,13 +60,13 @@ def check_read_receipt_scope_policy(lint: Lint) -> None:
     try:
         events = catalog["event_kind_registry"]["event_kinds"]
         writers = [(event, write) for event in events for write in event.get("state_writes", [])
-                   if write["state_family"] == FAMILY]
+                   if write["state_family"] == FAMILY and write["state_projection"]["kind"] == "set"]
         if len(writers) != 1 or writers[0][0]["event_kind"] != KIND:
             raise ValueError("one scope policy Event must be the sole current writer")
         event, write = writers[0]
-        if write["state_selector"] is not None or write["state_projection"] != {"kind": "set", "value": {"field": "payload"}}:
+        if write["state_selector"] is not None or write["state_projection"] != {"kind": "set", "value": {"field": "payload.settings"}}:
             raise ValueError("scope selector and complete payload replacement are mandatory")
-        if event["payload_schema_ref"] != "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload":
+        if event["payload_schema_ref"] != "schemas/event-payload.schema.json#/$defs/realm_settings_update_payload":
             raise ValueError("the shared closed payload is required")
         if any(row["event_kind"] == "ak.realm.read_receipt_policy" for row in events):
             raise ValueError("legacy Realm-only writer must not remain registered")
@@ -77,7 +77,8 @@ def check_read_receipt_scope_policy(lint: Lint) -> None:
             raise ValueError("only the unified scope family may be registered")
         branch = next(row["then"] for row in envelope["allOf"]
                       if row.get("if", {}).get("properties", {}).get("kind", {}).get("const") == KIND)
-        if branch["properties"]["scope_ref"] != {"$ref": "#/$defs/read_receipt_policy_scope_ref"}:
+        if (branch["properties"]["payload"]["$ref"] != "./" + event["payload_schema_ref"].removeprefix("schemas/")
+                or branch["properties"]["scope_ref"]["$ref"] != "#/$defs/read_receipt_policy_scope_ref"):
             raise ValueError("policy Event must restrict its signed scope to the signed Realm")
         names = set()
         for row in fixture["schema_cases"]:
@@ -111,7 +112,7 @@ def check_read_receipt_scope_policy(lint: Lint) -> None:
             for index, policy in enumerate(row["writes"]):
                 value = {**baseline, "scope_ref": row["scope_ref"], "viewer": row["viewer"],
                          "target_author": row["target_author"], "policies": [{
-                             **baseline["policies"][0], "value": policy
+                             **baseline["policies"][0], "value": {**baseline["policies"][0]["value"], "read_receipt_policy": policy}
                          }]}
                 allowed = decide(value)["display"]
                 if row.get("fresh_receipt_each_step", False):

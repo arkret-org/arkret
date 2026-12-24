@@ -212,7 +212,6 @@
         "snapshot_cases_historical_replaces_newer_current",
         "snapshot_cases_history_coverage_account_or_anchor_mismatch",
         "snapshot_cases_missing_selector_dependency",
-        "snapshot_cases_narrow_basis_as_current",
         "snapshot_cases_new_visible_stream_does_not_change_exact_original",
         "snapshot_cases_old_tenure_as_head",
         "snapshot_cases_ordinary_client_forced_method_history",
@@ -403,7 +402,7 @@
         "realm_requester_successor_admission",
         "realm_requester_successor_wrong_source",
         "referenced_proposal_has_no_v1_source",
-        "rejoin_compensate_superseded",
+        "rejoin_add_superseded",
         "rejoin_no_replica",
         "rejoin_replica_lag",
         "rejoin_three_station_claim_attestation_causal_binding",
@@ -417,7 +416,7 @@
         "invite_transaction_cases_accepted_retry",
         "invite_transaction_cases_last_link_contention",
         "invite_transaction_cases_offline_then_fresh",
-        "invite_transaction_cases_rejoin_old_compensation",
+        "invite_transaction_cases_rejoin_old_add",
         "invite_transaction_cases_revoke_before_issue"
       ],
       "schema_validation_cases": [
@@ -592,9 +591,8 @@
           "proposals_kinds_reference_ordinals"
         ]
       },
-      "rejoin_compensate_superseded": {
+      "rejoin_add_superseded": {
         "probes": [
-          "join_claim_j1_compensate_true_current_j2",
           "join_claim_j1_current_j2"
         ]
       },
@@ -734,7 +732,6 @@
         "committed_replication",
         "direct_conversation_founding",
         "founding_authoring_material_non_echo",
-        "membership_compensation",
         "non_governance_receiver_trusts_governance_commit"
       ]
     },
@@ -793,7 +790,6 @@
           "evidence_on_registered_atomic_unit_branch",
           "exact_replay_after_evidence_expiry_returns_original_outcome",
           "forwarder_cannot_obtain_material",
-          "forwarder_device_revocation_pending_not_forwarded",
           "forwarder_device_revoked_not_forwarded",
           "forwarder_generation_fenced_not_forwarded",
           "human_producer_without_evidence",
@@ -801,7 +797,6 @@
           "proof_fragment_differs_from_attested_device",
           "same_station_control_event_accepted",
           "same_station_data_event_uses_same_rule",
-          "same_station_device_revocation_pending",
           "same_station_device_revoked",
           "same_station_generation_fenced",
           "service_history_lacks_method_at_attested_at",
@@ -875,23 +870,6 @@
           "resolver_returns_both_evidence_branches",
           "resolver_returns_one_closed_evidence_branch",
           "self_submission_echoes_evidence"
-        ]
-      },
-      "membership_compensation": {
-        "probes": [
-          "already_absent",
-          "cross_admission_binding",
-          "foreign_first_admission",
-          "governor_internal_timeout",
-          "handoff_migrates_escrow_and_rejects_stale_g0",
-          "missing_timeout_compensation",
-          "peer_missing_source_commit",
-          "peer_source_committed_compensation",
-          "self_terminal_failure_compensation",
-          "single_use_replay",
-          "superseded_by_j2_or_new_join",
-          "winning_add_and_timeout_remove_mutually_exclusive",
-          "wrong_timeout_compensation_digest_or_signature"
         ]
       },
       "non_governance_receiver_trusts_governance_commit": {
@@ -1095,7 +1073,6 @@
             "claim_current_device_gate_allow",
             "claim_current_device_gate_generation_mismatch",
             "claim_current_device_gate_receipt_mismatch_or_expired",
-            "claim_current_device_gate_revocation_pending",
             "claim_current_device_gate_revoked",
             "claim_current_device_gate_unavailable",
             "claim_event_write_action_class_substitution",
@@ -1283,20 +1260,15 @@
           ]
         }
       },
-      "per_stream_window_start_basis": {
+      "per_stream_isolation": {
         "variants": {
           "key": null,
           "required": [
-            "basis_unavailable_after_cursor_expiry",
-            "realm_display_preview_only_present",
-            "realm_stream_after_committed_prefix",
-            "realm_stream_position_zero_no_basis",
-            "scan_starts_above_zero_floor",
-            "sidecar_stream_missing_security_context",
-            "sidecar_stream_starts_at_nonzero_readable_floor",
-            "signed_snapshot_row_head_floor_or_tail_invalid",
-            "start_after_zero_limited_false_missing_basis",
-            "verified_scan_full_genesis_to_head"
+            "equivocation",
+            "healthy",
+            "limited_gap",
+            "undeclared_gap",
+            "unsigned_tail"
           ]
         }
       },
@@ -1420,7 +1392,7 @@
         "limited_timeline_state_at_window_start",
         "moderation_dependency_derived",
         "pagination_has_more",
-        "per_stream_window_start_basis",
+        "per_stream_isolation",
         "protocol_window_and_wire_limits",
         "request_idempotency",
         "retry_after",
@@ -1480,46 +1452,12 @@
       ]
     }
   },
-  "realm-actor-content-backup-fixture.json": {
-    "entrypoint": "ak.suite.realm_actor.content_backup.v1",
-    "sections": {
-      "decision_cases": [
-        "native_archive_recipient_requires_original_independent_private_key",
-        "native_local_freeze_needs_verified_reference_admission_before_publication"
-      ],
-      "schema_validation_cases": [
-        "native_archive_recipient_valid",
-        "native_packet_forbids_custodian_actor_id",
-        "native_packet_forbids_custody_authorization_ref",
-        "native_packet_forbids_expiry_null",
-        "native_packet_forbids_expiry_timestamp",
-        "native_packet_forbids_recovery_policy_ref",
-        "native_packet_forbids_source_commit_ref",
-        "native_packet_rejects_aead_nonce",
-        "native_packet_rejects_agent_author",
-        "native_packet_rejects_extra_auth",
-        "native_packet_rejects_mixed_account_subject",
-        "native_packet_rejects_mixed_recipient",
-        "native_packet_rejects_old_generation_alias",
-        "native_packet_rejects_two_root_items",
-        "native_root_packet_valid",
-        "native_scope_series_valid",
-        "native_series_forbids_custodian_actor_id",
-        "native_series_forbids_custody_authorization_ref",
-        "native_series_forbids_source_commit_ref",
-        "native_series_rejects_human_device_author"
-      ]
-    }
-  },
   "realm-actor-signature-kat-fixture.json": {
     "entrypoint": "ak.suite.realm_actor.contract.v1",
     "sections": {
       "cases": [
-        "ak_realm_actor_control_acceptance_signature_v1",
-        "ak_realm_actor_creation_signature_v1",
         "ak_realm_actor_manager_acceptance_signature_v1",
-        "ak_realm_actor_material_signature_v1",
-        "ak_realm_actor_recovery_acceptance_signature_v1"
+        "ak_realm_actor_material_signature_v1"
       ]
     }
   },

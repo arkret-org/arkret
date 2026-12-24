@@ -463,9 +463,6 @@
               },
               {
                 "$ref": "#/$defs/historical_realm_device_signer_key_resolution"
-              },
-              {
-                "$ref": "#/$defs/compensation_service_signer_key_resolution"
               }
             ]
           },
@@ -561,7 +558,7 @@
     },
     "call_service_historical_signing_key": {
       "type": "object",
-      "description": "Original Call Service public key and acceptance generation. media_assignment_ref is absent only for the governing Station acting natively, and otherwise is the exact accepted ak.realm.media_service assignment.",
+      "description": "Original Call Service public key and acceptance generation. media_assignment_ref is absent only for the governing Station acting natively, and otherwise is the exact accepted ak.realm.settings.update assignment.",
       "required": [
         "public_key_base64url",
         "governance_generation"
@@ -789,47 +786,6 @@
           }
         }
       }
-    },
-    "compensation_service_signer_key_resolution": {
-      "type": "object",
-      "required": [
-        "status",
-        "key",
-        "accepted_at",
-        "compensation_basis_digest",
-        "principal_kind"
-      ],
-      "properties": {
-        "status": {
-          "$ref": "#/$defs/historical_service_signer_key_resolution/properties/status"
-        },
-        "key": {
-          "type": "object",
-          "required": [
-            "public_key_base64url"
-          ],
-          "properties": {
-            "public_key_base64url": {
-              "$ref": "#/$defs/current_device_signing_key/properties/public_key_base64url"
-            }
-          },
-          "additionalProperties": false
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Original target governance Commit committed_at; frozen before signing its fact digest."
-        },
-        "compensation_basis_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "principal_kind": {
-          "const": "compensation_service"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 16384,
-      "x-arkret-name-role": "key_resolution",
-      "description": "Only for the exact readable Full compensated reduction. Rebuild the original wrapped executor fact and verify the original producer signature."
     },
     "current_agent_signer_key_resolution": {
       "type": "object",

@@ -188,7 +188,7 @@ proof，随后把 exact bytes 交给已验证 current authority；未取得 auth
 `StreamCommit`，`ak.mls.commit` 另携目标 service 托管 recipient 的 `welcomes[]`，接收方从自己的已验证 committed history 求值接收资格，并以
 `stored|duplicate|rejected` 同序逐项保存副本；wire 不携 membership witness、per-item mode、destination、
 输入 index 或 source-coordinate echo；
-`registered_atomic_unit` 只接纳已登记的 DC founding 或 membership compensation，并整组 materialize 或零写。
+`registered_atomic_unit` 只接纳已登记的 DC founding，并整组 materialize 或零写。
 后两支不签新 Commit、不产生第二轮 fanout；ordinary forward success 返回 schema 中的 Commit，不额外返回 Event。
 
 ### 4.3 获取单个 Event
@@ -224,7 +224,7 @@ viewer、profile、account subscribe 与 cursor revoke 只作用于已认证账�
 
 #### Snapshot exact read
 
-`ak.self.realm_state_snapshot.resource.get.v1` 按 exact `realm_id` 与 `snapshot_id` 取回先前已向同一认证账号披露的**原完整签名对象**。响应复用上述 closed schema，两个 ID 必须与请求逐字相等；读取时重新检查该账号当前对 Realm 及 snapshot 中每项 row、head、floor 的披露权限。snapshot ID 不是授权凭据，不得向另一账号转发、按当前状态重造同名对象、重签或以当前 `/head` 替换。Station 发出非 preview 窗口时，必须从承载窗口的 Account stream cursor 签发起至少保留引用至该 cursor 的 `expires_at`，并保证同一账号在仍有披露权限时可取回；现有 cursor 合同的 stream TTL 上限为 7 天，不能以 barrier cursor 的 1 小时上限代替。客户端将 cursor 视为 opaque，无需解析过期时刻。不能保证保留与披露时该流只许 `preview_only=true`。cursor 有效期后允许现有 `realm_state_snapshot_unavailable`；无权、失效或缺失时沿既有授权／unavailable 错误面失败关闭，客户端不得由本地缓存或 shape-only cursor 猜测前态。
+`ak.self.realm_state_snapshot.resource.get.v1` 按 exact `realm_id` 与 `snapshot_id` 取回先前已向同一认证账号披露的**原完整签名对象**。响应复用上述 closed schema，两个 ID 必须与请求逐字相等；读取时重新检查该账号当前对 Realm 及 snapshot 中每项 row、head、floor 的披露权限。snapshot ID 不是授权凭据，不得向另一账号转发、按当前状态重造同名对象、重签或以当前 `/head` 替换。原件不可用时按单流隔离合同恢复。
 
 ### 5.3 Event / StreamCommit 状态与确定性 current
 

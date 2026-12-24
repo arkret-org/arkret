@@ -11,7 +11,7 @@ class CollectionVerbGrammarTests(MutationHarness):
         self.assertEqual(run_check(check_collection_field_contracts).errors, [])
 
     def test_each_operation_verb_needs_its_exact_exception(self):
-        for member in ("supersedes", "replaces"):
+        for member in ("replaces",):
             def mutate(document):
                 document["exact_exceptions"] = [
                     row for row in document["exact_exceptions"]

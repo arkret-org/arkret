@@ -11,7 +11,7 @@
       "case_id": "approval_approved_at_future_inside",
       "scenario_id": "ak.time_tolerance.approval_approved_at.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -20,7 +20,7 @@
       "case_id": "approval_at_future_limit_is_accepted",
       "scenario_id": "ak.time_tolerance.approval_approved_at.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -29,115 +29,61 @@
       "case_id": "approval_one_ms_beyond_future_limit_is_rejected",
       "scenario_id": "ak.time_tolerance.approval_approved_at.v1",
       "boundary": "future",
-      "offset_ms": 300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "temporal_constraint_future_not_before_inside",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "future_not_before",
-      "offset_ms": 299999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "temporal_not_before_at_future_limit_is_accepted",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "future_not_before",
-      "offset_ms": 300000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "temporal_not_before_one_ms_beyond_limit_is_rejected",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "future_not_before",
-      "offset_ms": 300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "temporal_constraint_past_expiry_inside",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -299999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "temporal_expiry_at_past_limit_is_accepted",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -300000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "temporal_expiry_one_ms_beyond_limit_is_rejected",
-      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "blob_presign_ttl_future_not_before_inside",
-      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "future_not_before",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "presign_issued_at_at_future_limit_is_accepted",
-      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "future_not_before",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "presign_issued_at_one_ms_beyond_limit_is_rejected",
-      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "future_not_before",
       "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
     },
     {
-      "case_id": "blob_presign_ttl_past_expiry_inside",
-      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -29999,
+      "case_id": "temporal_constraint_start_inside",
+      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
+      "boundary": "future",
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
     },
     {
-      "case_id": "presign_expiry_at_past_limit_is_accepted",
-      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -30000,
+      "case_id": "temporal_constraint_start_limit",
+      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
+      "boundary": "future",
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
     },
     {
-      "case_id": "presign_expiry_one_ms_beyond_limit_is_rejected",
+      "case_id": "temporal_constraint_start_outside",
+      "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
+      "boundary": "future",
+      "offset_ms": 30001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "blob_presign_ttl_start_inside",
       "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
-      "boundary": "past_expiry",
-      "offset_ms": -30001,
+      "boundary": "future",
+      "offset_ms": 29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "blob_presign_ttl_start_limit",
+      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
+      "boundary": "future",
+      "offset_ms": 30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "blob_presign_ttl_start_outside",
+      "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
+      "boundary": "future",
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -146,7 +92,7 @@
       "case_id": "candidate_issue_future_inside",
       "scenario_id": "ak.time_tolerance.candidate_issue.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -155,7 +101,7 @@
       "case_id": "candidate_issue_future_limit",
       "scenario_id": "ak.time_tolerance.candidate_issue.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -164,7 +110,7 @@
       "case_id": "candidate_issue_future_outside",
       "scenario_id": "ak.time_tolerance.candidate_issue.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -173,7 +119,7 @@
       "case_id": "certificate_signing_future_inside",
       "scenario_id": "ak.time_tolerance.certificate_signing.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -182,7 +128,7 @@
       "case_id": "certificate_signing_future_limit",
       "scenario_id": "ak.time_tolerance.certificate_signing.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -191,7 +137,7 @@
       "case_id": "certificate_signing_future_outside",
       "scenario_id": "ak.time_tolerance.certificate_signing.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -200,7 +146,7 @@
       "case_id": "reconfirmation_future_inside",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -209,7 +155,7 @@
       "case_id": "reconfirmation_future_limit",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -218,34 +164,7 @@
       "case_id": "reconfirmation_future_outside",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "reconfirmation_past_inside",
-      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
-      "boundary": "past",
-      "offset_ms": -59999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "reconfirmation_past_limit",
-      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
-      "boundary": "past",
-      "offset_ms": -60000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "reconfirmation_past_outside",
-      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
-      "boundary": "past",
-      "offset_ms": -60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -254,7 +173,7 @@
       "case_id": "endpoint_attestation_future_inside",
       "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -263,7 +182,7 @@
       "case_id": "endpoint_attestation_future_limit",
       "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -272,7 +191,7 @@
       "case_id": "endpoint_attestation_future_outside",
       "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -281,7 +200,7 @@
       "case_id": "claim_request_future_inside",
       "scenario_id": "ak.time_tolerance.claim_request.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -290,7 +209,7 @@
       "case_id": "claim_request_future_limit",
       "scenario_id": "ak.time_tolerance.claim_request.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -299,7 +218,7 @@
       "case_id": "claim_request_future_outside",
       "scenario_id": "ak.time_tolerance.claim_request.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -308,7 +227,7 @@
       "case_id": "policy_republication_future_inside",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -317,7 +236,7 @@
       "case_id": "policy_republication_future_at_limit",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -326,34 +245,7 @@
       "case_id": "policy_republication_future_outside",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "policy_republication_past_inside",
-      "scenario_id": "ak.time_tolerance.policy_republication.v1",
-      "boundary": "past",
-      "offset_ms": -59999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "policy_republication_past_limit",
-      "scenario_id": "ak.time_tolerance.policy_republication.v1",
-      "boundary": "past",
-      "offset_ms": -60000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "policy_republication_past_outside",
-      "scenario_id": "ak.time_tolerance.policy_republication.v1",
-      "boundary": "past",
-      "offset_ms": -60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -362,7 +254,7 @@
       "case_id": "account_proof_future_inside",
       "scenario_id": "ak.time_tolerance.account_proof.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -371,7 +263,7 @@
       "case_id": "account_proof_future_limit",
       "scenario_id": "ak.time_tolerance.account_proof.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -380,34 +272,7 @@
       "case_id": "account_proof_future_outside",
       "scenario_id": "ak.time_tolerance.account_proof.v1",
       "boundary": "future",
-      "offset_ms": 300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "account_proof_past_inside",
-      "scenario_id": "ak.time_tolerance.account_proof.v1",
-      "boundary": "past",
-      "offset_ms": -299999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "account_proof_past_limit",
-      "scenario_id": "ak.time_tolerance.account_proof.v1",
-      "boundary": "past",
-      "offset_ms": -300000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "account_proof_past_outside",
-      "scenario_id": "ak.time_tolerance.account_proof.v1",
-      "boundary": "past",
-      "offset_ms": -300001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -467,33 +332,6 @@
       }
     },
     {
-      "case_id": "http_signature_past_inside",
-      "scenario_id": "ak.time_tolerance.http_signature.v1",
-      "boundary": "past",
-      "offset_ms": -29000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "http_signature_past_limit",
-      "scenario_id": "ak.time_tolerance.http_signature.v1",
-      "boundary": "past",
-      "offset_ms": -30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "http_signature_past_outside",
-      "scenario_id": "ak.time_tolerance.http_signature.v1",
-      "boundary": "past",
-      "offset_ms": -31000,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "dpop_future_inside",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "boundary": "future",
@@ -521,37 +359,10 @@
       }
     },
     {
-      "case_id": "dpop_past_inside",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "boundary": "past",
-      "offset_ms": -29000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "dpop_past_limit",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "boundary": "past",
-      "offset_ms": -30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "dpop_past_outside",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "boundary": "past",
-      "offset_ms": -31000,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "candidate_exchange_future_inside",
       "scenario_id": "ak.time_tolerance.candidate_exchange.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -560,7 +371,7 @@
       "case_id": "candidate_exchange_future_at_limit",
       "scenario_id": "ak.time_tolerance.candidate_exchange.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -569,7 +380,7 @@
       "case_id": "candidate_exchange_future_outside",
       "scenario_id": "ak.time_tolerance.candidate_exchange.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -784,87 +595,6 @@
     {
       "case_id": "contact_source_signature_future_outside",
       "scenario_id": "ak.time_tolerance.contact_source_signature.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "glare_concurrency_future_inside",
-      "scenario_id": "ak.time_tolerance.glare_concurrency.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "glare_concurrency_future_at_limit",
-      "scenario_id": "ak.time_tolerance.glare_concurrency.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "glare_concurrency_future_outside",
-      "scenario_id": "ak.time_tolerance.glare_concurrency.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "glare_signature_future_inside",
-      "scenario_id": "ak.time_tolerance.glare_signature.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "glare_signature_future_at_limit",
-      "scenario_id": "ak.time_tolerance.glare_signature.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "glare_signature_future_outside",
-      "scenario_id": "ak.time_tolerance.glare_signature.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "content_backup_future_inside",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_future_at_limit",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_future_outside",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
       "boundary": "future",
       "offset_ms": 30001,
       "expected": {
@@ -1199,7 +929,7 @@
       "case_id": "approval_commit_future_inside",
       "scenario_id": "ak.time_tolerance.approval_commit.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1208,7 +938,7 @@
       "case_id": "approval_commit_future_at_limit",
       "scenario_id": "ak.time_tolerance.approval_commit.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1217,13 +947,13 @@
       "case_id": "approval_commit_future_outside",
       "scenario_id": "ak.time_tolerance.approval_commit.v1",
       "boundary": "future",
-      "offset_ms": 300001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
     },
     {
-      "case_id": "approval_timeout_future_inside",
+      "case_id": "approval_timeout_cut_before",
       "scenario_id": "ak.time_tolerance.approval_timeout.v1",
       "boundary": "future",
       "offset_ms": -1,
@@ -1232,7 +962,7 @@
       }
     },
     {
-      "case_id": "approval_timeout_future_at_limit",
+      "case_id": "approval_timeout_cut_equal",
       "scenario_id": "ak.time_tolerance.approval_timeout.v1",
       "boundary": "future",
       "offset_ms": 0,
@@ -1241,7 +971,7 @@
       }
     },
     {
-      "case_id": "approval_timeout_future_outside",
+      "case_id": "approval_timeout_cut_after",
       "scenario_id": "ak.time_tolerance.approval_timeout.v1",
       "boundary": "future",
       "offset_ms": 1,
@@ -1253,7 +983,7 @@
       "case_id": "owner_transfer_future_inside",
       "scenario_id": "ak.time_tolerance.owner_transfer.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1262,7 +992,7 @@
       "case_id": "owner_transfer_future_at_limit",
       "scenario_id": "ak.time_tolerance.owner_transfer.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1271,7 +1001,7 @@
       "case_id": "owner_transfer_future_outside",
       "scenario_id": "ak.time_tolerance.owner_transfer.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1280,7 +1010,7 @@
       "case_id": "private_current_device_future_inside",
       "scenario_id": "ak.time_tolerance.private_current_device.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1289,7 +1019,7 @@
       "case_id": "private_current_device_future_at_limit",
       "scenario_id": "ak.time_tolerance.private_current_device.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1298,7 +1028,7 @@
       "case_id": "private_current_device_future_outside",
       "scenario_id": "ak.time_tolerance.private_current_device.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1334,7 +1064,7 @@
       "case_id": "agent_runtime_claim_future_inside",
       "scenario_id": "ak.time_tolerance.agent_runtime_claim.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1343,7 +1073,7 @@
       "case_id": "agent_runtime_claim_future_at_limit",
       "scenario_id": "ak.time_tolerance.agent_runtime_claim.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1352,7 +1082,7 @@
       "case_id": "agent_runtime_claim_future_outside",
       "scenario_id": "ak.time_tolerance.agent_runtime_claim.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1361,7 +1091,7 @@
       "case_id": "accepted_device_possession_future_inside",
       "scenario_id": "ak.time_tolerance.accepted_device_possession.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1370,7 +1100,7 @@
       "case_id": "accepted_device_possession_future_at_limit",
       "scenario_id": "ak.time_tolerance.accepted_device_possession.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1379,7 +1109,7 @@
       "case_id": "accepted_device_possession_future_outside",
       "scenario_id": "ak.time_tolerance.accepted_device_possession.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1388,7 +1118,7 @@
       "case_id": "server_challenge_future_inside",
       "scenario_id": "ak.time_tolerance.server_challenge.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1397,7 +1127,7 @@
       "case_id": "server_challenge_future_at_limit",
       "scenario_id": "ak.time_tolerance.server_challenge.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1406,7 +1136,7 @@
       "case_id": "server_challenge_future_outside",
       "scenario_id": "ak.time_tolerance.server_challenge.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1415,7 +1145,7 @@
       "case_id": "challenge_proof_future_inside",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1424,7 +1154,7 @@
       "case_id": "challenge_proof_future_at_limit",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1433,34 +1163,7 @@
       "case_id": "challenge_proof_future_outside",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "challenge_proof_past_inside",
-      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
-      "boundary": "past",
-      "offset_ms": -59999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "challenge_proof_past_at_limit",
-      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
-      "boundary": "past",
-      "offset_ms": -60000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "challenge_proof_past_outside",
-      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
-      "boundary": "past",
-      "offset_ms": -60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1469,7 +1172,7 @@
       "case_id": "target_proof_future_inside",
       "scenario_id": "ak.time_tolerance.target_proof.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1478,7 +1181,7 @@
       "case_id": "target_proof_future_at_limit",
       "scenario_id": "ak.time_tolerance.target_proof.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1487,7 +1190,7 @@
       "case_id": "target_proof_future_outside",
       "scenario_id": "ak.time_tolerance.target_proof.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1496,7 +1199,7 @@
       "case_id": "inline_recovery_future_inside",
       "scenario_id": "ak.time_tolerance.inline_recovery.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1505,7 +1208,7 @@
       "case_id": "inline_recovery_future_at_limit",
       "scenario_id": "ak.time_tolerance.inline_recovery.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1514,7 +1217,7 @@
       "case_id": "inline_recovery_future_outside",
       "scenario_id": "ak.time_tolerance.inline_recovery.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1523,7 +1226,7 @@
       "case_id": "join_gate_future_inside",
       "scenario_id": "ak.time_tolerance.join_gate.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1532,7 +1235,7 @@
       "case_id": "join_gate_future_at_limit",
       "scenario_id": "ak.time_tolerance.join_gate.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1541,7 +1244,7 @@
       "case_id": "join_gate_future_outside",
       "scenario_id": "ak.time_tolerance.join_gate.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1550,7 +1253,7 @@
       "case_id": "join_gate_event_future_inside",
       "scenario_id": "ak.time_tolerance.join_gate_event.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1559,7 +1262,7 @@
       "case_id": "join_gate_event_future_at_limit",
       "scenario_id": "ak.time_tolerance.join_gate_event.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1568,7 +1271,7 @@
       "case_id": "join_gate_event_future_outside",
       "scenario_id": "ak.time_tolerance.join_gate_event.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1577,7 +1280,7 @@
       "case_id": "history_request_future_inside",
       "scenario_id": "ak.time_tolerance.history_request.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1586,7 +1289,7 @@
       "case_id": "history_request_future_at_limit",
       "scenario_id": "ak.time_tolerance.history_request.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1595,7 +1298,7 @@
       "case_id": "history_request_future_outside",
       "scenario_id": "ak.time_tolerance.history_request.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1604,7 +1307,7 @@
       "case_id": "contact_verification_future_inside",
       "scenario_id": "ak.time_tolerance.contact_verification.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1613,7 +1316,7 @@
       "case_id": "contact_verification_future_at_limit",
       "scenario_id": "ak.time_tolerance.contact_verification.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1622,7 +1325,7 @@
       "case_id": "contact_verification_future_outside",
       "scenario_id": "ak.time_tolerance.contact_verification.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1631,7 +1334,7 @@
       "case_id": "generation_cert_future_inside",
       "scenario_id": "ak.time_tolerance.generation_cert.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1640,7 +1343,7 @@
       "case_id": "generation_cert_future_at_limit",
       "scenario_id": "ak.time_tolerance.generation_cert.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1649,7 +1352,7 @@
       "case_id": "generation_cert_future_outside",
       "scenario_id": "ak.time_tolerance.generation_cert.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1658,7 +1361,7 @@
       "case_id": "endpoint_cert_future_inside",
       "scenario_id": "ak.time_tolerance.endpoint_cert.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1667,7 +1370,7 @@
       "case_id": "endpoint_cert_future_at_limit",
       "scenario_id": "ak.time_tolerance.endpoint_cert.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1676,7 +1379,7 @@
       "case_id": "endpoint_cert_future_outside",
       "scenario_id": "ak.time_tolerance.endpoint_cert.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1685,7 +1388,7 @@
       "case_id": "device_window_future_inside",
       "scenario_id": "ak.time_tolerance.device_window.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1694,7 +1397,7 @@
       "case_id": "device_window_future_at_limit",
       "scenario_id": "ak.time_tolerance.device_window.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1703,7 +1406,7 @@
       "case_id": "device_window_future_outside",
       "scenario_id": "ak.time_tolerance.device_window.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1712,7 +1415,7 @@
       "case_id": "user_did_genesis_future_inside",
       "scenario_id": "ak.time_tolerance.user_did_genesis.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1721,7 +1424,7 @@
       "case_id": "user_did_genesis_future_at_limit",
       "scenario_id": "ak.time_tolerance.user_did_genesis.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1730,13 +1433,13 @@
       "case_id": "user_did_genesis_future_outside",
       "scenario_id": "ak.time_tolerance.user_did_genesis.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
     },
     {
-      "case_id": "did_rotation_future_inside",
+      "case_id": "did_rotation_cut_before",
       "scenario_id": "ak.time_tolerance.did_rotation.v1",
       "boundary": "future",
       "offset_ms": -1,
@@ -1745,7 +1448,7 @@
       }
     },
     {
-      "case_id": "did_rotation_future_at_limit",
+      "case_id": "did_rotation_cut_equal",
       "scenario_id": "ak.time_tolerance.did_rotation.v1",
       "boundary": "future",
       "offset_ms": 0,
@@ -1754,7 +1457,7 @@
       }
     },
     {
-      "case_id": "did_rotation_future_outside",
+      "case_id": "did_rotation_cut_after",
       "scenario_id": "ak.time_tolerance.did_rotation.v1",
       "boundary": "future",
       "offset_ms": 1,
@@ -1766,7 +1469,7 @@
       "case_id": "recovery_key_future_inside",
       "scenario_id": "ak.time_tolerance.recovery_key.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1775,7 +1478,7 @@
       "case_id": "recovery_key_future_at_limit",
       "scenario_id": "ak.time_tolerance.recovery_key.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1784,7 +1487,7 @@
       "case_id": "recovery_key_future_outside",
       "scenario_id": "ak.time_tolerance.recovery_key.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1844,60 +1547,6 @@
       }
     },
     {
-      "case_id": "actor_control_future_inside",
-      "scenario_id": "ak.time_tolerance.actor_control.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_control_future_at_limit",
-      "scenario_id": "ak.time_tolerance.actor_control.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_control_future_outside",
-      "scenario_id": "ak.time_tolerance.actor_control.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "actor_next_method_future_inside",
-      "scenario_id": "ak.time_tolerance.actor_next_method.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_next_method_future_at_limit",
-      "scenario_id": "ak.time_tolerance.actor_next_method.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_next_method_future_outside",
-      "scenario_id": "ak.time_tolerance.actor_next_method.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "actor_new_service_future_inside",
       "scenario_id": "ak.time_tolerance.actor_new_service.v1",
       "boundary": "future",
@@ -1925,37 +1574,10 @@
       }
     },
     {
-      "case_id": "actor_recovery_future_inside",
-      "scenario_id": "ak.time_tolerance.actor_recovery.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_recovery_future_at_limit",
-      "scenario_id": "ak.time_tolerance.actor_recovery.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "actor_recovery_future_outside",
-      "scenario_id": "ak.time_tolerance.actor_recovery.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "mls_claim_future_inside",
       "scenario_id": "ak.time_tolerance.mls_claim.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1964,7 +1586,7 @@
       "case_id": "mls_claim_future_at_limit",
       "scenario_id": "ak.time_tolerance.mls_claim.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -1973,7 +1595,7 @@
       "case_id": "mls_claim_future_outside",
       "scenario_id": "ak.time_tolerance.mls_claim.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -1982,7 +1604,7 @@
       "case_id": "peer_claim_future_inside",
       "scenario_id": "ak.time_tolerance.peer_claim.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -1991,7 +1613,7 @@
       "case_id": "peer_claim_future_at_limit",
       "scenario_id": "ak.time_tolerance.peer_claim.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2000,7 +1622,7 @@
       "case_id": "peer_claim_future_outside",
       "scenario_id": "ak.time_tolerance.peer_claim.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2009,7 +1631,7 @@
       "case_id": "mls_leaf_future_inside",
       "scenario_id": "ak.time_tolerance.mls_leaf.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2018,7 +1640,7 @@
       "case_id": "mls_leaf_future_at_limit",
       "scenario_id": "ak.time_tolerance.mls_leaf.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2027,7 +1649,7 @@
       "case_id": "mls_leaf_future_outside",
       "scenario_id": "ak.time_tolerance.mls_leaf.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2036,7 +1658,7 @@
       "case_id": "mls_claim_commit_future_inside",
       "scenario_id": "ak.time_tolerance.mls_claim_commit.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2045,7 +1667,7 @@
       "case_id": "mls_claim_commit_future_at_limit",
       "scenario_id": "ak.time_tolerance.mls_claim_commit.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2054,7 +1676,7 @@
       "case_id": "mls_claim_commit_future_outside",
       "scenario_id": "ak.time_tolerance.mls_claim_commit.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2063,7 +1685,7 @@
       "case_id": "mls_claim_replay_future_inside",
       "scenario_id": "ak.time_tolerance.mls_claim_replay.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2072,7 +1694,7 @@
       "case_id": "mls_claim_replay_future_at_limit",
       "scenario_id": "ak.time_tolerance.mls_claim_replay.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2081,7 +1703,7 @@
       "case_id": "mls_claim_replay_future_outside",
       "scenario_id": "ak.time_tolerance.mls_claim_replay.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2090,7 +1712,7 @@
       "case_id": "mls_join_grant_future_inside",
       "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2099,7 +1721,7 @@
       "case_id": "mls_join_grant_future_at_limit",
       "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2108,67 +1730,13 @@
       "case_id": "mls_join_grant_future_outside",
       "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "mls_finality_future_inside",
-      "scenario_id": "ak.time_tolerance.mls_finality.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_finality_future_at_limit",
-      "scenario_id": "ak.time_tolerance.mls_finality.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_finality_future_outside",
-      "scenario_id": "ak.time_tolerance.mls_finality.v1",
-      "boundary": "future",
       "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
     },
     {
-      "case_id": "mls_terminal_future_inside",
-      "scenario_id": "ak.time_tolerance.mls_terminal.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_terminal_future_at_limit",
-      "scenario_id": "ak.time_tolerance.mls_terminal.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_terminal_future_outside",
-      "scenario_id": "ak.time_tolerance.mls_terminal.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "mls_key_package_future_inside",
+      "case_id": "mls_key_package_cut_before",
       "scenario_id": "ak.time_tolerance.mls_key_package.v1",
       "boundary": "future",
       "offset_ms": -1,
@@ -2177,7 +1745,7 @@
       }
     },
     {
-      "case_id": "mls_key_package_future_at_limit",
+      "case_id": "mls_key_package_cut_equal",
       "scenario_id": "ak.time_tolerance.mls_key_package.v1",
       "boundary": "future",
       "offset_ms": 0,
@@ -2186,7 +1754,7 @@
       }
     },
     {
-      "case_id": "mls_key_package_future_outside",
+      "case_id": "mls_key_package_cut_after",
       "scenario_id": "ak.time_tolerance.mls_key_package.v1",
       "boundary": "future",
       "offset_ms": 1,
@@ -2222,8 +1790,8 @@
       }
     },
     {
-      "case_id": "security_rotation_future_inside",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_future_inside",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "boundary": "future",
       "offset_ms": 29999,
       "expected": {
@@ -2231,8 +1799,8 @@
       }
     },
     {
-      "case_id": "security_rotation_future_at_limit",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_future_at_limit",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "boundary": "future",
       "offset_ms": 30000,
       "expected": {
@@ -2240,8 +1808,8 @@
       }
     },
     {
-      "case_id": "security_rotation_future_outside",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_future_outside",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "boundary": "future",
       "offset_ms": 30001,
       "expected": {
@@ -2387,7 +1955,7 @@
       "case_id": "agent_authorization_future_inside",
       "scenario_id": "ak.time_tolerance.agent_authorization.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2396,7 +1964,7 @@
       "case_id": "agent_authorization_future_at_limit",
       "scenario_id": "ak.time_tolerance.agent_authorization.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2405,7 +1973,7 @@
       "case_id": "agent_authorization_future_outside",
       "scenario_id": "ak.time_tolerance.agent_authorization.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2414,7 +1982,7 @@
       "case_id": "agent_accepted_future_inside",
       "scenario_id": "ak.time_tolerance.agent_accepted.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2423,7 +1991,7 @@
       "case_id": "agent_accepted_future_at_limit",
       "scenario_id": "ak.time_tolerance.agent_accepted.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2432,7 +2000,7 @@
       "case_id": "agent_accepted_future_outside",
       "scenario_id": "ak.time_tolerance.agent_accepted.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2441,7 +2009,7 @@
       "case_id": "agent_liveness_future_inside",
       "scenario_id": "ak.time_tolerance.agent_liveness.v1",
       "boundary": "future",
-      "offset_ms": 59999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -2450,7 +2018,7 @@
       "case_id": "agent_liveness_future_at_limit",
       "scenario_id": "ak.time_tolerance.agent_liveness.v1",
       "boundary": "future",
-      "offset_ms": 60000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -2459,7 +2027,7 @@
       "case_id": "agent_liveness_future_outside",
       "scenario_id": "ak.time_tolerance.agent_liveness.v1",
       "boundary": "future",
-      "offset_ms": 60001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -2897,33 +2465,6 @@
       }
     },
     {
-      "case_id": "media_interaction_past_inside",
-      "scenario_id": "ak.time_tolerance.media_interaction.v1",
-      "boundary": "past",
-      "offset_ms": -29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "media_interaction_past_at_limit",
-      "scenario_id": "ak.time_tolerance.media_interaction.v1",
-      "boundary": "past",
-      "offset_ms": -30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "media_interaction_past_outside",
-      "scenario_id": "ak.time_tolerance.media_interaction.v1",
-      "boundary": "past",
-      "offset_ms": -30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "capture_start_future_inside",
       "scenario_id": "ak.time_tolerance.capture_start.v1",
       "boundary": "future",
@@ -3005,7 +2546,7 @@
       }
     },
     {
-      "case_id": "scheduled_authorization_future_inside",
+      "case_id": "scheduled_authorization_cut_before",
       "scenario_id": "ak.time_tolerance.scheduled_authorization.v1",
       "boundary": "future",
       "offset_ms": -1,
@@ -3014,7 +2555,7 @@
       }
     },
     {
-      "case_id": "scheduled_authorization_future_at_limit",
+      "case_id": "scheduled_authorization_cut_equal",
       "scenario_id": "ak.time_tolerance.scheduled_authorization.v1",
       "boundary": "future",
       "offset_ms": 0,
@@ -3023,7 +2564,7 @@
       }
     },
     {
-      "case_id": "scheduled_authorization_future_outside",
+      "case_id": "scheduled_authorization_cut_after",
       "scenario_id": "ak.time_tolerance.scheduled_authorization.v1",
       "boundary": "future",
       "offset_ms": 1,
@@ -3032,7 +2573,7 @@
       }
     },
     {
-      "case_id": "authority_term_future_inside",
+      "case_id": "authority_term_cut_before",
       "scenario_id": "ak.time_tolerance.authority_term.v1",
       "boundary": "future",
       "offset_ms": -1,
@@ -3041,7 +2582,7 @@
       }
     },
     {
-      "case_id": "authority_term_future_at_limit",
+      "case_id": "authority_term_cut_equal",
       "scenario_id": "ak.time_tolerance.authority_term.v1",
       "boundary": "future",
       "offset_ms": 0,
@@ -3050,7 +2591,7 @@
       }
     },
     {
-      "case_id": "authority_term_future_outside",
+      "case_id": "authority_term_cut_after",
       "scenario_id": "ak.time_tolerance.authority_term.v1",
       "boundary": "future",
       "offset_ms": 1,
@@ -3062,7 +2603,7 @@
       "case_id": "cursor_issue_future_inside",
       "scenario_id": "ak.time_tolerance.cursor_issue.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -3071,7 +2612,7 @@
       "case_id": "cursor_issue_future_at_limit",
       "scenario_id": "ak.time_tolerance.cursor_issue.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -3080,7 +2621,7 @@
       "case_id": "cursor_issue_future_outside",
       "scenario_id": "ak.time_tolerance.cursor_issue.v1",
       "boundary": "future",
-      "offset_ms": 300001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -3089,7 +2630,7 @@
       "case_id": "mimi_proof_future_inside",
       "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -3098,7 +2639,7 @@
       "case_id": "mimi_proof_future_at_limit",
       "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -3107,34 +2648,7 @@
       "case_id": "mimi_proof_future_outside",
       "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "boundary": "future",
-      "offset_ms": 300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "mimi_proof_past_inside",
-      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
-      "boundary": "past",
-      "offset_ms": -299999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mimi_proof_past_at_limit",
-      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
-      "boundary": "past",
-      "offset_ms": -300000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mimi_proof_past_outside",
-      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
-      "boundary": "past",
-      "offset_ms": -300001,
+      "offset_ms": 30001,
       "expected": {
         "accepted": false
       }
@@ -3170,7 +2684,7 @@
       "case_id": "hlc_hard_limit_future_inside",
       "scenario_id": "ak.time_tolerance.hlc_hard_limit.v1",
       "boundary": "future",
-      "offset_ms": 299999,
+      "offset_ms": 29999,
       "expected": {
         "accepted": true
       }
@@ -3179,7 +2693,7 @@
       "case_id": "hlc_hard_limit_future_at_limit",
       "scenario_id": "ak.time_tolerance.hlc_hard_limit.v1",
       "boundary": "future",
-      "offset_ms": 300000,
+      "offset_ms": 30000,
       "expected": {
         "accepted": true
       }
@@ -3187,60 +2701,6 @@
     {
       "case_id": "hlc_hard_limit_future_outside",
       "scenario_id": "ak.time_tolerance.hlc_hard_limit.v1",
-      "boundary": "future",
-      "offset_ms": 300001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "content_backup_commit_future_inside",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_commit_future_at_limit",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_commit_future_outside",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "content_backup_replay_future_inside",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_replay_future_at_limit",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "content_backup_replay_future_outside",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
       "boundary": "future",
       "offset_ms": 30001,
       "expected": {
@@ -3423,14 +2883,14 @@
       "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
       "check": "now_minus_expiry",
       "value_ms": 0,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "temporal_constraint_now_minus_expiry_above",
       "scenario_id": "ak.time_tolerance.temporal_constraint.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "blob_presign_ttl_now_minus_expiry_below",
@@ -3444,14 +2904,14 @@
       "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
       "check": "now_minus_expiry",
       "value_ms": 0,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "blob_presign_ttl_now_minus_expiry_above",
       "scenario_id": "ak.time_tolerance.blob_presign_ttl.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "candidate_issue_minimum_delta_below",
@@ -3478,22 +2938,85 @@
       "case_id": "reconfirmation_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "check": "minimum_delta",
-      "value_ms": -60001,
+      "value_ms": -300001,
       "accepted": false
     },
     {
       "case_id": "reconfirmation_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "check": "minimum_delta",
-      "value_ms": -60000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "reconfirmation_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.reconfirmation.v1",
       "check": "minimum_delta",
-      "value_ms": -59999,
+      "value_ms": -299999,
       "accepted": true
+    },
+    {
+      "case_id": "reconfirmation_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "reconfirmation_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "reconfirmation_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "reconfirmation_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "reconfirmation_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "reconfirmation_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "reconfirmation_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "reconfirmation_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "reconfirmation_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
     },
     {
       "case_id": "endpoint_attestation_positive_lifetime_below",
@@ -3625,22 +3148,85 @@
       "case_id": "policy_republication_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "check": "minimum_delta",
-      "value_ms": -60001,
+      "value_ms": -300001,
       "accepted": false
     },
     {
       "case_id": "policy_republication_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "check": "minimum_delta",
-      "value_ms": -60000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "policy_republication_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.policy_republication.v1",
       "check": "minimum_delta",
-      "value_ms": -59999,
+      "value_ms": -299999,
       "accepted": true
+    },
+    {
+      "case_id": "policy_republication_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "policy_republication_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "policy_republication_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "policy_republication_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "policy_republication_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "policy_republication_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "policy_republication_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "policy_republication_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "policy_republication_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
     },
     {
       "case_id": "account_proof_minimum_delta_below",
@@ -3654,7 +3240,7 @@
       "scenario_id": "ak.time_tolerance.account_proof.v1",
       "check": "minimum_delta",
       "value_ms": -300000,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "account_proof_minimum_delta_above",
@@ -3751,21 +3337,21 @@
       "case_id": "http_signature_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.http_signature.v1",
       "check": "minimum_delta",
-      "value_ms": -31000,
+      "value_ms": -301000,
       "accepted": false
     },
     {
       "case_id": "http_signature_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.http_signature.v1",
       "check": "minimum_delta",
-      "value_ms": -30000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "http_signature_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.http_signature.v1",
       "check": "minimum_delta",
-      "value_ms": -29000,
+      "value_ms": -299000,
       "accepted": true
     },
     {
@@ -3835,22 +3421,85 @@
       "case_id": "dpop_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -31000,
+      "value_ms": -301000,
       "accepted": false
     },
     {
       "case_id": "dpop_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -30000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "dpop_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -29000,
+      "value_ms": -299000,
       "accepted": true
+    },
+    {
+      "case_id": "dpop_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1000,
+      "accepted": false
+    },
+    {
+      "case_id": "dpop_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "dpop_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1000,
+      "accepted": true
+    },
+    {
+      "case_id": "dpop_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299000,
+      "accepted": true
+    },
+    {
+      "case_id": "dpop_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "dpop_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 301000,
+      "accepted": false
+    },
+    {
+      "case_id": "dpop_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1000,
+      "accepted": true
+    },
+    {
+      "case_id": "dpop_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "dpop_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1000,
+      "accepted": false
     },
     {
       "case_id": "candidate_exchange_minimum_delta_below",
@@ -4331,69 +3980,6 @@
     {
       "case_id": "contact_current_now_minus_expiry_above",
       "scenario_id": "ak.time_tolerance.contact_current.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 1,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_positive_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "positive_lifetime",
-      "value_ms": -1,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_positive_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "positive_lifetime",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_positive_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "positive_lifetime",
-      "value_ms": 1,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_maximum_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 299999,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_maximum_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 300000,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_maximum_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 300001,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "now_minus_expiry",
-      "value_ms": -1,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.content_backup.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
       "accepted": false
@@ -5386,25 +4972,130 @@
       "accepted": false
     },
     {
+      "case_id": "server_challenge_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "server_challenge_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "server_challenge_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "server_challenge_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "server_challenge_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "server_challenge_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "server_challenge_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "server_challenge_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "server_challenge_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.server_challenge.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
+    },
+    {
       "case_id": "challenge_proof_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "check": "minimum_delta",
-      "value_ms": -60001,
+      "value_ms": -300001,
       "accepted": false
     },
     {
       "case_id": "challenge_proof_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "check": "minimum_delta",
-      "value_ms": -60000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "challenge_proof_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.challenge_proof.v1",
       "check": "minimum_delta",
-      "value_ms": -59999,
+      "value_ms": -299999,
       "accepted": true
+    },
+    {
+      "case_id": "challenge_proof_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "challenge_proof_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "challenge_proof_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "challenge_proof_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "challenge_proof_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "challenge_proof_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.challenge_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
     },
     {
       "case_id": "challenge_proof_now_minus_expiry_below",
@@ -5447,6 +5138,132 @@
       "check": "minimum_delta",
       "value_ms": -299999,
       "accepted": true
+    },
+    {
+      "case_id": "target_proof_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "target_proof_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "target_proof_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "target_proof_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "target_proof_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "target_proof_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "target_proof_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "target_proof_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "target_proof_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.target_proof.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
+    },
+    {
+      "case_id": "inline_recovery_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "inline_recovery_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "inline_recovery_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "inline_recovery_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "inline_recovery_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "inline_recovery_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "inline_recovery_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "inline_recovery_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "inline_recovery_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.inline_recovery.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
     },
     {
       "case_id": "history_request_positive_lifetime_below",
@@ -6058,22 +5875,22 @@
       "accepted": false
     },
     {
-      "case_id": "security_rotation_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "check": "now_minus_expiry",
       "value_ms": -1,
       "accepted": true
     },
     {
-      "case_id": "security_rotation_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "check": "now_minus_expiry",
       "value_ms": 0,
       "accepted": false
     },
     {
-      "case_id": "security_rotation_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.security_rotation.v1",
+      "case_id": "device_revoke_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.device_revoke.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
       "accepted": false
@@ -6754,22 +6571,85 @@
       "case_id": "media_interaction_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.media_interaction.v1",
       "check": "minimum_delta",
-      "value_ms": -30001,
+      "value_ms": -300001,
       "accepted": false
     },
     {
       "case_id": "media_interaction_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.media_interaction.v1",
       "check": "minimum_delta",
-      "value_ms": -30000,
-      "accepted": true
+      "value_ms": -300000,
+      "accepted": false
     },
     {
       "case_id": "media_interaction_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.media_interaction.v1",
       "check": "minimum_delta",
-      "value_ms": -29999,
+      "value_ms": -299999,
       "accepted": true
+    },
+    {
+      "case_id": "media_interaction_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "positive_lifetime",
+      "value_ms": -1,
+      "accepted": false
+    },
+    {
+      "case_id": "media_interaction_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "positive_lifetime",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "media_interaction_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "positive_lifetime",
+      "value_ms": 1,
+      "accepted": true
+    },
+    {
+      "case_id": "media_interaction_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 299999,
+      "accepted": true
+    },
+    {
+      "case_id": "media_interaction_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300000,
+      "accepted": true
+    },
+    {
+      "case_id": "media_interaction_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "maximum_lifetime",
+      "value_ms": 300001,
+      "accepted": false
+    },
+    {
+      "case_id": "media_interaction_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "now_minus_expiry",
+      "value_ms": -1,
+      "accepted": true
+    },
+    {
+      "case_id": "media_interaction_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 0,
+      "accepted": false
+    },
+    {
+      "case_id": "media_interaction_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.media_interaction.v1",
+      "check": "now_minus_expiry",
+      "value_ms": 1,
+      "accepted": false
     },
     {
       "case_id": "capture_start_positive_lifetime_below",
@@ -6951,7 +6831,7 @@
       "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "minimum_delta",
       "value_ms": -300000,
-      "accepted": true
+      "accepted": false
     },
     {
       "case_id": "mimi_proof_minimum_delta_above",
@@ -6961,127 +6841,64 @@
       "accepted": true
     },
     {
-      "case_id": "content_backup_commit_positive_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_positive_lifetime_below",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "positive_lifetime",
       "value_ms": -1,
       "accepted": false
     },
     {
-      "case_id": "content_backup_commit_positive_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_positive_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "positive_lifetime",
       "value_ms": 0,
       "accepted": false
     },
     {
-      "case_id": "content_backup_commit_positive_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_positive_lifetime_above",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "positive_lifetime",
       "value_ms": 1,
       "accepted": true
     },
     {
-      "case_id": "content_backup_commit_maximum_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_maximum_lifetime_below",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "maximum_lifetime",
       "value_ms": 299999,
       "accepted": true
     },
     {
-      "case_id": "content_backup_commit_maximum_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_maximum_lifetime_equal",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "maximum_lifetime",
       "value_ms": 300000,
       "accepted": true
     },
     {
-      "case_id": "content_backup_commit_maximum_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_maximum_lifetime_above",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "maximum_lifetime",
       "value_ms": 300001,
       "accepted": false
     },
     {
-      "case_id": "content_backup_commit_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "now_minus_expiry",
       "value_ms": -1,
       "accepted": true
     },
     {
-      "case_id": "content_backup_commit_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
+      "case_id": "mimi_proof_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "now_minus_expiry",
       "value_ms": 0,
       "accepted": false
     },
     {
-      "case_id": "content_backup_commit_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.content_backup_commit.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 1,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_replay_positive_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "positive_lifetime",
-      "value_ms": -1,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_replay_positive_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "positive_lifetime",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_replay_positive_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "positive_lifetime",
-      "value_ms": 1,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_replay_maximum_lifetime_below",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 299999,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_replay_maximum_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 300000,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_replay_maximum_lifetime_above",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 300001,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_replay_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "now_minus_expiry",
-      "value_ms": -1,
-      "accepted": true
-    },
-    {
-      "case_id": "content_backup_replay_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "content_backup_replay_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.content_backup_replay.v1",
+      "case_id": "mimi_proof_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.mimi_proof.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
       "accepted": false

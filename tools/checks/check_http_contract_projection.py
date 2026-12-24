@@ -8,7 +8,7 @@ import yaml
 
 from tools.pipeline.operation_http_contract import idempotency_carrier, schema_documents
 from tools.pipeline.openapi_projection import decode_openapi
-from tools.checks.check_mls_join_finality_contract import ART, fixture
+from tools.checks.check_mls_claim_finality_contract import ART, fixture
 
 
 class HttpContractProjectionTests(unittest.TestCase):

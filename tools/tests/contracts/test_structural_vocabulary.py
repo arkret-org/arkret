@@ -60,7 +60,7 @@ class StructuralVocabularyTest(unittest.TestCase):
 class FixedRegistryMetadataTest(unittest.TestCase):
     def contract(self):
         return {
-            "realm_actor_contract": {"content_backup_contract": {"source_disclosure": {"device": []}}},
+            "realm_actor_contract": {"service_change": {"source_disclosure": {"device": []}}},
             "content_encryption_contract": {"realm_actor_native_custody": {}},
             "operation_registry": {"operations": []},
         }
@@ -74,7 +74,7 @@ class FixedRegistryMetadataTest(unittest.TestCase):
         for owner in ("subject", "operation"):
             document = self.contract()
             if owner == "subject":
-                document["realm_actor_contract"]["content_backup_contract"]["source_disclosure"]["Device"] = []
+                document["realm_actor_contract"]["service_change"]["source_disclosure"]["Device"] = []
             else:
                 document["operation_registry"]["operations"].append({"auth_requirements": {"Device_PUT_allowed": False}})
             with self.subTest(owner=owner):
@@ -82,13 +82,13 @@ class FixedRegistryMetadataTest(unittest.TestCase):
 
     def test_removed_owner_does_not_silently_shrink_the_gate(self):
         document = self.contract()
-        del document["realm_actor_contract"]["content_backup_contract"]
+        del document["realm_actor_contract"]["service_change"]
         self.assertTrue(registry_metadata_key_errors("contract-registry.json", document))
 
     def test_external_keywords_and_symbol_maps_outside_owned_roots_are_preserved(self):
         document = self.contract()
         document["event_kind_registry"] = {"schema": {"minItems": 1}, "ak.external.Symbol": {}}
-        document["realm_actor_contract"]["content_backup_contract"]["rule"] = "Device MUST NOT acquire a new public API"
+        document["realm_actor_contract"]["service_change"]["rule"] = "Device MUST NOT acquire a new public API"
         self.assertEqual(registry_metadata_key_errors("contract-registry.json", document), [])
 
     def test_normative_keyword_as_metadata_key_is_not_prose(self):

@@ -461,7 +461,6 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         actor = json.loads((schemas / "realm-actor.schema.json").read_bytes())
         for metadata, fields in (
             (device, {"actor_id", "device_id", "authorization_event_id", "applet_id", "effective_scope"}),
-            (actor["$defs"]["control_http_metadata"], {"actor_id", "control_ref"}),
         ):
             with self.subTest(fields=fields):
                 self.assertEqual(set(metadata["required"]), fields)
@@ -474,10 +473,10 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         ))
         operation = next(
             row for row in data["operation_registry"]["operations"]
-            if "realm_actor_control_signature" in row.get("auth_requirements", {})
+            if "managed_device_signature" in row.get("auth_requirements", {})
             and "service_signature" in row["auth_requirements"]
         )
-        for key in ("service_signature", "managed_device_signature", "realm_actor_control_signature"):
+        for key in ("service_signature", "managed_device_signature"):
             with self.subTest(key=key):
                 signature = operation["auth_requirements"].pop(key)
                 try:

@@ -49,7 +49,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
             walk(doc)
 
-        self.assertGreaterEqual(checked, 100)
+        self.assertEqual(checked, 99, "review schema authority inventory changes")
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:

@@ -49,14 +49,6 @@
       "$ref": "#",
       "description": "Detached Ed25519 signature for context ak.mls_welcome_delivery_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
     },
-    "realm_actor_creation_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_creation_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
-    "realm_actor_control_acceptance_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_control_acceptance_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
     "realm_actor_manager_acceptance_signature": {
       "$ref": "#",
       "description": "Detached Ed25519 signature for context ak.realm_actor_manager_acceptance_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
@@ -64,22 +56,6 @@
     "realm_actor_material_signature": {
       "$ref": "#",
       "description": "Detached Ed25519 signature for context ak.realm_actor_material_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
-    "realm_actor_recovery_acceptance_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_recovery_acceptance_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
-    "realm_actor_content_backup_admission_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_content_backup_admission_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
-    "realm_actor_content_backup_offer_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_content_backup_offer_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
-    },
-    "realm_actor_content_backup_confirmation_signature": {
-      "$ref": "#",
-      "description": "Detached Ed25519 signature for context ak.realm_actor_content_backup_confirmation_signature.v1. Wire omits context, signature_algorithm, and signed_digest."
     },
     "realm_owner_transfer_acceptance_signature": {
       "$ref": "#",

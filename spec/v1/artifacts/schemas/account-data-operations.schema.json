@@ -297,7 +297,8 @@
             "status",
             "detail",
             "account_data_key",
-            "current_revision"
+            "current_revision",
+            "recovery_class"
           ],
           "properties": {
             "type": {
@@ -329,6 +330,17 @@
             },
             "current_entry": {
               "$ref": "#/$defs/account_data_revision_problem_extensions/properties/current_entry"
+            },
+            "recovery_class": {
+              "enum": [
+                "await_external_gate",
+                "fail_terminal_no_retry",
+                "isolate_scope_degrade",
+                "reauthenticate_or_recover",
+                "refresh_auth_and_retry",
+                "resync_state_and_rebase",
+                "retry_exact_backoff"
+              ]
             }
           },
           "additionalProperties": false,
@@ -352,7 +364,8 @@
             "title",
             "status",
             "detail",
-            "current_revision"
+            "current_revision",
+            "recovery_class"
           ],
           "properties": {
             "type": {
@@ -381,6 +394,17 @@
             },
             "current_selection": {
               "$ref": "#/$defs/agent_participation_revision_problem_extensions/properties/current_selection"
+            },
+            "recovery_class": {
+              "enum": [
+                "await_external_gate",
+                "fail_terminal_no_retry",
+                "isolate_scope_degrade",
+                "reauthenticate_or_recover",
+                "refresh_auth_and_retry",
+                "resync_state_and_rebase",
+                "retry_exact_backoff"
+              ]
             }
           },
           "additionalProperties": false,
@@ -406,7 +430,8 @@
             "detail",
             "device_id",
             "push_route_id",
-            "current_revision"
+            "current_revision",
+            "recovery_class"
           ],
           "properties": {
             "type": {
@@ -438,6 +463,17 @@
             },
             "current_revision": {
               "$ref": "#/$defs/device_push_route_revision_problem_extensions/properties/current_revision"
+            },
+            "recovery_class": {
+              "enum": [
+                "await_external_gate",
+                "fail_terminal_no_retry",
+                "isolate_scope_degrade",
+                "reauthenticate_or_recover",
+                "refresh_auth_and_retry",
+                "resync_state_and_rebase",
+                "retry_exact_backoff"
+              ]
             }
           },
           "additionalProperties": false,
@@ -463,7 +499,8 @@
             "detail",
             "request_id",
             "workflow_revision",
-            "current_workflow_state"
+            "current_workflow_state",
+            "recovery_class"
           ],
           "properties": {
             "type": {
@@ -495,6 +532,17 @@
             },
             "current_workflow_state": {
               "$ref": "#/$defs/agent_action_workflow_problem_extensions/properties/current_workflow_state"
+            },
+            "recovery_class": {
+              "enum": [
+                "await_external_gate",
+                "fail_terminal_no_retry",
+                "isolate_scope_degrade",
+                "reauthenticate_or_recover",
+                "refresh_auth_and_retry",
+                "resync_state_and_rebase",
+                "retry_exact_backoff"
+              ]
             }
           },
           "additionalProperties": false,
@@ -517,7 +565,8 @@
             "type",
             "title",
             "status",
-            "detail"
+            "detail",
+            "recovery_class"
           ],
           "properties": {
             "type": {
@@ -540,6 +589,17 @@
             },
             "reason_code": {
               "$ref": "./http-problem-details.schema.json#/properties/reason_code"
+            },
+            "recovery_class": {
+              "enum": [
+                "await_external_gate",
+                "fail_terminal_no_retry",
+                "isolate_scope_degrade",
+                "reauthenticate_or_recover",
+                "refresh_auth_and_retry",
+                "resync_state_and_rebase",
+                "retry_exact_backoff"
+              ]
             }
           },
           "additionalProperties": false,

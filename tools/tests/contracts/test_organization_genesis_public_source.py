@@ -20,17 +20,18 @@ class OrganizationGenesisPublicSourceTests(unittest.TestCase):
         cls.registry = Registry().with_resources((document["$id"], Resource.from_contents(document)) for document in documents)
         cls.operations = json.loads((ART / "schemas/authority-commit-operations.schema.json").read_text(encoding="utf-8"))
         cls.bundle = json.loads((ART / "schemas/realm-authority-bundle.schema.json").read_text(encoding="utf-8"))
-        source = json.loads((ART / "fixtures/realm-actor-content-backup-fixture.json").read_text(encoding="utf-8"))["native_source"]
+        from tools.generators.lib.realm_actor_contract import native_recovery_fixture, station_resolution
+        origin = station_resolution(native_recovery_fixture(seed_offset=20, station_endpoint="https://governor.example/"))
         approval = json.loads((ART / "fixtures/approval-signature-kat-fixture.json").read_text(encoding="utf-8"))["vectors"][0]["approval_signature"]
         # Reuse original typed material without changing any signed fixture.
         # This assembly tests shape only, not Org identity, vote eligibility or authorization.
         cls.service_shape = {
             "event_id": approval["input"]["approval_target"]["event_id"],
-            "method_history_evidence": source["origin_resolution"]["method_history_evidence"],
-            "producer_resolution": source["origin_resolution"],
+            "method_history_evidence": origin["method_history_evidence"],
+            "producer_resolution": origin,
         }
         cls.approval = approval
-        cls.device_key = source["admission"]["device_public_key_base64url"]
+        cls.device_key = "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
 
     def validator(self):
         return Draft202012Validator({"$ref": "https://arkret.org/v1/schemas/authority-commit-operations.schema.json#/$defs/organization_genesis_signer_fact"}, registry=self.registry)

@@ -44,7 +44,7 @@
       "$ref": "#/$defs/current_realm_genesis"
     },
     {
-      "$ref": "#/$defs/current_realm_history_access"
+      "$ref": "#/$defs/current_realm_settings"
     },
     {
       "$ref": "#/$defs/current_identity_resolution"
@@ -80,46 +80,16 @@
       "$ref": "#/$defs/current_call_roster"
     },
     {
-      "$ref": "#/$defs/current_realm_schema"
-    },
-    {
       "$ref": "#/$defs/current_realm_link"
     },
     {
-      "$ref": "#/$defs/current_realm_join_rule"
-    },
-    {
-      "$ref": "#/$defs/current_realm_discovery"
-    },
-    {
       "$ref": "#/$defs/current_realm_alias"
-    },
-    {
-      "$ref": "#/$defs/current_realm_policy_bundle"
-    },
-    {
-      "$ref": "#/$defs/current_realm_asset_privacy_policy"
-    },
-    {
-      "$ref": "#/$defs/current_realm_plaintext_visible_services"
-    },
-    {
-      "$ref": "#/$defs/current_realm_media_service"
-    },
-    {
-      "$ref": "#/$defs/current_scope_read_receipt_policy"
-    },
-    {
-      "$ref": "#/$defs/current_realm_preview_policy"
     },
     {
       "$ref": "#/$defs/current_mimi_room_binding"
     },
     {
       "$ref": "#/$defs/current_realm_tombstone"
-    },
-    {
-      "$ref": "#/$defs/current_realm_set_default_strand"
     },
     {
       "$ref": "#/$defs/current_strand_position"
@@ -167,9 +137,6 @@
       "$ref": "#/$defs/current_device_generation"
     },
     {
-      "$ref": "#/$defs/current_device_revocation_proposals"
-    },
-    {
       "$ref": "#/$defs/current_agent_action_approval"
     },
     {
@@ -195,9 +162,6 @@
     },
     {
       "$ref": "#/$defs/current_realm_organization"
-    },
-    {
-      "$ref": "#/$defs/current_realm_search_policy"
     },
     {
       "$ref": "#/$defs/current_rsvp"
@@ -227,37 +191,7 @@
       "$ref": "#/$defs/current_policy_action"
     },
     {
-      "$ref": "#/$defs/current_realm_archive"
-    },
-    {
-      "$ref": "#/$defs/current_realm_freeze"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_identity"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_control"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_manager"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_status"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_device_generation"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_device_authorization"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_device_revocation_proposals"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_profile"
-    },
-    {
-      "$ref": "#/$defs/current_realm_actor_recovery"
+      "$ref": "#/$defs/current_realm_lifecycle"
     },
     {
       "$ref": "#/$defs/current_realm_invite_link_definition"
@@ -269,7 +203,7 @@
       "$ref": "#/$defs/current_realm_invite_link_use"
     },
     {
-      "$ref": "#/$defs/current_realm_actor_key_backup_active_series"
+      "$ref": "#/$defs/current_realm_actor_state"
     }
   ],
   "$defs": {
@@ -478,23 +412,7 @@
               "const": "key_backup_active_series"
             },
             "actor_id": {
-              "allOf": [
-                {
-                  "$ref": "./common-ids.schema.json#/$defs/actor_id"
-                },
-                {
-                  "not": {
-                    "properties": {
-                      "kind": {
-                        "const": "realm"
-                      }
-                    },
-                    "required": [
-                      "kind"
-                    ]
-                  }
-                }
-              ]
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
             },
             "backup_kind": {
               "$ref": "./key-backup-active-series.schema.json#/$defs/backup_kind"
@@ -1269,37 +1187,6 @@
         },
         "value": {
           "$ref": "#/$defs/realm_genesis_state_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_history_access": {
-      "type": "object",
-      "description": "Singleton Realm history-access FSM current state (zh/models/realm-and-space.md section 2.5.1). Initialized by the conditional ak.realm.create write and moved only by ak.realm.history_access.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_history_access"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/history_access_value"
         }
       },
       "additionalProperties": false,
@@ -2089,37 +1976,6 @@
         }
       ]
     },
-    "current_realm_schema": {
-      "type": "object",
-      "description": "Per-Realm declaration of schema references (models/governance-objects.md section 4). Singleton: the Realm is given by the Event envelope, which conformance/encoding.md section 9.5.1 forbids repeating in the subject.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_schema"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_schema_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_realm_link": {
       "type": "object",
       "description": "One directed Realm-to-Realm link. models/realm-links.md section 5 makes the subject the (target_realm_id, link_kind) tuple with the source Realm given by Event scope, and the current value the last accepted write.",
@@ -2159,68 +2015,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "current_realm_join_rule": {
-      "type": "object",
-      "description": "The Realm default_join_rule enum. models/realm-and-space.md section 2.3 makes ak.realm.join_rule its sole canonical carrier.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_join_rule"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_join_rule_payload/properties/value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_discovery": {
-      "type": "object",
-      "description": "The Realm default_discoverability envelope (models/realm-and-space.md section 2.3).",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_discovery"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_discovery_payload/properties/value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_realm_alias": {
       "type": "object",
       "description": "The Realm-local alias declaration or its tombstone. The tombstone branch is retained rather than collapsed to null so durable withdrawal remains distinguishable from never-declared; Directory does not resolve aliases.",
@@ -2247,130 +2041,6 @@
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/realm_alias_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_policy_bundle": {
-      "type": "object",
-      "description": "The Realm policy components that have no facet Event kind of their own. models/realm-and-space.md section 2.3 restates the whole bundle on every policy_revision.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_policy_bundle"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_policy_bundle_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_asset_privacy_policy": {
-      "type": "object",
-      "description": "The Realm asset metadata and download policy (crypto-media/media-and-blob.md section 6). It is deliberately not a policy_bundle component and is excluded from key_access_revision.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_asset_privacy_policy"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_plaintext_visible_services": {
-      "type": "object",
-      "description": "The declared set of services that may see plaintext in this Realm (models/realm-and-space.md section 2.3).",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_plaintext_visible_services"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/plaintext_visible_services_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_media_service": {
-      "type": "object",
-      "description": "The single settled media service binding of the Realm. crypto-media/media-service-binding.md section 4 calls it a single-valued commit-ordered projection; section 2.1 pins the closed field set.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_media_service"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_media_service_payload/properties/value"
         }
       },
       "additionalProperties": false,
@@ -2411,37 +2081,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "current_realm_preview_policy": {
-      "type": "object",
-      "description": "The Realm preview / peek policy (models/realm-and-space.md section 2.3). It is the projected source of the query field preview_policy_id and is a per-Realm singleton like every sibling facet in that sentence. The value is payload.value only: payload.reason is audit provenance carried by the Event, not projected state.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_preview_policy"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/preview_policy_payload/properties/value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_realm_tombstone": {
       "type": "object",
       "description": "The terminal tombstone of the Realm, with its required successor_realm_id (models/realm-and-space.md section 2.6). Commit-ordered and written at most once.",
@@ -2468,57 +2107,6 @@
         },
         "value": {
           "$ref": "./event-payload.schema.json#/$defs/realm_tombstone_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_set_default_strand_value": {
-      "type": "object",
-      "description": "The registered value shape of realm_set_default_strand. models/strand-and-message.md section 2.1 stores the authoritative current pointer in the one-member object {default_strand_id} with explicit JSON null when cleared. Admission evaluates expected_default_strand_id under lock before evaluating strand_id: omission matches only verified never-written, explicit null matches never-written or cleared, and a non-null StrandId must equal the current pointer.",
-      "required": [
-        "default_strand_id"
-      ],
-      "properties": {
-        "default_strand_id": {
-          "oneOf": [
-            {
-              "$ref": "./realm.schema.json#/properties/default_strand_id"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_set_default_strand": {
-      "type": "object",
-      "description": "The authoritative default_strand_id pointer of the Realm (models/strand-and-message.md section 1). The current value is the last accepted write on the stream.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_set_default_strand"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_set_default_strand_value"
         }
       },
       "additionalProperties": false,
@@ -2794,7 +2382,7 @@
     },
     "space_parent_value": {
       "type": "object",
-      "description": "The registered value shape of space_parent, pinned by models/realm-and-space.md section 3.5. It is the one-member object carrying the parent pointer, with a nullable member, and it is never a bare null: only a member can be absent, which is the same argument realm_set_default_strand_value makes, and here a bare null would also make the family's own compare-and-set inexpressible, because a pre_state requirement is a predicate over a stored FIELD and a null value has no fields. null in the member is the root state, a Space with no structural parent, written explicitly by the ak.space.create genesis write when the signed object omits parent_space_id.",
+      "description": "The registered value shape of space_parent, pinned by models/realm-and-space.md section 3.5. It is the one-member object carrying the parent pointer, with a nullable member, and it is never a bare null: only a member can be absent, which is the same argument realm_settings makes, and here a bare null would also make the family's own compare-and-set inexpressible, because a pre_state requirement is a predicate over a stored FIELD and a null value has no fields. null in the member is the root state, a Space with no structural parent, written explicitly by the ak.space.create genesis write when the signed object omits parent_space_id.",
       "required": [
         "parent_space_id"
       ],
@@ -2907,7 +2495,7 @@
     },
     "agent_pcr_genesis_declaration_value": {
       "type": "object",
-      "description": "The registered value shape of agent_pcr_genesis_declaration: the one-member object naming the Agent this realm id was declared for. It is an INDEX and not a second copy of the provisioning fact, which is what makes the two families separately closed and minimal in the sense zh/conformance/conformance-profiles.md requires: one fact, two registered lookup directions. The readers only ever hold a realm id -- genesis admission holds retype(create.event_id) and entry 1 admission holds serviceEndpoint.realm_id -- so they resolve the Agent here and read the remaining create-locked members from agent_provisioning keyed by it. It is an object rather than a bare id for the reason realm_set_default_strand_value and space_parent_value already give: only a member can be absent, so a register whose value is a bare id has no room to grow a second member without changing what its value IS.",
+      "description": "The registered value shape of agent_pcr_genesis_declaration: the one-member object naming the Agent this realm id was declared for. It is an INDEX and not a second copy of the provisioning fact, which is what makes the two families separately closed and minimal in the sense zh/conformance/conformance-profiles.md requires: one fact, two registered lookup directions. The readers only ever hold a realm id -- genesis admission holds retype(create.event_id) and entry 1 admission holds serviceEndpoint.realm_id -- so they resolve the Agent here and read the remaining create-locked members from agent_provisioning keyed by it. It is an object rather than a bare id for the reason realm_settings and space_parent_value already give: only a member can be absent, so a register whose value is a bare id has no room to grow a second member without changing what its value IS.",
       "required": [
         "agent_id"
       ],
@@ -3402,7 +2990,7 @@
         },
         "authorized_device_generation": {
           "$ref": "./recovery-session.schema.json#/$defs/device_generation",
-          "description": "The PCR generation this authorization was accepted under. Section 5.5.2 puts it on the wire rather than deriving it, because no expected_state_digest freezes this Event's pre-state."
+          "description": "The PCR generation this authorization was accepted under. Section 5.5.2 puts it on the wire rather than deriving it, because no expected_commit_id freezes this Event's pre-state."
         },
         "not_before": {
           "$ref": "./event-payload.schema.json#/$defs/timestamp"
@@ -3702,75 +3290,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "device_revocation_proposal_entry": {
-      "type": "object",
-      "description": "One tagged element of device_revocation_proposals. The tag is the canonical dot of the accepted ak.device.revoke write that produced it -- that dot's event_id is the proposal_event_id of ak.schema.device_revocation_state.v1 -- and the value is that Event's complete payload, unassembled. The element is immutable and no second Event rewrites it: pending / rejected / revoked is a fold of this element against the committed command result of the StreamCommit that covers it (zh/crypto-media/device-lifecycle.md section 5.5.3).",
-      "required": [
-        "tag_id",
-        "value"
-      ],
-      "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/device_revoke_payload"
-        }
-      },
-      "additionalProperties": false
-    },
-    "device_revocation_proposals_value": {
-      "type": "object",
-      "description": "Closed value of device_revocation_proposals: the canonically sorted dot set of accepted revocation proposals against one device. It is a keyed set under models/common-fields.md section 2 -- commutative, associative, idempotent, order-independent -- and nothing ever removes a dot. This is what makes 'several transactions count independently, rejecting one does not clear another' (zh/security/server-threat-model.md) structural rather than a rule an implementation could miss: each proposal is its own element and each element folds only its own covering command result.",
-      "required": [
-        "proposals"
-      ],
-      "properties": {
-        "proposals": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/device_revocation_proposal_entry"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_device_revocation_proposals": {
-      "type": "object",
-      "description": "Accepted revocation proposals against one device (family device_revocation_proposals), keyed by device_id inside its principal control Realm. ak.schema.device_revocation_state.v1 in device-revocation-state.schema.json is the READ-SIDE fold of this set, not its write shape: its target_device_authorize_event_id and target_device_generation come from joining the device_authorization result of the same device_id, accepted_at / acceptance_sequence from the accepting transaction, and committed_at / denied_actions from the covering command result. That is why a producer never self-reports a derived pending selector.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind",
-            "device_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "device_revocation_proposals"
-            },
-            "device_id": {
-              "$ref": "./event-payload.schema.json#/$defs/device_id"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/device_revocation_proposals_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_relation": {
       "type": "object",
       "description": "The single Relation current value for one registered primary conflict domain (zh/models/relation.md section 6). Realm comes from the accepted Event envelope. The value retains its event-derived RelationId and immutable domain identity; create/update/tombstone all address this same subject and use exact revision CAS.",
@@ -3842,96 +3361,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "realm_archive_value": {
-      "type": "object",
-      "description": "Closed value of the realm_archive current state. zh/models/realm-and-space.md section 2.6.0 fixes the effect on the event kind itself, so realm_archive_payload carries only an optional reason and MUST NOT carry the flag, an effective_at or an expiry. The value is a one-member object rather than a bare boolean for the same reason space_parent is: a bare scalar leaves the family's pre_state predicates with no stored field to name.",
-      "required": [
-        "archived"
-      ],
-      "properties": {
-        "archived": {
-          "type": "boolean",
-          "description": "T.rue after an accepted ak.realm.archive, false after an accepted ak.realm.restore"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_archive": {
-      "type": "object",
-      "description": "Per-Realm singleton gate written by the reversible pair in the zh/models/realm-and-space.md section 2.6.0 table. Commit-ordered; the two kinds write the same family with opposite constants, and neither lifts a terminal, a redaction, another gate or a capability limit.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_archive"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_archive_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_freeze_value": {
-      "type": "object",
-      "description": "Closed value of the realm_freeze current state. zh/models/realm-and-space.md section 2.6.0 fixes the effect on the event kind itself, so realm_freeze_payload carries only an optional reason and MUST NOT carry the flag, an effective_at or an expiry. The value is a one-member object rather than a bare boolean for the same reason space_parent is: a bare scalar leaves the family's pre_state predicates with no stored field to name.",
-      "required": [
-        "frozen"
-      ],
-      "properties": {
-        "frozen": {
-          "type": "boolean",
-          "description": "T.rue after an accepted ak.realm.freeze, false after an accepted ak.realm.unfreeze"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_freeze": {
-      "type": "object",
-      "description": "Per-Realm singleton gate written by the reversible pair in the zh/models/realm-and-space.md section 2.6.0 table. Commit-ordered; the two kinds write the same family with opposite constants, and neither lifts a terminal, a redaction, another gate or a capability limit.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_freeze"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_freeze_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_actor_profile": {
       "type": "object",
       "description": "Registered projection of one global Actor Profile (zh/discovery/profiles-presence.md section 2.3). ak.actor_profile.create and ak.actor_profile.update write ONE family: section 2.3 is normative that the two kinds share a current state, and it used to name it profile_create:<target_actor_profile_id> -- a create-only spelling for a value the update kind also writes, and a third spelling beside the registry's and the owning report's. The one registered name is actor_profile. create derives the subject from its own event_id; update names it in payload.target_ref.",
@@ -3963,36 +3392,6 @@
         },
         "value": {
           "$ref": "#/$defs/actor_profile_state_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "current_realm_search_policy": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm_search_policy"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./search-service.schema.json#/$defs/search_policy"
         }
       },
       "additionalProperties": false,
@@ -4544,610 +3943,6 @@
       "additionalProperties": false,
       "description": "Exact Ed25519 key for this entry participant_binding issuer_kid at its join source_commit.committed_at. Native issuer authority is independently verified by the consuming Account Station; the ordinary client checks the original binding signature with these Snapshot-bound bytes. No identity mirror, current grant, Event producer key or portable proof."
     },
-    "current_scope_read_receipt_policy": {
-      "type": "object",
-      "description": "One complete disclosure policy per Realm. The revision and source stream must identify that Realm.",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "const": "scope_read_receipt_policy"
-            }
-          },
-          "additionalProperties": false
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/read_receipt_policy_payload"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_identity_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_identity"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_identity_value": {
-      "type": "object",
-      "required": [
-        "applet_id",
-        "actor_role",
-        "creation_service_id",
-        "creation_ref"
-      ],
-      "properties": {
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id"
-        },
-        "actor_role": {
-          "enum": [
-            "bot",
-            "ghost"
-          ]
-        },
-        "creation_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "creation_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_identity": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_identity_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_identity_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_control_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_control"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_control_value": {
-      "type": "object",
-      "required": [
-        "resolution",
-        "control_method_kid"
-      ],
-      "properties": {
-        "resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/resolution_projection"
-        },
-        "control_method_kid": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_control": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_control_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_control_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_manager_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_manager"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_manager_value": {
-      "type": "object",
-      "required": [
-        "service_id",
-        "registration_ref",
-        "binding_ref"
-      ],
-      "properties": {
-        "service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "registration_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "binding_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_manager": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_manager_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_manager_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_status_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id",
-        "gate"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_status"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "gate": {
-          "enum": [
-            "governance",
-            "owner"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_status_value": {
-      "enum": [
-        "active",
-        "paused",
-        "retired"
-      ]
-    },
-    "current_realm_actor_status": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_status_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_status_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_device_generation_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_device_generation"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_device_generation": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_device_generation_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "./keys-operations.schema.json#/$defs/device_generation_state"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_device_authorization_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id",
-        "device_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_device_authorization"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_device_authorization_value": {
-      "type": "object",
-      "description": "Exact accepted Realm actor Device authorization; selector binds full ActorId and DeviceId. Authorization EventId is preserved. Current CAS preconditions belong to the producer payload and are not business authority.",
-      "required": [
-        "device_public_key_did",
-        "hpke_key",
-        "algorithms",
-        "device_key_algorithm",
-        "authorized_by",
-        "authorization_binding_kind",
-        "authorized_device_generation",
-        "not_before",
-        "expires_at",
-        "scopes",
-        "applet_id",
-        "device_signature",
-        "device_authorize_event_id"
-      ],
-      "properties": {
-        "device_public_key_did": {
-          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
-          "description": "The device signing key. Section 8.2 names this same value device_signing_key_did on the keys/query surface; that is one value under two surface names, never two facts."
-        },
-        "hpke_key": {
-          "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
-        },
-        "algorithms": {
-          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array",
-          "description": "Already UTF-8 bytewise sorted and deduplicated by admission."
-        },
-        "device_key_algorithm": {
-          "const": "Ed25519",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "authorized_by": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "authorization_binding_kind": {
-          "const": "realm_managed_delegation"
-        },
-        "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
-          "description": "The PCR generation this authorization was accepted under. Section 5.5.2 puts it on the wire rather than deriving it, because no expected_state_digest freezes this Event's pre-state."
-        },
-        "not_before": {
-          "$ref": "./event-payload.schema.json#/$defs/timestamp"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "scopes": {
-          "$ref": "./event-payload.schema.json#/$defs/applet_managed_device_scopes"
-        },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id"
-        },
-        "device_signature": {
-          "$ref": "./event-payload.schema.json#/$defs/signature_material"
-        },
-        "device_authorize_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        }
-      },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "authorization_binding_kind": {
-                "const": "realm_managed_delegation"
-              }
-            },
-            "required": [
-              "authorization_binding_kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "applet_id",
-              "expires_at",
-              "scopes"
-            ],
-            "properties": {
-              "authorized_by": {
-                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-              },
-              "authorized_device_generation": {
-                "minimum": 1
-              },
-              "expires_at": {
-                "$ref": "./time.schema.json#/$defs/timestamp"
-              }
-            }
-          }
-        }
-      ]
-    },
-    "current_realm_actor_device_authorization": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_device_authorization_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_device_authorization_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_device_revocation_proposals_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id",
-        "device_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_device_revocation_proposals"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_device_revocation_proposals_value": {
-      "$ref": "./current-state.schema.json#/$defs/device_revocation_proposals_value"
-    },
-    "current_realm_actor_device_revocation_proposals": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_device_revocation_proposals_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_device_revocation_proposals_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_profile_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_profile"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "realm_actor_profile_value": {
-      "type": "object",
-      "required": [
-        "profile_id",
-        "profile"
-      ],
-      "properties": {
-        "profile_id": {
-          "$ref": "./event-payload.schema.json#/$defs/actor_profile_id"
-        },
-        "profile": {
-          "$ref": "./actor-profile.schema.json"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_profile": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_profile_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_profile_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_recovery_value": {
-      "type": "object",
-      "required": [
-        "kind",
-        "enabled",
-        "pending",
-        "content_backup_recipient",
-        "content_backup_recipient_ref"
-      ],
-      "properties": {
-        "kind": {
-          "const": "manager_native"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "pending": {
-          "oneOf": [
-            {
-              "$ref": "./realm-actor.schema.json#/$defs/recovery_intent"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content_backup_recipient": {
-          "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
-        },
-        "content_backup_recipient_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false,
-      "description": " content_backup_recipient_ref is derived from the real accepted create/reset/manager.change Commit that installed this exact key. Preserving writers keep that original ref. recovery.enabled governs identity reset only, not a valid active Device backup PUT. Pending recovery continues to block new business."
-    },
-    "realm_actor_recovery_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_recovery"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_recovery": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_recovery_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_recovery_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
     "current_realm_invite_link_definition": {
       "type": "object",
       "description": "Realm invite link security current; zh/sync/realm-invite-links.md.",
@@ -5256,99 +4051,6 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_key_backup_active_series_selector": {
-      "type": "object",
-      "required": [
-        "kind",
-        "actor_id",
-        "effective_scope",
-        "backup_kind"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_actor_key_backup_active_series"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "effective_scope": {
-          "oneOf": [
-            {
-              "type": "object",
-              "required": [
-                "kind",
-                "realm_id"
-              ],
-              "properties": {
-                "kind": {
-                  "const": "realm"
-                },
-                "realm_id": {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_id"
-                }
-              },
-              "additionalProperties": false
-            }
-          ]
-        },
-        "backup_kind": {
-          "const": "secret_storage"
-        }
-      },
-      "additionalProperties": false
-    },
-    "current_realm_actor_key_backup_active_series": {
-      "type": "object",
-      "required": [
-        "selector",
-        "revision",
-        "value"
-      ],
-      "properties": {
-        "selector": {
-          "$ref": "#/$defs/realm_actor_key_backup_active_series_selector"
-        },
-        "revision": {
-          "$ref": "#/$defs/revision"
-        },
-        "value": {
-          "$ref": "#/$defs/realm_actor_key_backup_active_series_value"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
-    },
-    "realm_actor_key_backup_active_series_value": {
-      "type": "object",
-      "required": [
-        "active_series_id",
-        "series_pointer_revision",
-        "manager_ref",
-        "recovery_ref",
-        "recipient_ref"
-      ],
-      "properties": {
-        "active_series_id": {
-          "$ref": "./keys-operations.schema.json#/$defs/backup_series_id"
-        },
-        "series_pointer_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
-        },
-        "manager_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "recovery_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-          "description": "Immutable selection-time Recovery source from the original accepted series record; this is not necessarily the current Recovery source used for new PUT authorization_binding."
-        },
-        "recipient_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "domain_value",
-      "description": "Minimal typed public native series selection. Selector binds the full actor, exact scope and class; source stream/revision binds the accepted original. Do not expand the full signed record, previous_series_ids, record signature or Event payload to a Device. Station independently verifies and retains the original; Manager exact-source/inventory roles preserve complete originals."
     },
     "reaction_current_entry": {
       "type": "object",
@@ -5519,17 +4221,19 @@
       "type": "object",
       "required": [
         "active_series_id",
+        "expected_commit_id",
         "series_pointer_revision",
         "previous_series_ids",
+        "source_commit_ref",
         "issued_at",
         "signature_proof"
       ],
       "properties": {
-        "effective_scope": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/effective_scope"
-        },
         "active_series_id": {
           "$ref": "./key-backup-active-series.schema.json#/properties/active_series_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/expected_commit_id"
         },
         "series_pointer_revision": {
           "$ref": "./key-backup-active-series.schema.json#/properties/series_pointer_revision"
@@ -5539,15 +4243,6 @@
         },
         "source_commit_ref": {
           "$ref": "./key-backup-active-series.schema.json#/properties/source_commit_ref"
-        },
-        "manager_ref": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/manager_ref"
-        },
-        "recovery_ref": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/recovery_ref"
-        },
-        "recipient_ref": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/recipient_ref"
         },
         "issued_at": {
           "$ref": "./key-backup-active-series.schema.json#/properties/issued_at"
@@ -5747,9 +4442,6 @@
         },
         "source_realm_id": {
           "$ref": "./realm-genesis.schema.json#/properties/source_realm_id"
-        },
-        "encryption_mode": {
-          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
         }
       },
       "additionalProperties": false
@@ -6105,7 +4797,6 @@
       "required": [
         "source_realm_id",
         "controller_account_id",
-        "encryption_mode",
         "state",
         "created_at"
       ],
@@ -6115,9 +4806,6 @@
         },
         "controller_account_id": {
           "$ref": "./sidecar.schema.json#/properties/controller_account_id"
-        },
-        "encryption_mode": {
-          "$ref": "./sidecar.schema.json#/properties/encryption_mode"
         },
         "state": {
           "$ref": "./sidecar.schema.json#/properties/state"
@@ -6311,6 +4999,167 @@
       "patternProperties": {
         "^x_[a-z][a-z0-9_]{0,63}$": true
       }
+    },
+    "current_realm_actor_state": {
+      "type": "object",
+      "required": [
+        "selector",
+        "revision",
+        "value"
+      ],
+      "properties": {
+        "selector": {
+          "$ref": "#/$defs/realm_actor_state_selector"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "value": {
+          "$ref": "#/$defs/realm_actor_state_value"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "current_state"
+    },
+    "realm_actor_state_selector": {
+      "type": "object",
+      "required": [
+        "kind",
+        "actor_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "realm_actor_state"
+        },
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_actor_state_value": {
+      "type": "object",
+      "required": [
+        "applet_id",
+        "service_id",
+        "registration_ref",
+        "control_generation",
+        "owner_status",
+        "governance_status",
+        "active_endpoint_keys",
+        "profile"
+      ],
+      "properties": {
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "registration_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "control_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "owner_status": {
+          "enum": [
+            "active",
+            "paused",
+            "retired"
+          ]
+        },
+        "governance_status": {
+          "enum": [
+            "active",
+            "paused",
+            "retired"
+          ]
+        },
+        "active_endpoint_keys": {
+          "$ref": "./realm-actor.schema.json#/$defs/active_endpoint_keys"
+        },
+        "profile": {
+          "$ref": "./realm-actor.schema.json#/$defs/profile"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_lifecycle_value": {
+      "type": "object",
+      "required": [
+        "archived",
+        "frozen"
+      ],
+      "properties": {
+        "archived": {
+          "type": "boolean"
+        },
+        "frozen": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "current_realm_settings": {
+      "type": "object",
+      "required": [
+        "selector",
+        "revision",
+        "value"
+      ],
+      "properties": {
+        "selector": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "realm_settings"
+            }
+          },
+          "additionalProperties": false
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "value": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_settings"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "current_state"
+    },
+    "current_realm_lifecycle": {
+      "type": "object",
+      "required": [
+        "selector",
+        "revision",
+        "value"
+      ],
+      "properties": {
+        "selector": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "realm_lifecycle"
+            }
+          },
+          "additionalProperties": false
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "value": {
+          "$ref": "#/$defs/realm_lifecycle_value"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "current_state"
     }
   }
 }

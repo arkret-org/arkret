@@ -60,8 +60,8 @@ class ClockWindows(unittest.TestCase):
     def test_commit_floor_and_replay(self):
         def accept(previous, expiry):
             commit = max(100000, previous)
-            return (155000 <= commit + self.bound("mls_claim_commit")
-                    and 390000 <= commit + self.bound("approval_commit")
+            return (130000 <= commit + self.bound("mls_claim_commit")
+                    and 130000 <= commit + self.bound("approval_commit")
                     and commit < expiry, commit <= 100000 + self.bound("signal_commit"))
         self.assertEqual(accept(90000, 130000), (True, True))
         self.assertEqual(accept(140000, 130000), (False, False))

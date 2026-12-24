@@ -585,19 +585,17 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
     if actor_is_agent and purpose not in {'collaboration', 'direct_conversation', 'sidecar'}:
         raise ValueError('missing verified Realm purpose for Agent recovery')
     sidecar = purpose == 'sidecar'
-    backups = result.get('backup_ids')
     must_deposit = not actor_is_agent or (sidecar and native.get('owner_recovery_unlock') is not False)
     if (result.get('state') != 'rekeyed' or result.get('remaining_old_leaf_count') != 0
             or result.get('effective_scope') != entry['effective_scope']
             or result.get('genesis_event_id') != entry['genesis_event_id']
-            or not result.get('root_refs') or not isinstance(backups, list)
-            or (must_deposit and not backups) or (actor_is_agent and not sidecar and backups)
+            or not result.get('root_refs')
             or result.get('winning_commit') != native['winning_commit']
             or result['winning_commit']['stream_ref'] != entry['effective_scope']
             or not native['current_eligible'] or not native['accepted_rfc_complete']
             or native['terminal_at_completion_cut']
             or not native['current_governance_qualified'] or not native['handoff_import_complete']
-            or not native['all_old_endpoints_removed'] or not native['roots_and_backups_durable']
+            or not native['all_old_endpoints_removed'] or (must_deposit and not native['roots_and_backups_durable'])
             or native['replacement'] != authorization['replacement']
             or native['epoch'] <= native['base_epoch']):
         raise ValueError('rekeyed completion is not natively qualified')
@@ -865,8 +863,7 @@ def combination_fixture(base):
                'event_id': event(235), 'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([236]) * 32)}
     rekeyed = {'state': 'rekeyed', 'effective_scope': entry['effective_scope'],
                'genesis_event_id': entry['genesis_event_id'], 'winning_commit': winning,
-               'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
-               'backup_ids': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
+               'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64]}
     rekey_native = {'winning_commit': winning, 'current_eligible': True, 'accepted_rfc_complete': True,
                     'all_old_endpoints_removed': True, 'roots_and_backups_durable': True,
                     'current_governance_qualified': True, 'handoff_import_complete': True,
@@ -935,8 +932,7 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
                          origin, source=True)
     winning = {**rekeyed['winning_commit'], 'event_id': event(seed + 3), 'commit_id': commit(seed + 4),
                'stream_position': rekeyed['winning_commit']['stream_position'] + 2}
-    result = {**copy.deepcopy(rekeyed), 'winning_commit': winning, 'root_refs': ['sha256:' + str(ordinal) * 64],
-              'backup_ids': [f'ak:backup:019b0000-0000-7000-8000-{ordinal:012d}']}
+    result = {**copy.deepcopy(rekeyed), 'winning_commit': winning, 'root_refs': ['sha256:' + str(ordinal) * 64]}
     accepted = [*rekey_native['accepted_commit_refs'], winning]
     native = {**copy.deepcopy(rekey_native), 'replacement': replacement, 'winning_commit': winning,
               'accepted_commit_refs': accepted, 'epoch': rekey_native['epoch'] + 2}

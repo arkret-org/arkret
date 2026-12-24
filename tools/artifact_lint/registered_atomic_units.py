@@ -3,12 +3,11 @@ from __future__ import annotations
 from .core import ARTIFACTS, Lint, load_json
 CONTRACT = ARTIFACTS / 'registry/contract-registry.json'
 SCHEMA = ARTIFACTS / 'schemas/authority-commit-operations.schema.json'
-UNIT_KINDS = {'call_founder_join_and_mls_genesis', 'ordinary_realm_bootstrap', 'direct_conversation_founding', 'membership_compensation'}
+UNIT_KINDS = {'call_founder_join_and_mls_genesis', 'ordinary_realm_bootstrap', 'direct_conversation_founding'}
 REPLAY_FENCES = {
     'call_founder_join_and_mls_genesis': 'founder_join_event_id_and_full_canonical_unit',
     'ordinary_realm_bootstrap': 'uuidv7_unit_key_and_full_canonical_unit',
     'direct_conversation_founding': 'uuidv7_founding_slot_and_full_canonical_unit',
-    'membership_compensation': 'event_id_full_unit_and_single_use_reservation',
 }
 
 def contract_errors(catalog: dict, schema: dict) -> list[str]:
@@ -27,9 +26,9 @@ def contract_errors(catalog: dict, schema: dict) -> list[str]:
         if row.get('replay_fence') != REPLAY_FENCES.get(kind):
             errors.append(f'{kind}: the stable domain-specific whole-unit retry identity must remain exact')
     replicas = definitions.get('peer_registered_atomic_unit', {}).get('oneOf', [])
-    expected = [{'$ref': '#/$defs/direct_conversation_founding_federation_submission'}, {'$ref': '#/$defs/membership_compensation_federation_submission'}]
+    expected = [{'$ref': '#/$defs/direct_conversation_founding_federation_submission'}]
     if replicas != expected:
-        errors.append('source-committed replication must contain exactly founding and compensation units')
+        errors.append('source-committed replication must contain exactly founding units')
     return errors
 
 def check_registered_atomic_units(lint: Lint) -> None:

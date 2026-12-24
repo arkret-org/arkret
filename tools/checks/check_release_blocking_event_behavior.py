@@ -13,7 +13,7 @@ from tools.generators.lib.native_proof import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.checks.check_mls_join_finality_contract import ART, fixture
+from tools.checks.check_mls_claim_finality_contract import ART, fixture
 from tools.checks.check_payload_validator_profiles import validate_schema_definition
 from tools.generators.generate_mimi_key_material_fixture import digest, jcs
 from tools.generators.lib.content_history import unb64
@@ -146,7 +146,7 @@ def default_strand_snapshot(pre, default_id=None, covering_commit_id=None):
     )
 
 
-def realm_set_default_strand(pre, payload, checks):
+def realm_settings_update(pre, payload, checks):
     pointer = pre.get('default_strand_id')
     covering = pre.get('covering_commit_id')
     projected = pre['projected_strands']
@@ -161,17 +161,9 @@ def realm_set_default_strand(pre, payload, checks):
     if checks['scope_realm_id'] != pre['realm_id']:
         return rejected('precondition', 'failed_precondition', **before)
 
-    never_written = pointer is None and covering is None and not pre.get('cleared', False)
-    if 'expected_default_strand_id' not in payload:
-        if not never_written:
-            return rejected('precondition', 'failed_precondition', **before)
-    elif payload['expected_default_strand_id'] is None:
-        if pointer is not None:
-            return rejected('precondition', 'failed_precondition', **before)
-    elif payload['expected_default_strand_id'] != pointer:
-        return rejected('precondition', 'failed_precondition', **before)
-
-    target = payload['strand_id']
+    if payload["expected_commit_id"] != covering:
+        return rejected("precondition", "cas_conflict", **before)
+    target = payload["settings"]["default_strand_id"]
     if target is not None and (target not in projected or projected[target] != 'active'):
         return rejected('precondition', 'failed_precondition', **before)
 
@@ -207,8 +199,8 @@ def strand_stage_set(pre, payload, checks):
         return rejected('precondition', 'failed_precondition', reason_code='strand_already_terminal', **before)
     if pre['state'] != 'active':
         return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
-    if ('expected_stage' in payload) != ('stage' in pre) or payload.get('expected_stage') != pre.get('stage'):
-        return rejected('precondition', 'failed_precondition', **before)
+    if payload["expected_commit_id"] != pre["covering_commit_id"]:
+        return rejected("precondition", "cas_conflict", **before)
 
     next_commit = checks['next_commit_id']
     if next_commit == pre['covering_commit_id']:
@@ -248,12 +240,8 @@ def strand_watch_set(pre, payload, checks):
     if payload['strand_id'] != pre['strand_id']:
         return rejected('precondition', 'failed_precondition', **before)
 
-    if covering is None:
-        if 'expected_value' in payload:
-            return rejected('precondition', 'failed_precondition', **before)
-    else:
-        if 'expected_value' not in payload or payload['expected_value'] != current_value:
-            return rejected('precondition', 'failed_precondition', **before)
+    if payload["expected_commit_id"] != covering:
+        return rejected("precondition", "cas_conflict", **before)
 
     next_commit = checks['next_commit_id']
     if next_commit == covering:
@@ -268,7 +256,7 @@ def strand_watch_set(pre, payload, checks):
 
 
 def schema_rejected(kind, pre):
-    if kind == 'ak.realm.default_strand.set':
+    if kind == 'ak.realm.settings.update':
         return rejected('payload_schema', 'schema_violation', **default_strand_snapshot(pre, ..., ...))
     if kind == 'ak.strand.stage.set':
         return rejected('payload_schema', 'schema_violation', **strand_stage_snapshot(pre))
@@ -282,7 +270,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
     def test_default_redaction_sequences(self):
         rows = json.loads((ART / 'registry/event-kind-registry.json').read_text(encoding='utf-8'))['event_kinds']
         writes = next(r['state_writes'] for r in rows if r['event_kind'] == 'ak.redaction')
-        clear = next(w for w in writes if w['state_family'] == 'realm_set_default_strand')
+        clear = next(w for w in writes if w['state_family'] == 'realm_settings')
         self.assertEqual(clear['condition'], {'kind': 'matches_default_strand', 'field': 'payload.target_ref'})
         self.assertEqual(clear['state_projection']['value_projection']['members'],
                          [{'name': 'default_strand_id', 'literal': None}])
@@ -301,7 +289,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                 pointer_commit = seq['initial']['pointer_covering_commit_id']
                 projected = copy.deepcopy(seq['initial']['projected_strands'])
                 for step in seq['steps']:
-                    if step['kind'] == 'ak.realm.default_strand.set':
+                    if step['kind'] == 'ak.realm.settings.update':
                         pre = dict(
                             authority_id='ak:did_core:webvh:z6mkfixturecolandexample',
                             signer_id='ak:did_core:webvh:z6mkfixturecolandexample',
@@ -313,12 +301,9 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                             projected_strands=copy.deepcopy(projected),
                             cleared=pointer is None and pointer_commit is not None,
                         )
-                        payload = dict(
-                            strand_id=step['strand_id'],
-                        )
-                        if 'expected_default_strand_id' in step:
-                            payload['expected_default_strand_id'] = step['expected_default_strand_id']
-                        outcome = realm_set_default_strand(
+                        payload = dict(settings=dict(default_strand_id=step["strand_id"]),
+                                       expected_commit_id=step["expected_commit_id"])
+                        outcome = realm_settings_update(
                             pre, payload, dict(scope_realm_id=pre['realm_id'], event_id=step['event_id'], next_commit_id=step['next_commit_id'])
                         )
                         pointer = outcome['current']['default_strand_id']
@@ -369,7 +354,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         payload = dict(
                             strand_id='ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR',
                             stage=step['stage'],
-                            expected_stage=step['expected_stage'],
+                            expected_commit_id=step['expected_commit_id'],
                         )
                         res = strand_stage_set(
                             pre,
@@ -412,10 +397,9 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                 json.loads((ART / 'registry/event-kind-registry.json').read_text(encoding='utf-8'))['event_kinds']}
         documents = [json.loads(path.read_text(encoding='utf-8')) for path in (ART / 'schemas').glob('*.json')]
         registry = Registry().with_resources((doc['$id'], Resource.from_contents(doc)) for doc in documents)
-        default_strand_value_validator = Draft202012Validator(
-            {'$ref': 'https://arkret.org/v1/schemas/current-state.schema.json#/$defs/realm_set_default_strand_value'},
-            registry=registry,
-        )
+        settings_ref = "https://arkret.org/v1/schemas/event-payload.schema.json#/$defs/realm_settings/properties/"
+        member_probes = {"preview_policy": ("value", "preview_policy"),
+                         "plaintext_visible_services": ("services", "plaintext_visible_services")}
         schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text(encoding='utf-8'))
         definitions = {case['case_id']: case['payload'] for case in schema_kat['cases']}
         vectors['ak.schema.define'] = schema_kat['admission_cases']
@@ -427,7 +411,12 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
             decisions = {case['expected']['decision'] for case in cases}
             self.assertTrue({'accept', 'reject'}.issubset(decisions))
             self.assertTrue(decisions.issubset({'accept', 'reject', 'duplicate'}))
-            validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/' + defs[kind]}, registry=registry)
+            if kind in member_probes:
+                key, field = member_probes[kind]
+                rule = {"type": "object", "required": [key], "properties": {key: {"$ref": settings_ref + field}}}
+            else:
+                rule = {"$ref": "https://arkret.org/v1/" + defs[kind]}
+            validator = Draft202012Validator(rule, registry=registry)
             for index, case in enumerate(cases):
                 with self.subTest(kind=kind, index=index):
                     pre, payload, checks = case['pre_state'], case['payload'], case['input']
@@ -436,7 +425,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         payload = definitions[checks['definition_case']]
                     if not validator.is_valid(payload):
                         result = schema_rejected(kind, pre)
-                    elif kind == 'ak.realm.plaintext_visible_services':
+                    elif kind == 'plaintext_visible_services':
                         result = plaintext_services(pre, payload, checks)
                         if checks.get('media_rejection_case'):
                             media = read_source('webrtc-media-plaintext', checks['media_rejection_case'])
@@ -449,11 +438,11 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         result = erasure_receipt(pre, payload, checks)
                     elif kind in ('ak.moderation.decision', 'ak.moderation.decision.lift', 'ak.moderation.review.resolve'):
                         result = moderation(kind, pre, payload, checks)
-                    elif kind == 'ak.realm.preview_policy':
+                    elif kind == 'preview_policy':
                         result = preview_policy(payload, checks)
-                    elif kind == 'ak.realm.default_strand.set':
-                        result = realm_set_default_strand(pre, payload, checks)
-                        self.assertTrue(default_strand_value_validator.is_valid(result['current']))
+                    elif kind == 'ak.realm.settings.update':
+                        result = realm_settings_update(pre, payload, checks)
+                        self.assertEqual(set(result['current']), {'default_strand_id'})
                         self.assertEqual(pre['projected_strands'], pre_before['projected_strands'])
                     elif kind == 'ak.strand.stage.set':
                         result = strand_stage_set(pre, payload, checks)
@@ -468,7 +457,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         if 'covering_commit_id' in pre_before:
                             self.assertEqual(result.get('covering_commit_id'), pre_before['covering_commit_id'])
 
-        default_cases = vectors['ak.realm.default_strand.set']
+        default_cases = vectors['ak.realm.settings.update']
         self.assertIsNone(default_cases[0]['pre_state']['default_strand_id'])
         self.assertIsNone(default_cases[0]['pre_state']['covering_commit_id'])
         self.assertEqual(default_cases[1]['pre_state']['default_strand_id'],
@@ -476,7 +465,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
         self.assertEqual(default_cases[1]['pre_state']['covering_commit_id'],
                          default_cases[0]['expected']['covering_commit_id'])
         self.assertTrue(any(
-            case['payload'].get('strand_id') is None and case['expected']['decision'] == 'accept'
+            case['payload']['settings'].get('default_strand_id', ...) is None and case['expected']['decision'] == 'accept'
             for case in default_cases
         ))
         self.assertTrue(any(
@@ -496,7 +485,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
         self.assertNotEqual(stage_cases[1]['expected']['covering_commit_id'],
                             stage_cases[1]['pre_state']['covering_commit_id'])
 
-        initial = next(case for case in stage_cases if 'stage' not in case['pre_state'] and 'expected_stage' not in case['payload'])
+        initial = next(case for case in stage_cases if 'stage' not in case['pre_state'] and case['expected']['decision'] == 'accept')
         self.assertNotIn('stage_changed_at', initial['pre_state'])
         for key, value in initial['expected']['current'].items():
             self.assertEqual(stage_cases[0]['pre_state'][key], value)
@@ -504,8 +493,8 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
         missing_guards = {
             case['payload']['stage'] == case['pre_state']['stage']
             for case in stage_cases
-            if 'stage' in case['pre_state'] and 'expected_stage' not in case['payload']
-            and case['expected'].get('error_code') == 'failed_precondition'
+            if 'stage' in case['pre_state'] and 'expected_commit_id' not in case['payload']
+            and case['expected'].get('error_code') == 'schema_violation'
             and case['pre_state']['state'] == 'active'
         }
         self.assertEqual(missing_guards, {True, False})

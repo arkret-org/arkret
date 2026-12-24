@@ -75,11 +75,11 @@ def main() -> int:
     if proof["payload_digest"] != core_digest or proof["domain"] != core["domain"]:
         raise SystemExit("HandleClaim proof input does not bind core/domain")
     issuer = core["preimage"]["proofs"][0]
-    if proof != {"kind": "detached_jws", "audience": None,
-                 **{k: v for k, v in issuer.items() if k not in {"signature", "jws"}}}:
+    if proof != {"audience": None,
+                 **{k: v for k, v in issuer.items() if k != "signature"}}:
         raise SystemExit("HandleClaim proof input does not match issuer attestation")
     if set(proof) != {
-        "kind", "verification_method", "payload_digest", "created_at",
+        "verification_method", "payload_digest", "created_at",
         "domain", "audience", "proof_purpose",
     }:
         raise SystemExit("HandleClaim proof signing input is not closed")

@@ -308,7 +308,7 @@ def cleanup_digest(inventory, results):
     for entry, result in zip(inventory['entries'], results):
         if result.get('state') == 'rekeyed':
             if (result.get('remaining_old_leaf_count') != 0 or not result.get('root_refs')
-                    or not isinstance(result.get('backup_ids'), list) or 'winning_commit' not in result
+                    or 'winning_commit' not in result
                     or 'retirement_proof' in result):
                 raise ValueError('unfinished rekeyed cleanup')
         elif result.get('retirement_proof', {}).get('state') in {'removed', 'terminated'}:
@@ -419,10 +419,8 @@ def authorize_history_read(proof, challenge, current, source, envelope):
         raise ValueError("wrong original source")
     requested = set(history["root_refs"])
     available = {row.get("root_ref") for row in envelope["contents"] if row["item_kind"] == "content_epoch_root"}
-    if not requested or not requested <= set(source["protection"]["root_refs"]) or not requested <= available:
+    if not requested or not requested <= set(source["root_refs"]) or not requested <= available:
         raise ValueError("unprotected or missing root")
-    if envelope["backup_id"] not in source["protection"]["backup_ids"] and envelope["backup_id"] not in source.get("retained_replacement_backup_refs", []):
-        raise ValueError("unverified substitute block")
     signed = {**proof, "signature_proof": {k: v for k, v in proof["signature_proof"].items() if k != "signature"}}
     Ed25519PublicKey.from_public_bytes(unb64(current["public_key_base64url"])).verify(unb64(proof["signature_proof"]["signature"]), b"ak.key_backup_unlock_proof_signature.v1\n" + jcs(signed))
     return requested

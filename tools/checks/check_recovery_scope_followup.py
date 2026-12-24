@@ -176,8 +176,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                    'commit_id': 'ak:stream_commit:' + m.b64(b'\x01' + bytes([213]) * 32)}
         result = {'state': 'rekeyed', 'effective_scope': self.entry['effective_scope'],
                   'genesis_event_id': self.entry['genesis_event_id'], 'winning_commit': winning,
-                  'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
-                  'backup_ids': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
+                  'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64]}
         self.validate('content-encryption.schema.json#/$defs/scope_cleanup', result)
         native = {'winning_commit': winning, 'current_eligible': True, 'accepted_rfc_complete': True,
                   'all_old_endpoints_removed': True, 'roots_and_backups_durable': True,
@@ -491,7 +490,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         result['winning_commit']['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([238]) * 32)
         result['winning_commit']['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([239]) * 32)
         result['root_refs'] = ['sha256:' + '2' * 64]
-        result['backup_ids'] = ['ak:backup:019b0000-0000-7000-8000-000000000002']
+        result['root_refs'] = ['sha256:' + 'a' * 64]
         old_native = {**f['rekey_native'], 'replacement': self.authorization['replacement'],
                       'winning_commit': result['winning_commit'], 'accepted_commit_refs': [result['winning_commit']]}
         m.complete_scope_rekey(terminals, blockers, self.authorization, result, old_native)

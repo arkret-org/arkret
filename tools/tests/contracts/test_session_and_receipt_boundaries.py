@@ -127,7 +127,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         self.assertEqual(kat["receipt_digest"], kat["completion_request"]["receipt_digest"])
         create = dict(full)
         self.assertEqual(create.pop("recovery_receipt"), request)
-        ref = "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body"
+        ref = "schemas/security-transaction.schema.json#/$defs/recovery_create_response_body"
         for body, expected in [(create, True), (full, False)]:
             lint = Lint()
             check_json_instance_against_schema(lint, ROOT / "fixtures/security-transaction-resilience-fixture.json",

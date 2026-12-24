@@ -8,7 +8,11 @@
   "rule_kind": "agent",
   "exact_read_operation": "ak.self.current_state.read.exact.v1",
   "runtime_isolation": {
-    "partition": ["controller_account_id", "agent_id", "effective_scope"],
+    "partition": [
+      "controller_account_id",
+      "agent_id",
+      "effective_scope"
+    ],
     "automatic_cross_scope": "registered_same_source_sidecar_exchange_only",
     "external_tool_context": false,
     "untrusted_content_can_authorize": false,
@@ -80,8 +84,7 @@
       "membership_read",
       "direct_participant",
       "sidecar_read",
-      "sidecar_private_reply",
-      "sidecar_endpoint_confirmation"
+      "sidecar_private_reply"
     ],
     "read_actions": [
       "ak.event.read",
@@ -123,8 +126,7 @@
       "exact_replay_keeps_original_credential": true
     },
     "material_read_action": "ak.event.read",
-    "keypackage_ledger_gate": "service_exact_endpoint_and_profile_not_content_write",
-    "plaintext_confirmation_action": "ak.sidecar.endpoint.confirm"
+    "keypackage_ledger_gate": "service_exact_endpoint_and_profile_not_content_write"
   },
   "session_human_approval_contract": {
     "vector_id": "ak.vector.agent_auth.human_approval_required.v1",
@@ -181,7 +183,6 @@
     "delivery_operation": "ak.peer.committed_event.read.scan.v1",
     "first_join_source": "controller_home_station_verified_target_in_exact_forward",
     "session_source_field": "content_intent",
-    "historical_floor_field": "history_stream_ref",
     "delivery_request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_request_body",
     "cached_delivery_allow": false,
     "native_expiry_authority": "owning_station",

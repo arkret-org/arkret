@@ -63,15 +63,6 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
         errors = self._lint("principal-operations.schema.json", mutate)
         self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
 
-    def test_rotation_prepared_plan_realm_suite_fails(self) -> None:
-        for owner in ('security_rotation_transaction', 'security_rotation_continuation_basis'):
-            with self.subTest(owner=owner):
-                def mutate(schema) -> None:
-                    schema["$defs"][owner]["properties"]["prepared_plan_digest"]["$ref"] = "#/$defs/digest"
-
-                errors = self._lint("security-transaction.schema.json", mutate)
-                self.assertTrue(any("fixed sha256_digest" in error for error in errors), errors)
-
     def test_mls_blob_sha256_narrowing_fails(self) -> None:
         def mutate(schema) -> None:
             schema["$defs"]["mls_genesis_payload"]["properties"]["group_info_ref"]["pattern"] = (

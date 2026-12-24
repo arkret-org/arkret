@@ -97,7 +97,7 @@ def check_error_code_closure(lint: Lint) -> None:
         # device-lifecycle.md §2.2). A validated gate request always returns a
         # typed 200 receipt carrying one of them, so they appear on sentences
         # about what the gate returns; the corresponding endpoint error codes
-        # are device_revocation_pending / device_revoked on the blocked
+        # are device_revoked on the blocked
         # business operation. Both end in _mismatch and would otherwise trip
         # the code-shape heuristic.
         "authority_mismatch",
@@ -238,6 +238,16 @@ def check_error_code_registry_uniqueness(lint: Lint) -> None:
 
     top_level_rows = rows_by_section.get("codes", {})
     reason_rows = rows_by_section.get("reason_codes", {})
+    classes = {"retry_exact_backoff", "refresh_auth_and_retry", "resync_state_and_rebase",
+               "await_external_gate", "isolate_scope_degrade", "reauthenticate_or_recover", "fail_terminal_no_retry"}
+    if not 1 <= len(top_level_rows) <= 20:
+        lint.fail(path, "Problem category budget exceeded")
+    for code, row in {**top_level_rows, **reason_rows}.items():
+        if code in top_level_rows or "problem_code" in row:
+            if row.get("default_recovery_class") not in classes or row.get("problem_code", code) not in top_level_rows:
+                lint.fail(path, f"invalid problem projection for {code}")
+    if set(load_json(lint, ARTIFACTS / "schemas/http-problem-details.schema.json")["properties"]["recovery_class"]["enum"]) != classes:
+        lint.fail(path, "Problem recovery enum drift")
     overlap = sorted(set(top_level_rows) & set(reason_rows))
     if overlap:
         lint.fail(
@@ -307,6 +317,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
         for row in registry.get("codes", [])
         if isinstance(row, dict) and isinstance(row.get("code"), str) and row.get("status") == "active"
     }
+    active_codes.update({r["code"]: r["response_status"] for r in registry["reason_codes"] if "response_status" in r})
     for code, status in expected_route_codes.items():
         if active_codes.get(code) != status:
             lint.fail(registry_path, f"route producer {code!r} requires active HTTP {status} registry code")
@@ -396,6 +407,8 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
 
     for code in sorted(unresolved):
         lint.fail(mapping_path, f"error code referenced but not in error-code-registry.json: {code!r}")
+    mapped.update(row["problem_code"] for row in registry["reason_codes"]
+                  if "problem_code" in row and row["code"] in mapped)
     for code in sorted(active_codes.keys() - mapped):
         lint.fail(registry_path, f"active HTTP Problem has no operation or pre-dispatch producer: {code!r}")
 
@@ -904,10 +917,9 @@ def check_alg_registry(lint: Lint) -> None:
         return
 
     algs_by_proof_kind: dict[str, set[str]] = {
-        "detached_jws": set(),
         "raw_detached_signature": set(),
     }
-    http_message_signature_algorithms: set[str] = set()
+    http_message_signature_algorithms: set[str] = set(data.get("external_http_signature_algorithms", []))
     canonical_ids: set[str] = set()
     for index, row in enumerate(algorithms):
         label = f"algorithms[{index}]"
@@ -934,11 +946,9 @@ def check_alg_registry(lint: Lint) -> None:
                 if proof_kind not in algs_by_proof_kind:
                     lint.fail(path, f"{label}.proof_kinds contains unsupported kind {proof_kind!r}")
                     continue
-                algorithm = (
-                    jose_algorithm
-                    if proof_kind == "detached_jws"
-                    else raw_signature_algorithm
-                )
+                algorithm = raw_signature_algorithm
+                if algorithm != "Ed25519":
+                    lint.fail(path, f"{label} must use Ed25519")
                 if not isinstance(algorithm, str) or not algorithm:
                     lint.fail(path, f"{label} lacks an algorithm mapping for {proof_kind}")
                     continue
@@ -946,13 +956,9 @@ def check_alg_registry(lint: Lint) -> None:
             if isinstance(http_message_signature_algorithm, str) and http_message_signature_algorithm:
                 http_message_signature_algorithms.add(http_message_signature_algorithm)
 
-    expected_jws = sorted(algs_by_proof_kind["detached_jws"])
+    if data.get("external_http_signature_algorithms") != ["ecdsa-p256-sha256"]:
+        lint.fail(path, "unexpected external HTTP signature algorithm")
     expected_raw = sorted(algs_by_proof_kind["raw_detached_signature"])
-    detached_jws_pattern = r"^[A-Za-z0-9_-]+\.\.[A-Za-z0-9_-]+$"
-    # `alg` belongs to standards-defined JOSE objects only. In v1 schemas the
-    # only inline JOSE object is the WebSocket DPoP protected header; compact
-    # detached JWS values elsewhere are opaque strings and MUST NOT duplicate
-    # their protected algorithm in an Arkret wrapper field.
     allowed_alg_property = (
         "websocket-dpop-proof.schema.json",
         "/$defs/protected_header/properties/alg",
@@ -983,17 +989,7 @@ def check_alg_registry(lint: Lint) -> None:
             if name == "accepted_algs" or name.endswith("_alg"):
                 lint.fail(schema_path, f"{pointer} uses forbidden abbreviated algorithm field {name}")
             if name == "jws":
-                if (
-                    not isinstance(property_schema, dict)
-                    or property_schema.get("type") != "string"
-                    or property_schema.get("pattern") != (
-                        r"^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\.\.[A-Za-z0-9_-]{85}[AQgw]$"
-                    )
-                ):
-                    lint.fail(
-                        schema_path,
-                        f"{pointer} must be a compact detached JWS with an empty payload segment",
-                    )
+                lint.fail(schema_path, f"{pointer} unexpected native proof carrier")
             if name != "signature_algorithm" or not isinstance(property_schema, dict):
                 continue
             resolved = property_schema
@@ -1038,37 +1034,7 @@ def check_alg_registry(lint: Lint) -> None:
                     )
             for key, child in value.items():
                 if key == "jws":
-                    label = f"{pointer}/jws"
-                    if not isinstance(child, str) or not re.fullmatch(detached_jws_pattern, child):
-                        lint.fail(fixture_path, f"{label} must be compact detached JWS")
-                    else:
-                        protected_text, _, signature_text = child.split(".")
-                        try:
-                            protected_bytes = base64.urlsafe_b64decode(
-                                protected_text + "=" * (-len(protected_text) % 4)
-                            )
-                            signature_bytes = base64.urlsafe_b64decode(
-                                signature_text + "=" * (-len(signature_text) % 4)
-                            )
-                            if (
-                                base64.urlsafe_b64encode(protected_bytes).rstrip(b"=").decode("ascii")
-                                != protected_text
-                                or base64.urlsafe_b64encode(signature_bytes).rstrip(b"=").decode("ascii")
-                                != signature_text
-                            ):
-                                raise ValueError("non-canonical base64url")
-                            protected = json.loads(protected_bytes)
-                        except (ValueError, UnicodeDecodeError, json.JSONDecodeError, binascii.Error) as exc:
-                            lint.fail(fixture_path, f"{label} has an invalid protected header or signature: {exc}")
-                        else:
-                            if not isinstance(protected, dict) or protected.get("alg") not in expected_jws:
-                                lint.fail(
-                                    fixture_path,
-                                    f"{label} protected alg is not an active detached_jws jose_algorithm; "
-                                    f"allowed={expected_jws!r}",
-                                )
-                            elif protected_bytes != b'{"alg":"ES256","b64":false,"crit":["b64"]}' or len(signature_bytes) != 64:
-                                lint.fail(fixture_path, f"{label} invalid native ES256 header or signature width")
+                    lint.fail(fixture_path, f"{pointer}: unexpected native proof carrier")
                 check_fixture_algorithm_names(child, fixture_path, f"{pointer}/{key}")
         elif isinstance(value, list):
             for index, child in enumerate(value):

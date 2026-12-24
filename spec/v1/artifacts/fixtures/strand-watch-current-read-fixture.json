@@ -17,7 +17,7 @@
         "status": "never_written",
         "revision_present": false,
         "value_present": false,
-        "can_omit_expected_value_for_first_write": true
+        "explicit_null_for_first_write": true
       }
     },
     {
@@ -29,7 +29,7 @@
         "status": "present",
         "value": null,
         "revision_present": true,
-        "next_write_expected_value": null
+        "next_write_expected_commit_id": null
       }
     },
     {
@@ -39,7 +39,7 @@
         "level": "all",
         "level_public": true
       },
-      "attempt_expected_value": {
+      "attempt_expected_commit_id": {
         "level": "all"
       },
       "expected": {
@@ -262,7 +262,7 @@
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
         "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "expected_value": null,
+        "expected_commit_id": null,
         "selector": {
           "kind": "strand_watch",
           "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -280,7 +280,7 @@
         }
       },
       "expect_valid": false,
-      "first_expected_error": "$: Additional properties are not allowed ('expected_value' was unexpected)"
+      "first_expected_error": "$: Additional properties are not allowed ('expected_commit_id' was unexpected)"
     },
     {
       "case_id": "caller_cannot_supply_scope",
@@ -1599,117 +1599,93 @@
     {
       "case_id": "submit_cas_cases_first_write_only_after_never_written",
       "name": "first_write_only_after_never_written",
-      "has_current": false,
-      "expected_present": false,
-      "expected": "accepted"
+      "expected": "accepted",
+      "current_commit_id": null,
+      "expected_commit_id": null
     },
     {
-      "case_id": "submit_cas_cases_written_clear_requires_explicit_null",
-      "name": "written_clear_requires_explicit_null",
-      "has_current": true,
+      "case_id": "submit_cas_cases_written_clear_requires_commit",
+      "name": "written_clear_requires_commit",
       "current_value": null,
-      "expected_present": true,
-      "expected_value": null,
-      "expected": "accepted"
+      "expected": "accepted",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
     },
     {
       "case_id": "submit_cas_cases_written_clear_omission_rejected",
       "name": "written_clear_omission_rejected",
-      "has_current": true,
       "current_value": null,
-      "expected_present": false,
-      "expected": "failed_precondition"
+      "expected": "schema_violation",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
     },
     {
-      "case_id": "submit_cas_cases_whole_public_flag_mismatch_rejected",
-      "name": "whole_public_flag_mismatch_rejected",
-      "has_current": true,
+      "case_id": "submit_cas_cases_public_flag_write_advances_revision",
+      "name": "public_flag_write_advances_revision",
       "current_value": {
         "level": "all",
         "level_public": true
       },
-      "expected_present": true,
-      "expected_value": {
-        "level": "all"
-      },
-      "expected": "failed_precondition"
+      "expected": "cas_conflict",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
     },
     {
       "case_id": "submit_cas_cases_read_then_concurrent_write_rejected_at_submit",
       "name": "read_then_concurrent_write_rejected_at_submit",
-      "has_current": true,
       "current_value": {
         "level": "muted"
       },
-      "expected_present": true,
-      "expected_value": {
-        "level": "all"
-      },
-      "expected": "failed_precondition"
+      "expected": "cas_conflict",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
     },
     {
-      "case_id": "submit_cas_cases_never_written_explicit_null_rejected",
-      "name": "never_written_explicit_null_rejected",
-      "has_current": false,
-      "expected_present": true,
-      "expected_value": null,
-      "expected": "failed_precondition"
+      "case_id": "submit_cas_cases_never_written_explicit_null_accepted",
+      "name": "never_written_explicit_null_accepted",
+      "expected": "accepted",
+      "current_commit_id": null,
+      "expected_commit_id": null
     },
     {
-      "case_id": "submit_cas_cases_clear_set_clear_second_clear_matches_concrete_value",
-      "name": "clear_set_clear_second_clear_matches_concrete_value",
-      "has_current": true,
+      "case_id": "submit_cas_cases_clear_set_clear_stale_commit_rejected",
+      "name": "clear_set_clear_stale_commit_rejected",
       "current_value": {
-        "level": "mentions_only"
-      },
-      "expected_present": true,
-      "expected_value": {
         "level": "mentions_only"
       },
       "target_value": null,
-      "expected": "accepted"
+      "expected": "cas_conflict",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
     },
     {
-      "case_id": "submit_cas_cases_aba_business_value_round_trip_accepted",
-      "name": "aba_business_value_round_trip_accepted",
-      "has_current": true,
+      "case_id": "submit_cas_cases_aba_stale_commit_rejected",
+      "name": "aba_stale_commit_rejected",
       "current_value": {
-        "level": "muted"
-      },
-      "expected_present": true,
-      "expected_value": {
         "level": "muted"
       },
       "target_value": {
         "level": "all",
         "level_public": true
       },
-      "expected": "accepted"
+      "expected": "cas_conflict",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
     },
     {
       "case_id": "submit_cas_cases_indeterminate_pre_state_returns_revision_unavailable",
       "name": "indeterminate_pre_state_returns_revision_unavailable",
       "pre_state_confirmed": false,
-      "has_current": true,
       "current_value": {
         "level": "all"
       },
-      "expected_present": true,
-      "expected_value": {
-        "level": "all"
-      },
-      "expected": "revision_unavailable"
+      "expected": "revision_unavailable",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
     },
     {
       "case_id": "submit_cas_cases_same_value_new_event_advances_commit_unlike_exact_replay",
       "name": "same_value_new_event_advances_commit_unlike_exact_replay",
-      "has_current": true,
       "current_value": {
-        "level": "all",
-        "level_public": true
-      },
-      "expected_present": true,
-      "expected_value": {
         "level": "all",
         "level_public": true
       },
@@ -1718,18 +1694,14 @@
         "level_public": true
       },
       "exact_replay": false,
-      "expected": "accepted"
+      "expected": "accepted",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
     },
     {
       "case_id": "submit_cas_cases_exact_event_id_replay_returns_duplicate_zero_commits",
       "name": "exact_event_id_replay_returns_duplicate_zero_commits",
-      "has_current": true,
       "current_value": {
-        "level": "all",
-        "level_public": true
-      },
-      "expected_present": true,
-      "expected_value": {
         "level": "all",
         "level_public": true
       },
@@ -1738,7 +1710,9 @@
         "level_public": true
       },
       "exact_replay": true,
-      "expected": "duplicate"
+      "expected": "duplicate",
+      "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+      "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
     }
   ],
   "cross_station_basis": {

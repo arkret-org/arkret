@@ -45,7 +45,7 @@
     },
     {
       "document": "spec/v1/zh/discovery/read-receipts.md",
-      "schema_ref": "event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "external_field_mentions": []
     },
     {
@@ -169,9 +169,7 @@
     {
       "document": "spec/v1/zh/models/strand-and-message.md",
       "schema_ref": "event-payload.schema.json#/$defs/strand_watch_set_payload",
-      "external_field_mentions": [
-        "actor_id"
-      ]
+      "external_field_mentions": []
     },
     {
       "document": "spec/v1/zh/models/strand-and-message.md",
@@ -311,12 +309,11 @@
         "account_id",
         "attested_at",
         "authorization_window",
-        "device_authorization",
         "device_signing_key_did",
         "device_status",
         "endpoint_liveness_attestation",
         "event_id",
-        "expected_state_digest",
+        "expected_commit_id",
         "principal_id"
       ]
     },
@@ -720,26 +717,6 @@
         "mimi_observer_write_forbidden"
       ],
       "purpose": "Cross-object vocabulary or value comparison: reason_code | 触发条件 | 外部行为"
-    },
-    {
-      "document": "spec/v1/zh/extensions/mimi-interop.md",
-      "heading": "### 9.1 current state Family 互译",
-      "terms": [
-        "realm_join_rule",
-        "realm_history_access",
-        "realm_discovery",
-        "realm_alias",
-        "realm_policy_bundle",
-        "realm_asset_privacy_policy",
-        "realm_plaintext_visible_services",
-        "realm_media_service",
-        "realm_schema",
-        "realm_archive",
-        "realm_freeze",
-        "realm_tombstone",
-        "member_state"
-      ],
-      "purpose": "Cross-object vocabulary or value comparison: Arkret state_family | Arkret Event kind | MIMI policy component（draft-ietf-mimi-room-policy）"
     },
     {
       "document": "spec/v1/zh/governance/join-policy.md",
@@ -1224,6 +1201,20 @@
       ],
       "heading": "### 4.10 复合消息 `ak.content.composite`",
       "purpose": "Type-specific addition to shared content fields."
+    },
+    {
+      "document": "spec/v1/zh/sync/api-conventions.md",
+      "heading": "### 5.1 标准错误码",
+      "terms": [
+        "retry_exact_backoff",
+        "refresh_auth_and_retry",
+        "resync_state_and_rebase",
+        "await_external_gate",
+        "isolate_scope_degrade",
+        "reauthenticate_or_recover",
+        "fail_terminal_no_retry"
+      ],
+      "purpose": "Recovery class values and permitted client actions."
     }
   ]
 }

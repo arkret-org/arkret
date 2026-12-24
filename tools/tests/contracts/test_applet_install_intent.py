@@ -49,7 +49,7 @@ class AppletInstallIntent(unittest.TestCase):
                      "#/$defs/applet_actor_resolve_request_body"}, registry=self.registry)
         account = self.intent["install_actor_id"]
         principal = account["account_id"]["principal_id"]
-        actor = dict(kind="realm", realm_actor_id=dict(realm_id="ak:realm:" + TOKEN, principal_id=principal))
+        actor = dict(kind="realm", realm_actor_id=dict(realm_id="ak:realm:" + TOKEN, bot_id="ak:bot:" + TOKEN))
         schema.validate({"actor_id": actor})
         for value in (account, principal, actor["realm_actor_id"], dict(kind="ghost")):
             self.assertFalse(schema.is_valid({"actor_id": value}))

@@ -352,15 +352,7 @@ class StateWriteValueSchemaBindingTest(unittest.TestCase):
                         list(value),
                     )
                     if "const" in value:
-                        if row["event_kind"] == "ak.realm.actor.create":
-                            self.assertEqual(write["state_family"],"realm_actor_status")
-                            self.assertEqual(value["const"],"active")
-                        elif row["event_kind"] == "ak.realm.actor.recovery.begin":
-                            self.assertEqual(write["state_family"], "realm_actor_status")
-                            self.assertEqual(write["state_selector"]["components"][-1], {"kind": "literal", "value": "owner"})
-                            self.assertEqual(value["const"], "paused")
-                        else:
-                            self.assertIsNone(value["const"])
+                        self.assertIsNone(value["const"])
         self.assertGreater(seen, 0)
 
     def test_a_value_naming_two_sources_is_reported(self) -> None:

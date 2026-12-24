@@ -78,7 +78,7 @@ Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC 
 - `NoReturningDevice`：hydration 已明确完成但没有可用旧 device key；
 - `LocalEvidenceUnavailable`：存储未就绪、读取失败或候选矛盾。
 
-只有 `ReturningDevice` 进入 `HumanSessionGrantRequestBody`。请求用 `Authorization: DPoP <account_handoff_grant>` 与匹配 DPoP，body 固定为闭合单成员 `{accepted_device_possession_proof}`，其 `purpose` 固定为 `session_grant_issue`，是 `request_id`、`account_id.principal_id`、`device_id` 与 `audience_id` 的唯一来源，顶层不得重复这四个字段，也不得再携 handoff-holder body signature、客户端 challenge 或 `requested_scope`。accepted-device proof 使用 `ak.session_grant_accepted_device_possession_proof.v1`，绑定 `account_subject`、handoff grant digest、request id、完整 `account_id`、device、audience、holder JKT、canonical immutable session intent 与最多 300 秒时窗。method adapter 只把 proof 的 bare controller DID 投影到 `account_id.principal_id`；`account_id.station_id` 必须由已接受 AccountHandoff（issue）或 predecessor SessionGrant（refresh）独立绑定，禁止从 DID URL、HTTP audience 或当前服务猜测。origin Station 必须在同一 current-device linearization 中用 durable accepted device key 验签并判定 authorization：`allow` 才签完整、含 `device_binding` 的 Standard grant；`authority_mismatch` 返回 `403 device_unauthorized` 且零 grant；`revocation_pending | revoked | generation_mismatch` 分别 typed block 且零 grant。
+只有 `ReturningDevice` 进入 `HumanSessionGrantRequestBody`。请求用 `Authorization: DPoP <account_handoff_grant>` 与匹配 DPoP，body 固定为闭合单成员 `{accepted_device_possession_proof}`，其 `purpose` 固定为 `session_grant_issue`，是 `request_id`、`account_id.principal_id`、`device_id` 与 `audience_id` 的唯一来源，顶层不得重复这四个字段，也不得再携 handoff-holder body signature、客户端 challenge 或 `requested_scope`。accepted-device proof 使用 `ak.session_grant_accepted_device_possession_proof.v1`，绑定 `account_subject`、handoff grant digest、request id、完整 `account_id`、device、audience、holder JKT、canonical immutable session intent 与最多 300 秒时窗。method adapter 只把 proof 的 bare controller DID 投影到 `account_id.principal_id`；`account_id.station_id` 必须由已接受 AccountHandoff（issue）或 predecessor SessionGrant（refresh）独立绑定，禁止从 DID URL、HTTP audience 或当前服务猜测。origin Station 必须在同一 current-device linearization 中用 durable accepted device key 验签并判定 authorization：`allow` 才签完整、含 `device_binding` 的 Standard grant；`authority_mismatch` 返回 `403 device_unauthorized` 且零 grant；`revoked | generation_mismatch` 分别 typed block 且零 grant。
 
 `NoReturningDevice` 在用户显式选择 Recovery 后，以同一 Bound AccountHandoff 与匹配 DPoP 提交 `RecoverySessionGrantRequestBody`。Account Authority 必须从自身 account binding 验证 `principal_id` 与 `audience_id`，把 handoff 的 holder JWK/JKT 和 candidate `device_id` 冻结进一个最长 15 minutes、不可 refresh、不可 upgrade 的 `credential_class=recovery_session` grant；其 holder 固定为 `recovery_candidate_device`，不得携 accepted `device_binding`。成功只消费本次 DPoP `jti`，不得消费 AccountHandoff；同一 `request_id` 与 canonical intent 精确重放必须返回同一完整 opaque grant，冲突 intent 必须 fail closed。该 grant 只承载 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) §2.1.2 的闭合恢复操作集；恢复完成后由专用 completion operation 独立签发 Standard opaque grant，旧 recovery grant 不得原地变级；若PCR终态响应丢失或原grant到期，fresh Bound AccountHandoff加accepted replacement-device PoP仍可由服务端取原completion并完成允许的reactivation，不要求先Standard读取终态，见security-transactions §2。
 
@@ -100,8 +100,7 @@ Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC 
    的闭合三字段结构。控制签名的绑定对象 MUST 按
    [`encoding.md` §6.0.2](../conformance/encoding.md#602-proof-binding-object-的统一构造normative)
    和 `ak.registration_did_evidence_control_proof.v1` 登记行构造。与 published DID 注册向量一致，
-   此族的签名输入固定为 `RFC8785_JCS(binding) 的 UTF-8 字节`。不得加入 JOSE 头或再编码绑定对象。
-   `context` 仅作为 JSON 成员出现。线上 `signature` 仅承载裸 64 字节 Ed25519 签名的无填充 base64url，禁止携带 `jws` 或另加域前缀。
+   此族的签名输入固定为 `UTF8(context || LF) || RFC8785_JCS(binding)`，其中 `context` 也保留在绑定对象内。线上 `signature` 仅承载裸 64 字节 Ed25519 签名的无填充 base64url。
 
 **单次提交的时效上界与信任边界（normative）**：客户端 MUST 完成本地材料准备与必要用户确认后再签署并直接提交 `register`。执行期上界沿用单个 CSPRNG `identity_creation_lease_id` 至多 15 minutes；取消独立 300 秒 challenge 窗口后，协议明确放弃两项时序保证：(a) 租约有效期内允许在根钥已不再可用时首次提交较早签妥的材料；(b) 已发布 DID 的根签名不再被证明晚于 Account Authority 的首次外部观察。作为补偿与核心不变量，Account Authority MUST 在首次外部副作用前于共享事务锁内重新核验当前 handoff 与 DPoP、账号、live lease（含 `identity_creation_lease_id`、`holder_jkt`、`fence` 与未过期）、全部冻结材料绑定与锚内控制证明，并原子冻结唯一 reservation 与完整规范化请求；锁等待期间租约到期仍必须拒绝且零副作用。
 
@@ -112,7 +111,7 @@ Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC 
 |阶段|认证、状态与结果|
 |---|---|
 |首次冻结|锁内检查新鲜 DPoP、未消费、未到期、未撤销的 `account_handoff_grant`，同 `account_subject`、`audience_id`、`holder_jkt`、当前存活的租约与两份控制证明。相同绑定、相同规范请求换合法 bearer 免重签。先原子冻结唯一请求字节、摘要和 reservation，才能调度 Registry I/O、外部高风险解析或 PCR。锁等待跨越 handoff 或租约到期均零效果拒绝。已消费 bearer 不得首次发起新请求（409 `failed_precondition`）；控制证明或锚验签失配返回 401 `signature_invalid` 与 `extensions.reason_code="proof_invalid"`。|
-|冻结后未完成|仅允许同一冻结请求续作。HTTP 重试要求同账号、同 audience、同 holder 的当前有效且未消费 handoff、新鲜 DPoP、相同规范字节及未被接管的 fence。后台恢复不得授权新请求。原租约自然到期不撤销已冻结的内部工作。`did_published` 后不得重新发布或移动 `accepted_at`，`did_validated` 后不得重跑外部解析或移动 `validated_at`，`pcr_accepted` 后不得重建 PCR。`account_bound` 后首张 Standard grant 以 `request_identity="internal-register:<request_digest>"` 在 issuer ledger 幂等分配，提交签发前仍须取得实时 current-device `allow`；403 `device_revocation_pending` 或 `device_revoked` 不得签发。|
+|冻结后未完成|仅允许同一冻结请求续作。HTTP 重试要求同账号、同 audience、同 holder 的当前有效且未消费 handoff、新鲜 DPoP、相同规范字节及未被接管的 fence。后台恢复不得授权新请求。原租约自然到期不撤销已冻结的内部工作。`did_published` 后不得重新发布或移动 `accepted_at`，`did_validated` 后不得重跑外部解析或移动 `validated_at`，`pcr_accepted` 后不得重建 PCR。`account_bound` 后首张 Standard grant 以 `request_identity="internal-register:<request_digest>"` 在 issuer ledger 幂等分配，提交签发前仍须取得实时 current-device `allow`；403 `device_revoked` 不得签发。|
 |完成后重读|相同账号、audience、holder、逐字相同规范请求及本次新鲜 DPoP，允许未过原始到期时间且未撤销的原已消费 handoff 或同持有者有效 handoff。只返回首次持久化的 `AccountRegisterResponseBody`，不作外部调用、不新增注册写入、不重签或刷新会话和时间。过期、撤销或 DPoP 持有者不符返回 401。|
 |后续外部操作|不得复用已消费的注册 handoff 或把注册结果当作授权。按目标操作使用 Standard SessionGrant 与匹配 DPoP，或重新认证获取 bound AccountHandoff 并证明当前已接纳设备持钥；仍受实时账号、设备代次、撤销与会话期限约束。向其它命令提交已消费 handoff 返回 401 或 403。|
 
@@ -528,7 +527,7 @@ Realm 内 membership 不自动变成 ban；是否移除由 Realm policy 决定�
 约束：
 
 - **普通 Collaboration 的资格处置。** G 按 §3.1 单调核验完整 AccountId 的原签 AccountStatusRecord，按该节处理重复、过期、缺前驱与分叉。尚未收到状态的站点保持未知。G 在同一耐久事务固定状态序号与原摘要、当时适用策略版本及原 join 的提交标识，立即封住依赖此次加入的读写、领取、投递、关联 Agent 权限与旧密钥准入。重启和合法交接须保留并核验该处置，不能以今天的策略重算旧加入。
-- **停用策略。** `ak.realm.policy_bundle` 的 `account_deactivation` 组件缺席时按 `leave_all` 处理，永久作废此次加入。组件存在时必须指定 `member_action`，只允许 `leave_all` 或 `retain_membership`。后者仅暂停资格，须合法重激活、新代次与当前授权全部通过且原加入仍有效才能恢复。接纳与复制遇未知枚举均以 `schema_violation` 零写入拒绝。不得以默认值覆盖非法输入。
+- **停用策略。** `ak.realm.settings.update` 的 `account_deactivation` 组件缺席时按 `leave_all` 处理，永久作废此次加入。组件存在时必须指定 `member_action`，只允许 `leave_all` 或 `retain_membership`。后者仅暂停资格，须合法重激活、新代次与当前授权全部通过且原加入仍有效才能恢复。接纳与复制遇未知枚举均以 `schema_violation` 零写入拒绝。不得以默认值覆盖非法输入。
 - **成员记录。** 账号状态不构成原签退出，不能清除 ban。没有合法签署的成员变更时保持原值和 revision，另示资格失效。永久失效的加入不得因重新激活复活，重入须先有真实 leave。迟到处置不能命中新加入或同一 principal 在另一站的账号。
 - **原加入永久失效清理。** 对同一普通协作 Realm、完整账号 Actor 和获胜加入提交 J，至多一次首次永久作废。暂停可反复恢复，永久作废后任何状态后继、擦除、重放与交接都不得替换首次依据或再生清理对象。G 私下保留对应状态原件、序号及原摘要、策略版本或组件缺席事实、目标与 J 的绑定和清理结果。仅[当前状态 §2.3](../sync/current-state.md) 的 cleanup 分支可对该目标穿过停用或擦除写屏障，绝不豁免实际写者的账号屏障。停用者、待擦除者不能发起。已有资格失效事实不得退化成普通退出或借缺证复活。
 - **个人流。** H 知悉失权立即阻断相应会话、队列、读写与通话续租，恢复须重建准入世代、签认、端点和历史下界。旧回复、呼叫、录制与转写许可失效。项目成员移除不能替代私人组排除，不得在私人流补造成员事件。

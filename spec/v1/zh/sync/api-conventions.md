@@ -218,7 +218,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
 受保护 endpoint 的请求 MUST 携带可验证且 sender-constrained 的认证材料。`ak.session.grant` 是 RFC 9449 DPoP-bound token，current-v1 的唯一 HTTP Authorization scheme 固定为 `DPoP`；`Bearer` 不属于该 credential 的合法出示形态，即使请求同时携带 `DPoP` proof header 也 MUST 拒绝。高安全 profile 可在此基础上叠加 RFC 9421 HTTP Message Signature，但不得改回或协商其它 SessionGrant scheme。
 
 1. **默认会话出示**：`Authorization: DPoP <ak.session.grant>` 加匹配 RFC 9449 DPoP proof；认证、JKT、audience、method/URI、时间与重放检查全部执行。
-2. **高安全追加层**：仅在已登记高安全 profile 中追加 RFC 9421 HTTP Message Signature 绑定 transcript/body；它不替代 DPoP，也不是第二种默认会话 scheme。detached JWS 不作为 SessionGrant fallback；其它独立登记的业务 proof 保持原合同。
+2. **高安全追加层**：仅在已登记高安全 profile 中追加 RFC 9421 HTTP Message Signature 绑定 transcript/body；它不替代 DPoP，也不是第二种默认会话 scheme。Ed25519 裸签名 不作为 SessionGrant fallback；其它独立登记的业务 proof 保持原合同。
 
 无论采用哪种传输认证方式，协议层权限判断最终 MUST 回到：
 
@@ -416,13 +416,14 @@ Arkret v1 HTTP endpoint 的 4xx／5xx 错误响应有正文时 MUST 只使用 [R
   "type": "https://arkret.org/problems/capability_denied",
   "title": "Capability denied",
   "status": 403,
+  "recovery_class": "fail_terminal_no_retry",
   "detail": "actor does not have ak.strand.update on this strand",
   "instance": "ak:request:01964137-0000-7000-8000-000000000000"
 }
 ```
 核心成员规则如下：
 
-- `type` 是稳定且唯一的机器判别字段，固定为 `https://arkret.org/problems/{code}`；`{code}` 必须来自 `error-code-registry.json`，客户端不得从 `title` 或 `detail` 推断错误类型；
+- `type` 是基础错误类别，固定为 `https://arkret.org/problems/{code}`；`{code}` 必须来自 `error-code-registry.json`，客户端不得从 `title` 或 `detail` 推断错误类型；
 - `title` 是该 problem type 的稳定短标题；`status` 必须与 HTTP status line 一致；`detail` 仅用于本次错误的开发者诊断，不得承载稳定程序逻辑；
 - `instance` SHOULD 是本次请求的可追踪 URI-reference；含敏感上下文的内部日志定位信息不得直接放入 wire；
 - `retry_after_ms`、`reason_code` 及其它扩展成员直接位于 problem 根对象。producer 只能发送该 `type` 在 registry 或对应 typed schema 登记的扩展；不得重新引入通用 `details` bag；
@@ -436,7 +437,17 @@ Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#
 
 ### 5.1 标准错误码
 
-Problem `type` URI 的 `{code}` 尾段与批处理/联邦响应中的逐项 `reason_code` 共享同一字符串命名空间。**Canonical 单一来源** 是 [`artifacts/registry/error-code-registry.json`](../../artifacts/registry/error-code-registry.json)：所有标准 code、`type_uri`、`title`、HTTP 状态、scope (`response` / `endpoint` / `both`) 与简短描述均以该 registry 为准。新增、修改或删除 problem type MUST 先更新 registry；本文与 [`service-http-binding.md` §6](./service-http-binding.md) 只引用该 registry，不维护并行表格。
+[错误注册表](../../artifacts/registry/error-code-registry.json)的 `codes` 是唯一允许的 Problem 类型。领域拒绝使用根字段 `reason_code`，由其 `problem_code` 决定基础类别，按登记的场景状态、原因状态、基础状态依次取值。操作表列出的领域名称均为原因选择器。服务端 MUST 在每份 Problem 正文给出 `recovery_class`，原因的登记值优先于基础默认值。缺失、未知或不一致时客户端不得自动重发。自动再次提交次数不得超过操作登记的 0 或 1。
+
+| recovery_class | 客户端行为 |
+| --- | --- |
+| `retry_exact_backoff` | 遵守 Retry-After 退避，保持原请求身份。`revision_stale` 保留原游标续拉。 |
+| `refresh_auth_and_retry` | 刷新凭证后在预算内重试，禁止更换业务意图。 |
+| `resync_state_and_rebase` | 重取状态，重新核验意图再签。游标过期或完整性无效时仅丢弃该游标，保留已验提交、MLS 私态与交付 ACK，重建该同步面的基线。 |
+| `await_external_gate` | 挂起待审批或密钥清理等前置条件满足，不轮询重发。 |
+| `isolate_scope_degrade` | 隔离受损范围，双签永久冻结并告警。 |
+| `reauthenticate_or_recover` | 停止本端后台请求，转入登录、配对或恢复。 |
+| `fail_terminal_no_retry` | 终止并报告原因，不自动重试。 |
 
 实现使用要点（registry 之外的语义协议）：
 
@@ -792,7 +803,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 self默认SessionGrant+DPoP之外，只有 [Applet integration §18](../extensions/applet-integration.md) 与registered applet_managed_device scenario明确列出的operation接受已授权Bot 或桥接网关 Device HTTP签名。Service管理请求只用自身正式Service认证，不能取得内容Device资格；两类认证均不生成AppletSessionGrant。
 
-`ak.self.events.command.submit.v1` 的 Applet Service 认证例外只接受正式登记的 Realm actor 创建及恢复 Event，分别按 [Realm actors §6](../extensions/realm-actors.md#6-创建与控制更新签名) 和 [§10](../extensions/realm-actors.md#10-applet-同身份密钥重置normative) 核验。受管 Bot 或桥接网关不创建 PCR；主体的日常控制和 Device 授权使用各自已登记的独立原签认证分支。Service 的 terminal child grant／revoke 等业务写入使用 `ak.edge.applet.transaction.command.submit.v1`，不能借本例外提交。例外不得泛化到其它 self operations 或新增业务权限。
+`ak.self.events.command.submit.v1` 的 Applet Service 认证例外仅接受私有控制流中的已登记创建、更新和所有者状态设置，按 [Realm actors §6](../extensions/realm-actors.md#6-创建与控制更新签名) 核验。Service 业务授权的写入使用 `ak.edge.applet.transaction.command.submit.v1`。
 
 Realm 邀请凭据只在客户端 fragment 内读取；网络只提交目的隔离的持有证明和原签 Event，见 [Realm 邀请链接](./realm-invite-links.md)。
 

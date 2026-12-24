@@ -407,11 +407,13 @@
       "stored_cursor": "ak:cursor:account-backfill",
       "server_outcome": "revision_stale",
       "response_problem": {
-        "type": "https://arkret.org/problems/revision_stale",
-        "title": "Checkpoint stale",
+        "type": "https://arkret.org/problems/temporarily_unavailable",
+        "title": "Temporarily unavailable",
         "status": 409,
         "detail": "Verified serving prefix is catching up to the accepted head bound to after",
-        "continuation_cursor": "ak:cursor:account-backfill"
+        "continuation_cursor": "ak:cursor:account-backfill",
+        "reason_code": "revision_stale",
+        "recovery_class": "retry_exact_backoff"
       },
       "producer_condition": "validated_after_accepted_head_ahead_of_recoverable_verified_serving_prefix",
       "checkpoint_advanced_on_error": false,

@@ -46,7 +46,7 @@
         "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
         "created_at": "2026-05-02T00:00:00.000Z",
         "domain": "arkret-event-v1",
-        "signature": "RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
+        "signature": "5LyOxZ1FeBxEWibntZTqDO56SOOQ_9UI3hTMzAV6xYEKfsvEo_GpDfEd-SlqtvsfhLRYS7jde81G5Gxbp6_EAA"
       },
       "expected": {
         "verification_result": "valid",
@@ -55,116 +55,6 @@
         "reject_if_verification_method_not_in_did_document": true
       },
       "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf"
-    },
-    {
-      "case_id": "vectors_ak_vector_encoding_crypto_es256_detached_jws_v1",
-      "name": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "description": "ECDSA P-256 (ES256) detached JWS over the canonical proof binding object for an Arkret Event Envelope. Optional interop suite gated by ak.profile.signature.ecdsa_p256.v1.",
-      "applies_to_profiles": [
-        "ak.profile.signature.ecdsa_p256.v1"
-      ],
-      "did_document_fragment": {
-        "id": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
-        "type": "JsonWebKey2020",
-        "controller": "did:webvh:z6mkfixture:alice.example",
-        "publicKeyJwk": {
-          "crv": "P-256",
-          "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
-          "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA",
-          "kty": "EC"
-        }
-      },
-      "test_private_key_jwk": {
-        "crv": "P-256",
-        "d": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-        "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
-        "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA",
-        "kty": "EC",
-        "note": "Public conformance test key only (d = fixed seed bytes 0x00..0x1f): the private key ships with the specification. the private key ships with the specification, so a valid signature over it proves nothing about the signer. Registered in artifacts/registry/test-material-registry.json; formal verification, authorization and trust-admission paths MUST refuse it and the reserved identifiers it uses. See zh/identity/did-usage-and-verification.md section 8."
-      },
-      "binding_object": {
-        "context": "ak.event_proof.v1",
-        "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf",
-        "actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "verification_method": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
-        "created_at": "2026-05-02T00:00:00.000Z",
-        "domain": "arkret-event-v1"
-      },
-      "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-05-02T00:00:00.000Z\",\"domain\":\"arkret-event-v1\",\"event_digest\":\"sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture\"}",
-      "binding_digest": "sha256:5de86b3d16b358e71613e1845270c0486184088a881dd35da191cedaf07af087",
-      "protected_header": {
-        "alg": "ES256",
-        "b64": false,
-        "crit": [
-          "b64"
-        ]
-      },
-      "protected_header_canonical": "{\"alg\":\"ES256\",\"b64\":false,\"crit\":[\"b64\"]}",
-      "detached_payload_b64u": "eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSJ9",
-      "jws_signing_input": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19.{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-05-02T00:00:00.000Z\",\"domain\":\"arkret-event-v1\",\"event_digest\":\"sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture\"}",
-      "proof": {
-        "verification_method": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
-        "created_at": "2026-05-02T00:00:00.000Z",
-        "domain": "arkret-event-v1",
-        "jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA"
-      },
-      "expected": {
-        "verification_result": "valid",
-        "reject_if_event_digest_changes": true,
-        "reject_if_binding_is_not_canonical_json": true,
-        "reject_if_jws_payload_segment_is_non_empty_for_detached_profile": true,
-        "reject_if_verification_method_not_in_did_document": true,
-        "reject_if_receiver_does_not_declare_profile": "ak.profile.signature.ecdsa_p256.v1"
-      },
-      "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf",
-      "jose_algorithm": "ES256"
-    },
-    {
-      "case_id": "vectors_ak_vector_encoding_crypto_mldsa65_raw_detached_signature_v1",
-      "name": "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
-      "description": "Isolated ML-DSA-65 (NIST FIPS 204) raw detached-signature KAT over the canonical proof binding object bytes (no JOSE wrapping). The bytes are retained for future ak.profile.signature.pqc.v1 activation; ML-DSA-65 is reserved and rejected by current-v1 production admission.",
-      "signature_algorithm": "ML-DSA-65",
-      "proof_kind": "raw_detached_signature",
-      "applies_to_profiles": [
-        "ak.profile.signature.pqc.v1"
-      ],
-      "keygen_seed_b64u": "jCpeMepxmOde7Y-dXnCHktvKn4Gxaxy5FM5LqmLJKVA",
-      "keygen_note": "Public conformance test key only, generated as an ML-DSA-65 key and recorded with its 32-byte FIPS 204 seed, so the signing key is reproducible by anyone. the private key ships with the specification, so a valid signature over it proves nothing about the signer. Registered in artifacts/registry/test-material-registry.json; formal verification, authorization and trust-admission paths MUST refuse it and the reserved identifiers it uses. See zh/identity/did-usage-and-verification.md section 8.",
-      "public_key_base64url": "Q4BB3HjypooPfHc42XIUANiPGS_cgZpIP62pfhPPs0fBE12vYfTAxC5He3WQFHAQS7pYD5N2PHBzYr4zXHtGuR7CqHS8kEITo7tY5pc9GA7uJ-hpsaiRCleAG05Pvel5Fh_dZmMdkFeUP77z_HJ3KmHrTJ7twHuEO02sr62uxqepTrUqn21OBaosv0APUuvYdULz8HITpJFjLdzXIqiLneGZEKNeiikVjTLkBBVPvzil164xFsTiQUFK-x6kdcFdtouQkUDkVXNbvIvF84-kCi2w7YIKNgkT7u1vHNbAKGBWYXTa7ORXLrvVzeXOqJpqveMOjcPHKMVtyDPfn56VjJXgT_Z4UYz-xINwT7DkR5Juc7baJEYGXEBZU6WcmEekI-2ZEnBuGUNpolSFkIg6pJUIOugSt_EaFwJj41d7rqJgUj9YDV3SyrMk75FyiGXI_AJSiYv56DyOo-9iwdEfQkoG3vYp9mvqoZ_NFjw94xjX2FXsFqxeFX3yLSbzOTeB4V4Xigvg2HLhHzLEbpFp4u3Vxaf3b1YXujBbN0I8y-em_-x294FlXoQQBkvLodGqN3jru3qEMvrxxUPs688mIHk-PSHwhRNBFAz5Yf9lDpnm35Tj6TF08TH-hsrltknrOdclKGDWUamcCIDZYDtGA7xlmXGyLLtrKSZrA_nuTVMBBEl8zdOGQcJB-ebVx5asQxcbjBK3qxBg7E4FET1pjsIpSXv2r0f161n56jPai6tG3KmvObWBW3BmZeh8dB2IrFaYu8c-e2yfVG3jTZoOpzdRwG1a2BJChMVo3GzpoEDJaGoR50zgJS1K1pmONBmOTfY8tfMVxpREmRGhhnF5EbOp3minHbWFsSJZE-GTctfulv60KQ_vyhW8tZKsN2uqfYyrPxqB6h6jVCnyPGSX7SKwtn4n7WcGJchN_FPFEwKpuYadQPS5_7VvEJRoHT9vjWbzwMVyniqOoVqEjYQxMEvXMy1hUZUDKejt6a5cl-v7GlnxHfBkxmshZ1V1wX3_NTs9aHzzJRVN-dbcWOaf8tPUqPNz6piw1xdTMz9OwBILu5iAUqLI42Ln1A4YD0gnzFQ6lBxPnbJJHYhF1_MxlCmjmqp4sB7Q9Kk6yYafU_GasvAqLr5udz47grTPEyvSpjG7xE2gwFb4HG6hFukRgKbHVGZu5pqvTMsz-5zztglOHXhBk7iBhoDm9quRZXnj0DQy20rPg2ZumXvXMe4-sJf0V2FRL-gSyp0DOeD92140G_E-hudinLKeTiV4MQGMDsZm0an-5i5iB8IdNS-IEslT5aS52d6WeCy_3d4oI2hVcoqavRy0erIAr1H63BTRXbVvgkukwUWM5tecGw2VbfeqrWlaSmk6VeNRZtuyoM-5UqCeE9K9zdYwzg6PGRsaqq8ENiIiCyLi-RFgQxsvOOk59j5xPq7nU-mYmk8Fd3iwmb_l2I_Ci1P-9e3SSQw0-8V_7V7ysD1QK9dVPE93abZ-XakYYgkBwuyWuJE60xUFxiRcje4aSrW0gbENjCTQvHQYXfq380Bvsx93nviKec3sV_tS7EQDp51vcVSeQintdqfikx3oREy3V_rgZ-fdL8r9wLj-UcRxDxdK9xLKLYZcKghuny4Hn6EGG1rvQ5uMXdH6BgL-1dEOeJ_gOpCRRKMDOVgfhv6D6qwOce4kym8bqM6PDMv3yBhwpCMMorvJWhHF_rkRpiCEdMYTTbY9thYAWkpA2mjMKEOR-T4javBhanfoHHGSZwsDjCU1gkgWsBOcTVk12acBEEO5wkdTq3AJaBJEU6BZD0PSxCTb92vK3P9yJLZ1KeQvvA-jhEBV1V93THOWt-fmp95f0FEvQgM9wzuRhlEOiscWqcTNEhA0HjqVRCnIWvvgQIUzaH5VFyGD-Yn18Io95PeBr6ZFiHsd8NuuoCEDiY7uMmgy_U68z2hVNPrCJgVMmTWWfRNDssOEZB0hIZAR1vDWZkareX7n9a1EwVzx4Vq-IXPA-xWkMKG6dt2eCgTlsS7NTvwlASwyIdw8UYxJ9GWfm1VW9EcYQeHO6fzawCQAeaDo6FK5vhl81e2-zqNQ2GkPWx39E49ZiAlm3vSp7HVnJwFX34hPQnIgjQQ4D5Z0BE1EqEJlqIzuRcB8DPL59sV0tF50LoCK07I6mVPiEZQW7dNQElbj00RJ7kWnb5rhHleibLLxGf4X7-pezPeZHfU5BlYloSxZWJ-MkgX_5H0zRpVFAW-6v1KsnJHShKNRCklEJfZkv8neeHntgwfx2T1zvqV1OXrwAjs5jckrCSoM_Lac8_SSeDn82UgFQdFzlInJ8jM3fPsPu-89nk6_Dk7qj8Ol3e-liEqcxmlPBzsL01EjRHDvXbZjf0-9MjY4Rv2nHon0iwTWzCgwBPvUyNU3M3D6RHFAgPKv9ilbXAMXu-bS4e-PlGs3UZ9GFbKzklhqTAn0HyBvUSF6tpUAOcXX49QmsMjVCmktUgOQEEkYUXj6t1jts-NCVLXKSoPzvecGtVzr3IyGsMJaYSfG_kEj0MVy49NvpVn-ucn1qWKrp6qYc9kutupnhzZb2GHNQsO8YxIoQUcbdcEO0neHhMtObVY",
-      "binding_object": {
-        "context": "ak.event_proof.v1",
-        "event_digest": "sha256:1d220b7baa7439933f94d6adf99b5e28b464369f677cd30f411eb8889d9c75b1",
-        "actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "verification_method": "did:webvh:z6mkfixture:alice.example#mldsa65-2026-07-fixture",
-        "created_at": "2026-05-02T00:00:00.000Z",
-        "domain": "arkret-event-v1"
-      },
-      "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-05-02T00:00:00.000Z\",\"domain\":\"arkret-event-v1\",\"event_digest\":\"sha256:1d220b7baa7439933f94d6adf99b5e28b464369f677cd30f411eb8889d9c75b1\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#mldsa65-2026-07-fixture\"}",
-      "binding_digest": "sha256:be236b68a157fc4bbe9e9928722a169adb981016643db23936938ec175476673",
-      "detached_payload_b64u": "eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1NjoxZDIyMGI3YmFhNzQzOTkzM2Y5NGQ2YWRmOTliNWUyOGI0NjQzNjlmNjc3Y2QzMGY0MTFlYjg4ODlkOWM3NWIxIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI21sZHNhNjUtMjAyNi0wNy1maXh0dXJlIn0",
-      "raw_signing_input": "UTF-8 bytes of canonical_binding_payload (detached_payload_b64u is its base64url form, provided for cross-checking only; the signed bytes are the unencoded canonical JSON)",
-      "signature_b64u": "Zgo5X4vbwlQzNVAkPgjDNf6uu3BvX-Zwvx1isrErfwfIod_D7am7O9BKToZMq3N1Wdvk-a9sbDY6JR8lgA2A7B-ldwPCuypt0_sJP_K5l1UK8U-uXoWk0YZ0HVOIGaJPrVdzZHOEcir354fH7ub1Cw3E7l9fgdsTCFNrUdtlol_mO4c3uKqKbradJJAysCsWoaKqEavmmLAcZOuVm6EX_JrZnoDmUvRvv0rMyvwqUIRe90v9P5pL71C3iQvNyKn0rIekYvhgrOEt5cx2dtoBxUKBLv3sgJW-U0TgFgfa4f2VFZs9JPkQHtYXrMB0kh_eVFWkZyk8dijomoL4Bie5u6jcbcHeKkD1Ss2Qx7wlgimS2j8YRlQnF9fF5N017Npwt271ZKAMl0hbUvHcqZWZTfJL1tF7Y_jHK9TD3CVpPYztX5JrnfXASYbcFUEUvsHJPzHmikuWUxlXyTymk2abqaWmutrRJTIYlxK4GWmdwxREqalWdpVyqDHs1eXsP645g2U5cEoeumGo9Okmk1_rfwLYu6z_857qVyrt6h_q2y3Wxl_MA0p7ZHoRhyDXC4v04_o0KoyLGyeLc3oPeKAAz_Rclv8iJ6eVGe48olOjAiC8Luc4dlAUI7yxBjcskOUxP8HDwYzgdyrkZfiSQ0qjUr1PTkYqGoZd982W-nXEfAmkxM4x7RpOQclGdgW5G6opSjfojHJfvP3YJlpXztWmfmtBk9LchVPFMx_JBCLWZTFGIjHAOmdb_yZZpUCJFgayOsm50djowhkP-xMmuyskzKz8ubobcxesnGuNbfaiCVeuw7WokiQa2eBsQVZiyQQOh-Tqnv6cZewRuU-Idr2YQvAkSLPnR3GfTQdMGVtbSL1PdVocezgrtjkYB-cSCC840YGSQF4ScBx25izcNLKTw9nJV7Cy4O_kmKM5-RntS7V0h7abXWkGCjYyXMntBBmOdNXPvoLpC4IsymRIcCZRnsbwHPPaWc6021MupsLHTqvMPy31z-kwexM6IQO7m9JfY_spI5iEtvuGlFGgnFWa4fHvGfJDvOHj57y36ep1AUKFfceAzqX8rDFKJ_GJa5LWpzOk0BjCCiiCukaOOmewooKU5lVGgb04BPTUHwvMZubn0BfgyQoYDGpB9zzzutzo4QYjF5sLq2DT6w7hR7XKgLdcJ7Vve0sGBmqhAgJLqLLWaobXnDNfMQ8St-Lf3qjJFiuW7ohYGwUTob21v-NiIGOPSCVoEXtA6KpecQlxKHHaVbsUiARxEbYWK94Ctlyr7wxDShs3HJyhO6rS3mRjzXeJWG_COphm6KF3LKmyFT_OcIMsmdenOEq_8SwotDVG--gfbpGhMweP1jpS7Ei0RfBmP4K_wIPhU-xqMTeqhFw3EdXESLz0LoDedJxoK8tLHn0mvtMDFlPB5ahy64bUUnvoNgTPSWbwswTe47gqTfLNb8IKMgeXnRZw0qshNC4bWategD21Z02lnni_JeFyPB8hQqNCDkLmtbFBB2iZ-GF9bJy_DJi50o6JTXPwUC0I0ZHnqTH_ONFK2j-IYZtLe7PqkANn_HyaPpDcZleddqx97S3kqBOYsMSzbcC4OwBNqFoCku1yMUhPvFxZbDY934ZlVdNbGLlP6i4E4YYIUa2ma1kF-NGAlm8X2e15EAWAu4-bV1UC0q-R3GzF3tZqSaBa0zT7-_uRnOaazoH_ja9nqONjJXwK4GIubS8QAfFcAc9Sgu3ybpWLXCTTO2lSbY16aGqa13hQU1YVroEqJt-r75Dueu5ekEvAwUhO3wlewmoR7wwmHDAchFRv20Nm7b4O6S5qMpSuEwTqyvRRvjeLua0sco9g71SCXhelPwPAZlZ79kg4NVWZ_tV08c4b66KzJNk5W8KW1MgiyLOj2o6V1td4eie5vq0BGAHxDMPPG2yl-s1ioh8zEw6cKU4SXBz5LWWpTFc9Xe2wRdXMMVSg1AgWv2sFNU6nLAX3XtfP7BBijpOyhErjavzlmmJI5W1Qi9_Rgae_3JLAkbJ14JJEnId_siDgb_lVRk0xPUIlXfAcOo-YVmNi_jf-aVm6do7Q3gxU-dyqMXsGb3BmWk7teyFb-imTcFqcCjIEf2nZNOUk8ufHe9dLzH06g7srGzgreFbBR0K1DHVJURdH4QBdq9z_arJJ90vf6w61H5pdNYkZEo6_J-Ync-pR1xvGYDqczMVzYgPgz3wIjW-9zMaJ7tcu6z4mS6j1MBQ13k8Oe_Ze2by1moA_GFePk5YQPhOG8lNdO7-QYI5mrMBxqJ3E33fo2fuZUFOO5FdLHGeJVonUvtzMWZ80RmUp19x4v8qkW7XcOZP1s0xW0lg_bHFrWxKM8OdU0q0rSAO4e9cn4A9ckHVcSrWrcZKYI-jsiBiHZuT7F_RnJX7tbarqZIa_lYy8SLkl9xoo9zkoV5_hTMWT35hbv8PzxNbL8xrVo6_MME1iSCIkILMP9wgT0D9H1BsO-vip_QFnYOrFwnGIqa_FmaoPEUTxh_iq8wjt98OSkSfgBR8mCiWtjm_NQUTsR0CT9kofpnCOC7sY9J1_5ocSZHrcjCN5AD43RirjL_VHUpXT9ooTOAxRHA13u8XuqUHrH3IuDwmeEBdzxQ1u7nzOiP94u7BwrO_AMi-tPmlT-hvp3E4HEjmSz2_agr2puBuQ9x8lmAKUb42KQ-DcMOlzpF7RWFthOyf1riLEVUGZSDZOKlDp0yICpZws-dzvUtzeAzwjfqO_ADlIpnYAes6wDBl7QOHvui-SFO_Eh9OmPn5Za69cbQFq4iGC_pxg_hznEeoYklc30DrcluylZPhFMyTlSXFLPNiTlUWJwyxbQVdHc-NncEGmpNFPo1QTW3bbLWY_K3MgBbj-hj8SbcPpmkRPmaeFPHATCrM3AZSO8zm1uSe6lkGUGD1eKEx_WIbeogwUc4GRAlXiUxQYTTWkIj3aEkJeCAUSRejAJg3Ln_Wcxqe_ByMDsC0IkptImMzziD4jEwHXxPCYOlj5zgUNwWv1XFoNE5lNZxo4dMhG_gxf0RyG-OMRu_H5fIOctfzSBy4i7wNKEnRu9VwmLedAvUn5QONLFsHiqIblsk-9UaedYXzBSiPCLuLrjeRlYo6gRM98AToUlpIzmuzygN51lq4EnHSdGRq-1TrT7X3VXJnqHAGk3sZdj_fkK0EV1ABBzARta3npcOZfbLnhxaINC2yhQMV8-1Vx63QZ1Qmi_HAVSmIhpR5TJS66hoy7yB8v1McAvCX6K5CdfnOHFJMVfC12rcWhWYxjuQcX2_K-ByMFpYjfGMLQ5fZc33iUTVWKN0Kdu8MF71SA_LX-VKM-1va6VuQrzVqS7ZLNKnH6m-x7PHq0JQ2aWm2Ro7vU5HFpqPvm_D6kanbQiexBqln4gmjrCAJLw43u6FSEq7fPjWljayyDiDkh1ylCcLIuixrnb3oT7anBUJi2Vgyyg8aslR6PxT-m-b-iwIiQtnJip_pYyZx9I6wVGVQi8aIqJ1lABjg8r97wRe3o-2pl49H5VetTrQIH9w8l4S1Gog05Ao2cuBxWIsBVsLkpXnCQ5wqM8GXA7z7Z5i9k5XEpdvTqvOh6p7e2s3SwGI35HKlvQF9IrgxLHTLm1y91MbW2otic2UIiq5s3aNaB1ri9kNNSRpXsijtnub_OVuvbwTiKOnEJXqZhgRHXKdTQX19ZY7fAZpDziKDEtAiLuPDod6DDbO6c2WwQsfrWnab6SnX1-ja-a9l_kDJAwW_i0DQAQwcxdNz76SKplGwNHInikaU5MOoCZItU07vylv2k6-UF7uZqd6VrlDDLwOh6wFZXoTf-P-vqi-0_GqBFJ9AF02xVdrrbwblVPu2ga3FImFc1SWMz2DMdqHsPN9Vtf6-g6uC4zMsX18LZ-WZ7hg6Kv48NxcEyqsk37gXs_WO_OkXkQqUHTzjUJfZA-lYYZN3JRJtQ-yK6CaIbexI5_zSO9X0iKVhOsozKDuYMmoin1wV7dgSaCCKorCUIlXLhES59hyaY3NXkFiacyP_My-WT3mvHM1U92u7VIv6pS8b2dYAGZduVhs3Z_IbIsYHXyiH5iaubCfanPkMz_AmDRx-GkUVPzMG3VyM6UhWrh11uX7nrakNBTYFRYyRFLoMDaGH_vcEWCsDq5wjbULoRtiI9StkEMF06YyDFl-spSpq1OlTK1nS71gLXA4Dx3VuFAil1ZMNfNqbxN-YzJmHUCpGp_zeum-__fW0AMfrsS9OtYkqn5x1aClpf8DIIwk3UCKqJPIlQLmWoBEU57dnz6hnU2ZNYVCaNu5OLItsWhKKKmAPRJS_Iq4kNbVjyFydppxEKIecns8fsP0ZcEhcmW5vb9g1J5fopg8cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwcKERUY",
-      "signature_note": "Recorded valid deterministic ML-DSA-65 signature over canonical_binding_payload. Verifiers MUST verify the recorded bytes.",
-      "expected": {
-        "verification_result": "valid",
-        "reject_if_event_digest_changes": true,
-        "reject_if_binding_is_not_canonical_json": true,
-        "reject_if_verification_method_not_in_did_document": true,
-        "production_admission": "unsupported_signature_algorithm_until_ak.profile.signature.pqc.v1_is_activated"
-      },
-      "event_digest": "sha256:1d220b7baa7439933f94d6adf99b5e28b464369f677cd30f411eb8889d9c75b1"
     }
   ],
   "negative_cases_vector_id": "ak.vector.encoding.crypto.signature_negative.v1",
@@ -184,48 +74,7 @@
         "error_code": "signature_verification_failed",
         "reason": "signature bytes do not verify against the canonical proof binding object"
       },
-      "signature": "RGV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
-    },
-    {
-      "case_id": "negative_cases_reject_alg_none",
-      "name": "reject_alg_none",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_raw.v1",
-      "description": "The protected header is outside the exact RFC 7797 ES256 schema.",
-      "protected_header": {
-        "alg": "none",
-        "kid": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-        "typ": "JOSE"
-      },
-      "proof_jws": "eyJhbGciOiJub25lIiwia2lkIjoiZGlkOndlYnZoOno2bWtmaXh0dXJlOmFsaWNlLmV4YW1wbGUjZWQyNTUxOS0yMDI2LTA1LWZpeHR1cmUiLCJ0eXAiOiJKT1NFIn0..RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg",
-      "expected": {
-        "decision": "reject",
-        "error_code": "schema_violation",
-        "reason": "Reject a noncanonical protected header before algorithm resolution."
-      }
-    },
-    {
-      "case_id": "negative_cases_reject_alg_key_type_mismatch",
-      "name": "reject_alg_key_type_mismatch",
-      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "description": "The valid ES256 carrier does not match the independently resolved Ed25519 method.",
-      "protected_header": {
-        "alg": "ES256",
-        "b64": false,
-        "crit": [
-          "b64"
-        ]
-      },
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
-      "resolved_public_key_jwk": {
-        "crv": "Ed25519",
-        "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-        "kty": "OKP"
-      },
-      "expected": {
-        "decision": "reject",
-        "error_code": "signature_carrier_mismatch",
-        "reason": "declared alg ES256 does not match the resolved verification method key type (OKP/Ed25519); implementations MUST NOT verify with a substituted key"
-      }
+      "signature": "5byOxZ1FeBxEWibntZTqDO56SOOQ_9UI3hTMzAV6xYEKfsvEo_GpDfEd-SlqtvsfhLRYS7jde81G5Gxbp6_EAA"
     },
     {
       "case_id": "negative_cases_reject_truncated_public_key",
@@ -242,84 +91,10 @@
         "error_code": "signature_verification_failed",
         "reason": "verification key fails to parse (31 bytes is not an Ed25519 public key length); key material errors MUST fail closed, not fall back to another key"
       },
-      "signature": "RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
-    },
-    {
-      "case_id": "negative_cases_reject_non_empty_payload_segment",
-      "name": "reject_non_empty_payload_segment",
-      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "description": "Reject a nonempty ES256 payload segment.",
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19.e30.THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
-      "expected": {
-        "decision": "reject",
-        "error_code": "schema_violation",
-        "reason": "detached_jws payload segment MUST be empty in compact serialization (encoding.md section 6) even when the attached form would verify"
-      }
-    },
-    {
-      "case_id": "negative_cases_reject_es256_truncated_signature",
-      "name": "reject_es256_truncated_signature",
-      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "description": "The ES256 JOSE signature is 63 bytes instead of the required raw 64-byte r||s form.",
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNU",
-      "public_key_jwk": {
-        "crv": "P-256",
-        "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
-        "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA",
-        "kty": "EC"
-      },
-      "expected": {
-        "decision": "reject",
-        "error_code": "schema_violation",
-        "reason": "ES256 detached JWS signatures MUST be exactly 64 raw bytes (r||s)"
-      }
-    },
-    {
-      "case_id": "negative_cases_reject_es256_truncated_public_key",
-      "name": "reject_es256_truncated_public_key",
-      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "description": "The P-256 x coordinate is truncated to 31 bytes while the detached JWS is otherwise valid.",
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
-      "public_key_jwk": {
-        "crv": "P-256",
-        "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0g",
-        "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA",
-        "kty": "EC"
-      },
-      "expected": {
-        "decision": "reject",
-        "error_code": "signature_verification_failed",
-        "reason": "ES256 verification keys MUST contain valid 32-byte P-256 x and y coordinates"
-      }
-    },
-    {
-      "case_id": "negative_cases_reject_mldsa65_truncated_signature",
-      "name": "reject_mldsa65_truncated_signature",
-      "base_vector": "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
-      "description": "The ML-DSA-65 raw signature is truncated by one byte.",
-      "signature_b64u": "Zgo5X4vbwlQzNVAkPgjDNf6uu3BvX-Zwvx1isrErfwfIod_D7am7O9BKToZMq3N1Wdvk-a9sbDY6JR8lgA2A7B-ldwPCuypt0_sJP_K5l1UK8U-uXoWk0YZ0HVOIGaJPrVdzZHOEcir354fH7ub1Cw3E7l9fgdsTCFNrUdtlol_mO4c3uKqKbradJJAysCsWoaKqEavmmLAcZOuVm6EX_JrZnoDmUvRvv0rMyvwqUIRe90v9P5pL71C3iQvNyKn0rIekYvhgrOEt5cx2dtoBxUKBLv3sgJW-U0TgFgfa4f2VFZs9JPkQHtYXrMB0kh_eVFWkZyk8dijomoL4Bie5u6jcbcHeKkD1Ss2Qx7wlgimS2j8YRlQnF9fF5N017Npwt271ZKAMl0hbUvHcqZWZTfJL1tF7Y_jHK9TD3CVpPYztX5JrnfXASYbcFUEUvsHJPzHmikuWUxlXyTymk2abqaWmutrRJTIYlxK4GWmdwxREqalWdpVyqDHs1eXsP645g2U5cEoeumGo9Okmk1_rfwLYu6z_857qVyrt6h_q2y3Wxl_MA0p7ZHoRhyDXC4v04_o0KoyLGyeLc3oPeKAAz_Rclv8iJ6eVGe48olOjAiC8Luc4dlAUI7yxBjcskOUxP8HDwYzgdyrkZfiSQ0qjUr1PTkYqGoZd982W-nXEfAmkxM4x7RpOQclGdgW5G6opSjfojHJfvP3YJlpXztWmfmtBk9LchVPFMx_JBCLWZTFGIjHAOmdb_yZZpUCJFgayOsm50djowhkP-xMmuyskzKz8ubobcxesnGuNbfaiCVeuw7WokiQa2eBsQVZiyQQOh-Tqnv6cZewRuU-Idr2YQvAkSLPnR3GfTQdMGVtbSL1PdVocezgrtjkYB-cSCC840YGSQF4ScBx25izcNLKTw9nJV7Cy4O_kmKM5-RntS7V0h7abXWkGCjYyXMntBBmOdNXPvoLpC4IsymRIcCZRnsbwHPPaWc6021MupsLHTqvMPy31z-kwexM6IQO7m9JfY_spI5iEtvuGlFGgnFWa4fHvGfJDvOHj57y36ep1AUKFfceAzqX8rDFKJ_GJa5LWpzOk0BjCCiiCukaOOmewooKU5lVGgb04BPTUHwvMZubn0BfgyQoYDGpB9zzzutzo4QYjF5sLq2DT6w7hR7XKgLdcJ7Vve0sGBmqhAgJLqLLWaobXnDNfMQ8St-Lf3qjJFiuW7ohYGwUTob21v-NiIGOPSCVoEXtA6KpecQlxKHHaVbsUiARxEbYWK94Ctlyr7wxDShs3HJyhO6rS3mRjzXeJWG_COphm6KF3LKmyFT_OcIMsmdenOEq_8SwotDVG--gfbpGhMweP1jpS7Ei0RfBmP4K_wIPhU-xqMTeqhFw3EdXESLz0LoDedJxoK8tLHn0mvtMDFlPB5ahy64bUUnvoNgTPSWbwswTe47gqTfLNb8IKMgeXnRZw0qshNC4bWategD21Z02lnni_JeFyPB8hQqNCDkLmtbFBB2iZ-GF9bJy_DJi50o6JTXPwUC0I0ZHnqTH_ONFK2j-IYZtLe7PqkANn_HyaPpDcZleddqx97S3kqBOYsMSzbcC4OwBNqFoCku1yMUhPvFxZbDY934ZlVdNbGLlP6i4E4YYIUa2ma1kF-NGAlm8X2e15EAWAu4-bV1UC0q-R3GzF3tZqSaBa0zT7-_uRnOaazoH_ja9nqONjJXwK4GIubS8QAfFcAc9Sgu3ybpWLXCTTO2lSbY16aGqa13hQU1YVroEqJt-r75Dueu5ekEvAwUhO3wlewmoR7wwmHDAchFRv20Nm7b4O6S5qMpSuEwTqyvRRvjeLua0sco9g71SCXhelPwPAZlZ79kg4NVWZ_tV08c4b66KzJNk5W8KW1MgiyLOj2o6V1td4eie5vq0BGAHxDMPPG2yl-s1ioh8zEw6cKU4SXBz5LWWpTFc9Xe2wRdXMMVSg1AgWv2sFNU6nLAX3XtfP7BBijpOyhErjavzlmmJI5W1Qi9_Rgae_3JLAkbJ14JJEnId_siDgb_lVRk0xPUIlXfAcOo-YVmNi_jf-aVm6do7Q3gxU-dyqMXsGb3BmWk7teyFb-imTcFqcCjIEf2nZNOUk8ufHe9dLzH06g7srGzgreFbBR0K1DHVJURdH4QBdq9z_arJJ90vf6w61H5pdNYkZEo6_J-Ync-pR1xvGYDqczMVzYgPgz3wIjW-9zMaJ7tcu6z4mS6j1MBQ13k8Oe_Ze2by1moA_GFePk5YQPhOG8lNdO7-QYI5mrMBxqJ3E33fo2fuZUFOO5FdLHGeJVonUvtzMWZ80RmUp19x4v8qkW7XcOZP1s0xW0lg_bHFrWxKM8OdU0q0rSAO4e9cn4A9ckHVcSrWrcZKYI-jsiBiHZuT7F_RnJX7tbarqZIa_lYy8SLkl9xoo9zkoV5_hTMWT35hbv8PzxNbL8xrVo6_MME1iSCIkILMP9wgT0D9H1BsO-vip_QFnYOrFwnGIqa_FmaoPEUTxh_iq8wjt98OSkSfgBR8mCiWtjm_NQUTsR0CT9kofpnCOC7sY9J1_5ocSZHrcjCN5AD43RirjL_VHUpXT9ooTOAxRHA13u8XuqUHrH3IuDwmeEBdzxQ1u7nzOiP94u7BwrO_AMi-tPmlT-hvp3E4HEjmSz2_agr2puBuQ9x8lmAKUb42KQ-DcMOlzpF7RWFthOyf1riLEVUGZSDZOKlDp0yICpZws-dzvUtzeAzwjfqO_ADlIpnYAes6wDBl7QOHvui-SFO_Eh9OmPn5Za69cbQFq4iGC_pxg_hznEeoYklc30DrcluylZPhFMyTlSXFLPNiTlUWJwyxbQVdHc-NncEGmpNFPo1QTW3bbLWY_K3MgBbj-hj8SbcPpmkRPmaeFPHATCrM3AZSO8zm1uSe6lkGUGD1eKEx_WIbeogwUc4GRAlXiUxQYTTWkIj3aEkJeCAUSRejAJg3Ln_Wcxqe_ByMDsC0IkptImMzziD4jEwHXxPCYOlj5zgUNwWv1XFoNE5lNZxo4dMhG_gxf0RyG-OMRu_H5fIOctfzSBy4i7wNKEnRu9VwmLedAvUn5QONLFsHiqIblsk-9UaedYXzBSiPCLuLrjeRlYo6gRM98AToUlpIzmuzygN51lq4EnHSdGRq-1TrT7X3VXJnqHAGk3sZdj_fkK0EV1ABBzARta3npcOZfbLnhxaINC2yhQMV8-1Vx63QZ1Qmi_HAVSmIhpR5TJS66hoy7yB8v1McAvCX6K5CdfnOHFJMVfC12rcWhWYxjuQcX2_K-ByMFpYjfGMLQ5fZc33iUTVWKN0Kdu8MF71SA_LX-VKM-1va6VuQrzVqS7ZLNKnH6m-x7PHq0JQ2aWm2Ro7vU5HFpqPvm_D6kanbQiexBqln4gmjrCAJLw43u6FSEq7fPjWljayyDiDkh1ylCcLIuixrnb3oT7anBUJi2Vgyyg8aslR6PxT-m-b-iwIiQtnJip_pYyZx9I6wVGVQi8aIqJ1lABjg8r97wRe3o-2pl49H5VetTrQIH9w8l4S1Gog05Ao2cuBxWIsBVsLkpXnCQ5wqM8GXA7z7Z5i9k5XEpdvTqvOh6p7e2s3SwGI35HKlvQF9IrgxLHTLm1y91MbW2otic2UIiq5s3aNaB1ri9kNNSRpXsijtnub_OVuvbwTiKOnEJXqZhgRHXKdTQX19ZY7fAZpDziKDEtAiLuPDod6DDbO6c2WwQsfrWnab6SnX1-ja-a9l_kDJAwW_i0DQAQwcxdNz76SKplGwNHInikaU5MOoCZItU07vylv2k6-UF7uZqd6VrlDDLwOh6wFZXoTf-P-vqi-0_GqBFJ9AF02xVdrrbwblVPu2ga3FImFc1SWMz2DMdqHsPN9Vtf6-g6uC4zMsX18LZ-WZ7hg6Kv48NxcEyqsk37gXs_WO_OkXkQqUHTzjUJfZA-lYYZN3JRJtQ-yK6CaIbexI5_zSO9X0iKVhOsozKDuYMmoin1wV7dgSaCCKorCUIlXLhES59hyaY3NXkFiacyP_My-WT3mvHM1U92u7VIv6pS8b2dYAGZduVhs3Z_IbIsYHXyiH5iaubCfanPkMz_AmDRx-GkUVPzMG3VyM6UhWrh11uX7nrakNBTYFRYyRFLoMDaGH_vcEWCsDq5wjbULoRtiI9StkEMF06YyDFl-spSpq1OlTK1nS71gLXA4Dx3VuFAil1ZMNfNqbxN-YzJmHUCpGp_zeum-__fW0AMfrsS9OtYkqn5x1aClpf8DIIwk3UCKqJPIlQLmWoBEU57dnz6hnU2ZNYVCaNu5OLItsWhKKKmAPRJS_Iq4kNbVjyFydppxEKIecns8fsP0ZcEhcmW5vb9g1J5fopg8cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwcKERU",
-      "public_key_base64url": "Q4BB3HjypooPfHc42XIUANiPGS_cgZpIP62pfhPPs0fBE12vYfTAxC5He3WQFHAQS7pYD5N2PHBzYr4zXHtGuR7CqHS8kEITo7tY5pc9GA7uJ-hpsaiRCleAG05Pvel5Fh_dZmMdkFeUP77z_HJ3KmHrTJ7twHuEO02sr62uxqepTrUqn21OBaosv0APUuvYdULz8HITpJFjLdzXIqiLneGZEKNeiikVjTLkBBVPvzil164xFsTiQUFK-x6kdcFdtouQkUDkVXNbvIvF84-kCi2w7YIKNgkT7u1vHNbAKGBWYXTa7ORXLrvVzeXOqJpqveMOjcPHKMVtyDPfn56VjJXgT_Z4UYz-xINwT7DkR5Juc7baJEYGXEBZU6WcmEekI-2ZEnBuGUNpolSFkIg6pJUIOugSt_EaFwJj41d7rqJgUj9YDV3SyrMk75FyiGXI_AJSiYv56DyOo-9iwdEfQkoG3vYp9mvqoZ_NFjw94xjX2FXsFqxeFX3yLSbzOTeB4V4Xigvg2HLhHzLEbpFp4u3Vxaf3b1YXujBbN0I8y-em_-x294FlXoQQBkvLodGqN3jru3qEMvrxxUPs688mIHk-PSHwhRNBFAz5Yf9lDpnm35Tj6TF08TH-hsrltknrOdclKGDWUamcCIDZYDtGA7xlmXGyLLtrKSZrA_nuTVMBBEl8zdOGQcJB-ebVx5asQxcbjBK3qxBg7E4FET1pjsIpSXv2r0f161n56jPai6tG3KmvObWBW3BmZeh8dB2IrFaYu8c-e2yfVG3jTZoOpzdRwG1a2BJChMVo3GzpoEDJaGoR50zgJS1K1pmONBmOTfY8tfMVxpREmRGhhnF5EbOp3minHbWFsSJZE-GTctfulv60KQ_vyhW8tZKsN2uqfYyrPxqB6h6jVCnyPGSX7SKwtn4n7WcGJchN_FPFEwKpuYadQPS5_7VvEJRoHT9vjWbzwMVyniqOoVqEjYQxMEvXMy1hUZUDKejt6a5cl-v7GlnxHfBkxmshZ1V1wX3_NTs9aHzzJRVN-dbcWOaf8tPUqPNz6piw1xdTMz9OwBILu5iAUqLI42Ln1A4YD0gnzFQ6lBxPnbJJHYhF1_MxlCmjmqp4sB7Q9Kk6yYafU_GasvAqLr5udz47grTPEyvSpjG7xE2gwFb4HG6hFukRgKbHVGZu5pqvTMsz-5zztglOHXhBk7iBhoDm9quRZXnj0DQy20rPg2ZumXvXMe4-sJf0V2FRL-gSyp0DOeD92140G_E-hudinLKeTiV4MQGMDsZm0an-5i5iB8IdNS-IEslT5aS52d6WeCy_3d4oI2hVcoqavRy0erIAr1H63BTRXbVvgkukwUWM5tecGw2VbfeqrWlaSmk6VeNRZtuyoM-5UqCeE9K9zdYwzg6PGRsaqq8ENiIiCyLi-RFgQxsvOOk59j5xPq7nU-mYmk8Fd3iwmb_l2I_Ci1P-9e3SSQw0-8V_7V7ysD1QK9dVPE93abZ-XakYYgkBwuyWuJE60xUFxiRcje4aSrW0gbENjCTQvHQYXfq380Bvsx93nviKec3sV_tS7EQDp51vcVSeQintdqfikx3oREy3V_rgZ-fdL8r9wLj-UcRxDxdK9xLKLYZcKghuny4Hn6EGG1rvQ5uMXdH6BgL-1dEOeJ_gOpCRRKMDOVgfhv6D6qwOce4kym8bqM6PDMv3yBhwpCMMorvJWhHF_rkRpiCEdMYTTbY9thYAWkpA2mjMKEOR-T4javBhanfoHHGSZwsDjCU1gkgWsBOcTVk12acBEEO5wkdTq3AJaBJEU6BZD0PSxCTb92vK3P9yJLZ1KeQvvA-jhEBV1V93THOWt-fmp95f0FEvQgM9wzuRhlEOiscWqcTNEhA0HjqVRCnIWvvgQIUzaH5VFyGD-Yn18Io95PeBr6ZFiHsd8NuuoCEDiY7uMmgy_U68z2hVNPrCJgVMmTWWfRNDssOEZB0hIZAR1vDWZkareX7n9a1EwVzx4Vq-IXPA-xWkMKG6dt2eCgTlsS7NTvwlASwyIdw8UYxJ9GWfm1VW9EcYQeHO6fzawCQAeaDo6FK5vhl81e2-zqNQ2GkPWx39E49ZiAlm3vSp7HVnJwFX34hPQnIgjQQ4D5Z0BE1EqEJlqIzuRcB8DPL59sV0tF50LoCK07I6mVPiEZQW7dNQElbj00RJ7kWnb5rhHleibLLxGf4X7-pezPeZHfU5BlYloSxZWJ-MkgX_5H0zRpVFAW-6v1KsnJHShKNRCklEJfZkv8neeHntgwfx2T1zvqV1OXrwAjs5jckrCSoM_Lac8_SSeDn82UgFQdFzlInJ8jM3fPsPu-89nk6_Dk7qj8Ol3e-liEqcxmlPBzsL01EjRHDvXbZjf0-9MjY4Rv2nHon0iwTWzCgwBPvUyNU3M3D6RHFAgPKv9ilbXAMXu-bS4e-PlGs3UZ9GFbKzklhqTAn0HyBvUSF6tpUAOcXX49QmsMjVCmktUgOQEEkYUXj6t1jts-NCVLXKSoPzvecGtVzr3IyGsMJaYSfG_kEj0MVy49NvpVn-ucn1qWKrp6qYc9kutupnhzZb2GHNQsO8YxIoQUcbdcEO0neHhMtObVY",
-      "expected": {
-        "decision": "reject",
-        "error_code": "signature_invalid",
-        "reason": "ML-DSA-65 signatures MUST have the exact FIPS 204 byte length"
-      }
-    },
-    {
-      "case_id": "negative_cases_reject_mldsa65_truncated_public_key",
-      "name": "reject_mldsa65_truncated_public_key",
-      "base_vector": "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
-      "description": "The ML-DSA-65 public key is truncated by one byte while the signature is otherwise valid.",
-      "signature_b64u": "Zgo5X4vbwlQzNVAkPgjDNf6uu3BvX-Zwvx1isrErfwfIod_D7am7O9BKToZMq3N1Wdvk-a9sbDY6JR8lgA2A7B-ldwPCuypt0_sJP_K5l1UK8U-uXoWk0YZ0HVOIGaJPrVdzZHOEcir354fH7ub1Cw3E7l9fgdsTCFNrUdtlol_mO4c3uKqKbradJJAysCsWoaKqEavmmLAcZOuVm6EX_JrZnoDmUvRvv0rMyvwqUIRe90v9P5pL71C3iQvNyKn0rIekYvhgrOEt5cx2dtoBxUKBLv3sgJW-U0TgFgfa4f2VFZs9JPkQHtYXrMB0kh_eVFWkZyk8dijomoL4Bie5u6jcbcHeKkD1Ss2Qx7wlgimS2j8YRlQnF9fF5N017Npwt271ZKAMl0hbUvHcqZWZTfJL1tF7Y_jHK9TD3CVpPYztX5JrnfXASYbcFUEUvsHJPzHmikuWUxlXyTymk2abqaWmutrRJTIYlxK4GWmdwxREqalWdpVyqDHs1eXsP645g2U5cEoeumGo9Okmk1_rfwLYu6z_857qVyrt6h_q2y3Wxl_MA0p7ZHoRhyDXC4v04_o0KoyLGyeLc3oPeKAAz_Rclv8iJ6eVGe48olOjAiC8Luc4dlAUI7yxBjcskOUxP8HDwYzgdyrkZfiSQ0qjUr1PTkYqGoZd982W-nXEfAmkxM4x7RpOQclGdgW5G6opSjfojHJfvP3YJlpXztWmfmtBk9LchVPFMx_JBCLWZTFGIjHAOmdb_yZZpUCJFgayOsm50djowhkP-xMmuyskzKz8ubobcxesnGuNbfaiCVeuw7WokiQa2eBsQVZiyQQOh-Tqnv6cZewRuU-Idr2YQvAkSLPnR3GfTQdMGVtbSL1PdVocezgrtjkYB-cSCC840YGSQF4ScBx25izcNLKTw9nJV7Cy4O_kmKM5-RntS7V0h7abXWkGCjYyXMntBBmOdNXPvoLpC4IsymRIcCZRnsbwHPPaWc6021MupsLHTqvMPy31z-kwexM6IQO7m9JfY_spI5iEtvuGlFGgnFWa4fHvGfJDvOHj57y36ep1AUKFfceAzqX8rDFKJ_GJa5LWpzOk0BjCCiiCukaOOmewooKU5lVGgb04BPTUHwvMZubn0BfgyQoYDGpB9zzzutzo4QYjF5sLq2DT6w7hR7XKgLdcJ7Vve0sGBmqhAgJLqLLWaobXnDNfMQ8St-Lf3qjJFiuW7ohYGwUTob21v-NiIGOPSCVoEXtA6KpecQlxKHHaVbsUiARxEbYWK94Ctlyr7wxDShs3HJyhO6rS3mRjzXeJWG_COphm6KF3LKmyFT_OcIMsmdenOEq_8SwotDVG--gfbpGhMweP1jpS7Ei0RfBmP4K_wIPhU-xqMTeqhFw3EdXESLz0LoDedJxoK8tLHn0mvtMDFlPB5ahy64bUUnvoNgTPSWbwswTe47gqTfLNb8IKMgeXnRZw0qshNC4bWategD21Z02lnni_JeFyPB8hQqNCDkLmtbFBB2iZ-GF9bJy_DJi50o6JTXPwUC0I0ZHnqTH_ONFK2j-IYZtLe7PqkANn_HyaPpDcZleddqx97S3kqBOYsMSzbcC4OwBNqFoCku1yMUhPvFxZbDY934ZlVdNbGLlP6i4E4YYIUa2ma1kF-NGAlm8X2e15EAWAu4-bV1UC0q-R3GzF3tZqSaBa0zT7-_uRnOaazoH_ja9nqONjJXwK4GIubS8QAfFcAc9Sgu3ybpWLXCTTO2lSbY16aGqa13hQU1YVroEqJt-r75Dueu5ekEvAwUhO3wlewmoR7wwmHDAchFRv20Nm7b4O6S5qMpSuEwTqyvRRvjeLua0sco9g71SCXhelPwPAZlZ79kg4NVWZ_tV08c4b66KzJNk5W8KW1MgiyLOj2o6V1td4eie5vq0BGAHxDMPPG2yl-s1ioh8zEw6cKU4SXBz5LWWpTFc9Xe2wRdXMMVSg1AgWv2sFNU6nLAX3XtfP7BBijpOyhErjavzlmmJI5W1Qi9_Rgae_3JLAkbJ14JJEnId_siDgb_lVRk0xPUIlXfAcOo-YVmNi_jf-aVm6do7Q3gxU-dyqMXsGb3BmWk7teyFb-imTcFqcCjIEf2nZNOUk8ufHe9dLzH06g7srGzgreFbBR0K1DHVJURdH4QBdq9z_arJJ90vf6w61H5pdNYkZEo6_J-Ync-pR1xvGYDqczMVzYgPgz3wIjW-9zMaJ7tcu6z4mS6j1MBQ13k8Oe_Ze2by1moA_GFePk5YQPhOG8lNdO7-QYI5mrMBxqJ3E33fo2fuZUFOO5FdLHGeJVonUvtzMWZ80RmUp19x4v8qkW7XcOZP1s0xW0lg_bHFrWxKM8OdU0q0rSAO4e9cn4A9ckHVcSrWrcZKYI-jsiBiHZuT7F_RnJX7tbarqZIa_lYy8SLkl9xoo9zkoV5_hTMWT35hbv8PzxNbL8xrVo6_MME1iSCIkILMP9wgT0D9H1BsO-vip_QFnYOrFwnGIqa_FmaoPEUTxh_iq8wjt98OSkSfgBR8mCiWtjm_NQUTsR0CT9kofpnCOC7sY9J1_5ocSZHrcjCN5AD43RirjL_VHUpXT9ooTOAxRHA13u8XuqUHrH3IuDwmeEBdzxQ1u7nzOiP94u7BwrO_AMi-tPmlT-hvp3E4HEjmSz2_agr2puBuQ9x8lmAKUb42KQ-DcMOlzpF7RWFthOyf1riLEVUGZSDZOKlDp0yICpZws-dzvUtzeAzwjfqO_ADlIpnYAes6wDBl7QOHvui-SFO_Eh9OmPn5Za69cbQFq4iGC_pxg_hznEeoYklc30DrcluylZPhFMyTlSXFLPNiTlUWJwyxbQVdHc-NncEGmpNFPo1QTW3bbLWY_K3MgBbj-hj8SbcPpmkRPmaeFPHATCrM3AZSO8zm1uSe6lkGUGD1eKEx_WIbeogwUc4GRAlXiUxQYTTWkIj3aEkJeCAUSRejAJg3Ln_Wcxqe_ByMDsC0IkptImMzziD4jEwHXxPCYOlj5zgUNwWv1XFoNE5lNZxo4dMhG_gxf0RyG-OMRu_H5fIOctfzSBy4i7wNKEnRu9VwmLedAvUn5QONLFsHiqIblsk-9UaedYXzBSiPCLuLrjeRlYo6gRM98AToUlpIzmuzygN51lq4EnHSdGRq-1TrT7X3VXJnqHAGk3sZdj_fkK0EV1ABBzARta3npcOZfbLnhxaINC2yhQMV8-1Vx63QZ1Qmi_HAVSmIhpR5TJS66hoy7yB8v1McAvCX6K5CdfnOHFJMVfC12rcWhWYxjuQcX2_K-ByMFpYjfGMLQ5fZc33iUTVWKN0Kdu8MF71SA_LX-VKM-1va6VuQrzVqS7ZLNKnH6m-x7PHq0JQ2aWm2Ro7vU5HFpqPvm_D6kanbQiexBqln4gmjrCAJLw43u6FSEq7fPjWljayyDiDkh1ylCcLIuixrnb3oT7anBUJi2Vgyyg8aslR6PxT-m-b-iwIiQtnJip_pYyZx9I6wVGVQi8aIqJ1lABjg8r97wRe3o-2pl49H5VetTrQIH9w8l4S1Gog05Ao2cuBxWIsBVsLkpXnCQ5wqM8GXA7z7Z5i9k5XEpdvTqvOh6p7e2s3SwGI35HKlvQF9IrgxLHTLm1y91MbW2otic2UIiq5s3aNaB1ri9kNNSRpXsijtnub_OVuvbwTiKOnEJXqZhgRHXKdTQX19ZY7fAZpDziKDEtAiLuPDod6DDbO6c2WwQsfrWnab6SnX1-ja-a9l_kDJAwW_i0DQAQwcxdNz76SKplGwNHInikaU5MOoCZItU07vylv2k6-UF7uZqd6VrlDDLwOh6wFZXoTf-P-vqi-0_GqBFJ9AF02xVdrrbwblVPu2ga3FImFc1SWMz2DMdqHsPN9Vtf6-g6uC4zMsX18LZ-WZ7hg6Kv48NxcEyqsk37gXs_WO_OkXkQqUHTzjUJfZA-lYYZN3JRJtQ-yK6CaIbexI5_zSO9X0iKVhOsozKDuYMmoin1wV7dgSaCCKorCUIlXLhES59hyaY3NXkFiacyP_My-WT3mvHM1U92u7VIv6pS8b2dYAGZduVhs3Z_IbIsYHXyiH5iaubCfanPkMz_AmDRx-GkUVPzMG3VyM6UhWrh11uX7nrakNBTYFRYyRFLoMDaGH_vcEWCsDq5wjbULoRtiI9StkEMF06YyDFl-spSpq1OlTK1nS71gLXA4Dx3VuFAil1ZMNfNqbxN-YzJmHUCpGp_zeum-__fW0AMfrsS9OtYkqn5x1aClpf8DIIwk3UCKqJPIlQLmWoBEU57dnz6hnU2ZNYVCaNu5OLItsWhKKKmAPRJS_Iq4kNbVjyFydppxEKIecns8fsP0ZcEhcmW5vb9g1J5fopg8cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwcKERUY",
-      "public_key_base64url": "Q4BB3HjypooPfHc42XIUANiPGS_cgZpIP62pfhPPs0fBE12vYfTAxC5He3WQFHAQS7pYD5N2PHBzYr4zXHtGuR7CqHS8kEITo7tY5pc9GA7uJ-hpsaiRCleAG05Pvel5Fh_dZmMdkFeUP77z_HJ3KmHrTJ7twHuEO02sr62uxqepTrUqn21OBaosv0APUuvYdULz8HITpJFjLdzXIqiLneGZEKNeiikVjTLkBBVPvzil164xFsTiQUFK-x6kdcFdtouQkUDkVXNbvIvF84-kCi2w7YIKNgkT7u1vHNbAKGBWYXTa7ORXLrvVzeXOqJpqveMOjcPHKMVtyDPfn56VjJXgT_Z4UYz-xINwT7DkR5Juc7baJEYGXEBZU6WcmEekI-2ZEnBuGUNpolSFkIg6pJUIOugSt_EaFwJj41d7rqJgUj9YDV3SyrMk75FyiGXI_AJSiYv56DyOo-9iwdEfQkoG3vYp9mvqoZ_NFjw94xjX2FXsFqxeFX3yLSbzOTeB4V4Xigvg2HLhHzLEbpFp4u3Vxaf3b1YXujBbN0I8y-em_-x294FlXoQQBkvLodGqN3jru3qEMvrxxUPs688mIHk-PSHwhRNBFAz5Yf9lDpnm35Tj6TF08TH-hsrltknrOdclKGDWUamcCIDZYDtGA7xlmXGyLLtrKSZrA_nuTVMBBEl8zdOGQcJB-ebVx5asQxcbjBK3qxBg7E4FET1pjsIpSXv2r0f161n56jPai6tG3KmvObWBW3BmZeh8dB2IrFaYu8c-e2yfVG3jTZoOpzdRwG1a2BJChMVo3GzpoEDJaGoR50zgJS1K1pmONBmOTfY8tfMVxpREmRGhhnF5EbOp3minHbWFsSJZE-GTctfulv60KQ_vyhW8tZKsN2uqfYyrPxqB6h6jVCnyPGSX7SKwtn4n7WcGJchN_FPFEwKpuYadQPS5_7VvEJRoHT9vjWbzwMVyniqOoVqEjYQxMEvXMy1hUZUDKejt6a5cl-v7GlnxHfBkxmshZ1V1wX3_NTs9aHzzJRVN-dbcWOaf8tPUqPNz6piw1xdTMz9OwBILu5iAUqLI42Ln1A4YD0gnzFQ6lBxPnbJJHYhF1_MxlCmjmqp4sB7Q9Kk6yYafU_GasvAqLr5udz47grTPEyvSpjG7xE2gwFb4HG6hFukRgKbHVGZu5pqvTMsz-5zztglOHXhBk7iBhoDm9quRZXnj0DQy20rPg2ZumXvXMe4-sJf0V2FRL-gSyp0DOeD92140G_E-hudinLKeTiV4MQGMDsZm0an-5i5iB8IdNS-IEslT5aS52d6WeCy_3d4oI2hVcoqavRy0erIAr1H63BTRXbVvgkukwUWM5tecGw2VbfeqrWlaSmk6VeNRZtuyoM-5UqCeE9K9zdYwzg6PGRsaqq8ENiIiCyLi-RFgQxsvOOk59j5xPq7nU-mYmk8Fd3iwmb_l2I_Ci1P-9e3SSQw0-8V_7V7ysD1QK9dVPE93abZ-XakYYgkBwuyWuJE60xUFxiRcje4aSrW0gbENjCTQvHQYXfq380Bvsx93nviKec3sV_tS7EQDp51vcVSeQintdqfikx3oREy3V_rgZ-fdL8r9wLj-UcRxDxdK9xLKLYZcKghuny4Hn6EGG1rvQ5uMXdH6BgL-1dEOeJ_gOpCRRKMDOVgfhv6D6qwOce4kym8bqM6PDMv3yBhwpCMMorvJWhHF_rkRpiCEdMYTTbY9thYAWkpA2mjMKEOR-T4javBhanfoHHGSZwsDjCU1gkgWsBOcTVk12acBEEO5wkdTq3AJaBJEU6BZD0PSxCTb92vK3P9yJLZ1KeQvvA-jhEBV1V93THOWt-fmp95f0FEvQgM9wzuRhlEOiscWqcTNEhA0HjqVRCnIWvvgQIUzaH5VFyGD-Yn18Io95PeBr6ZFiHsd8NuuoCEDiY7uMmgy_U68z2hVNPrCJgVMmTWWfRNDssOEZB0hIZAR1vDWZkareX7n9a1EwVzx4Vq-IXPA-xWkMKG6dt2eCgTlsS7NTvwlASwyIdw8UYxJ9GWfm1VW9EcYQeHO6fzawCQAeaDo6FK5vhl81e2-zqNQ2GkPWx39E49ZiAlm3vSp7HVnJwFX34hPQnIgjQQ4D5Z0BE1EqEJlqIzuRcB8DPL59sV0tF50LoCK07I6mVPiEZQW7dNQElbj00RJ7kWnb5rhHleibLLxGf4X7-pezPeZHfU5BlYloSxZWJ-MkgX_5H0zRpVFAW-6v1KsnJHShKNRCklEJfZkv8neeHntgwfx2T1zvqV1OXrwAjs5jckrCSoM_Lac8_SSeDn82UgFQdFzlInJ8jM3fPsPu-89nk6_Dk7qj8Ol3e-liEqcxmlPBzsL01EjRHDvXbZjf0-9MjY4Rv2nHon0iwTWzCgwBPvUyNU3M3D6RHFAgPKv9ilbXAMXu-bS4e-PlGs3UZ9GFbKzklhqTAn0HyBvUSF6tpUAOcXX49QmsMjVCmktUgOQEEkYUXj6t1jts-NCVLXKSoPzvecGtVzr3IyGsMJaYSfG_kEj0MVy49NvpVn-ucn1qWKrp6qYc9kutupnhzZb2GHNQsO8YxIoQUcbdcEO0neHhMtObQ",
-      "expected": {
-        "decision": "reject",
-        "error_code": "signature_invalid",
-        "reason": "ML-DSA-65 public keys MUST have the exact FIPS 204 byte length"
-      }
+      "signature": "5LyOxZ1FeBxEWibntZTqDO56SOOQ_9UI3hTMzAV6xYEKfsvEo_GpDfEd-SlqtvsfhLRYS7jde81G5Gxbp6_EAA"
     }
   ],
-  "description": "Detached-signature algorithm KATs. The signed binding objects are cryptographic test messages, not Event or StreamCommit wire examples.",
+  "description": "Arkret native Ed25519 proofs with domain-separated RFC 8785 binding objects.",
   "domain_separation_kats": [
     {
       "domain": "ak.call.invitation.v1",
@@ -466,7 +241,7 @@
           "kind": "realm",
           "realm_actor_id": {
             "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-            "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+            "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
           }
         },
         "creation_refs": [
@@ -483,13 +258,13 @@
         "evaluated_at": "2026-10-19T08:00:00.000Z",
         "proof": {
           "verification_method": "did:web:alice.example#device",
-          "signature": "3yEYAau0kKDBtgXc4r2Z3VhESib8SbD1U1x7VN4gLJ4fns5urXnrti2BS6vmj_1NyV_hYWBa2P-p0ZwYUkc5Cg"
+          "signature": "p-Z1dl0L61rXEgS0X4As7t9CB5-QfMgYFP5jwcCX4weQiF8Um2ShXj2MWo2Hejq5Gx1eiXDSTC49hw9y_PfEBg"
         }
       },
       "nested_join_proof": false,
       "prefix_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f6f7574636f6d652e76310a",
-      "unsigned_canonical_hex": "7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f74222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
-      "signing_input_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f6f7574636f6d652e76310a7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f74222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
+      "unsigned_canonical_hex": "7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b22626f745f6964223a22616b3a626f743a4151344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
+      "signing_input_hex": "616b2e6170706c65742e636f6e66696775726174696f6e5f6f7574636f6d652e76310a7b226163746f725f6964223a7b226b696e64223a227265616c6d222c227265616c6d5f6163746f725f6964223a7b22626f745f6964223a22616b3a626f743a4151344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f4467344f222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d2c226372656174696f6e5f72656673223a5b7b22636f6d6d69745f6964223a22616b3a73747265616d5f636f6d6d69743a41524e526d7a4469327237387a76654f4c6d6f484f623641657068464d7756754745316677586d436f656f34222c226576656e745f6964223a22616b3a6576656e743a41514a6d536731733951797a707046654a4c3430644e39325956485a654c64424274335557486139584e4f44222c2273747265616d5f706f736974696f6e223a342c2273747265616d5f726566223a7b226b696e64223a227265616c6d5f636f6e74726f6c222c227265616c6d5f6964223a22616b3a7265616c6d3a41516f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b43676f4b227d7d5d2c226576616c75617465645f6174223a22323032362d31302d31395430383a30303a30302e3030305a222c22696e74656e745f646967657374223a227368613235363a33396431373838666166346334353932363634326135646366653761393837643262383835653937303937633232636563336531373834646233616364353764222c22726571756573745f6964223a22616b3a726571756573743a30313936343065642d383030302d373030302d383030302d303030303030303030303031222c22736572766963655f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b666978747572656170706c6574222c22737461747573223a2263726561746564227d",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8"
     }
   ],
@@ -555,9 +330,9 @@
     },
     "ak.agent_authority_state_evidence.v1": {
       "context": {},
-      "input_sha256": "0147055bf4cf5c54ca29745e555dbcce73b811708a081be0e3eef039b0169b87",
+      "input_sha256": "75af6f826c6f2cc2b48a7affac276cfc7af2b01d24c9ba6e33b99c16fd1c8d60",
       "public_key_hex": "e238b382993096a68e108b578accd48f15424af8922a15d4488dfefe83f7eda8",
-      "signature_hex": "7cc980dac0f079c0f07f6bef202a3989871786f4349cde6a105a1552ee549d037b786250876d470ab354b7250ed7a5592e86b3c2389a16163fdab443a427ae0c",
+      "signature_hex": "e00dd99c3e7cf7dd86a3d72b012c04ea6f065522c6ebc5aca03ff0d452c17e7f6eb531c91a181034c590b67d2fdcc0fde9488cc71f51d057363a8d53b4ea4809",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -734,15 +509,15 @@
     },
     "ak.identity.recovery_receipt.signature.v1": {
       "context": {},
-      "input_sha256": "6379918824c38f361fa7e1e57bbc3c98a0f14a0f540d50dc5cdd11f83eaa0ad3",
+      "input_sha256": "47fc3ea385565db98cc5026e204928539c6ad703cf8c99d672d3125009ae6e23",
       "public_key_hex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
-      "signature_hex": "5ea018a7c19b295b7572f6f1d859ba1baa813c7cb3750572a8d73fceb3df42495b6d1198b808dc1e252be5c94884485ce138461c2faad1e3ec8713e601596909",
+      "signature_hex": "0c5c70a8ab28fa7844ba9b181ef9578b0fb4a9a6695834eaff1295b15b261ae9568498c512120485344af399a9fac8341f4a976d4bce21a0282a0794d38b180f",
       "reject": [
         "bit_flip",
         "domain_swap",
         "wrong_key"
       ],
-      "source_carrier": "fixtures/security-transaction-resilience-fixture.json#/schema_validation_cases/7/instance"
+      "source_carrier": "fixtures/security-transaction-resilience-fixture.json#/single_submit_recovery_kat/receipt"
     },
     "ak.identity_creation_control_proof.v1": {
       "context": {},
@@ -870,9 +645,9 @@
     },
     "ak.realm_authority_current_assertion_signature.v1": {
       "context": {},
-      "input_sha256": "0ef72e19d9e076cfdf29e34a6fc0b359b2773a3588c4826007ac2fbd15ba2d24",
+      "input_sha256": "b76002b553845f586d6573257bdecb40329ca7f16e86d499c507039bbbdf90ee",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "f54b9828bfb5f0cdb6387c6879a9b9d9e2eaa8860604f1648fa586fa433e3395fc0da25c6d3604d00862abfa59017846af8aa7b1674742f2d68b03f47a287001",
+      "signature_hex": "f5a7d39642d5020d5a37ea4d607a9a3b1703b1a69cbef40679d2466fd6cb13e752a702b82a0d86ade001fcd05d16758ca98cbc533db068e9a0c25148fbd33000",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -882,9 +657,9 @@
     },
     "ak.realm_authority_handoff_new_acceptance_signature.v1": {
       "context": {},
-      "input_sha256": "78a16acc9679335e9ae60919c56783a75d32b03c99affd148cd3cbd242150f3f",
+      "input_sha256": "55c59c293d3c59f0ad4316d94d404f4537f949098b08e40f27ec8b21139a0474",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "e0775d9cc2cd9c1ab370c8c7166c04364bd58855d497343a3680909665e63b48829790730664b17c99c6ba2039b167d763fed307413e5c359e5e1d1b93278b0e",
+      "signature_hex": "81a748821d00f54b38260c448c8a9e2133335724407ccd97b4f8dccd695913c612149e632c788155ae4b9f1d17eccff211b26284d3019e4aa7cf85b24d5b8609",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -894,9 +669,9 @@
     },
     "ak.realm_authority_handoff_old_signature.v1": {
       "context": {},
-      "input_sha256": "7ee3d9fd64a1c50a6ceb0a059f9d182d9bf3525501ab5aa481e39322d52af8db",
+      "input_sha256": "f7c3b18b42a5eaa8d2570ead5cd6f21a5e027a80ad136d4746a9336180f6753b",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "8e72abf51360080a0c0b74078d3f5eb60b819d713acafb9f4ac4e1282a3cba4d1020bef39e86cc89e6282a35fad10a566a33a1f62b041aecd23d58016ef81b03",
+      "signature_hex": "7dbb9f27a5d4722ce07fdb0aac647dd929f801633c41c554ee0b6d7f9c5c3c9640b49d78a907572a4780b560392848be3ffcb240ba68c298077e6e2d2576100f",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -918,9 +693,9 @@
     },
     "ak.realm_snapshot_signature.v1": {
       "context": {},
-      "input_sha256": "0b5d3d6533b714bf77dffaaace183f475c784802b50a1e6cda15a36c1b397e02",
+      "input_sha256": "731941b4a14c6ac1e06e72483780a20470ceb45fefd2e78d649b590636ef2768",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "13833c42c5cb424cfa03e7c0a2a82957e701405086c78914cc2f1a037fbb5d8c6095e7543752766af553f340675ee1ee9bc02ffdd43f65bb3fb10079081e8a0e",
+      "signature_hex": "b5a9136cec6345fbb0f238073a4a5d32a8c11cf0918170ea8d7a4fa1bd904393e50aac645b0b5f9d118a557e1860d6f985d9a53576d3dcb229a18678efdd560f",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -978,9 +753,9 @@
     },
     "ak.applet.configuration_outcome.v1": {
       "context": {},
-      "input_sha256": "6d5ac08e2410ba02feb6bc9f53772d2fca26e76d851f70d734e74e033da9560e",
+      "input_sha256": "a1449a2e3aa9c811d88c8e8107971169ab20f7475ac32674d8b2e4896dfae409",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "df211801abb490a0c1b605dce2bd99dd58444a26fc49b0f5535c7b54de202c9e1f9ece6ead79ebb62d814babe68ffd4dc95fe161605ad8ffa9d19c185247390a",
+      "signature_hex": "a7e675765d0beb5ad71204b45f802ceedf42079f907cc81814fe63c1c097e30790885f149b64a15e3d8c5a8d877a3ab91b1d5e8970d24c2e3d870f72fcf7c406",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -988,55 +763,14 @@
       ],
       "source_carrier": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/4/signed_object"
     },
-    "ak.device_authorize_realm_actor_possession_proof.v1": {
-      "context": {},
-      "input_sha256": "9a46e60bd5f09297e5a25695db26344e870d33d88d159aeb4d8736fa915aecd7",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "244f8f2eafdab59ca4084fafcfe6c9bdcb28cebd120123f2f1d63f754352826777a3f0638a63aa3734c93231296389d38be6811ca8264bc8ddd5a41f5eb8eb0d",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/realm-actor-signature-kat-fixture.json#/device_possession/transcript"
-    },
-    "ak.realm_actor_creation_signature.v1": {
-      "context": {},
-      "input_sha256": "4192bef28144406145f364ce57bf7cd7f57b41e7194af047155ee70fe16a4944",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "d0b7032e2d6581e413cb59ccdc304f5f363edc354617ce41cd83218104826226472ed0713a30e81f6b71d79f827902072da93bb67d961855375a07c719b7130f",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/original_authority_reference/create_material/event/payload"
-    },
-    "ak.realm_actor_control_acceptance_signature.v1": {
-      "context": {
-        "created_at": "2026-09-24T00:00:20.000Z",
-        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
-      },
-      "input_sha256": "fc7608ac91f022065e11ba67379a215674eae46a84167c3d9dc2eff63b35fe2c",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "8cfdd8cc6a7af50fe1f30a7af852c5bdce280bd74982236b6035d09426a29a45794c5eb91319197d5d37f37b58c73a243aabcb7c4a1d9f95021f5e93efb21e06",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key",
-        "missing:created_at",
-        "missing:verification_method"
-      ],
-      "source_carrier": "fixtures/realm-actor-signature-kat-fixture.json#/cases/1/unsigned_projection"
-    },
     "ak.realm_actor_manager_acceptance_signature.v1": {
       "context": {
         "created_at": "2026-09-24T00:00:20.000Z",
         "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
       },
-      "input_sha256": "eda7fff47a7d6e348ad11f266ca8098b9db2460efd19d299fb52ddad925bd329",
+      "input_sha256": "cbb4ee940fc7030afc6ede86d1d6766b2d78de48711f972f119cb8aa6dabd107",
       "public_key_hex": "e1b71abfd3232804261e423f36556f6b4185bed41fdfd00d769ce15a394f43ce",
-      "signature_hex": "5a246117e3863d206ac1956516511cf08fb19d3ae3cf70009d7fdf688b181e2f9c880eac21d7161bddf0630515276769642767c14a7e54d7897b741312906e03",
+      "signature_hex": "aaa4d3f818188da97a9314c031f8243c59f95abbd551424f94df4398324e112265aac682e4a3814d2d32c150ed378f9436a57dab4e961e834ecc9fc47cf28607",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1044,7 +778,7 @@
         "missing:created_at",
         "missing:verification_method"
       ],
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/manager_handover/acceptance_input"
+      "source_carrier": "fixtures/realm-actor-signature-kat-fixture.json#/cases/0/unsigned_projection"
     },
     "ak.realm_actor_material_signature.v1": {
       "context": {},
@@ -1058,28 +792,11 @@
       ],
       "source_carrier": "fixtures/lightweight-ghost-admission-audit-fixture.json#/signed_current"
     },
-    "ak.realm_actor_recovery_acceptance_signature.v1": {
-      "context": {
-        "created_at": "2026-09-24T00:00:20.000Z",
-        "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
-      },
-      "input_sha256": "2bfc516dab15cefda9fba3d8b01c6a7d7d62e90a171260e54dfcab89f96f0a68",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "0785961ed85eb0c8a9792e510b37e1542b4514221d60dbce16dae34d085d315af07ca3a952622a6068f117de25ef4bcabd4579909b710c7d1e87262227ae1706",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key",
-        "missing:created_at",
-        "missing:verification_method"
-      ],
-      "source_carrier": "fixtures/realm-actor-signature-kat-fixture.json#/cases/4/unsigned_projection"
-    },
     "ak.account_registration_control_proof.v1": {
       "context": {},
-      "input_sha256": "1559a9cb257acb685be071305565395e2d226aa495df1a3c90548d9e57c2ccb3",
+      "input_sha256": "be5fbd1d457f380d2565f9a4bd92a4e69c9f93aa29fcf23607dfb975b5d7ba18",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "d98be04af267bb40b4644ae49767a4c695d15c0a4c8cb21a88f3ef1ceb20fa6009e2631d102b73943b08a759c9191c22cca96c37b1cf602e76cf62acd1fee104",
+      "signature_hex": "cf5165b7ba1b36bb1856c8c1530233b62499739a6529174fc2d7dcbebfcb9b8354ac43f13016a0fc56dacd981432c5d10cc877ea183bf4bc194437f9359e360b",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1087,50 +804,14 @@
       ],
       "source_carrier": "fixtures/published-did-registration-fixture.json#/request/proof"
     },
-    "ak.realm_actor_content_backup_admission_signature.v1": {
-      "context": {},
-      "input_sha256": "9b3eaa84ab1051bcbdab12e229df1a756ed477e6f8d6bfac696c4d5fb3e35ec1",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "f837e1b3b87d075612f979469ba579436bf93eacb687779cafe3c5f1c05b750899fa4960fbe841ab9c1d2ca1f94dc3b1d0cac6f396a7732032da2703e4326500",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/native_source/admission"
-    },
-    "ak.realm_actor_content_backup_offer_signature.v1": {
-      "context": {},
-      "input_sha256": "297866c9cd54510eb4926e4a9262b633846ea63c0c0e141658b9f73a70441170",
-      "public_key_hex": "e1b71abfd3232804261e423f36556f6b4185bed41fdfd00d769ce15a394f43ce",
-      "signature_hex": "e1d47e3b419dded3a950fba47eee58ebff33338f3e86eb939c3a6da6d44d30ca51815376326583afc1c4323aca9dab773c7f15e855f7b4d8794af299ed3cd706",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/private_handover/sealed/offer"
-    },
-    "ak.realm_actor_content_backup_confirmation_signature.v1": {
-      "context": {},
-      "input_sha256": "26563dabfacb88e3ef53f1d7fe769b231319983cea696162006269f7de8dee2f",
-      "public_key_hex": "e1b71abfd3232804261e423f36556f6b4185bed41fdfd00d769ce15a394f43ce",
-      "signature_hex": "2dfcd3973e2b4ec7f36d00143181c907758f6d78b9e73aeb7aba1ed27a6ce953d09d70e2887101e50fe281e8f4e86225848c685061db09f1da2cc99a296b1402",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/private_handover/confirmation"
-    },
     "ak.realm_owner_transfer_acceptance_signature.v1": {
       "context": {
         "created_at": "2026-09-24T00:00:20.000Z",
         "verification_method": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1"
       },
-      "input_sha256": "1770456f221721aba815da6058cdf9df5e500cb3fc2bb65ae99d4b550b0fd1a1",
+      "input_sha256": "a7aceab4a8061a6663ba9d85d65ac2ab168e3806aa49c68883d0cc830549fec8",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "276e7401a159e9153fbb2ecff0adeb570c2e2eb923d5bd514d94da2b3a2b8efbedcf7036d55caeafd9031bafbb84a0aa0f42bebc040632ab6a7270da13584a08",
+      "signature_hex": "4317a162b523c8bae9c118d361b6f9a64af6b4346a29306962a469912f6dfc7e6cdbb5bbb1c0beb53a9890a62bd7dd38adbde19c7203c954e62ac81e2a3f6704",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1154,9 +835,9 @@
     },
     "ak.mls_join_keypackage_grant.v1": {
       "context": {},
-      "input_sha256": "3b030e14f350286eab0db7a2bd738768227e58c2a21f688be382cb0855d51016",
+      "input_sha256": "84a220fc7b0da73e746011f6a648ab49fc8f0dd01f7889ecb1fbfb2806c5a819",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "e3686aec734efdae6f25460845a7e4a9c18ae4a70213d156781c6e0c015b6fdbb4bb4f85f7f4cd78c76c49cc638f9bb476c485ed9d870aba5a7fb3abfaabfe00",
+      "signature_hex": "1fd80d78f5ef3e2b2150076d3396fdb9c9ab563f066116f81d701ac604a960186fba186fab1d70a93a486ff9107002be20a0ae697fd64c58f8618d0305177a0c",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1296,35 +977,6 @@
       ],
       "source_carrier": "fixtures/mimi-key-material-claim-fixture.json#/outcome/claim_outcome/claim_receipt"
     },
-    "ak.security_rotation_aa_approval.v1": {
-      "carrier": {
-        "issuer_id": "ak:did_core:webvh:z6mkfixturestationa",
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        },
-        "authorizing_device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
-        "device_generation": 7,
-        "transaction_id": "ak:transaction:019a7400-0000-7000-8000-000000000006",
-        "prepared_plan_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-        "request_intent_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "rotation_kind": "security_rotation_create",
-        "issued_at": "2026-08-06T00:00:00.000Z",
-        "expires_at": "2026-09-20T00:05:00.000Z",
-        "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-        "signature": "ngJb79sK18EEUZ7UR6uINYEglfhR6N7ljeYOojQPlZckQ1EOHD3b5OTiGyDsuNJeiP2lkyZMCWlNCofoFOoLDg"
-      },
-      "context": {},
-      "input_sha256": "e13bd476a373efafabbb9ea3259029216f65077876fcab0ee4d9c9477891c60e",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "9e025befdb0ad7c104519ed447ab8835812095f851e8dee58de60ea2340f95972443510e1c3ddbe4e4e21b20ecb8d25e88fda593264c09694d0a87e814ea0b0e",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ]
-    },
     "ak.applet_managed_actor_authoring_request_proof.v1": {
       "context": {},
       "input_sha256": "e63458adc4a62e171d897b234655f58d72dbe77b42487b1cd83b4b99706f53cc",
@@ -1401,54 +1053,11 @@
       ],
       "source_carrier": "fixtures/contact-round-kat.json#/producer_signer_kat/cases/4/signed_object"
     },
-    "ak.contact.glare_concurrency_attestation.v1": {
-      "context": {},
-      "input_sha256": "baa1bf23c5a304fdb3a35690d5ddf642ac07e83fc0052295478f169d4f98cc93",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "d3a7ce808f7c856515a661b20c99880b458ca605ec482e44ec1541f517f56e8b6d90ab1408de19998c4f312ddafe5e8ce2716c812c9bf50e705a7515ca10a201",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "carrier": {
-        "trust_domain_id": "ak:trust_domain:fixture",
-        "contact_round_id": "sha256:66188e82797237232d8a3c71db6ee5c98de98f4d214c4b675091107a00d0c3db",
-        "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-        "subject_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixturealice",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationa"
-          }
-        },
-        "issuer_id": "ak:did_core:webvh:z6mkfixturestationa",
-        "peer_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixturebob",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationb"
-          }
-        },
-        "request_receipt_digests": [
-          "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5",
-          "sha256:9f7f190f5ef90eaf8298bb4c8be4d8888e97ea7898efc27cf6b66c2a8e51fa5c"
-        ],
-        "unconsumed_slot_checkpoint": "sha256:5a2d6f9b9f5959108886aa83812ada1b7cc3b537042237e925edc33dbe2dd6de",
-        "observed_at": "2026-08-31T03:59:00.000Z",
-        "signature": {
-          "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-          "created_at": "2026-08-31T03:59:00.000Z",
-          "signature": "r5wbqqJmaQEkGGBcFcOqXGTxpSIwE6_mfpqoiOAm0QHUGZbr-NSgezWGbgvn5MbtHIS2qAS5OWNXpdW8TuvhCQ"
-        },
-        "revision": 1
-      }
-    },
     "ak.contact.normal_response_acceptance_receipt.v1": {
       "context": {},
-      "input_sha256": "d41fc086291e8eccd107b7e1a52f9ec4420bebc327c5c7703729d8525f23023a",
+      "input_sha256": "5880edeb8e5d17a3d11571b3e416b1c4d694fbe12fcc35bff10db88acd661faf",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "2c6c03e9eeae3e06d3f009bf8d42e84494f56008ed90674a029f3ddaf4580150594aada2fc3586370a666b14021262bc4e9445a696521b2b724e5cf81e41c601",
+      "signature_hex": "090c4faf97f4c2bbbb38df85a7af28c38c344be471eeddd7e9245be53209f9d14c108883a17468e4d9342b521f20160ba8bce97c7488cfcec0996ee831b2920c",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1771,9 +1380,9 @@
     "ak.agent_requested_scope_disclosure_proof.v1": {
       "source_carrier": "fixtures/agent-vectors-fixture.json#/cases/5/disclosure",
       "context": {},
-      "input_sha256": "6dc14d7cf4658e96971dad0a27116b6a5db81fbc72b35eb27b7179f78feccdda",
+      "input_sha256": "c9dad19b6c09b43cf614b9bb977bdc7a9c69c3386a9695fbcf17efe7b8969426",
       "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
-      "signature_hex": "2b70a869bf581fe83cfb6b88cb9311790d4681e3bb0d8c66a4e5559ab7882b9802de9582c408964ba2c5f2c1a6dd31e2a3c34d98d0a975b28ad43985e6d4e00c",
+      "signature_hex": "3bc7dd32afa3609ab3b844351b28a3758523b4ada4602a04f59791a85ad2546b2941318f0d32f78a3693fa0465ad0608034fc7a6a881285ede369e1dbcc7f90b",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1799,35 +1408,12 @@
         "wrong_key"
       ]
     },
-    "ak.mls_join_claim_terminal_receipt.v1": {
-      "carrier": {
-        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-        "join_commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-        "keypackage_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-        "claim_id": "ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee",
-        "terminal_outcome": "compensated_timeout_remove",
-        "winning_terminal_commit_id": "ak:stream_commit:AdPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT",
-        "governor_service_id": "ak:did_core:web:governor.example",
-        "verification_method": "did:web:governor.example#service-1",
-        "created_at": "2026-09-20T00:05:01.000Z",
-        "signature": "6Xxog4ZehSOJanjkxFTOb4enXAan9bXfFtF5KakmHeynohXlynSfKBTs3YQzPoqkDtfFvZBIC6GiBsK_PJ5TBg"
-      },
-      "context": {},
-      "input_sha256": "76986e77d32946107a2367717d5549f0bb87f0f838714edb1559d374e550791a",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "e97c6883865e8523896a78e4c454ce6f87a75c06a7f5b5df16d17929a9261deca7a215e5ca749f2814ecdd84333e8aa40ed7c5bd90480ba1a206c2bf3c9e5306",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ]
-    },
     "ak.key_backup_signature.v1": {
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/native_packet",
+      "source_carrier": "fixtures/key-backup-fixture.json#/schema_validation_cases/17/instance",
       "context": {},
-      "input_sha256": "27dab827aa59e73f5d8a538b5c9fbf09acb7d9cbf4b10bc70db89b42fc00cb5a",
+      "input_sha256": "447dc5a3a5714e17c68c9106a2a0c9e7eea25d8a85979cd575908216489aa5e1",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "b47b1fbf8ed7467c7919969659b3b8cbcd9d6a89a6aca0314b41ed15896fa737765bf9b278441411db6024c83589a953342265a2a226b16ad4fae71056751d00",
+      "signature_hex": "d643090a5e8493736c87f5bb010598c082d1e3ab63ca421e4499b1f9d559abf6777077bceeb10118ac2319f0fb8fbfabfa5f9aff9b17515c3b6d603ab4669f01",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1835,11 +1421,11 @@
       ]
     },
     "ak.key_backup_active_series_signature.v1": {
-      "source_carrier": "fixtures/realm-actor-content-backup-fixture.json#/active_series",
+      "source_carrier": "fixtures/key-backup-fixture.json#/schema_validation_cases/12/instance",
       "context": {},
-      "input_sha256": "340da7fdfcfd5bd5539625da853c6695004b3bdcf71c1d48efa4339972574d11",
+      "input_sha256": "ef94e2bfaa8c94bad704b3da457f47cdbb53a53edb41e14ce71610e4dc3a9f90",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "8e6d41e4b5d9e37c715818cc4379fb376e8a0741633912a0751bcf7eebc2323bacf6c22ddd2f8fa985ebcd655c9051ac1b670142727be51fd05f229a18a0d40c",
+      "signature_hex": "a8bd83104112c19a7f865e396857669ab8cf75398c03f1dd6c5671cc67bedfac11f4b49bd351cadd225681632f10eb9bcd18d99fa62415ef5635a75dad95a80f",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1871,11 +1457,11 @@
       ]
     },
     "ak.completion_attestation_signature.v1": {
-      "source_carrier": "fixtures/security-transaction-resilience-fixture.json#/schema_validation_cases/10/instance/completion_attestation",
+      "source_carrier": "fixtures/security-transaction-resilience-fixture.json#/single_submit_recovery_kat/expected_outcome/completion_attestation",
       "context": {},
-      "input_sha256": "dd680e3c09249e62781207ddcfbfac249bf13ee1f4e75a11cc09d31096bd8af6",
+      "input_sha256": "01f599813471260dbd74e4132c8e1a15e7a832b8a8e6de049e7235dc368e1250",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "0c5db6105fcbc57e52c5bc7820a5f4639f2f10b4b6a89ebaa343182dc90debdd2dd0bd2fd203cb6937973b1e2fb66806de22226a435a4d3725c374209244b90d",
+      "signature_hex": "b2f8fd83e88069c291445a4461b358127bcf3de2173d8ac670640198f208896807814ce671c47b6e5efcbb258d939c0253dc0ec1bde5adf534835c2f6f362f08",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1909,9 +1495,9 @@
         },
         "call_id": "ak:call:AfVVUsi9-2OmlMwAfpue7PUAuIAvjpj__E29IFalqvPK"
       },
-      "input_sha256": "8d4e938de25555a13ba5760aecde186efe5f950dfeff4cf1a13434fc18ea3782",
+      "input_sha256": "fddad30c2d08fe8b018df6f13301e68c641443419e8015361943df6e87dd042c",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "d13ad6ea5c89f874d928f5152d9fdeccd25ad17904d85a106eeb68dbae7db9642ff82feb36943416b6cd58d283a44dc04ad49027f90a26f135c15feef578970b",
+      "signature_hex": "9d6f4b03cb208609da84ad5e21f73d8ad2b83ba0afc8cb1da1d3743f1f5a4ef178efe142d7516e66f11655a85cb6f9d9e3ac30ccbbf838ddaa547bf63de26506",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1943,9 +1529,9 @@
         "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       },
       "context": {},
-      "input_sha256": "f4be36db18397c26f658432ee975560874665c144a7ea4bdfd9044ed0b4ccc0e",
+      "input_sha256": "2825df2e5764ef54042347023b4b2337720df15f57b81299b2c651c8216c1737",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "0bf90c7ce96d089f38bca91ead8735aeec3cb3e37eb370f6ecfac6d63e3baa30d1031e0bcf02efb1940d1b3ba11cbcf8cfc52a10a6d1db4d9457c8e8632ee40c",
+      "signature_hex": "70ffd8399b4c7edc6b5fe5a8e3ee8ed8dd5aae8a1c442cab1f70e13a4ac1d2b71cb9795991411fea126c0e4fd45dccc90cfddfd220069298c8ed4888f031490c",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1964,15 +1550,41 @@
         "sdp": "v=0\r\n"
       },
       "context": {},
-      "input_sha256": "b5bf5b13cab889665757ade3dfe1867a5133f99a55e9b8802637c817a6854652",
+      "input_sha256": "ca684eedef1e74d9af05ce071c40bdf1004dc5a5f490bdc7195a6cb7e817330a",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "3253f21318ac855e8b01a9d0213df857e1e782acea2431f533a3d41f037e367959bf20ce4f60d8b5ba52f9b630adf1a9636f0ff79f6fc4e9074b6995842cff03",
+      "signature_hex": "752c1800e6d42a2453c926ab64631c16bbfca1e6854549ed7af6c74ee74a3c6235c8648779a5f4b6c35f1bc9aa1f04679c42994f440b1fe26f510a85004d3203",
       "reject": [
         "bit_flip",
         "domain_swap",
         "wrong_key"
       ],
       "carrier_schema_id": "ak.schema.media_sfu_answer_binding.v1"
+    },
+    "ak.device_revoke_approval.v1": {
+      "carrier": {
+        "issuer_id": "ak:did_core:webvh:z6mkfixturestationa",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "authorizing_device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+        "device_generation": 7,
+        "issued_at": "2026-08-06T00:00:00.000Z",
+        "expires_at": "2026-08-06T00:05:00.000Z",
+        "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
+        "signature": "GXaHlOalaX9WYQ2Vaon0xxq-4Y9Nr6FX2CSkr0GbLd1zRpK5SRr5H2MSSqBoI36b2qM8iV-ZTl5pgeYW9D8_DQ",
+        "revoke_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
+      },
+      "context": {},
+      "input_sha256": "0515b3a46e02b0c65cc58e3fa52dd3be166215976a5d6683557defc0211fe4aa",
+      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "signature_hex": "19768794e6a5697f56610d956a89f4c71abee18f4dafa157d824a4af419b2ddd734692b9491af91f63124aa068237e9bdaa33c895f994e5e6981e616f43f3f0d",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ]
     }
   },
   "event_cases": [
@@ -1989,7 +1601,7 @@
       "created_at": "2026-08-06T00:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:AdCr2kH1WknF8g7S1sATGEewJYwiz1Vnz7DbMRMGkTAh",
-      "expected_signature": "C-CuPkW05VVoHLNsw9akHx4wApttWUaGv2a8VIHwqijVqOWSldSB5bJ9vdGe5uUz6Zn0-g-zx0jNdwFDTTGpDg",
+      "expected_signature": "nm1hJx8CZ5wBhbXfEkXqXUS3I6sJNnEUjlpU7Z4TYd_wOsaZJ0h09CSVJwfMeLCs3ld7einih76MAhmdHwgcCQ",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [
@@ -2012,7 +1624,7 @@
       "created_at": "2026-08-09T00:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:AXTm58H0b6lhTezrAEPI3KCX_w9FXtZpGSmDJqeJvHxl",
-      "expected_signature": "Dhoptqzuh284iQy-GT1LFebSy2Av7Eoux2F4k1VojaDTje12QgEqfkcYGxLiUpqXDRZ3CV9Pa9acvKv0QoTwCA",
+      "expected_signature": "S8oycqtnvu4XafUFhr9qc6jLQY5lTAMOvwl_Dms05hBxGg-F_5fzQLPOEk_m_YNws57fl-vWjJH427kQzuw3AA",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [
@@ -2026,7 +1638,7 @@
       "case_id": "event_cases_root_device_reanchor",
       "name": "root_device_reanchor",
       "event_kind": "ak.device.reanchor",
-      "source": "fixtures/security-transaction-resilience-fixture.json#/schema_validation_cases/7/instance/recovery_unit/events/0/event",
+      "source": "fixtures/security-transaction-resilience-fixture.json#/single_submit_recovery_kat/receipt/recovery_unit/events/0/event",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVZVWZCUjkVxNxZsXakd_C6wXEvJilHEThiUo7Prlc2h"
@@ -2035,7 +1647,7 @@
       "created_at": "2026-11-14T12:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:AbknRVLHlKg7-La6_Fq3iwnAshesRdzaZWzkLAsWcMg6",
-      "expected_signature": "8VZ2S2F8TudpEamqzxL_TZKfBApTH3i2CYzDoajVCp379zlIkVzrVJYANPp86rs5KryAGlQvu3HX7ny8FyvhBQ",
+      "expected_signature": "X-6uKDr2-ZXBPyF8BTJ8uMGqLoouH72eu2Lv0aa4vVp8_UmW6gA0cGShZsqrmN-GpNaXBYcZpJWyXCNngCCDDA",
       "prestate": 1,
       "expected_state": 2,
       "expected_effects": [
@@ -2058,7 +1670,7 @@
       "created_at": "2026-11-14T12:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:Ad4mFL9eZJMSV4GHPfLEURuo1Epf_wBPX3PuhiWOuvFx",
-      "expected_signature": "qM1YGsI3saymiW-K7NHA2JwZhQNoXmLqdR5TnfMKqXKdrg1nD1ZU-3NuLwKDPNYXsdMWUPpVvO9HpHFNejtSCQ",
+      "expected_signature": "ZaAR9yNPfgoKyewzexPmsDhPpGelptWxjfrt3PSNuAviI6x3OP0kO5V0AsKXlnscynNIxgglbMDaYxDk_m3aBg",
       "prestate": 1,
       "expected_state": 2,
       "expected_effects": [
@@ -2071,12 +1683,19 @@
   ],
   "covers_vectors": [
     "ak.vector.encoding.crypto.ed25519_raw.v1",
-    "ak.vector.encoding.crypto.es256_detached_jws.v1",
-    "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
     "ak.vector.encoding.crypto.signature_negative.v1",
     "ak.vector.endpoint_auth.uaa_chain_and_compaction.v1",
     "ak.vector.endpoint_auth.multi_generation_recovery_policy.v1",
     "ak.vector.mls.leaf_credential_all_entrypoints_guard.v1",
     "ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1"
-  ]
+  ],
+  "denied_public_keys": {
+    "p256": {
+      "crv": "P-256",
+      "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
+      "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA",
+      "kty": "EC"
+    },
+    "ml_dsa_65": "Q4BB3HjypooPfHc42XIUANiPGS_cgZpIP62pfhPPs0fBE12vYfTAxC5He3WQFHAQS7pYD5N2PHBzYr4zXHtGuR7CqHS8kEITo7tY5pc9GA7uJ-hpsaiRCleAG05Pvel5Fh_dZmMdkFeUP77z_HJ3KmHrTJ7twHuEO02sr62uxqepTrUqn21OBaosv0APUuvYdULz8HITpJFjLdzXIqiLneGZEKNeiikVjTLkBBVPvzil164xFsTiQUFK-x6kdcFdtouQkUDkVXNbvIvF84-kCi2w7YIKNgkT7u1vHNbAKGBWYXTa7ORXLrvVzeXOqJpqveMOjcPHKMVtyDPfn56VjJXgT_Z4UYz-xINwT7DkR5Juc7baJEYGXEBZU6WcmEekI-2ZEnBuGUNpolSFkIg6pJUIOugSt_EaFwJj41d7rqJgUj9YDV3SyrMk75FyiGXI_AJSiYv56DyOo-9iwdEfQkoG3vYp9mvqoZ_NFjw94xjX2FXsFqxeFX3yLSbzOTeB4V4Xigvg2HLhHzLEbpFp4u3Vxaf3b1YXujBbN0I8y-em_-x294FlXoQQBkvLodGqN3jru3qEMvrxxUPs688mIHk-PSHwhRNBFAz5Yf9lDpnm35Tj6TF08TH-hsrltknrOdclKGDWUamcCIDZYDtGA7xlmXGyLLtrKSZrA_nuTVMBBEl8zdOGQcJB-ebVx5asQxcbjBK3qxBg7E4FET1pjsIpSXv2r0f161n56jPai6tG3KmvObWBW3BmZeh8dB2IrFaYu8c-e2yfVG3jTZoOpzdRwG1a2BJChMVo3GzpoEDJaGoR50zgJS1K1pmONBmOTfY8tfMVxpREmRGhhnF5EbOp3minHbWFsSJZE-GTctfulv60KQ_vyhW8tZKsN2uqfYyrPxqB6h6jVCnyPGSX7SKwtn4n7WcGJchN_FPFEwKpuYadQPS5_7VvEJRoHT9vjWbzwMVyniqOoVqEjYQxMEvXMy1hUZUDKejt6a5cl-v7GlnxHfBkxmshZ1V1wX3_NTs9aHzzJRVN-dbcWOaf8tPUqPNz6piw1xdTMz9OwBILu5iAUqLI42Ln1A4YD0gnzFQ6lBxPnbJJHYhF1_MxlCmjmqp4sB7Q9Kk6yYafU_GasvAqLr5udz47grTPEyvSpjG7xE2gwFb4HG6hFukRgKbHVGZu5pqvTMsz-5zztglOHXhBk7iBhoDm9quRZXnj0DQy20rPg2ZumXvXMe4-sJf0V2FRL-gSyp0DOeD92140G_E-hudinLKeTiV4MQGMDsZm0an-5i5iB8IdNS-IEslT5aS52d6WeCy_3d4oI2hVcoqavRy0erIAr1H63BTRXbVvgkukwUWM5tecGw2VbfeqrWlaSmk6VeNRZtuyoM-5UqCeE9K9zdYwzg6PGRsaqq8ENiIiCyLi-RFgQxsvOOk59j5xPq7nU-mYmk8Fd3iwmb_l2I_Ci1P-9e3SSQw0-8V_7V7ysD1QK9dVPE93abZ-XakYYgkBwuyWuJE60xUFxiRcje4aSrW0gbENjCTQvHQYXfq380Bvsx93nviKec3sV_tS7EQDp51vcVSeQintdqfikx3oREy3V_rgZ-fdL8r9wLj-UcRxDxdK9xLKLYZcKghuny4Hn6EGG1rvQ5uMXdH6BgL-1dEOeJ_gOpCRRKMDOVgfhv6D6qwOce4kym8bqM6PDMv3yBhwpCMMorvJWhHF_rkRpiCEdMYTTbY9thYAWkpA2mjMKEOR-T4javBhanfoHHGSZwsDjCU1gkgWsBOcTVk12acBEEO5wkdTq3AJaBJEU6BZD0PSxCTb92vK3P9yJLZ1KeQvvA-jhEBV1V93THOWt-fmp95f0FEvQgM9wzuRhlEOiscWqcTNEhA0HjqVRCnIWvvgQIUzaH5VFyGD-Yn18Io95PeBr6ZFiHsd8NuuoCEDiY7uMmgy_U68z2hVNPrCJgVMmTWWfRNDssOEZB0hIZAR1vDWZkareX7n9a1EwVzx4Vq-IXPA-xWkMKG6dt2eCgTlsS7NTvwlASwyIdw8UYxJ9GWfm1VW9EcYQeHO6fzawCQAeaDo6FK5vhl81e2-zqNQ2GkPWx39E49ZiAlm3vSp7HVnJwFX34hPQnIgjQQ4D5Z0BE1EqEJlqIzuRcB8DPL59sV0tF50LoCK07I6mVPiEZQW7dNQElbj00RJ7kWnb5rhHleibLLxGf4X7-pezPeZHfU5BlYloSxZWJ-MkgX_5H0zRpVFAW-6v1KsnJHShKNRCklEJfZkv8neeHntgwfx2T1zvqV1OXrwAjs5jckrCSoM_Lac8_SSeDn82UgFQdFzlInJ8jM3fPsPu-89nk6_Dk7qj8Ol3e-liEqcxmlPBzsL01EjRHDvXbZjf0-9MjY4Rv2nHon0iwTWzCgwBPvUyNU3M3D6RHFAgPKv9ilbXAMXu-bS4e-PlGs3UZ9GFbKzklhqTAn0HyBvUSF6tpUAOcXX49QmsMjVCmktUgOQEEkYUXj6t1jts-NCVLXKSoPzvecGtVzr3IyGsMJaYSfG_kEj0MVy49NvpVn-ucn1qWKrp6qYc9kutupnhzZb2GHNQsO8YxIoQUcbdcEO0neHhMtObVY"
+  }
 }

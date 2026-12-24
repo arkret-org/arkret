@@ -330,6 +330,7 @@
         },
         "backup_kind": "secret_storage",
         "active_series_id": "ak:backup_series:01964137-1000-7000-8000-000000000000",
+        "expected_commit_id": null,
         "series_pointer_revision": "1",
         "previous_series_ids": [],
         "source_commit_ref": {
@@ -373,7 +374,7 @@
           }
         }
       ],
-      "first_expected_error": "$: 'source_ref' does not match any of the regexes: '^x_[a-z][a-z0-9_]{0,63}$'"
+      "first_expected_error": "$: 'source_commit_ref' is a required property"
     },
     {
       "case_id": "key_backup_active_series_full_committed_event_ref_rejected",

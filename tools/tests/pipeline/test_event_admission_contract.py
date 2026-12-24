@@ -206,15 +206,13 @@ class EventAdmissionContractTest(unittest.TestCase):
                     target[parts[-1]] = when["const"] if "const" in when else "account"
                     if "not_const" in when:
                         self.assertNotEqual(target[parts[-1]], when["not_const"])
-                if variant["admission"] == "realm_actor_backup":
-                    event.update(actor_id={"kind":"service","service_id":"ak:did_core:web:manager.example"}, scope_ref={"kind":"realm_control"}, applet_id="fixture")
                 for container in [event, event.get("payload", {})]:
                     actor = container.get("actor_id")
                     if isinstance(actor, dict):
                         if actor.get("kind") == "account":
                             actor["account_id"] = {"principal_id":"ak:did_core:web:alice.example","station_id":"ak:did_core:web:station.example"}
                         elif actor.get("kind") == "realm":
-                            actor["realm_actor_id"] = {"realm_id":"ak:realm:"+"A"*44,"principal_id":"ak:did_core:web:bot.example"}
+                            actor["realm_actor_id"] = {"realm_id":"ak:realm:"+"A"*44,"bot_id":"ak:bot:"+"A"*44}
                         elif actor.get("kind") == "service":
                             actor["service_id"] = "ak:did_core:web:manager.example"
                 for field in when.get("top_level_fields_present", []):

@@ -296,16 +296,14 @@ VALUE_PROJECTION_DERIVATIONS = {
     "call_capture_pending_details",
     "reaction_effective_entries",
     "pin_effective_entries",
-    "realm_actor_accepted_event_ref",
-    "realm_actor_resolution_projection",
-    "realm_actor_profile_id",
-    "realm_actor_profile_value",
-    "realm_actor_recovery_enabled",
-    "realm_actor_recovery_pending",
-    "realm_actor_content_backup_recipient",
-    "realm_actor_content_backup_recipient_ref",
-    "realm_actor_recovered_control_method",
-    "realm_actor_current_control_method",
+    "bot_applet_id",
+    "bot_service_id",
+    "bot_registration_ref",
+    "bot_control_generation",
+    "bot_owner_status",
+    "bot_governance_status",
+    "bot_active_endpoint_keys",
+    "bot_profile",
     # Call state section 4.3 derives the complete axis from frozen accepted
     # prestate, the accepted delta and its actual Commit. Historical issuer
     # keys come from independently verified original material, never payload.
@@ -375,7 +373,7 @@ VALUE_PROJECTION_IDENTITY_SUBJECTS = {
 # permitted -- so it was a derivation no registry row and no prose named.
 # The two successor counters read the frozen pre-state. capabilities.md section
 # on authority-root successor counters fixes both: the write CASes the whole
-# authority-root value by `expected_state_digest`, so the pre-state is frozen
+# authority-root value by `expected_commit_id`, so the pre-state is frozen
 # and the successor has no author-selectable value at all. Each is
 # `checked_add(prestate.<member>, 1)` under the encoding.md section 1 JSON
 # safe-integer ceiling, failing closed on overflow rather than wrapping,
@@ -459,7 +457,7 @@ FIELD_PATH_RE = re.compile(
 # declarations that ever read it were cell subjects, and the typed reducer
 # subjects that replaced them derive object identity from the Event itself
 # rather than by naming an envelope field.
-ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.actor_id.account_id", "envelope.scope_ref.realm_id")
+ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.account_id", "envelope.scope_ref.realm_id")
 
 
 # Envelope fields §9.5.1 names as explicitly forbidden. Called out separately
@@ -555,8 +553,6 @@ KIND_PAYLOAD_RENAME_EXEMPTIONS: dict[str, str] = {
 # object_patch). Adding a new dispatch that doesn't match the last-segment
 # rule MUST add the pair here, forcing reviewer awareness of the rename.
 SHARED_PAYLOAD_DISPATCH: set[tuple[str, str]] = {
-    ("ak.realm.restore", "realm_archive_payload"),
-    ("ak.realm.unfreeze", "realm_freeze_payload"),
     ("ak.strand.archive", "object_lifecycle_payload"),
     ("ak.strand.restore", "object_lifecycle_payload"),
     ("ak.strand.update", "strand_patch_payload"),
@@ -950,10 +946,7 @@ _SUPPLY_CAS_ECHO_RE = re.compile(
 # join-policy.md 7 applicant/reviewer receipts; the recovery terminal receipt
 # is signed by the replacement device's accepted device key (recovery-receipt
 # .schema.json signature_proof forbids service keys) and that same device is the
-# issue_recovery_completion_grant caller. The security-rotation local commit is
-# likewise authored from the returned transaction coordinates plus client-local
-# device/time state and authenticated by the enclosing client_step_attestation;
-# it is not third-party material for which a server supply surface is owed.
+# issue_recovery_completion_grant caller.
 # Entries are schema identities: a $defs name or a bare-file schema path.
 _SUPPLY_CALLER_SIGNED_SCHEMAS = frozenset(
     {
@@ -967,11 +960,6 @@ _SUPPLY_CALLER_SIGNED_SCHEMAS = frozenset(
         # DID epoch evidence (applet-schema, installation authoring).
         "registration_event",
         "keypackages_claim_service_binding",
-        # The compensation executor assembles this closed transport-only
-        # carrier from its own signed delegation plus the terminal failure
-        # certificate already held by the failed join workflow. It is not a
-        # server-state echo and no separate read endpoint can produce it.
-        "membership_compensation_evidence",
         "schemas/recovery-receipt.schema.json",
     }
 )

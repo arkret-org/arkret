@@ -576,8 +576,7 @@
         "vector_evidence": {
           "vectors": [
             "ak.vector.search.surface_separation_no_plaintext_leakage.v1",
-            "ak.vector.webrtc.media_plaintext_downgrade.v1",
-            "ak.vector.realm_actor.content_backup.v1"
+            "ak.vector.webrtc.media_plaintext_downgrade.v1"
           ],
           "decision_points": [
             {
@@ -605,23 +604,6 @@
                 {
                   "fixture_ref": "fixtures/webrtc-media-plaintext-fixture.json",
                   "case_id": "no_media_key_is_published_on_any_of_the_three_refusals"
-                }
-              ]
-            },
-            {
-              "id": "native_archive_recipient_is_manager_only_and_publication_is_not_faked_by_local_freeze",
-              "requirement": "Native RealmActor root-only Device publication uses accepted original recipient/authority and exact scope series with real HPKE/Ed. The private archive key stays in an independent manager-only capability; no fake Account/PCR or local-freeze-as-PUT. Canonical vectors prove byte/shape/source refusal; real physical PUT, storage/import completeness and process isolation require separate runtime/data-flow audit evidence.",
-              "vectors": [
-                "ak.vector.realm_actor.content_backup.v1"
-              ],
-              "required_case_refs": [
-                {
-                  "fixture_ref": "fixtures/realm-actor-content-backup-fixture.json",
-                  "case_id": "native_archive_recipient_requires_original_independent_private_key"
-                },
-                {
-                  "fixture_ref": "fixtures/realm-actor-content-backup-fixture.json",
-                  "case_id": "native_local_freeze_needs_verified_reference_admission_before_publication"
                 }
               ]
             }
@@ -1302,7 +1284,6 @@
     "ak.profile.sidecar.v1",
     "ak.profile.agent_participation_policy.v1",
     "ak.profile.direct_conversation_repair.v1",
-    "ak.profile.membership_join_compensation.v1",
     "ak.profile.mimi_interop.v1",
     "ak.profile.sovereign_client.v1",
     "ak.profile.webrtc_media.v1",
@@ -1397,7 +1378,6 @@
     "ak.profile.hash.blake3.v1"
   ],
   "signature_extension_profiles": [
-    "ak.profile.signature.ecdsa_p256.v1",
     "ak.profile.signature.pqc.v1"
   ],
   "kem_extension_profiles": [
@@ -1456,7 +1436,6 @@
     "ak.profile.sidecar.v1": "server",
     "ak.profile.agent_participation_policy.v1": "server",
     "ak.profile.direct_conversation_repair.v1": "server",
-    "ak.profile.membership_join_compensation.v1": "server",
     "ak.profile.mimi_interop.v1": "interop",
     "ak.profile.webrtc_media.v1": "gateway",
     "ak.profile.personal_node.v1": "admin",
@@ -1477,7 +1456,6 @@
     "ak.profile.hash.blake3.v1": "interop",
     "ak.profile.kem.hybrid_xwing.v1": "admin",
     "ak.profile.hpke.p256.v1": "admin",
-    "ak.profile.signature.ecdsa_p256.v1": "admin",
     "ak.profile.signature.pqc.v1": "admin",
     "ak.profile.mls_ciphersuite.chacha20poly1305.v1": "interop",
     "ak.profile.mls_ciphersuite.pq_auth.v1": "interop",
@@ -1682,8 +1660,7 @@
         "ak.schema.security_transaction.v1",
         "ak.schema.recovery_receipt.v1",
         "ak.schema.recovery_completion_attestation.v1",
-        "ak.schema.key_backup.v1",
-        "ak.schema.backup_series_erase_confirmation.v1"
+        "ak.schema.key_backup.v1"
       ],
       "required_fixtures": [
         "security-transaction-resilience-fixture.json"
@@ -1711,11 +1688,6 @@
         {
           "direction": "consume",
           "operation_id": "ak.self.security_transaction.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.self.security_transaction.command.continue.v1",
           "binding_kind": "http_json"
         }
       ]
@@ -2010,10 +1982,10 @@
           "lifecycle": "independent_no_cascade_live_topic_refs_include_archived_chats",
           "space_metadata_plaintext_schema_ref": "schemas/space.schema.json#/$defs/space_metadata",
           "forbidden_space_kind_reason": "direct_conversation_space_forbidden",
-          "topic": "strand_topic_whole_set_or_unset_with_required_expected_state_digest",
+          "topic": "strand_topic_whole_set_or_unset_with_required_expected_commit_id",
           "topic_current": "strand_current_only_no_board_position_or_relation",
           "topic_parent": "root_in_same_realm",
-          "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_state_digest"
+          "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_commit_id"
         },
         "personal_watch_contract": {
           "action": "ak.strand.watch.set",
@@ -2391,7 +2363,6 @@
         "constraint-evaluation-fixture.json",
         "temporal-session-budget-fixture.json",
         "current-cas-failure-read-boundary-fixture.json",
-        "expected-state-digest-kat-fixture.json",
         "detached-object-signature-kat-fixture.json",
         "visibility-policy-fixture.json",
         "producer-allocated-identity-fixture.json",
@@ -2924,7 +2895,6 @@
         "keypackage-recipient-claim-read-fixture.json",
         "mls-creator-bootstrap-recovery-fixture.json",
         "mls-roster-authority-fixture.json",
-        "content-backup-source-fixture.json",
         "mls-governance-binding-closure-fixture.json"
       ],
       "optional_extensions": [
@@ -3273,11 +3243,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.peer.mls.first_leaf.command.reconcile.v1",
           "binding_kind": "http_json"
         },
@@ -3608,11 +3573,6 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.security_transaction.command.continue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.self.security_transaction.command.create.v1",
           "binding_kind": "http_json"
         },
@@ -3734,7 +3694,6 @@
         "keypackage-recipient-claim-read-fixture.json",
         "mls-creator-bootstrap-recovery-fixture.json",
         "mls-roster-authority-fixture.json",
-        "content-backup-source-fixture.json",
         "identity-recovery-kdf-fixture.json",
         "recovery-transcript-fixture.json",
         "mls-governance-binding-closure-fixture.json",
@@ -3742,7 +3701,6 @@
         "read-receipt-scope-policy-fixture.json",
         "signal-sequence-high-water-fixture.json",
         "signal-batch-results-fixture.json",
-        "realm-actor-content-backup-fixture.json",
         "long-text-content-fixture.json",
         "redaction-fixture.json",
         "space-rank-rebalance-fixture.json",
@@ -4478,8 +4436,7 @@
         }
       ],
       "required_event_kinds": [
-        "ak.realm.asset_privacy_policy",
-        "ak.realm.media_service"
+        "ak.realm.settings.update"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -4866,8 +4823,7 @@
         "ak.schema.event_payload.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json",
-        "realm-actor-content-backup-fixture.json"
+        "privacy-security-fixture.json"
       ],
       "optional_extensions": [],
       "feature_discovery": {
@@ -5218,13 +5174,10 @@
         "ak.strand.update",
         "ak.strand.archive",
         "ak.strand.restore",
-        "ak.sidecar.solo.begin",
         "ak.sidecar.context.attach",
         "ak.message.create",
         "ak.sidecar.exchange.control",
-        "ak.sidecar.audience.confirm",
-        "ak.sidecar.permission.set",
-        "ak.sidecar.endpoint.confirm"
+        "ak.sidecar.permission.set"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -5373,72 +5326,6 @@
         "unsupported_optional": "keep the stable binding suspended and fail closed"
       }
     },
-    "ak.profile.membership_join_compensation.v1": {
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.events.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.peer.events.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.command.consume.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_event_kinds": [
-        "ak.member.state",
-        "ak.mls.commit"
-      ],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.principal_operations.v1",
-        "ak.schema.service_operation_dtos.v1"
-      ],
-      "wire_contract_refs": [
-        "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission",
-        "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission"
-      ],
-      "required_fixtures": [
-        "peer-event-submit-semantic-union-fixture.json"
-      ],
-      "optional_extensions": [],
-      "authority_source": "ak.authority.mls_join_timeout_compensation.v1",
-      "actions": {
-        "self_join": "ak.member.compensate.leave"
-      },
-      "single_use_contract": [
-        "target_signed_timeout_authorization_exact",
-        "admission_and_join_event_exact",
-        "current_governor_and_continuous_handoff",
-        "current_positive_provenance_is_original_join_event",
-        "deadline_reached",
-        "no_admitted_add_and_no_active_leaf",
-        "destination_single_use_cas",
-        "superseded_membership_is_terminal_without_write",
-        "committed_replication_excludes_private_material"
-      ],
-      "feature_discovery": {
-        "required": [
-          "accepted_at_membership_compensation_single_use"
-        ],
-        "unsupported_optional": "leave the failed join operation pending cleanup; never synthesize authority"
-      }
-    },
     "ak.profile.mimi_interop.v1": {
       "enforcement_phases": [
         "conformance",
@@ -5576,7 +5463,7 @@
       "required_event_kinds": [
         "ak.capability.grant",
         "ak.capability.revoke",
-        "ak.realm.policy_bundle"
+        "ak.realm.settings.update"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -5659,10 +5546,7 @@
       "required_event_kinds": [
         "ak.realm.create",
         "ak.realm.profile",
-        "ak.realm.policy_bundle",
-        "ak.realm.join_rule",
-        "ak.realm.history_access",
-        "ak.realm.discovery",
+        "ak.realm.settings.update",
         "ak.realm.organization",
         "ak.invite.create",
         "ak.invite.accept",
@@ -5794,7 +5678,7 @@
         "ak.profile.webrtc_media.v1"
       ],
       "required_event_kinds": [
-        "ak.realm.media_service",
+        "ak.realm.settings.update",
         "ak.call.state"
       ],
       "rejected_event_kinds": [],
@@ -5874,7 +5758,7 @@
         "ak.profile.media_service_binding.v1"
       ],
       "required_event_kinds": [
-        "ak.realm.media_service",
+        "ak.realm.settings.update",
         "ak.call.state"
       ],
       "rejected_event_kinds": [],
@@ -5921,7 +5805,7 @@
         "ak.profile.media_service_binding.v1"
       ],
       "required_event_kinds": [
-        "ak.realm.media_service",
+        "ak.realm.settings.update",
         "ak.call.state"
       ],
       "rejected_event_kinds": [],
@@ -7118,25 +7002,6 @@
           "kem.hybrid_xwing"
         ],
         "unsupported_optional": "do not claim ak.profile.kem.hybrid_xwing.v1 unless this build implements and tests the declared profile"
-      }
-    },
-    "ak.profile.signature.ecdsa_p256.v1": {
-      "description": "Optional ES256 detached-JWS interoperability suite.",
-      "enforcement_phases": [
-        "build",
-        "conformance"
-      ],
-      "operation_requirements": [],
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [],
-      "required_fixtures": [],
-      "optional_extensions": [],
-      "feature_discovery": {
-        "required": [
-          "signature_suite.ECDSA-P256-SHA256"
-        ],
-        "unsupported_optional": "do not claim ak.profile.signature.ecdsa_p256.v1 and reject ES256 proofs as unsupported"
       }
     },
     "ak.profile.signature.pqc.v1": {

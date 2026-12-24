@@ -114,19 +114,6 @@ def outcome(branch, a):
         if a["branches"] != 1:
             return "schema_rejected"
         return "creation_required_with_next_founding_input_only"
-    if branch == "membership_compensation":
-        if a.get("branch", "internal") not in ("peer", "internal") or not a.get("timeout", True) or not a.get("commit", True):
-            return "schema_rejected_zero_writes"
-        if a.get("replay"):
-            return "original_outcome_no_second_write"
-        if (not a.get("verified", True) or a.get("add") or a.get("admission", "A") != "A"
-                or not a.get("joined", True) or a.get("join", "J1") != "J1"):
-            return "membership_compensation_conflict_zero_writes"
-        if a.get("handoff") and a["governors"][-1] != a["governors"][0]:
-            return "current_governor_only_disposes_claimed_keypackage_once"
-        if a["branch"] == "peer":
-            return "source_fact_materialized_once_without_resigning_or_fanout"
-        return "one_authority_commit_and_single_use_claim_atomically"
     raise ValueError(branch)
 
 

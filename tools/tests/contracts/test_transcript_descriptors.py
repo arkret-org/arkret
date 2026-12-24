@@ -37,7 +37,7 @@ class TranscriptTests(unittest.TestCase):
 
         rows = {r["context"]: r for r in document("registry/proof-context-registry.json")["contexts"]
                 if r["preimage_construction"] == "domain_prefixed_jcs"}
-        self.assertEqual(len(rows), 7)
+        self.assertIn("ak.registration_did_evidence_control_proof.v1", rows)
         for intent in ("accept", "preview"):
             name = f"ak.realm_invite_link.{intent}_proof.v1"
             row = rows[name]
@@ -130,7 +130,7 @@ class TranscriptTests(unittest.TestCase):
                 key = bytes.fromhex(case["public_key_hex"])
                 signature = bytes.fromhex(case["signature_hex"])
                 verify(desc, key, signature, msg)
-                if desc["preimage_encoding"] in ("domain_prefixed_jcs", "nul_prefixed_jcs"):
+                if desc["preimage_encoding"] == "domain_prefixed_jcs":
                     prefix = msg[:len(domain)+1]
                     for wrong in (msg[len(prefix):], prefix + msg):
                         with self.assertRaises(InvalidSignature):

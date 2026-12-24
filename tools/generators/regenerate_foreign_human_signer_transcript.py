@@ -24,7 +24,7 @@ def build_transcript():
  source=next(c for c in data['cases'] if c.get('name')=='strand_object_id_is_retyped_event_id')
  body=json.loads(source['digest_preimage_canonical_bytes_utf8']);body['created_at']=T;body['payload']['object']['created_at']=T;digest=sha(body);_,eid=derive(1,digest.split(':')[1])
  binding={'context':'ak.event_proof.v1','event_digest':digest,'actor_id':body['actor_id'],'verification_method':HUMAN_VM,'created_at':T}
- event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':b64u(sign_ed25519(b64u(KEY_B_SEED),jcs(binding)))})
+ event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':b64u(sign_ed25519(b64u(KEY_B_SEED),b"ak.event_proof.v1\n" + jcs(binding)))})
  old=json.loads(FIXTURE.read_text())['positive_case']['resolved_key'];key=copy.deepcopy(old);key['public_key_base64url']=public_key(KEY_B_SEED)
  bundle_id='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
  fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z','endpoint_bundle_id':bundle_id}

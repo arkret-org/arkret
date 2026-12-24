@@ -22,7 +22,7 @@ python tools/artifact_pipeline.py check
 
 ## 2. 跟踪签名的真实字节
 
-打开 [签名向量](../../artifacts/fixtures/crypto-signature-fixture.json)：`vectors` 给出绑定对象、Canonical JSON、protected header、公开测试密钥和 detached JWS；`domain_separation_kats` 给出六类实际宿主对象及其 LF 域前缀。签名前先移除合同指定的签名字段，再按 [编码规则](../conformance/encoding.md) 形成字节，不要把 JSON 文本的显示顺序当作签名输入。
+打开 [签名向量](../../artifacts/fixtures/crypto-signature-fixture.json)：`vectors` 给出绑定对象、Canonical JSON、公开测试密钥和 Ed25519 裸签名；`domain_separation_kats` 给出六类实际宿主对象及其 LF 域前缀。签名前先移除合同指定的签名字段，再按 [编码规则](../conformance/encoding.md) 形成字节，不要把 JSON 文本的显示顺序当作签名输入。
 
 ```sh
 python -m unittest tools.test_domain_signature_kats

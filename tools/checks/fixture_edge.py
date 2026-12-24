@@ -280,10 +280,10 @@ def edge(row, compare):
             counts = [n + int(gate == "allow" and found) for gate, found, n in data["attempts"]]
             actual = dict(counts=counts, expired=[n >= 10 for n in counts],
                           lookup=[gate == "allow" for gate, _, _ in data["attempts"]])
-        case "per_stream_window_start_basis":
-            return sum(compare("verified_window_start_without_basis" if position == 0 else
-                               "verified_window_start" if proven else "preview_only_for_that_stream_only",
-                               expected[k]) for k, (position, proven) in data.items())
+        case "per_stream_isolation":
+            return sum(compare("freeze" if fork else
+                               "install" if signed and (not gap or limited) else "isolate",
+                               expected[k]) for k, (signed, gap, limited, fork) in data.items())
         case "stream_scan_permitted_range_paging":
             for name, (direction, cursor) in data["queries"].items():
                 values = list(range(data["floor"], data["head"] + 1))

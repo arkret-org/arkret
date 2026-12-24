@@ -57,7 +57,7 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
             "ciphertext": self.vector["ciphertext_base64url"],
         }
 
-    def test_five_field_envelope_and_six_field_context_digest_kat(self) -> None:
+    def test_five_field_envelope_and_five_field_context_digest_kat(self) -> None:
         envelope = self.valid_envelope()
         self.assertTrue(self.validator.is_valid(envelope))
         self.assertEqual(
@@ -65,7 +65,7 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
             self.vector["expected_digest"],
         )
 
-        # Missing encryption_profile, extra 6th member, missing protection, or inner duplicate scheme all fail.
+        # Missing encryption_profile, extra 6th member, missing root, or inner duplicate scheme all fail.
         missing_scheme = copy.deepcopy(envelope)
         del missing_scheme["encryption_profile"]
         self.assertFalse(self.validator.is_valid(missing_scheme))
@@ -73,9 +73,9 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
         sixth_member = {**copy.deepcopy(envelope), "reconstructed_header": {}}
         self.assertFalse(self.validator.is_valid(sixth_member))
 
-        missing_protection = copy.deepcopy(envelope)
-        del missing_protection["encryption_context"]["protection"]
-        self.assertFalse(self.validator.is_valid(missing_protection))
+        missing_root = copy.deepcopy(envelope)
+        del missing_root["encryption_context"]["root_ref"]
+        self.assertFalse(self.validator.is_valid(missing_root))
 
         inner_dup_scheme = copy.deepcopy(envelope)
         inner_dup_scheme["encryption_context"]["encryption_profile"] = (

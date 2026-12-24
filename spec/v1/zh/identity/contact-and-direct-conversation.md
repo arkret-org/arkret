@@ -92,11 +92,11 @@ HTTP 请求 MUST 仅通过 `Idempotency-Key` 请求头标识此次提交。请�
 
 ### 2.1 有界 admission slot 与成立
 
-source **MUST** 在 holder／peer／trust-domain 的锁定 slot 内串行选择 normal、glare 或 reject，exact request 只消费一次。当前 slot 保存本方操作 head/revision、当前 exact 请求及消费选择；**MUST NOT** 构造或读取历轮 Contact Event 前缀。旧 exact 请求终局与审计独立索引，重试可查原结果，不逐轮扫描。slot 消费状态不另建双方共享序号。
+本站在 (trust_domain_id, holder, peer) 槽锁内串行检查真实方向 head、revision、请求与消费终局。每条请求只能消费一次，精确重试回放原结果。双方并发请求时，按完整 ActorId 的 RFC 8785 JCS 无符号字节升序令 A < B。A 站已有未消费的 A → B 时，保持该槽不变，对 B → A 返回 `409 cas_conflict`、`reason_code=outgoing_higher_priority_request_active`、`recovery_class=resync_state_and_rebase`。拒绝按精确 event_id 耐久去重，重放不得安装为入站、误清后续轮次或翻转既定终局。
 
-normal 接受的线性化点必须证明 responder 无 outgoing request，并消费 exact incoming request／source receipt。glare 仍需两个确认请求及双方各自的确切并发观察，不能只凭两个 receipt、到达先后或墙钟。每张 glare attestation 签发时，source **MUST** 在同一事务耐久固定对同一对请求选择 glare；以后不得改 normal/reject。单方 attestation 不授权，双向齐备且匹配才成立。原 `glare_finalize` 是唯一相应 carrier，无新跨站两阶段提交／超时 winner。
+B 站不得凭错误回执猜测胜方或改变已接纳出站事实。收到 A 的原签请求与 request_acceptance_receipt 后，验签并在槽锁内核对双方身份、信任域、方向修订与前驱，安装精确待响应入站候选。B 本人签署接受或拒绝时须绑定该请求 ID 与受理回执摘要，前驱仍为 B 自己的出站请求，revision 加一。B 站在提交响应和回执的同一事务内将未消费的败方出站槽终结为 `superseded_by_incoming_response`。无本方出站时同样依据本方真实 head 续接。
 
-normal 已消费后的迟到 reverse request 不改判 glare。glare 未齐时本方仍 pending_outgoing，不改成可 respond/reject 的 pending_incoming；双向成立不合成 holder accepted Event。normal requester 取得接受依据也不合成新本方操作，其当前操作 head 仍是自己的 request。
+A 站只在原请求仍可消费时确认对应响应。若已撤回或关闭，拒绝过期响应，B 经认证刷新重建基线。迟到反向请求不得覆盖已消费终局。关系成立必须取得请求、接受双方原签与匹配源回执，请求方不合成接受事件。
 
 ### 2.2 唯一摘要前像
 
@@ -116,29 +116,11 @@ request_acceptance_receipt_digest = SHA256(JCS(exact_signed_receipt))
 ```text
 normal = {kind:"normal", sorted_pair_member_ids,
           request_event_id, request_acceptance_receipt_digest}
-glare = {kind:"glare", sorted_pair_member_ids,
-         requests:[{request_event_id,request_acceptance_receipt_digest}, ...]}
 contact_round_id = H("ak.contact.round.v1", contact_round)
 ```
 
-`sorted_pair_member_ids` 恰含两个不同完整 ActorId，按 unsigned RFC8785 JCS bytes 严格升序。glare 恰含两项，按完整 typed request_event_id 的 UTF-8 unsigned bytes 严格升序，**不得**解码 digest 后比较、按 receipt digest 或 object JCS 排序。接收端 **MUST** 拒绝乱序／重复输入，不先排序修补。normal founder 取 responder，glare 取 requests[0] 的原完整 author。
+`sorted_pair_member_ids` 恰含两个不同完整 ActorId，按 unsigned RFC8785 JCS bytes 严格升序。接收端 **MUST** 拒绝乱序／重复输入，不先排序修补。首次成立轮次的 responder 为 founder。
 
-```text
-outgoing_slot_absence_transcript = {
-  trust_domain_id, sorted_pair_member_ids, request_slot_owner,
-  contact_round_id, request_event_id, revision,
-  predecessor_event_id?, observed_at, outgoing_request_state:"absent"
-}
-outgoing_slot_absence_digest = H("ak.contact.no_outgoing_slot.v1", transcript)
-glare_unconsumed_slot_transcript = {
-  trust_domain_id, subject_actor_id, peer_actor_id, contact_round_id,
-  request_event_id, revision, request_receipt_digests,
-  observed_at, slot_state:"glare_selected"
-}
-unconsumed_slot_checkpoint = H("ak.contact.glare_unconsumed_slot.v1", transcript)
-```
-
-normal revision/predecessor 指 responder 本次已确认接受操作，观察与 receipt accepted_at 相同；source 在该事务保存 exact core。glare revision/request_event_id 指 subject 已确认的原 request，证明选取时不增加本方操作版本。两张 glare 分别 subject→peer，issuer 是该 subject 合法 Station，request_receipt_digests 顺序与 round 的 requests 一致；同站两账号也不能按 issuer 集合去重。两种观察均无累计 Event 数组；known-answer vectors 见 [Contact KAT](../../artifacts/fixtures/contact-round-kat.json)。
 
 ### 2.3 原 producer、历史来源和窄确认
 
@@ -173,27 +155,21 @@ lineage 或 self outcome 时，各处 descriptor 必须逐字相同。
 `accepted_at` 是源业务 slot 的真实确认线性化时刻，不是稍后 completion 签发时刻，也不机械复制任意 StreamCommit
 时间。源事务必须在同一确切 slot 观察点固定 receipt core；normal 分支的 absence core `observed_at`、其
 commitment 与 receipt 的 `accepted_at` 一致。延后签名按该历史时点的已授权 assertion key 签发，旧 key
-缺失时等待恢复实际 custody，不能改 timestamp、重判 normal/glare 或用新 key 倒签。lineage 与 current proof
+缺失时等待恢复实际 custody，不能改 timestamp、重判 normal 或用新 key 倒签。lineage 与 current proof
 各自按真实签发时点验证 key，且 current head 必须是该方向实际已确认 current，不要求接收者重放全部中间后继。首次耐久终局一经固定，所有
 重试返回相同 receipt/round/bytes。
-
-`glare_concurrency_attestation` 同理签 `subject_actor_id: ActorId`、`peer_actor_id: ActorId` 与
-`issuer_id: DidCoreId`。两张 attestation 必须分别是 `p0 -> p1` 与 `p1 -> p0`，issuer 必须是 subject 在
-`observed_at` 已接受的 Station service authority；同 core 异 Station与同 Station双账号均按完整 ActorId 独立判定，
-必须按完整 ActorId 判定，不接受只含 `did_core_id` 的形态。
 
 
 ### 2.4 peer carrier 与只读 current_refresh
 
 `ContactCurrentProof.issued_at` 按 `ak.time_tolerance.contact_current.v1` 核对，必须严格早于 `cache_expires_at` 才可消费。
 跨站操作证据的 `accepted_at` 及 `source_signature.created_at` 分别按 `ak.time_tolerance.contact_operation.v1`、
-`ak.time_tolerance.contact_source_signature.v1` 核对。并发证明的 `observed_at` 及 `signature.created_at` 分别按
-`ak.time_tolerance.glare_concurrency.v1`、`ak.time_tolerance.glare_signature.v1` 核对。
+`ak.time_tolerance.contact_source_signature.v1` 核对。
 历史操作原件不以今日时钟淘汰，轮次关闭、撤回及已知撤销仍立即阻断新授权。
 
 本人写入的成功应答只含 `status`、`operation_kind` 及分支投影。request、response、reject 均返回 `acceptance_receipt_digest`，即含原签的对应受理回执 JCS 的 SHA-256（小写十六进制带 `sha256:` 前缀）。response、scope_update、tombstone 同时或单独返回受理时同一事务冻结的 `head_event_id` 与 `revision`。重试返回首次投影。本站在首次成功前须持久化原签材料，申诉、跨站同步和授权验证仍须取得完整原件。此应答禁止嵌入完整回执、lineage 或 current_proof，不能充当跨站授权证据。
 
-`ak.peer.contact.command.submit.v1` 是唯一闭合 carrier：五类原 signed Event＋对应 receipt／lineage、glare_finalize，以及 current_refresh。它 **MUST NOT** 承载 Realm Event 或 DM binding。原件保持原 bytes，peer Message Signature 只认证传输。成功事件结果使用 Event mirror receipt；glare/current_refresh 使用 request-kind 绑定的 control receipt，不能伪造另一 Event mirror receipt。其 control_material_digest 为 `H("ak.peer-contact.control-result.v1",{request_digest,state_kind,glare_concurrency_attestation?,current_proof?,material?})`，覆盖实际返回的全部相应成员，省略的成员整体缺席。
+`ak.peer.contact.command.submit.v1` 是唯一闭合 carrier：五类原 signed Event＋对应 receipt／lineage，以及 current_refresh。它 **MUST NOT** 承载 Realm Event 或 DM binding。原件保持原 bytes，peer Message Signature 只认证传输。成功事件结果使用 Event mirror receipt；current_refresh 使用 request-kind 绑定的 control receipt，不能伪造另一 Event mirror receipt。其 control_material_digest 为 `H("ak.peer-contact.control-result.v1",{request_digest,state_kind,current_proof?,material?})`，覆盖实际返回的全部相应成员，省略的成员整体缺席。
 
 current_refresh 的身份、输入／输出、预算与安装合同见 §3.2。旧 proof_refresh、prior_mirror_receipt 前置、continuity_checkpoint 分支及其操作不再定义。request introduction_evidence 仍按 `H("ak.contact.introduction-evidence.v1", exact_introduction_evidence)` 匹配签入 Event 的 digest；缺件不生成可回应或授权投影。
 
@@ -211,7 +187,7 @@ scope 是 `granted_to_peer_scopes[]` 的完整替换；首次 request／normal a
 
 source 本人拒绝／撤回／纯收窄从真实本地 current 确认，不等待对端 fresh 或同意；扩大或接受及新 DM founding 仍核当次所需 fresh current，混合收窄和扩大按扩大要求。已有 binding 的 ordinary send 可用已验证实例与已知关闭，不因查询 lease 过期强制 source 在线或伪造 revoke。初次缺必要证据仍不能授权；membership／device／MLS／实际 action gates 保持。离线未知方沿耐久投递与恢复收敛，不保证全球瞬时撤回。
 
-self list 的 accepted row **MUST** 带 next_prepare_input `{contact_round_id,revision,predecessor_event_id}`：revision 为下一次本方生命周期操作版本，predecessor 为本方真实 head，客户端原样回传。pending／rejected／expired／tombstoned 不带该 cursor。normal requester 与 glare 的首个后继从其原 request head 接续，不合成 revision 1 accepted。pending_incoming 只对 exact holder 提供原 request_event_id 和 exact message；respond/reject 逐字绑定该 incoming proposal。陈旧输入拒绝且零新增效果，客户端重读，不猜版本／前驱。
+self list 的 accepted row **MUST** 带 next_prepare_input `{contact_round_id,revision,predecessor_event_id}`：revision 为下一次本方生命周期操作版本，predecessor 为本方真实 head，客户端原样回传。pending／rejected／expired／tombstoned 不带该 cursor。normal requester 的首个后继从其原 request head 接续，不合成 revision 1 accepted。pending_incoming 只对 exact holder 提供原 request_event_id 和 exact message；respond/reject 逐字绑定该 incoming proposal。陈旧输入拒绝且零新增效果，客户端重读，不猜版本／前驱。
 
 profile 沿既有共享 Realm 授权查询，不因 Contact accepted 获得 PCR 或任意 profile 读取权。客户端核本人 draft 意图，Station 核 mirror 原签／源确认并 CAS 耐久保存；镜像不进入 receiver canonical Realm Event store。移出 pending_incoming 后不再在列表展示申请附言，无权主体保持 opaque failure。
 
@@ -222,8 +198,7 @@ profile 沿既有共享 Realm 授权查询，不因 Contact accepted 获得 PCR 
 Contact 的 admission slot、contact round、每条完整 holder／peer／domain 的操作 current、已验证的对端 mirror 与列表折叠，
 全部是 **holder Station 的私有服务状态**，不是靠重放本 Realm 已提交 Event 得到的 Realm current state。
 理由是结构性的：§2 的 `contact_round_id` 由 source-signed acceptance receipt 的摘要决定，而该 receipt 的 core
-成员（`accepted_at`、`issuer_id`）没有一个进入 Event 流；glare 分支还需要
-对端的 request 与 receipt，而本节已规定 mirror **MUST NOT** 推进 reducer。
+成员（`accepted_at`、`issuer_id`）没有一个进入 Event 流，而本节已规定 mirror **MUST NOT** 推进 reducer。
 
 因此 `ak.contact.requested` / `rejected` / `accepted` / `scope.update` / `tombstone` 五条 kind 在
 `contract-registry.json` 中 `reducer_input` 为 `false`，其真实耐久效果登记在 canonical `service_contracts` 的
@@ -235,7 +210,7 @@ Contact 的 admission slot、contact round、每条完整 holder／peer／domain
   事实必须足以在重启后重建同一份列表。
 - 这些材料依旧 **MUST NOT** 进入接收方 canonical Event store，也 **MUST NOT** 推进 reducer、StreamCommit 或
   authority-commit checkpoint。
-- `glare_finalize` 与 `current_refresh` 没有 signed Event，它们是 carrier operation；实现 **MUST NOT** 为此新增
+- `current_refresh` 没有 signed Event，它们是 carrier operation；实现 **MUST NOT** 为此新增
   non-Event 的 Realm reducer producer，也不扩 `state_writes[]`。
 - 不得为提高登记覆盖率而给这五条 kind 造一个正文从未命名的 current state family。
 
@@ -245,7 +220,7 @@ current_refresh 是只读分支，required 输入为 kind、新 `Idempotency-Key
 
 来源从同一真实 durable cut 返回 `contact_current_material`：本方 exact head_operation、current_proof、最多5项当前 scope_grants、至多5项请求的 exact historical_intervals，以及已存在的 initial_identity／round_evidence；round_evidence 存在时必须同时携本轮全部确切原签 round_events（1～3项）。每项历史 interval 也携其 round_events，不能只给 source receipt 而缺失另一参与者的原签意图。current proof refs、原 producer、source receipt 和实例逐项匹配；历史 interval 由本次 source result 认证其在 cut 的完整关闭边界。未首次成立时不得伪造 root，pending/reject 不携未来 round；新 pending 附旧轮成立／关闭时仍只属于旧轮。可授权结果须有完整本轮，关闭或明确非授权事实可以独立安装，不得把缺字段解释为 accepted。
 
-当前 root basis 含原首次 Event(s)／receipts／normal或glare依据，是 unsigned deterministic 对象，不另签新 root 证书。来源只能刷新自己方向；转交另一方向必须保留原 issuer／原有效期，不能用本次 response 时间续期。所需双方 fresh 分别认证；固定历史凭据无需首次 lease 至今 fresh。
+当前 root basis 含原首次 Event(s)／receipts／请求与响应依据，是 unsigned deterministic 对象，不另签新 root 证书。来源只能刷新自己方向；转交另一方向必须保留原 issuer／原有效期，不能用本次 response 时间续期。所需双方 fresh 分别认证；固定历史凭据无需首次 lease 至今 fresh。
 
 完整请求与响应的 canonical JSON 各 **MUST NOT** 超过 2 MiB，历史实例最多5个；current scope 恰属于既有5值 enum，唯一按 scope 排序且不重复。正文超限使用 payload_too_large；历史实例项数超限使用 limit_exceeded，缺件保持既有 deferred／暂不可用，不截断成可授权成功。无全轮枚举、continuity export、通用 snapshot 或第二恢复 authority。
 
@@ -305,28 +280,26 @@ handle、display name、设备 ID、endpoint、Realm ID、Strand ID 与 Contact 
 ```text
 founder(contact_round) =
     normal 分支 -> sorted_pair_member_ids 中不等于 request_event_id 之 author/requester 的那一方（即 responder）
-    glare  分支 -> requests[0].request_event_id 之 author/requester
 ```
 
-- **唯一创世治理站围栏 `G_0` 与双端参与者创世授权（normative）**：为消除 `glare` 字典序落到离线方或 `normal` 断网造成的 `awaiting_founder` 死锁，在 `human↔human` 与 `Agent↔第三方` 分支中，将**“哪台 Station 终身担任唯一治理站 `G_0` 并持有 `(trust_domain_id, pair_key)` 单机不可逆槽位锁”**与**“两位已双向同意的参与者 `{p0, p1}` 谁先执笔提交创世单元至 `G_0`”**解耦：任意一方 `{p0, p1}` 均可构造并提交 4-Event 创世单元至 `G_0`（同站直接 `POST /_arkret/self/events`；外站 `H_other != G_0` 先交本账号站 `H_other`，由 `H_other` 经 `POST /_arkret/peer/events` 的 `authority_forward.direct_conversation_founding_forward` 转发至 `G_0`）。`controller↔自己的 owned Agent` 分支仍保持 `founder = controller` 唯一执笔不变。
+- **唯一创世治理站围栏 `G_0` 与双端参与者创世授权（normative）**：为消除 `normal` 断网造成的 `awaiting_founder` 死锁，在 `human↔human` 与 `Agent↔第三方` 分支中，将**“哪台 Station 终身担任唯一治理站 `G_0` 并持有 `(trust_domain_id, pair_key)` 单机不可逆槽位锁”**与**“两位已双向同意的参与者 `{p0, p1}` 谁先执笔提交创世单元至 `G_0`”**解耦：任意一方 `{p0, p1}` 均可构造并提交 4-Event 创世单元至 `G_0`（同站直接 `POST /_arkret/self/events`；外站 `H_other != G_0` 先交本账号站 `H_other`，由 `H_other` 经 `POST /_arkret/peer/events` 的 `authority_forward.direct_conversation_founding_forward` 转发至 `G_0`）。`controller↔自己的 owned Agent` 分支仍保持 `founder = controller` 唯一执笔不变。
 
-glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event_id` wire 字符串的 UTF-8 unsigned bytes 严格升序排列后的第一项。founder 是该项引用的 signed request Event 的完整 author `ActorId`，不是 receipt 的 Station `issuer_id`，也不是 `sorted_pair_member_ids[0]`。到达顺序、墙钟时间、请求发起先后及收据摘要都不参与选择，**MUST NOT** 另立排序规则。
 
-以上两条 Contact founder 规则用于 human↔human 和需要 Contact consent 的 Agent↔第三方分支。controller↔自己的 owned Agent 不走 Contact 邀请／接受／glare，按 §5.4 从已接受且 current 的 provision/controller binding 固定 `founder=controller`；Agent 配对只建立 runtime 授权，不创建聊天 Realm。
+以上两条 Contact founder 规则用于 human↔human 和需要 Contact consent 的 Agent↔第三方分支。controller↔自己的 owned Agent 不走 Contact 邀请／接受，按 §5.4 从已接受且 current 的 provision/controller binding 固定 `founder=controller`；Agent 配对只建立 runtime 授权，不创建聊天 Realm。
 
-双方只有各自 outgoing request、尚未取得完整有效 round evidence 时均没有 DM 创建权。normal accept 的本地 slot CAS 必须证明不存在 outgoing request；glare 的双方 causal/completeness evidence 未齐时只可等待，不得按本地可见请求分别建立 normal round。网络超时不得授予另一方换站接管权。完整证据确定唯一终身治理站 `G_0 = founder(contact_round).account_id.station_id` 后，`human↔human` 与 `Agent↔第三方` 分支的任意已同意参与者 `{p0, p1}` 均可执笔向 `G_0` 提交四条创世单元（`controller↔自己的 owned Agent` 分支仍限 `controller` 执笔），由 `G_0` 按 §5.5 在单机事务内原子接纳 0 或 4 条并关闭唯一 `(trust_domain_id, pair_key)` founding slot；实际获胜执笔方为 `winning_founder = accepted_realm_create.created_by`。本地数据库锁只在唯一的 `G_0` 上串行裁决竞态，不承担跨 Station 选择治理站的职责。
+双方只有各自 outgoing request、尚未取得完整有效 round evidence 时均没有 DM 创建权。
 
-`sorted_pair_member_ids` 不恰为二、request Event author/requester 不属于该 pair、glare requests 未按登记顺序或两个 requester 不构成该 pair 时，founder 派生 **MUST** 失败并整组拒绝，**MUST NOT** 以补集或本地偏好猜测。这里的 author/requester 是 signed Event 的完整 `ActorId`，不是 service-signed proof/receipt 的 `issuer_id`。
+pair 不恰为两人、原签请求方或接受方与 pair 不符时，founder 派生 **MUST** 失败并整组拒绝。
 
 ### 5.3 固定首次 Contact 身份与 recontact
 
-同 trust domain 与 exact pair 的 founder **MUST** 从 `contact_initial_identity` 保存的首次真实成立 round 派生。该 unsigned identity 包含 trust_domain_id、immutable contact_round_basis 和1～3个原 signed Event；request／receipt／normal response 或双方 glare attestation 与原 producer／source 确认逐字匹配。首次由真实本地成立事务安装，对端核原件后安装同一值；不签第二张 root 证书。
+同 trust domain 与 exact pair 的 founder **MUST** 从 `contact_initial_identity` 保存的首次真实成立 round 派生。该 unsigned identity 包含 trust_domain_id、immutable contact_round_basis 和两个原 signed Event；request／receipt／normal response 与原 producer／source 确认逐字匹配。首次由真实本地成立事务安装，对端核原件后安装同一值；不签第二张 root 证书。
 
 后续新请求／接受／current 绑定首次 `contact_round_id` 为 initial_contact_round_id，不沿前轮求根。当前 evidence bundle 含固定 initial_identity、本轮原件、exact 两方向 current 与各自 current_operations 原签／确认，以及当前 scope grants；固定凭据只决定身份，新 founding 另验当前双方 direct_message。terminal 后用新请求／新同意建立新 round，不复活旧请求，不重置方向 revision、不换 founder、不释放 founding slot。
 
 缺固定原件先从保存原件或合法对端窄 current 取材恢复并核本地确认事实；省略不能变初次。冲突／缺件拒绝相关新建授权，已有坐标保留。全部受信保存点共同回滚／隐瞒不在此模型可独立检测的保证内；已见矛盾仍拒绝并留证。
 
-本规范不要求跨轮 previous-terminal 指针、逐轮 continuity chain、尾段上限、prefix accumulator、双签连续性 checkpoint、共签操作、连续性导入导出或专用永久 fork 状态。也不要求 normal/glare 构造累计 Event 前缀。原始操作、必要历史区间、普通幂等／投递原件仍按独立安全用途保存，不宣称总存储恒定。
+本规范不要求跨轮 previous-terminal 指针、逐轮 continuity chain、尾段上限、prefix accumulator、双签连续性 checkpoint、共签操作、连续性导入导出或专用永久 fork 状态。也不要求 normal 构造累计 Event 前缀。原始操作、必要历史区间、普通幂等／投递原件仍按独立安全用途保存，不宣称总存储恒定。
 
 ### 5.4 create 判别与授权
 
@@ -341,7 +314,7 @@ glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event
 
 `direct_conversation_genesis` **MUST** 逐项验证，任一不符整组零写入：
 
-1. 该 ref 指向完整 portable Contact round evidence bundle，首次固定身份、本轮 normal/glare 原件、双方 current scope 实例与原源关闭均可验证；
+1. 该 ref 指向完整 portable Contact round evidence bundle，首次固定身份、本轮 normal 原件、双方 current scope 实例与原源关闭均可验证；
 2. 按 §5.2/§5.3 求出唯一创世治理站 `G_0 = founder(contact_round).account_id.station_id`；
 3. 对 `human↔human` 与 `Agent↔第三方` 分支，`created_by == actor_id ∈ {p0, p1}` 且 `ak.realm.create.payload.object.governance_station_id == G_0`（`controller↔自己的 owned Agent` 分支保持 `created_by == actor_id == controller`）；
 4. payload 的 `pair_key` 等于从 round 的 `sorted_pair_member_ids` 与 trust domain 重算之值；
@@ -559,11 +532,11 @@ membership gate，不来自 key-source allowlist。DC 的 `history_access` 永�
 既有 holder-authenticated `ak.self.contact.read.list.v1` 的 accepted human row MAY 携闭合
 `peer_endpoint{contact_event_id,device_id}`，其它状态与 Agent row MUST NOT 携带。自己的 Station MUST
 从所选当前 accepted round 的已验签并耐久保存的 source receipt producer 机械导出：normal round 的
-requester 端取 peer response producer，target 端取 peer request producer；glare 取 peer 的原 request producer。
+requester 端取 peer response producer，target 端取 peer request producer。
 来源必须逐字绑定 row 的完整 peer AccountId、当前 round、原 request/response Event ref、issuer Station
 与 human device method（principal DID 的 exact DeviceId fragment）。缺来源或任一绑定不成立时省略。
 投影不要求客户端读取 peer PCR，也不依赖瞬时缓存或显式 continuity export；重载、重试及另一 holder
-设备重新读取同一投影。contact_event_id 是所选 round 的 exact peer 来源；glare 的两条 request 可不同于 row 的单一 request 摘要，客户端不得据摘要重建或替换该引用。
+设备重新读取同一投影。contact_event_id 是所选 round 的 exact peer 来源。客户端不得据摘要重建或替换该引用。
 
 它只提供 exact KeyPackage claim selector，不证明持续 Device/MLS authority。客户端仍须每次使用现有
 current KeyPackage claim、设备 generation/revocation gate 与 Realm governance 验证后才能 Add/Welcome；
@@ -595,7 +568,7 @@ Founding、peer Add 和以后普通 repair 都只通过该 group 的 ordinary wi
 
 同 pair 只有一个 immutable Realm 与 main Strand。leave、block、tombstone、scope 撤回、Agent pause、erasure 或恢复 **MUST NOT** 创建替换 canonical main 的 successor Strand、successor Realm 或 binding；这不禁止在稳定 binding 后显式创建同 Realm 的额外普通 discussion Strand。
 
-canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversation_terminal_forbidden`）。`ak.realm.archive` 与 `ak.realm.freeze` 是普通可逆 facet：具备合法 authority 与 CAS basis 时可设置，且 **MUST** 保留普通 unarchive/unfreeze 路径；它们只令 resolver 附带 send blocker，**MUST NOT** 产生 successor 或新坐标。
+canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversation_terminal_forbidden`）。`ak.realm.lifecycle.set` 的归档和冻结标志是可逆的：具备合法 authority 与 CAS basis 时可设置，且 **MUST** 保留普通 unarchive/unfreeze 路径；它们只令 resolver 附带 send blocker，**MUST NOT** 产生 successor 或新坐标。
 
 若错误实现或对象冲突仍使 canonical Realm 进入 terminal 或不可判定状态，pair **MUST** 按 §5.7 `suspended` 并等待显式 recovery；本地 slot **MUST NOT** 回到可创建状态。自动重开会再次允许第二个 Realm，正好破坏 founder-only 唯一性。
 
@@ -642,7 +615,7 @@ Direct Conversation 保留 stable pair／唯一 DM Realm／binding。Main Chat �
 | 动作 | 精确 target、字段与生命周期 |
 | --- | --- |
 | Strand create | active 同 Realm primary discussion；仅单 discussion track，可按 Strand §9.4.7 带初始 chat_rank，无 description、stage、schema 扩展、Agent ceiling 或初始 topic；标题使用 encrypted_metadata。 |
-| Strand update | 同 Realm active Chat；仅整体 set encrypted_metadata，或 topic／chat_rank 的显式整体 set／unset。chat_rank 的 Realm 平铺默认顺序、CAS、生命周期与个人优先规则沿用 Strand §9.4.7。不得写 topic 子路径、直接值、null、tracks、content、stage、scope 或 metadata 明文。每次 topic 或 chat_rank 变更 MUST 带 expected_state_digest，等于完整前像 strand current canonical JSON 的 SHA-256；不匹配按现行 CAS 零写入拒绝。set 的 Topic 必须是同 Realm active root Topic Space。unset 必须已有 topic，可解除归档 Topic 的引用。标题更新不要求分类 CAS；二者同写时仍要求 CAS。 |
+| Strand update | 同 Realm active Chat；仅整体 set encrypted_metadata，或 topic／chat_rank 的显式整体 set／unset。chat_rank 的 Realm 平铺默认顺序、CAS、生命周期与个人优先规则沿用 Strand §9.4.7。不得写 topic 子路径、直接值、null、tracks、content、stage、scope 或 metadata 明文。每次 topic 或 chat_rank 变更 MUST 带 expected_commit_id，等于目标 Strand 行的 revision.commit_id；不匹配按现行 CAS 零写入拒绝。set 的 Topic 必须是同 Realm active root Topic Space。unset 必须已有 topic，可解除归档 Topic 的引用。标题更新不要求分类 CAS；二者同写时仍要求 CAS。 |
 | Strand archive/restore | 仅额外 Chat，沿用 active→archived／archived→active；不得 archive/redact main 或破坏 main 锚点。分类保留，不级联 Topic lifecycle。 |
 | Space create | 仅同 Realm root Topic Space，无父容器、schema 扩展、用户明文 metadata、fields；metadata 必须加密。 |
 | Space update | 同 Realm root Topic Space；仅整体 set encrypted_metadata 或合法 rank；不得写 kind、scope、schema、WIP 或 parent。 |
@@ -830,7 +803,7 @@ Conformance **MUST** 覆盖：
 
 - 自有 Agent 换钥或 same-key re-authorization 后 Actor membership 不变、`key_access_revision` 不增，但 current endpoint 缺失仍触发普通 Add/Welcome；有旧 runtime leaf 时同一 Commit Remove/Add，group ID 与 lifetime binding 不变、epoch 前进；当前端点重复观察不重复 Add，human 第二设备不替换第一设备，paused／缺 current key／缺 fresh claim 不得 Add，所有私态丢失不得重新 Genesis。机读调度边界复用 `direct-conversation-runtime-endpoint-repair-fixture.json#/owned_agent_runtime_repair`，密码学转录仍按普通 MLS Commit／Welcome 合同验证；
 
-- founder 派生：normal 取根轮次 responder、glare 取 §2 严格排序后 `requests[0].request_event_id` 的 signed Event author `ActorId`，两侧独立计算一致；把 normal 分支误算为 requester、把 Station receipt issuer 当作 founder、乱序或重复 request refs（即使摘要不同）**MUST** 被两侧 admission 拒绝；反向 receipt 到达顺序、摘要排序与解码后 digest 排序不得改变 founder；
+- founder 固定取根轮次 responder。将请求方、回执签发站当作 founder 或提交乱序、重复 pair 时，双方均须拒绝。
 - 非 founder 提交 founding unit 在 self 与 peer 两条路径均拒绝；
 - caller-authored 派生：`realm_id`、`main_strand_id` 与 `founding_unit_digest` 由两个独立实现从同一 unit bytes 重算得到逐字节相同结果；请求另行携带坐标、服务端预分配 ID、reserved/materializing draft 与 coordinator 选举形态 **MUST** 被拒绝；
 - founder 多设备并发各自 author 出不同 unit 时，同一 Station 的唯一 slot **MUST** 只接受先到的合法 unit，后到者返回 `slot_already_committed` 且零写入，两台设备随后从 resolver 得到同一组坐标；
@@ -851,7 +824,7 @@ Conformance **MUST** 覆盖：
 - owned Agent：controller↔own-Agent 只携 `direct_conversation_agent_provision` 时命中 DM variant；改用 `purpose="agent_control"`（那是 PCR genesis 分支，见 [`./key-management.md` §3.6.3](./key-management.md)）、同时携两个 DM roles 或 DM/PCR variants 多命中均零写入拒绝；Agent↔第三方分别覆盖 founder=Agent 与 founder=other；
 - 隐私：非 participant 对任意阶段的 pair 查询与不存在逐字相同。
 
-synthetic glare accepted Event、跨双方 CAS、server next-action、successor Realm/Strand、timeout takeover、minimum-token 归一、server-allocated founding ID、reserved/materializing draft、min-service-DID coordinator 与 view-dependent effect digest **MUST** 由负例拒绝。
+synthetic requester accepted Event、跨双方 CAS、server next-action、successor Realm/Strand、timeout takeover、minimum-token 归一、server-allocated founding ID、reserved/materializing draft、min-service-DID coordinator 与 view-dependent effect digest **MUST** 由负例拒绝。
 
 closed schema 正反例见 `ak.vector.contact.peer_endpoint_selector.v1` 与 `current-signer-contact-endpoint-fixture.json`。
 
@@ -869,7 +842,6 @@ closed schema 正反例见 `ak.vector.contact.peer_endpoint_selector.v1` 与 `cu
 - `peer_contact_mirror_receipt` 使用 `ak.peer_contact.mirror_receipt.v1`。
 - `contact_current_proof` 使用 `ak.contact.contact_current_proof.v1`。
 - `contact_lineage` 使用 `ak.contact.contact_lineage.v1`。
-- `glare_concurrency_attestation` 使用 `ak.contact.glare_concurrency_attestation.v1`。
 - `normal_response_acceptance_receipt` 使用 `ak.contact.normal_response_acceptance_receipt.v1`。
 - `reject_acceptance_receipt` 使用 `ak.contact.reject_acceptance_receipt.v1`。
 - `request_acceptance_receipt` 使用 `ak.contact.request_acceptance_receipt.v1`。

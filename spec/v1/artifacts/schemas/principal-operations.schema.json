@@ -598,24 +598,6 @@
           },
           "additionalProperties": false
         },
-        "audience_confirm_event": {
-          "allOf": [
-            {
-              "$ref": "./event-envelope.schema.json"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "const": "ak.sidecar.audience.confirm"
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          ]
-        },
         "permission_set_events": {
           "type": "array",
           "minItems": 1,
@@ -654,7 +636,8 @@
         {
           "required": [
             "create_event",
-            "main_strand_event"
+            "main_strand_event",
+            "mls_genesis_submission"
           ],
           "not": {
             "required": [
@@ -677,6 +660,11 @@
                 "required": [
                   "main_strand_event"
                 ]
+              },
+              {
+                "required": [
+                  "mls_genesis_submission"
+                ]
               }
             ]
           },
@@ -684,16 +672,6 @@
             {
               "required": [
                 "context_attach_event"
-              ]
-            },
-            {
-              "required": [
-                "mls_genesis_submission"
-              ]
-            },
-            {
-              "required": [
-                "audience_confirm_event"
               ]
             },
             {

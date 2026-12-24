@@ -44,29 +44,12 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
     def test_committed_closure_passes(self) -> None:
         self.assertEqual(self._run(), [])
 
-    def test_sidecar_private_handshake_is_not_a_station_verifiable_transition(self) -> None:
-        def mutate(value):
-            value["x-arkret-sidecar-handshake-contract"]["commit_wire_format"] = "mls_private_message"
-
-        self.assertTrue(any("Sidecar handshake" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_sidecar_handshake_cannot_disclose_to_realm_members_or_give_station_mac_secrets(self) -> None:
-        for field, replacement in (
-            ("handshake_disclosure", "realm_members"),
-            ("secret_mac_verification_role", "station"),
-            ("participant_authority_binding", "desired_roster_only"),
-        ):
-            with self.subTest(field=field):
-                def mutate(value, field=field, replacement=replacement):
-                    value["x-arkret-sidecar-handshake-contract"][field] = replacement
-
-                self.assertTrue(any("Sidecar handshake" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_sidecar_handshake_cannot_default_to_the_realm_contract(self) -> None:
-        def mutate(value):
-            value["x-arkret-public-handshake-contract"]["effective_scope_kinds"].append("sidecar")
-
-        self.assertTrue(any("remain separate" in error for error in self._run(SCHEMA, mutate)))
+    def test_private_realm_uses_common_public_handshake(self):
+        for field, replacement in (("commit_wire_format", "private"), ("secret_mac_verification_role", "station"),
+                                   ("handshake_disclosure", "public"), ("verified_realm_purposes", ["collaboration"])):
+            def mutate(value):
+                value["x-arkret-public-handshake-contract"][field] = replacement
+            self.assertTrue(self._run(SCHEMA, mutate))
 
     def test_realm_acceptance_kat_is_required(self) -> None:
         def mutate(value):
@@ -92,20 +75,8 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
 
         self.assertTrue(any("resource_limit_exceeded" in error for error in self._run(FIXTURE, mutate)))
 
-    def test_sidecar_acceptance_kat_must_carry_its_digest(self) -> None:
-        def mutate(value):
-            sample = next(
-                item for item in value["cases"][0]["accepted"]
-                if item["name"] == "sidecar_scope_commit"
-            )
-            del sample["binding"]["participant_authority_digest"]
-
-        self.assertTrue(any("sidecar_member_missing" in error for error in self._run(FIXTURE, mutate)))
-
     def test_each_scope_member_rejection_class_is_required(self) -> None:
         for name in (
-            "sidecar_member_missing",
-            "non_sidecar_carries_sidecar_member",
             "authority_stream_head_forbidden",
         ):
             with self.subTest(name=name):
@@ -135,66 +106,10 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
 
         self.assertTrue(any("removed reference" in error for error in self._run(SCHEMA, mutate)))
 
-    def test_governance_cannot_acquire_own_station_native_responsibilities(self) -> None:
-        for field, replacement in (
-            ("native_authority_role", "scope_governance_station"),
-            ("remote_native_recomputation", "required"),
-            ("membership_cut", "global_current"),
-            ("native_gate_carrier", "new_qualification_operation"),
-        ):
-            with self.subTest(field=field):
-                def mutate(value, field=field, replacement=replacement):
-                    value["x-arkret-sidecar-handshake-contract"][field] = replacement
-                self.assertTrue(any("Sidecar handshake" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_sidecar_preimage_cannot_drop_incarnation_or_add_a_business_cap(self) -> None:
-        def drop_agents(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["else"]["required"].remove("desired_agents")
-        def drop_join(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("agent_join_event_id")
-        for mutate in (drop_agents, drop_join):
-            with self.subTest(mutation=mutate.__name__):
-                self.assertTrue(any("distinct project" in error for error in self._run(AGENT_SCHEMA, mutate)))
-        def cap(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["maxItems"] = 64
-        self.assertTrue(any("business count cap" in error for error in self._run(AGENT_SCHEMA, cap)))
-
-    def test_same_participants_cannot_hide_a_rejoin(self) -> None:
+    def test_all_scopes_reject_sixth_binding_field(self):
         def mutate(value):
-            samples = value["participant_authority"]["samples"]
-            baseline = next(item for item in samples if item["name"] == "baseline")
-            target = next(item for item in samples if item["name"] == "agent_rejoin")
-            target.update({key: baseline[key] for key in ("preimage_utf8", "expected")})
-        self.assertTrue(any("incarnation change" in error for error in self._run(FIXTURE, mutate)))
-
-    def test_same_agent_cannot_appear_with_two_join_incarnations(self) -> None:
-        def mutate(value):
-            sample = value["participant_authority"]["samples"][0]
-            preimage = json.loads(sample["preimage_utf8"])
-            preimage["desired_agents"][1]["agent_account_id"] = preimage["desired_agents"][0]["agent_account_id"]
-            sample["preimage_utf8"] = gate.canonical_json(preimage)
-            sample["expected"] = "sha256:" + hashlib.sha256(sample["preimage_utf8"].encode()).hexdigest()
-        self.assertTrue(any("unique across incarnations" in error for error in self._run(FIXTURE, mutate)))
-
-    def test_more_than_sixty_four_desired_agents_is_not_a_decoder_input_array(self) -> None:
-        fixture = gate.load_json(gate.Lint(), FIXTURE)
-        preimage = json.loads(fixture["participant_authority"]["samples"][0]["preimage_utf8"])
-        preimage["desired_agents"] = [{"agent_account_id": {"principal_id": f"ak:did_core:web:agent-{index:03}.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_id": generator._fixture_event_ref(f"large-preimage/agent-{index:03}/join")} for index in range(65)]
-        lint = gate.Lint()
-        gate.check_json_instance_against_schema(lint, FIXTURE, "large desired preimage", fixture["participant_authority"]["schema_ref"], preimage)
-        self.assertEqual(lint.errors, [])
-        binding = generator.binding(generator.sidecar_scope())
-        binding["participant_authority_digest"] = generator.participant_sample("large", preimage)["expected"]
-        decoded, error = gate._decode_binding(generator.encode(binding).hex())
-        self.assertIsNone(error)
-        self.assertEqual(decoded, binding)
-        self.assertEqual(len(decoded), 6)
-
-    def test_call_schema_must_forbid_sidecar_digest(self) -> None:
-        def mutate(value):
-            del value["$defs"]["mls_governance_binding"]["allOf"][0]["then"]
-
-        self.assertTrue(any("Call must reject" in error for error in self._run(SCHEMA, mutate)))
+            value["$defs"]["mls_governance_binding"]["properties"]["extra"] = {"type": "string"}
+        self.assertTrue(self._run(SCHEMA, mutate))
 
     def test_decoder_limits_must_match_the_gate(self) -> None:
         def mutate(value):

@@ -44,6 +44,8 @@ class ObjectTargetNamingTest(unittest.TestCase):
 
     def payload(self, definition, name, patch):
         value = {name: token(name[:-3]), 'patch': copy.deepcopy(patch)}
+        if definition == 'profile_realm_override_payload':
+            value['expected_commit_id'] = None
         return value
 
     def test_closed_payloads_accept_new_name_and_reject_old_or_both(self):
@@ -66,8 +68,8 @@ class ObjectTargetNamingTest(unittest.TestCase):
         for _, definition, name, patch in TARGETS:
             validator = self.validator(definition)
             valid = self.payload(definition, name, patch)
-            validator.validate({**valid, 'expected_state_digest': 'sha256:' + 'a' * 64})
-            self.assertFalse(validator.is_valid({**valid, 'expected_state_digest': 'not-a-digest'}))
+            validator.validate({**valid, 'expected_commit_id': 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6'})
+            self.assertFalse(validator.is_valid({**valid, 'expected_commit_id': 'not-a-digest'}))
             self.assertFalse(validator.is_valid({**valid, 'scope_ref': {'kind': 'realm', 'realm_id': token('realm')}}))
         value = self.payload('profile_realm_override_payload', 'actor_profile_id', {'display_name': 'Name'})
         self.assertFalse(self.validator('profile_realm_override_payload').is_valid({**value, 'target_realm_id': token('strand')}))
@@ -81,7 +83,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
             {'commit_id': commit['commit_id'], 'stream_position': commit['stream_position']},
             {'commit_id': commit['commit_id'], 'stream_position': -1},
             {'commit_id': commit['commit_id']},
-            token('event'), 'sha256:' + 'a' * 64, None, 1,
+            token('event'), 'sha256:' + 'a' * 64, 1,
         ):
             with self.subTest(expected_commit_id=invalid):
                 self.assertFalse(validator.is_valid({**profile, 'expected_commit_id': invalid}))
@@ -122,7 +124,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                     self.assertFalse(self.validator(definition).is_valid(self.payload(definition, name, {path: 'changed'})))
         topic = self.payload('strand_patch_payload', 'strand_id', {'topic': {'$op': 'unset'}})
         self.assertFalse(self.validator('strand_patch_payload').is_valid(topic))
-        self.validator('strand_patch_payload').validate({**topic, 'expected_state_digest': 'sha256:' + 'a' * 64})
+        self.validator('strand_patch_payload').validate({**topic, 'expected_commit_id': 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6'})
 
     def test_current_canonical_contract_and_registered_gate_pass(self):
         self.assertEqual(object_target_contract_errors(self.documents, self.catalog), [])

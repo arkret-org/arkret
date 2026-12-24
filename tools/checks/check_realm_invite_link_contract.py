@@ -37,7 +37,7 @@ def sha256(value):
 def verify_binding(proof, public_key, binding):
     signature = proof['signature']
     assert 'jws' not in proof and len(decode(signature)) == 64
-    public_key.verify(decode(signature), jcs(binding))
+    public_key.verify(decode(signature), (binding["context"] + "\n").encode() + jcs(binding))
 
 
 def matches_claim_gate(policy, event, gates):

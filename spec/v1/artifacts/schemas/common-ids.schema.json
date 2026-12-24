@@ -255,26 +255,18 @@
       "type": "object",
       "required": [
         "realm_id",
-        "principal_id"
+        "bot_id"
       ],
       "properties": {
         "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+          "$ref": "#/$defs/realm_id"
         },
-        "principal_id": {
-          "allOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-            },
-            {
-              "pattern": "^ak:did_core:webvh:[^\\s/?#]+$"
-            }
-          ]
+        "bot_id": {
+          "$ref": "#/$defs/bot_id"
         }
       },
       "additionalProperties": false,
-      "x-arkret-composite-identifier": true,
-      "description": "Stable Realm-owned Bot or bridge gateway identity. Both components are required for equality; governance handoff does not change either. No Station binding or AccountId is implied."
+      "x-arkret-composite-identifier": true
     },
     "account_actor": {
       "allOf": [
@@ -417,6 +409,10 @@
       "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
       "maxLength": 2048,
       "description": "Bare device signing key DID. Decode and verify the Ed25519 multicodec and key length at admission."
+    },
+    "bot_id": {
+      "type": "string",
+      "pattern": "^ak:bot:[A-Za-z0-9_-]{44}$"
     }
   }
 }

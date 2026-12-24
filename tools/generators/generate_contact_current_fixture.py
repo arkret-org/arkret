@@ -60,7 +60,7 @@ def _build_inputs() -> dict:
         rows.append({'name':name,'rule':'freshness','input':{'operation':operation,'remote_fresh':remote_fresh,'verified_interval':True,'known_close':False},'expected':expected})
     for reason in ['not_found','policy_deny','quota_drop','hidden_pending']:
         rows.append({'name':'opaque_'+reason,'rule':'disclosure','input':{'reason':reason,'disclosable_fact':False},'expected':{'status':'deferred','material':None}})
-    for name,choice,next_choice,expected in [('glare_to_normal','glare','normal',False),('glare_to_reject','glare','reject',False),('glare_exact_retry','glare','glare',True),('normal_to_glare','normal','glare',False)]:
+    for name,choice,next_choice,expected in [('superseded_by_incoming_response_to_normal','superseded_by_incoming_response','normal',False),('superseded_by_incoming_response_to_reject','superseded_by_incoming_response','reject',False),('superseded_by_incoming_response_exact_retry','superseded_by_incoming_response','superseded_by_incoming_response',True),('normal_to_superseded_by_incoming_response','normal','superseded_by_incoming_response',False)]:
         rows.append({'name':name,'rule':'consume','input':{'choice':choice,'next_choice':next_choice},'expected':expected})
     return {'generated_by':'generate_contact_current_fixture','spec_anchor':'spec/v1/zh/identity/contact-and-direct-conversation.md',
         'covers_vectors':['ak.vector.contact.current_state.v1'],

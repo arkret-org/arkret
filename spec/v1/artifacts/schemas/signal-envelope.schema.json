@@ -127,13 +127,14 @@
   "$defs": {
     "signal_proof": {
       "type": "object",
-      "description": "Detached sender proof over canonical_json({context:'ak.signal_proof.v1', envelope_digest, sender_actor_id, sender_device_id?, verification_method, created_at, domain?, audience?}). sender_device_id exists only for the ordinary branch and is omitted for Agent. envelope_digest hashes the complete SignalEnvelope with proof removed. The transcript member created_at is injected from the outer sent_at (x-arkret-binding-field-sources) and is not a wire member of this proof. Source and recipient authenticate current endpoint authority and verify this producer signature. Peer destination validates closed proof/transcript structure and recomputed digest, not the producer signature or remote authority; recipient must independently authenticate before display or effects (zh/sync/signal.md section 3).",
+      "description": "Ed25519 proof over the registered domain, LF and RFC 8785 canonical binding. The domain is fixed by the object family.",
       "x-arkret-binding-field-sources": {
         "created_at": "sent_at",
         "envelope_digest": "sha256(JCS(envelope without proof))"
       },
       "required": [
-        "verification_method"
+        "verification_method",
+        "signature"
       ],
       "properties": {
         "verification_method": {
@@ -156,46 +157,13 @@
             }
           ]
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\\.\\.[A-Za-z0-9_-]{85}[AQgw]$",
-          "not": {
-            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
-          },
-          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
-        },
         "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
-          "description": "Raw 64-byte Ed25519 signature over the JCS binding object. Recompute envelope_digest from the complete envelope without proof. Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },
-      "additionalProperties": false,
-      "x-arkret-carrier-bijection": {
-        "Ed25519": "signature",
-        "ES256": "jws"
-      },
-      "oneOf": [
-        {
-          "required": [
-            "signature"
-          ],
-          "not": {
-            "required": [
-              "jws"
-            ]
-          }
-        },
-        {
-          "required": [
-            "jws"
-          ],
-          "not": {
-            "required": [
-              "signature"
-            ]
-          }
-        }
-      ]
+      "additionalProperties": false
     }
   }
 }

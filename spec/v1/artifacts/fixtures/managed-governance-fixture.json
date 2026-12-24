@@ -22,7 +22,7 @@
       "kind": "realm",
       "realm_actor_id": {
         "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-        "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+        "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
       }
     },
     "ghost": {
@@ -117,7 +117,7 @@
         "kind": "realm",
         "realm_actor_id": {
           "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-          "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+          "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
         }
       },
       "device_id": "ak:device:01904100-0000-7000-8000-000000000012",
@@ -132,13 +132,13 @@
       "@method": "GET",
       "@target-uri": "https://station.example/_arkret/self/device-messages",
       "@authority": "station.example",
-      "arkret-managed-device": "eyJhY3Rvcl9pZCI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9hY3Rvcl9pZCI6eyJwcmluY2lwYWxfaWQiOiJhazpkaWRfY29yZTp3ZWJ2aDp6Nm1rZml4dHVyZWJvdCIsInJlYWxtX2lkIjoiYWs6cmVhbG06QVFvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0sifX0sImFwcGxldF9pZCI6ImFrOmFwcGxldDowMTkwNDEwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwMTEiLCJhdXRob3JpemF0aW9uX2V2ZW50X2lkIjoiYWs6ZXZlbnQ6QVFzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0wiLCJkZXZpY2VfaWQiOiJhazpkZXZpY2U6MDE5MDQxMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDEyIiwiZWZmZWN0aXZlX3Njb3BlIjp7ImtpbmQiOiJyZWFsbSIsInJlYWxtX2lkIjoiYWs6cmVhbG06QVFvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0sifX0",
+      "arkret-managed-device": "eyJhY3Rvcl9pZCI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9hY3Rvcl9pZCI6eyJib3RfaWQiOiJhazpib3Q6QVE0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE8iLCJyZWFsbV9pZCI6ImFrOnJlYWxtOkFRb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LIn19LCJhcHBsZXRfaWQiOiJhazphcHBsZXQ6MDE5MDQxMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwiYXV0aG9yaXphdGlvbl9ldmVudF9pZCI6ImFrOmV2ZW50OkFRc0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMIiwiZGV2aWNlX2lkIjoiYWs6ZGV2aWNlOjAxOTA0MTAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAxMiIsImVmZmVjdGl2ZV9zY29wZSI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9pZCI6ImFrOnJlYWxtOkFRb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LIn19",
       "destination-service-id": "ak:did_core:webvh:z6mkfixturestation"
     },
     "signature_params": "(\"@method\" \"@target-uri\" \"@authority\" \"arkret-managed-device\" \"destination-service-id\");created=1791504000;expires=1791504060;nonce=\"EBESExQVFhcYGRobHB0eHw\";keyid=\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\";alg=\"ed25519\"",
-    "signature_base_utf8": "\"@method\": GET\n\"@target-uri\": https://station.example/_arkret/self/device-messages\n\"@authority\": station.example\n\"arkret-managed-device\": eyJhY3Rvcl9pZCI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9hY3Rvcl9pZCI6eyJwcmluY2lwYWxfaWQiOiJhazpkaWRfY29yZTp3ZWJ2aDp6Nm1rZml4dHVyZWJvdCIsInJlYWxtX2lkIjoiYWs6cmVhbG06QVFvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0sifX0sImFwcGxldF9pZCI6ImFrOmFwcGxldDowMTkwNDEwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwMTEiLCJhdXRob3JpemF0aW9uX2V2ZW50X2lkIjoiYWs6ZXZlbnQ6QVFzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0wiLCJkZXZpY2VfaWQiOiJhazpkZXZpY2U6MDE5MDQxMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDEyIiwiZWZmZWN0aXZlX3Njb3BlIjp7ImtpbmQiOiJyZWFsbSIsInJlYWxtX2lkIjoiYWs6cmVhbG06QVFvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0sifX0\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturestation\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"arkret-managed-device\" \"destination-service-id\");created=1791504000;expires=1791504060;nonce=\"EBESExQVFhcYGRobHB0eHw\";keyid=\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\";alg=\"ed25519\"",
+    "signature_base_utf8": "\"@method\": GET\n\"@target-uri\": https://station.example/_arkret/self/device-messages\n\"@authority\": station.example\n\"arkret-managed-device\": eyJhY3Rvcl9pZCI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9hY3Rvcl9pZCI6eyJib3RfaWQiOiJhazpib3Q6QVE0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE9EZzRPRGc0T0RnNE8iLCJyZWFsbV9pZCI6ImFrOnJlYWxtOkFRb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LIn19LCJhcHBsZXRfaWQiOiJhazphcHBsZXQ6MDE5MDQxMDAtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDExIiwiYXV0aG9yaXphdGlvbl9ldmVudF9pZCI6ImFrOmV2ZW50OkFRc0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMIiwiZGV2aWNlX2lkIjoiYWs6ZGV2aWNlOjAxOTA0MTAwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAxMiIsImVmZmVjdGl2ZV9zY29wZSI6eyJraW5kIjoicmVhbG0iLCJyZWFsbV9pZCI6ImFrOnJlYWxtOkFRb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LQ2dvS0Nnb0tDZ29LIn19\n\"destination-service-id\": ak:did_core:webvh:z6mkfixturestation\n\"@signature-params\": (\"@method\" \"@target-uri\" \"@authority\" \"arkret-managed-device\" \"destination-service-id\");created=1791504000;expires=1791504060;nonce=\"EBESExQVFhcYGRobHB0eHw\";keyid=\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\";alg=\"ed25519\"",
     "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-    "signature_b64u": "MC0nNgVKjupHvkLZr61V8EuqlHPi1pcVQZEDlcktBUQD9_4J-8rjRGuC35u_WrvheWB2_xmkXVjPsNmjRaafCA",
+    "signature_b64u": "k4nlg4Ju_eit5pdiLCA1g54nUlIIkgs9PYeUF87I20-pGqqeFCvm1HC4D4b5f8gdaD-iTfc0KwUaICEFaTxCAQ",
     "test_seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
   },
   "lineage": {
@@ -155,7 +155,7 @@
       "kind": "realm",
       "realm_actor_id": {
         "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-        "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+        "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
       }
     },
     "parent_actions": [
@@ -193,7 +193,7 @@
         "kind": "realm",
         "realm_actor_id": {
           "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-          "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+          "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
         }
       },
       "registration_epoch": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -204,14 +204,14 @@
       "kind": "realm",
       "realm_actor_id": {
         "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-        "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+        "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
       }
     },
     "accepted_subject_actor": {
       "kind": "realm",
       "realm_actor_id": {
         "realm_id": "ak:realm:AQoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK",
-        "principal_id": "ak:did_core:webvh:z6mkfixturebot"
+        "bot_id": "ak:bot:AQ4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O"
       }
     },
     "accepted_managing_service": {

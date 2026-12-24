@@ -104,8 +104,9 @@ class OperationErrorMappingAliasTest(unittest.TestCase):
         registry = json.loads(
             (ARTIFACTS / "registry/error-code-registry.json").read_text(encoding="utf-8")
         )
-        code = next(row for row in registry["codes"] if row["code"] == "device_unauthorized")
-        self.assertEqual((code["http_status"], code["status"]), (403, "active"))
+        code = next(row for row in registry["reason_codes"] if row["code"] == "device_unauthorized")
+        self.assertEqual(code["problem_code"], "endpoint_revoked_or_fenced")
+        self.assertEqual((code["response_status"], code["status"]), (403, "active"))
         mapping = json.loads(
             (ARTIFACTS / "registry/operations-error-mapping.json").read_text(encoding="utf-8")
         )

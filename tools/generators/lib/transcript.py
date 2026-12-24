@@ -64,7 +64,7 @@ def project(descriptor, carrier, context):
 
 
 def preimage(descriptor, carrier, context):
-    if descriptor["preimage_encoding"] == "jcs_binding_object":
+    if descriptor["domain"] == "ak.agent_requested_scope_disclosure_proof.v1":
         proof, = carrier["proofs"]
         if set(proof) != {"verification_method", "created_at", "signature"}:
             raise ValueError("unexpected disclosure proof shape")
@@ -72,9 +72,6 @@ def preimage(descriptor, carrier, context):
         raw_sig = base64.urlsafe_b64decode(encoded + "==")
         if len(raw_sig) != 64 or base64.urlsafe_b64encode(raw_sig).decode("ascii").rstrip("=") != encoded:
             raise ValueError("expected a canonical 64-byte Ed25519 signature")
-        return canonical(project(descriptor, carrier, context))
-    if descriptor["preimage_encoding"] == "nul_prefixed_jcs":
-        return descriptor["domain"].encode("ascii") + bytes([0]) + canonical(project(descriptor, carrier, context))
     if descriptor["preimage_encoding"] != "domain_prefixed_jcs":
         raise ValueError("unsupported encoding")
     return (descriptor["domain"] + "\n").encode() + canonical(project(descriptor, carrier, context))

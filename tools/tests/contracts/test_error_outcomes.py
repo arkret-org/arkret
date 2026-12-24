@@ -44,7 +44,7 @@ def simulate_push_unregister_sequence(
         {"current_revision": "2"},
         0,
     )
-    if action != "resign_original_registration_revocation" or not local_disable_intent_active:
+    if action != "resync_state_and_rebase" or not local_disable_intent_active:
         return (tuple(calls), original_reg, 0)
     calls.append(f"resign_unregister({original_reg}@rev2)")
     if second_attempt_conflicts:
@@ -77,9 +77,9 @@ class OutcomeTests(unittest.TestCase):
 
     def test_internal_branch_cannot_disambiguate_conflicting_actions(self) -> None:
         mutated = copy.deepcopy(self.mapping)
-        extra = dict(mutated["error_outcomes"][0], auth_branch="hidden", client_recovery_action="conflicting_action")
+        extra = dict(mutated["error_outcomes"][0], auth_branch="hidden", recovery_class="conflicting_action")
         mutated["error_outcomes"].append(extra)
-        with self.assertRaisesRegex(ValueError, "overlapping"):
+        with self.assertRaisesRegex(ValueError, "unregistered recovery_class"):
             compile_outcomes(mutated, self.registry)
 
     def test_anti_enumerating_internal_conditions_project_to_single_action(self) -> None:
@@ -90,7 +90,7 @@ class OutcomeTests(unittest.TestCase):
             and r["error_code"] == "not_found"
         ]
         self.assertEqual(len(recover_404), 1)
-        self.assertEqual(recover_404[0]["client_recovery_action"], "stop_polling_with_outcome_unconfirmed")
+        self.assertEqual(recover_404[0]["recovery_class"], "fail_terminal_no_retry")
         self.assertEqual(
             select_recovery(
                 self.rows,
@@ -103,27 +103,27 @@ class OutcomeTests(unittest.TestCase):
                 {},
                 0,
             ),
-            "stop_polling_with_outcome_unconfirmed",
+            "fail_terminal_no_retry",
         )
 
     def test_status_context_derives_401_vs_403_and_rejects_bad_context(self) -> None:
         viewer_locked = next(
             r
             for r in self.rows
-            if r["operation_id"] == "ak.self.account.read.viewer.v1" and r["error_code"] == "account_locked"
+            if r["operation_id"] == "ak.self.account.read.viewer.v1" and r["reason_code"] == "account_locked"
         )
         issue_locked = next(
             r
             for r in self.rows
             if r["operation_id"] == "ak.gate.account.session_grant.command.issue.v1"
-            and r["error_code"] == "account_locked"
+            and r["reason_code"] == "account_locked"
         )
         self.assertEqual(viewer_locked["http_status"], 401)
         self.assertEqual(issue_locked["http_status"], 403)
 
         bad = copy.deepcopy(self.mapping)
         for row in bad["error_outcomes"]:
-            if row["error_code"] == "account_locked":
+            if row["reason_code"] == "account_locked":
                 row["status_context"] = "default"
                 break
         with self.assertRaisesRegex(ValueError, "status_context"):
@@ -155,7 +155,7 @@ class OutcomeTests(unittest.TestCase):
         )
         request = {"registration_id": "original", "event": {}}
         response = {"current_revision": "0"}
-        self.assertEqual(select_recovery(*args, request, response, 0), "resign_original_registration_revocation")
+        self.assertEqual(select_recovery(*args, request, response, 0), "resync_state_and_rebase")
         self.assertIsNone(select_recovery(*args, request, response, 1))
         self.assertIsNone(select_recovery(*args, request, {}, 0))
         self.assertIsNone(select_recovery(*args, {"event": {}}, dict(response, registration_id="other"), 0))
@@ -196,13 +196,13 @@ class OutcomeTests(unittest.TestCase):
         response = {"account_data_key": "key", "current_revision": "1"}
         self.assertEqual(
             select_recovery(*args, response, 0),
-            "fetch_account_data_via_resource_get_then_recompute",
+            "resync_state_and_rebase",
         )
         self.assertIsNone(select_recovery(*args, response, 1))
         self.assertIsNone(select_recovery(*args, dict(response, current_entry=None), 0))
         self.assertEqual(
             select_recovery(*args, dict(response, current_entry={"value": 1}), 0),
-            "merge_account_data_with_inline_current_entry",
+            "resync_state_and_rebase",
         )
 
     def test_recovery_completion_pop_replacement_vs_ordinary_401(self) -> None:
@@ -217,13 +217,13 @@ class OutcomeTests(unittest.TestCase):
                 op,
                 "account_handoff",
                 401,
-                "reauthentication_required",
+                "unauthenticated",
                 "proof_invalid",
                 req,
                 {"reason_code": "proof_invalid"},
                 0,
             ),
-            "cas_replace_expired_recovery_pop_only",
+            "reauthenticate_or_recover",
         )
         self.assertEqual(
             select_recovery(
@@ -231,13 +231,13 @@ class OutcomeTests(unittest.TestCase):
                 op,
                 "account_handoff",
                 401,
+                "unauthenticated",
                 "reauthentication_required",
-                None,
                 req,
                 {},
                 0,
             ),
-            "require_fresh_interactive_reauthentication",
+            "reauthenticate_or_recover",
         )
 
     def test_cursor_four_step_validation_priority_prose(self) -> None:

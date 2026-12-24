@@ -790,13 +790,10 @@ def resolve_terminal_constraints(
             realm_identity = documents.get("common-ids.schema.json", {}).get("$defs", {}).get("realm_actor_id")
             if current_file == "common-ids.schema.json" and node is realm_identity:
                 expected_properties = {
-                    "realm_id": {"$ref": "./common-ids.schema.json#/$defs/realm_id"},
-                    "principal_id": {"allOf": [
-                        {"$ref": "./common-ids.schema.json#/$defs/did_core_id"},
-                        {"pattern": r"^ak:did_core:webvh:[^\s/?#]+$"},
-                    ]},
+                    "realm_id": {"$ref": "#/$defs/realm_id"},
+                    "bot_id": {"$ref": "#/$defs/bot_id"},
                 }
-                if (node.get("type") == "object" and required == {"realm_id", "principal_id"}
+                if (node.get("type") == "object" and required == {"realm_id", "bot_id"}
                         and node.get("additionalProperties") is False
                         and schema_assertions(node.get("properties")) == expected_properties):
                     return {("realm_actor_id", "closed_object")}

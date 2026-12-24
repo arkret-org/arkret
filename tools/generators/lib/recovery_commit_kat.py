@@ -131,7 +131,7 @@ def signed_event(kind, payload):
     body = {'kind': kind, 'scope_ref': STREAM, 'actor_id': ACTOR, 'created_at': T, 'payload': payload}
     event_digest = digest(body)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': event_digest, 'actor_id': ACTOR, 'verification_method': VM, 'created_at': T}
-    proof = {'verification_method': VM, 'created_at': T, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(jcs(binding)))}
+    proof = {'verification_method': VM, 'created_at': T, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b"ak.event_proof.v1\n" + jcs(binding)))}
     return {**body, 'event_id': typed('event', body), 'producer_proof': proof}
 
 
@@ -164,7 +164,7 @@ def verify_event(event, public):
     signature = proof['signature']
     if 'jws' in proof or proof['verification_method'] != VM or proof['created_at'] != event['created_at']:
         raise ValueError('event_method_mismatch')
-    public.verify(unb64(signature), jcs(binding))
+    public.verify(unb64(signature), b"ak.event_proof.v1\n" + jcs(binding))
 
 
 def admit(receipt, qualified, ledger):
@@ -388,9 +388,8 @@ def regenerate():
     fixture.pop('recovery_terminal_commit_cases', None)
     fixture['recovery_submit_cases'] = [{'name': name, 'expected': expected} for name, expected in [
         ('candidate_not_previously_authorized', 'atomic_completed'), ('same_signed_receipt_response_lost', 'same_outcome'), ('changed_signature_bytes_same_transaction', 'duplicate_conflict'), ('swapped_slots', 'reject_zero_effects'), ('wrong_candidate', 'reject_zero_effects'), ('wrong_session_grant_issuer', 'reject_zero_effects'), ('stale_head_or_generation', 'reject_zero_effects'), ('policy_revoked', 'reject_zero_effects'), ('expired_before_first_acceptance', 'reject_zero_effects'), ('deactivated_completion_response_lost', 'fresh_handoff_original_closure_no_recommit'), ('new_holder_without_identity_pop', 'reject_zero_issuance')]]
-    fixture['continue_cases'] = [row for row in fixture['continue_cases'] if row.get('transaction_kind') != 'recovery'] + [{'name': 'recovery_continue_is_not_a_submission_route', 'transaction_kind': 'recovery', 'expected': 'reject_without_side_effect', 'reason_code': 'failed_precondition'}]
-    fixture['assertions'] = list(dict.fromkeys([text for text in fixture['assertions'] if not any(word in text.lower() for word in ['recovery', 'reanchor'])] + ['Recovery is one exact signed receipt containing two EventAdmissionSubmission slots; it has no prepare plan or outer terminal signature.', 'Recovery success atomically creates distinct consecutive Commits, device/generation/session terminal and native content-recovery fence.', 'The existing completion operation obtains the original success closure server-side and verifies a fresh accepted-device PoP for the new holder.']))
-    for group in ("schema_validation_cases", "continue_cases", "recovery_submit_cases"):
+    fixture['assertions'] = list(dict.fromkeys([text for text in fixture['assertions'] if not any(word in text.lower() for word in ['recovery', 'reanchor', 'the existing completion operation obtains'])] + ['Recovery is one exact signed receipt containing two EventAdmissionSubmission slots; it has no prepare plan or outer terminal signature.', 'Recovery success atomically creates distinct consecutive Commits, device/generation/session terminal and native content-recovery fence.', 'The existing completion operation obtains the original success closure server-side and verifies a fresh accepted-device PoP for the new holder.']))
+    for group in ("schema_validation_cases", "recovery_submit_cases"):
         for index, row in enumerate(fixture[group]):
             if "case_id" not in row:
                 prefix = "" if group == "schema_validation_cases" else group + "_"

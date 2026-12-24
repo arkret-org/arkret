@@ -20,8 +20,8 @@ class RealmProfileRoleCarrierTest(unittest.TestCase):
         cls.event_payload_schema = json.loads(
             (ARTIFACTS / "schemas" / "event-payload.schema.json").read_text(encoding="utf-8")
         )
-        cls.realm_schema_payload_validator = Draft202012Validator(
-            {"$ref": cls.event_payload_schema["$id"] + "#/$defs/realm_schema_payload"},
+        cls.schema_refs_validator = Draft202012Validator(
+            {"$ref": cls.event_payload_schema["$id"] + "#/$defs/realm_settings/properties/schema_refs"},
             registry=cls.registry,
         )
         cls.profiles = json.loads(
@@ -102,18 +102,16 @@ class RealmProfileRoleCarrierTest(unittest.TestCase):
         # Legal ak.realm.schema whole-set replacement accepts registered ak.schema.*.v1 without altering role,
         # and rejects ak.profile.*.v1 entries.
         self.assertTrue(
-            self.realm_schema_payload_validator.is_valid(
-                {"schema_refs": ["ak.schema.realm.v1", "ak.schema.space.v1"]}
+            self.schema_refs_validator.is_valid(
+                ["ak.schema.realm.v1", "ak.schema.space.v1"]
             )
         )
         self.assertFalse(
-            self.realm_schema_payload_validator.is_valid(
-                {
-                        "schema_refs": [
+            self.schema_refs_validator.is_valid(
+                [
                             "ak.schema.realm.v1",
                             "ak.profile.direct_conversation_realm.v1",
                         ]
-                }
             )
         )
 

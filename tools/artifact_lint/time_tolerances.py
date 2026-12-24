@@ -10,79 +10,64 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json, read_text, resolve_json
 
 CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
 REGISTRY_KEY = "protocol_time_tolerance_registry"
-ALLOWED_DIRECTIONS = {"not_applicable", "past_only", "symmetric_timestamp", "future_only", "symmetric_not_before_and_expiry"}
-ALLOWED_BOUNDARIES = {"past", "future", "future_not_before", "past_expiry"}
+ALLOWED_DIRECTIONS = {"not_after_cut", "not_applicable", "past_only", "symmetric_timestamp", "future_only"}
+ALLOWED_BOUNDARIES = {"past", "future"}
 EXPECTED_TOLERANCE_NAMES = {
-    "ak.time_tolerance.zero_skew.v1": "zero_skew_ms",
-    "ak.time_tolerance.not_applicable.v1": "not_applicable_ms",
-    "ak.time_tolerance.device_skew.v1": "device_skew_ms",
-    "ak.time_tolerance.hard_future_skew.v1": "hard_future_skew_ms",
-    "ak.time_tolerance.expected_future_skew.v1": "expected_future_skew_ms",
+    "ak.time_tolerance.single_use_proof.v1": "single_use_proof_ms",
+    "ak.time_tolerance.authorization_start.v1": "authorization_start_ms",
+    "ak.time_tolerance.stream_monotonic.v1": "stream_monotonic_ms",
 }
 EXPECTED_SCENARIOS = {}
 DIRECTION_EDGES = {
+    "not_after_cut": ("future",),
     "future_only": ("future",),
     "symmetric_timestamp": ("future", "past"),
-    "symmetric_not_before_and_expiry": ("future_not_before", "past_expiry"),
     "not_applicable": (),
 }
 for magnitude, direction, step, slugs in [
-    ("hard_future_skew", "future_only", 1, (
-        "approval_approved_at approval_commit cursor_issue hlc_hard_limit "
+    ("authorization_start", "future_only", 1, (
+        "approval_approved_at temporal_constraint blob_presign_ttl candidate_issue "
+        "certificate_signing endpoint_attestation erasure_recover candidate_exchange "
+        "realm_current_assertion realm_actor_material realm_ghost_material project_head_freshness "
+        "contact_current contact_operation contact_source_signature content_recovery "
+        "content_cleanup content_delivery content_retirement content_fact "
+        "delivery_source consent_signed_read call_invitation_admission consent_human_read "
+        "consent_proxy_write consent_publish consent_admission_cut approval_commit "
+        "owner_transfer private_current_device agent_runtime_claim join_gate "
+        "join_gate_event history_request contact_verification generation_cert "
+        "endpoint_cert device_window user_did_genesis recovery_key "
+        "service_did_genesis method_history_head actor_new_service mls_claim "
+        "peer_claim mls_leaf mls_claim_commit mls_claim_replay "
+        "mls_join_grant session_grant device_revoke agent_authority "
+        "controller_gate agent_resolved agent_signed agent_committed "
+        "agent_authorization agent_accepted agent_liveness realm_snapshot "
+        "handle_status handle_claim principal_locator locator_proof "
+        "principal_projection did_observed service_observed signal_sent "
+        "signal_commit presence_sent call_voluntary ice_config "
+        "call_media_lease media_token capture_start capture_dek "
+        "capture_event cursor_issue hlc_warning hlc_hard_limit "
+        "content_recovery_commit content_recovery_replay content_cleanup_commit content_cleanup_replay "
+        "content_delivery_commit content_delivery_replay "
     )),
-    ("hard_future_skew", "symmetric_not_before_and_expiry", 1, (
-        "temporal_constraint "
+    ("single_use_proof", "future_only", 1, (
+        "reconfirmation policy_republication account_proof challenge_proof "
+        "media_interaction mimi_proof "
     )),
-    ("expected_future_skew", "symmetric_not_before_and_expiry", 1, (
-        "blob_presign_ttl "
+    ("single_use_proof", "future_only", 1, (
+        "claim_request applet_authoring agent_session_proof accepted_device_possession "
+        "server_challenge target_proof inline_recovery "
     )),
-    ("device_skew", "future_only", 1, (
-        "candidate_issue certificate_signing endpoint_attestation claim_request "
-        "candidate_exchange owner_transfer private_current_device agent_runtime_claim "
-        "accepted_device_possession server_challenge target_proof inline_recovery join_gate "
-        "join_gate_event history_request contact_verification generation_cert endpoint_cert "
-        "device_window user_did_genesis recovery_key mls_claim peer_claim mls_leaf "
-        "mls_claim_commit mls_claim_replay mls_join_grant "
-        "agent_authorization agent_accepted agent_liveness "
-    )),
-    ("device_skew", "symmetric_timestamp", 1, (
-        "reconfirmation policy_republication challenge_proof "
-    )),
-    ("hard_future_skew", "symmetric_timestamp", 1, (
-        "account_proof mimi_proof "
-    )),
-    ("expected_future_skew", "future_only", 1, (
-        "erasure_recover realm_current_assertion realm_actor_material realm_ghost_material "
-        "applet_authoring project_head_freshness contact_current contact_operation "
-        "contact_source_signature glare_concurrency glare_signature content_backup "
-        "content_recovery content_cleanup content_delivery "
-        "content_retirement content_fact delivery_source consent_signed_read "
-        "call_invitation_admission consent_human_read consent_proxy_write consent_publish "
-        "consent_admission_cut agent_session_proof service_did_genesis method_history_head "
-        "actor_control actor_next_method actor_new_service actor_recovery "
-        "mls_finality mls_terminal session_grant security_rotation agent_authority "
-        "controller_gate agent_resolved agent_signed agent_committed realm_snapshot handle_status "
-        "handle_claim principal_locator locator_proof principal_projection did_observed "
-        "service_observed signal_sent signal_commit presence_sent call_voluntary ice_config "
-        "call_media_lease media_token capture_start capture_dek capture_event hlc_warning "
-        "content_backup_commit content_backup_replay content_recovery_commit "
-        "content_recovery_replay "
-        "content_cleanup_commit content_cleanup_replay content_delivery_commit "
-        "content_delivery_replay "
-    )),
-    ("expected_future_skew", "symmetric_timestamp", 1000, (
+    ("single_use_proof", "future_only", 1000, (
         "http_signature dpop "
     )),
-    ("zero_skew", "future_only", 1, (
-        "approval_timeout did_rotation mls_key_package scheduled_authorization authority_term "
+    ("authorization_start", "not_applicable", 1, (
+        "endpoint_history websocket_challenge "
+        "session_budget agent_issuance_budget media_token_remaining "
+        "idempotent_replay "
     )),
-    ("not_applicable", "not_applicable", 1, (
-        "endpoint_history websocket_challenge session_budget agent_issuance_budget "
-        "media_token_remaining stream_order idempotent_replay "
-        "actor_content_backup actor_content_backup_commit actor_content_backup_replay "
-    )),
-    ("expected_future_skew", "symmetric_timestamp", 1, (
-        "media_interaction "
+    ("authorization_start", "not_after_cut", 1, "approval_timeout did_rotation mls_key_package scheduled_authorization authority_term"),
+    ("stream_monotonic", "not_applicable", 1, (
+        "stream_order "
     )),
 ]:
     for slug in slugs.split():
@@ -104,9 +89,12 @@ def _validate_window(lint, row, tolerance):
         return False
     if not all(isinstance(w[k], str) and w[k] for k in ("phase", "subject", "clock", "rule")):
         lint.fail(CONTRACT, f"{sid}: invalid phase, subject, clock or rule")
-    if w["expiry"] not in ("strict", "none", "grace") or (
-        (w["expiry"] == "grace") != (row.get("direction") == "symmetric_not_before_and_expiry")
+    if row["tolerance_id"] == "ak.time_tolerance.single_use_proof.v1" and (
+        w["expiry"] != "strict" or not isinstance(w["max_lifetime_ms"], int)
+        or not 0 < w["max_lifetime_ms"] <= 300000
     ):
+        lint.fail(CONTRACT, f"{sid}: single use proof lifetime")
+    if w["expiry"] not in ("strict", "none"):
         lint.fail(CONTRACT, f"{sid}: invalid expiry")
     if type(w["precision_ms"]) is not int or w["precision_ms"] not in (1, 1000) or type(w["min_inclusive"]) is not bool:
         lint.fail(CONTRACT, f"{sid}: invalid wire precision or minimum")
@@ -167,7 +155,7 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
             lint.fail(CONTRACT, f"duplicate tolerance_id {tolerance_id}")
         if not isinstance(name, str) or not name.endswith("_ms") or name in names:
             lint.fail(CONTRACT, f"{label}.name must be a unique *_ms name")
-        if not isinstance(value, int) or isinstance(value, bool) or value < 0 or (value == 0) != (name in ("zero_skew_ms", "not_applicable_ms")):
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0 or ("ak.time_tolerance.stream_monotonic.v1" in EXPECTED_TOLERANCE_NAMES and value != (0 if name == "stream_monotonic_ms" else 30000)):
             lint.fail(CONTRACT, f"{label}.value must use zero only for exact or inapplicable clocks")
         if row.get("unit") != "milliseconds":
             lint.fail(CONTRACT, f"{label}.unit must be milliseconds")
@@ -181,7 +169,7 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
         if isinstance(row, dict) and row.get("name") != expected_name:
             lint.fail(CONTRACT, f"{tolerance_id}.name must be {expected_name}")
 
-    windows = "ak.time_tolerance.zero_skew.v1" in EXPECTED_TOLERANCE_NAMES
+    windows = "ak.time_tolerance.stream_monotonic.v1" in EXPECTED_TOLERANCE_NAMES
     valid_windows = True
     scenario_rows = registry.get("scenarios")
     if not isinstance(scenario_rows, list) or not scenario_rows:
@@ -272,11 +260,7 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 lint.fail(CONTRACT, f"{case_label}.accepted must be true at the limit and false beyond it")
             if direction == "future_only" and boundary != "future":
                 lint.fail(CONTRACT, f"{case_label}: future_only admits only the future boundary")
-            if direction == "symmetric_not_before_and_expiry" and boundary not in {
-                "future_not_before", "past_expiry"
-            }:
-                lint.fail(CONTRACT, f"{case_label}: symmetric scenario has the wrong boundary")
-            declared_cases[case_id] = (scenario_id, str(boundary), int(tolerance["value"]) + (beyond if isinstance(beyond, int) else 0), bool(accepted))
+            declared_cases[case_id] = (scenario_id, str(boundary), (0 if direction == "not_after_cut" else int(tolerance["value"])) + (beyond if isinstance(beyond, int) else 0), bool(accepted))
 
         expected_scenario = EXPECTED_SCENARIOS.get(scenario_id)
         if expected_scenario is not None:
@@ -332,7 +316,7 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
         seen_cases.add(case_id)
         scenario_id, boundary, limit, accepted = declared_cases[case_id]
         expected_offset = limit
-        if boundary in {"past", "past_expiry"}:
+        if boundary == "past":
             expected_offset = -expected_offset
         if case.get("scenario_id") != scenario_id or case.get("boundary") != boundary:
             lint.fail(fixture_path, f"{label} does not project its declared scenario/boundary")

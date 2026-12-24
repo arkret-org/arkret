@@ -1,4 +1,5 @@
 """Small finite safety models for transitions requiring a single authority."""
+import json
 from itertools import product
 
 from . import artifact, explore
@@ -98,38 +99,38 @@ def grants():
     return explore((("*",), 0), edges, check)
 
 
-def glare():
+def concurrent_requests():
     registry = artifact("registry/contract-registry.json")["contact_current_contract"]
-    assert registry["glare_choice_durable_at_attestation"]
-    vectors = artifact("fixtures/contact-round-kat.json")["cases"]
+    assert registry["request_priority"] == "unsigned_jcs_actor_id_ascending"
+    terminal = registry["outgoing_terminal_on_signed_response"]
+    assert terminal == "superseded_by_incoming_response"
     results = []
-    for case in vectors:
-        body = case["contact_round"]
-        if body["kind"] != "glare":
-            continue
-        refs = tuple(row["request_event_id"] for row in body["requests"])
-        assert len(set(refs)) == len(refs) == 2
-
-        # G_0 is fixed. Its durable founding slot has one winner per execution.
-        for founders in (refs, refs[:1]):  # symmetric pair, controller-only pair
+    for case in artifact("fixtures/contact-round-kat.json")["cases"]:
+        pair = case["contact_round"]["sorted_pair_member_ids"]
+        refs = tuple(json.dumps(actor, sort_keys=True, separators=(",", ":")).encode() for actor in pair)
+        assert refs[0] < refs[1]
+        for founders in (refs, refs[:1]):
             def edges(s):
-                seen, attestations, winner = s
-                for ref in refs:
-                    yield ref, (seen | {ref}, attestations, winner)
-                if len(seen) == 2:
-                    for side in (1, 2):
-                        yield side, (seen, attestations | side, winner)
+                incoming, outgoing, winner = s
+                yield "conflict", s
+                if not incoming:
+                    yield "verified_request", (True, outgoing, winner)
+                if incoming and outgoing == "pending":
+                    yield "signed_accept", (incoming, (terminal, True), winner)
+                    yield "signed_reject", (incoming, (terminal, False), winner)
                 for ref, count in product(refs, range(5)):
-                    allowed = attestations == 3 and count == 4 and ref in founders
-                    yield ("genesis", ref, count), (seen, attestations, winner or (ref if allowed else None))
+                    allowed = outgoing == (terminal, True) and count == 4 and ref in founders
+                    yield ("genesis", ref, count), (incoming, outgoing, winner or (ref if allowed else None))
 
             def check(s, action, t):
+                if s[1] != "pending":
+                    assert s[1] == t[1]
                 if s[2] is not None:
                     assert t[2] == s[2]
                 elif t[2] is not None:
-                    assert s[1] == 3 and t[2] in founders and action == ("genesis", t[2], 4)
+                    assert s[1] == (terminal, True) and t[2] in founders and action == ("genesis", t[2], 4)
 
-            paths = explore((frozenset(), 0, None), edges, check)
+            paths = explore((False, "pending", None), edges, check)
             assert {winner for _, _, winner in paths if winner} == set(founders)
             results.append(paths)
     assert results

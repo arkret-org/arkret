@@ -50,28 +50,11 @@ Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 pe
 
 每条结果是一个 closed typed object，包含领域 `selector`、`revision` 与完整领域值。v1 登记的 selector kind 为：
 
-- `realm_actor_identity`、`realm_actor_control`、`realm_actor_manager`、`realm_actor_status`、`realm_actor_device_generation`、`realm_actor_device_authorization`、`realm_actor_device_revocation_proposals`、`realm_actor_profile`、`realm_actor_recovery`：按完整 realm ActorId 和族内 selector 选择私有 current；只通过 Realm actor exact material 披露，不能使用普通成员基线或通用 current 读取。
+- `realm_actor_state`：按完整 realm ActorId 读取控制流私有状态行，包含服务、登记、管理世代、双状态门、端点键与资料。仅通过具名 material 披露。
 - `realm_ghost_status`：按完整 `realm_ghost_id` 选择私有 current，只经具名 Ghost 审计 material 披露。
 - `realm_profile`：当前 Realm profile；
 - `calendar_schedule_source`：以 strand_id 选择与该 Strand current 同一 stream／revision 的最小日程来源与加密重建上下文，见 [Calendar §6](../models/calendar-event.md)；
-- 以下十四个是 **per-Realm 单例 Realm facet**，subject 为 JSON null
-  （[`../conformance/encoding.md` §9.5.1](../conformance/encoding.md) 禁止把 envelope 的
-  `realm_id` 再写进 subject），各由同名 facet Event kind 单独承载：
-  `realm_schema`、`realm_join_rule`、`realm_discovery`、`realm_alias`、`realm_policy_bundle`、
-  `realm_asset_privacy_policy`、`realm_plaintext_visible_services`、`realm_media_service`、
-  `realm_preview_policy`、`realm_tombstone`、
-  `realm_set_default_strand`、`realm_archive`、`realm_freeze`。
-  最后两个是**可逆对**：`realm_archive` 由 `ak.realm.archive` / `ak.realm.restore` 写
-  `{archived}` 的 true / false，`realm_freeze` 由 `ak.realm.freeze` / `ak.realm.unfreeze` 写
-  `{frozen}` 的 true / false，效果由 event kind 本身确定，payload 只带可选 `reason`
-  （[`../models/realm-and-space.md` §2.6.0](../models/realm-and-space.md) 的表为 normative）。
-  值是单成员对象而不是裸布尔，理由与 `space_parent` 相同：裸标量没有字段可供 CAS 谓词指名。
-  这两条**不解除**终态、redaction、另一道 gate 或任何 capability 上限；Realm 没有 materialized
-  `state` 成员，所以 archive 不是对象 lifecycle 而是一条 facet；
-- `scope_read_receipt_policy`：以签名 Event 的完整 `scope_ref`（Realm）为 selector subject，
-  source stream MUST 对应该 exact scope。唯一写者 `ak.scope.read_receipt_policy` 整值置换 disclosure/visibility，
-  各 scope 独立，无父子继承或取更严。已验证完整 scope 基线证明 never-written 才解释默认值；
-  无权、未知或缺读取证据不能当作默认，见 [read-receipts §2.5](../discovery/read-receipts.md)；
+- Realm 单例使用 null subject。除独立的 `realm_alias`、`realm_tombstone` 外，常规设置共用一条 `realm_settings`，归档与冻结共用一条 `realm_lifecycle`，见 [Realm 设置](../models/realm-and-space.md)。设置覆盖整个对象，撤回当前默认 Strand 的同一 Commit 只清空指针并推进该行修订。已读回执配置按精确 Realm 独立求值，禁止继承父级策略或将未披露当默认值。
 - `mimi_room_binding`：以 MIMI room URI `payload.mimi_room_uri` 选择一条 MIMI 房间绑定
   （见 [`../extensions/mimi-interop.md` §3](../extensions/mimi-interop.md)）；subject 是外部 room URI
   而**不是** Arkret id——同一 Realm / Strand 可被绑进多个 room，该值是向 MIMI 的投影，从不是 Arkret 侧的真相；
@@ -107,7 +90,7 @@ Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 pe
   controller-only proof 与 expected_commit_id CAS 见 [Agent 交互](../models/agent-interaction.md)。
   Strand 消费父 Realm current，不注册局部覆盖；snapshot 缺项不是默认私人证明。
 
-`parent_membership` admission 同时把 current `realm_policy_bundle`、目标 Realm 内每个 source 对应的 active
+`parent_membership` admission 同时把 current `realm_settings.policy_components`、目标 Realm 内每个 source 对应的 active
 `realm_link{link_kind="join_gate_from"}`、source/target current authority tenure 与 source `member_state` 当作权威事务输入。
 它们必须在 governing Station 的同一原子接纳事务中锁定、读取并重验；进程内 projection、replica、snapshot、历史 Event、
 Directory 或 caller proof 都不是 current state。全部 source 依赖必须可验证，随后至少一个 source 的 exact current
@@ -119,7 +102,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `actor_profile_realm_override`：在目标 Realm 内以 `actor_profile_id` 选择一份显示字段覆写；
   目标 Realm 仅由 envelope 的 `scope_ref.realm_id` 提供，禁止在载荷和 selector 重复传输。value 是 exact patch Event 的
   dot-tagged assertion set；读侧按 accepted commit 顺序折叠同一组六个展示路径，并以
-  `expected_state_digest` 对折叠后的当前覆写作 CAS（摘要输入见本节下文）；
+  `expected_commit_id` 对折叠后的当前覆写作 CAS；
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
 - `agent_action_request_decision`：以 `(controller_actor_id, realm_id, request_event_id)` 选择目标治理站 G 对一条带 `request_id` 的跨站／同站 Agent action request 的唯一权威终态裁决（`value` 引用 [`agent-operations.schema.json#/$defs/agent_action_request_decision`](../../artifacts/schemas/agent-operations.schema.json)，`decision ∈ {"approved", "closed_expired"}`），由首次胜出的带 `request_id` `ak.agent.action_approve`（写 `"approved"`）或过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（写 `"closed_expired"`）一次性写入；`ak.{self,peer}.current_state.read.exact.v1` 仅在调用方通过披露资格校验且当前 G 具备完整治理任期覆盖（含 `RealmAuthorityHandoff` 私态完整导入完毕）时返回 `present` 或 `never_written`（`G0 -> G1` 交接在途或覆盖不完整时返回 `revision_unavailable`，越权／不可见统一 `not_found`）；
@@ -135,22 +118,16 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
   `registration_epoch`、namespace 与 installer authority 全部在置换前验证；
 - `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次 `series_pointer_revision` 只能为 `"1"`（`positive_uint64_decimal`），
   后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
-- `realm_actor_key_backup_active_series`：以完整 RealmActorId、exact Realm `effective_scope` 和 `backup_kind`
-  独立选择原生 current，唯一写者是 `ak.key_backup.active_series` 的 current manager Service 分支；source stream
-  必须为该主体所属 Realm 的 `realm_control`，不能拿根的业务 scope 替代控制来源。value 仅含 active_series_id、
-  series_pointer_revision、manager_ref、recovery_ref、recipient_ref；完整 record／previous_series_ids／inner proof
-  不进入 Device current。仅通过 Realm actor exact material 的本 Actor／exact scope 受限公共读取供给，不能以普通
-  成员 current 列表枚举，见 [Realm actors §10.9](../extensions/realm-actors.md#109-原生内容根-recipient-与归档保管normative)；
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
   `replaces[]` 是读侧 effective-set fold，坏 replacement edge 不得删除被引用 Event；可选
-  `expected_state_digest` 对该 fold 的前态作 CAS（摘要输入见本节下文）；
+  `expected_commit_id` 对该 fold 的前态作 CAS；
 - self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。同切面先按原创建事实核身份、流和作用域，再核当前成员或代理权限、保留、撤回、历史窗口和实际最新载体，禁止回退旧修订。创建早于下界而最新改写恰在或晚于下界时，只要目标、创建头和载体可读即返回该改写。历史窗口按自身获准切面，禁止跨流比较位置或继承旧授权。扫描与精确读共用[改写创建信息](../models/content-types.md)。
 - `message_revision`：以 MessageId 选择 create / revise chain 的当前 accepted carrier；create 的 id
   由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取已验创建事实（可由改写的 creation_context 证明）、当前 carrier
   与独立的 `object_redaction`，不得把 redaction 伪装成 revision payload；
 - `realm_organization`：在 Realm 内以 `(organization_id, relationship)` 选择最新完整组织关系 statement；
   `statement_id` 只承载审计/替换链，Realm-side 与 Organization-side 两层授权均在置换前验证；
-- `realm_search_policy`：Realm singleton，完整置换搜索 profile、服务 allowlist、数据类别与泄漏等级；
+- `realm_settings.search_policy`：Realm singleton，完整置换搜索 profile、服务 allowlist、数据类别与泄漏等级；
 - `rsvp`：以 `(event_id, canonical occurrence, responder_actor_id)` 选择一个响应，值为完整 `rsvp_entry`；
 - `schema_definition`：以稳定 JSON Schema `$id` 选择 create-once 定义；exact replay 幂等，异字节复用同 id 拒绝；
 - `sidecar`：以 Event-derived `realm_id` 选择私人 Realm 的 Sidecar 投影；create 同时占用
@@ -158,7 +135,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `sidecar_exchange_controls` 按私人 realm_id 和真实 strand_id 选择带独立 Event dot 的集合，不以密文内部值索引。
 - `sidecar_context`：以 `(realm_id, canonical source_context_ref)` 选择版本化 UI context attach；
 - `strand_watch`：以 `(strand_id, watcher_actor_id)` 选择 watch current value；值是
-  `null` 或 `{level, level_public?}`，`expected_value` 只作 whole-value CAS，不进入结果；
+  `null` 或 `{level, level_public?}`，`expected_commit_id` 只作 revision CAS，不进入结果；
 - `strand`：以 `strand_id` 选择 Strand；
   封闭 schema；`relation` 以封闭的 `payload.primary_conflict_domain`（single-component
   `canonical_json` composite）选择一个可直接写关系域，值是带 event-derived RelationId 的完整 Relation。
@@ -197,7 +174,6 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `agent_selector_claim`：以 `(controller principal, agent_slug)`（**不含** Station）选择一条 controller-scoped Agent selector 绑定，值为 `{subject_account_id, visibility, audience?}`；唯一写入方是 `ak.agent.provision` 的 selector 投影，AccountId 由已登记派生 `agent_account_id_from_provision` 产出，同 slug 的后续 provision 整体置换该绑定，见 [`../models/actor.md` §3.3](../models/actor.md)；
 - `agent_pcr_genesis_declaration`：以 `principal_control_realm_id` 选择该 realm id 的前向声明，值为单成员索引 `{agent_id}`；Agent PCR genesis 不携带指回 provision 的 ref，因此对本家族的反查**就是**那条绑定，无行即 fail closed 且零写入（同上 §3.6.3）；
 - `realm_genesis`：singleton，create-locked identity/security core（`ak.schema.realm_genesis.v1`），由 `ak.realm.create` 的 registered write 一次写入；
-- `realm_history_access`：singleton，Realm history-access FSM 当前值（`since_join` / `all_history_for_current_members`）；
 - `identity_resolution`：singleton，Realm 当前 did resolution 的五成员 `resolution_projection`；genesis object 携带 `initial_resolution` 时由 `ak.realm.create` 条件初始化，此后只由 `ak.identity.resolution.update` 改写（见 [`../identity/identity-did.md` §4.2](../identity/identity-did.md)）；
 - `identity_accountability`：以 `(issuer principal, subject principal, 归一化 exact scope set)` 选择一条问责背书；第三个分量按 `ak.accountability_scope_set.v1` 摘要，因此 wire 上的单个字符串与它的单元素数组落在同一个 subject；它有两个写入方（独立的 `ak.identity.accountability_grant` 与 `ak.agent.provision` 的原子问责投影），见 [`../models/actor.md` §3.3.1](../models/actor.md)；
 - `capability_grant`：以 `grant_id` 选择一条 Capability Grant 的完整投影（含 reducer 派生的 `authority_depth` / `authority_root_ref`，见 [`capabilities.md` §10](../authz/capabilities.md)）；
@@ -217,7 +193,6 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `call_recording_artifact` / `call_transcript_artifact`：以 `(call_id, recording_id)` 段键选择该段捕获的 ready/failed 结果；
 - `device_authorization`：以 `device_id` 选择该设备在本 principal control Realm 内的当前授权事实，整体置换写入；封闭 value 与被排除的成员（`device_status` / `attested_at` / `authorization_window`）见 [`../crypto-media/device-lifecycle.md` §5.5.1](../crypto-media/device-lifecycle.md)；
 - `device_generation`：PCR singleton，值为 `current_device_generation`。仅注册有序单元中的 `ak.device.authorize`（`authorization_binding_kind="registration_anchor"`）初始化为 `1`，`ak.device.reanchor` 以精确前代推进。Realm Bot 或桥接网关由 `ak.realm.actor.create` 初始化独立 `realm_actor_device_generation`，不得创建受管 Account 或 PCR；两族分别按原 Event／Commit 重放。
-- `device_revocation_proposals`：以 `device_id` 选择针对该设备的已接纳撤销提案 keyed set，审计原件不可变，当前索引只保留未决与生效撤销，已拒绝项按事务查回；`revocation_pending` / `rejected` / `revoked` 是每个元素与其覆盖 command result 的读侧折叠，不是存储轴，见 [`../crypto-media/device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md)。
 
 selector 的身份字段来自已接纳 Event 的 typed payload，不得由调用方另行声明或由服务端按显示名称猜测。新增领域结果
 必须先扩展 registry 与 schema；未知 selector 必须拒绝，不能退化为任意 JSON。
@@ -229,32 +204,17 @@ position、head/floor、治理任期和 Commit identity；不能从 selector 或
 领域写入的 exact-current CAS 只携 `expected_commit_id`；具名多目标 guard 使用
 `expected_control_commit_id` 等已登记名称，Consent 同样使用必填 nullable `expected_commit_id`，null 仅为权威确认的 never_written。
 治理 Station MUST 在同一接纳事务锁定 exact selector 和当前 row，比较其 covering Commit ID；
-失配零写入 `failed_precondition`，仍独立执行权限、领域前态及所有其它 guard。相同 content-addressed
+失配零写入 `cas_conflict`，仍独立执行权限、领域前态及所有其它 guard。相同 content-addressed
 Commit ID 已绑定同一 position，写条件不再重复位置。读侧 revision 仍保留二元坐标。
 首次 null 仅在该领域明确允许、且获授权 exact read 已证明 never-written 时合法；写后清空、tombstone、
-过滤缺行和未知都不能当首次。`expected_state_digest`、`expected_server_revision`、
+过滤缺行和未知都不能当首次。`expected_server_revision`、
 `expected_governance_generation` 及非此类型 guard 保持各自语义。
 
 Problem 不携通用 current。重写必须从该 selector 已登记且获授权的读取取得前态，核对完整账号/会话、
 Realm、selector、generation 与来源，再重新确认并签新 Event；不得修改旧签名、解析错误字符串或自动猜测前态。
 exact accepted Event replay 返回原 Commit，不重做当前 CAS，也不复活旧授权。
 
-**`expected_state_digest` 的摘要输入（normative）**：以 `expected_state_digest` 声明前态的 kind（`actor_profile`、
-Realm authority root、Space、Strand、Relation 等单值 family）一律使用同一算法：
-`expected_state_digest = "sha256:" || lowercase_hex(SHA-256(RFC8785_JCS(v)))`，其中 `v` 是接纳事务冻结的该
-current state 的**紧凑当前 value**，由完整物化值按上述登记投影取得（保留未被剥离的 reducer 派生成员，
-不含 `revision`、`source_stream_ref` 或 selector），摘要输入**不加** domain 前缀。不相等时以不带 `reason_code`
-的 `failed_precondition` 零写入拒绝，除非该 kind 的正文另行登记了专用 reason。keyed-set family 的前态是读侧
-fold，`v` 取 **fold 的结果值**，算法不变：
-
-- `actor_profile_realm_override`：`v` 是按 accepted commit 顺序把 assertion set 中每条 `patch` 依次应用到空对象
-  `{}` 上得到的展示对象，只含实际被设置的路径（`$op=unset` 删除该路径，嵌套路径形成嵌套对象）；尚无任何
-  assertion 时 `v = {}`。
-- `member_identity_updates`：`v` 是该 `(member_actor_id, segment)` 的 effective set（按 `replaces[]` 有效替换边折叠后仍
-  未被替换的 update）中每条 update 的**逐字签名 payload 对象**组成的数组，按承载 Event 的 `event_id` 字符串
-  升序排列；effective set 为空时 `v = []`。失配 reason 为已登记的 `member_identity_state_mismatch`。
-
-逐字节 known answer 见 [`expected-state-digest-kat-fixture.json`](../../artifacts/fixtures/expected-state-digest-kat-fixture.json)。
+**统一前态（normative）**。凡共享流状态采用乐观并发保护，必须在权威锁内将签名 `expected_commit_id` 与目标行 `revision.commit_id` 逐字比较。多目标可使用具名提交 ID。Actor 覆写按对应行、成员身份按 (member_actor_id, segment)、权威交接与重置按 authority-root、阶段与主题按完整 Strand 行核验。明确的 null 只匹配从未写入，缺字段不得解释为 null。清空必须保留空值或 cleared 终态及新的修订，快照、精确读、增量复制与治理交接均须保留。失配统一返回 `409 cas_conflict` 与 `resync_state_and_rebase`，零业务写入。已成功提交的精确重试先回放原终局。
 
 ### 2.1 生命周期轴与转换合同
 
@@ -358,13 +318,13 @@ value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 
 
 **跨站和失效。** H 只发送本次认证的 peer 请求，不转发用户令牌。G 校验目的、时效、防重放和 requester_account_id.station_id 等于已验 Source-Service-ID，同站同门。G 最后一次披露检查为生效点。先查权限，越权、不可见、未知、非有效资格或错群统一 not_found，绝不返回 never_written。权威不可确认或获权后依据缺失、矛盾、同 J 异值均 revision_unavailable。H 核当前 G、本次账号目标、群、任期、原流、版本和流头，可见 J 时还须核精确坐标和时间。隐藏历史仅信本次当前治理答复，不对第三方作证。交付前再核原会话、设备和已知撤权，客户端核本次详情请求及已知成员版本。版本不符先刷新再查，无版本只用新鲜答复。失权、请求过期、切换账号、离线或关闭详情即清除，迟到答复丢弃，不共享、持久缓存或备份。新结果隐藏时清除旧身份。已合法披露的数据无法追回。
 
-**保留和交接。** 有效或可恢复期间，J、原事件、真实写者、直接前态、适用的敲门、初始化单元、代写授权或邀请及使用关联是必保依赖。仅在权威原件可验证重建时裁剪冗余，禁止用摘要、索引或通知代替，禁止复制整史、密钥或投递材料。暂停即停止披露，复活须同 J 且重新验权。退出、封禁、补偿退出、永久失效、控制人资格失效导致的 Agent 失权及群终止立即停止对应查询，不等清理写入。索引丢失不得阻碍退出和撤权。资格不可恢复时删除派生关系并结束额外保留。擦除及隐藏处置随重建和交接生效，保全不授披露权。仅有方法依据时还须证明已执行身份最小化，否则不可用。交接在冻结点按可验证的全部当前及可恢复成员逐项核对来源、原件、权限与处置，预检只用模拟材料。新站按原任期、原提交及已验依据重建，缺项、多项、异群、错代或冲突阻止接管。接管不改变 J 或事实，重新判断可见性。不得以移交缓存替代原生依据。
+**保留和交接。** 有效或可恢复期间，J、原事件、真实写者、直接前态、适用的敲门、初始化单元、代写授权或邀请及使用关联是必保依赖。仅在权威原件可验证重建时裁剪冗余，禁止用摘要、索引或通知代替，禁止复制整史、密钥或投递材料。暂停即停止披露，复活须同 J 且重新验权。退出、封禁、永久失效、控制人资格失效导致的 Agent 失权及群终止立即停止对应查询，不等清理写入。索引丢失不得阻碍退出和撤权。资格不可恢复时删除派生关系并结束额外保留。擦除及隐藏处置随重建和交接生效，保全不授披露权。仅有方法依据时还须证明已执行身份最小化，否则不可用。交接在冻结点按可验证的全部当前及可恢复成员逐项核对来源、原件、权限与处置，预检只用模拟材料。新站按原任期、原提交及已验依据重建，缺项、多项、异群、错代或冲突阻止接管。接管不改变 J 或事实，重新判断可见性。不得以移交缓存替代原生依据。
 
 **永久失效清理（normative，`ak.vector.realm.member_cleanup_basis.v1`）。** 仅限普通 Collaboration，独立于以上已停止的来源查询。原加入 J 为目标当前 join 的 revision.commit_id，包括接受邀请写入的获胜提交。签入 Realm scope、目标完整账号 Actor 和 `cleanup.expected_commit_id=J` 即唯一指定该次加入的首次永久作废处置。不得用邀请、Event、位置、账号状态序号或另一处置号代替。已有获准核验的 J 可直接签署，签名不证明签署人已读处置或自愿退出。
 
 - **共用资格。** 仅已认证的当前 Human Account Device 自签。可为合法重激活并使用新代次的目标本人，或当前获权的成员管理员。仅当 G 从完整当前权限和成员依据证明群内已无有效成员管理员时，允许当前有效普通成员兜底。有效管理员看现时能否管理本群成员，离线不失权，角色名不授予资格。部分名册、权限链缺损和无人在线均不能证明不存在。第三方还必须有权知悉本群该目标记录，隐藏与擦除优先。本人限本账号本次清理，无需有效旧加入。Agent、代签和服务无此入口。
 - **按需取 J。** self 和 peer 精确读只接受已知 Realm 与 `selector={kind:"member_cleanup_basis",actor_id}`。沿用上文 H 认证、来源站核验、按次披露、预算、交付前复核及清除规则，禁止批量、预取、账号反查及转发用户令牌。G 在同一切面核上述资格、可见性、当前 join 和永久失效依据。成功仅回 `{status:"member_cleanup_basis",realm_id,selector,governance_generation,join_commit_id}`。H 核当前权威和任期、原会话、本次完整请求及响应来源，客户端核请求与已知 J，冲突时停止使用并重新核实。它不是 current，绝不返回 present、never_written、头、位置、成员详情、来源或处置原因。既不安装历史也不授权写入。
-- **原签与接纳。** 使用普通 self 单 Event 和对应 peer 转交。H 即使不再复制该群也仅可为重激活本人受限转交该笔。Realm scope 的 `ak.member.state` 由实际清理人作为 actor_id，payload 恰为 `{member_actor_id,membership:"leave",cleanup:{expected_commit_id:J}}`。不得含其它目的、自由文本、Agent 级联或补偿委托。本人和兜底分支省略 authorization_ref，管理员按现行管理规则。先核原签、完整身份和请求绑定，精确已接纳重试按 §2 原样确认原提交，不重做 CAS 或恢复读权。
+- **原签与接纳。** 使用普通 self 单 Event 和对应 peer 转交。H 即使不再复制该群也仅可为重激活本人受限转交该笔。Realm scope 的 `ak.member.state` 由实际清理人作为 actor_id，payload 恰为 `{member_actor_id,membership:"leave",cleanup:{expected_commit_id:J}}`。不得含其它目的、自由文本、Agent 级联。本人和兜底分支省略 authorization_ref，管理员按现行管理规则。先核原签、完整身份和请求绑定，精确已接纳重试按 §2 原样确认原提交，不重做 CAS 或恢复读权。
 - **提交时重验。** G 在同一接纳事务锁定群、完整目标、成员版本、处置和当前权限。重验全部资格，读后出现有效管理员即关闭兜底。直写和读取均先过披露门，越权、不可见、错群、未知、仅暂停或无待清理事项统一 not_found，不以目标账号错误泄密。获准后权威或必要材料缺损为 revision_unavailable。仅当前仍为同一 join 且非空 J 精确相等才可提交。已有可披露的待清理对象但 J 失配为 failed_precondition。其余失败沿用原错误合同。失败零写入，不能清 ban、换 J 自动重签或降级普通 leave。可逆冻结仅适用必要减员，交接封写、分叉及墓碑不豁免。
 - **一次效果。** 同一 J 仅一个真实 join → leave 与一笔结果，实际写者随原件可核。无合格人或缺目标坐标则保持失权和原行。共享证据仅揭示这是永久失效清理，不附账号状态原件、摘要或具体原因。副站按原治理提交核顺序与投影，不能只凭 J 自行批准。密钥排除独立即时生效，按实际剩余风险裁定 key_access_revision，不重复计算已排除叶。重入须新加入，旧条件永不命中新 J。
 
@@ -388,12 +348,12 @@ Realm state snapshot；当前 authority bundle 与治理签名由消费 Station 
 同 position 的 Commit identity、revision／stream head 单调和 governance generation；重建无效缓存不能用来处置两个有效结果间的同 revision 冲突。增量或未验证响应 MUST NOT 触发此恢复，身份密钥、MLS 私有状态与待发送队列
 MUST NOT 随投影缓存重建而清除。
 
-共享 Pin 的 revision 标识治理站最后一次 Pin 写入。权限、目标可见性或历史下限的后续变动也会改变这个读者获准看到的条目和备注来源。只有经现有验证流程取得、绑定同一读者与 Realm 的新鲜完整 `full_recovery` 快照，才可在 Pin revision 未变时原子替换整份读者视图。两个相同来源流、相同 revision 的视图中，共同目标的 rank MUST 相等，双方都给出的 `note_source` MUST 完全相同。可变化的只有目标是否出现、同一备注来源是否获准披露。接收方 MUST 核对两份快照沿同一经验证的治理链，且前后至少一条共有流的 head 已前进，或该 Pin 来源流的已签读取下限已提高；同一读者、同一冻结 cut 仍须逐字一致，签发时间、不同 Snapshot ID 或重签本身都不能证明 cut 推进。历史快照、同一个冻结窗口各页、增量通知和未绑定读者的输入均不得触发此例外。权限收窄时同步清除旧条目／备注的可见缓存；不得拼接不同快照、账号或 Station 会话的视图，或拿读者视图作为治理归约前态。参见[共享 Pin §5](../models/pins.md#5-interactions)。
+共享 Pin 的 revision 标识治理站最后一次 Pin 写入。权限、目标可见性或历史下限的后续变动也会改变这个读者获准看到的条目和备注来源。只有经现有验证流程取得、绑定同一读者与 Realm 的新鲜完整 快照，才可在 Pin revision 未变时原子替换整份读者视图。两个相同来源流、相同 revision 的视图中，共同目标的 rank MUST 相等，双方都给出的 `note_source` MUST 完全相同。可变化的只有目标是否出现、同一备注来源是否获准披露。接收方 MUST 核对两份快照沿同一经验证的治理链，且前后至少一条共有流的 head 已前进，或该 Pin 来源流的已签读取下限已提高；同一读者、同一冻结 cut 仍须逐字一致，签发时间、不同 Snapshot ID 或重签本身都不能证明 cut 推进。历史快照、同一个冻结窗口各页、增量通知和未绑定读者的输入均不得触发此例外。权限收窄时同步清除旧条目／备注的可见缓存；不得拼接不同快照、账号或 Station 会话的视图，或拿读者视图作为治理归约前态。参见[共享 Pin §5](../models/pins.md#5-interactions)。
 
 响应只包含调用者当前有权读取的 selector。省略不表示空值、删除或权限；领域若允许显式空值，必须由其 typed value
 表达。成员退出或 Station 更换后，客户端必须按新授权范围清除不可再见的缓存，但不得由响应差异推断隐藏对象。
 
-`strand_watch` 的 whole-value CAS 不能从本列表、Realm snapshot 或 stream scan 中的缺项推断
+`strand_watch` 的 revision CAS 不能从本列表、Realm snapshot 或 stream scan 中的缺项推断
 `never_written`。本人需调用 [`strand-and-message.md` §8.3](../models/strand-and-message.md)
 的 exact current read；它在同一治理任期和 effective stream head 下明确区分未写入与写后清空。
 该精确响应也只是一时观察，不豁免提交时的当前授权与 CAS 再验证。
@@ -421,7 +381,7 @@ query/selector 范围、C 时获准 stream heads、floors 与同 cut typed rows�
 `complete_for_authorized_streams` 仅承诺 C 已声明范围全部安装至其冻结 heads，不承诺 C 之后全局最新；
 新增授权 stream 经原发现增量取得自己的完整基线。较新可信 current delta 可在分页时先到，旧页不得覆盖它。
 有职责的 Station 按连续 Commit 归约；普通客户端只安装可信 whole typed current/Snapshot，不执行领域 reducer。
-完整 current、checkpoint 与进度 MUST 原子耐久；历史 scan/stream_history 不得回灌 live current 或推进其 checkpoint。
+完整 current、checkpoint 与进度 MUST 原子耐久；历史 scan 不得回灌 live current 或推进其 checkpoint。
 
 服务端在每次披露前核当前权限；普通客户端核固定账号/会话、来源及已知失权，不增加在线 DID/成员查询。
 失权原件整份拒绝，不改写原签 Snapshot；权限增加不偷加 C 的 rows。cursor 使用现有不可变句柄、TTL、
@@ -439,4 +399,4 @@ current governance Station。
 
 当前结果不授予写权限。每次提交仍由治理 Station针对当前 capability、成员资格、policy、领域 revision 与 MLS 约束重新校验。
 
-Applet 受管 Bot 或桥接网关的持续同身份恢复由当前管理 Service、accepted recovery policy 与 DID 原生后继共同授权，见 [Realm 主体§10](../extensions/realm-actors.md)。普通创建许可不授予任意映射接管；恢复不重复申请创建，不产生新身份，恢复 current／pending／终态和安全收尾随原 Realm 交接。
+受管 Bot 和桥接网关按[群内端点管理](../extensions/realm-actors.md)处理换钥与管理权移交。

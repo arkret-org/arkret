@@ -14,7 +14,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
-见[安全保证与边界](./guarantees.md)的观察者矩阵与客户端隔离要求。
+[安全边界](./guarantees.md)的 AK-INV-001 至 AK-INV-006 和 B1 至 B4 约束以下全部威胁处置。攻击者控制一条流时，验证方必须隔离该流及其依赖项，保留独立流的可用性。跨站撤权按各站已验切面生效。
 
 ## 1. 目标
 
@@ -81,7 +81,6 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 
 18. **会话成员与设备凭证滥用（Session/Device Credential Abuse）**
     复用未及时撤销的 device/session/gateway token 继续提交高敏操作、join、invite 或读取。
-    **授权 revoke proposer 的 pending DoS**：持有 `ak.device.revoke` authority 的主体可提交一条合法 revoke Event，使 exact device generation 在 authority transaction 完成前进入 `revocation_pending`，统一阻断 session grant、KeyPackage claim、to-device write、Event write 与普通 live 提交。该可用性影响是 revoke authority 的显式组成部分。缓解边界是：(a) 未获 authority 的 caller 在读取 device-private state 前即不可区分地拒绝且零写入；(b) accepted Event、exact authority/device/generation 与 pending index 原子持久化；(c) 只有该 transaction 的 terminal rejected result 可解除 pending；(d) 多个 transaction 独立计数，reject 一条不清另一条；(e) governance health / recovery 告警暴露长期积压。部署必须用独立恢复授权、审计与 signer rotation 管理该残余风险。
 
 19. **加密状态回退与伪造（MLS Epoch Abuse）**
     通过 epoch 回退、非法 commit 顺序、已移除成员持有先前密钥继续参与解密相关流程。

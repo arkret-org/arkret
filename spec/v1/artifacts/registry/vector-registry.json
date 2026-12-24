@@ -1480,7 +1480,7 @@
       "applies_to_fixtures": [
         "contact-current-state-fixture.json"
       ],
-      "description": "Immutable initial identity, lifetime holder direction versions, bounded normal/glare consumption, retained/re-added scope instances, independent peer closure, current_refresh request binding and opaque recovery. Executable signed vectors and reference state transitions do not claim real HTTP/PostgreSQL acceptance.",
+      "description": "Immutable initial identity, lifetime holder direction versions, bounded signed request and response consumption, retained/re-added scope instances, independent peer closure, current_refresh request binding and opaque recovery. Executable signed vectors and reference state transitions do not claim real HTTP/PostgreSQL acceptance.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/contact-current-state-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -1493,7 +1493,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, revision and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, revision is the next Event's revision and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's revision 1, while the normal requester and both glare sides take their own request Event ID as the bootstrap predecessor and MUST author their first successor at revision 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that revision 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a revision other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, revision and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, revision is the next Event's revision and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's revision 1, while the normal requester  take their own request Event ID as the bootstrap predecessor and MUST author their first successor at revision 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that revision 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a revision other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1518,7 +1518,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_id and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, glare and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_id and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, misdirected and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1633,18 +1633,6 @@
       "description": "A stale typed current CAS returns failed_precondition with zero writes and no invented inline current extension; reauthoring requires a separate registered authorized read and renewed confirmation, or stops when none exists.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/current-cas-failure-read-boundary-fixture.json"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.current_state.expected_state_digest.v1",
-      "status": "active",
-      "domain": "current_state",
-      "applies_to_fixtures": [
-        "expected-state-digest-kat-fixture.json"
-      ],
-      "description": "One expected_state_digest algorithm for every family: sha256 over RFC 8785 JCS of v with no domain prefix, where v is the complete frozen value of a single-value family, the display object obtained by folding every actor_profile_realm_override assertion patch onto {} in accepted commit order ({} when none), or the array of exact signed payloads of the member_identity_updates effective set ordered by event_id ascending ([] when empty). A verifier recomputes the fold, the JCS bytes and the digest of every case.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/expected-state-digest-kat-fixture.json"
       ]
     },
     {
@@ -2127,37 +2115,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.encoding.crypto.es256_detached_jws.v1",
-      "status": "active",
-      "domain": "encoding",
-      "applies_to_fixtures": [
-        "crypto-signature-fixture.json"
-      ],
-      "description": "ECDSA P-256 (ES256, RFC 6979 deterministic) detached JWS golden vector over the canonical proof binding object, mirroring the ed25519 vector structure for the optional interop signature suite.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
-      "status": "active",
-      "domain": "encoding",
-      "applies_to_fixtures": [
-        "crypto-signature-fixture.json"
-      ],
-      "description": "ML-DSA-65 (FIPS 204) raw detached signature golden vector over the canonical proof binding object bytes (registry proof_kind raw_detached_signature; keygen from a recorded xi seed, signature published as a recorded value that verifiers only verify).",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
-      ]
-    },
-    {
       "vector_id": "ak.vector.encoding.crypto.signature_negative.v1",
       "status": "active",
       "domain": "encoding",
       "applies_to_fixtures": [
         "crypto-signature-fixture.json"
       ],
-      "description": "Executable signature negative family for Ed25519, ES256, and ML-DSA-65: bad or truncated signatures, alg/key-type mismatch, malformed algorithm-specific public keys, and detached-profile confusion; every case MUST be rejected with the recorded error_code.",
+      "description": "Executable signature negative family for Ed25519: bad or truncated signatures, alg/key-type mismatch, malformed algorithm-specific public keys, and detached-profile confusion; every case MUST be rejected with the recorded error_code.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ]
@@ -2424,7 +2388,7 @@
       "vector_id": "ak.vector.encoding.signature_binding_payload.v1",
       "status": "active",
       "domain": "encoding",
-      "description": "The base proof binding object binds event_digest, actor DID, verification_method and created_at, with the matching Ed25519 detached JWS pinned in the crypto signature fixture.",
+      "description": "The base proof binding object binds event_digest, actor DID, verification_method and created_at, with the matching Ed25519 domain-prefixed raw signature pinned in the crypto signature fixture.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json"
       ],
@@ -2652,7 +2616,7 @@
       "applies_to_fixtures": [
         "peer-event-submit-semantic-union-fixture.json"
       ],
-      "description": "A real Account Device producer (Human or accepted Applet-managed) has one resolution rule for every Event kind, with no Control/Data split. A same-Station governance Station resolves the exact AccountId, device, key, authorization instance, generation and status from its local PCR at the acceptance cut and carries no evidence; a cross-Station authority_forward is accepted only with producer_device_evidence freshly signed by the producer's account Station. Revoked, revocation-pending, fenced, not-yet-valid or expired authorization, fragment/key mismatch, source Station mismatch, attestation signed by another Station key, expired evidence, Service history lacking the method at attested_at, evidence carried for an Agent or Service producer, and an Account Device producer without evidence are rejected with the registered active codes and zero writes; an exact replay after evidence expiry returns the original outcome. Role comes only from accepted PCR purpose and original native authorization, with managed provision/controller-origin/generation/resolution/window and each original scope/action pair independently checked. Governor business authority remains independent; missing provenance, pair splicing, label/fact fallback or directory disclosure expansion is rejected.",
+      "description": "A real Account Device producer (Human or accepted Applet-managed) has one resolution rule for every Event kind, with no Control/Data split. A same-Station governance Station resolves the exact AccountId, device, key, authorization instance, generation and status from its local PCR at the acceptance cut and carries no evidence; a cross-Station authority_forward is accepted only with producer_device_evidence freshly signed by the producer's account Station. Revoked, fenced, not-yet-valid or expired authorization, fragment/key mismatch, source Station mismatch, attestation signed by another Station key, expired evidence, Service history lacking the method at attested_at, evidence carried for an Agent or Service producer, and an Account Device producer without evidence are rejected with the registered active codes and zero writes; an exact replay after evidence expiry returns the original outcome. Role comes only from accepted PCR purpose and original native authorization, with managed provision/controller-origin/generation/resolution/window and each original scope/action pair independently checked. Governor business authority remains independent; missing provenance, pair splicing, label/fact fallback or directory disclosure expansion is rejected.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/crypto-media/device-lifecycle.md",
@@ -3594,7 +3558,7 @@
       "applies_to_profiles": [
         "ak.profile.mimi_interop.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The provider directory carries its full required security core and capability declaration, and its detached JWS verifies over the exact canonical unsigned projection: missing required capabilities or empty capability arrays, tampered endpoints / cipher suites / content profiles / room policy components, a proof controller different from service_id, an unknown extension attempting to change routing, a stale created_at, a dev digest in place of a signature, and an HTTP-signature-valid but directory-JWS-invalid response (and the reverse) MUST all be rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The provider directory carries its full required security core and capability declaration, and its domain-prefixed raw signature verifies over the exact canonical unsigned projection: missing required capabilities or empty capability arrays, tampered endpoints / cipher suites / content profiles / room policy components, a proof controller different from service_id, an unknown extension attempting to change routing, a stale created_at, a dev digest in place of a signature, and an HTTP-signature-valid but directory-JWS-invalid response (and the reverse) MUST all be rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -3909,7 +3873,7 @@
       "applies_to_fixtures": [
         "peer-event-submit-semantic-union-fixture.json"
       ],
-      "description": "The sole peer Event ingress has exactly three mutually exclusive semantic branches: authority_forward performs first admission with approval evidence only at current governance; committed_replication verifies bounded exact source Event/StreamCommit rows with private approval_signatures omitted and stores replicas without re-signing or second fanout; registered_atomic_unit materializes Direct Conversation founding or membership compensation all-or-nothing. Full-body canonical-hash exact replay is branch-stable.",
+      "description": "The sole peer Event ingress has exactly three mutually exclusive semantic branches: authority_forward performs first admission with approval evidence only at current governance; committed_replication verifies bounded exact source Event/StreamCommit rows with private approval_signatures omitted and stores replicas without re-signing or second fanout; registered_atomic_unit materializes Direct Conversation founding all-or-nothing. Full-body canonical-hash exact replay is branch-stable.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json"
       ]
@@ -4146,7 +4110,7 @@
       "applies_to_fixtures": [
         "realm-actor-signature-kat-fixture.json"
       ],
-      "description": "ak.realm.actor.create, ak.realm.actor.control.update, ak.realm.actor.status.set, ak.realm.actor.devices.reset, ak.realm.actor.manager.change, ak.realm.actor.recovery.begin, ak.realm.actor.control.reset and ak.realm.actor.recovery.set: closed schemas, five detached-signature KATs, bounded real native SCID/hash/pre-rotation/proof/witness verification, typed CAS, dual gates, same-identity recovery with prepare/finish fences and revocation/supersession, native management transfer and complete private handoff reference model. No production SUT, network resolver or database transaction claim. Realm claim/requester closed branches, two distinct Station signature KATs and immutable claim/consume continuation ledger model; real authority-chain and multistation acceptance remain named implementation obligations. Check signed Bot preview precedence for noncanonical bytes, identity and installation errors, invalid display text and fresh-signature retry.",
+      "description": "Closed Bot creation, update and status payloads, creation-derived identity, endpoint possession proofs, managed transfer acceptance, and signed private material. These fixtures verify the wire model and signature inputs. They make no network or database claim.",
       "source_refs": [
         "spec/v1/zh/extensions/realm-actors.md",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
@@ -4948,7 +4912,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Sidecar participant set is exactly the controller plus the currently enrolled and eligible owned Agents of this Sidecar with a sorted deduplicated authority transcript digest equal to participant_authority_digest; exactly one genesis wins through Station admission and compare-and-set, the server generates no MLS private state, forges no GroupInfo or ratchet-tree digest and offers no bootstrap endpoint bypassing Event proof, and every binding mutation fails closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Sidecar participant set is exactly the controller plus the currently enrolled and eligible owned Agents of this Sidecar whose read access follows the verified active MLS tree and admission generation; exactly one genesis wins through Station admission and compare-and-set, the server generates no MLS private state, forges no GroupInfo or ratchet-tree digest and offers no bootstrap endpoint bypassing Event proof, and every binding mutation fails closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -5276,13 +5240,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.sync.window_start_basis.v1",
+      "vector_id": "ak.vector.sync.stream_isolation.v1",
       "status": "active",
       "domain": "sync",
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "Per-stream verifiable window-start basis versus Realm display preview: mixed Realm/Sidecar starts, genesis and readable-floor anchors, and preview_only isolated to the stream whose basis is insufficient.",
+      "description": "Verify mixed healthy and degraded streams independently.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/conformance/conformance-suite.md"
@@ -5316,40 +5280,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.crypto.content_backup_source.v1",
-      "status": "active",
-      "domain": "crypto",
-      "applies_to_fixtures": [
-        "content-backup-source-fixture.json"
-      ],
-      "description": "Independent complete original Event/producer/service signature, registered protection, destination and bounded-window byte bindings for Human and Agent. Native storage, current issuer role and full recovery are separate production obligations.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/content-backup-source-fixture.json",
-        "spec/v1/zh/crypto-media/content-history.md"
-      ]
-    },
-    {
-      "vector_id": "ak.vector.realm_actor.content_backup.v1",
-      "status": "active",
-      "domain": "realm_actor",
-      "applies_to_fixtures": [
-        "realm-actor-content-backup-fixture.json"
-      ],
-      "description": "Real reference HPKE and Ed transcripts for the closed native root-only packet, public prepare echo, scope-separated manager series, native source/role and first-PUT custody boundaries. Crypto vectors do not claim physical PUT durability, complete archive import, runtime vault isolation or full joint acceptance.",
-      "source_refs": [
-        "spec/v1/zh/extensions/realm-actors.md",
-        "spec/v1/zh/crypto-media/content-history.md",
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
-      ]
-    },
-    {
       "vector_id": "ak.vector.state.registered_atomic_units.v1",
       "status": "active",
       "domain": "state",
       "applies_to_fixtures": [
         "registered-atomic-units-fixture.json"
       ],
-      "description": "Closed typed ordinary bootstrap, Direct founding and membership compensation units preserve one governor/stream, all-or-nothing writes, exact whole-unit replay fences and separate source-committed replication. Dedicated watch audit pairing is retired.",
+      "description": "Closed typed ordinary bootstrap, Direct founding units preserve one governor/stream, all-or-nothing writes, exact whole-unit replay fences and separate source-committed replication. Dedicated watch audit pairing is retired.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/registered-atomic-units-fixture.json",
         "spec/v1/zh/sync/authority-commit-log.md"
@@ -5574,7 +5511,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable authority, anti-dangling, active clearing (strand_id: null), ABA, redaction clearing, revision_unavailable, and business-value precondition behavior for ak.realm.default_strand.set over projected active Strands, unprojected/archived/redacted non-null targets, cleared vs never-written guards, covering Commit advancement on same-value and null-to-null writes versus zero-commit exact replay, and unauthorized signers.",
+      "description": "Executable authority, anti-dangling, active clearing (strand_id: null), ABA, redaction clearing, revision_unavailable, and business-value precondition behavior for ak.realm.settings.update over projected active Strands, unprojected/archived/redacted non-null targets, cleared vs never-written guards, covering Commit advancement on same-value and null-to-null writes versus zero-commit exact replay, and unauthorized signers.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -5587,7 +5524,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable transition, reducer-derived stage_changed_at, ABA and non-stage revision-advancement acceptance, same-value self-transition advancing covering Commit and audit fields versus zero-commit exact replay, revision_unavailable on indeterminate pre-state, explicit-null and forbidden-field schema_violation, non-active and terminal rejection, and expected_stage business-value guard behavior for ak.strand.stage.set.",
+      "description": "Executable transition, reducer-derived stage_changed_at, ABA and non-stage revision-advancement acceptance, same-value self-transition advancing covering Commit and audit fields versus zero-commit exact replay, revision_unavailable on indeterminate pre-state, explicit-null and forbidden-field schema_violation, non-active and terminal rejection, and expected_commit_id Strand revision guard behavior for ak.strand.stage.set.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"

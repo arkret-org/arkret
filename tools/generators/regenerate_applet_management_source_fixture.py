@@ -45,7 +45,7 @@ def governance_delivery_kats():
         if actor['kind']=='service':body['applet_id']=applet
         if authorization is not None:body['authorization_ref']=authorization
         binding={'context':'ak.event_proof.v1','event_digest':digest(body),'actor_id':actor,'verification_method':vm,'created_at':signed_at}
-        signing=canonical(binding)
+        signing=b"ak.event_proof.v1\n" + canonical(binding)
         proof={'verification_method':vm,'created_at':signed_at,'signature':b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
         return {**body,'event_id':token('event',body),'producer_proof':proof}
     root_ref={'kind':'realm_root','realm_id':realm,'authority_event_id':token('event',{'source':'qualified_root'}),'authority_generation':'0'}

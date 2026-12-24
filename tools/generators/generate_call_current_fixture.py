@@ -93,7 +93,7 @@ def participant(call_id, actor, serial):
     fields = {k: value[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
     fields.update(scope_ref=STREAM, call_id=call_id, **binding)
     binding['signature'] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(
-        b'ak.media.participant_binding.v1\0' + jcs(fields)))
+        b'ak.media.participant_binding.v1\n' + jcs(fields)))
     value['participant_binding'] = binding
     return value
 
@@ -120,14 +120,13 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
     digest = 'sha256:' + hashlib.sha256(jcs(body)).hexdigest()
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest, 'actor_id': body['actor_id'],
                'verification_method': producer_vm, 'created_at': created_at}
-    sig = b64u(signer.sign(jcs(binding)))
+    sig = b64u(signer.sign(b"ak.event_proof.v1\n" + jcs(binding)))
     return {**body, 'event_id': typed_id('event', body), 'producer_proof': {
         'verification_method': producer_vm,
         'created_at': created_at, 'signature': sig}}
 
 
 def sign_snapshot(snapshot):
-    snapshot = dict(snapshot, snapshot_kind='full_recovery')
     unsigned = checkpoint_core(snapshot)
     value = {'snapshot_id': typed_id('realm_snapshot', unsigned), **unsigned}
     signature, _ = make_signature('ak.realm_snapshot_signature.v1', value, OLD_VM, KEY_A_SEED)

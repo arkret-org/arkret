@@ -15,7 +15,7 @@ class RealmActorMlsTests(unittest.TestCase):
     def request(self, target=True, requester=False):
         fixture = json.loads((ART / "fixtures/keypackage-lifecycle-fixture.json").read_text(encoding="utf-8"))
         req = copy.deepcopy(fixture["schema_validation_cases"][0]["instance"])
-        actor = {"kind": "realm", "realm_actor_id": {"realm_id": req["intended_scope"]["realm_id"], "principal_id": req["target_account_id"]["principal_id"]}}
+        actor = {"kind": "realm", "realm_actor_id": {"realm_id": req["intended_scope"]["realm_id"], "bot_id": "ak:bot:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}}
         if target:
             del req["target_account_id"]
             req["target_actor_id"] = actor

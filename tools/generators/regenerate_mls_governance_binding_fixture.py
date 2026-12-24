@@ -21,7 +21,6 @@ REALM_ID = "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
 PRIVATE_REALM_ID = "ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
 BASE_REF = "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq"
 OTHER_BASE_REF = "ak:event:AbhX3-n_FG8scl_4zkFai8VRhqvIwjOeWHvA8D3mQ9V7"
-SIDECAR_MEMBERS = ("participant_authority_digest",)
 
 
 def _fixture_event_ref(label: str) -> str:
@@ -29,29 +28,6 @@ def _fixture_event_ref(label: str) -> str:
     return "ak:event:" + base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
 
 
-PARTICIPANT_AUTHORITY_PREIMAGE = {
-    "domain": "ak.sidecar.participant_authority.v1",
-    "sidecar_kind": "project",
-    "realm_id": PRIVATE_REALM_ID,
-    "source_realm_id": REALM_ID,
-    "controller_join_event_id": _fixture_event_ref("sidecar/controller/join"),
-    "controller_account_id": {
-        "principal_id": "ak:did_core:web:controller.example",
-        "station_id": "ak:did_core:web:home.example",
-    },
-    "desired_agents": [
-        {"agent_account_id": {"principal_id": "ak:did_core:web:agent-a.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_id": _fixture_event_ref("sidecar/agent-a/join")},
-        {"agent_account_id": {"principal_id": "ak:did_core:web:agent-b.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_id": _fixture_event_ref("sidecar/agent-b/join")},
-    ],
-}
-
-
-def participant_sample(name: str, preimage: dict[str, Any]) -> dict[str, str]:
-    encoded = json.dumps(preimage, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return {"name": name, "preimage_utf8": encoded, "expected": "sha256:" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()}
-
-
-PARTICIPANT_AUTHORITY_DIGEST = participant_sample("baseline", PARTICIPANT_AUTHORITY_PREIMAGE)["expected"]
 
 
 def _head(major: int, value: int) -> bytes:
@@ -105,8 +81,6 @@ def binding(scope: dict[str, str], *, base: str | None = BASE_REF,
         "next_epoch": next_,
         "key_access_revision": revision,
     }
-    if scope == sidecar_scope():
-        value["participant_authority_digest"] = PARTICIPANT_AUTHORITY_DIGEST
     return value
 
 
@@ -147,10 +121,6 @@ def build_fixture() -> dict[str, Any]:
     unknown["sender_index"] = 3
     missing = dict(realm)
     del missing["key_access_revision"]
-    sidecar_missing = dict(sidecar)
-    del sidecar_missing["participant_authority_digest"]
-    realm_with_sidecar_member = dict(realm)
-    realm_with_sidecar_member["participant_authority_digest"] = PARTICIPANT_AUTHORITY_DIGEST
     retired_head = dict(sidecar)
     retired_head["authority_stream_head"] = [_fixture_event_ref("removed-head")]
     keys = sorted((encode(key), key) for key in realm)
@@ -174,15 +144,12 @@ def build_fixture() -> dict[str, Any]:
         {
             "name": "governance_binding_wire_encoding_is_closed",
             "assertions": [
-                "binding_is_the_five_shared_members_plus_the_sidecar_only_digest",
-                "sidecar_members_are_required_for_sidecar_and_forbidden_elsewhere",
-                "participant_digest_commits_the_required_membership_incarnations",
+                "all_scopes_require_the_same_five_members",
                 "map_keys_follow_rfc8949_bytewise_deterministic_order",
                 "key_access_revision_is_an_unsigned_64_bit_monotonic_integer",
                 "non_deterministic_or_out_of_bounds_input_is_rejected_without_normalisation",
             ],
             "canonical_member_order": [key for _, key in all_members],
-            "sidecar_only_members": list(SIDECAR_MEMBERS),
             "member_order_rule": "RFC 8949 section 4.2.1 bytewise lexicographic order of deterministic key encodings.",
             "resource_limits": {
                 "maximum_input_bytes": 16384,
@@ -197,8 +164,6 @@ def build_fixture() -> dict[str, Any]:
             "rejection_samples": [
                 rejected("unknown_member", "member outside the registered binding members", encode(unknown)),
                 rejected("missing_member", "key_access_revision absent", encode(missing)),
-                rejected("sidecar_member_missing", "Sidecar scope omits participant_authority_digest", encode(sidecar_missing)),
-                rejected("non_sidecar_carries_sidecar_member", "Realm scope carries participant_authority_digest", encode(realm_with_sidecar_member)),
                 rejected("authority_stream_head_forbidden", "removed member is not accepted for compatibility", encode(retired_head)),
                 rejected("indefinite_length_map", "indefinite-length map", indefinite),
                 rejected("non_minimal_integer", "previous_epoch uses a wider-than-minimal head", non_minimal),
@@ -298,10 +263,6 @@ def build_fixture() -> dict[str, Any]:
                     for key, item in value.items()}
         return value
 
-    participant = json.loads(json.dumps(PARTICIPANT_AUTHORITY_PREIMAGE))
-    agent_rejoin = json.loads(json.dumps(participant))
-    agent_rejoin["desired_agents"][0]["agent_join_event_id"] = _fixture_event_ref("sidecar/agent-a/rejoin")
-    empty = dict(participant, desired_agents=[])
     cases = [{"case_id": case["name"], **case} for case in json_coordinates(cases)]
     for case in cases:
         for group in ("accepted", "rejection_samples"):
@@ -320,7 +281,6 @@ def build_fixture() -> dict[str, Any]:
             "clause_id": "AK-NC-061",
             "decision_points": [
                 {"id": "closed_deterministic_cbor_and_bounds", "requirement": "Every received binding is the exact closed deterministic-CBOR map and fails before allocation when a syntax, range or decoder bound is violated.", "evidence": ["/cases/@case_id=governance_binding_wire_encoding_is_closed"]},
-                {"id": "sidecar_members_are_scope_bound", "requirement": "The Sidecar scope carries only its signed participant digest in addition to shared fields. Missing digest, foreign-scope digest and the removed reference array are rejected; the digest commits the required member incarnations without a business count veto.", "evidence": ["/cases/@case_id=governance_binding_wire_encoding_is_closed/accepted/@variant_id=sidecar_scope_commit", "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=sidecar_member_missing", "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=non_sidecar_carries_sidecar_member", "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=authority_stream_head_forbidden", "/participant_authority"]},
                 {"id": "all_scope_branches_have_fixed_acceptance_bytes", "requirement": "Realm, Sidecar and Genesis/null branches each have a positive fixed-byte acceptance KAT.", "evidence": ["/cases/@case_id=governance_binding_wire_encoding_is_closed/accepted/@variant_id=realm_scope_commit", "/cases/@case_id=governance_binding_wire_encoding_is_closed/accepted/@variant_id=sidecar_scope_commit", "/cases/@case_id=governance_binding_wire_encoding_is_closed/accepted/@variant_id=realm_scope_genesis"]},
                 {"id": "epoch_and_revision_are_unsigned_monotonic_counters", "requirement": "Genesis is 0 to 0, Commit increments epoch by one, and key_access_revision is a monotonic unsigned 64-bit counter rather than a digest.", "evidence": ["/cases/@case_id=governance_binding_epoch_transition_is_fixed"]},
                 {"id": "valid_public_material_still_requires_exact_binding_equality", "requirement": "RFC 9420-valid public material is rejected when its internal binding differs from Station state or the Event payload.", "evidence": ["/cases/@case_id=binding_matches_public_state_and_payload"]},
@@ -328,11 +288,6 @@ def build_fixture() -> dict[str, Any]:
                 {"id": "external_commit_binding_uses_rfc_authenticated_data", "requirement": "Authorized External Commit carries the same exact deterministic-CBOR MlsGroupBinding in FramedContent.authenticated_data and inherits accepted-base GroupContext extensions. Changed binding or inherited bytes fail; native RFC signatures, authority and CAS require implementation evidence.", "evidence": ["/external_recovery_binding"]},
             ],
         }],
-        "participant_authority": {
-            "schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage",
-            "scope": "Canonical byte/projection vectors only, not native eligibility, admission, delivery or readiness evidence.",
-            "samples": [participant_sample("baseline", participant), participant_sample("agent_rejoin", agent_rejoin), participant_sample("empty_desired", empty)],
-        },
         "cases": cases,
         "external_recovery_binding": {
             "carrier": "FramedContent.authenticated_data",

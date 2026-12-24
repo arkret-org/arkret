@@ -12,13 +12,13 @@ updated: 2026-11-12
 
 ## 1. 范围
 
-Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission 时自动验证的 gate。它不是独立 Event kind；权威值是 current committed `ak.realm.policy_bundle` payload 的 `join_policy` 组件。
+Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission 时自动验证的 gate。它不是独立 Event kind；权威值是 current committed `ak.realm.settings.update` payload 的 `join_policy` 组件。
 
 当前 v1 不定义独立的 join application、review 或 cancel 工作流，也不定义这些概念的 HTTP 包装接口、私有 receipt 或审核队列。`ak.member.state{membership="knock"}` 仅表达无正文的加入意向；结构化申请正文、问卷、人工审核和审核者私有投递均不属于当前协议。
 
 ## 2. 与入口规则的关系
 
-`ak.realm.join_rule` 决定入口模式；Join Policy 只增加自动、可重放验证的约束：
+`ak.realm.settings.update` 决定入口模式；Join Policy 只增加自动、可重放验证的约束：
 
 | `join_rule` | 入口语义 | Join Policy |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 
 `principal_admission` 与 `cooldown` 对所有入口模式生效。切换 `join_rule` 不得绕过 DID allow/deny 约束或离开冷却期。
 
-`join_rule` 与 `join_policy` 的一致性由 reducer 强制：`join_rule` 为 `restricted` 或 `knock_restricted` 时，`join_policy` MUST 含至少一个自动 gate（`claim_required` / `challenge_response` / `parent_membership`），且 `combinator` 不得使评估结果与声明的入口模式矛盾：只含 `principal_admission` / `cooldown` 硬门时，按 §4 规则 2-3 的求值顺序 `restricted` 的可通过集合与 `public` 完全相同，`knock_restricted` 则退化为 `restricted`。`restricted` 未配任何自动 gate、或 `knock_restricted` 的 gate 组合实际退化为 `restricted` 时，写入 `ak.realm.join_rule` / `ak.realm.policy_bundle` 的 reducer MUST 以 `failed_precondition`、`reason_code=join_rule_policy_mismatch` 拒绝，不接受互相矛盾的入口声明。
+`join_rule` 与 `join_policy` 的一致性由 reducer 强制：`join_rule` 为 `restricted` 或 `knock_restricted` 时，`join_policy` MUST 含至少一个自动 gate（`claim_required` / `challenge_response` / `parent_membership`），且 `combinator` 不得使评估结果与声明的入口模式矛盾：只含 `principal_admission` / `cooldown` 硬门时，按 §4 规则 2-3 的求值顺序 `restricted` 的可通过集合与 `public` 完全相同，`knock_restricted` 则退化为 `restricted`。`restricted` 未配任何自动 gate、或 `knock_restricted` 的 gate 组合实际退化为 `restricted` 时，写入 `ak.realm.settings.update` 的 reducer MUST 以 `failed_precondition`、`reason_code=join_rule_policy_mismatch` 拒绝，不接受互相矛盾的入口声明。
 
 首次跨站引导只授权本次 intent 必需且 policy 允许披露的认证事实。申请人的 Station先验证 nonce-bound `RealmAuthorityBundle`，再把 exact signed Event提交给当前治理 Station；Realm join/knock 不授予 Sidecar、其它成员身份、普通消息、附件或 MLS secrets 的额外读取权。成功后 bootstrap 只返回签名 typed snapshot 和获准 stream tails，不默认拉全历史。
 

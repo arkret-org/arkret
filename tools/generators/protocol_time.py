@@ -23,7 +23,7 @@ def render(registry):
         slug = sid.split(".")[2]
         w = row["window"]
         lo = w["min_delta_ms"]
-        interval = "—" if row["direction"] == "not_applicable" else (
+        interval = "(−∞, 0]" if row["direction"] == "not_after_cut" else "—" if row["direction"] == "not_applicable" else (
             ("(−∞" if lo is None else ("[" if w["min_inclusive"] else "(") + str(lo))
             + f', {sizes[row["tolerance_id"]]}]'
         )
@@ -58,8 +58,8 @@ def window_cases(registry):
         if w["max_lifetime_ms"] is not None:
             edge("positive_lifetime", 0, lambda x: x > 0, step)
             edge("maximum_lifetime", w["max_lifetime_ms"], lambda x: x <= 0, step)
-        if w["expiry"] in {"strict", "grace"}:
-            edge("now_minus_expiry", 0, lambda x: x < 0 or w["expiry"] == "grace", step)
+        if w["expiry"] == "strict":
+            edge("now_minus_expiry", 0, lambda x: x < 0, step)
         if w["max_elapsed_ms"] is not None:
             edge("elapsed", w["max_elapsed_ms"], lambda x: x < 0)
         if w.get("max_remaining_ms"):
@@ -72,7 +72,7 @@ def project(registry):
     cases = []
     for row in registry["scenarios"]:
         for case in row["boundary_cases"]:
-            value = sizes[row["tolerance_id"]] + case["beyond_limit_ms"]
+            value = (0 if row["direction"] == "not_after_cut" else sizes[row["tolerance_id"]]) + case["beyond_limit_ms"]
             cases.append({
                 "case_id": case["case_id"], "scenario_id": row["scenario_id"],
                 "boundary": case["boundary"],

@@ -65,7 +65,6 @@ class WireBoundaries(unittest.TestCase):
         locator = "ak.self.invite_locator.read.list.v1"
         self.assertIn(locator, endpoints)
         self.assertTrue(next(row for row in rows if row["action"] == locator)["subject_only"])
-        self.assertFalse(allowed.is_valid(["ak.member.compensate.leave"]))
         for row in rows:
             if row["action"] in endpoints or row.get("subject_only") or row.get("root_control_only"):
                 self.assertFalse(allowed.is_valid(["ak.call.join", row["action"]]))

@@ -7,7 +7,6 @@ import unittest
 from cryptography.exceptions import InvalidTag
 
 from tools.generators.lib.content_history import hpke_open, hpke_seal, jcs, unb64
-from tools.generators.lib.realm_actor_backup_contract import backup_info, backup_aad, handover_info
 
 ROOT = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
 
@@ -16,11 +15,30 @@ def read(name):
     return json.loads((ROOT / name).read_text(encoding="utf8"))
 
 
+def backup_kind(envelope):
+    if (envelope["actor_id"]["kind"] == "account" and "device_id" in envelope["signature_proof"]
+            and any(item["item_kind"] == "content_epoch_root" for item in envelope["contents"])):
+        return "content_epoch_root_deposit"
+    return "secret_storage"
+
+
+def backup_aad(envelope):
+    value = {"schema": "ak.schema.key_backup.v1", "backup_kind": backup_kind(envelope), **{name: envelope[name] for name in ("actor_id", "backup_version", "created_at")}}
+    value.update(device_id=envelope.get("device_id"),
+        item_kinds=sorted({item["item_kind"] for item in envelope["contents"]}, key=lambda x: x.encode()),
+        recipient_kind=envelope["encryption"]["recipient_kind"])
+    if "recipient_key_ref" in envelope["encryption"]:
+        value["recipient_key_ref"] = envelope["encryption"]["recipient_key_ref"]
+    return jcs(value)
+
+
+def backup_info(envelope):
+    return jcs(dict(backup_kind=backup_kind(envelope), **{name: envelope[name] for name in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
+
+
 class EncryptionSurfaces(unittest.TestCase):
     def test_split_transcripts(self):
-        native = read("fixtures/realm-actor-content-backup-fixture.json")
         personal = read("fixtures/content-history-fixture.json")
-        handover = native["private_handover"]["sealed"]
         policies = read("registry/hpke-suite-registry.json")["surface_profiles"]
         fixture = read("fixtures/hpke-suite-fixture.json")["surface_cases"]
         expected = {r["surface_id"] for r in policies if not r["info_equals_aad"]}
@@ -29,16 +47,9 @@ class EncryptionSurfaces(unittest.TestCase):
         for name, packet, private in (
             ("key_backup_recovery_public_key", personal["root_backup"]["envelope"],
              personal["hpke_grant"]["recipient_private_hex"]),
-            ("key_backup_realm_actor_recovery", native["native_packet"],
-             native["test_material"]["archive_private_hex"]),
         ):
             ciphertext = unb64(packet["encryption"]["aead"]["enc"]) + unb64(packet["ciphertext"])
             transcripts[name] = private, ciphertext, backup_info(packet), backup_aad(packet)
-        transcripts["realm_actor_content_backup_sealed_handover"] = (
-            native["test_material"]["next_archive_private_hex"],
-            unb64(handover["enc"]) + unb64(handover["ciphertext_base64url"]),
-            handover_info(handover["offer"]), jcs(handover["offer"]),
-        )
         self.assertEqual(set(transcripts), expected)
         for name, (private, ciphertext, info, aad) in transcripts.items():
             with self.subTest(surface=name):

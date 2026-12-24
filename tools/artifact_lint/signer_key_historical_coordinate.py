@@ -507,7 +507,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         for key in ['domain','audience']:
             if key in proof:binding[key]=proof[key]
         check('jws' not in proof, 'event_proof_single_signature')
-        Ed25519PublicKey.from_public_bytes(raw(human)).verify(raw(proof['signature']), jcs(binding))
+        Ed25519PublicKey.from_public_bytes(raw(human)).verify(raw(proof['signature']), b"ak.event_proof.v1\n" + jcs(binding))
         check(transcript['event_binding']==binding,'event_binding_record')
         core,ob=verify_origin(transcript['origin_attestation'],station)
         check(transcript['origin_binding']==ob,'origin_binding_record')

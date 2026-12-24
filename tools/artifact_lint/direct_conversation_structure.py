@@ -35,9 +35,9 @@ def check_direct_conversation_structure(lint: Lint, observations: list | None = 
         "main_archive": "forbidden",
         "bootstrap": "no_structural_extension_before_stable_binding",
         "revocation": "current_contact_or_owned_agent_controller_gate_for_all_structural_actions",
-        "topic": "strand_topic_whole_set_or_unset_with_required_expected_state_digest",
+        "topic": "strand_topic_whole_set_or_unset_with_required_expected_commit_id",
         "topic_current": "strand_current_only_no_board_position_or_relation",
-        "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_state_digest",
+        "chat_rank": "strand_chat_rank_whole_set_or_unset_with_required_expected_commit_id",
         "update_metadata": "whole_envelope_set_only_no_ciphertext_subpaths",
         "denial": "direct_conversation_participant_authority_denied",
     }

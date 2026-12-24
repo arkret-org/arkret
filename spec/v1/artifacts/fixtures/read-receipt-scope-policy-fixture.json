@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.read_receipt.scope_policy.v1"
   },
-  "description": "Unified ak.scope.read_receipt_policy / scope_read_receipt_policy schema and semantic decision vectors. Verified basis/authorization flags are preconditions supplied by the native verifier, not cryptographic evidence or production acceptance. Each case re-evaluates one exact scope; other policies are deliberate non-inputs.",
+  "description": "Unified ak.realm.settings.update / realm_settings schema and semantic decision vectors. Verified basis/authorization flags are preconditions supplied by the native verifier, not cryptographic evidence or production acceptance. Each case re-evaluates one exact scope; other policies are deliberate non-inputs.",
   "covers_vectors": [
     "ak.vector.read_receipt.scope_policy.schema.v1",
     "ak.vector.read_receipt.scope_policy.independent.v1",
@@ -15,7 +15,7 @@
       "case_id": "schema_cases_disclosure_required",
       "name": "disclosure_required",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "required"
       },
@@ -25,7 +25,7 @@
       "case_id": "schema_cases_disclosure_optional",
       "name": "disclosure_optional",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "optional"
       },
@@ -35,7 +35,7 @@
       "case_id": "schema_cases_disclosure_disabled",
       "name": "disclosure_disabled",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "disabled"
       },
@@ -45,7 +45,7 @@
       "case_id": "schema_cases_visibility_public",
       "name": "visibility_public",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "public"
       },
@@ -55,7 +55,7 @@
       "case_id": "schema_cases_visibility_members",
       "name": "visibility_members",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "members"
       },
@@ -65,7 +65,7 @@
       "case_id": "schema_cases_visibility_private",
       "name": "visibility_private",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "private"
       },
@@ -75,7 +75,7 @@
       "case_id": "schema_cases_empty",
       "name": "empty",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {},
       "expected_valid": false
     },
@@ -83,7 +83,7 @@
       "case_id": "schema_cases_explicit_null",
       "name": "explicit_null",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": null
       },
@@ -93,7 +93,7 @@
       "case_id": "schema_cases_unknown_visibility",
       "name": "unknown_visibility",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "realm_members"
       },
@@ -103,7 +103,7 @@
       "case_id": "schema_cases_removed_override",
       "name": "removed_override",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "members",
         "scope_overrides_allowed": true
@@ -114,7 +114,7 @@
       "case_id": "schema_cases_payload_scope",
       "name": "payload_scope",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "optional",
         "scope_ref": {
@@ -128,7 +128,7 @@
       "case_id": "schema_cases_removed_parent_bypass",
       "name": "removed_parent_bypass",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "disabled",
         "child_privacy_tightening_against_required": true
@@ -216,17 +216,72 @@
       "case_id": "schema_cases_realm_current",
       "name": "realm_current",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_scope_read_receipt_policy",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings",
       "instance": {
         "selector": {
-          "kind": "scope_read_receipt_policy"
+          "kind": "realm_settings"
         },
         "revision": {
           "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
           "stream_position": 1
         },
         "value": {
-          "disclosure": "required"
+          "join_rule": "public",
+          "discoverability": {
+            "discoverability": "listed",
+            "directory_ids": [
+              "ak:did_core:webvh:z6mkdirectoryfixture"
+            ],
+            "anti_enumeration": {
+              "member_count_mode": "bucketed",
+              "member_count_hysteresis": {
+                "ratio_basis_points": 1500
+              },
+              "member_count_min_residence_ms": 300000
+            }
+          },
+          "history_access": "since_join",
+          "schema_refs": [
+            "ak.schema.realm.v1"
+          ],
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "preview_policy": {
+            "preview_kind": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          },
+          "asset_privacy_policy": {
+            "download_mode": "provider_proxy",
+            "direct_download_allowed": false,
+            "client_digest_check_required": true
+          },
+          "read_receipt_policy": {
+            "disclosure": "required"
+          },
+          "search_policy": {
+            "enabled_profile_refs": [],
+            "allowed_service_ids": [],
+            "data_classes": []
+          },
+          "plaintext_visible_services": [],
+          "media_service": null,
+          "policy_components": {
+            "policy_revision": 1,
+            "handle_issuer_policies": [
+              {
+                "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                "authorized_handle_domains": [
+                  "example.com",
+                  "*.corp.example.com"
+                ],
+                "issuer_class": "domain_authority"
+              }
+            ]
+          }
         }
       },
       "expected_valid": true
@@ -235,10 +290,10 @@
       "case_id": "schema_cases_selector_cannot_carry_second_coordinate",
       "name": "selector_cannot_carry_second_coordinate",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_scope_read_receipt_policy",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings",
       "instance": {
         "selector": {
-          "kind": "scope_read_receipt_policy",
+          "kind": "realm_settings",
           "scope_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -249,7 +304,62 @@
           "stream_position": 1
         },
         "value": {
-          "visibility": "private"
+          "join_rule": "public",
+          "discoverability": {
+            "discoverability": "listed",
+            "directory_ids": [
+              "ak:did_core:webvh:z6mkdirectoryfixture"
+            ],
+            "anti_enumeration": {
+              "member_count_mode": "bucketed",
+              "member_count_hysteresis": {
+                "ratio_basis_points": 1500
+              },
+              "member_count_min_residence_ms": 300000
+            }
+          },
+          "history_access": "since_join",
+          "schema_refs": [
+            "ak.schema.realm.v1"
+          ],
+          "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+          "preview_policy": {
+            "preview_kind": "directory_card",
+            "audiences": [
+              "invited"
+            ],
+            "fields": [
+              "title"
+            ]
+          },
+          "asset_privacy_policy": {
+            "download_mode": "provider_proxy",
+            "direct_download_allowed": false,
+            "client_digest_check_required": true
+          },
+          "read_receipt_policy": {
+            "visibility": "private"
+          },
+          "search_policy": {
+            "enabled_profile_refs": [],
+            "allowed_service_ids": [],
+            "data_classes": []
+          },
+          "plaintext_visible_services": [],
+          "media_service": null,
+          "policy_components": {
+            "policy_revision": 1,
+            "handle_issuer_policies": [
+              {
+                "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                "authorized_handle_domains": [
+                  "example.com",
+                  "*.corp.example.com"
+                ],
+                "issuer_class": "domain_authority"
+              }
+            ]
+          }
         }
       },
       "expected_valid": false
@@ -258,7 +368,7 @@
       "case_id": "schema_cases_old_selector",
       "name": "old_selector",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/selector",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings/properties/selector",
       "instance": {
         "kind": "realm_read_receipt_policy"
       },
@@ -268,9 +378,9 @@
       "case_id": "schema_cases_singleton_selector",
       "name": "singleton_selector",
       "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/current_scope_read_receipt_policy/properties/selector",
+      "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings/properties/selector",
       "instance": {
-        "kind": "scope_read_receipt_policy"
+        "kind": "realm_settings"
       },
       "expected_valid": true
     }
@@ -330,15 +440,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -403,27 +568,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -488,27 +763,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "required"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "required"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -573,27 +958,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "private"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "private"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -658,27 +1153,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -743,27 +1348,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -828,14 +1543,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           }
@@ -900,14 +1670,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "disabled"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "disabled"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -972,14 +1797,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "required"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "required"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1044,15 +1924,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1117,15 +2052,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1364,15 +2354,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1437,15 +2482,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1510,15 +2610,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1583,15 +2738,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1656,15 +2866,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1729,15 +2994,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1802,27 +3122,137 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           },
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "private"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "private"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1887,15 +3317,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -1960,14 +3445,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "private"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "private"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2032,14 +3572,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "private"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "private"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2104,14 +3699,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "private"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "private"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2176,14 +3826,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "public"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "public"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2248,15 +3953,70 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "disclosure": "optional",
-              "visibility": "members"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "disclosure": "optional",
+                "visibility": "members"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2321,14 +4081,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "public"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "public"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }
@@ -2393,14 +4208,69 @@
         "policies": [
           {
             "selector": {
-              "kind": "scope_read_receipt_policy"
+              "kind": "realm_settings"
             },
             "revision": {
               "commit_id": "ak:stream_commit:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
               "stream_position": 1
             },
             "value": {
-              "visibility": "public"
+              "join_rule": "public",
+              "discoverability": {
+                "discoverability": "listed",
+                "directory_ids": [
+                  "ak:did_core:webvh:z6mkdirectoryfixture"
+                ],
+                "anti_enumeration": {
+                  "member_count_mode": "bucketed",
+                  "member_count_hysteresis": {
+                    "ratio_basis_points": 1500
+                  },
+                  "member_count_min_residence_ms": 300000
+                }
+              },
+              "history_access": "since_join",
+              "schema_refs": [
+                "ak.schema.realm.v1"
+              ],
+              "default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
+              "preview_policy": {
+                "preview_kind": "directory_card",
+                "audiences": [
+                  "invited"
+                ],
+                "fields": [
+                  "title"
+                ]
+              },
+              "asset_privacy_policy": {
+                "download_mode": "provider_proxy",
+                "direct_download_allowed": false,
+                "client_digest_check_required": true
+              },
+              "read_receipt_policy": {
+                "visibility": "public"
+              },
+              "search_policy": {
+                "enabled_profile_refs": [],
+                "allowed_service_ids": [],
+                "data_classes": []
+              },
+              "plaintext_visible_services": [],
+              "media_service": null,
+              "policy_components": {
+                "policy_revision": 1,
+                "handle_issuer_policies": [
+                  {
+                    "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+                    "authorized_handle_domains": [
+                      "example.com",
+                      "*.corp.example.com"
+                    ],
+                    "issuer_class": "domain_authority"
+                  }
+                ]
+              }
             },
             "owner_realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
           }

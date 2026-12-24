@@ -98,7 +98,7 @@ MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/�
 
 **普通群创世回执验签（normative）。** 初始治理站 `G_0` 必须是当前已认证账号的归属站 H。
 `OrdinaryRealmBootstrapAcceptanceOutcome` 只含 `unit_kind`、`status`、`commits`，禁止附加裸公钥或服务解析包。
-客户端 MUST 对全部 7 至 12 槽核对 `governance_generation == 0`、`authority_ref == slot_0.event_id`
+客户端 MUST 对全部 4 至 7 槽核对 `governance_generation == 0`、`authority_ref == slot_0.event_id`
 及 `signature.verification_method` 的控制器 DID 投影等于 H 的 `station_id`。身份或创世链错配直接拒绝。
 
 1. 按 `(service_id, version_id, method_history_head)` 复用已完整验真的 `AuthenticatedServiceResolution`。
@@ -230,7 +230,7 @@ MLS public state 由 accepted Genesis/Commit Event 及其 StreamCommit 投影。
 授权结果绑定 exact selector、authority generation、current revision 与 caller audience。机读合同是
 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json)。
 
-**结果不镜像身份（normative）**：人类、自有 Agent 和人类补偿执行者的 resolved 行必须在 key 外携带 endpoint_bundle_id。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
+**结果不镜像身份（normative）**：人类、自有 Agent 的 resolved 行必须在 key 外携带 endpoint_bundle_id。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
 使用封闭 `current_device_signing_key`，恰含 `public_key_base64url`。自己的 Station MUST 在本次查询中复用
 §8.2 的设备目录验证：本地从同一耐久 PCR current cut 取材，跨站只经既有
 `ak.peer.keys.read.lookup.v1` 按完整 AccountId 与 exact device selector 取材，独立验证 origin Service
@@ -249,9 +249,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 
 **已接纳的通话服务原件。** 仅精确 Full Event 持有者使用同一 historical_service_selector 请求原提交时的 Call 服务公钥。Own Station 先验证源 Commit、fact 摘要和 Event 原签与完整实际 producer，再按冻结位置回传 resolved、原 key 与 accepted_at。客户端从完整原 Event / selector 及结果带固定 kind=call_service 重建 call_service_historical_signer_fact，核对原 Commit 任期、时间与摘要，再独立验证原签。缺匹配或披露资格时返回同形 unavailable；不返回私有首次接纳材料、不以 Applet 或当前公钥替代，也不返回未获准的 Withheld 或删节原件。
 
-**已接纳的成员补偿减员。** 客户端以 §2.1 获准的完整减员 Event 和源 Commit 构造原 historical_event 的 service selector。执行者只认原执行切面任期链证明的 G，预约设备、转发站、预约签发站或继任站均不能替代。仅当本次认证收件人现在有权读取该确切 Full 原件、四坐标及实际执行者逐字匹配，且自己的 Station 已按 device-lifecycle §9.3 验过源 Commit、执行者原签和完整补偿 fact 时，返回已登记的补偿历史查询结果。按冻结位置返回 resolved、key、accepted_at 和 compensation_basis_digest。Station 执行者的 key 只含 public_key_base64url，accepted_at 等于减员源 Commit 的 committed_at。用普通 Device fact 或 Applet 安装事实作补偿结果将使原治理承诺无法验证。
 
-客户端将 selector 中的原 Event ID、实际治理站 Actor、原方法与返回的 key、accepted_at 还原为 §9.3 的 executor_signer_fact。Station 的公钥逐字取自 key.public_key_base64url。再以返回的 compensation_basis_digest 重建完整 membership_compensation_signer_fact，核其 JCS SHA-256 等于所持原 Commit 的 producer_signer_fact_digest，并用原公钥独立验减权 Event 的签名、委托引用、目标及 leave 动作。缺件、错分支、异文或验签失败不得安装。当前身份、可读 floor、Full、可见性及原来源有任一项不满足，按既有查询边界返回同形 unavailable；Withheld、删节行和裸 Event ID 均不能申请该投影。原 J、私有盐、委托、终态证书和治理开封材料不进入 self。普通历史结果、未决事务及 current 查询保留原合同。
 
 **认证 self 查询的位置关联（normative）。** 仅适用于已认证的 own-Station self 批查询。发送前必须冻结实际会话、完整账号与 Actor 上下文、`request_id`、`stream_ref`、有序 `queries` 和已知包集合。接收及安装前必须独立确认仍属原认证会话及同一调用，校验请求 ID 与完整流。不得以从请求复制回的收件身份作为响应来源证明。拒绝跨调用拼接或复用。
 结果与查询严格等长，按冻结位置一一对应。仅在内存恢复完整 selector，线上不得增加 selector 或收件身份回显。每个 `unavailable` 只含 `status`，包括重复项都必须保留且仅影响本槽。不得重排、按值去重或尝试乱序兼容。相同字节的交换不可观察。
@@ -290,7 +288,7 @@ historical selector 独立验证 producer 签名和原授权，不得用公开 a
 替代该验证，也不自行进行治理发现。此窄来源不推进／回退 stream head，不降低普通 history floor，
 不授予其它 pre-join Event 或 PCR 读取权；同一 `since_join` reader 的普通 `Before(1)` scan仍可合法为空。
 
-**个人 Sidecar 历史窗口的创建原件（normative）。** 在 H 的已认证会话中核验 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 的窗口、签名原件、账号和 anchor。以 私人 RealmId 重类型得到创建 EventId，依据定义行的同流位置 0 与 Commit ID，经 self GET 只领该创建原件和 Commit。H 必须逐次重核已签给该主体的依据、当前准入和端点，才可按精确历史 selector 返回原始设备验签材料。接收方独立核身份、原签及四坐标。该锚点不构成连续读取区间，不用于推进游标。
+**个人 Sidecar 历史窗口的创建原件（normative）。** 在 H 的已认证会话中核验 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 的窗口、签名原件、账号和 anchor。以 私人 RealmId 重类型得到创建 EventId，依据定义行的同流位置 0 与 Commit ID，经 self GET 只领该创建原件和 Commit。H 必须逐次重核已签给该主体的依据、当前准入和端点，才可按精确历史 selector 返回原始设备验签材料。接收方独立核身份、原签及四坐标。该锚点不构成连续读取区间，不用于推进游标。
 
 redacted／reference-locked row 即使暴露 EventId 或 Commit coordinate，也没有 producer envelope 可验，历史 signer
 状态仍为 unresolved。缺 exact target coordinate 时 MAY 在已知 stream 上用正式 per-stream scan 回填；只有裸

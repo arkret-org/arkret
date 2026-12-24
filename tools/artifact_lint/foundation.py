@@ -420,7 +420,7 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
         value = condition.get(member)
         candidates = value if isinstance(value, list) else [value]
         for index, candidate in enumerate(candidates):
-            if not isinstance(candidate, str) or candidate.startswith("payload.") or candidate == "envelope.actor_id.kind":
+            if not isinstance(candidate, str) or candidate.startswith("payload."):
                 continue
             where = f"{ref}.{member}" if member == "field" else f"{ref}.{member}[{index}]"
             lint.fail(
@@ -685,16 +685,15 @@ def check_ordinary_realm_bootstrap_carrier(lint: Lint) -> None:
         lint.fail(schema_path, "ordinary Realm bootstrap wire discriminator differs from registry")
 
     expected = [[]]
-    pair = [slot for slot in slots if isinstance(slot, dict) and slot.get("pair_group")]
-    if [slot.get("event_kind") for slot in pair] != ["ak.strand.create", "ak.realm.default_strand.set"] or slots[-3:-1] != pair or [slot.get("presence") for slot in pair] != ["optional", "conditional"] or any(slot["pair_group"] != "initial_default_strand" for slot in pair):
-        lint.fail(registry_path, "initial default Strand slots must be an adjacent ordered pair")
+    if ([slot.get("event_kind") for slot in slots] != [
+            "ak.realm.create", "ak.realm.profile", "ak.realm.settings.update",
+            "ak.realm.alias", "ak.member.state", "ak.strand.create", "ak.mls.genesis"]
+            or slots[2].get("expected_commit_id", ...) is not None
+            or [slot.get("presence") for slot in slots] != [
+                "required", "required", "required", "optional", "required", "optional", "optional"]):
+        lint.fail(registry_path, "bootstrap requires full initial settings at slot 2 and three independent options")
         return
     for slot in slots:
-        if slot == pair[0]:
-            expected += [row + [entry["event_kind"] for entry in pair] for row in expected]
-            continue
-        if slot == pair[1]:
-            continue
         if not isinstance(slot, dict) or not isinstance(slot.get("event_kind"), str):
             lint.fail(registry_path, "ordinary Realm bootstrap has a malformed ordered slot")
             return
@@ -721,9 +720,9 @@ def check_ordinary_realm_bootstrap_carrier(lint: Lint) -> None:
             kinds.append(kind)
         actual.append(kinds)
     commits = defs["ordinary_realm_bootstrap_acceptance_outcome"]["properties"]["commits"]
-    if (commits.get("minItems"), commits.get("maxItems")) != (7, 12):
-        lint.fail(schema_path, "ordinary Realm acceptance must return 7 to 12 commits")
-    if len(expected) != 16 or sorted(expected) != sorted(actual):
+    if (commits.get("minItems"), commits.get("maxItems")) != (4, 7):
+        lint.fail(schema_path, "ordinary Realm acceptance must return 4 to 7 commits")
+    if len(expected) != 8 or sorted(expected) != sorted(actual):
         lint.fail(schema_path, "ordinary Realm bootstrap wire tuples drift from ordered_slots")
 
 
@@ -4863,6 +4862,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         for row in error_registry.get("codes", [])
         if isinstance(row, dict)
     }
+    error_status.update({row["code"]: row["response_status"] for row in error_registry["reason_codes"] if "response_status" in row})
     body_classes = disclosure.get("body_shape_classes") or {}
     header_classes = disclosure.get("header_classes") or {}
     timing_classes = disclosure.get("timing_classes") or {}

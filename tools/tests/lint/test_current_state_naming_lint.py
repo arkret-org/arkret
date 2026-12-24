@@ -81,7 +81,7 @@ class CurrentStateNamingTest(unittest.TestCase):
     def test_registered_envelope_missing_from_root_fails(self) -> None:
         def mutate(schema):
             schema["oneOf"] = [branch for branch in schema["oneOf"]
-                               if branch["$ref"] != "#/$defs/current_realm_archive"]
+                               if branch["$ref"] != "#/$defs/current_realm_lifecycle"]
 
         errors = self._run({SCHEMA: mutate})
         self.assertTrue(any("missing from root oneOf" in error for error in errors), errors)

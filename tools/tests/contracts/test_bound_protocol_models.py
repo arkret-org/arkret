@@ -54,8 +54,8 @@ class BoundModels(unittest.TestCase):
         states = authority.grants()
         self.assertIn((("*", "*", "a", "a"), 1), states)
 
-    def test_concurrent_glare(self):
-        cases = authority.glare()
+    def test_concurrent_requests(self):
+        cases = authority.concurrent_requests()
         self.assertGreaterEqual(len(cases), 2)
         for index, states in enumerate(cases):
             winners = {winner for _, _, winner in states if winner}
@@ -67,7 +67,7 @@ class BoundModels(unittest.TestCase):
 
     def test_rotation(self):
         paths = rotation.run()
-        self.assertTrue(any(s.prefix == 4 and len(s.consumed) == 2 for s in paths))
+        self.assertTrue(any(s.revoked and s.erased for s in paths))
 
     def test_replica(self):
         status.safety()

@@ -968,30 +968,6 @@
       "expected": "unavailable"
     },
     {
-      "case_id": "snapshot_cases_narrow_basis_as_current",
-      "name": "narrow_basis_as_current",
-      "input": {
-        "role": "ordinary_client",
-        "operation": "head",
-        "current_generation": 2,
-        "snapshot_generation": 2,
-        "basis_generation": 1,
-        "exact_ref_matches": true,
-        "known_tenure": true,
-        "native_governance_verified": true,
-        "ordinary_method_history_required": false,
-        "original_available": true,
-        "all_original_components_disclosable": true,
-        "target_stream_disclosable": true,
-        "context_ids_cut_and_continuity_valid": true,
-        "replaces_newer_current": false,
-        "substitutes_current_head": false,
-        "rewrites_original": false,
-        "snapshot_kind": "stream_history"
-      },
-      "expected": "reject"
-    },
-    {
       "case_id": "snapshot_cases_history_coverage_account_or_anchor_mismatch",
       "name": "history_coverage_account_or_anchor_mismatch",
       "input": {

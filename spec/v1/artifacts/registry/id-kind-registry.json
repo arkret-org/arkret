@@ -667,7 +667,7 @@
       "category": "security",
       "status": "active",
       "wire_form": "ak:transaction:<uuidv7>",
-      "description": "Durable RecoveryTransaction, SecurityRotationTransaction, federation, or applet transaction identifier.",
+      "description": "Durable RecoveryTransaction, federation, or applet transaction identifier.",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
     },
@@ -682,6 +682,18 @@
         "ak.realm_invite_link.create"
       ],
       "description": "Client-shared Realm invitation authorization ID derived only from the accepted ak.realm_invite_link.create Event."
+    },
+    {
+      "kind": "bot",
+      "category": "actor",
+      "status": "active",
+      "wire_form": "ak:bot:<44-char-event-token>",
+      "description": "Managed Bot derived from ak.realm.actor.create Event.",
+      "id_form": "event_derived",
+      "identity_authority": "event",
+      "genesis_event_kinds": [
+        "ak.realm.actor.create"
+      ]
     }
   ],
   "uuid_pattern_producer_allocated": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -750,7 +762,7 @@
       "schema_ref": "schemas/common-ids.schema.json#/$defs/realm_actor_id",
       "components": [
         "realm_id",
-        "principal_id"
+        "bot_id"
       ],
       "authority": "owning_realm_current_governor"
     },

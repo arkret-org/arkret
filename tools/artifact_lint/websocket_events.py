@@ -27,7 +27,7 @@ def verify_pair(pair, keys, fact):
             or fact["key"]["public_key_base64url"] != keys[method]):
         raise ValueError("historical account signer binding")
     producer = Ed25519PublicKey.from_public_bytes(unb64(keys[proof["verification_method"]]))
-    producer.verify(unb64(proof["signature"]), jcs(dict(
+    producer.verify(unb64(proof["signature"]), b"ak.event_proof.v1\n" + jcs(dict(
         context="ak.event_proof.v1", event_digest=digest(event), actor_id=event["actor_id"],
         verification_method=proof["verification_method"], created_at=proof["created_at"])))
     authority = Ed25519PublicKey.from_public_bytes(unb64(keys[signature["verification_method"]]))

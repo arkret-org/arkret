@@ -20,13 +20,14 @@
     "type",
     "title",
     "status",
-    "detail"
+    "detail",
+    "recovery_class"
   ],
   "properties": {
     "type": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://arkret\\.org/problems/[a-z][a-z0-9_]{0,127}$"
+      "pattern": "^https://arkret\\.org/problems/(invalid_request|schema_violation|unauthenticated|auth_expired|signature_invalid|account_state_blocked|endpoint_revoked_or_fenced|capability_denied|claim_required|not_found|cas_conflict|duplicate_conflict|failed_precondition|stream_resync_required|payload_too_large|quota_exceeded|temporarily_unavailable|unsupported|rate_limited|internal_error)$"
     },
     "title": {
       "type": "string",
@@ -58,6 +59,17 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "recovery_class": {
+      "enum": [
+        "await_external_gate",
+        "fail_terminal_no_retry",
+        "isolate_scope_degrade",
+        "reauthenticate_or_recover",
+        "refresh_auth_and_retry",
+        "resync_state_and_rebase",
+        "retry_exact_backoff"
+      ]
     }
   },
   "additionalProperties": true

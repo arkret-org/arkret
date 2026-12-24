@@ -128,7 +128,7 @@ Account Station 对本地提交只可报告 `queued`、`forwarding`、`committed
 公共入口复用 `ak.self.events.command.submit.v1` 与 `ak.peer.events.command.submit.v1`，不增加通用事务端点。
 `contract-registry.json.atomic_unit_registry` 是可接纳单元、typed request、顺序来源、转发及复制范围的唯一登记。
 caller MUST 选择已登记 closed branch，MUST NOT 提交任意 `events[]`、`atomic=true`、自选 predicate、步骤或跨 stream 计划。
-普通 Realm bootstrap、Direct Conversation founding、membership compensation 保留原 typed shape、专有授权和重放 fence；
+普通 Realm bootstrap、Direct Conversation founding 保留原 typed shape、专有授权和重放 fence；
 MLS Commit + Welcome 保留专用合同。共享执行框架 MUST NOT 把「共用事务机制」解释成这些业务可以互换参数。
 
 共同接纳规则：治理 Station 在任何效果前固定完整 canonical unit bytes；锁定 current authority、唯一 Realm／effective stream
@@ -148,11 +148,11 @@ transport-only producer evidence 刷新不改变内层 signed unit；peer 外层
 
 所有公共多 Event 单元 MUST 处于同一治理 Station 和同一条流；
 读取父 Realm current 的授权 cut 不产生跨 stream Event 原子性。跨 stream／跨站工作流继续使用 committed ref、幂等恢复与明确补偿。
-Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全部回滚」的 Event 单元或通用 Saga DSL。
+Recovery 是 durable workflow，不能包装成单笔「全部回滚」的 Event 单元或通用 Saga DSL。
 
-`authority_forward` 首次接纳只收单 Event、MLS Commit 或 Direct 专用创世转发。[治理站托管的超时补偿](../crypto-media/device-lifecycle.md) 只由执行切面的 G 内部接纳，禁止 self、peer 或普通 Event 以 authorization_ref 触发，
+`authority_forward` 首次接纳只收单 Event、MLS Commit 或 Direct 专用创世转发。
 其它既有 self-only 单元不能因此被转发。`registered_atomic_unit` 是已 source-committed 单元的整体复制：
-补偿仅携原减权与 Commit 绑定的执行者事实及加盐依据摘要，私有准入证据由治理方保管。接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
+接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
 不重签 Commit、不产生第二轮 fanout。回传 source acceptance outcome 仅描述原治理站事实，不是接收方新增 finality。
 
 ## 6. 读取、验证与完整性边界
@@ -237,7 +237,7 @@ Human PCR MUST NOT 接纳 `ak.realm.governance_station.change`；旧方冻结／
 
 **用户管理的 Agent PCR 同样固定于原账号 Station。** Agent 的独立 DID／PCR 不授予独立治理迁移能力。accepted `purpose=agent_control` genesis、原 controller PCR 的 accepted provision、Agent／controller 的完整 AccountId 与 inception PCR MUST 绑定同一 Station；之后 PCR governor MUST 始终等于该 Station，`governance_generation` MUST 为0，治理 handoff 历史 MUST 为空。controller 委派、组织所有者、owner grant、旧／新 Station 双签、DID update、runtime 重配或恢复均不能解除此约束。change admission、freeze、handoff export／import、acceptance、activation、foreign current authority 和 separated-governor private proxy／publication MUST 在任何持久化效果前以 `failed_precondition` 零效果拒绝。不能先冻结 Agent 再等待远端导入。合法 generation-0 的最小 authority bundle／历史 producer evidence 按原已登记披露门验证；不套用 Human 独有的公开 bundle 全禁，也不授予 Agent Human Device／Consent／session 能力。Agent portable authority 的专用闭合 bundle 只携 realm_id 与原 Station 方法历史，创世原件只取 state.pcr_genesis_event 和 state.commits[0]，不再携 `authority_transitions` 成员；所有 Commit 均为同一 Station 的 generation0，原件和历史 key 按各自签名时刻验证。
 
-**Organization 与普通 Collaboration 保留共享 planned handoff。** Organization 必须证明 accepted organization-governed `delegated_pcr_genesis` 与独立组织权威，不能以用户管理 Agent、组织管理员会话或 Human 创世改标签取得资格。独立 Organization PCR 按当前 controller、generation/head CAS、旧方在线、完整冻结导入和双签门执行；其完整 AccountId 的 `station_id` 仍是 hosting 身份，PCR 治理交接不迁移该 Account。Realm Bot／Ghost 没有独立 PCR，其 realm_control 流、current、原签证据、审批与恢复 ledger 随所属 Realm 完整交接，按 [Realm 主体 §9](../extensions/realm-actors.md#9-治理交接与验收) 执行。交接不更换 inception Realm／PCR ID、AccountId、既有 Event／Commit 或 MLS group，不递增 authority-root 委派代次，也不改变原 Grant／Revoke 的效力。普通 Collaboration 的共享 handoff 保留。
+**Organization 与普通 Collaboration 保留共享 planned handoff。** Organization 必须证明 accepted organization-governed `delegated_pcr_genesis` 与独立组织权威，不能以用户管理 Agent、组织管理员会话或 Human 创世改标签取得资格。独立 Organization PCR 按当前 controller、generation/head CAS、旧方在线、完整冻结导入和双签门执行；其完整 AccountId 的 `station_id` 仍是 hosting 身份，PCR 治理交接不迁移该 Account。Realm Bot／Ghost 没有独立 PCR，其 realm_control 流、current、原签证据、审批与领取 ledger 随所属 Realm 完整交接，按 [Realm 主体 §9](../extensions/realm-actors.md#9-治理交接与验收) 执行。交接不更换 inception Realm／PCR ID、AccountId、既有 Event／Commit 或 MLS group，不递增 authority-root 委派代次，也不改变原 Grant／Revoke 的效力。普通 Collaboration 的共享 handoff 保留。
 
 **Direct Conversation 的治理 Station 自 accepted genesis 起终身固定，禁止跨 Station 治理交接**；该限制覆盖建联、materialization 与 bound 后的全部阶段，不是暂未实现的可选能力。current controller、双方 participant 或旧／新 Station 的合法签名均不能授权该变更。change admission、冻结、交接导出／导入、acceptance 与 activation 必须在任何持久化效果前以 failed_precondition 零效果拒绝；authority bundle／history verifier 必须拒绝非空 handoff chain、非零 generation 或不同于 genesis 的 governor。普通 generation-0 Direct authority bundle 与历史原件验证保留，不能照搬 Human PCR 的公开 bundle 禁止。保持同一 Station DID core 身份的 endpoint、key 或部署更新不属于治理交接，不推进任期；本规则不新增逐消息在线探测、A/B 恢复或替代坐标。机器合同为既有 PCR profile 的 `pcr_governance_policy`；allowlist 并集不是每种主体的接纳许可。
 
@@ -313,7 +313,7 @@ Realm actor 的 claim 原签发方与交接后的 Add 接受方可以不同，�
 
 ## Account Device signer fact commitment and transfer (Normative)
 
-原StreamCommit在committed_at后signature前 MAY 有 producer_signer_fact_digest；普通 Human Account Device、Realm Device 与 Applet Service 业务接纳 MUST 携带；Realm 控制事件携私有 realm_control fact，Applet 恢复 Service 事件携私有 realm_recovery_service fact，PCR 不存在 MLS 恢复握手；业务 scope 的恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 核原生 Device fact，其它既有 producer/PCR native 分支保持原规则。字段可省仅对应没有此类 signer fact 的协议分支。摘要为 SHA256(RFC8785_JCS(historical_producer_signer_fact))；该联合严格采用 `authority-commit-operations.schema.json` 登记的 Account Device、Service、Realm Device、realm_control、realm_recovery_service、Agent runtime、organization_genesis 、membership_compensation_signer_fact 与 call_service_historical_signer_fact 九个闭合分支；Organization 原生 Genesis MUST 使用其专用分支，不借其它角色的普通 fact；原 Human Account Device 的字段、编码和摘要不变。Realm Device 使用独立 realm_device fact，不得借用 Account Device 形状；realm_control fact 的私有披露边界仍按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 执行，摘要本身不授予控制原件读取权。fact不含业务targetCommitId/position；Event内容ID先固定，fact准备后入Commit，最终所有字段设完才按现 content-ID规则排commit_id/signature重算ID，再按[规范编码 §3.1](../conformance/encoding.md)重算同时排除 commit_id 和 signature 的核心摘要（保留已存在的 producer_signer_fact_digest），对绑定此摘要的五成员签名信封作域分离原签。MUST NOT 改字段后保留旧ID/签名，也不得把fact targetCommitId塞回摘要造成环。原proof context与版本不变。
+原StreamCommit在committed_at后signature前 MAY 有 producer_signer_fact_digest；普通 Human Account Device、Realm Device 与 Applet Service 业务接纳 MUST 携带；Realm 控制事件携私有 realm_control fact，PCR 不存在 MLS 恢复握手；业务 scope 的恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 核原生 Device fact，其它既有 producer/PCR native 分支保持原规则。字段可省仅对应没有此类 signer fact 的协议分支。摘要为 SHA256(RFC8785_JCS(historical_producer_signer_fact))；该联合严格采用 `authority-commit-operations.schema.json` 登记的 Account Device、Service、Realm Device、realm_control、Agent runtime、organization_genesis 与 call_service_historical_signer_fact 等闭合分支；Organization 原生 Genesis MUST 使用其专用分支，不借其它角色的普通 fact；原 Human Account Device 的字段、编码和摘要不变。Realm Device 使用独立 realm_device fact，不得借用 Account Device 形状；realm_control fact 的私有披露边界仍按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 执行，摘要本身不授予控制原件读取权。fact不含业务targetCommitId/position；Event内容ID先固定，fact准备后入Commit，最终所有字段设完才按现 content-ID规则排commit_id/signature重算ID，再按[规范编码 §3.1](../conformance/encoding.md)重算同时排除 commit_id 和 signature 的核心摘要（保留已存在的 producer_signer_fact_digest），对绑定此摘要的五成员签名信封作域分离原签。MUST NOT 改字段后保留旧ID/签名，也不得把fact targetCommitId塞回摘要造成环。原proof context与版本不变。
 
 原immutable fact MUST 与原accepted Commit同寿命持久保留；v1不删除accepted Commit。retention/redaction/withheld只改变合法披露，不补造或替换原事实，也不允许带隐藏row metadata。
 
@@ -337,7 +337,7 @@ exact Event／Commit 绑定及原 native 接受来源／适用业务检查，不
 
 治理 Station MUST 在接受事务同一 authority/registration/installation/grant 锁定截点重核原 Service DID epoch、原 producer Ed25519 proof、method、grant 约束及 scope，并逐字比较签 Commit 前准备的最小 fact。Service fact 依次含 event_id、actor（actual_signer 的完整 Service actor）、verification_method、key、accepted_at；accepted_at 是原目标 Commit 的 committed_at，fact 内不得含目标 Commit 坐标，以免摘要循环。原 Commit 摘要、fact 与 canonical Event 同事务冻结。peer replication、peer scan 与 planned handoff 的原 producer_signer_fact/inventory 使用该已登记闭合联合，逐项核原治理签名、原 fact digest 与原 producer proof，复制原字节，不重新按当前 key/安装状态授权。普通 Applet 创建、问责记录仍保原读取权限；最小公钥投影不包含 private runtime fixed set、私钥、控制 Realm 历史或私有 Profile 内容。
 
-**通话服务原签事实（normative）**：接纳的原生治理站失权逐腿离会、通话超时、捕获强制 stopped 与失权或超时 failed（均省略 media_assignment_ref）以及受指派的非 Applet 媒体服务受权录制／转写 ready、failed 原件 MUST 携 call_service_historical_signer_fact 摘要。该闭合 fact 固定 kind=call_service，冻结原 event_id、实际 Service Actor、verification_method、key、accepted_at；accepted_at 等于获胜 StreamCommit.committed_at。key 只包含原验证的 32 字节 Ed25519 公钥、接纳治理任期，以及适用时的 exact ak.realm.media_service 分配 media_assignment_ref；仅当前治理 Station 在其原生失权清退、捕获强停、失败或超时权限内签署时省略后者。治理 Station 在首次接纳时独立核验原 DID 方法、公钥与 Event proof，并在接纳事务重验受权主体、作用域、原权限来源和适用前态，不得把转运站 HTTP 身份用作原签者，亦不得用当前公钥补造历史事实。原 Event、fact 和承诺 SHA256(RFC8785_JCS(fact)) 的获胜 Commit 原子冻结；事实不含目标 Commit 坐标。peer committed_replication、peer_stream_scan 和合法 handoff 保留同一事实并验原签、摘要与原提交坐标，不扩张披露或交接资格。Applet 安装授权原件仍使用独立既有 Service fact。
+**通话服务原签事实（normative）**：接纳的原生治理站失权逐腿离会、通话超时、捕获强制 stopped 与失权或超时 failed（均省略 media_assignment_ref）以及受指派的非 Applet 媒体服务受权录制／转写 ready、failed 原件 MUST 携 call_service_historical_signer_fact 摘要。该闭合 fact 固定 kind=call_service，冻结原 event_id、实际 Service Actor、verification_method、key、accepted_at；accepted_at 等于获胜 StreamCommit.committed_at。key 只包含原验证的 32 字节 Ed25519 公钥、接纳治理任期，以及适用时的 exact ak.realm.settings.update 分配 media_assignment_ref；仅当前治理 Station 在其原生失权清退、捕获强停、失败或超时权限内签署时省略后者。治理 Station 在首次接纳时独立核验原 DID 方法、公钥与 Event proof，并在接纳事务重验受权主体、作用域、原权限来源和适用前态，不得把转运站 HTTP 身份用作原签者，亦不得用当前公钥补造历史事实。原 Event、fact 和承诺 SHA256(RFC8785_JCS(fact)) 的获胜 Commit 原子冻结；事实不含目标 Commit 坐标。peer committed_replication、peer_stream_scan 和合法 handoff 保留同一事实并验原签、摘要与原提交坐标，不扩张披露或交接资格。Applet 安装授权原件仍使用独立既有 Service fact。
 
 ## 10. Applet 管理私态的既有交接
 
@@ -364,7 +364,7 @@ Event ID 的原像不含 `producer_proof`，因此 ID 列表不等价于完整�
 按[历史 §3.2](../governance/history-visibility.md#32-retention-不裁剪-commit-链normative)，retention 不裁剪原 accepted Commit 链；
 已依法删除且不再是必保来源依赖的普通旧 Event 正文无须重建。成员 readable floor、缺项 Snapshot 或 `withheld` 读取标记
 均不证明原件已合法删除，也不允许省略仍须保管的原件／义务；沿实际 retention owner 在同 cut 固定真实集合，
-不新增永久删除证明 ledger。完整授权覆盖的同 cut `full_recovery` Snapshot MAY 作为 typed current 的安装基线，
+不新增永久删除证明 ledger。完整授权覆盖的同 cut Snapshot MAY 作为 typed current 的安装基线，
 从各 stream 的已验 head 后连续运行 reducer；可由它确定性重建的纯索引无需另存副本，不能因此要求对合法缺失正文全量重放。
 该等价不替代完整 Commit 链、原 signer fact、完整 unit 原 outcome／fence、nonce／quota、root custody 或其它独立 native 私态。
 专用 scope recovery 的原生预留／episode／inventory／cleanup 及交付账本仍按 §8 和 content-history §10.1 实际完整迁入；
@@ -375,11 +375,9 @@ Event ID 的原像不含 `producer_proof`，因此 ID 列表不等价于完整�
 此承诺固定旧治理方对真实 frozen 库存的责任，并防止传输删漏或导入遗漏被冒充为合法缺席；不提供对恶意旧治理方的独立 omission proof。
 新方必须独立验原件、实际完整导入／重新导出比对，并核完整头／fact／current 覆盖后才签 acceptance，按原 generation／head CAS 激活唯一 writer。
 普通 Realm 交接不转移 H 的 Account、Human／用户管理 Agent PCR、Device current、session／pairing、hosting transport journal，
-也不导入旧／新 Station 身份私钥、manager archive 私钥或成员 private MLS state；原 Realm 历史 producer 证据不变成本地账号／设备资格。
+也不导入旧／新 Station 身份私钥或成员 private MLS state；原 Realm 历史 producer 证据不变成本地账号／设备资格。
 本条不改变 §8.1／§8.2 的主体资格，Organization PCR 仍须独立满足原组织来源及 PCR 私态合同。
 
-同一冻结cut还必须完整纳入[原生内容根保管](../crypto-media/content-history.md#324-完整保管管理转交与治理交接)的
-RealmActor root namespace：全部首次PUT（含无业务Event、CAS loser及丢ACK）、原签密文／原准入来源、recipient／scope-series原件与指针、coverage／充分替代义务、challenge／nonce／去重／固定结果／未决意图及原archive_revision。此全集使用同一private_state.state_digest绑定并实际完整导入／重新导出比较，缺项或未知域不得签acceptance或激活；不能仅从业务引用、当前series或成员可读历史重建。manager的archive私钥、秘密交接challenge与成员private MLS state不进入Station私态导出。
 同一 `private_state` opaque operational export MUST 包含本 Realm 每条已 accepted `ak.realm.owner.transfer` 的实际 successor W1 完整 evidence 及其 exact Event／StreamCommit 关联；从 W1 完整原像重算并核对本次 wrapper ref，B proof／intent 则从 exact 原 Event 重建核验，不要求再存冗余镜像。该有限稳定投影属于同一个 state_digest 全集，不能误放入只覆盖实际作者 A 的 historical_signer_facts，也不能仅按 realm_control 的收集范围漏掉它；不要求导出／比较数据库全行、本地 PK 或本地接收元数据。完整导出／导入／重新导出比较必须拒绝缺项、多项、冲突或来源不明。目标先经 Full 原件装入 Event 时，仅能在 exact Event／Commit 相同时填原 null evidence，或对完全相等 W1 作 no-op；非空不同必须失败关闭，不能因原件已存在而忽略证据，也不得覆盖为后来的 W2。缺集不得签 handoff acceptance／激活；备份恢复遵守同一原件绑定。此载体不公开 PCR 正文、B 证据或新 snapshot 字段，不提供新的成员历史 key 查询，也不新增 authority ledger。
 同一完整私有导出还 MUST 有限覆盖本 Realm 中实际首次接纳／终局拒绝的完整普通 MLS submission 的最小原重试记录：
 完整实际 producer namespace、operation、原 retry key、完整原件 canonical hash、原 status／outcome 及原时间。
@@ -430,7 +428,6 @@ H 已知撤销后，旧证据即使未过期也不能当作 current 门；网络
 公开authority bundle只携加盐承诺，无manifest、私态或下载面。该增补不是PCR资格例外，不允许Human／用户管理Agent PCR handoff。
 旧任期活动批准superseded、terminal／consumed结果唯一恢复，详见[Applet来源§5](../extensions/applet-management-source.md#5-交接与完整性)。
 
-恢复 Service 的 realm_recovery_service 分支 MUST 按 [Realm 主体 §10.8](../extensions/realm-actors.md#108-恢复-service-的私有历史验签事实) 冻结原登记、管理关系及恢复许可，不适用业务 Service fact 的 installation／grant 要求；其余 Commit 摘要、原始签名、全集交接与私有披露约束全部适用。
 
 Agent恢复公开握手的原生最小signer fact及独立owning-Station recovery_source按content-history §9.1保留，并绑定实际字段producer_signer_fact_digest；不得使用未登记的producer_fact_digest别名或披露controller私有scope。
 
@@ -446,8 +443,6 @@ Agent恢复公开握手的原生最小signer fact及独立owning-Station recover
 
 | 来源 | 提交 | 历史重放 |
 | --- | --- | --- |
-| ContentBackupSourceAttestation.attested_at | `ak.time_tolerance.content_backup_commit.v1` | `ak.time_tolerance.content_backup_replay.v1` |
 | ContentRecoverySource.attested_at | `ak.time_tolerance.content_recovery_commit.v1` | `ak.time_tolerance.content_recovery_replay.v1` |
-| RealmActor 首次 PUT 原生回执的签名与接纳时间相等（无在线期限） | `ak.time_tolerance.actor_content_backup_commit.v1` | `ak.time_tolerance.actor_content_backup_replay.v1` |
 | ContentRecoveryScopeCleanupSource.attested_at | `ak.time_tolerance.content_cleanup_commit.v1` | `ak.time_tolerance.content_cleanup_replay.v1` |
 | ContentScopeRetirementDeliveryAttestation.attested_at | `ak.time_tolerance.content_delivery_commit.v1` | `ak.time_tolerance.content_delivery_replay.v1` |

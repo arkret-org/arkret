@@ -137,8 +137,8 @@ class ArtifactProseSectionRefGateTest(unittest.TestCase):
         document = json.loads(generated.read_text(encoding="utf-8"))
         with MutateFile(
             ARTIFACTS / "registry" / "contract-registry.json",
-            "crypto-media/media-and-blob.md section 6",
-            "crypto-media/media-and-blob.md section 61",
+            "models/agent-interaction.md section 1",
+            "models/agent-interaction.md section 11",
         ):
             errors = run_gate()
         self.assertEqual(1, len(errors), errors)

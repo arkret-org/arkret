@@ -17,16 +17,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -57,16 +48,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -98,16 +80,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -139,16 +112,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -182,16 +146,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -223,16 +178,7 @@
             "group_state_event_id": "ak:event:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "protection": {
-              "root_refs": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-              ],
-              "blob_refs": [],
-              "backup_ids": [
-                "ak:backup:019a0000-0000-7000-8000-000000000001"
-              ]
-            }
+            "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
           },
           "ciphertext": "QQ",
           "encryption_profile": "ak.encryption.epoch_content_aead.v1"
@@ -407,7 +353,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "topic": {
             "$op": "set",
@@ -425,7 +371,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "topic": {
             "$op": "unset"
@@ -469,7 +415,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "topic": {
             "$op": "set",
@@ -484,7 +430,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "topic.rank": {
             "$op": "set",
@@ -499,7 +445,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -514,7 +460,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "unset"
@@ -542,7 +488,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": "a0"
         }
@@ -554,7 +500,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -569,7 +515,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -584,7 +530,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -599,7 +545,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -614,7 +560,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank": {
             "$op": "set",
@@ -629,7 +575,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/strand_patch_payload",
       "value": {
         "strand_id": "ak:strand:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "expected_state_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
         "patch": {
           "chat_rank.child": {
             "$op": "set",

@@ -84,9 +84,8 @@
         },
         "service_resolution_index": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 3,
-          "description": "Zero-based index into the authorized request dictionary. Verify the exact Station version and reject unused or dangling indices."
+          "description": "Zero-based index into the authorized request dictionary. Verify the exact Station version and reject unused or dangling indices.",
+          "const": 0
         },
         "event_authorization": {
           "$ref": "#/$defs/account_device_event_authorization"

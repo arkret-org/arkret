@@ -111,8 +111,8 @@
       "reason": "media_service is the registered E2EE media-processing protocol role"
     },
     {
-      "field": "new_service_signature",
-      "role_stem": "new_service",
+      "field": "new_service_acceptance_signature",
+      "role_stem": "new_service_acceptance",
       "reason": "Acceptance signature of the next management Service over the exact Realm actor manager transfer transcript."
     },
     {
@@ -129,6 +129,16 @@
       "field": "recovery_service_proof",
       "role_stem": "recovery_service_proof",
       "reason": "Trusted recovery service branch of high-risk-authority-proof.schema.json, where recovery_service names the distinct third-party recovery service role rather than an entity-class qualifier."
+    },
+    {
+      "field": "media_service",
+      "role_stem": "media_service",
+      "reason": "Full signed settings value for the media_service role, never a service identifier."
+    },
+    {
+      "field": "plaintext_visible_services",
+      "role_stem": "plaintext_visible_service",
+      "reason": "Full signed settings value for the plaintext_visible_services role, never a service identifier."
     }
   ],
   "registered_provenance_byline_fields": [
@@ -794,14 +804,6 @@
       "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
     },
     {
-      "file": "event-payload.schema.json",
-      "pointer": "/$defs/agent_key_authorize_payload/properties/supersedes/items/properties/key_id",
-      "terminal_categories": [
-        "did_url"
-      ],
-      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
-    },
-    {
       "file": "query.schema.json",
       "pointer": "/$defs/query_request_body/properties/context_ref",
       "terminal_categories": [
@@ -849,16 +851,12 @@
       "current-state.schema.json#/$defs/device_authorization_value/allOf/2/then/properties/authorized_by",
       "current-state.schema.json#/$defs/device_authorization_value/allOf/3/then/properties/authorized_by",
       "current-state.schema.json#/$defs/device_authorization_value/properties/authorized_by",
-      "current-state.schema.json#/$defs/realm_actor_device_authorization_value/allOf/0/then/properties/authorized_by",
-      "current-state.schema.json#/$defs/realm_actor_device_authorization_value/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/0/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/1/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/2/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/3/then/properties/authorized_by",
-      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/4/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/properties/authorized_by",
-      "event-payload.schema.json#/$defs/device_authorize_possession_core/properties/authorized_by",
-      "event-payload.schema.json#/$defs/device_authorize_realm_actor_possession_transcript/properties/authorized_by"
+      "event-payload.schema.json#/$defs/device_authorize_possession_core/properties/authorized_by"
     ],
     "base_url": [
       "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/base_url",
@@ -889,7 +887,6 @@
       "agent-operations.schema.json#/$defs/agent_runtime_target_config/properties/controller_account_id",
       "agent-operations.schema.json#/$defs/home_request_descriptor_attestation/properties/controller_account_id",
       "agent-operations.schema.json#/$defs/key_state/properties/controller_account_id",
-      "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/controller_account_id",
       "capability-grant.schema.json#/$defs/owned_agent_authority_ref/properties/controller_account_id",
       "contact-operations.schema.json#/$defs/contact_agent_projection/properties/controller_account_id",
       "contact-operations.schema.json#/$defs/contact_peer/oneOf/1/properties/controller_account_id",
@@ -942,9 +939,7 @@
       "realm-join-candidate.schema.json#/properties/endpoint_url"
     ],
     "executed_by": [
-      "authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/event_submission/properties/event/properties/executed_by",
-      "authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission/properties/event_submission/properties/event/properties/executed_by",
-      "event-envelope.schema.json#/allOf/151/then/properties/executed_by",
+      "event-envelope.schema.json#/allOf/126/then/properties/executed_by",
       "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by",
       "event-envelope.schema.json#/properties/executed_by",
       "event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization/properties/executed_by",
@@ -979,14 +974,17 @@
       "mimi-operations.schema.json#/$defs/mimi_request_consent_request_body/properties/holder_account_id"
     ],
     "ice_configuration_url": [
-      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/ice_configuration_url"
+      "event-payload.schema.json#/$defs/realm_settings/properties/media_service/oneOf/0/properties/ice_configuration_url"
     ],
     "issuer_uri": [
       "account-operations.schema.json#/$defs/account_handoff_request_body/properties/issuer_uri",
       "service-describe.schema.json#/$defs/authentication_method/properties/issuer_uri"
     ],
+    "media_service": [
+      "event-payload.schema.json#/$defs/realm_settings/properties/media_service"
+    ],
     "media_service_decryption_allowed": [
-      "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/media_service_decryption_allowed"
+      "event-payload.schema.json#/$defs/realm_settings/properties/policy_components/properties/media_service_decryption_allowed"
     ],
     "media_service_id": [
       "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context/oneOf/0/properties/media_service_id",
@@ -1002,11 +1000,14 @@
     "mimi_uri": [
       "mimi-operations.schema.json#/$defs/mimi_identifier_query_response_body/properties/matches/items/properties/mimi_uri"
     ],
-    "new_service_signature": [
-      "realm-actor.schema.json#/$defs/manager_change_payload/properties/new_service_signature"
+    "new_service_acceptance_signature": [
+      "realm-actor.schema.json#/$defs/update_payload/oneOf/1/properties/new_service_acceptance_signature"
     ],
     "openid_configuration_url": [
       "service-describe.schema.json#/$defs/authentication_method/properties/openid_configuration_url"
+    ],
+    "plaintext_visible_services": [
+      "event-payload.schema.json#/$defs/realm_settings/properties/plaintext_visible_services"
     ],
     "produced_by": [
       "blob-operations.schema.json#/$defs/capture_blob_upload_request_body/properties/artifact/properties/produced_by",
@@ -1092,26 +1093,21 @@
       "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0/properties/service_id",
       "common-ids.schema.json#/$defs/actor_id/oneOf/1/properties/service_id",
       "current-state.schema.json#/$defs/current_applet_registration/properties/selector/properties/service_id",
-      "current-state.schema.json#/$defs/realm_actor_manager_value/properties/service_id",
+      "current-state.schema.json#/$defs/realm_actor_state_value/properties/service_id",
       "did-binding-contracts.schema.json#/$defs/organization_service_delegation/properties/service_id",
       "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/properties/service_id",
       "event-payload.schema.json#/$defs/applet_registration_payload/properties/service_id",
-      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services/items/properties/service_id",
-      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/service_id",
+      "event-payload.schema.json#/$defs/realm_settings/properties/media_service/oneOf/0/properties/service_id",
+      "event-payload.schema.json#/$defs/realm_settings/properties/plaintext_visible_services/items/properties/service_id",
       "identity-resolution.schema.json#/$defs/authenticated_service_resolution/properties/service_id",
       "identity-resolution.schema.json#/$defs/service_route_projection/properties/service_id",
       "key-backup-unlock-proof.schema.json#/properties/service_id",
       "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/service_id",
       "keys-operations.schema.json#/$defs/keys_backups_unlock_challenge/properties/service_id",
-      "keys-operations.schema.json#/$defs/realm_actor_backup_unlock_challenge/properties/service_id",
-      "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission/properties/service_id",
-      "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input/properties/service_id",
       "mimi-interop.schema.json#/$defs/provider_directory/properties/service_id",
       "policy.schema.json#/$defs/applet_target/oneOf/3/properties/service_id",
       "policy.schema.json#/$defs/server_selector/properties/service_id",
       "realm-actor.schema.json#/$defs/create_payload/properties/service_id",
-      "realm-actor.schema.json#/$defs/creation_transcript/properties/service_id",
-      "realm-actor.schema.json#/$defs/recovery_acceptance_transcript/properties/service_id",
       "realm-join-candidate.schema.json#/properties/service_id",
       "recovery-policy.schema.json#/$defs/recovery_method/oneOf/3/properties/services/items/properties/service_id",
       "recovery-session.schema.json#/$defs/trusted_recovery_service_proof/properties/service_id",
@@ -1124,7 +1120,7 @@
       "signer-key-operations.schema.json#/$defs/signing_service_actor_id/properties/service_id"
     ],
     "service_kind": [
-      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services/items/properties/service_kind",
+      "event-payload.schema.json#/$defs/realm_settings/properties/plaintext_visible_services/items/properties/service_kind",
       "identity-resolution.schema.json#/$defs/authenticated_service_resolution/properties/service_kind",
       "identity-resolution.schema.json#/$defs/service_route_projection/properties/service_kind",
       "media-service-binding-operations.schema.json#/$defs/media_service_binding_response_body/properties/route/properties/service_kind",
@@ -1149,18 +1145,12 @@
       "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
       "authority-commit-operations.schema.json#/$defs/founding_unit_device_evidence/properties/service_resolution_index",
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
-      "content-encryption.schema.json#/$defs/backup_source/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/then/properties/content_backup_source/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/else/properties/producer_device_evidence/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/then/properties/producer_device_evidence/properties/service_resolution_index",
       "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_device_evidence/properties/service_resolution_index"
     ],
     "service_resolutions": [
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/4/then/properties/service_resolutions",
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/service_resolutions",
       "endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle/properties/service_resolutions",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/else/properties/service_resolutions",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/if/properties/service_resolutions",
       "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/service_resolutions"
     ],
     "service_scope": [
@@ -1168,7 +1158,6 @@
     ],
     "services": [
       "did-binding-contracts.schema.json#/$defs/normalized_did_document/properties/services",
-      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services",
       "recovery-policy.schema.json#/$defs/recovery_method/oneOf/3/properties/services"
     ],
     "station_base_url": [

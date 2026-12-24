@@ -97,7 +97,7 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
     proof = {
         "verification_method": verification_method,
         "created_at": created_at,
-        "signature": b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(jcs(binding))),
+        "signature": b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(b"ak.event_proof.v1\n" + jcs(binding))),
     }
     event = copy.deepcopy(unsigned_without_id)
     event["event_id"] = event_id

@@ -23,7 +23,7 @@ TARGETS = {
     "ak.sidecar.exchange.control": ("sidecar_exchange_controls",),
     "ak.applet.registration": ("applet_registration",),
     "ak.call.create": ("call_state",),
-    "ak.key_backup.active_series": ("key_backup_active_series", "realm_actor_key_backup_active_series"),
+    "ak.key_backup.active_series": ("key_backup_active_series",),
     "ak.member.identity.update": ("member_identity_updates",),
     "ak.message.create": ("message_revision",),
     "ak.message.revise": ("message_revision",),
@@ -97,28 +97,7 @@ class SharedResultClosureTest(unittest.TestCase):
                 new = set(errors) - baseline
                 self.assertTrue(any("non-empty state_writes" in error for error in new), new)
 
-    def test_backup_family_conditions_and_native_projection_are_disjoint(self) -> None:
-        contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)
-        row = row_of(contract, "ak.key_backup.active_series")
-        account, native = row["state_writes"]
-        for write, kind in ((account, "account"), (native, "realm")):
-            self.assertEqual(write["condition"], {
-                "kind": "field_equals", "field": "payload.actor_id.kind", "const": kind})
-        self.assertEqual(native["state_selector"]["components"], [
-            {"kind": "canonical_json", "field": "payload.actor_id.realm_actor_id"},
-            {"kind": "canonical_json", "field": "payload.effective_scope"}, "payload.backup_kind"])
-        self.assertEqual(native["value_schema_ref"],
-            "schemas/current-state.schema.json#/$defs/realm_actor_key_backup_active_series_value")
-        self.assertEqual(native["state_projection"]["value_projection"]["members"], [
-            {"name": field, "field": "payload." + field}
-            for field in ("active_series_id", "series_pointer_revision", "manager_ref", "recovery_ref", "recipient_ref")])
-        schema = writes_gate.load_json(writes_gate.Lint(), ROOT / "spec/v1/artifacts/schemas/current-state.schema.json")
-        value = schema["$defs"]["realm_actor_key_backup_active_series_value"]
-        self.assertFalse(value["additionalProperties"])
-        self.assertEqual(list(value["properties"]), [
-            "active_series_id", "series_pointer_revision", "manager_ref", "recovery_ref", "recipient_ref"])
-
-    def test_backup_admission_roles_do_not_cross_native_and_account_families(self) -> None:
+    def test_backup_admission_requires_account(self):
         contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)
         registry = contract["event_kind_registry"]
         row = row_of(registry, "ak.key_backup.active_series")
@@ -138,19 +117,7 @@ class SharedResultClosureTest(unittest.TestCase):
         candidate = {"kind": "ak.key_backup.active_series", "actor_id": copy.deepcopy(identities["service"]),
             "scope_ref": {"kind": "realm_control", "realm_id": identities["realm_id"]},
             "applet_id": identities["applet_id"], "payload": {"actor_id": copy.deepcopy(identities["bot"])}}
-        self.assertEqual([name for name, guard in branches if guard.is_valid(candidate)], ["realm_actor_backup"])
-        self.assertTrue(gate.is_valid(candidate))
-        for field, value in (("actor_id", identities["alice"]), ("actor_id", identities["bot"]),
-                             ("scope_ref", {"kind": "realm", "realm_id": identities["realm_id"]}),
-                             ("authorization_ref", fixture["lineage"]["parent_id"]),
-                             ("executed_by", identities["service"])):
-            with self.subTest(field=field, value=value):
-                changed = copy.deepcopy(candidate)
-                changed[field] = value
-                self.assertFalse(gate.is_valid(changed))
-        changed = copy.deepcopy(candidate)
-        del changed["applet_id"]
-        self.assertFalse(gate.is_valid(changed))
+        self.assertFalse(gate.is_valid(candidate))
         account = {"kind": "ak.key_backup.active_series", "actor_id": copy.deepcopy(identities["alice"]),
                    "payload": {"actor_id": copy.deepcopy(identities["alice"])}}
         self.assertEqual([name for name, guard in branches if guard.is_valid(account)], ["self_authored_proof"])

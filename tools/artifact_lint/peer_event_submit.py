@@ -24,7 +24,6 @@ LIVE_DEVICE_SOURCE_CONTRACT = {'evidence_schema_ref': 'schemas/account-device-si
 PRODUCER_DEVICE_CODES = (
     "device_unauthorized",
     "device_revoked",
-    "device_revocation_pending",
     "device_generation_fenced",
 )
 
@@ -60,9 +59,6 @@ PROSE_MARKERS = {
         "#### 8.2.2 真实 Account Device producer 解析（normative）",
         "`producer_device_evidence`",
         "不按 Control／Data／actor-private 或 event kind 分流",
-        "`membership_compensation_unit_submission`",
-        "`membership_compensation_federation_submission`",
-        "`membership_compensation_conflict` 且零写入",
     ),
 }
 
@@ -185,10 +181,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "direct_conversation_founding_unit_submission",
         "direct_conversation_founding_federation_submission",
         "direct_conversation_founding_acceptance_outcome",
-        "membership_compensation_unit_submission",
-        "membership_compensation_federation_submission",
-        "membership_compensation_evidence",
-        "mls_join_timeout_compensation",
         "direct_conversation_founding_missing_dependency_list",
     }
     missing_defs = sorted(required_defs - set(defs) if isinstance(defs, dict) else required_defs)
@@ -210,13 +202,13 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         if constants != ["authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
-            {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
-            {"submission_kind", "service_resolutions", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
+            {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
+            {"submission_kind", "service_resolutions", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "producer_device_evidence", "producer_agent_evidence"},
             {"submission_kind", "replications"},
             {"submission_kind", "unit"},
             {"submission_kind", "direct_conversation_founding_forward", "service_resolutions"},
         )
-        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}
+        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -227,7 +219,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -420,7 +412,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     condition = {"required": [direct_key], "properties": {direct_key: {"required": [device_key]}}}
     resolutions = peer_properties.get("service_resolutions", {})
     if (
-        resolutions.get("maxItems") != 3 or resolutions.get("minItems") != 1
+        resolutions.get("maxItems") != 1 or resolutions.get("minItems") != 1
         or resolutions.get("uniqueItems") is not True
         or not any(
             condition in rule.get("if", {}).get("anyOf", [])
@@ -446,30 +438,8 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     atomic = defs.get("peer_registered_atomic_unit", {}).get("oneOf", [])
     atomic_refs = [_ref_name(item) for item in atomic if isinstance(item, dict)]
-    if atomic_refs != ["#/$defs/direct_conversation_founding_federation_submission", "#/$defs/membership_compensation_federation_submission"]:
-        _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding and compensation source units")
-
-    evidence = defs["membership_compensation_evidence"]
-    if (
-        _required(evidence) != {"mls_join_timeout_compensation"}
-        or evidence.get("additionalProperties") is not False
-        or _ref_name(evidence.get("properties", {}).get("mls_join_timeout_compensation")) != "#/$defs/mls_join_timeout_compensation"
-    ):
-        _fail(lint, SCHEMA, "membership compensation evidence must wrap closed G-escrowed mls_join_timeout_compensation")
-    timeout_comp = defs.get("mls_join_timeout_compensation", {})
-    expected_timeout_fields = {"join_commit_id", "governance_generation", "group_state_event_id",
-                               "checked_at", "admitted_add_count", "active_leaf_count"}
-    cut = timeout_comp.get("properties", {})
-    if (
-        timeout_comp.get("additionalProperties") is not False
-        or _required(timeout_comp) != expected_timeout_fields
-        or set(cut) != expected_timeout_fields
-        or any(cut[field].get("const") != 0 for field in ("admitted_add_count", "active_leaf_count"))
-    ):
-        _fail(lint, SCHEMA, "timeout compensation must bind J and the verified empty execution cut")
-    for retired_def in ("membership_compensation_delegation", "membership_compensation_delegation_core", "membership_compensation_terminal_certificate"):
-        if retired_def in defs:
-            _fail(lint, SCHEMA, f"retired compensation carrier {retired_def} must be absent")
+    if atomic_refs != ["#/$defs/direct_conversation_founding_federation_submission"]:
+        _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding source unit")
 
     operations = contract.get("operation_registry", {}).get("operations")
     self_row = _find(operations, "operation_id", "ak.self.events.command.submit.v1")
@@ -527,7 +497,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         *errors.get("reason_codes", []),
     ]
     required_active = {
-        "membership_compensation_conflict",
         "direct_conversation_founding_unit_invalid",
     }
     for code in sorted(required_active):
@@ -572,7 +541,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         )
 
     mapping_row = _find(mapping.get("operations"), "operation_id", "ak.peer.events.command.submit.v1")
-    required_codes = {"dependency_missing", "source_refs_unverifiable", "history_not_visible", "membership_compensation_conflict", "direct_conversation_founding_unit_invalid", "direct_conversation_pair_materialization_conflict"}
+    required_codes = {"dependency_missing", "source_refs_unverifiable", "history_not_visible", "direct_conversation_founding_unit_invalid", "direct_conversation_pair_materialization_conflict"}
     if not isinstance(mapping_row, dict) or not required_codes.issubset(set(mapping_row.get("operation_specific", []))):
         _fail(lint, ERROR_MAPPING, "peer submit error map omits branch-specific rejection codes")
 
@@ -589,23 +558,9 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         )
 
     units = contract.get("atomic_unit_registry", {}).get("units", [])
-    internal = _find(units, "unit_kind", "membership_compensation") or {}
     direct = _find(units, "unit_kind", "direct_conversation_founding") or {}
-    if (internal.get("self_submit_operation_id", True) is not None
-            or internal.get("authority_forward_path", True) is not None
-            or not internal.get("replication_schema_ref", "").endswith("/membership_compensation_federation_submission")
-            or direct.get("authority_forward_path") != "/direct_conversation_founding_forward"
-            or "membership_compensation" in str(defs.get("self_submit_request_body", {}))
-            or "membership_compensation" in str(defs.get("self_submit_response_body", {}))):
-        _fail(lint, CONTRACT, "only internal governor execution and source-committed compensation replication are allowed")
-
-    membership_profile = profiles.get("profile_requirements", {}).get("ak.profile.membership_join_compensation.v1", {})
-    expected_wire_refs = [
-        "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission",
-        "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission",
-    ]
-    if membership_profile.get("wire_contract_refs") != expected_wire_refs:
-        _fail(lint, PROFILES, "membership compensation profile must reference both current aggregate carriers")
+    if direct.get("authority_forward_path") != "/direct_conversation_founding_forward":
+        _fail(lint, CONTRACT, "Direct founding must have its dedicated forwarding path")
 
     direct_profile = profiles.get("profile_requirements", {}).get("ak.profile.direct_conversation_realm.v1", {})
     direct_invariants = direct_profile.get("binding_invariants", []) if isinstance(direct_profile, dict) else []
@@ -691,7 +646,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "non_governance_receiver_trusts_governance_commit",
         "direct_conversation_founding",
         "founding_authoring_material_non_echo",
-        "membership_compensation",
     }
     actual_cases = {row.get("name") for row in fixture.get("cases", []) if isinstance(row, dict)}
     if actual_cases != required_cases:
@@ -739,8 +693,6 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "main_strand_from_fourth_event",
         "main_strand_from_third_event",
         "self_submission_echoes_evidence",
-        "missing_timeout_compensation",
-        "superseded_by_j2_or_new_join",
         "duplicate_attempts_second_fanout",
         "same_station_control_event_accepted",
         "cross_station_forward_with_fresh_evidence_accepted",

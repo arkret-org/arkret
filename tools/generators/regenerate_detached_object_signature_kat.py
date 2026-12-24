@@ -156,7 +156,7 @@ OWNER_TRANSFER_CASES = [(name, "accept") for name in ("accepted_human", "scope_o
 def owner_transfer_intent(event: dict) -> dict:
     return {"scope_ref": copy.deepcopy(event["scope_ref"]), "actor_id": copy.deepcopy(event["actor_id"]),
             "payload_without_successor_acceptance": {key: copy.deepcopy(event["payload"][key])
-                 for key in ("expected_state_digest", "patch")}}
+                 for key in ("expected_commit_id", "patch")}}
 
 
 def sign_owner_transfer_event(event: dict) -> dict:
@@ -165,7 +165,7 @@ def sign_owner_transfer_event(event: dict) -> dict:
     digest = "sha256:" + hashlib.sha256(jcs(body)).hexdigest()
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": body["actor_id"],
                "verification_method": OWNER_TRANSFER_AUTHOR_VM, "created_at": body["created_at"]}
-    signing_input = jcs(binding)
+    signing_input = b"ak.event_proof.v1\n" + jcs(binding)
     proof = {"verification_method": OWNER_TRANSFER_AUTHOR_VM,
              "created_at": body["created_at"],
              "signature": b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
@@ -250,13 +250,13 @@ def owner_transfer_fixture() -> dict:
     event = {"kind": "ak.realm.owner.transfer",
              "scope_ref": {"kind": "realm", "realm_id": REALM_ID},
              "actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR), "created_at": "2026-09-20T00:00:00.000Z",
-             "payload": {"expected_state_digest": "sha256:" + hashlib.sha256(jcs(root)).hexdigest(),
+             "payload": {"expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
                          "patch": {"controller_actor_id": copy.deepcopy(OWNER_TRANSFER_ACTOR)}}}
     acceptance, derived = make_signature(OWNER_TRANSFER_CONTEXT, owner_transfer_intent(event), OWNER_TRANSFER_VM, KEY_B_SEED)
     event["payload"]["successor_acceptance"] = acceptance
     event = sign_owner_transfer_event(event)
     result = {"boundary": "Real independent Ed25519 signatures and schema-bound finite intent. Current Account/Device/root authority, membership and lifecycle below are explicit qualified reference inputs, not native PCR, remote directory, storage or HTTP proof.",
-            "event": event, "acceptance": acceptance, **derived, "prestate_root": root,
+            "event": event, "acceptance": acceptance, **derived, "prestate_root": root, "prestate_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "outer_signer_basis": {"actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR),
                 "verification_method": OWNER_TRANSFER_AUTHOR_VM, "public_key_base64url": public_key(KEY_A_SEED)},
             "successor_source": {"actor_id": copy.deepcopy(OWNER_TRANSFER_ACTOR), "principal_kind": "human",
@@ -297,7 +297,7 @@ def build_fixture() -> dict:
     stream_commit_host = dict(commit_id=commit_id, **stream_commit_core, signature=commit_sig)
 
     snapshot_core = {
-        "snapshot_kind": "full_recovery",
+       
         "realm_id": REALM_ID,
         "governance_generation": "2",
         "visible_stream_heads": [

@@ -16,8 +16,6 @@
     "schemas/authority-commit-operations.schema.json#/$defs/self_submit_response_body",
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body",
-    "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_evidence",
-    "schemas/authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
     "schemas/account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
   ],
   "cases": [
@@ -990,126 +988,6 @@
       ]
     },
     {
-      "case_id": "membership_compensation",
-      "name": "membership_compensation",
-      "variants": [
-        "self_terminal_failure_compensation",
-        "peer_source_committed_compensation",
-        "missing_timeout_compensation",
-        "wrong_timeout_compensation_digest_or_signature",
-        "winning_add_and_timeout_remove_mutually_exclusive",
-        "handoff_migrates_escrow_and_rejects_stale_g0",
-        "cross_admission_binding",
-        "already_absent",
-        "superseded_by_j2_or_new_join",
-        "single_use_replay",
-        "peer_missing_source_commit",
-        "governor_internal_timeout",
-        "foreign_first_admission"
-      ],
-      "expected": {
-        "self_terminal_failure_compensation": "schema_rejected_zero_writes",
-        "peer_source_committed_compensation": "source_fact_materialized_once_without_resigning_or_fanout",
-        "missing_timeout_compensation": "schema_rejected_zero_writes",
-        "wrong_timeout_compensation_digest_or_signature": "membership_compensation_conflict_zero_writes",
-        "winning_add_and_timeout_remove_mutually_exclusive": "membership_compensation_conflict_zero_writes",
-        "handoff_migrates_escrow_and_rejects_stale_g0": "current_governor_only_disposes_claimed_keypackage_once",
-        "cross_admission_binding": "membership_compensation_conflict_zero_writes",
-        "already_absent": "membership_compensation_conflict_zero_writes",
-        "superseded_by_j2_or_new_join": "membership_compensation_conflict_zero_writes",
-        "single_use_replay": "original_outcome_no_second_write",
-        "peer_missing_source_commit": "schema_rejected_zero_writes",
-        "governor_internal_timeout": "one_authority_commit_and_single_use_claim_atomically",
-        "foreign_first_admission": "schema_rejected_zero_writes"
-      },
-      "probes": [
-        {
-          "variant_id": "self_terminal_failure_compensation",
-          "input": {
-            "branch": "self"
-          }
-        },
-        {
-          "variant_id": "peer_source_committed_compensation",
-          "input": {
-            "branch": "peer",
-            "commit": true
-          }
-        },
-        {
-          "variant_id": "missing_timeout_compensation",
-          "input": {
-            "timeout": false
-          }
-        },
-        {
-          "variant_id": "wrong_timeout_compensation_digest_or_signature",
-          "input": {
-            "verified": false
-          }
-        },
-        {
-          "variant_id": "winning_add_and_timeout_remove_mutually_exclusive",
-          "input": {
-            "add": true
-          }
-        },
-        {
-          "variant_id": "handoff_migrates_escrow_and_rejects_stale_g0",
-          "input": {
-            "handoff": true,
-            "governors": [
-              "G0",
-              "G1"
-            ]
-          }
-        },
-        {
-          "variant_id": "cross_admission_binding",
-          "input": {
-            "admission": "other"
-          }
-        },
-        {
-          "variant_id": "already_absent",
-          "input": {
-            "joined": false
-          }
-        },
-        {
-          "variant_id": "superseded_by_j2_or_new_join",
-          "input": {
-            "join": "J2"
-          }
-        },
-        {
-          "variant_id": "single_use_replay",
-          "input": {
-            "replay": true
-          }
-        },
-        {
-          "variant_id": "peer_missing_source_commit",
-          "input": {
-            "branch": "peer",
-            "commit": false
-          }
-        },
-        {
-          "variant_id": "governor_internal_timeout",
-          "input": {
-            "branch": "internal"
-          }
-        },
-        {
-          "variant_id": "foreign_first_admission",
-          "input": {
-            "branch": "authority_forward"
-          }
-        }
-      ]
-    },
-    {
       "case_id": "authority_forward_producer_device_evidence",
       "name": "authority_forward_producer_device_evidence",
       "vector_id": "ak.vector.federation.authority_forward_producer_device_evidence.v1",
@@ -1215,18 +1093,6 @@
           }
         },
         {
-          "variant_id": "same_station_device_revocation_pending",
-          "name": "same_station_device_revocation_pending",
-          "topology": "same_station",
-          "device_state": "revocation_pending",
-          "expected": {
-            "decision": "reject",
-            "error_code": "device_revocation_pending",
-            "rejected_by": "governance_station",
-            "durable_writes": 0
-          }
-        },
-        {
           "variant_id": "same_station_generation_fenced",
           "name": "same_station_generation_fenced",
           "topology": "same_station",
@@ -1246,19 +1112,6 @@
           "expected": {
             "decision": "reject",
             "error_code": "device_revoked",
-            "rejected_by": "account_station",
-            "durable_writes": 0,
-            "forwarded": false
-          }
-        },
-        {
-          "variant_id": "forwarder_device_revocation_pending_not_forwarded",
-          "name": "forwarder_device_revocation_pending_not_forwarded",
-          "topology": "cross_station",
-          "device_state": "revocation_pending",
-          "expected": {
-            "decision": "reject",
-            "error_code": "device_revocation_pending",
             "rejected_by": "account_station",
             "durable_writes": 0,
             "forwarded": false

@@ -71,7 +71,7 @@
       "algorithm": "ES256",
       "public_key_encoding": "p256_sec1_uncompressed_point",
       "fingerprint": "sha256:c6f4e212a3ac26051c507ab582c041f01044b2d140d5ee018c4f950acd061460",
-      "why": "NIST P-256 key derived from the same published seed bytes as the Ed25519 row. It signs the ES256 detached-JWS KAT.",
+      "why": "Public test material. Reject this key for production trust regardless of the carrier.",
       "source_fixtures": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ],
@@ -79,8 +79,8 @@
         "fixture": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "scheme": "jwk_ec_uncompressed_point_b64u",
         "pointers": [
-          "/vectors/1/did_document_fragment/publicKeyJwk/x",
-          "/vectors/1/did_document_fragment/publicKeyJwk/y"
+          "/denied_public_keys/p256/x",
+          "/denied_public_keys/p256/y"
         ]
       }
     },
@@ -89,7 +89,7 @@
       "algorithm": "ML-DSA-65",
       "public_key_encoding": "mldsa65_fips204_public_key",
       "fingerprint": "sha256:7dc6f48006fb83016824a718645146e3c9653afe9c63e1c5ff255f9e78717ebd",
-      "why": "ML-DSA-65 key whose 32-byte FIPS 204 generation seed is published alongside it, so the signing key is reproducible by anyone. It signs the post-quantum raw detached-signature KAT.",
+      "why": "Public test material. Reject this key for production trust regardless of the carrier.",
       "source_fixtures": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ],
@@ -97,7 +97,7 @@
         "fixture": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "scheme": "raw_public_key_b64u",
         "pointers": [
-          "/vectors/2/public_key_base64url"
+          "/denied_public_keys/ml_dsa_65"
         ]
       }
     },
@@ -269,74 +269,6 @@
   ],
   "identity_examples": [
     {
-      "value": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json#/deactivation_kats/0/did"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/did"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#ak:device:019a0000-0000-7000-8000-000000000011",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_packet/signature_proof/verification_method"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#content-backup",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/0/state/verificationMethod/1/id"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#control-0",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/0/state/verificationMethod/0/id"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#control-1",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/1/state/verificationMethod/0/id"
-    },
-    {
-      "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#control-2",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
-        "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/native_history/log_entries/2/state/verificationMethod/0/id"
-    },
-    {
       "value": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service",
       "role": "derived_positive",
       "sources": [
@@ -413,6 +345,20 @@
       ]
     },
     {
+      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example#update-key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5:server-alpha.example",
       "role": "derived_positive",
       "sources": [
@@ -429,9 +375,24 @@
       ]
     },
     {
+      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#ak_device_01964137",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/key-backup-fixture.json"
       ]
     },
@@ -464,32 +425,28 @@
       ]
     },
     {
-      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
-      "role": "deployment_like_example",
+      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr",
+      "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
-      ]
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+      ],
+      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/did"
     },
     {
-      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example#update-key-1",
-      "role": "deployment_like_example",
+      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000aa",
+      "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
-      ]
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+      ],
+      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_test_key/kid"
     },
     {
-      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
-      "role": "deployment_like_example",
+      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#coland",
+      "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
-      ]
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+      ],
+      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/endpoint/bundle/did_webvh_control_proof/log_entries/0/state/service/0/id"
     },
     {
       "value": "did:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ:server.example",
@@ -508,60 +465,12 @@
       ]
     },
     {
-      "value": "did:webvh:Qme86pZwRhKXoNtMTqdQYzFcXu6cMbosvpHqd6TarwopfH:applet.example:actors:bot",
+      "value": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
+        "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json"
       ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json#/native_recovery/did"
-    },
-    {
-      "value": "did:webvh:Qme86pZwRhKXoNtMTqdQYzFcXu6cMbosvpHqd6TarwopfH:applet.example:actors:bot#control-0",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json#/native_recovery/log_entries/0/state/verificationMethod/0/id"
-    },
-    {
-      "value": "did:webvh:Qme86pZwRhKXoNtMTqdQYzFcXu6cMbosvpHqd6TarwopfH:applet.example:actors:bot#control-1",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json#/native_recovery/log_entries/1/state/verificationMethod/0/id"
-    },
-    {
-      "value": "did:webvh:Qme86pZwRhKXoNtMTqdQYzFcXu6cMbosvpHqd6TarwopfH:applet.example:actors:bot#control-2",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json#/native_recovery/log_entries/2/state/verificationMethod/0/id"
-    },
-    {
-      "value": "did:webvh:Qmeb5RhmwTxUYLrj1N7TPi3b7K3GP2UFJWLQP5iGXGM14d:applet.example:actors:bot",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/original_authority_reference/governor_history/did"
-    },
-    {
-      "value": "did:webvh:Qmeb5RhmwTxUYLrj1N7TPi3b7K3GP2UFJWLQP5iGXGM14d:applet.example:actors:bot#arkret",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/original_authority_reference/governor_history/log_entries/0/state/service/0/id"
-    },
-    {
-      "value": "did:webvh:Qmeb5RhmwTxUYLrj1N7TPi3b7K3GP2UFJWLQP5iGXGM14d:applet.example:actors:bot#control-0",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json#/original_authority_reference/governor_history/log_entries/0/state/verificationMethod/0/id"
+      "derivation_ref": "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json#/deactivation_kats/0/did"
     },
     {
       "value": "did:webvh:z2dmj",
@@ -679,21 +588,12 @@
       "value": "did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-000000000001",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/content-backup-source-fixture.json",
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
         "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json",
         "spec/v1/artifacts/fixtures/published-did-registration-fixture.json"
       ]
-    },
-    {
-      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000aa",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_test_key/kid"
     },
     {
       "value": "did:webvh:z6mkfixture:alice.example#ak_device_0197",
@@ -731,24 +631,10 @@
       ]
     },
     {
-      "value": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
-      "role": "test_material",
-      "sources": [
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
-      ]
-    },
-    {
       "value": "did:webvh:z6mkfixture:alice.example#key-1",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/handle-claim-kat.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:alice.example#mldsa65-2026-07-fixture",
-      "role": "test_material",
-      "sources": [
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ]
     },
     {
@@ -759,10 +645,52 @@
       ]
     },
     {
+      "value": "did:webvh:z6mkfixture:controller.example#controller-fixture",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:z6mkfixture:fixture.example#ak:device:019a0000-0000-7000-8000-000000000001",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/session-grant-issuance-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000001",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000002",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000003",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000004",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:019a0000-0000-7000-8000-000000000002",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -771,6 +699,13 @@
       "sources": [
         "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
         "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#root",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ]
     },
     {
@@ -884,7 +819,6 @@
         "spec/v1/artifacts/fixtures/contact-round-kat.json",
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
-        "spec/v1/artifacts/fixtures/expected-state-digest-kat-fixture.json",
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
         "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json"
       ]
@@ -1012,8 +946,7 @@
       "value": "did:webvh:z6mkfixturegovernor:governor.example#authority-signing-key",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
-        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
       ]
     },
     {
@@ -1156,13 +1089,6 @@
       ]
     },
     {
-      "value": "did:webvh:z6mkfixturestationexample:station.example#service-key-fixture",
-      "role": "test_material",
-      "sources": [
-        "spec/v1/artifacts/fixtures/content-backup-source-fixture.json"
-      ]
-    },
-    {
       "value": "did:webvh:z6mkfixturesubjectexample:subject.example",
       "role": "test_material",
       "sources": [
@@ -1217,6 +1143,13 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/zh/models/actor.md"
+      ]
+    },
+    {
+      "role": "deployment_like_example",
+      "value": "did:webvh:zAppletSuccessor:next.example#key",
+      "sources": [
+        "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json"
       ]
     },
     {
@@ -1289,71 +1222,6 @@
       "sources": [
         "spec/v1/zh/identity/identity-did.md"
       ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#root",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:controller.example#controller-fixture",
-      "role": "test_material",
-      "sources": [
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#ak:device:019a0000-0000-7000-8000-000000000002",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000001",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000002",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000003",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000004",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/signer-key-historical-coordinate-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/did"
-    },
-    {
-      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#coland",
-      "role": "derived_positive",
-      "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
-      ],
-      "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/endpoint/bundle/did_webvh_control_proof/log_entries/0/state/service/0/id"
     }
   ]
 }

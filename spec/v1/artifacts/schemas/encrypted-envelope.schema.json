@@ -57,8 +57,7 @@
         "group_state_event_id",
         "content_key_salt",
         "root_ref",
-        "key_commitment",
-        "protection"
+        "key_commitment"
       ],
       "properties": {
         "epoch": {
@@ -82,9 +81,6 @@
         "key_commitment": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
-        },
-        "protection": {
-          "$ref": "./content-encryption.schema.json#/$defs/protection"
         }
       },
       "additionalProperties": false,

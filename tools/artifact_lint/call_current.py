@@ -86,7 +86,7 @@ def verify_producer(event, key):
     signature = unb64(proof['signature'])
     if len(signature) != 64 or base64.urlsafe_b64encode(signature).rstrip(b'=').decode() != proof['signature']:
         raise ValueError('noncanonical Ed25519 signature')
-    Ed25519PublicKey.from_public_bytes(unb64(key)).verify(signature, jcs(binding))
+    Ed25519PublicKey.from_public_bytes(unb64(key)).verify(signature, b"ak.event_proof.v1\n" + jcs(binding))
 
 
 def verify_binding(entry, realm_id, call_id):
@@ -101,7 +101,7 @@ def verify_binding(entry, realm_id, call_id):
                   expires_at=binding['expires_at'], issuer_kid=binding['issuer_kid'])
     key = entry['participant_signing_key']['public_key_base64url']
     Ed25519PublicKey.from_public_bytes(unb64(key)).verify(
-        unb64(binding['signature']), b'ak.media.participant_binding.v1\0' + jcs(fields))
+        unb64(binding['signature']), b'ak.media.participant_binding.v1\n' + jcs(fields))
 
 
 def axis_row(snapshot, axis):

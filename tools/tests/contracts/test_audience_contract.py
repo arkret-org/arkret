@@ -15,62 +15,38 @@ class AudienceContractTest(unittest.TestCase):
         self.source = json.loads((ART / "fixtures/content-history-fixture.json").read_text(
             encoding="utf-8"))["scope_retirement"]["authorization"]
         self.endpoint = self.source["replacement"]
-        self.fields = dict(participant_authority_digest="sha256:" + "a" * 64, audience_revision="17")
         self.scope = dict(kind="realm", realm_id=token("realm", 2))
 
-    def test_private_genesis_requires_backup_and_closed_policy(self):
-        fixture = json.loads((ART / "fixtures/realm-actor-content-backup-fixture.json").read_text(
-            encoding="utf-8"))
-        base = fixture["native_source"]["governance_history"]["genesis"]["event"]["payload"]["object"]
-        validate = validator("realm-genesis")
-        validate.validate(base)
-        for mode in ("plaintext_allowed", "mls_required"):
-            private = dict(base, purpose="sidecar", initial_join_rule="closed",
-                           initial_discoverability="invite_only", source_realm_id=token("realm"),
-                           encryption_mode=mode)
-            validate.validate(private)
-            for key in ("initial_encryption_backup_policy", "source_realm_id", "encryption_mode"):
-                self.assertFalse(validate.is_valid({k: v for k, v in private.items() if k != key}))
-            for changed in (dict(initial_join_rule="invite"), dict(initial_discoverability="listed"),
-                            dict(purpose="collaboration"), dict(sidecar_id=token("realm"))):
-                self.assertFalse(validate.is_valid({**private, **changed}))
+    def test_creation_is_atomic_and_resume_is_distinct(self):
+        from jsonschema import Draft202012Validator
+        schema = json.loads((ART / "schemas/principal-operations.schema.json").read_bytes())
+        ensure = schema["$defs"]["sidecar_ensure_request_body"]
+        branch = Draft202012Validator({"oneOf": ensure["oneOf"]})
+        creation = dict(create_event={}, main_strand_event={}, mls_genesis_submission={})
+        branch.validate(creation)
+        for key in creation:
+            self.assertFalse(branch.is_valid({k: v for k, v in creation.items() if k != key}))
+        resume = dict(realm_id=token("realm"), context_attach_event={})
+        branch.validate(resume)
+        self.assertFalse(branch.is_valid({**resume, **creation}))
+        self.assertEqual(set(ensure["properties"]["mls_genesis_submission"]["required"]),
+                         {"event", "mls_group_state_material"})
 
-    def test_ensure_is_a_closed_pair_with_one_primary_discussion(self):
-        fixture = json.loads((ART / "fixtures/realm-actor-content-backup-fixture.json").read_text(
-            encoding="utf-8"))
-        create = fixture["native_source"]["governance_history"]["genesis"]["event"]
-        create["payload"]["object"].update(purpose="sidecar", initial_join_rule="closed",
-            initial_discoverability="invite_only", source_realm_id=token("realm"),
-            encryption_mode="mls_required")
-        realm = create["event_id"].replace("ak:event:", "ak:realm:")
-        discussion = dict(primary=True)
-        obj = dict(schema="ak.schema.strand.v1", realm_id=realm, created_by=create["actor_id"],
-                   created_at=create["created_at"], tracks=dict(discussion=discussion))
-        main = dict(create, event_id=token("event", 8), kind="ak.strand.create",
-                    scope_ref=dict(kind="realm", realm_id=realm), payload=dict(object=obj))
-        request = dict(create_event=create, main_strand_event=main)
-        check = validator("principal-operations", "#/$defs/sidecar_ensure_request_body")
-        check.validate(request)
-        for key in request:
-            self.assertFalse(check.is_valid({k: v for k, v in request.items() if k != key}))
-        self.assertFalse(check.is_valid(dict(request, join_event=create)))
-        self.assertFalse(check.is_valid(dict(request, main_strand_event=create)))
-        for track in ({}, dict(primary=True, enabled=False), dict(primary=True, metadata={})):
-            obj["tracks"]["discussion"] = track
-            self.assertFalse(check.is_valid(request))
+    def test_exchange_requires_encrypted_control(self):
+        check = validator("event-payload", "#/$defs/sidecar_exchange_control_payload")
+        cases = json.loads((ART / "fixtures/event-acceptance-fixture.json").read_bytes())["event_cases"]
+        payload = next(row["input"]["payload"] for row in cases if row["input"]["kind"] == "ak.sidecar.exchange.control")
+        check.validate(payload)
+        self.assertEqual(set(payload), {"strand_id", "encrypted_payload"})
+        for key in payload:
+            self.assertFalse(check.is_valid({k: v for k, v in payload.items() if k != key}))
+        self.assertFalse(check.is_valid(dict(payload, control={})))
 
     def test_local_request_distinguishes_native_and_anchored(self):
         check = validator("message-authoring", "#/$defs/message_authoring_intent")
         content = dict(kind="plaintext", content=dict(kind="ak.content.text", body="hello"))
         intent = dict(strand_id=token("strand"), track_name="discussion", content=content)
         check.validate(intent)
-        digest = "sha256:" + "a" * 64
-        bound = dict(intent, participant_authority_digest=digest, audience_revision="0")
-        check.validate(bound)
-        for field in ("participant_authority_digest", "audience_revision"):
-            self.assertFalse(check.is_valid({k: v for k, v in bound.items() if k != field}))
-        for value in (None, 1, "01", str(2 ** 64)):
-            self.assertFalse(check.is_valid(dict(bound, audience_revision=value)))
         context = dict(source_hlc="000000000000-0000-00000000", client_order_key="request",
                        addressed_agent_ids=["ak:did_core:web:agent.example"])
         binding = dict(schema="ak.schema.sidecar_event_exchange_binding.v1", role="request",
@@ -99,9 +75,6 @@ class AudienceContractTest(unittest.TestCase):
         source = dict(kind="strand", strand_id=token("strand", 2))
         self.assertFalse(check.is_valid(dict(selector, source_context_ref=source)))
         self.assertFalse(check.is_valid(dict(kind=selector["kind"], source_context_ref=source)))
-        solo = validator("event-payload", "#/$defs/sidecar_solo_begin_payload")
-        solo.validate(dict(expected_audience_revision="1"))
-        self.assertFalse(solo.is_valid(dict(expected_audience_revision="1", desired_agents=[])))
 
     def test_ghost_lookup_discloses_status_only_on_hit(self):
         check = validator("applet-edge-operations", "#/$defs/applet_ghost_lookup_response_body")
@@ -128,46 +101,6 @@ class AudienceContractTest(unittest.TestCase):
         for invalid in ("e\u0301", " ", "a\n", "a\u2028b", "a" * 257):
             self.assertFalse(check.is_valid(invalid))
 
-    def test_admission_and_business_are_separate(self):
-        hints = validator("account-subscribe-frame", "#/properties/sidecar_admissions")
-        row = dict(realm_id=token("realm", 2), source_realm_id=token("realm"),
-                   admission_generation="1", audience_event_id=token("event"))
-        hints.validate([row])
-        for k in row:
-            self.assertFalse(hints.is_valid([{name: value for name, value in row.items() if name != k}]))
-        self.assertFalse(hints.is_valid([{**row, **self.fields}]))
-
-    def test_author_signed_sidecar_branches(self):
-        check = validator("event-envelope")
-        now = "2026-11-09T00:00:01.000Z"
-        proof = dict(verification_method="did:web:origin.example#key",
-                     created_at=now, signature="A" * 86)
-        content = dict(kind="ak.content.text", body="test")
-        control = dict(schema="ak.schema.sidecar_exchange_control.v1", action="close",
-                       exchange_id="b" * 22, request_event_id=token("event", 8),
-                       basis_event_ids=[token("event", 8)], response_event_ids=[])
-        for kind, payload in [
-            ("ak.message.create", dict(content=content, strand_id=token("strand"), track_name="discussion")),
-            ("ak.message.revise", dict(content=content, message_id=token("message"),
-                                       creation_context=dict(strand_id=token("strand"),
-                                                             created_by=self.endpoint["actor_id"], created_at=now))),
-            ("ak.sidecar.exchange.control", dict(plaintext_control=control,
-             strand_id=token("strand"))),
-        ]:
-            event = dict(event_id=token("event"), kind=kind, actor_id=self.endpoint["actor_id"],
-                         scope_ref=self.scope, created_at=now, producer_proof=proof,
-                         payload={**payload, **self.fields})
-            check.validate(event)
-            for key in self.fields:
-                bad = event["payload"].copy()
-                del bad[key]
-                self.assertFalse(check.is_valid({**event, "payload": bad}))
-            if kind == "ak.message.create":
-                realm = {**event, "scope_ref": dict(kind="realm", realm_id=token("realm"))}
-                regular = dict(payload)
-                check.validate({**realm, "payload": regular})
-                self.assertFalse(check.is_valid({**realm, "payload": dict(content=content)}))
-
     def test_projection_closed_and_call_never_uses_recovery(self):
         request = validator("mls-roster-authority", "#/$defs/mls_removal_targets_read_request_body")
         response = validator("mls-roster-authority", "#/$defs/mls_removal_targets_read_response_body")
@@ -191,22 +124,6 @@ class AudienceContractTest(unittest.TestCase):
             self.assertFalse(response.is_valid({**data, key: []}))
             self.assertNotIn(key, json.loads((ART / "schemas/content-encryption.schema.json").read_text(
                 encoding="utf-8"))["$defs"]["recovery_source_attestation"]["properties"])
-
-    def test_frozen_plaintext_intent_cannot_follow_aba_or_permission_loss(self):
-        def eligible(intent, state, allowed):
-            return (allowed and state["encryption_mode"] == "plaintext_allowed"
-                    and not state["confirmation_pending"]
-                    and all(intent[k] == state[k] for k in self.fields))
-
-        original = dict(**self.fields, encryption_mode="plaintext_allowed", confirmation_pending=False)
-        expanded = dict(original, audience_revision="18", participant_authority_digest="sha256:" + "b" * 64)
-        restored = dict(original, audience_revision="19")
-        self.assertTrue(eligible(self.fields, original, True))
-        self.assertFalse(eligible(self.fields, expanded, True))
-        self.assertFalse(eligible(self.fields, restored, True))
-        self.assertFalse(eligible(self.fields, original, False))
-        self.assertFalse(eligible(self.fields, dict(original, confirmation_pending=True), True))
-        self.assertFalse(eligible(self.fields, dict(original, encryption_mode="mls_required"), True))
 
     def test_member_removal_proposal_contract(self):
         rules = json.loads((ART / "schemas/event-payload.schema.json").read_text(

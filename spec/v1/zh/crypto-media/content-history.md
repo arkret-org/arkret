@@ -55,7 +55,7 @@ leaf签名公钥。Human不能只用Actor／counter／leaf index；Agent必须�
 附件使用media-and-blob §3.0独立的blob context与label，不能套用正文KDF；
 当前正文用AES-128-GCM、16-byte K，root为32bytes。新内容各取32-byte CSPRNG salt。
 
-信封context携epoch、group_state_event_id、content_key_salt、root_ref、key_commitment、protection及可选登记routing；
+信封context携epoch、group_state_event_id、content_key_salt、root_ref、key_commitment及可选登记routing；
 其余C_item成员从原签外层、历史MLS及原producer事实重建，不相信随包复制的事实。
 令`E`为冻结Event删除`event_id,payload,producer_proof`后实际存在的成员，`M`为信封删除ciphertext后
 的成员；正文AAD精确为`JCS({outer_event:E,envelope:M})`。
@@ -77,382 +77,38 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 ## 3. 备份与耐久覆盖
 
 不保管原始exporter_secret、secret tree、已消费消息key、旧leaf signer或可克隆endpoint状态。
-Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_id、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。Realm Actor 与个人 Sidecar 的 Agent 代存分别遵循 §3.2、§3.3。
+Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_id、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。个人 Sidecar 的 Agent 代存遵循 §3.3。
 
-寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-management §7.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。业务保护只能引用已认证响应的获胜 ID，首用前须完成寄存。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
+寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-management §7.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。本人只在核验获胜包后确认该收件人覆盖。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
 
-普通人类设备的逻辑覆盖键为 (actor_id, effective_scope, recovery_policy_ref, root_ref)。在业务接纳截点 T，RequiredRecipients(P_current, T) 为已接纳当前策略 recovery_unlock 中未撤销、按 ak.time_tolerance.recovery_key.v1 有效且可作 backup_hpke 的全部收件人。未启用该方法时集合为空。启用却无有效钥时拒绝写入。对每个根，protection.backup_ids 须逐把引用所有必需收件人的已接纳包，按完整作用域、上下文、策略、密钥引用与公钥字节核对。跨站 backup_source 同样逐包核验全覆盖，有效截止取所依赖全部资格、策略、钥与包截止的最小值。缺失任一覆盖即拒绝。§3.3 Agent 受托单目标代存独立适用。日常设备不得保存恢复私钥或助记词。
+普通人类设备的逻辑覆盖键为 (actor_id, effective_scope, recovery_policy_ref, root_ref)。在个人备份验收截点 T，RequiredRecipients(P_current, T) 为已接纳当前策略 recovery_unlock 中未撤销、按 ak.time_tolerance.recovery_key.v1 有效且可作 backup_hpke 的全部收件人。未启用该方法时集合为空。启用却无有效钥时不得宣称冷备完成。H 按已耐久的 (actor_id, root_context, root_ref) 和当前策略逐把核对收件人、公钥字节及实物，落实 §8.3 逐收件人删除守卫和换端 scope_cleanup.rekeyed 验收。日常设备不得保存恢复私钥或助记词。
 
-含登记 Epoch Content AEAD 槽的持久业务 Event 与换端 External Commit + Remove 后的 scope_cleanup.rekeyed 都须承诺当前 MLS epoch 的真实非空 root_refs。接纳者按已验证实际生产者与 effective_scope 逐项核验必填 backup_ids，违背任一方向均零写入拒绝。
-- Human Account Device 和所属加密 Realm 的 Managed Bot 或桥接网关 Device 必须提供非空引用、充分实物与适用来源证明。
-- 自有 Agent 在普通 Collaboration Realm 或任意 Direct（包括主人或第三方与 Agent 的对话）必须提交 []。Agent 无自身冷备份仓，禁止空包或借用主人核心及 Sidecar 的 backup_id。同群在线 Human 同步到该 epoch 时仍独立将 R 备份到自己的 KeyBackup。
-- 同站 H 管理的加密个人 Sidecar 中，自有 Agent 在主人启用 recovery_unlock 时须以 sidecar_agent_runtime_deposit 寄存单根或复用已覆盖根，引用非空。仅明确未启用时允许 []。明文 Sidecar 不合成 MLS 引用，个人 Sidecar 不进入 authority_forward 或 MIMI。
-- 通话握手、会中信令和纯捕获产物不计聊天根或跨站来源。call_capture_segment_key 与聊天根不得互代，段包不得进入 backup_ids、content_backup_sources 或 scope_cleanup。空数组例外不放宽受托捕获启动条件。
+负有备份义务的端点安装新 Epoch 时 MUST 原子写入本地安全存储 `pending_epoch_root_deposit(scope, E, C_root, R, root_ref)` 并立即按收件人发起幂等 PUT。同 Epoch 复用，不按消息重复。不可达、配额耗尽或策略轮换期间，保留任务与根，重启后恢复，按指数退避刷新当前策略并补传，全部验证成功前禁止擦除。界面按作用域和 Epoch 标明“本地已存、待云端冷备同步”。若首次 PUT 成功前唯一持根设备永久物理损毁且无其它设备补传，该窗口的消息可能无法由 24 词恢复。
 
-下文根包耐久、覆盖索引和恢复要求仅适用于上述负有备份义务的主体与作用域。新epoch first-use前所需根块须耐久。原Event／Commit、密文blob、根包及coverage必须在同一接纳边界绑定；
-可先prepare对象，但任一必需对象缺失时不得提交成功，禁止best-effort窗口。
+每个加密槽原签绑定 root_ref、key_commitment 和 §2 的其余上下文。共享消息、转发与治理交接不得携带个人备份引用、恢复策略或寄存证明。H、G 不得以远端寄存状态阻塞实时加密收发。已接纳事件与密文 Blob 仍须同步耐久。个人备份仅从首次成功 PUT 起承担保管义务，即使业务提交失败、CAS 落败或终局未知，最后充分根材料也不得删除。自有 Agent 在普通群和 Direct 没有私人冷备仓，同组 Human 各自独立寄存。通话段密钥与聊天根不得互代，不得用于 scope_cleanup。
+
 本节 coverage 只适用于受保护的业务内容，不适用于 PCR 控制链。coverage 按256项以内不可变页串联，从genesis至独立验证的cut逐位置核对原Event／Commit、root及blob，
 页摘要为`sha256(JCS(页删除page_digest))`。不能只计条数；缺条、重复顶替、缺root、分叉、旧前缀或
 未完成页均不能宣称完整。可复算的旧清单不证明最新；current／nonce／authority资格必须独立验证。
 
-coverage是既有committed Event scan／get及其原签protection的可重建派生索引，不是第二个历史权威或
-未登记的上传／读取API。服务在原接纳事务保存该索引；由有权恢复该加密业务 scope 的持钥端按独立验证的 cut 扫描获准范围内的全部原件，重建并核对
+coverage是既有committed Event scan／get及其原签加密槽的 root_ref的可重建派生索引，不是第二个历史权威或
+未登记的上传／读取API。持钥端按已验个人库存保存该索引；由有权恢复该加密业务 scope 的持钥端按独立验证的 cut 扫描获准范围内的全部原件，重建并核对
 相同覆盖关系。缓存页可丢弃重建，原件／blob／根及其来源证明不可缺失；不能以缓存清单代替原件验证。
 
-### 3.1 跨Station的根保管来源（normative）
-
-`content_epoch_root`从首次原生PUT成功起即承担归档保管义务，不以某条Event已经接纳为前提。
-保管单位是完整备份主体、C_root及root_ref；没有成功业务原件、first-use失败、CAS loser、来源过期或
-终局未知均不解除该义务。包可依§8.3充分替换／压实，但最后充分根材料不得普通删除。
-这不是逐Event可过期租约、共享prepare阶段或第二套备份API；同epoch的重试不产生新的R。
-
-Account／Agent跨站`authority_forward`须按原提交顺序，在`content_backup_sources`中仅为每个由 Human Account Device 实际生产且含登记
-Epoch Content AEAD槽的Event携恰好一个closed `backup_source`；普通单Event最多一个，审计配对最多两个。
-审计配对同样逐条判定。自有 Agent 或无此槽的 Event 禁带来源，无合格项时省略数组或携 []；遗漏、重复、额外或乱序均零接纳。来源不能用于committed_replication或
-registered_atomic_unit代替其原生依赖检查；其它合法首次接纳载体仍须证明本地完整依赖，不能略过缺失来源。
-
-下列来源签发、保管与来源核验要求仅适用于上文应携来源的 Human Event。所有分支仍须独立核验原签、端点准入、适用的内容根承诺与密文 Blob 依赖。
-
-`backup_source` 线级由 `attestation,service_resolution_index` 组成。按 service-http-binding 的请求级解析表还原 `origin_resolution` 后再验签。attestation按canonical schema顺序携
-`event_id,producer_verification_method,producer_signature,producer,effective_scope,destination_service_id,protections_digest,
-verification_method,attested_at,expires_at,signature`。
-先按原 Event 注册摘要套件重新计算并验证内容标识，再验证原始生产者签名及其历史授权。不得转发带 `unsigned` 附加投影的对象。`event_id`、`producer_verification_method`、`producer_signature` 必须逐字等于该已验证原件的 `event_id`、`producer_proof.verification_method` 与 `producer_proof.signature`。缺少可验证的 Ed25519 原签时此分支不可用，不得转换签名。复用已核验标识，不再对整份带证明 Event 重做摘要。`producer`须等于独立原生核验的实际
-ContentEndpoint，其Actor取executed_by存在时的值，否则取actor_id；跨站来源只由该完整Account的
-原Station保管服务签发，不能改为controller、目标governor、Account Authority或其它服务。
-
-令P为从该Event已登记schema槽逐项投影的`[{content_path,protection}]`，以RFC6901 JSON pointer的
-UTF-8字节序排序；每槽的protection保留原数组顺序，必须完整且path唯一。不得搜索任意extension中的
-envelope形状、忽略metadata或把正文嵌套附件的公开保护依赖丢掉。
-`protections_digest = "sha256:" || lower_hex(SHA256(JCS(P)))`，P为空时禁止来源。
-signature使用标准Ed25519 service签名形状，kid等于verification_method，签名字节精确为
-`UTF8("ak.content.backup_source.v1\n") || JCS(attestation删除signature)`。
-origin_resolution须在attested_at冻结完整method-native Service历史，独立验证该Station保管服务的
-实际签名method／公钥；不是调用方公钥、当前DID捷径或仅有签名者授权的证明。
-首次准入按 `ak.time_tolerance.content_backup.v1` 核 attested_at、签发寿命及本机严格截止；
-来源过期只要求重新核验签发，不允许删除根。已accepted exact retry仍先返回原结果，不重跑当前门。
-
-origin在自己的同一原生锁定cut核原Event／proof、原群结果、根包首次接纳索引、精确Root／backup引用、
-充分当前recipient及必要替代映射；根包、索引与既有§10原件来源日记共同耐久后才签发来源。
-先冻结此来源，再签相应的 producer evidence；既有完整forward_body_digest投影
-包含content_backup_sources，不删除该字段或另试预像，因此没有循环签名依赖。
-仅复制备份密文、signer evidence或caller自报durable均不构成来源。
-
-governor独立核原签Event、实际producer当前准入、已验证来源、actual destination及P摘要，并验证其
-实际密文Blob／内容地址等依赖，在自己的同一事务保存原Event、winning Commit、coverage与完整来源私有审计。
-来源不授当前写入、membership、历史披露或原件accepted资格，不随普通成员复制公开PCR／custody信息。
-同Station路径直接执行相同原生根保管检查；不得伪造peer来源代替本地事实。
-不同服务不共享DB、配置、私钥或后端函数，只沿已登记网络接口取得所需原件及终局。
-origin暂时断连不等于根已丢失；已有未过期且独立验真的保管来源可支持接纳，恢复读取仍重试原Station。
-没有充分来源、根缺损或终局未知均不能猜测成功，也不能通过超时释放最后根。
-合法Realm治理交接须移交上述私有接纳来源及保管者引用，根仍由原Account Station保管；
-新destination的来源可沿已验证权威重新签发，不重签或重加密原Event。
-Human／用户管理Agent不因此取得更换逻辑Station的能力；同Station的hosting搬迁仍按原身份验证。
-独立字节向量`ak.vector.crypto.content_backup_source.v1`覆盖原件／service签名、完整槽绑定及拒绝分支；
-它不证明根包原生PUT、Service当前资格或故障后的物理耐久，后者须独立真实服务验收。
-
-### 3.2 Realm Bot 或桥接网关的原生根备份（normative）
-
-Realm Actor 来源证明用 `ak.time_tolerance.actor_content_backup.v1`。所有在线备份、恢复和清理来源
-均须在接收与关联提交截点分别核验原签 `attested_at` 的未来上界与严格截止。未绑定请求的转发证明
-在途时间未知，仅当前事务可用，不得缓存授权。
-
-桥接代发仅由实际持钥的受管网关按本节备份和恢复，不为其代表的轻量 Ghost 分别建立备份。
-
-本节是完整 Realm Actor 的独立首次根发布合同，不要求先存在 Human 的备份、业务 Event 或其它主体的 seed。
-沿用 `secret_storage`／`content_epoch_root`、既有 KeyBackup 操作与 v1，不创建 Account、PCR、SessionGrant、
-第二套备份服务或公共 raw-R 交付接口。完整主体始终是带 kind 的 Realm Actor；本节不改变普通 Account／Agent 分支。
-本节的规范参考转录登记为 `ak.vector.realm_actor.content_backup.v1`，见 [vector registry](../../artifacts/registry/vector-registry.json)
-及 [native backup fixture](../../artifacts/fixtures/realm-actor-content-backup-fixture.json)。这些协议字节／真实签名／
-HPKE／AAD／digest 与拒绝分支参考不证明 PostgreSQL 并发、真实网络、冷重启或物理保管；后者仍须本节真实联合验收。
-
-#### 3.2.1 原生 recipient 与密钥职责
-
-`realm_actor_recovery.content_backup_recipient` 是 closed descriptor，按 `key_agreement_ref,hpke_suite,public_key_base64url`
-排列。`key_agreement_ref` 为该主体原声明中已验证的 DID `keyAgreement` 方法，suite 固定为已登记 X25519／
-ChaCha20Poly1305 HPKE suite，公钥为 canonical base64url 编码的有效、非低阶 32-byte X25519 公钥。
-接纳时 MUST 核该原生声明、原 DID method history 与实际 raw key；不能查询今日 DID 文档代替原声明。
-`content_backup_recipient_ref` 为安装该 descriptor 的 create／reset／manager.change 原件的完整
-CommittedEventRef，由接受事务派生，不进入自身 Event preimage。普通控制轮换、Device reset、status 或
-recovery.set MUST 保留该 descriptor/ref；control.reset 无 replacement 时亦保留原两值，不能只因 reset 更新来源 ref。
-`recovery.enabled` 继续只控制身份 reset，不是合法业务 Device PUT 的 gate。
-
-recipient 私钥 MUST 在 manager-only archive vault 中独立随机生成并先耐久保存，不能复用 Device Welcome HPKE、
-日常 control、DID update／next seed 或通用 authoring KEK。日常 Device、其 DeviceRecord／RootStore 及通用
-key-material decrypt 对象不得持有该私钥或解锁 vault 的能力。治理 Station 只保管密文、原件、索引和原生结果，
-不得持有该私钥。创建／恢复及转交的具体原签来源依 [Realm actors §10.9](../extensions/realm-actors.md#109-原生内容根-recipient-与归档保管normative)。
-
-#### 3.2.2 Scope-specific series 与首次发布
-
-原生 active series 的独立 current family 为 realm_actor_key_backup_active_series，唯一键是
-`(完整 Realm Actor,effective_scope,backup_kind)`；不复用旧 Account／Agent current-key helper 的固定 arity。effective_scope 只可为
-该主体所属 Realm；不得使用 Sidecar／PCR／
-realm_control 作为根的业务 scope。Device／普通业务调用者不得跨其它 Realm actor 的范围 读取 pointer、counter、
-predecessor 或 metadata；只有§3.2.5明确的 current Manager 私密 custody 库存例外，不授业务历史权限。
-
-当前 manager Service 通过既有 `ak.key_backup.active_series` 的原生 realm_control 分支选择每个 scope 的 series；
-外层 Event 的 actor 是真实 Service，record.actor_id 是完整目标 Realm Actor。record 必带 effective_scope、
-manager_ref、recovery_ref、recipient_ref；原签绑定实际 current manager／recovery／recipient 原写入，禁止虚构
-Account、Device、PCR source_commit_ref 或 executed_by。真实 Service record signature 与外层 producer proof
-均须验证。Service Event 沿既有 ak.edge.applet.transaction.command.submit.v1 的 events[] 封闭 standing-manager 入口，
-核 current registration／manager、已登记 exact known scope、原 recipient／refs、CAS、pending=null；不依赖业务
-active install／grant。owner／governance 任一 retired 或 Realm terminal 均拒，owner／governance paused 与 identity
-recovery.enabled=false 本身不阻断维护。不新增 Service self/events Session／Bearer 权，不扩其它 Service 写入或
-Device PUT；后者仍执行完整 current install／consent／业务状态／scope／MLS epoch gate。Device 只能追加，不能
-设置 pointer、选择 recipient 或借普通 grant 替代 manager-maintenance 权威。
-首次 pointer version 为 1，后继只在同一 scope 做严格 version/CAS 和 previous_series_ids 校验。
-
-record.recovery_ref 冻结为该 series 被选择时的真实 Recovery 来源；接纳新 selection 时 MUST 等于锁内
-current Recovery 来源，接受后不随 Recovery current revision 改写。普通 recovery.set 的 enabled 切换，
-以及未替换 manager／recipient 的 Recovery 来源推进，MUST NOT 隐式要求重选 series。Station MUST 独立
-验证历史 series 原件、原签和选择时资格，并在当前锁内核同一 manager_ref、recipient_ref、exact scope、
-未退休的 selected series 及 pending=null；不能仅凭不等的 recovery_ref 拒绝仍有效的历史 selection。
-新 PUT 的 authorization_binding.recovery_ref MUST 取本次 current Recovery 来源，而非复制历史 series.recovery_ref。
-同一 current cut 指本次一起核验各对象的当前有效性，不要求不同对象的历史写入 ref 相同；manager／
-recipient 真正替换后的 fresh-series 要求、当前 Device／generation／业务／MLS 等全部门保持不变。
-
-manager 可以先签选尚无 envelope 的新 series，故初次 PUT 不依赖一张尚不存在的备份回执。Device 必须读取本次
-exact scope 已接受的 pointer 与公共 recipient；未选、旧 manager／recipient 或缺少已验原件时保持不可用，不能从
-唯一可见 series、最大 sequence、到达顺序或默认配置猜测。首包 series_sequence=0；后继精确绑定同 scope 的直接
-predecessor 与 supersedes digest，不能用另一个 Realm actor 的包补 predecessor。
-
-原生 KeyBackup 的 `actor_id.kind=realm` 必须与 `encryption.recipient_kind=realm_actor_recovery` 同时成立。
-只允许一个 content_epoch_root item，包含真实 C_root／root_ref；禁止混入其它 secret class。
-原生 root envelope 禁止 expires_at，显式 null 同样非法；原生 metadata 也不携 expiry。首次 PUT 后的原包／
-完整来源／root 索引／固定结果／coverage 是持久 custody，普通 expiry SQL 过滤、查询层隐藏或后台 TTL 清理均
-不得令其失踪或删除；只按本节正式 root 保管／充分替代合同处理，旧 Account／Agent expiry 规则不改变。
-`authorization_binding` 精确为 `{kind:"realm_device",manager_ref,recovery_ref,recipient_ref,device_generation}`，
-其中前三个 ref 是原接受来源的完整 CommittedEventRef，device_generation 是正整数 Realm-native 代次。
-它不是 PCR device_generation；原生分支禁止 recovery_policy_ref、source_commit_ref、Agent custody 字段与
-Agent signature 分支。实际 Device Ed 签名覆盖完整 envelope；签名 proof 的 DeviceId、原 authorize Event 与 method
-必须匹配真实主体及当前原生授权。原生 AAD 在既有固定 base 中另纳入完整 authorization_binding，不能塞入 x_* 或改变
-普通 Account／Agent 的 AAD；精确转录见 [key-management §7.5.6](../identity/key-management.md#756-realm_actor_recovery)。
-
-首次 PUT 必须在同一原生锁定 cut 重查当前治理任期、manager／登记、双业务 gate、无冲突 recovery pending、
-Device 原授权／代次／窗口／撤销、exact scope/action、当前安装与适用 Policy、获准成员状态、已接受 MLS
-Genesis／epoch／group_state_event_id／cipher suite、当前 recipient 以及该 scope 的 active pointer。
-`recovery.enabled=false` 不得单独阻断其它 gate 均有效的 PUT。服务 MUST 独立验证实际 Device 签名及原件引用；
-body、DID URL 拼写、HTTP 成功、本地 frozen packet 或 claimed durable flag 均不产生写权。
-Device 的四个 native backup 操作按 [device-lifecycle §16.2](./device-lifecycle.md#162-已登记-operation-的配对消费normative)
-使用 Controller 原签 DeviceAuthorize exact scope/action 上界与真实 Device proof，属于 subject-only non-Event；
-不要求也不得为它们造 Service parent／terminal child 业务 grant。所有上述实际当前 gate 仍执行，真正业务 Event
-的 grant／审批／quota 另验，不能继承本分支或拿此例外授权其它操作。
-
-根值、最终签名密文及稳定 PUT 意图必须在发网前耐久；重试使用同一 backup_id、完整字节和幂等键。
-只有真实已认证 PUT 对 exact backup_id／ciphertext_digest 的成功结果，才可写入 accepted-publication journal 并供
-后续业务加密引用。ciphertext、完整 signed envelope、原 first-admission signer／policy 来源、根索引、series CAS
-与 exact outcome MUST 同事务耐久，成功响应不得早于该提交。原生 receipt 的 envelope_digest 精确为
-SHA256(JCS(完整原 signed KeyBackup))，包括完整 signature；它与既有 supersedes_digest 的删签名投影是两个
-独立轴，不能互换。相同 backup_id 的完整 canonical body／signature 任一差异必须零效果冲突，不能重签当重试。
-
-已 accepted 的 exact retry 在本次仍合法、且确为原 requester 的真实认证后，应先返回原 ACK／admission；
-不得重新执行首次 PUT 的新 epoch／recipient／业务 gate 来否定已经固定的原结果，也不改变 archive_revision。
-这不恢复已失效 Credential、已撤销／fenced 的原 Device 或过期原授权：真正当前认证／原 generation 失效仍拒，
-新 manager 应从完整私密库存对账该原结果。未知意图只有未发现原 fixed outcome 时，才按首次 PUT 语义继续。
-超时或崩溃保持未知并对账原意图，不能重新加密成另一成功意图或伪造 ACK。
-实际业务 Event 接纳仍独立核物理根包和当前 recipient／writer；journal 不授当前写权。
-
-#### 3.2.3 密文读取与历史恢复
-
-既有 list、unlock-challenge 与 unlock 使用独立 closed 原生角色。Device 的 `series_predecessor` 仅允许本完整
-Actor、exact scope、当前 selected series 的当前 head；空 series 返回空，禁止 cursor、任意 series_id、previous
-series 或旧包枚举；Device list 还禁止 limit／backup_kind。list 只返回该 head 的 metadata，逐对象 unlock
-只交付同一当前 head 的完整签名密文及原生
-准入回执，用于验证当前 root／严格续链。同 Actor 的 sibling Device 可为合法原作者；own Station 必须独立
-保管并验证其完整原 first-PUT 授权来源，再在本次受验 bound response 交付最小 signed admission。
-Device 以该回执绑定的原公钥验证完整包的真实 Ed 签名，不能比对今日公钥或从 signer 发起新的 DID／治理发现。realm_actor_backup_series_head_response_body 的 closed 字段为 purpose、realm_actor_id、effective_scope、active_series、items，
-items 最多一项 closed `{metadata,admission}`，metadata 为 realm_actor_backup_metadata 的原生 typed 投影，
-不携 ciphertext；没有 cursor／has_more 或历史系列页。Device exact unlock 的 closed 响应为 `{backup,admission}`，
-backup 是完整原 KeyBackup；不能用原 Account／Agent 单独 KeyBackup 响应或 Manager full-source 分支满足请求。
-Device 的首次 PUT ACK 同样只携最小 admission，不下发完整 native_source。
-metadata 不能冒充完整可验签包：native envelope 签名、envelope_digest、ciphertext_digest 和 AAD 验证仍针对
-exact unlock 交付的完整原 KeyBackup。challenge 必须绑定本次 current requester 的原 Device／generation、完整
-Actor、exact scope、当前 head 及 packet digest，发放和消费均重查该 cut；并发 head 改变后不得交付旧 head。
-它不提供 archive key、明文 R、旧 Event 读取资格或另一个 scope 的链。manager 的
-`archive_recovery` 只按完整目标主体、一个 exact scope
-与真实 current manager Service 身份读取归档密文；仅§3.2.5的 manager-only archive_inventory 允许
-完整本主体库存枚举，不授业务／明文读取。两者均绑定 manager_ref／recovery_ref／recipient_ref、
-备份／series／ciphertext、服务端单次 challenge、nonce、audience／service 与时间窗口；不得套 Account、
-recovery session 或 Agent custody 字段。unlock proof 的 manager_ref／recovery_ref 与 requester Device／generation
-是本次真实 current cut 的请求资格；recipient_ref 则必须精确指向目标原包历史 accepted recipient 声明，按该原
-声明独立历史验真并与完整 signed envelope_digest 绑定，不得强逼等于当前 recipient。目标原包 authorization_binding
-及 admission 内全部原始 refs 保持冻结，不因本次 requester／recipient／manager 变化而改写。
-不能用历史包原权威给当前 requester 授权，也不能因旧作者撤销或原 refs 与当前不同而否定真实旧签名。
-没有新增 backup resource GET 或明文根 RPC；除§3.2.5明确登记的
-manager-only 完整库存外，不存在 broad actor 枚举。
-
-公共 recipient／pointer 仅沿既有 material `material_kind=current` 的本 actor recovery 与 exact scope series 两种 selector
-取得；series 的公共 current value 仅含 active_series_id、series_pointer_revision、manager_ref、recovery_ref、
-recipient_ref 五字段；完整 Actor／exact Scope／class 在 selector，source／revision 保留原 accepted ref。它不下发
-完整已签 record、previous_series_ids 或 inner proof。Device 仍须 current，且 pending 必须为 null。`material_kind=event` 保持原有权限，仅允许本 Device 自己的
-exact authorize 原件；本次不开放 recipient 声明、create／reset／manager.change、series 或 begin 的控制 Event 原件。
-Station 必须独立完整验证原声明／DID／series、current reset→exact accepted begin 与同一 current cut，再供给公共
-current 投影与 typed 输入；不得把 create 原件中的 creation_scope 或其它有限 scope 外资料下发 Device。
-Device 不自行回放 control／Actor DID／governance 历史，也不能从 metadata 或嵌套值推导 Event 坐标。
-只有两个 selector 在同一 cut 完整且 Device／代次／current series 均有效时，响应才可携非 null 的
-next_prepare_input={authorization_binding,content_backup_recipient,active_series_id}；Device 逐字 echo，不自行拼装引用。
-公共 metadata／next_prepare_input 是本次 own-Station bound 供给，不冒充嵌套 Event 历史来源，不附加读取原控制
-Event 或按 signer 新发现网络的权利；Manager 的完整归档原件与私密验证闭包保持独立角色来源。
-这些来源不含 archive 私钥，不授业务权限。Device 的最小 admission 只含正式回执登记的 exact Actor／Scope、
-原作者公钥／Device／authorize ref／generation、manager／recovery／recipient refs、packet digests、原 issuer／
-time／signature；不携 sibling DeviceAuthorize 原件、其完整 producer fact、governance history
-或 method-native history。Station 对完整原始授权／治理闭包的真实独立验证及耐久保管仍是交付前置门；
-Device 在本次已认证、current、exact actor/scope 的 bound response 验证后以回执原公钥验包，不能用调用者给定
-key、当前 Device directory 或独立从 receipt signer 发现网络代替。metadata／receipt 不冒充完整包 Ed 验证。
-manager 的 inventory／archive_recovery 只按本 Actor 目的取得完整 native_source，且受当前管理资格核验；
-Device 不得以 fullSource 参数、Manager purpose、缓存或其它 mode 获得该私密闭包。
-
-manager vault 只在已验证完整 Actor、目标 Device 原授权／代次、当前 scope membership 与 history floor、确切
-历史原件及 recipient 来源后，通过受限本地 capability 恢复专用根。恢复值只能进入 history-only lane；不能安装
-活跃 MLS checkpoint／leaf／ratchet、克隆旧 endpoint、授 membership 或绕过新 Device 的 KeyPackage／Welcome。
-不能从日常对象的共享 KEK 解开 archive vault，亦不能用一个 transferable verified 布尔绕过上述来源检查。
-
-#### 3.2.4 完整保管、管理转交与治理交接
-
-从首次真实 PUT 起，全部根索引均承担 §3.1／§8.3 保管义务，包括尚无业务 Event、CAS loser、失败 first-use、
-未返回 ACK 和终局未知的根。普通删除、retention、recipient／series 轮换都不得删除最后充分包；删除资格必须在
-与 policy／series 同一互斥边界检查完整索引及已耐久、可由当前合法 archive vault 解开的替代包。
-
-manager.change 之前，新 manager MUST 实际私密导入所有必要旧 recipient 私钥、原声明、完整 root custody
-索引、包／series／coverage、固定结果及未决意图；其完整 manifest 摘要作为 content_backup_handover_digest
-进入真实新 Service acceptance，另以 content_backup_inventory_digest 绑定治理方已验证的完整原生库存。只有签名、摘要相等或数据目录存在不足以证明导入。缺任一必要旧 key／来源或根
-材料就保持 paused／未就绪，不以新 recipient 掩盖历史丢失；不新增 staging 或提前伪接受的 PUT。
-
-接受 manager.change 时原子切换 manager、Device generation 与 fresh future recipient，旧 manager 立即丧失
-current 权。旧 recipient 仅用于已验旧包的历史解封，MUST NOT 授新 PUT；新 manager 保留 owner paused，按 scope
-选择绑定新 recipient 的 fresh series，确认全部必要 scope 库存／覆盖就绪后才可显式 resume。其它 Actor 的授权、
-AppletId、Realm 身份、membership 与 MLS group 不因转交改变。
-
-所属 Realm 的合法 governance handoff 必须实际导入上述全部服务端密文、原始准入来源、首次 PUT 索引、
-scoped pointers、challenge／nonce／去重／固定结果及保管义务，不能仅导出已有业务 Event 引用的包。
-这些全部原生私态 MUST 在 handoff 的同一冻结 cut 纳入既有 management_private_state 的完整 canonical 私有导出，
-由其 state_digest 及既有 management_private_state_digest／双签 handoff 承诺，见
-[authority-commit-log §10](../sync/authority-commit-log.md#10-applet-管理私态的既有交接)。必须逐完整 Actor／exact
-scope 保留 archive_revision、全部 first-PUT 原包和原 author／治理／recipient 来源、所有 scope-series／原声明、
-root／last-sufficient coverage、fixed outcome／幂等／challenge／nonce 及未知结果意图；无业务 Event、CAS loser、
-丢 ACK 和失败 first-use 均包括在内，不能把它们过滤出导出域。旧站冻结写入，新站实际完整物理导入后，必须从
-导入的真实存储重导出并比较同 cut 的 canonical state_digest；只复制 manifest／摘要、当前 rows、已引用包或
-本地 ACK journal 不构成完整导入。缺项、额外冲突、不同 revision／cut 或无法重导出均不可激活新任期。
-本条只复用既有私有 handoff carrier、salted commitment 和真实网络路径，不新增 HTTP／raw-root 公共读取面，
-manager-only archive 私钥／解锁能力及成员 MLS 私态均不属于 Station 私态导出。
-旧治理方冻结 native 写入，新方完成验证和物理导入才可激活；Applet 的 archive 私钥与成员 MLS 私态不进入
-治理数据库。Account／Agent 仍固定其原 Account Station；Realm Actor 原生 custody 不得冒充该固定账号规则，
-也不允许借备份创建新的 PCR／Station 迁移权。跨独立服务只用已登记认证网络操作，不共享业务数据库或私钥。
-
-#### 3.2.5 Manager-only 完整库存与转交 cut
-
-仅当前真实 manager Service 可在既有 GET /_arkret/self/keys/backups 使用 query_kind=archive_inventory，
-按完整 realm_actor_id 读取该主体跨 scopes 的完整原生归档库存。Account、Agent、Device 及旧 manager 均禁止；
-此分支与 Device exact-scope head 及 Account／Agent metadata 分支严格互斥，不允许 series_id、backup_kind 等子集过滤伪装成全量。
-它不返回私钥、明文 R、成员私有 MLS state 或其它主体资料，也不授所属 Realm 的业务／历史读取权。
-
-库存必须包含全部首次 PUT 永久准入索引及完整原包、保管替代来源、每个 scope 的 series／指针、历史
-recipient 原声明与必要原始签署来源；无业务 Event、CAS loser、丢 ACK、失败 first-use 和未决结果均不能遗漏。
-不得只扫描 content_originals、当前可见业务流、客户端本地 journal 或当前单一 series。
-私有 first-PUT row 使用自己的原生库存标识／revision，MUST NOT 伪造 EventId／StreamCommit 或 stream position。
-每个 first-PUT 的原作者证据必须保管实际原 DeviceAuthorize／原接受 cut、原 generation、manager／recovery／
-recipient 声明和真实签署 key／原验签来源。旧 Device 撤销、换代或日常 key 移除后仍以该原始来源验原包 Ed 签名，
-不得用今日 key 或 accepted=true 重构。该 closed durable source 与真实 ACK／包 id／完整 envelope digest／
-ciphertext digest 在同一首次 PUT 事务固定；它是原生保管结果，不是新共享 Event、StreamCommit 或可转移写权。
-完整私密 `realm_actor_content_backup_source` 为 closed `{admission,device_authorization,origin_resolution,governance_history}`，
-只供治理方保管／验证和获准 current Manager 的归档用途，绝不因 Device predecessor 读取而披露；
-`admission` 是治理方在首次 PUT 同事务固定的真实 detached Service 回执，
-不是 Event／Commit。其字段绑定 backup_id、完整 canonical signed envelope 的 envelope_digest、ciphertext_digest、
-完整 realm_actor_id／effective_scope、原 device_id／device_authorize_ref／device_generation／公钥、manager_ref、
-recovery_ref、recipient_ref、accepted_at、真实 service_id／governance_generation／authority_ref。
-context 固定为 `ak.realm_actor_content_backup_admission_signature.v1`；按 proof registry 的 unsigned projection
-及 detached-signature 转录验证，receipt.signature.created_at 与原 admission.accepted_at 一致；包的 created_at 仍是原 producer 签署值，不得改写。
-admission.accepted_at 必须取真实 first-PUT 耐久接受时钟，不由包 created_at／客户端声称时间或重试时钟代替。
-首次 PUT、接收及重放均按该原始回执核对签名时间相等。此来源没有在线证明的 attested_at 或 expires_at，MUST NOT 从接纳时间推导新期限，也不授予新的写权限。外层请求仍按当前授权及传输窗口核验。
-服务签名必须由独立验证的原始治理任期及
-原 Service method-native history 支持；origin_resolution 只证明方法 key，不单独证明谁是原治理方。
-governance_history 必含真实 Genesis Event＋Commit＋依原 digest 约束携带的 producer fact，以及到原接受任期的
-真实治理转移／handoff／原 Service resolution；不得把当日 key、当前 nonce 包装或无依据的治理声明当原任期。
-governance_generation 按既有 uint64_decimal 字符串真源编码，不是 JSON number。
-device_authorization 必须是实际原 DeviceAuthorize Event＋Commit＋必要原 fact，精确匹配回执坐标、key、代次、
-主体及 scope；同时对原包执行真实 Device Ed 验签。新 nonce-bound material 包装、今日 Device projection 或
-accepted=true 都不能替代这个原始闭包。首次 native PUT 的 Device 响应必须选携最小 admission 的独立分支，
-不能拿结构上合法的 Account 响应代替，也不能披露完整 source；完整 source 在原事务保管，幂等成功重放返回
-同一原 admission／accepted_at，不推进库存 revision。Manager 库存及已知单包 archive unlock 才交付完整 source。
-
-完整 manifest 的 closed 字段为 realm_actor_id、manager_ref、archive_revision、entries；entries 是互斥的
-backup／series／recipient 原件分支。backup 携完整 signed KeyBackup 与 native_source；series 携 exact scope、
-已签 record、原 source_ref 和完整 source:event_material，source 坐标 MUST 与 source_ref 精确相等；recipient
-携原声明 Event＋Commit＋必要原 fact，reset 安装的
-replacement 还必须含该 reset 精确引用的 accepted begin 原件，其它声明禁止多带 recovery_begin。
-条目身份键分别为 `["backup",backup_id]`、`["series",effective_scope,record.active_series_id,record.series_pointer_revision]`、
-`["recipient",recipient_ref]`。对这些 typed keys 作 RFC8785 JCS，按所得无符号 UTF-8 字节序排序，拒绝相同身份键
-的重复条目，即使其余内容不同。inventory_digest 精确为 SHA256(JCS(完整 manifest))，不得按页、到达顺序、
-时间或新响应包装排序／求摘要。所有该 digest 的转录均使用此唯一投影。
-
-返回 typed、有界、确定排序的分页以及 inventory_digest，所有页绑定同一完整 Actor、current manager、真实
-请求 role 与冻结 inventory cut。recipient／series 原件必须是不可变 Event＋Commit（及原 fact），
-不能把有新 nonce／audience／expires_at 的 material response wrapper 纳入库存摘要。原生 archive revision
-只因真实库存变更推进；幂等重试、读取或刷新响应包装不递增，合法 governance handoff 保留它。
-inventory page 精确携 purpose、realm_actor_id、manager_ref、archive_revision、inventory_digest、entries、
-has_more 与适用的 next_cursor；每页最多200条、完整 canonical body 上限4 MiB，limit 默认50且为1..200。
-单项无法完整放入该预算时拒绝，不能省略 source／原包或只给摘要。has_more=true 必有 next_cursor，false 禁止
-该成员；opaque cursor 的词法、失效与跨 role／cut 纪律沿既有列表合同。完整性只能在同 cut
-全部页结束并逐项重算摘要后宣称。原生库存、scope pointer、recipient 声明、保管替代或固定结果变化必须使旧
-continuation 失效或继续该真正冻结 cut，不能无声换到新 cut。HTTP success、has_more=false 或摘要值单独不证明
-实际包／私钥已被新 manager 导入。
-
-owner paused 后的 manager.change 接受事务必须锁同一完整 Actor 的 root namespace；首次 PUT、series／
-recipient／替代／删除及库存状态写入使用同一互斥边界。治理方在锁内以持久全库存重算摘要，逐字比较
-content_backup_inventory_digest，且其范围必须为此 actor 的全部必要 scopes，而非调用者可筛选的子集。
-new-Service acceptance 还绑定 content_backup_handover_digest，覆盖其真实耐久导入的旧 recipient 私钥、
-原声明、完整库存与该 inventory_digest。
-私密交付只沿既有 manager offer／transfer 渠道，并先核
-[Realm actors §7／§10.6](../extensions/realm-actors.md#106-更换管理-service-必须交接原生更新权) 的真实转交资格及目标 Service 原签 offer。
-私有 archive 必须独立域 HPKE 封装到该 offer 绑定的 fresh next archive public key；新 Service 实际 open 后，
-逐旧 private key 重算公钥并核对原声明、逐原包及完整库存 cut，再把导入结果耐久后签 acceptance。
-该私有过程使用 keys-operations.schema.json 中五个 closed DTO，不另造外部 HTTP：
-
-- `realm_actor_content_backup_handover_offer` 为 new Service 原签 offer，精确绑定 realm_actor_id、manager_ref、
-  new_service_id、fresh next_content_backup_recipient、inventory_digest、archive_revision、expires_at、nonce 和 signature。
-  验真实目标 Service 原 method、有效期、完整主体与原 manager／冻结库存 cut，不把自报 offer 当转交资格。
-- `realm_actor_content_backup_handover_plaintext` 精确含 offer_digest、完整 inventory_manifest、recipient_keys、
-  challenge_base64url。每个 private-recipient-key 项为原 recipient_ref、content_backup_recipient 与 private_key_base64url；
-  拒绝缺项、额外／重复 recipient 身份、私钥重算公钥与原声明不符。challenge 为独立新生成的32-byte CSPRNG秘密。
-- `realm_actor_content_backup_sealed_handover` 精确携完整 offer、固定 hpke_suite、enc、ciphertext_base64url，
-  使用 RFC9180 HPKE base mode 和该 offer 中 fresh next recipient。`offer_digest=SHA256(JCS(完整已签 offer))`；
-  `info=UTF8("ak.realm_actor_content_backup_handover.v1\n") || JCS({realm_actor_id,manager_ref,new_service_id,offer_digest,inventory_digest})`，
-  `aad=JCS(完整已签 offer)`；plaintext 即上项完整 closed 对象，不复用普通 KeyBackup info／AAD。
-- 新 Service 实际 open 后核 offer_digest、manifest 完整性／digest／revision／主体／manager、所有原件／包／历史签名，
-  并在独立 manager vault 耐久导入全部所需旧 key 与库存。`handover_digest=SHA256(JCS(完整 plaintext))`，包括秘密 challenge，
-  不对页、本地 ACK 子集或自报数量求值。只有完成这一步才可签 `realm_actor_content_backup_handover_confirmation`。
-- confirmation 精确携 offer_digest、inventory_digest、handover_digest、challenge_response_base64url、signature。
-  response 为 unpadded base64url 的 `HMAC-SHA256(key=decoded challenge,data=UTF8("ak.realm_actor_content_backup_handover_confirmation.v1\n") || JCS({offer_digest,inventory_digest,handover_digest}))`。
-  旧 manager 必须用原秘密 challenge 验 response、new Service 原签及 exact offer／cut；随后 public manager acceptance
-  与 manager.change 才可签相同 inventory／handover 摘要及 fresh recipient。offer／confirmation 签名各用 proof registry
-  登记的独立 context，不能改用日常 Device／control key 或未登记的通用签名标签。
-
-这个秘密 challenge roundtrip 强制实现经过真实 HPKE open；签名、摘要或 roundtrip 自身都不是物理耐久的数学
-证明，实际导入与崩溃／缺 key／缺包／错 cut 回归仍不可省略。尚未 accepted 的 next key 只用于该私有交接，不能
-提前普通 PUT。私钥与 challenge 不得裸放共享 Event、KeyBackup root 包、一般 DeviceStore、日常 authoring KEK
-或一般日志；私有 DTO 只由 SDK 唯一定义，secret 字段必须使用 zeroizing SecretBytes 并以 redacted Debug 处理。
-治理方只取得公开摘要／原 source refs／接纳结果，不取得私钥或秘密 challenge。
-任何缺项、cut／role／manager 变化或摘要不符均零接受并保持 paused；
-不能以新 manager 的自报导入 flag、摘要相等或原包 ciphertext 的复制代替真正恢复能力。
-
-验收 MUST 使用真实服务与耐久存储覆盖：首次 PUT 与 scoped-head CAS／manager change 的 PostgreSQL 并发、
-成功响应丢失后的原字节重试、已 fixed outcome 之后 epoch／recipient／业务 gate 变化、原认证真正失效、
-进程冷重启后的 exact receipt／库存／root 恢复，以及未产生业务 Event／CAS loser／失败 first-use 的 last-root 保管。
-Device sibling head 正例必须核独立原签且拒完整授权／其它主体资料泄漏；manager 转交必须实际 HPKE open、
-完整私钥／包／原件导入并冷重启后解封，缺任一材料、错库存 cut 或普通 Device KEK 都不得成功。多 Station 验收
-只走已登记真实认证网络，不能共享数据库／私钥；参考模型、fixture 布尔、静态 SHA 相等或 HTTP200 均不替代这些证据。
+Bot 和桥接网关由服务管理端点，不承担个人历史冷备份义务。换钥、撤权与重新入组见[群内端点管理](../extensions/realm-actors.md)。
 
 ### 3.3 个人 Sidecar 的 Agent 首次业务根
 
-每一新 accepted epoch，已 effective 的 Agent MAY 作为首个实际业务作者。若已从自己的合法内容入口取得同一 epoch 的完整业务原件，可核对当前 R、完整 root_context、root_ref 与原签保护引用后复用。实际发言仍使用自己的 producer、fresh salt、AAD 和签名。没有可读原件时用以下原生入口；无需主人先发消息。
+每一新 accepted epoch，已 effective 的 Agent MAY 作为首个实际业务作者。若已从自己的合法内容入口取得同一 epoch 的完整业务原件，可核对当前 R、完整 root_context、root_ref 与原签内容槽后复用。实际发言仍使用自己的 producer、fresh salt、AAD 和签名。没有可读原件时用以下原生入口；无需主人先发消息。
 
 * **聊天根的来源与主体。** 仅适用于 accepted 私人 Sidecar、具备当前业务写权的实际 Agent 端点，通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁）。该路径不可访问人类控制链、不可覆盖核心 `KeyBackup`，且仅限当前主人已选定有效恢复 recipient 的个人 Sidecar；pending、普通 Realm、其它主人的 scope 或 PCR 根不能使用本分支。
 * **聊天根首次准备。** Agent 用自己的活跃会话调用现有备份列表，只传 `realm_id`。H 逐次核验 accepted create、当前双方成员、实际已消费的 MLS 叶、业务写权、备份准备和 PUT 权限，以及主人的恢复资格。H 按完整主人 Account 与 Sidecar 独立维护追加序列，不改主人的 active-series 指针。仅按 `sidecar_backup_series_context_response_body` 返回当前精确根上下文、稳定序列与下一序号、非首包前驱 ID 和摘要、当前恢复策略引用和选定的充分 `backup_hpke`。只有当前可写聊天的运行端能准备和提交聊天根。H 按已接纳的 `recovery_unlock.keys[]` 优先级选定主目标 `backup_hpke`。仅检查该完整主人与本 Sidecar 下已接纳的 `content_epoch_root` 寄存包或其已接纳独立替代寄存包。须完整匹配当前 `root_context`、有效 `recovery_policy_ref`，且实际 `encryption.recipient_key_ref` 与本次 `backup_hpke.key_agreement_ref` 逐字一致并对应同一把 X25519 公钥。策略重叠期间仅封给旧公钥的包不覆盖新目标。满足时 `current_epoch_covered_backup` 只含该包的 `{backup_id, root_ref}`，否则省略。此项不适用于录音或转写。不得返回 provision ID、前驱密文、主人库存或控制链。无合格 recipient 则拒绝。
-* **签名与归属。** 运行端用合法持有的 R 核对 context 和 root_ref，按 §11.1 密封一根。包的 `actor_id` 是主人完整 Account Actor，实际签名者是 Agent。`sidecar_agent_runtime_deposit` 指 KeyBackup 中必带 `signature_proof.agent_authorization_event_id` 的分支，沿用 verification_method、signature_algorithm 与 signature，禁止设备字段、source_commit_ref 或托管字段。H 从原授权确定实际 Agent，独立验证原签、当前授权实例、主人绑定、Sidecar、当前 Genesis／epoch、选定 recipient 与前驱 CAS。首次 PUT 原子保留原签来源及包、主人、序列、根和策略的绑定。并发首次 PUT 收到 HTTP 409 时重新准备。仅当响应包含 `current_epoch_covered_backup` 且其 `root_ref` 与运行端从本次当前 MLS epoch 独立派生的引用逐字一致，才免 PUT 并采用 `protection.backup_ids = [current_epoch_covered_backup.backup_id]`。否则使用新前驱与选定的 `backup_hpke` 重新封装提交。不得使用冲突前的上下文，不授 runtime 常规列表或 unlock 权。
+* **签名与归属。** 运行端用合法持有的 R 核对 context 和 root_ref，按 §11.1 密封一根。包的 `actor_id` 是主人完整 Account Actor，实际签名者是 Agent。`sidecar_agent_runtime_deposit` 指 KeyBackup 中必带 `signature_proof.agent_authorization_event_id` 的分支，沿用 verification_method、signature_algorithm 与 signature，禁止设备字段、source_commit_ref 或托管字段。H 从原授权确定实际 Agent，独立验证原签、当前授权实例、主人绑定、Sidecar、当前 Genesis／epoch、选定 recipient 与前驱 CAS。首次 PUT 原子保留原签来源及包、主人、序列、根和策略的绑定。并发首次 PUT 收到 HTTP 409 时重新准备。仅当响应包含 `current_epoch_covered_backup` 且其 `root_ref` 与运行端从本次当前 MLS epoch 独立派生的引用逐字一致，才免 PUT 。否则使用新前驱与选定的 `backup_hpke` 重新封装提交。不得使用冲突前的上下文，不授 runtime 常规列表或 unlock 权。
 
 个人 Sidecar 首份内容根的准备与 PUT 由 H 依据本次原签、当前获准的业务写动作、确切 Sidecar、Genesis／epoch 与接收端核准。重试和每次交付重核当前授权。该私有备份上下文不得用于站际签发、复制或项目历史恢复。
 * **首次 PUT 的验签依据。** H 须在同一接纳事务核实际 Agent 完整账号、active 生命周期、Agent PCR 当前有效的原签授权及其覆盖提交、实际验签公钥、主人绑定、已激活 MLS 和对应条目写权，随原包不可变保存 `deposit_signer_key={backup_id,agent_account_id,agent_authorization_event_id,agent_authorization_commit_id,verification_method,public_key_base64url}`。授权提交取原 Agent 授权的覆盖提交，绝不取业务消息、当前头或备份序号。精确重放、重启、运行端换钥或退役均不得改绑，原包可领取期间必须可核。
 * **领取未替代的原包。** H 每次重验主人 current_device 及 challenge、unlock 和该包的当前披露权，成功仅交付闭合的 `{backup,deposit_signer_key}`。设备依次核请求、两处 backup_id 和已验主人一致，核原包 signature_proof 的授权 Event 与 verification_method 逐字相等且方法属于完整 agent_account_id，核 H 提供的该授权覆盖提交绑定，再以冻结的 32 字节 Ed25519 公钥按 [KeyBackup 原签规则](../identity/key-management.md)独立验证原封套。依据缺失或矛盾不得解封。授权原件和历史公钥对应关系由 H 核实，领取者不查询 Agent 今日密钥、业务签名查找接口或 Agent PCR。该证明不授权当前写入。
-* **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 protection.root_refs 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位由 Human Device 重封的独立 content_epoch_root_deposit 替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
+* **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 root_ref 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位由 Human Device 重封的独立 content_epoch_root_deposit 替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
 * **恢复与撤权。** 普通 Sidecar 根必须单包单根，解密领取仅在本 Sidecar 主人当前仍具备恢复资格且满足现有 unlock 门时通过。列表、按 ID 领取、challenge、unlock、替代包与轮换均从首次 PUT 的 root_context 分派并重核当前披露资格；Agent PCR 控制权本身不能读取这些业务根。失权立即停止新供给，已存包仍按 §8.3 保留充分的合法恢复覆盖。私钥不下发给运行端。
 
 **个人通话的单段寄存。** 同一 `sidecar_agent_runtime_deposit` 入口按下列两种用途互斥取材。聊天根沿用上文。捕获段不授予聊天写权，只有捕获许可而没有回复权的实际参会 Agent 仍能完成本段。仅有聊天写权不能寄存通话密钥。两种准备及 PUT 均须本流已激活 MLS，纯明文未激活时返回 `mls_activation_required`。
@@ -460,7 +116,7 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 1. 运行端按原会话调用备份准备接口，仅传 `{realm_id,start_event_id}`。H 从已接纳的原签 Start 解析完整主人、私人流、通话、捕获类型、段号、确切生产者及原获胜通话组。核对请求端点和实际验签公钥、有效会话、当前准入世代及原段相应捕获许可、原授权仍有效、项目新鲜度、结果 pending 和可用恢复接收者。只返回 `sidecar_capture_series_context_response_body`，不披露主人库存、其他段、聊天根或控制链。缺少有效接收者时不允许 Agent 启动该段。
    实时导出、个人备份和获准私人寄存恢复均须在导出或解封后、解密前按[通话 §5.3](./call-state.md)核对同一原签 Ready 的 key_commitment。缺失或不符不得展示、降级或尝试其他钥。此校验仅保证同一原件的密钥一致。
 2. [密钥管理 §7.2](../identity/key-management.md) 定义单段封装。首次 PUT 在同一事务重核上述事实和完整前驱，按本节固定原签依据。只能提交本人原段，不能代交给另一端点。正常停段后在[通话收尾期](./call-state.md#5-录制与转写)内按 Start 的原组状态封存，即使已换代也不改用最新密钥。已失权、换端、重新入会或准入世代变化不能恢复旧段提交权。
-3. 精确重试取原结果。前驱冲突只重取该段准备，恢复公钥变化时须对新目标重封或核验同段的有效替代包。H 在接受 ready 前复核选定公钥与该段有效寄存包完全匹配。重试不延长收尾期限。不可恢复的寄存失败只能以 storage_failed 收尾。段包不出现于 `current_epoch_covered_backup`、`protection.backup_ids` 或聊天换钥证明。
+3. 精确重试取原结果。前驱冲突只重取该段准备，恢复公钥变化时须对新目标重封或核验同段的有效替代包。H 在接受 ready 前复核选定公钥与该段有效寄存包完全匹配。重试不延长收尾期限。不可恢复的寄存失败只能以 storage_failed 收尾。段包不出现于 `current_epoch_covered_backup` 或聊天换钥证明。
 4. 主人凭当前恢复资格按原包或人类设备替代包分流领取，先验签，再解封并逐项核对索引、Start、Stop、获准读取的 ready 及生产者原签。按原 Start 的通话组状态核实周期和用途标签，再验证 BlobRef 和每段 AEAD。只需原始取材依据和本段 DEK，毋须读取 Agent PCR 或重建通话 MLS 私态。寄存本身不发布产物，不扩大可见范围，不绕过保留或删除。非参会 Agent 无读取权。扩大到聊天或来源项目须由主人核对新增读者后本人新签。
 5. 仅个人 Sidecar 中作为原生产者的受托 Agent 使用此路径。其他参会人类设备将本人 DEK 封存到自己的 KeyBackup 序列。普通群和 Direct 不得套用私人流寄存、借用主人公钥或伪造 Sidecar 坐标。
 
@@ -606,7 +262,7 @@ Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私�
 `tools/checks/check_content_history_contract.py`。这些验证协议字节和负例，不替代独立Station、真实PCR全原件、
 存储故障、generation／跨scope屏障和客户端重启恢复E2E。实现未完成不得宣称产品支持。
 
-消息context的protection以原签认证root_refs、blob_refs、backup_ids；接纳前核对所有依赖耐久，负有备份义务时 root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_id＋content_path精确选择正文或附件。
+消息 context 原签认证 root_ref 与 key_commitment。附件按media-and-blob §3.0从同一R派生；grant以source_event_id＋content_path精确选择正文或附件。
 
 向量：`ak.vector.crypto.content_history.v1`。
 
@@ -634,8 +290,8 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 
 新增内容根envelope写入、active-series更新仍严格检查current writer／generation／policy。
 历史读取有一个窄例外：在现有逐object unlock中，新的current_device proof可携content_history，
-其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签protection的非空子集。
-服务按原cut核Event／StreamCommit、scope及backup_ids，核所选envelope公开root索引确实覆盖这些root，
+其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签加密槽的 root_ref的非空子集。
+服务按原cut核Event／StreamCommit、scope及本人寄存库存，核所选envelope公开root索引确实覆盖这些root，
 并确认原件及所选根属于该 Account 在该 scope 的获准历史范围，且符合 §3 的保管关系。PCR 控制原件不得用于领取内容根。原始backup ref可以定位原包，
 受保管的同root_ref／root_context由人类设备原签独立寄存的充分recipient替代包也可领取，
 不得为重封装改写原Event；原包删除前替代映射和包必须已耐久且经客户端核原root_ref。不得把调用者自报ref或任意旧series当成依据。
@@ -677,7 +333,7 @@ Station 在查询、分页、重试和交付时均须核 accepted agent_control 
 
 普通item公开索引精确为item_kind／secret_id；content_epoch_root另必带root_context／root_ref，
 解封后按完整索引投影逐项核对，重复secret_id、额外／遗漏root、错context／root_ref都失败。
-完整envelope签名覆盖所有索引；保留既有AAD构造，根值及索引的正确性须再以root_ref／原protection核对。
+完整envelope签名覆盖所有索引；保留既有AAD构造，根值及索引的正确性须再以root_ref／原签上下文核对。
 每个首次原生PUT已接纳的content_epoch_root必须有可用的充分recipient包，不以已有accepted PCR引用为条件。
 普通 DELETE、保留期清理和轮换在同一账户策略锁与备份锁内排除目标包后，须对每个根核实全部当前必需收件人仍分别有未删除、未过期的有效包，缺任一项以 409 failed_precondition 拒绝且零删除。
 recipient轮换及根包删除与该完整根索引使用同一原生互斥边界，覆盖从首次PUT起的全部根，不能只查已成功Event的引用。
@@ -935,7 +591,7 @@ own Station可缓存原证明及已验证历史来源以避免重取原件，但
 它与永久endpoint fence、普通membership／policy／key-access门和terminal生命周期分别维护。个人 pending 独立于本群业务发送判断，群发只依 encryption-and-audit §2.5.2 的本地安全条件及普通门。
 同effective_scope／genesis／replacement.authorization_event_id的原生收尾终局在rekeyed／removed／terminated之间互斥，
 由同一scope／episode锁序与耐久结果账本协调。失权scope收尾命令pending后若Actor重新获参与资格，必须沿§5正常rekeyed路径，
-G 核真实 accepted RFC、零旧 leaf、原授权禁入并耐久保留本群获胜结果；H 核本群已签结果与§3要求的真实新根引用及适用的充分新根备份，才在个人清单登记 rekeyed。两站分别保存职责内的结果。G 在获胜切面原子登记本群已换钥的事实，与本群 removed／terminated 的首次签发互斥，H 是否在线不影响此互斥。完整 scope_cleanup.rekeyed 及其 root_refs、backup_ids 仅用于个人恢复验收；G 不索取这些引用或要求 H 签署备份确认；
+G 核真实 accepted RFC、零旧 leaf、原授权禁入并耐久保留本群获胜结果；H 核本群已签结果与§3要求的真实新根引用及适用的充分新根备份，才在个人清单登记 rekeyed。两站分别保存职责内的结果。G 在获胜切面原子登记本群已换钥的事实，与本群 removed／terminated 的首次签发互斥，H 是否在线不影响此互斥。完整 scope_cleanup.rekeyed 及其 root_refs 仅用于个人恢复验收；G 不索取这些引用或要求 H 签署备份确认；
 保留原I／来源及旧body／challenge观察，不改写旧pending，也不伪造retirement proof或经窄命令返回Root。
 已有rekeyed终局的episode不得再首次签发retirement，新的该类命令返回failed_precondition；后来再次失权也不覆盖已完成结果。
 群业务可在个人 rekeyed 之前恢复。各 episode 的个人完成与来源交付仍按下述规则逐项收敛。
@@ -967,7 +623,6 @@ PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原�
 ### 11.1 内容根备份的唯一HPKE块格式
 
 本节 Human Account（含 §3.3 寄存）的 content_epoch_root KeyBackup 必须仅含这种 item，recipient_kind 固定 recovery_public_key；
-Realm Actor 的独立 recipient method 及 AAD 由§3.2规定，不适用本节的 Account 24词凭证。此处
 只使用default X25519/HKDF-SHA256/ChaCha20Poly1305；不得另有旧SSK／passphrase／日常device可解的recipient分支。
 closed plaintext keybag整体作为单次HPKE plaintext，沿既有KeyBackup布局：
 encryption.aead.enc是32-byte KEM enc，ciphertext是HPKE ciphertext || tag[16]，二者各用canonical unpadded base64url；

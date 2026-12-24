@@ -59,7 +59,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             "foreign_human_historical_signer_delivery"]["crypto_transcript"]
         snapshot = next(c["host_object"] for c in read(
             "fixtures/detached-object-signature-kat-fixture.json")["cases"]
-            if "snapshot_id" in c.get("host_object", {}) and "snapshot_kind" in c["host_object"])
+            if "snapshot_id" in c.get("host_object", {}) and "visible_stream_heads" in c["host_object"])
 
         def validator(name, path):
             uri = read("schemas/" + name + ".schema.json")["$id"]
@@ -239,7 +239,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         self.assertEqual(commit["$ref"], "./common-ids.schema.json#/$defs/stream_commit_id")
         self.assertIn("ak.member.state{join}", commit["description"])
         self.assertIn("exact Realm stream", commit["description"])
-        self.assertIn("own history floors", definitions["peer_bootstrap_response_body"]["description"])
+        self.assertIn("Current authorized snapshot", definitions["peer_bootstrap_response_body"]["description"])
         prose = (ROOT / "spec/v1/zh/sync/federation.md").read_text(encoding="utf-8")
         self.assertIn("Realm stream 的 `ak.member.state{join}`", prose)
         self.assertIn("定向 invite 的 `ak.invite.accept`", prose)
@@ -252,7 +252,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             if "selector" in definition.get("required", [])
             and "revision" in definition.get("required", [])
         }
-        self.assertGreaterEqual(len(branches), 80)
+        self.assertEqual(len(branches), 67)
         for name, branch in branches.items():
             with self.subTest(name=name):
                 self.assertNotIn("source_stream_ref", branch["required"])

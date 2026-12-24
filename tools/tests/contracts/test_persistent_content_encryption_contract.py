@@ -43,11 +43,6 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
                 "content_key_salt": salt_char * 43,
                 "root_ref": "sha256:" + "1" * 64,
                 "key_commitment": "sha256:" + "2" * 64,
-                "protection": {
-                    "root_refs": ["sha256:" + "1" * 64],
-                    "blob_refs": [],
-                    "backup_ids": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
-                },
             },
             "ciphertext": "Y2lwaGVydGV4dC1leGFtcGxlLTAwMQ",
         }

@@ -615,7 +615,7 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
 
 
 def check_security_transaction_schema_closure(lint: Lint) -> None:
-    """Require single-submit Recovery and unchanged durable Rotation material."""
+    """Require single-submit Recovery and bound one-shot revocation."""
     path = ARTIFACTS / "schemas" / "security-transaction.schema.json"
     data = load_json(lint, path)
     defs = data.get("$defs") if isinstance(data, dict) else None
@@ -623,90 +623,15 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
         lint.fail(path, "security transaction schema must define $defs")
         return
 
-    expected_orders = {
-        "security_rotation": (
-            "security_rotation",
-            [
-                "revoke",
-                "upload_new_material",
-                "switch_authoritative_pointer",
-                "erase_old_material",
-            ],
-        ),
-    }
-    for prefix, (accepted_prefix, expected) in expected_orders.items():
-        accepted = defs.get(f"{accepted_prefix}_accepted_steps")
-        if not isinstance(accepted, dict):
-            lint.fail(path, f"missing $defs/{accepted_prefix}_accepted_steps")
-            continue
-        if accepted.get("maxItems") != len(expected):
-            lint.fail(path, f"$defs/{accepted_prefix}_accepted_steps maxItems must equal step count")
-        if accepted.get("items") != {"$ref": "#/$defs/accepted_step"}:
-            lint.fail(path, f"$defs/{accepted_prefix}_accepted_steps must use the sole accepted_step shape")
-        if "prefixItems" in accepted:
-            lint.fail(path, f"$defs/{accepted_prefix}_accepted_steps must not duplicate step labels by position")
-
-    accepted_step = defs.get("accepted_step")
-    accepted_required = accepted_step.get("required") if isinstance(accepted_step, dict) else None
-    accepted_properties = accepted_step.get("properties") if isinstance(accepted_step, dict) else None
-    if not isinstance(accepted_required, list) or "step" in accepted_required:
-        lint.fail(path, "$defs/accepted_step must not require a derived step label")
-    if not isinstance(accepted_properties, dict) or "step" in accepted_properties:
-        lint.fail(path, "$defs/accepted_step must not define a derived step label")
-    accepted_fields = {"acceptor", "accepted_at"}
-    if not isinstance(accepted_required, list) or set(accepted_required) != accepted_fields:
-        lint.fail(path, "$defs/accepted_step must require only acceptor and accepted_at")
-    if not isinstance(accepted_properties, dict) or set(accepted_properties) != accepted_fields:
-        lint.fail(path, "$defs/accepted_step must define only acceptor and accepted_at")
-    if not isinstance(accepted_step, dict) or accepted_step.get("additionalProperties") is not False:
-        lint.fail(path, "$defs/accepted_step must reject redundant output evidence")
-    if any(name.startswith("accepted_") and name != "accepted_step" for name in defs):
-        lint.fail(path, "per-step accepted wrapper definitions are forbidden")
-
-    rotation_plan = defs.get("backup_rotation_plan")
-    rotation_required = rotation_plan.get("required") if isinstance(rotation_plan, dict) else None
-    rotation_properties = rotation_plan.get("properties") if isinstance(rotation_plan, dict) else None
-    rotation_fields = {"binding", "new_backup_envelopes", "active_series_unit"}
-    if not isinstance(rotation_required, list) or set(rotation_required) != rotation_fields:
-        lint.fail(path, "$defs/backup_rotation_plan must require the closed envelope array")
-    if not isinstance(rotation_properties, dict) or set(rotation_properties) != rotation_fields:
-        lint.fail(path, "$defs/backup_rotation_plan must define only binding, envelopes and active unit")
-    else:
-        envelopes = rotation_properties.get("new_backup_envelopes")
-        if not isinstance(envelopes, dict) or envelopes.get("items") != {"$ref": "./key-backup.schema.json"}:
-            lint.fail(path, "$defs/backup_rotation_plan envelopes must contain KeyBackup")
-    if not isinstance(rotation_plan, dict) or rotation_plan.get("additionalProperties") is not False:
-        lint.fail(path, "$defs/backup_rotation_plan must reject legacy material wrappers")
-
-    rotation_resource = defs.get("security_rotation_transaction", {})
-    resource_required = rotation_resource.get("required", [])
-    resource_properties = rotation_resource.get("properties", {})
-    if any(value == "awaiting_device_attestation" for _, value, _ in walk_json(data)):
-        lint.fail(path, "transaction schema must not serialize derived device-attestation readiness")
-    for derived in ("binding", "next_required_step", "state"):
-        if derived in resource_required or derived in resource_properties:
-            lint.fail(path, f"transaction resource must not serialize derived {derived}")
-
-    for create_name in ("recovery_create_request_body", "security_rotation_create_request_body"):
-        create = defs.get(create_name)
-        required = create.get("required", []) if isinstance(create, dict) else []
-        properties = create.get("properties", {}) if isinstance(create, dict) else {}
-        for derived in ("binding", "prepared_plan_digest"):
-            if derived in required or derived in properties:
-                lint.fail(path, f"$defs/{create_name} must not accept caller-supplied {derived}")
-
-    prepared_unit = defs.get("prepared_event_unit")
-    prepared_required = prepared_unit.get("required") if isinstance(prepared_unit, dict) else None
-    prepared_properties = prepared_unit.get("properties") if isinstance(prepared_unit, dict) else None
-    expected_prepared_fields = {"request", "request_digest"}
-    if not isinstance(prepared_required, list) or set(prepared_required) != expected_prepared_fields:
-        lint.fail(path, "$defs/prepared_event_unit must require only request and request_digest")
-    if not isinstance(prepared_properties, dict) or set(prepared_properties) != expected_prepared_fields:
-        lint.fail(path, "$defs/prepared_event_unit must define only request and request_digest")
-
-    root_refs = data.get("oneOf")
-    if root_refs != [{"$ref": "#/$defs/recovery_transaction_completion"}, {"$ref": "#/$defs/security_rotation_transaction"}]:
-        lint.fail(path, "transaction must be the closed Recovery-result/Rotation union")
+    if data.get("oneOf") != [{"$ref": "#/$defs/recovery_transaction_completion"}]:
+        lint.fail(path, "only durable Recovery completion is a transaction result")
+    approval = defs.get("device_revoke_approval", {})
+    fields = {"issuer_id", "station_id", "account_id", "authorizing_device_id", "device_generation",
+              "revoke_event_id", "issued_at", "expires_at", "verification_method", "signature"}
+    if (set(approval.get("required", [])) != fields or set(approval.get("properties", {})) != fields
+            or approval.get("additionalProperties") is not False
+            or approval.get("x-arkret-signature-domain") != "ak.device_revoke_approval.v1"):
+        lint.fail(path, "device revoke approval must bind the exact event, issuer, generation, device and expiry")
     create = defs.get("recovery_create_request_body", {})
     if set(create.get("properties", {})) != {"kind", "recovery_receipt"} or set(create.get("required", [])) != {"kind", "recovery_receipt"} or create.get("additionalProperties") is not False:
         lint.fail(path, "Recovery create must contain only kind and the sole signed recovery_receipt")
@@ -714,13 +639,6 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
     result_fields = {"transaction_id", "kind", "account_id", "created_at", "recovery_receipt", "completion_attestation"}
     if set(result.get("properties", {})) != result_fields or set(result.get("required", [])) != result_fields or result.get("additionalProperties") is not False:
         lint.fail(path, "Recovery result must contain the immutable receipt and real completion, never prepared state")
-    if "client_step_attestation" in defs or "security_rotation_local_commit" in defs:
-        lint.fail(path, "retired 5th-step client_step_attestation and security_rotation_local_commit MUST remain absent")
-    if "local_commit_digest" in defs.get("security_rotation_plan", {}).get("properties", {}):
-        lint.fail(path, "security_rotation_plan MUST NOT carry retired local_commit_digest")
-    cont_req = defs.get("security_transaction_continue_request_body", {})
-    if set(cont_req.get("required", [])) != {"aa_rotation_approval"} or cont_req.get("additionalProperties") is not False:
-        lint.fail(path, "security_transaction_continue_request_body must carry only aa_rotation_approval")
     receipt_path = ARTIFACTS / "schemas" / "recovery-receipt.schema.json"
     receipt = load_json(lint, receipt_path)
     if not isinstance(receipt, dict):
@@ -751,33 +669,6 @@ def check_security_transaction_schema_closure(lint: Lint) -> None:
         if not {"single_submit_recovery_receipt", "single_submit_recovery_result"} <= cases:
             lint.fail(fixture_path, "single-submit Recovery request/result schema cases are incomplete")
 
-    security_transaction_continue_request_body = defs.get("security_transaction_continue_request_body")
-    continue_required = security_transaction_continue_request_body.get("required", []) if isinstance(security_transaction_continue_request_body, dict) else []
-    continue_properties = security_transaction_continue_request_body.get("properties", {}) if isinstance(security_transaction_continue_request_body, dict) else {}
-    if set(continue_required) != {"aa_rotation_approval"} or set(continue_properties) != {"aa_rotation_approval"}:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must require only aa_rotation_approval")
-    if "expected_accepted_step_count" in continue_required or "client_attestation" in continue_required:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must not retain retired local_commit fields")
-    if "expected_next_step" in continue_required or "expected_next_step" in continue_properties:
-        lint.fail(path, "$defs/security_transaction_continue_request_body must not accept a derived expected_next_step")
-
-    plan_refs: set[str] = set()
-    for def_name, definition in defs.items():
-        if not def_name.endswith("_plan"):
-            continue
-        plan_refs.update(
-            value
-            for _, value, key in walk_json(definition)
-            if key == "$ref" and isinstance(value, str)
-        )
-    for def_name in sorted(defs):
-        if def_name.startswith("prepared_") and f"#/$defs/{def_name}" not in plan_refs:
-            lint.fail(
-                path,
-                f"orphan prepared material $defs/{def_name} is not referenced by any plan",
-            )
-
-
 def check_stated_digest_suite_sources(lint: Lint) -> None:
     """Keep domain-selectable Blob material and fixed-SHA identities/CAS digests disjoint.
 
@@ -806,16 +697,6 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
 
     if "prepared_event_draft" in principal.get("$defs", {}):
         lint.fail(principal_path, "principal-operations.schema.json must not retain retired prepared_event_draft")
-
-    expected_plan_digest = "#/$defs/sha256_digest"
-    for json_path, value, key in walk_json(security):
-        if key != "prepared_plan_digest" or not isinstance(value, dict):
-            continue
-        if value.get("$ref") != expected_plan_digest:
-            lint.fail(security_path, f"{json_path} must use fixed sha256_digest, not a Realm-selected digest")
-    sha256_def = security.get("$defs", {}).get("sha256_digest")
-    if sha256_def != {"$ref": "./string-profiles.schema.json#/$defs/sha256_digest"}:
-        lint.fail(security_path, "$defs/sha256_digest must directly reference the canonical fixed SHA-256 definition")
 
     realm_ref_pattern = r"^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$"
     mls_fields = (
@@ -3392,7 +3273,7 @@ def check_reducer_payload_closure(lint: Lint) -> None:
 
 # Regression lock for every sibling digest deleted under encoding.md 4.0.1 (Event digest
 # mirrors, seal_digest, signer evidence digests, MLS genesis material digests and the
-# membership compensation delegation_digest). check_content_addressed_ref_sibling_digests
+# historical authority digest). check_content_addressed_ref_sibling_digests
 # is the pattern-driven gate; this tuple only pins that a deleted field never returns
 # under its old name.
 def check_blob_identifier_form_closure(lint: Lint) -> None:
@@ -3451,7 +3332,7 @@ CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("contact-operations.schema.json", ("$defs", "reject_acceptance_receipt"), "reject_event_id", "reject_digest"),
     ("contact-operations.schema.json", ("$defs", "peer_contact_mirror_receipt"), "signed_event_id", "signed_event_digest"),
     ("service-operation-dtos.schema.json", ("$defs", "DirectConversationFoundingAuthorityEvidence", "oneOf", 1), "agent_provision_event_id", "agent_provision_digest"),
-    ("device-revocation-state.schema.json", ("$defs", "device_revocation_fields"), "proposal_event_id", "proposal_digest"),
+    ("device-revocation-state.schema.json", ("$defs", "device_revocation_fields"), "revoke_event_id", "proposal_digest"),
     ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 3), "group_state_event_id", "group_state_digest"),
     ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 4), "group_state_event_id", "group_state_digest"),
     ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 5), "group_state_event_id", "group_state_digest"),

@@ -738,17 +738,12 @@
     "sidecar_mls_context": {
       "type": "object",
       "required": [
-        "participant_authority_digest",
         "mls_group_id",
         "epoch",
         "genesis_event_id",
         "current_controller_device_ready"
       ],
       "properties": {
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-          "description": "Expected digest of the ordered project audience, both join sources and admission generations. Endpoint readiness is evaluated independently."
-        },
         "mls_group_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
@@ -769,10 +764,9 @@
       "type": "object",
       "required": [
         "sidecar",
+        "mls_context",
         "access_readiness",
-        "participant_authority",
         "effective_endpoints",
-        "audience_state",
         "main_strand_id"
       ],
       "properties": {
@@ -784,9 +778,6 @@
         },
         "access_readiness": {
           "$ref": "#/$defs/sidecar_access_readiness"
-        },
-        "participant_authority": {
-          "$ref": "#/$defs/sidecar_participant_authority_preimage"
         },
         "effective_endpoints": {
           "type": "array",
@@ -822,14 +813,8 @@
             "additionalProperties": false
           }
         },
-        "audience_state": {
-          "$ref": "#/$defs/sidecar_audience_state"
-        },
         "main_strand_id": {
           "$ref": "./event-payload.schema.json#/$defs/strand_id"
-        },
-        "project_resume_candidate": {
-          "$ref": "#/$defs/sidecar_project_resume_view"
         },
         "current_permissions": {
           "type": "array",
@@ -840,7 +825,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Owner-only disclosure. effective_endpoints is the set of currently authorized readers among the confirmed agents. MLS fields are present only after activation."
+      "description": "Owner-only current MLS view. Reader eligibility derives from the active tree, live authorization and admission generation."
     },
     "sidecar_page": {
       "type": "object",
@@ -1033,112 +1018,6 @@
           }
         }
       ]
-    },
-    "sidecar_participant_authority_preimage": {
-      "type": "object",
-      "description": "Complete eligible owned-Agent set in unsigned JCS AccountId byte order for this project membership and local admission generation.",
-      "required": [
-        "domain",
-        "realm_id",
-        "source_realm_id",
-        "controller_account_id",
-        "sidecar_kind"
-      ],
-      "properties": {
-        "domain": {
-          "const": "ak.sidecar.participant_authority.v1"
-        },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "source_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "controller_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "controller_join_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "desired_agents": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "required": [
-              "agent_account_id",
-              "agent_join_event_id",
-              "admission_generation"
-            ],
-            "properties": {
-              "agent_account_id": {
-                "$ref": "./common-ids.schema.json#/$defs/account_id"
-              },
-              "agent_join_event_id": {
-                "$ref": "./common-ids.schema.json#/$defs/event_id",
-                "x-arkret-preimage-commitment": "fixed_event"
-              },
-              "admission_generation": {
-                "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "sidecar_kind": {
-          "enum": [
-            "project",
-            "solo"
-          ]
-        },
-        "solo_intent_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        }
-      },
-      "additionalProperties": false,
-      "if": {
-        "properties": {
-          "sidecar_kind": {
-            "const": "solo"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "solo_intent_event_id"
-        ],
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "desired_agents"
-              ]
-            },
-            {
-              "required": [
-                "controller_join_event_id"
-              ]
-            }
-          ]
-        }
-      },
-      "else": {
-        "required": [
-          "desired_agents",
-          "controller_join_event_id"
-        ],
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "solo_intent_event_id"
-              ]
-            }
-          ]
-        }
-      }
     },
     "agent_runtime_claim_public_key": {
       "description": "Raw runtime claim public key. The controller assigns the verification method during authorization.",
@@ -1476,68 +1355,6 @@
       },
       "additionalProperties": false
     },
-    "sidecar_audience_state": {
-      "type": "object",
-      "required": [
-        "realm_id",
-        "participant_authority_digest",
-        "audience_revision",
-        "encryption_mode",
-        "confirmation_pending"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "encryption_mode": {
-          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
-        },
-        "confirmation_pending": {
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false
-    },
-    "sidecar_project_resume_view": {
-      "type": "object",
-      "required": [
-        "expected_audience_revision",
-        "solo_intent_event_id",
-        "participant_authority",
-        "encryption_mode",
-        "genesis_event_id"
-      ],
-      "properties": {
-        "expected_audience_revision": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "solo_intent_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "participant_authority": {
-          "$ref": "#/$defs/sidecar_participant_authority_preimage",
-          "required": [
-            "desired_agents",
-            "controller_join_event_id"
-          ]
-        },
-        "encryption_mode": {
-          "const": "mls_required"
-        },
-        "genesis_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        }
-      },
-      "additionalProperties": false
-    },
     "home_request_descriptor_attestation": {
       "type": "object",
       "required": [
@@ -1755,7 +1572,14 @@
           "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/admission_generation"
         },
         "permission_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "reply_allowed": {
           "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/reply_allowed"
@@ -1785,7 +1609,47 @@
         "recording_allowed",
         "transcription_allowed"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "permission_commit_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reply_allowed": {
+                "const": false
+              },
+              "call_initiate_allowed": {
+                "const": false
+              },
+              "recording_allowed": {
+                "const": false
+              },
+              "transcription_allowed": {
+                "const": false
+              },
+              "allowed_call_media": {
+                "properties": {
+                  "audio_enabled": {
+                    "const": false
+                  },
+                  "video_enabled": {
+                    "const": false
+                  },
+                  "screen_share_enabled": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "agent_runtime_enrollment_package": {
       "type": "object",

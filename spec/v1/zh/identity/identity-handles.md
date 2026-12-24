@@ -188,7 +188,7 @@ revocation_digest = sha256(utf8("ak.handle_claim_revocation.v1\n") || JCS(revoca
 
 `proof` 必须令 `domain=ak.handle_claim_revocation.v1`、`proof_purpose=revocation_authorization`、`payload_digest=revocation_digest`。issuer 分支的 `issuer_id` 必须逐字等于 core issuer，且方法投影等于该 issuer；holder 分支 AccountId 必须逐字等于 core subject，且方法属于该 exact account 在 `revoked_at` 的 accepted authority。revoked status verifier 必须独立验证 carrier，不得仅因 issuer/holder HTTP 返回字符串 `revoked` 就生成状态。未知 revocation floor、digest 不等、未来 `revoked_at`、角色/id 错配或签名方法已在证据时点撤销均 fail closed。
 
-三类 detached JWS 共用唯一签名字节：`JCS({kind,verification_method,payload_digest,created_at,domain,audience,proof_purpose})`，字段集合固定且不含 `jws`。因此 proof role、domain、audience 与 payload digest 均受签名保护；实现不得只签 payload bytes 后让中间方替换 proof purpose。
+三类证明分别使用对应的核心、状态和撤销域，签名字节为 `UTF8(domain + LF) || JCS({verification_method,payload_digest,created_at,domain,audience,proof_purpose})`，字段集合固定且不含 `signature`。因此 proof role、domain、audience 与 payload digest 均受签名保护；实现不得只签 payload bytes 后让中间方替换 proof purpose。
 
 `subject_account_id` 使用 claim / credential 领域的角色名，但其类型是 canonical `AccountId`，不是裸 DID、Realm `ActorId`、Station 内部账号行号、组织人事 identifier、service DID 或资源 ID。非账号 handle 必须使用独立 schema，不得隐式扩展本字段。
 
@@ -248,7 +248,7 @@ DID-document digest 字段。
 
 `policy_snapshot` MUST 同样是 **`resolution_as_of` 时刻 Realm policy 的状态**，**不**是查询执行时的当前 policy。具体语义随用法分两支：
 
-- **实时渲染**：`resolution_as_of ≈ now`，`policy_snapshot` 即客户端当前可见的 `ak.realm.policy_bundle.handle_issuer_policies` 状态（issuer 顺序、域作用域与 authority class）。
+- **实时渲染**：`resolution_as_of ≈ now`，`policy_snapshot` 即客户端当前可见的 `realm_settings.policy_components.handle_issuer_policies` 状态（issuer 顺序、域作用域与 authority class）。
 - **历史 replay / audit**：取 `resolution_as_of` 时刻 Realm policy bundle event 链所定义的 `handle_issuer_policies`。如果 Realm 后来调整 policy（重排 entry、变更 trust 级别、加 / 删 issuer），replay MUST 使用**当时**的 policy 而不是现在的，否则同一历史显示在不同时刻复算会得到不同 primary handle，违反"as-of 复算可重复"原则。
 
 实现 SHOULD 通过 Realm policy event 的 append-only 链支撑 as-of policy 重建；缺少历史的实现 MUST NOT 用"当前 policy + 历史求值时点"组合复算，与 `claim_set_snapshot` 同款约束。无法构造 as-of policy snapshot 时，replay MUST fail closed。
@@ -261,7 +261,7 @@ DID-document digest 字段。
 
 - **生效时间下界**：在线 `claim_issue_valid` 和 `status_time_valid` 分别按 `ak.time_tolerance.handle_claim.v1`、`ak.time_tolerance.handle_status.v1` 核 `issued_at` 与 `evaluated_at` 相对 `resolution_as_of` 的未来上界。历史快照仍要求二者不晚于原截点，禁止回投。
 - **失效时间上界**：`c.claim.expires_at == null || c.claim.expires_at > resolution_as_of` MUST 成立；过期从时间派生，不产生 `expired` status。
-- **issuer trust + domain-authority filter**：`policy_snapshot.handle_issuer_policies[]` 的每个 entry MUST 是 `{issuer_id, authorized_handle_domains, issuer_class}`，其中 `issuer_id` 是 did_core_id，`authorized_handle_domains[]` 是该 issuer 可签发的 canonical A-label 域（精确域或 `*.<domain>` 子域模式），`issuer_class ∈ {domain_authority, delegated_issuer, directory_mirror}`。该数组的唯一 wire carrier 是 closed `ak.realm.policy_bundle` 的 `handle_issuer_policies` 成员。丢弃 issuer 未列入 policy、handle 的 `<domain>` 不在该 entry 授权域、或授权链无法回溯到该域权威根的 claim。该步是**强制前置**；v1 不接受无域作用域的裸 issuer 字符串作为 Realm handle policy。
+- **issuer trust + domain-authority filter**：`policy_snapshot.handle_issuer_policies[]` 的每个 entry MUST 是 `{issuer_id, authorized_handle_domains, issuer_class}`，其中 `issuer_id` 是 did_core_id，`authorized_handle_domains[]` 是该 issuer 可签发的 canonical A-label 域（精确域或 `*.<domain>` 子域模式），`issuer_class ∈ {domain_authority, delegated_issuer, directory_mirror}`。该数组的唯一 wire carrier 是 closed `ak.realm.settings.update` 的 `handle_issuer_policies` 成员。丢弃 issuer 未列入 policy、handle 的 `<domain>` 不在该 entry 授权域、或授权链无法回溯到该域权威根的 claim。该步是**强制前置**；v1 不接受无域作用域的裸 issuer 字符串作为 Realm handle policy。
 - **audience scope filter**：丢弃 `c.claim.audience` 为非 null 且与当前 context 互斥（例如 audience 限定为另一 Realm 或另一 service DID）的 claim。`c.claim.audience == null` 视为"无 audience 限制"，保留在候选集。
 
 **Step 1 — 优先级匹配**：在 Step 0 输出的候选集内，按以下优先级取第一个非空层：
@@ -899,7 +899,7 @@ Authorizing verifier MUST 经认证机密通道发出一次性私有 challenge �
 
 Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象。`proofs` MUST 是恰含一项的数组，该项只含必填的 `verification_method`、`created_at` 和裸 64 字节 Ed25519 `signature`。空数组、多项、镜像字段（即使相同）、`domain`、`purpose`、`jws` 或其它编码 MUST 拒绝。通用 Proof、Event 和 SessionGrant 不使用此专用形态。
 
-去掉整个 `proofs` 后对其余完整响应做 RFC 8785 JCS，再取 SHA-256，写作 `sha256:<小写十六进制>`，得到 `payload_digest`。`signature` MUST 是无填充 Base64URL 编码的 64 字节 Ed25519 裸签名，直接签署下列闭合对象的 RFC 8785 JCS 字节。`context` 固定为 `ak.agent_requested_scope_disclosure_proof.v1`，`verification_method`、`created_at` 来自唯一证明，其余除重算的摘要外均从响应主体逐字取得。不得另加 JOSE 头或域前缀。
+去掉整个 `proofs` 后对其余完整响应做 RFC 8785 JCS，再取 SHA-256，写作 `sha256:<小写十六进制>`，得到 `payload_digest`。`signature` MUST 是无填充 Base64URL 编码的 64 字节 Ed25519 裸签名，签署 `UTF8(context + LF)` 与下列闭合对象的 RFC 8785 JCS 字节的拼接。`context` 固定为 `ak.agent_requested_scope_disclosure_proof.v1`，`verification_method`、`created_at` 来自唯一证明，其余除重算的摘要外均从响应主体逐字取得。不得另加 JOSE 头或重复域前缀。
 
 ```text
 context, payload_digest, agent_id, controller_principal_id, verifier_id,

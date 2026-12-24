@@ -35,7 +35,7 @@ def coordinate(label, position):
 
 JOIN, CREATE = coordinate("current_agent_join", 6), coordinate("sidecar_create", 8)
 REQUEST = {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "realm_id": REALM,
-           "member_account_id": AGENT, "membership_commit_id": JOIN["commit_id"], "history_stream_ref": PARENT}
+           "member_account_id": AGENT, "membership_commit_id": JOIN["commit_id"]}
 
 
 def sign_basis(value):
@@ -51,8 +51,7 @@ def signed_basis():
     row = {"selector": {"kind": "member_state", "actor_id": {"kind": "account", "account_id": AGENT}},
            "revision": {key: JOIN[key] for key in ("commit_id","stream_position")},
            "value": {"membership": "join"}}
-    return sign_basis({"realm_id": REALM, "governance_generation": "0", "snapshot_kind": "stream_history",
-        "history_basis": {"account_id": AGENT, "stream_ref": PARENT, "accepted_dependency_refs": [JOIN]},
+    return sign_basis({"realm_id": REALM, "governance_generation": "0",
         "visible_stream_heads": [{"stream_ref": PARENT, "stream_position": 8, "commit_id": anchor}],
         "current_state_entries": [row], "retention_and_history_floor": {"history_access": "since_join",
             "stream_floors": [{"stream_ref": PARENT, "oldest_position": 6}]},
@@ -67,21 +66,17 @@ def bound_floor(snapshot, request, current_join):
         raise ValueError("fixture G signing method")
     verify_detached(manifest_of(snapshot), "signature", public_key(KEY_A_SEED), "ak.realm_snapshot_signature.v1")
     unsigned = {k: v for k, v in manifest_of(snapshot).items() if k not in ("snapshot_id", "signature")}
-    basis = snapshot.get("history_basis", {})
-    if (snapshot["snapshot_id"] != typed_id("realm_snapshot", unsigned) or snapshot["snapshot_kind"] != "stream_history"
+    if (snapshot["snapshot_id"] != typed_id("realm_snapshot", unsigned)
             or snapshot["realm_id"] != request["realm_id"] or snapshot["governance_generation"] != "0"
-            or basis.get("account_id") != request["member_account_id"]
-            or basis.get("stream_ref") != request["history_stream_ref"]
             or current_join["commit_id"] != request["membership_commit_id"]
-            or current_join not in basis.get("accepted_dependency_refs", [])):
+            or current_join["stream_ref"] != PARENT):
         raise ValueError("exact signed Account, join, target or tenure")
     member = {"kind": "member_state", "actor_id": {"kind": "account", "account_id": request["member_account_id"]}}
     matching = [r for r in snapshot["current_state_entries"] if r["selector"] == member]
     if (len(matching) != 1 or matching[0]["value"]["membership"] != "join"
-            or basis["stream_ref"] != current_join["stream_ref"]
             or matching[0]["revision"] != {k: current_join[k] for k in ("commit_id", "stream_position")}):
         raise ValueError("complete current membership dependency")
-    target = basis["stream_ref"]
+    target = current_join["stream_ref"]
     heads = [h for h in snapshot["visible_stream_heads"] if h["stream_ref"] == target]
     floors = [f for f in snapshot["retention_and_history_floor"]["stream_floors"] if f["stream_ref"] == target]
     if (len(heads) != 1 or len(floors) != 1 or heads[0]["stream_position"] < current_join["stream_position"]
@@ -102,10 +97,9 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
             bound_floor(signed_basis(), REQUEST | {"membership_commit_id": joined["commit_id"]}, joined)
 
     def test_resigned_wrong_agent_stream_tenure_or_incomplete_membership_rejected(self):
-        for change in (lambda q: q["history_basis"].update(account_id=CONTROLLER),
-                       lambda q: q["history_basis"].update(stream_ref=STREAM),
+        for change in (lambda q: q["current_state_entries"][0]["selector"]["actor_id"].update(account_id=CONTROLLER),
+                       lambda q: q["visible_stream_heads"][0].update(stream_ref=STREAM),
                        lambda q: q.update(governance_generation="1"),
-                       lambda q: q["history_basis"].update(accepted_dependency_refs=[CREATE]),
                        lambda q: q["current_state_entries"].pop(0),
                        lambda q: q["retention_and_history_floor"]["stream_floors"][0].update(oldest_position=9)):
             q = signed_basis()
@@ -134,8 +128,6 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
 class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
     def test_create_reference_and_interval_inventory(self):
         snapshot = signed_basis()
-        basis = snapshot["history_basis"]
-        basis.update(stream_ref=STREAM, accepted_dependency_refs=[])
         snapshot["visible_stream_heads"][0]["stream_ref"] = STREAM
         floor = snapshot["retention_and_history_floor"]["stream_floors"][0]
         floor["stream_ref"] = STREAM
@@ -143,21 +135,19 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
         snapshot["current_state_entries"] = [{
             "selector": {"kind": "sidecar", "realm_id": SIDECAR},
             "revision": {"commit_id": CREATE["commit_id"], "stream_position": 0},
-            "value": {"encryption_mode": "mls_required",
+            "value": {
                       "source_realm_id": typed_id("realm", {"fixture": "source_project"}),
                       "controller_account_id": CONTROLLER, "state": "active",
                       "created_at": snapshot["created_at"]},
         }]
         for account, first_position in ((AGENT, 6), (CONTROLLER, 0)):
             with self.subTest(account=account):
-                basis["account_id"] = account
                 floor["oldest_position"] = first_position
                 validate_checkpoint(sign_basis(copy.deepcopy(snapshot)), lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
 
 
 def content_exchange():
     request = dict(REQUEST)
-    del request["history_stream_ref"]
     request["content_intent"] = {
         "controller_account_id": CONTROLLER,
         "controller_membership_commit_id": CREATE["commit_id"],
@@ -205,30 +195,9 @@ class OwnedAgentWireTest(unittest.TestCase):
         validator.validate(private)
         self.assertFalse(validator.is_valid({**private, "sidecar_backup_strategy": "unknown"}))
 
-    def test_project_resume_candidate_and_signed_revision(self):
-        candidate = schema_validator(ARTIFACTS / "schemas/agent-operations.schema.json",
-                                     "#/$defs/sidecar_project_resume_view")
-        confirm = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json",
-                                   "#/$defs/sidecar_audience_confirm_payload")
-        base = dict(domain="ak.sidecar.participant_authority.v1", realm_id=SIDECAR,
-                    source_realm_id=REALM, controller_account_id=CONTROLLER)
-        project = dict(base, sidecar_kind="project", controller_join_event_id=JOIN["event_id"], desired_agents=[])
-        solo = dict(base, sidecar_kind="solo", solo_intent_event_id=CREATE["event_id"])
-        payload = dict(participant_authority=project,
-                       encryption_mode="mls_required", genesis_event_id=CREATE["event_id"],
-                       expected_audience_revision="3")
-        view = dict(payload, solo_intent_event_id=CREATE["event_id"])
-        candidate.validate(view)
-        confirm.validate(payload)
-        confirm.validate(dict(payload, participant_authority=solo, epoch="2"))
-        self.assertFalse(confirm.is_valid(view))
-        self.assertFalse(confirm.is_valid(dict(payload, epoch="2")))
-        self.assertFalse(candidate.is_valid(dict(view, participant_authority=solo)))
-        self.assertFalse(candidate.is_valid(dict(view, encryption_mode="plaintext_allowed")))
-        for validator, value in ((candidate, view), (confirm, payload)):
-            self.assertFalse(validator.is_valid(dict(value, expected_audience_revision=3)))
-            self.assertFalse(validator.is_valid({k: v for k, v in value.items()
-                                                 if k != "expected_audience_revision"}))
+    def test_private_view_requires_a_live_mls_context(self):
+        schema = json.loads((ARTIFACTS / "schemas/agent-operations.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("mls_context", schema["$defs"]["sidecar_view"]["required"])
 
     def test_owner_replaces_the_complete_agent_permission(self):
         check = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json", "#/$defs/sidecar_permission_set_payload")
@@ -243,7 +212,7 @@ class OwnedAgentWireTest(unittest.TestCase):
                                      "#/$defs/peer_bootstrap_request_body")
         request, single = content_exchange()
         validator.validate(request)
-        self.assertFalse(validator.is_valid({**request, "history_stream_ref": STREAM}))
+        self.assertFalse(validator.is_valid({**request, "unknown_selector": STREAM}))
         for member in request["content_intent"]:
             partial = copy.deepcopy(request)
             del partial["content_intent"][member]
@@ -275,12 +244,7 @@ class OwnedAgentWireTest(unittest.TestCase):
                         and value["realm_id"] == PARENT["realm_id"])
             for overrides in ({"effective_scope": dict(STREAM)}, {"backup_root_context": {}}):
                 self.assertFalse(project_admits(dict(body, content_intent=dict(body["content_intent"], **overrides))))
-        selector = dict(REQUEST, history_stream_ref=PARENT)
-        validator = schema_validator(schema, "#/$defs/peer_bootstrap_request_body")
-        validator.validate(selector)
-        private = dict(selector, history_stream_ref=STREAM)
-        validator.validate(private)
-        self.assertNotEqual(private["history_stream_ref"]["realm_id"], private["realm_id"])
+        schema_validator(schema, "#/$defs/peer_bootstrap_request_body").validate(REQUEST)
 
     def test_first_writer_sidecar_packet_is_single_root_and_agent_signed(self):
         packet = json.loads((ARTIFACTS / "fixtures/content-history-fixture.json").read_text("utf-8"))["root_backup"]["envelope"]

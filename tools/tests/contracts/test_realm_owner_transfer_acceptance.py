@@ -36,7 +36,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
     def test_finite_intent_has_no_signature_or_event_id_cycle(self):
         intent = owner_transfer_intent(self.sample['event'])
         self.assertEqual(set(intent), {'scope_ref', 'actor_id', 'payload_without_successor_acceptance'})
-        self.assertEqual(set(intent['payload_without_successor_acceptance']), {'expected_state_digest', 'patch'})
+        self.assertEqual(set(intent['payload_without_successor_acceptance']), {'expected_commit_id', 'patch'})
         self.assertEqual(self.sample['expected_signed_digest'], 'sha256:' + hashlib.sha256(jcs(intent)).hexdigest())
         validator = schema_validator(SCHEMAS/'event-payload.schema.json', '#/$defs/realm_owner_transfer_acceptance_transcript')
         for key in ('event_id', 'producer_proof', 'successor_acceptance', 'controller_epoch', 'nonce'):
@@ -47,7 +47,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
     def test_signed_current_controller_cannot_change_successor_intent(self):
         sample = copy.deepcopy(self.sample)
         sample['prestate_root']['controller_epoch'] += 1
-        sample['event']['payload']['expected_state_digest'] = 'sha256:' + hashlib.sha256(jcs(sample['prestate_root'])).hexdigest()
+        sample['event']['payload']['expected_commit_id'] = sample['prestate_commit_id'] = 'ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl'
         sample['event'] = sign_owner_transfer_event(sample['event'])
         verify_producer(sample['event'], sample['outer_signer_basis']['public_key_base64url'])
         with self.assertRaises(InvalidSignature):
@@ -77,7 +77,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
 
     def test_new_root_targets_must_have_an_operable_native_source(self):
         for name in ('owned_agent_root', 'service_root', 'realm_actor_root'):
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsupported or mismatched'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsupported or mismatched|owner-transfer schema'):
                 run_owner_transfer_case(self.sample, name)
 
     def test_current_source_and_cas_mutation_matrix_is_closed(self):

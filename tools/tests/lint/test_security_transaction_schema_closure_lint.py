@@ -63,124 +63,14 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
     def test_current_schema_is_closed(self) -> None:
         self.assertEqual(self._lint(), [])
 
-    def test_accepted_prefix_cardinality_drift_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["security_rotation_accepted_steps"]["maxItems"] = 6
+    def test_approval_requires_all_bindings(self):
+        for field in ("revoke_event_id", "device_generation", "authorizing_device_id", "expires_at", "signature"):
+            with self.subTest(field=field):
+                errors = self._lint(lambda doc: doc["$defs"]["device_revoke_approval"]["required"].remove(field))
+                self.assertTrue(any("device revoke approval" in error for error in errors))
 
-        errors = self._lint(mutate)
-        self.assertTrue(
-            any("maxItems must equal step count" in error for error in errors),
-            errors,
-        )
-
-    def test_per_step_accepted_wrapper_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["accepted_revoke"] = {
-                "$ref": "#/$defs/accepted_step"
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(
-            any("per-step accepted wrapper" in error for error in errors),
-            errors,
-        )
-
-    def test_redundant_accepted_output_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["accepted_step"]["properties"]["output_digest"] = {
-                "$ref": "#/$defs/digest"
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("only acceptor and accepted_at" in error for error in errors), errors)
-
-    def test_open_backup_material_wrapper_fails(self) -> None:
-        def mutate(schema) -> None:
-            plan = schema["$defs"]["backup_rotation_plan"]
-            plan["properties"]["encrypted_backup_material"] = {
-                "$ref": "./recovery-authority.schema.json#/$defs/canonical_public_material"
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("only binding, envelopes and active unit" in error for error in errors), errors)
-
-    def test_resource_derived_next_step_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["security_rotation_transaction"]["properties"]["next_required_step"] = {"type": "string"}
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("derived next_required_step" in error for error in errors), errors)
-
-    def test_reintroduced_wire_state_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["security_rotation_transaction"]["properties"]["state"] = {
-                "enum": ["pending", "running", "completed", "aborted", "expired"]
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(
-            any("derived state" in error for error in errors),
-            errors,
-        )
-
-    def test_create_caller_plan_digest_fails(self) -> None:
-        def mutate(schema) -> None:
-            create = schema["$defs"]["recovery_create_request_body"]
-            create["properties"]["prepared_plan_digest"] = {"$ref": "#/$defs/digest"}
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("caller-supplied prepared_plan_digest" in error for error in errors), errors)
-
-    def test_continue_derived_step_fails(self) -> None:
-        def mutate(schema) -> None:
-            request = schema["$defs"]["security_transaction_continue_request_body"]
-            request["properties"]["expected_next_step"] = {"type": "string"}
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("derived expected_next_step" in error for error in errors), errors)
-
-    def test_continue_must_require_aa_rotation_approval(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["security_transaction_continue_request_body"]["required"].remove("aa_rotation_approval")
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("aa_rotation_approval" in error for error in errors), errors)
-
-    def test_continue_retired_client_attestation_fails(self) -> None:
-        def mutate(schema) -> None:
-            request = schema["$defs"]["security_transaction_continue_request_body"]
-            request["properties"]["client_attestation"] = {"type": "object"}
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("aa_rotation_approval" in error for error in errors), errors)
-
-    def test_orphan_prepared_material_fails(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["prepared_orphan_probe"] = {
-                "type": "object",
-                "additionalProperties": False,
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("orphan prepared material" in error for error in errors), errors)
-
-    def test_prepared_event_unit_mirror_fails(self) -> None:
-        def mutate(schema) -> None:
-            unit = schema["$defs"]["prepared_event_unit"]
-            unit["properties"]["destination_id"] = {"type": "string"}
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("define only request and request_digest" in error for error in errors), errors)
-
-    def test_retired_local_commit_wrapper_cannot_return(self) -> None:
-        def mutate(schema):
-            schema["$defs"]["client_step_attestation"] = {"type": "object"}
-        self.assertTrue(any("retired 5th-step" in error for error in self._lint(mutate)))
-
-    def test_retired_local_commit_digest_cannot_return(self) -> None:
-        def mutate(schema):
-            schema["$defs"]["security_rotation_plan"]["properties"]["local_commit_digest"] = {"$ref": "#/$defs/sha256_digest"}
-        self.assertTrue(any("local_commit_digest" in error for error in self._lint(mutate)))
+    def test_closed_result(self):
+        self.assertTrue(self._lint(lambda doc: doc["oneOf"].append({})))
 
     def test_recovery_create_cannot_drop_receipt(self) -> None:
         def mutate(schema):
@@ -207,19 +97,3 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
             fixture["single_submit_recovery_kat"]["expected_outcome"]["completion_attestation"]["new_device_generation"] += 1
         self.assertTrue(any("output mismatch" in error for error in self._lint(fixture_mutation=mutate)))
 
-    def test_non_plan_reference_does_not_hide_orphan_prepared_material(self) -> None:
-        def mutate(schema) -> None:
-            schema["$defs"]["prepared_orphan_probe"] = {
-                "type": "object",
-                "additionalProperties": False,
-            }
-            schema["$defs"]["non_plan_probe"] = {
-                "$ref": "#/$defs/prepared_orphan_probe"
-            }
-
-        errors = self._lint(mutate)
-        self.assertTrue(any("orphan prepared material" in error for error in errors), errors)
-
-
-if __name__ == "__main__":
-    unittest.main()

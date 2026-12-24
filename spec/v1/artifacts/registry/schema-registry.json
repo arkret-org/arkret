@@ -292,18 +292,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.backup_series_erase_confirmation.v1",
-      "file": "schemas/keys-operations.schema.json",
-      "fragment": "#/$defs/backup_series_erase_confirmation",
-      "status": "active",
-      "description": "Closed request/response DTO bundle for ak.self.keys.read.lookup.v1, ak.peer.keys.read.lookup.v1, and key backup put/list/delete/unlock operations.",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "schemas/keys-operations.schema.json#/$defs/backup_series_erase_confirmation",
-        "normative_ref": "zh/identity/security-transactions.md#3-securityrotationtransaction"
-      }
-    },
-    {
       "schema_id": "ak.schema.blob.v1",
       "file": "schemas/blob.schema.json"
     },
@@ -544,7 +532,7 @@
       "schema_id": "ak.schema.device_revocation_state.v1",
       "file": "schemas/device-revocation-state.schema.json",
       "status": "active",
-      "description": "Authority-commit-owned durable state for ak.device.revoke security transactions: exact authority/device/generation binding, universal revocation_pending gates, terminal command-result release, fault retention and consecutive same-stream StreamCommit finality."
+      "description": "Authority-commit-owned durable state for ak.device.revoke security transactions: exact authority/device/generation binding, universal revoked gates, terminal command-result release, fault retention and consecutive same-stream StreamCommit finality."
     },
     {
       "schema_id": "ak.schema.did_binding_contracts.v1",
@@ -1546,7 +1534,7 @@
       "schema_id": "ak.schema.security_transaction.v1",
       "file": "schemas/security-transaction.schema.json",
       "status": "active",
-      "description": "Single-submit Recovery success or durable multi-step SecurityRotation resource."
+      "description": "Single-submit Recovery completion."
     },
     {
       "schema_id": "ak.schema.service_describe.v1",

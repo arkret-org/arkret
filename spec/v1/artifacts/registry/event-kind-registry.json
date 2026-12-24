@@ -13,17 +13,14 @@
     "registration_anchor": "Admitted only for self-principal PCR genesis: a purpose=principal_control ak.realm.create carrying neither executed_by nor authorization_ref. The create carries no DID-inception Event reference, because DID inception is method-native material and not an Arkret Event. Registration-time DID control evidence is the frozen typed principal_registration_anchor carried by the genesis submission: the verifier rebuilds the registration-time DID, terminal version / history head, normalized DID Document and then-active update key from that one anchor, recomputes SHA-256 over its RFC 8785 JCS bytes and requires the result to equal the selected registration control proof registration_anchor_digest. It validates the branch-specific historical adapter/method evidence (accepted_at for identity_creation or validated_at for published_did) and project(did)=actor_id; current DID state after registration is irrelevant. The selector only routes to this verifier and proves no authorization: a create that reaches it without the complete ordered genesis unit, anchor and durable private genesis evidence and signed Station commits is still rejected with zero writes.",
     "pcr_recovery": "Admitted only for ak.device.reanchor under the account-local lineage's accepted PCR recovery policy/session and monotonic generation CAS. did_root is merely one optional policy-enabled factor. A current DID proof without the matching account-local lineage and policy cannot enter this class.",
     "direct_conversation_agent_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_agent_provision pointing to an accepted ak.agent.provision Event. Used solely for the controller-to-own-Agent Direct Conversation branch, which has no Contact round. The verifier cross-binds participants to exactly that controller and Agent, requires the Direct Conversation profile rather than a PCR profile, checks the controller binding is current, and fixes founder = controller so the Agent runtime key never needs Direct Conversation founding scope. This role is structurally exclusive with direct_conversation_contact_round and with the Agent PCR agent_provision role.",
-    "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder; glare branch: the full signed request Event author ActorId referenced by requests[0], never the Station receipt issuer_id; requests MUST be strictly ascending by the complete request_event_id wire string UTF-8 unsigned bytes, with duplicate Event refs rejected regardless of receipt digest and no receiver-side sorting or deduplication), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 4 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
+    "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 4 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
     "self_authored_proof": "Admitted by a proof bound to the subject principal's identity: either the subject's DID-bound signature / proof of possession, or a currently valid delegated-control proof whose authorization_ref is bound by the subject DID Document. Reducer MUST verify actor == subject, executed_by/authorization_ref when delegated, a fresh replay-protected proof, and that the accepted-at delegation purpose/scope explicitly covers the target event kind, resource and operation; mere presence of a DID-bound delegation is never sufficient. No Realm capability grant is consulted. Fail-closed: missing, stale, unbound, purpose-inapplicable or scope-inapplicable proof MUST be rejected.",
     "sidecar_account_self_authored_proof": "Admitted only when Event actor_id is the account branch and its complete AccountId is the authenticated controller account. The reducer derives controller_account_id byte-for-byte from actor_id.account_id, uses (controller_account_id, source_realm_id) as the singleton key, and rejects the service actor branch with sidecar_create_denied before revealing existence. The same exact AccountId binds Sidecar membership, MLS genesis and participant authority; principal-only equality is forbidden.",
     "service_attested": "Written by a protocol service component (Auth/Gate server, Events node, applet host, agent runtime) under its service-ID attestation as part of operating the protocol. Reducer MUST verify the issuing service's authority and its binding to the subject/scope; not a user capability. Fail-closed.",
     "agent_controller_self_authored_proof": "Only a current active controller account may sign a Realm-scoped ak.agent.interaction.set or ak.agent.action_approve for its exact active member Agent. Author and authenticated account must match the current full controller AccountId in both components; current provision/accountability, Agent and controller membership generation, device authorization and Realm stream binding are checked before any effects. interaction.set additionally checks its payload controller AccountId and expected_commit_id CAS. action_approve additionally binds the accepted immutable request or draft, exact Agent, target Realm, proposed action, target descriptor and complete approved_event_id, checks covering committed_at <= expires_at, and allocates its controller nonce atomically. Service authors, Agent self-writes, administrators and executed_by delegation cannot substitute. No capability grants authority for this class; the target Event independently retains all capability and grant/governance approval requirements. See models/agent-interaction.md section 1 and authz/constraint-schema.md section 9.2.6.",
     "capability_or_owned_agent": "Ordinary capability admission remains required except for ak.capability.grant with the sole closed owned_agent source, or ak.capability.revoke of that source by its original issuer/controller. The source grants only explicitly registered terminal actions; exact account ownership/membership, current controller ceiling, global/key bounds and Agent policy are mandatory. Revoke needs no action authority, active join or runtime, but requires original issuer proof, signing eligibility and exact target CAS. Administrators and other targets use ordinary capability admission. See zh/authz/owned-agent-authority.md.",
-    "realm_actor_creation": "Service-signed Realm actor creation, independent candidate DID controller proof, exact creation_scope installation and Bot provision capability, applicable approval, immutable Applet provenance and atomic identity/request quota fence. Scope is realm_control, never a new PCR. Invalid method-native evidence fails identity_method_evidence_invalid with zero effects.",
-    "realm_actor_control": "Current complete Realm actor controller method, exact private stream and immutable Applet binding. No Device or Service substitution, executed_by or envelope authorization_ref. Kind-specific CAS, status, installation and management permission checks remain required. Governance status uses its separate capability branch.",
-    "realm_actor_recovery": "Current manager Service, complete target Realm actor, enabled accepted recovery policy, exact manager/policy/control/status/generation CAS, native pre-rotation and independent new control PoP. Only recovery.begin/control.reset in realm_control; no business grant, Device, Account or generic Service substitution. Prepare fences old devices; finish checks published exact native evidence. No per-reset human approval.",
-    "realm_actor_backup": "Only actual current manager Service for ak.key_backup.active_series with payload.actor_id.kind=realm, exact applet_id and realm_control. Require accepted registration/current manager, original manager/recovery/recipient refs, known exact same-Realm business scope, pending=null, both status gates not retired, Realm nonterminal and scoped pointer CAS under the same actor namespace lock. Owner/governance paused and identity recovery disabled remain allowed. No active business installation, business grant, authorization_ref or executed_by. This standing maintenance role grants no Device PUT, ordinary business or other Service authority.",
-    "sidecar_active_endpoint_proof": "Actual invited owned Agent account and exact active runtime prove possession and current admission on this single plaintext Sidecar. No service delegation."
+    "realm_actor_creation": "Current installed Applet Service original signature, exact creation grant and approval, endpoint possession proofs and unique creation identity.",
+    "realm_actor_control": "Current installed Applet Service original signature, exact Bot prestate CAS and live status gates. Transfer additionally requires governance permission and new service acceptance."
   },
   "admission_predicate_contract": {
     "closed_world": true,
@@ -420,102 +417,6 @@
             }
           }
         }
-      },
-      {
-        "derivation_id": "ak.current_key.realm_actor_key_backup_active_series.v1",
-        "state_family": "realm_actor_key_backup_active_series",
-        "api_name": "derive_realm_actor_key_backup_active_series_current_key",
-        "parameters": [
-          {
-            "name": "realm_actor_id",
-            "value_shape": "RealmActorId"
-          },
-          {
-            "name": "effective_scope",
-            "value_shape": "ScopeRef"
-          },
-          {
-            "name": "backup_kind",
-            "value_shape": "BackupKind"
-          }
-        ],
-        "domain": "ak.current_key.realm_actor_key_backup_active_series.v1",
-        "components": [
-          {
-            "parameter": "realm_actor_id",
-            "normalization": "rfc8785_jcs_value",
-            "registry_sources": [
-              "payload.actor_id.realm_actor_id"
-            ]
-          },
-          {
-            "parameter": "effective_scope",
-            "normalization": "rfc8785_jcs_value",
-            "registry_sources": [
-              "payload.effective_scope"
-            ]
-          },
-          {
-            "parameter": "backup_kind",
-            "normalization": "wire_scalar",
-            "registry_sources": [
-              "payload.backup_kind"
-            ]
-          }
-        ],
-        "kat": {
-          "arguments": {
-            "realm_actor_id": {
-              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
-              "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
-            },
-            "effective_scope": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
-            },
-            "backup_kind": "secret_storage"
-          },
-          "normalized_components": [
-            {
-              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
-              "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
-            },
-            {
-              "kind": "realm",
-              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
-            },
-            "secret_storage"
-          ],
-          "preimage_utf8": "ak.current_key.realm_actor_key_backup_active_series.v1\n[{\"principal_id\":\"ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey\",\"realm_id\":\"ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\"},{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\"},\"secret_storage\"]",
-          "expected_output": "C5BfDnU50o9K3y3QtSpqlkH1KhpzZXCWGmBBGHace7M",
-          "negative_cases": {
-            "reordered_components": {
-              "expected_output": "_s8nQWewqgME7vXrARZf-bKZkSA5lMxRgKa1uNXWPeI"
-            },
-            "wrong_family_domain": {
-              "domain": "ak.current_key.wrong_family.v1",
-              "expected_output": "YnsQTD_HOQNFGs7hJRGym3_NRCMIYAqIfdPoB-Zc47A"
-            },
-            "extra_component": {
-              "disposition": "reject_before_hash"
-            },
-            "type_mismatch": {
-              "disposition": "reject_before_hash"
-            },
-            "wrong_actor_kind": {
-              "disposition": "reject_before_hash"
-            },
-            "cross_realm_scope": {
-              "disposition": "reject_before_hash"
-            },
-            "scope_omitted": {
-              "disposition": "reject_before_hash"
-            },
-            "unsupported_sidecar": {
-              "disposition": "reject_before_hash"
-            }
-          }
-        }
       }
     ]
   },
@@ -526,7 +427,7 @@
     "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_id, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a StreamCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 110 of the 118 reducer_input kinds declare it; the remaining 8 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 90 of the 96 reducer_input kinds declare it; the remaining 6 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
     "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering.",
@@ -574,27 +475,6 @@
         [
           "paused",
           "deactivated"
-        ]
-      ]
-    },
-    "realm_history_access": {
-      "axis": "history_access",
-      "states": [
-        "since_join",
-        "all_history_for_current_members"
-      ],
-      "initial_states": [
-        "since_join",
-        "all_history_for_current_members"
-      ],
-      "terminal_states": [
-        "since_join"
-      ],
-      "idempotent_replay": "same_event_identity_replay_noop",
-      "allowed_transitions": [
-        [
-          "all_history_for_current_members",
-          "since_join"
         ]
       ]
     },
@@ -750,16 +630,13 @@
     "ak.realm.governance_station.change": {
       "match": "always"
     },
-    "ak.realm.media_service": {
-      "match": "always"
-    },
     "ak.realm.owner.transfer": {
       "match": "always"
     },
-    "ak.realm.plaintext_visible_services": {
+    "ak.realm.settings.update": {
       "match": "always"
     },
-    "ak.realm.policy_bundle": {
+    "ak.realm.lifecycle.set": {
       "match": "always"
     }
   },
@@ -956,7 +833,9 @@
             ]
           },
           "for_each": {
-            "field": "payload.supersedes",
+            "source": "active_agent_authorizations",
+            "agent_field": "payload.agent_id",
+            "guard": "payload.expected_control_commit_id",
             "max_items": 256
           },
           "state_projection": {
@@ -968,7 +847,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1 fixes the order: the reducer MUST first project, for every payload.supersedes[] item, a remove of the observed canonical Event dot named by that item's authorized_event_id on the OLD key subject, and only then add the new authorization. So this is write_index 0 and the add below is write_index 1. The subject moves per item, which is why the selector reads item.key_id while the add reads payload.key_id; payload.supersedes is the exact complete active authorization set at expected_commit_id, bounded at 256 items, so the loop is closed rather than open. Removing the exact observed dot rather than the whole observed set is what makes same-key re-authorization and replacement supersede provable from the signed StreamCommit without a service-private key table."
+          "notes": "After checking the exact PCR control revision, enumerate the locked active authorization set in key_id and authorized_event_id byte order. Remove all observed authorization dots before adding the new authorization."
         },
         {
           "state_family": "agent_key",
@@ -1231,7 +1110,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "One private Strand control, authenticated ciphertext or audience-bound plaintext.",
+      "payload": "The controller submits an MLS-encrypted control. The decrypted encrypted_payload MUST validate against ak.schema.sidecar_exchange_control.v1 before applying the exchange transition.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_exchange_control_payload",
       "id_source": "reference",
       "effect_ownership": {
@@ -1973,7 +1852,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_accepted_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -1990,7 +1869,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_rejected_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2007,7 +1886,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_requested_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2023,7 +1902,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_scope_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2039,7 +1918,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_tombstoned_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2054,7 +1933,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
+      "admission": "self_authored_proof",
       "payload": "Device authorization",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_payload",
       "state_writes": [
@@ -2143,12 +2022,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_authorization_value",
-          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 endpoint_liveness_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "account"
-          }
+          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revoked to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 endpoint_liveness_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_commit_id freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account."
         },
         {
           "state_family": "device_generation",
@@ -2171,108 +2045,13 @@
             }
           },
           "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "Only ordinary Human registration_anchor initializes its existing PCR generation. Realm actors initialize their separate generation at ak.realm.actor.create."
-        },
-        {
-          "state_family": "realm_actor_device_authorization",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              },
-              "payload.device_id"
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "device_public_key_did",
-                  "field": "payload.device_public_key_did"
-                },
-                {
-                  "name": "hpke_key",
-                  "field": "payload.hpke_key"
-                },
-                {
-                  "name": "algorithms",
-                  "field": "payload.algorithms"
-                },
-                {
-                  "name": "device_key_algorithm",
-                  "field": "payload.device_key_algorithm"
-                },
-                {
-                  "name": "authorized_by",
-                  "field": "payload.authorized_by"
-                },
-                {
-                  "name": "authorization_binding_kind",
-                  "field": "payload.authorization_binding_kind"
-                },
-                {
-                  "name": "authorized_device_generation",
-                  "field": "payload.authorized_device_generation"
-                },
-                {
-                  "name": "not_before",
-                  "field": "payload.not_before"
-                },
-                {
-                  "name": "expires_at",
-                  "field": "payload.expires_at"
-                },
-                {
-                  "name": "scopes",
-                  "field": "payload.scopes"
-                },
-                {
-                  "name": "applet_id",
-                  "field": "payload.applet_id"
-                },
-                {
-                  "name": "device_signature",
-                  "field": "payload.device_signature"
-                },
-                {
-                  "name": "device_authorize_event_id",
-                  "envelope_field": "event_id"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_device_authorization_value",
-          "notes": "Realm actor and DeviceId key, private control stream, finite scope/action list and exact accepted authorization EventId. See extensions/realm-actors.md section 5.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "realm"
-          }
+          "notes": "Only ordinary Human registration_anchor initializes its existing PCR generation. Bot creation initializes control_generation at zero."
         }
       ],
       "id_source": "not_an_object_id",
       "effect_ownership": {
         "kind": "typed_state_writer"
-      },
-      "admission_variants": [
-        {
-          "when": {
-            "envelope_path": "scope_ref.kind",
-            "const": "realm_control"
-          },
-          "admission": "realm_actor_control"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "self_authored_proof"
-        }
-      ]
+      }
     },
     {
       "event_kind": "ak.device.push_route",
@@ -2339,84 +2118,14 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
-      "payload": "Device revocation. Every accepted proposal atomically persists a canonical EventCommitSubmissionAck and ak.schema.device_revocation_state.v1 revocation_pending record for the exact reducer-derived authority/device/generation. It is not eligible for the Ack-less self-principal PCR exception.",
+      "admission": "self_authored_proof",
+      "payload": "Atomic irreversible device revocation. Account admission consumes the exact single-use AA approval and records the terminal revocation fact.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/device_revoke_payload",
-      "state_writes": [
-        {
-          "state_family": "device_revocation_proposals",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              "payload.device_id"
-            ]
-          },
-          "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "account"
-          }
-        },
-        {
-          "state_family": "realm_actor_device_revocation_proposals",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              },
-              "payload.device_id"
-            ]
-          },
-          "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "realm"
-          }
-        }
-      ],
       "id_source": "not_an_object_id",
       "effect_ownership": {
-        "kind": "typed_state_writer"
-      },
-      "admission_variants": [
-        {
-          "when": {
-            "envelope_path": "scope_ref.kind",
-            "const": "realm_control"
-          },
-          "admission": "realm_actor_control"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "self_authored_proof"
-        }
-      ]
+        "kind": "durable_fact_no_current_projection",
+        "defined_in": "zh/crypto-media/device-lifecycle.md"
+      }
     },
     {
       "event_kind": "ak.identity.accountability_grant",
@@ -2890,7 +2599,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{stream_commit_id,device_generation}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
+      "payload": "Account active series pointer with atomic revision and source_commit_ref {stream_commit_id, device_generation}. Reject source_ref and full CommittedEventRef.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2916,86 +2625,18 @@
             }
           },
           "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.actor_id.kind",
-            "const": "account"
-          }
-        },
-        {
-          "state_family": "realm_actor_key_backup_active_series",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id.realm_actor_id"
-              },
-              {
-                "kind": "canonical_json",
-                "field": "payload.effective_scope"
-              },
-              "payload.backup_kind"
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "active_series_id",
-                  "field": "payload.active_series_id"
-                },
-                {
-                  "name": "series_pointer_revision",
-                  "field": "payload.series_pointer_revision"
-                },
-                {
-                  "name": "manager_ref",
-                  "field": "payload.manager_ref"
-                },
-                {
-                  "name": "recovery_ref",
-                  "field": "payload.recovery_ref"
-                },
-                {
-                  "name": "recipient_ref",
-                  "field": "payload.recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_key_backup_active_series_value",
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.actor_id.kind",
-            "const": "realm"
-          },
-          "notes": "Only exact current manager Service in realm_control; no Device publication grant, PCR source anchor or recovery-enabled business gate. Prior accepted manager/recovery/recipient refs precede this Event. Version is per full actor/exact scope/class; first1 then current+1, rejecting fork/gap/replay mutation. No source self Event/Commit ID is carried in the signed record. Standing manager maintenance permits owner/governance paused and identity recovery disabled, with pending=null, both statuses not retired and Realm nonterminal. It requires accepted registration/current manager, known exact scope and original recipient refs/CAS, never active business install/grant. Device PUT remains separately subject to active business/install/consent gates. Current value is only the registered five-field typed projection; full record, previous series IDs and signatures remain exclusively in authorized immutable originals. Device current never expands payload or derives original source selectors from it."
+          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer."
         }
       ],
       "admission_variants": [
         {
           "when": {
             "payload_path": "actor_id.kind",
-            "const": "realm",
+            "const": "account",
             "top_level_fields_absent": [
-              "executed_by",
-              "authorization_ref"
+              "authorization_ref",
+              "executed_by"
             ]
-          },
-          "admission": "realm_actor_backup"
-        },
-        {
-          "when": {
-            "top_level_fields_absent": [
-              "executed_by",
-              "authorization_ref"
-            ],
-            "payload_path": "actor_id.kind",
-            "not_const": "realm"
           },
           "admission": "self_authored_proof"
         },
@@ -3015,7 +2656,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.actor_profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_state_digest guard retains reducer semantics: when expected_state_digest does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
+      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.actor_profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_commit_id guard retains reducer semantics: when expected_commit_id does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -3044,7 +2685,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/member_identity_updates_value",
-          "notes": "sync/client-sync.md section 8.1. Realm scope plus member ActorId and segment select an append-only dot set of exact update payloads. Readers validate proofs and replacement edges, then fold replaces[] into the effective set; an invalid edge never removes its target. expected_state_digest, when present, must match that prestate or no add occurs."
+          "notes": "sync/client-sync.md section 8.1. Realm scope plus member ActorId and segment select an append-only dot set of exact update payloads. Readers validate proofs and replacement edges, then fold replaces[] into the effective set; an invalid edge never removes its target. expected_commit_id, when present, must match that prestate or no add occurs."
         }
       ]
     },
@@ -3773,7 +3414,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
+      "admission": "self_authored_proof",
       "payload": "Actor profile create Applet-managed public applet_interaction intent requires actual scope, subject signature, publish governance and applicable management approvals; all alternate creation/patch paths share the gate.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/actor_profile_create_payload",
       "id_source": "event_derived",
@@ -3813,108 +3454,12 @@
             }
           ],
           "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3. The selector carries no field because the profile id IS this create Event's own event_id retyped to ak:actor_profile:, which is why payload.object.id MUST be omitted. payload.object is the closed authoring region actor_profile_definition. principal_id and actor_kind are author input here and create-locked afterwards: no derivation can produce which principal a profile is for, so the create declares it under section 2.3's rule that it equals the submitter or an explicitly authorized target, and the patch surface is closed against both.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "account"
-          }
-        },
-        {
-          "state_family": "actor_profile",
-          "state_selector": {
-            "kind": "id:actor_profile"
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.object"
-            }
-          },
-          "derived_members": [
-            {
-              "name": "schema",
-              "derivation": "object_schema_identifier"
-            },
-            {
-              "name": "realm_id",
-              "derivation": "object_realm_binding"
-            },
-            {
-              "name": "created_at",
-              "derivation": "object_create_time"
-            },
-            {
-              "name": "updated_by",
-              "derivation": "object_update_actor"
-            },
-            {
-              "name": "updated_at",
-              "derivation": "object_update_time"
-            }
-          ],
-          "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3. The selector carries no field because the profile id IS this create Event's own event_id retyped to ak:actor_profile:, which is why payload.object.id MUST be omitted. payload.object is the closed authoring region actor_profile_definition. principal_id and actor_kind are author input here and create-locked afterwards: no derivation can produce which principal a profile is for, so the create declares it under section 2.3's rule that it equals the submitter or an explicitly authorized target, and the patch surface is closed against both.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "service"
-          }
-        },
-        {
-          "state_family": "realm_actor_profile",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "profile_id",
-                  "derivation": "realm_actor_profile_id"
-                },
-                {
-                  "name": "profile",
-                  "derivation": "realm_actor_profile_value"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_profile_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "realm"
-          }
+          "notes": "zh/discovery/profiles-presence.md section 2.3. The selector carries no field because the profile id IS this create Event's own event_id retyped to ak:actor_profile:, which is why payload.object.id MUST be omitted. payload.object is the closed authoring region actor_profile_definition. principal_id and actor_kind are author input here and create-locked afterwards: no derivation can produce which principal a profile is for, so the create declares it under section 2.3's rule that it equals the submitter or an explicitly authorized target, and the patch surface is closed against both."
         }
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      },
-      "admission_variants": [
-        {
-          "when": {
-            "envelope_path": "scope_ref.kind",
-            "const": "realm_control"
-          },
-          "admission": "realm_actor_control"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "self_authored_proof"
-        }
-      ]
+      }
     },
     {
       "event_kind": "ak.actor_profile.realm_override",
@@ -3947,7 +3492,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/actor_profile_realm_override_value",
-          "notes": "discovery/profiles-presence.md section 2.4. The result lives in envelope.scope_ref.realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_state_digest freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
+          "notes": "discovery/profiles-presence.md section 2.4. The result lives in envelope.scope_ref.realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_commit_id freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
         }
       ]
     },
@@ -3958,7 +3503,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "conditional",
+      "admission": "self_authored_proof",
       "payload": "Actor profile update; resolution and every resolution.* path are forbidden because the PCR resolution current state is the sole write authority for that materialized projection. Setting Applet managed applet_service_intent to public additionally requires current publish governance and management ApprovalSignature when configured; subject signature is unchanged. Applet-managed public applet_interaction intent requires actual scope, subject signature, publish governance and applicable management approvals; all alternate creation/patch paths share the gate.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/actor_profile_update_payload",
       "id_source": "reference",
@@ -4001,112 +3546,12 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "account"
-          }
-        },
-        {
-          "state_family": "actor_profile",
-          "state_selector": {
-            "kind": "id:actor_profile",
-            "field": "payload.actor_profile_id"
-          },
-          "state_projection": {
-            "kind": "apply_patch",
-            "patch": {
-              "field": "payload.patch"
-            },
-            "allowed_paths": [
-              "display_name",
-              "handle",
-              "agent_slug",
-              "avatar_blob_ref",
-              "accountable_principal_ids",
-              "profile_fields"
-            ]
-          },
-          "derived_members": [
-            {
-              "name": "updated_by",
-              "derivation": "object_update_actor"
-            },
-            {
-              "name": "updated_at",
-              "derivation": "object_update_time"
-            }
-          ],
-          "retained_members": [
-            "schema",
-            "realm_id",
-            "principal_id",
-            "actor_kind",
-            "created_at"
-          ],
-          "value_schema_ref": "schemas/actor-profile.schema.json",
-          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "service"
-          }
-        },
-        {
-          "state_family": "realm_actor_profile",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "profile_id",
-                  "derivation": "realm_actor_profile_id"
-                },
-                {
-                  "name": "profile",
-                  "derivation": "realm_actor_profile_value"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_profile_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "envelope.actor_id.kind",
-            "const": "realm"
-          }
+          "notes": "zh/discovery/profiles-presence.md section 2.3: the same family the create writes, selected by a payload.actor_profile_id that MUST equal the derived id byte for byte. The six allowed paths are the display members; every other member actor-profile.schema.json declares is either in universal_forbidden_patch_paths or in this object's own ban set, and the payload's propertyNames guard rejects all three object-specific ones before the reducer sees them."
         }
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      },
-      "admission_variants": [
-        {
-          "when": {
-            "envelope_path": "scope_ref.kind",
-            "const": "realm_control"
-          },
-          "admission": "realm_actor_control"
-        },
-        {
-          "when": {
-            "otherwise": true
-          },
-          "admission": "self_authored_proof"
-        }
-      ]
+      }
     },
     {
       "event_kind": "ak.reaction.add",
@@ -4202,115 +3647,23 @@
       }
     },
     {
-      "event_kind": "ak.realm.actor.control.reset",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "realm_actor_recovery",
-      "payload": "Realm actor control.reset; same-identity recovery and no business permission.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_control_reset_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "kind",
-                  "literal": "manager_native"
-                },
-                {
-                  "name": "enabled",
-                  "derivation": "realm_actor_recovery_enabled"
-                },
-                {
-                  "name": "pending",
-                  "literal": null
-                },
-                {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
-                },
-                {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects. Archive declaration/source is initialized by create, replaced only from accepted reset candidate or manager.change, and preserved by other recovery writers. enabled is not a business backup gate."
-        },
-        {
-          "state_family": "realm_actor_control",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "resolution",
-                  "derivation": "realm_actor_resolution_projection"
-                },
-                {
-                  "name": "control_method_kid",
-                  "derivation": "realm_actor_recovered_control_method"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_control_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.actor.control.update",
+      "event_kind": "ak.realm.actor.update",
       "category": "realm",
       "status": "active",
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot or managed bridge gateway control.update; private control stream only.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_control_update_payload",
+      "payload": "Installed Applet Service managed endpoint lifecycle on realm_control. Apply exact CAS and status/transfer authorization under the Bot lock.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_update_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
         {
-          "state_family": "realm_actor_control",
+          "state_family": "realm_actor_state",
           "state_selector": {
             "kind": "composite",
             "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
+              "payload.bot_id"
             ]
           },
           "state_projection": {
@@ -4319,18 +3672,42 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "resolution",
-                  "derivation": "realm_actor_resolution_projection"
+                  "name": "applet_id",
+                  "derivation": "bot_applet_id"
                 },
                 {
-                  "name": "control_method_kid",
-                  "field": "payload.next_control_method_kid"
+                  "name": "service_id",
+                  "derivation": "bot_service_id"
+                },
+                {
+                  "name": "registration_ref",
+                  "derivation": "bot_registration_ref"
+                },
+                {
+                  "name": "control_generation",
+                  "derivation": "bot_control_generation"
+                },
+                {
+                  "name": "owner_status",
+                  "derivation": "bot_owner_status"
+                },
+                {
+                  "name": "governance_status",
+                  "derivation": "bot_governance_status"
+                },
+                {
+                  "name": "active_endpoint_keys",
+                  "derivation": "bot_active_endpoint_keys"
+                },
+                {
+                  "name": "profile",
+                  "derivation": "bot_profile"
                 }
               ]
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_control_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_state_value",
+          "notes": "extensions/realm-actors.md §4. One CAS-protected row per Realm and event-derived Bot."
         }
       ],
       "effect_ownership": {
@@ -4345,20 +3722,14 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "realm_actor_creation",
-      "payload": "Realm-owned Applet Bot or managed bridge gateway create; private control stream only. First commit strictly before payload.expires_at, at most 86400000 ms from control signature; authoring deadline gates signing only. Authenticated, disclosure-authorized exact replay is read-only; conflicting candidate: duplicate_conflict.",
+      "payload": "Installed Applet Service managed endpoint lifecycle on realm_control. Apply exact CAS and status/transfer authorization under the Bot lock.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_create_payload",
-      "id_source": "not_an_object_id",
+      "id_source": "event_derived",
       "state_writes": [
         {
-          "state_family": "realm_actor_identity",
+          "state_family": "realm_actor_state",
           "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              }
-            ]
+            "kind": "id:bot"
           },
           "state_projection": {
             "kind": "set",
@@ -4367,570 +3738,47 @@
               "members": [
                 {
                   "name": "applet_id",
-                  "field": "payload.applet_id"
+                  "derivation": "bot_applet_id"
                 },
-                {
-                  "name": "actor_role",
-                  "field": "payload.actor_role"
-                },
-                {
-                  "name": "creation_service_id",
-                  "field": "payload.service_id"
-                },
-                {
-                  "name": "creation_ref",
-                  "derivation": "realm_actor_accepted_event_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_identity_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_control",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "resolution",
-                  "derivation": "realm_actor_resolution_projection"
-                },
-                {
-                  "name": "control_method_kid",
-                  "field": "payload.control_method_kid"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_control_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_manager",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
                 {
                   "name": "service_id",
-                  "field": "payload.service_id"
+                  "derivation": "bot_service_id"
                 },
                 {
                   "name": "registration_ref",
-                  "field": "payload.registration_ref"
+                  "derivation": "bot_registration_ref"
                 },
                 {
-                  "name": "binding_ref",
-                  "derivation": "realm_actor_accepted_event_ref"
+                  "name": "control_generation",
+                  "derivation": "bot_control_generation"
+                },
+                {
+                  "name": "owner_status",
+                  "derivation": "bot_owner_status"
+                },
+                {
+                  "name": "governance_status",
+                  "derivation": "bot_governance_status"
+                },
+                {
+                  "name": "active_endpoint_keys",
+                  "derivation": "bot_active_endpoint_keys"
+                },
+                {
+                  "name": "profile",
+                  "derivation": "bot_profile"
                 }
               ]
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_manager_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_device_generation",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "current_device_generation",
-                  "literal": 1
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_status",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              },
-              {
-                "kind": "literal",
-                "value": "governance"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "const": "active"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_status_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_status",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              },
-              {
-                "kind": "literal",
-                "value": "owner"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "const": "active"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_status_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "kind",
-                  "literal": "manager_native"
-                },
-                {
-                  "name": "enabled",
-                  "literal": true
-                },
-                {
-                  "name": "pending",
-                  "literal": null
-                },
-                {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
-                },
-                {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects. Archive declaration/source is initialized by create, replaced only from accepted reset candidate or manager.change, and preserved by other recovery writers. enabled is not a business backup gate."
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_state_value",
+          "notes": "extensions/realm-actors.md §4. One CAS-protected row per Realm and event-derived Bot."
         }
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.actor.devices.reset",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot or managed bridge gateway devices.reset; private control stream only.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_devices_reset_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_actor_device_generation",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "current_device_generation",
-                  "field": "payload.new_generation"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.actor.manager.change",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "realm_actor_control",
-      "payload": "Realm-owned Applet Bot or managed bridge gateway manager.change; private control stream only.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_manager_change_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_actor_manager",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "service_id",
-                  "field": "payload.new_service_id"
-                },
-                {
-                  "name": "registration_ref",
-                  "field": "payload.new_registration_event_id"
-                },
-                {
-                  "name": "binding_ref",
-                  "derivation": "realm_actor_accepted_event_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_manager_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_device_generation",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "current_device_generation",
-                  "field": "payload.new_generation"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_control",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "resolution",
-                  "derivation": "realm_actor_resolution_projection"
-                },
-                {
-                  "name": "control_method_kid",
-                  "derivation": "realm_actor_current_control_method"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_control_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects."
-        },
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "envelope.actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "kind",
-                  "literal": "manager_native"
-                },
-                {
-                  "name": "enabled",
-                  "derivation": "realm_actor_recovery_enabled"
-                },
-                {
-                  "name": "pending",
-                  "literal": null
-                },
-                {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
-                },
-                {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "Same actor lock and accepted manager change: retain recovery.enabled, cancel pending identity recovery, install the fresh accepted next_content_backup_recipient and this real accepting declaration ref. Require complete private handover, full locked inventory digest match and paused owner; no business recovery-enabled gate."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.actor.recovery.begin",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "realm_actor_recovery",
-      "payload": "Realm actor recovery.begin; same-identity recovery and no business permission.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_recovery_begin_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "kind",
-                  "literal": "manager_native"
-                },
-                {
-                  "name": "enabled",
-                  "derivation": "realm_actor_recovery_enabled"
-                },
-                {
-                  "name": "pending",
-                  "derivation": "realm_actor_recovery_pending"
-                },
-                {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
-                },
-                {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects. Archive declaration/source is initialized by create, replaced only from accepted reset candidate or manager.change, and preserved by other recovery writers. enabled is not a business backup gate."
-        },
-        {
-          "state_family": "realm_actor_status",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              },
-              {
-                "kind": "literal",
-                "value": "owner"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "const": "paused"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_status_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects."
-        },
-        {
-          "state_family": "realm_actor_device_generation",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "current_device_generation",
-                  "field": "payload.new_generation"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.actor.recovery.set",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "capability_gated",
-      "payload": "Realm actor recovery.set; same-identity recovery and no business permission.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_recovery_set_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "kind",
-                  "literal": "manager_native"
-                },
-                {
-                  "name": "enabled",
-                  "field": "payload.enabled"
-                },
-                {
-                  "name": "pending",
-                  "literal": null
-                },
-                {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
-                },
-                {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects. Archive declaration/source is initialized by create, replaced only from accepted reset candidate or manager.change, and preserved by other recovery writers. enabled is not a business backup gate."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
+      },
+      "id_kind": "bot"
     },
     {
       "event_kind": "ak.realm.actor.status.set",
@@ -4940,40 +3788,16 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Realm-owned Applet Bot or managed bridge gateway status.set; private control stream only.",
+      "payload": "Installed Applet Service managed endpoint lifecycle on realm_control. Apply exact CAS and status/transfer authorization under the Bot lock.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_status_set_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
         {
-          "state_family": "realm_actor_status",
+          "state_family": "realm_actor_state",
           "state_selector": {
             "kind": "composite",
             "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              },
-              "payload.gate"
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.state"
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_status_value",
-          "notes": "extensions/realm-actors.md section 4. Exact actor-local current row at the original accepted Commit; no PCR singleton or caller-selected source coordinate."
-        },
-        {
-          "state_family": "realm_actor_recovery",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              {
-                "kind": "canonical_json",
-                "field": "payload.target_actor_id"
-              }
+              "payload.target_actor_id.realm_actor_id.bot_id"
             ]
           },
           "state_projection": {
@@ -4982,35 +3806,42 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "kind",
-                  "literal": "manager_native"
+                  "name": "applet_id",
+                  "derivation": "bot_applet_id"
                 },
                 {
-                  "name": "enabled",
-                  "derivation": "realm_actor_recovery_enabled"
+                  "name": "service_id",
+                  "derivation": "bot_service_id"
                 },
                 {
-                  "name": "pending",
-                  "literal": null
+                  "name": "registration_ref",
+                  "derivation": "bot_registration_ref"
                 },
                 {
-                  "name": "content_backup_recipient",
-                  "derivation": "realm_actor_content_backup_recipient"
+                  "name": "control_generation",
+                  "derivation": "bot_control_generation"
                 },
                 {
-                  "name": "content_backup_recipient_ref",
-                  "derivation": "realm_actor_content_backup_recipient_ref"
+                  "name": "owner_status",
+                  "derivation": "bot_owner_status"
+                },
+                {
+                  "name": "governance_status",
+                  "derivation": "bot_governance_status"
+                },
+                {
+                  "name": "active_endpoint_keys",
+                  "derivation": "bot_active_endpoint_keys"
+                },
+                {
+                  "name": "profile",
+                  "derivation": "bot_profile"
                 }
               ]
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_recovery_value",
-          "notes": "extensions/realm-actors.md sections 4 and 10. Same actor lock, exact accepted prestate, atomic Commit and recovery lifecycle effects. Archive declaration/source is initialized by create, replaced only from accepted reset candidate or manager.change, and preserved by other recovery writers. enabled is not a business backup gate.",
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.state",
-            "const": "retired"
-          }
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_state_value",
+          "notes": "extensions/realm-actors.md §4. One CAS-protected row per Realm and event-derived Bot."
         }
       ],
       "effect_ownership": {
@@ -5080,68 +3911,6 @@
           "disclosure": "authenticated_current_scope_only"
         }
       ]
-    },
-    {
-      "event_kind": "ak.realm.archive",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Explicit archive operation; no caller-supplied state or scheduling fields.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_archive_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_archive",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "archived",
-                  "literal": true
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_archive_value",
-          "notes": "zh/models/realm-and-space.md section 2.6.0 table: the event kind alone decides the effect, so the projection is a constant and realm_archive_payload carries only an optional reason. The reversible pair writes one family, commit-ordered, under the same CAS contract; restore only lifts the archive and lifts no terminal, redaction, other gate or capability limit."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.asset_privacy_policy",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm asset privacy policy",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_asset_privacy_policy",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.value"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value",
-          "notes": "crypto-media/media-and-blob.md section 6 names the family and says this kind is its own sole carrier rather than a policy_bundle component. The same section treats an omitted direct_download_allowed or routing_unlinkability_required as false, which is a read-side default and MUST NOT be materialized by the projection."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
     },
     {
       "event_kind": "ak.realm.authority.reset",
@@ -5381,60 +4150,6 @@
           "notes": "The subject is derived from the complete Agent account ActorId and MUST be reused by ak.agent.pause / ak.agent.resume / ak.agent.deactivate; the lifecycle payload carries no agent_id mirror."
         },
         {
-          "state_family": "realm_history_access",
-          "state_selector": null,
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.object.purpose",
-            "const": "direct_conversation"
-          },
-          "state_projection": {
-            "kind": "transition",
-            "from": {
-              "const": null
-            },
-            "to": {
-              "const": "since_join"
-            }
-          }
-        },
-        {
-          "state_family": "realm_history_access",
-          "state_selector": null,
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.object.purpose",
-            "const": "principal_control"
-          },
-          "state_projection": {
-            "kind": "transition",
-            "from": {
-              "const": null
-            },
-            "to": {
-              "const": "since_join"
-            }
-          }
-        },
-        {
-          "state_family": "realm_history_access",
-          "state_selector": null,
-          "condition": {
-            "kind": "field_equals",
-            "field": "payload.object.purpose",
-            "const": "agent_control"
-          },
-          "state_projection": {
-            "kind": "transition",
-            "from": {
-              "const": null
-            },
-            "to": {
-              "const": "since_join"
-            }
-          }
-        },
-        {
           "state_family": "sidecar",
           "state_selector": {
             "kind": "id:realm"
@@ -5471,10 +4186,6 @@
                 {
                   "name": "updated_at",
                   "envelope_field": "created_at"
-                },
-                {
-                  "name": "encryption_mode",
-                  "field": "payload.object.encryption_mode"
                 }
               ]
             }
@@ -5512,34 +4223,6 @@
           "disclosure": "authenticated_current_scope_only"
         }
       ]
-    },
-    {
-      "event_kind": "ak.realm.discovery",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm discoverability state",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_discovery",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.value"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload/properties/value",
-          "notes": "models/realm-and-space.md section 2.3 makes ak.realm.discovery the sole carrier of default_discoverability and extensions/mimi-interop.md section 9.1 names the family. The payload value is a closed whole-value envelope; preview field selection belongs to ak.realm.preview_policy and is not projected here."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
     },
     {
       "event_kind": "ak.realm.ghost.create",
@@ -5695,40 +4378,6 @@
       }
     },
     {
-      "event_kind": "ak.realm.freeze",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Explicit freeze operation; no caller-supplied state or scheduling fields.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_freeze_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_freeze",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "frozen",
-                  "literal": true
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_freeze_value",
-          "notes": "zh/models/realm-and-space.md section 2.6.0 table: the event kind alone decides the effect, so the projection is a constant and realm_archive_payload carries only an optional reason. The reversible pair writes one family, commit-ordered, under the same CAS contract; unfreeze only lifts the freeze and lifts no terminal, redaction, other gate or capability limit."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
       "event_kind": "ak.realm.governance_station.change",
       "category": "realm",
       "status": "active",
@@ -5741,65 +4390,6 @@
       "effect_ownership": {
         "kind": "authority_commit_effect",
         "service_contract_id": "ak.realm.governance_station_handoff.v1"
-      }
-    },
-    {
-      "event_kind": "ak.realm.history_access",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm history visibility scope",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/history_access_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_history_access",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "transition",
-            "from": {
-              "field": "payload.from"
-            },
-            "to": {
-              "field": "payload.to"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/history_access_value",
-          "notes": "Single ratcheted FSM value. The endpoints are read from the payload rather than restated here because one row carries two edges: the create unit writes from=null once and chooses either closed initial state, and after create the only legal state-changing edge is all_history_for_current_members to since_join; widening is permanently rejected (zh/models/realm-and-space.md section 2.2)."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.join_rule",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm join rule (public/invite/knock/restricted/knock_restricted/closed) When the accepted join_policy component is structurally inconsistent with this join_rule (restricted/knock_restricted without at least one auto_resolve gate, or a combinator that degenerates the gate set), the reducer MUST reject with failed_precondition reason_code=join_rule_policy_mismatch. See zh/governance/join-policy.md §2.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_join_rule_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_join_rule",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.value"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_join_rule_payload/properties/value",
-          "notes": "models/realm-and-space.md section 2.3 makes ak.realm.join_rule the sole canonical carrier of default_join_rule; extensions/mimi-interop.md section 9.1 names the family realm_join_rule. payload.state and payload.reason are admission and audit members, not part of the projected value."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
       }
     },
     {
@@ -5832,34 +4422,6 @@
         }
       ],
       "id_source": "reference",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.media_service",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Media Service (TURN/SFU/MCU + ICE) binding",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_media_service_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_media_service",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.value"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_media_service_payload/properties/value",
-          "notes": "crypto-media/media-service-binding.md section 4 calls ak.realm.media_service a single-valued commit-ordered projection and section 2.1 pins payload.value with its foci[] as the authoritative closed field set. Token issuer deployment configuration is excluded from this current state by the same section."
-        }
-      ],
-      "id_source": "not_an_object_id",
       "effect_ownership": {
         "kind": "typed_state_writer"
       }
@@ -5940,90 +4502,6 @@
       }
     },
     {
-      "event_kind": "ak.realm.plaintext_visible_services",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Plaintext-visible services declaration outside E2EE boundary",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/plaintext_visible_services_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_plaintext_visible_services",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/plaintext_visible_services_payload",
-          "notes": "models/realm-and-space.md section 2.3 lists this kind as the sole carrier of the plaintext-visible service set and extensions/mimi-interop.md section 9.1 names the family. No normative paragraph decomposes the payload, so the projection is the identity on it rather than an invented per-service keyed set."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.policy_bundle",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Enabled Realm policy components set, written wholesale into the commit-ordered projection current state (every revision restates the complete component set). Payload MUST carry monotonic policy_revision; reducer rejects rollback or gaps and policy_revision MUST cover policy_revision. A bundle whose join_policy component conflicts with the accepted join_rule (restricted/knock_restricted without at least one auto gate, or a degenerate combinator) MUST be rejected with failed_precondition reason_code=join_rule_policy_mismatch. A parent_membership gate additionally requires current active join_gate_from links and source/target authority tenures with the same service_id at policy admission. See zh/governance/join-policy.md §2 and §3.1.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_policy_bundle",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
-          "notes": "models/realm-and-space.md section 2.3 says the whole bundle is restated in full on every policy_revision and that its component fields MUST NOT fall back to create or generic patch, so the projection is the identity on the closed payload. The strict policy_revision monotonicity of section 2.5 is an admission precondition the projection grammar cannot express."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.preview_policy",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm preview / peek policy for directory card, stripped state, history stub, and plaintext history snippet projections",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/preview_policy_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_preview_policy",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload.value"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/preview_policy_payload/properties/value",
-          "notes": "models/realm-and-space.md section 2.3 names ak.realm.preview_policy as the sole carrier of the query field preview_policy_id, which makes the projected state a registered current state like every other Realm facet in that sentence. It was the one facet in the group that never acquired a state_kinds[] row; the omission was an oversight, not a decision to keep preview policy as a service-side read model. payload.reason is audit provenance on the Event and is deliberately outside the projected value, exactly as in the sibling facets."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
       "event_kind": "ak.realm.profile",
       "category": "realm",
       "status": "active",
@@ -6044,130 +4522,6 @@
           },
           "value_schema_ref": "schemas/realm-profile.schema.json",
           "notes": "models/realm-and-space.md section 2.1 names ak.realm.profile the sole canonical carrier of Realm title, summary and avatar_blob_ref. realm_profile_payload is the closed ak.schema.realm_profile.v1 object itself and current_realm_profile.value refs the same file, so the projection is the identity on the whole payload: every accepted Event replaces the Realm singleton wholesale. There is no per-field merge surface and no ak.realm.update."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.restore",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Explicit restore operation on the same registered facet; other gates remain unchanged.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_archive_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_archive",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "archived",
-                  "literal": false
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_archive_value",
-          "notes": "zh/models/realm-and-space.md section 2.6.0 table: the event kind alone decides the effect, so the projection is a constant and realm_archive_payload carries only an optional reason. The reversible pair writes one family, commit-ordered, under the same CAS contract; restore only lifts the archive and lifts no terminal, redaction, other gate or capability limit."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.schema",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm schema_refs declaration",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_schema",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
-          "notes": "models/governance-objects.md section 4 names ak.realm.schema the writer of realm_schema and names the closed realm_schema_payload the written object in the same sentence. Per-Realm singleton: conformance/encoding.md section 9.5.1 forbids realm_id in a subject, so the selector is null."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.search_policy",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Realm privacy-preserving search policy",
-      "payload_schema_ref": "schemas/search-service.schema.json#/$defs/search_policy",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_search_policy",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/search-service.schema.json#/$defs/search_policy",
-          "notes": "zh/sync/privacy-preserving-search.md. Per-Realm singleton policy: the Event envelope supplies the Realm namespace, so no subject duplicates realm_id. The complete closed payload is replaced atomically; enabled profiles, service allowlist, data classes, leakage class, rotation cadence and revocation behavior are one invariant. Invalid profile combinations or unauthorized plaintext/reversible data reject before the write."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.default_strand.set",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side default_strand is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.default_strand.set).",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_set_default_strand_payload",
-      "state_writes": [
-        {
-          "state_family": "realm_set_default_strand",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "default_strand_id",
-                  "field": "payload.strand_id"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
-          "notes": "Evaluate expected_default_strand_id and strand_id separately under lock. Indeterminate prior state fails with revision_unavailable. Only never-written permits omitting expected_default_strand_id; explicit null matches never-written or cleared; non-null matches the current pointer. Non-null strand_id requires a projected active local Strand; explicit null actively clears the pointer. Every accepted new event (including same-value and null-to-null) produces a Commit and advances revision; exact replay does not."
         }
       ],
       "id_source": "not_an_object_id",
@@ -6199,40 +4553,6 @@
         }
       ],
       "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.realm.unfreeze",
-      "category": "realm",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Explicit unfreeze operation on the same registered facet; other gates remain unchanged.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_freeze_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "realm_freeze",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "frozen",
-                  "literal": false
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_freeze_value",
-          "notes": "zh/models/realm-and-space.md section 2.6.0 table: the event kind alone decides the effect, so the projection is a constant and realm_archive_payload carries only an optional reason. The reversible pair writes one family, commit-ordered, under the same CAS contract; unfreeze only lifts the freeze and lifts no terminal, redaction, other gate or capability limit."
-        }
-      ],
       "effect_ownership": {
         "kind": "typed_state_writer"
       }
@@ -6446,14 +4766,14 @@
           "notes": "models/event-and-patch.md section 4.2.4: target_ref is the single target carrier and its lexical space covers both object targets and ak:event: targets, so the subject is well defined without a coalesce. The two spellings of one event-derived token land on two independent subjects of this family that never merge, and a reducer MUST NOT canonicalize the ak:event: spelling into the derived object's typed id; answering whether a piece of content is still there therefore means reading both subjects. The projection is keyed_set_add for the same reason as the Message row."
         },
         {
-          "state_family": "realm_set_default_strand",
+          "state_family": "realm_settings",
           "state_selector": null,
           "condition": {
             "kind": "matches_default_strand",
             "field": "payload.target_ref"
           },
           "state_projection": {
-            "kind": "set",
+            "kind": "merge",
             "value_projection": {
               "kind": "object",
               "members": [
@@ -6464,7 +4784,7 @@
               ]
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
+          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings",
           "notes": "Only a Realm-stream Strand object redaction matching the locked non-null Realm default clears the pointer at this Commit. Event targets never match."
         },
         {
@@ -7016,37 +5336,6 @@
       }
     },
     {
-      "event_kind": "ak.scope.read_receipt_policy",
-      "category": "read",
-      "status": "active",
-      "verb_form": "not_applicable",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "payload": "Replace the disclosure and visibility policy of the signed Realm.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
-      "state_writes": [
-        {
-          "state_family": "scope_read_receipt_policy",
-          "state_selector": null,
-          "state_projection": {
-            "kind": "set",
-            "value": {
-              "field": "payload"
-            }
-          },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/read_receipt_policy_payload",
-          "notes": "Singleton in the signed Realm stream. Replace the entire policy at the accepted revision."
-        }
-      ],
-      "id_source": "not_an_object_id",
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      },
-      "admission_requirements": [
-        "Verify ak.policy.manage authority for the target Realm at the accepting transaction cut."
-      ]
-    },
-    {
       "event_kind": "ak.agent.deactivate",
       "category": "agent",
       "status": "active",
@@ -7250,23 +5539,6 @@
       ],
       "effect_ownership": {
         "kind": "typed_state_writer"
-      }
-    },
-    {
-      "event_kind": "ak.sidecar.solo.begin",
-      "category": "sidecar",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "sidecar_account_self_authored_proof",
-      "payload": "Owner-signed audience CAS freezes all business before owner-only rekeying.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_solo_begin_payload",
-      "id_source": "reference",
-      "id_kind": "realm",
-      "effect_ownership": {
-        "kind": "durable_fact_no_current_projection",
-        "defined_in": "zh/models/sidecar.md"
       }
     },
     {
@@ -7776,7 +6048,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/space.schema.json",
-          "notes": "Check active state and expected_state_digest before applying the metadata patch. The space_parent register is written separately by ak.space.parent."
+          "notes": "Check active state and expected_commit_id before applying the metadata patch. The space_parent register is written separately by ak.space.parent."
         }
       ],
       "id_source": "not_an_object_id",
@@ -8292,7 +6564,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Strand business-progression stage transition. Single source of truth for mutating Strand.stage / Strand.stage_changed_at; ak.strand.update patch on those paths MUST be rejected (forbidden-wire). The payload intentionally carries no reason / note / explanation field — rationale belongs in a Message on the Strand's discussion track that 'references' this event, and the event log's own actor_id / created_at is the audit source. Reducer enforces hard invariants from zh/models/common-fields.md §5.3.3: state=redacted yields failed_precondition reason=strand_already_terminal; state=archived yields strand_not_active; same-value self-transition is accepted but does NOT update stage_changed_at; reducer overwrites any wire-supplied stage_changed_at with the event's created_at. v1 has no per-Realm workflow profile carrier: these hard invariants are the complete transition rule and receivers MUST NOT narrow admission from Realm-private configuration (zh/models/common-fields.md §5.3.4).",
+      "payload": "Compare required non-null expected_commit_id with the locked Strand revision.commit_id before updating stage and transition time. An intervening write invalidates the guard even if stage returns to its former value.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_stage_set_payload",
       "id_source": "reference",
       "state_writes": [
@@ -8341,7 +6613,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "zh/models/strand-and-message.md section 3.2 and zh/models/common-fields.md section 5.3. expected_stage is a pre-state business-value guard and is not stored; omit only when stage is uninitialized (explicit null is schema_violation, indeterminate prior state is revision_unavailable). Compare expected_stage by value under lock before same-value handling, allowing ABA and non-stage Strand updates that advanced revision. An actual stage change derives stage_changed_at from Event created_at; a same-value self-transition produces a new StreamCommit, advances Strand revision and updates general audit fields (updated_at, updated_by) while preserving stage_changed_at (whereas exact EventId replay returns duplicate with zero new Commits). Archived or redacted targets and failed guards have zero side effects."
+          "notes": "Check the complete Strand revision before the same-stage rule and preserve stage_changed_at for same-value writes."
         },
         {
           "state_family": "calendar_schedule_source",
@@ -8433,7 +6705,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "zh/models/strand-and-message.md section 4.8. This dedicated writer changes only the tracks map and atomically enforces active-track and unique-primary invariants. Lifecycle, stage and identity members are retained; a disabled target, invalid post-state or failed expected_state_digest rejects without update metadata."
+          "notes": "zh/models/strand-and-message.md section 4.8. This dedicated writer changes only the tracks map and atomically enforces active-track and unique-primary invariants. Lifecycle, stage and identity members are retained; a disabled target, invalid post-state or failed expected_commit_id rejects without update metadata."
         },
         {
           "state_family": "calendar_schedule_source",
@@ -8540,7 +6812,7 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "Ordinary Strand patches may reach only the ordinary fields and the exact tracks.synthesis.content / tracks.synthesis.encrypted_content paths admitted by strand_patch_payload. Ancestor replacements, track configuration, lifecycle and stage axes are forbidden. For Synthesis content writes the track must exist and be active both before and after acceptance. expected_state_digest and all scope checks precede the atomic write; every rejection has zero side effects. Whole topic set/unset requires expected_state_digest over the full strand current. In an ordinary Realm the effective Strand update grant must cover topic; set requires a readable active root Topic Space in the same Realm, at the Chat's own Realm. Classification stays in the Strand scope. A stably bound Direct Conversation uses its participant contract and Realm targets. Flat Chat chat_rank is whole explicit set/unset with a full Strand SHA-256 CAS, discussion-primary set and existing-value unset, independent of Topic and Board position; see strand-and-message section 9.4.7. Synthesis writes require expected_synthesis_commit_id equal to the same-cut last synthesis revision, or null only for complete authoritative never-written. Both plaintext and encrypted bodies share one slot. Check current write authority and enabled synthesis track in the same admission transaction. Other Strand changes do not advance synthesis_revision; an explicitly supplied expected_state_digest still applies independently. Conflict retains the private draft and never silently rebases or resigns it."
+          "notes": "Ordinary Strand patches may reach only the ordinary fields and the exact tracks.synthesis.content / tracks.synthesis.encrypted_content paths admitted by strand_patch_payload. Ancestor replacements, track configuration, lifecycle and stage axes are forbidden. For Synthesis content writes the track must exist and be active both before and after acceptance. expected_commit_id and all scope checks precede the atomic write; every rejection has zero side effects. Whole topic set/unset requires expected_commit_id over the full strand current. In an ordinary Realm the effective Strand update grant must cover topic; set requires a readable active root Topic Space in the same Realm, at the Chat's own Realm. Classification stays in the Strand scope. A stably bound Direct Conversation uses its participant contract and Realm targets. Flat Chat chat_rank is whole explicit set/unset with a full Strand SHA-256 CAS, discussion-primary set and existing-value unset, independent of Topic and Board position; see strand-and-message section 9.4.7. Synthesis writes require expected_synthesis_commit_id equal to the same-cut last synthesis revision, or null only for complete authoritative never-written. Both plaintext and encrypted bodies share one slot. Check current write authority and enabled synthesis track in the same admission transaction. Other Strand changes do not advance synthesis_revision; an explicitly supplied expected_commit_id still applies independently. Conflict retains the private draft and never silently rebases or resigns it."
         },
         {
           "state_family": "calendar_schedule_source",
@@ -8595,7 +6867,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Set or clear only the author account own watch. watcher_actor_id must equal the complete Event actor_id. Current whole-value CAS, scope read authority, public opt-in and notification semantics are unchanged. No cross-actor write or dedicated audit-read authority.",
+      "payload": "Require expected_commit_id matching the locked self watch row revision or null only if never written. Clearing stores a null value with its own new revision.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_watch_set_payload",
       "id_source": "reference",
       "state_writes": [
@@ -8623,7 +6895,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Null clears the explicit watch value and normalizes to the mentions_only default. expected_value is a whole-value CAS guard and is not stored. The own-account authorization, Realm membership and current delivery checks precede this atomic clear."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Null clears the explicit watch value and normalizes to the mentions_only default. expected_commit_id is a revision CAS guard and is not stored. The own-account authorization, Realm membership and current delivery checks precede this atomic clear."
         },
         {
           "state_family": "strand_watch",
@@ -8660,7 +6932,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Non-null watch values are closed {level, level_public?} objects. expected_value is the exact whole-value CAS basis and is not copied. Own-account authority, scope membership and current authorization are admission guards; rejection has zero side effects."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Non-null watch values are closed {level, level_public?} objects. expected_commit_id is the exact revision CAS basis and is not copied. Own-account authority, scope membership and current authorization are admission guards; rejection has zero side effects."
         },
         {
           "state_family": "strand_watch",
@@ -8697,7 +6969,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Same closed write and whole-value CAS contract as the mentions_only branch; the literal condition makes the five value branches mutually exclusive and exhaustive over the payload schema enum."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Same closed write and revision CAS contract as the mentions_only branch; the literal condition makes the five value branches mutually exclusive and exhaustive over the payload schema enum."
         },
         {
           "state_family": "strand_watch",
@@ -8734,7 +7006,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Same closed write and whole-value CAS contract as the mentions_only branch; the literal condition makes the five value branches mutually exclusive and exhaustive over the payload schema enum."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. Same closed write and revision CAS contract as the mentions_only branch; the literal condition makes the five value branches mutually exclusive and exhaustive over the payload schema enum."
         },
         {
           "state_family": "strand_watch",
@@ -8771,7 +7043,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_watch_value",
-          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. muted is self-write-only and is never projected to ordinary peers even when level_public is true. expected_value, self authority and scope membership are checked before the atomic write."
+          "notes": "zh/models/strand-and-message.md sections 8.3-8.4. muted is self-write-only and is never projected to ordinary peers even when level_public is true. expected_commit_id, self authority and scope membership are checked before the atomic write."
         }
       ],
       "effect_ownership": {
@@ -8836,22 +7108,6 @@
       ]
     },
     {
-      "event_kind": "ak.sidecar.audience.confirm",
-      "category": "sidecar",
-      "status": "active",
-      "verb_form": "base",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "sidecar_account_self_authored_proof",
-      "payload": "Owner confirms the complete ordered project audience, admission generations and current protection.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_audience_confirm_payload",
-      "id_kind": "realm",
-      "effect_ownership": {
-        "kind": "durable_fact_no_current_projection",
-        "defined_in": "zh/models/sidecar.md"
-      }
-    },
-    {
       "event_kind": "ak.sidecar.permission.set",
       "category": "sidecar",
       "status": "active",
@@ -8868,19 +7124,69 @@
       }
     },
     {
-      "event_kind": "ak.sidecar.endpoint.confirm",
-      "category": "sidecar",
+      "event_kind": "ak.realm.settings.update",
+      "category": "realm",
       "status": "active",
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "admission": "sidecar_active_endpoint_proof",
-      "payload": "Authenticated invited runtime confirms the plaintext stream at its own new history floor.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_endpoint_confirm_payload",
-      "id_kind": "realm",
+      "payload": "Replace the complete settings after checking the current revision, freeze gate, each changed field authority, dependencies and monotone history policy. Reject inconsistent join rules with join_rule_policy_mismatch and discontinuous component revisions with policy_revision_gap. A redacted default is cleared at the redaction commit.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings_update_payload",
+      "id_source": "not_an_object_id",
+      "state_writes": [
+        {
+          "state_family": "realm_settings",
+          "state_selector": null,
+          "state_projection": {
+            "kind": "set",
+            "value": {
+              "field": "payload.settings"
+            }
+          },
+          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings",
+          "notes": "Replace the complete settings after checking the current revision, freeze gate, each changed field authority, dependencies and monotone history policy. Reject inconsistent join rules with join_rule_policy_mismatch and discontinuous component revisions with policy_revision_gap. A redacted default is cleared at the redaction commit."
+        }
+      ],
       "effect_ownership": {
-        "kind": "durable_fact_no_current_projection",
-        "defined_in": "zh/models/sidecar.md"
+        "kind": "typed_state_writer"
+      }
+    },
+    {
+      "event_kind": "ak.realm.lifecycle.set",
+      "category": "realm",
+      "status": "active",
+      "verb_form": "base",
+      "wire_scope": "durable_event",
+      "reducer_input": true,
+      "payload": "Compare the lifecycle revision and authorize both changed flags separately under the same Realm lock as settings. The optional reason is audit-only.",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_lifecycle_set_payload",
+      "id_source": "not_an_object_id",
+      "state_writes": [
+        {
+          "state_family": "realm_lifecycle",
+          "state_selector": null,
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "archived",
+                  "field": "payload.archived"
+                },
+                {
+                  "name": "frozen",
+                  "field": "payload.frozen"
+                }
+              ]
+            }
+          },
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_lifecycle_value",
+          "notes": "Compare the lifecycle revision and authorize both changed flags separately under the same Realm lock as settings. The optional reason is audit-only."
+        }
+      ],
+      "effect_ownership": {
+        "kind": "typed_state_writer"
       }
     }
   ],
@@ -9347,11 +7653,7 @@
     "ak.member.state",
     "ak.realm.alias",
     "ak.realm.create",
-    "ak.realm.discovery",
-    "ak.realm.history_access",
-    "ak.realm.join_rule",
-    "ak.realm.plaintext_visible_services",
-    "ak.realm.policy_bundle",
+    "ak.realm.settings.update",
     "ak.realm.profile",
     "ak.strand.create"
   ],
@@ -9383,8 +7685,7 @@
       "agent_controller_self_authored_proof",
       "capability_or_owned_agent",
       "realm_actor_creation",
-      "realm_actor_control",
-      "realm_actor_recovery"
+      "realm_actor_control"
     ],
     "acceptance": "A consumer accepts the Event only with a valid StreamCommit in the derived stream and a continuous authority-generation chain.",
     "schema_projection": "schemas/event-envelope.schema.json#/$defs/shared_event_envelope",
@@ -10791,21 +9092,15 @@
         "ak.mls.history_request",
         "ak.policy.action",
         "ak.policy.set",
-        "ak.realm.archive",
         "ak.realm.authority.reset",
         "ak.realm.create",
-        "ak.realm.freeze",
         "ak.realm.governance_station.change",
-        "ak.realm.history_access",
-        "ak.realm.join_rule",
+        "ak.realm.lifecycle.set",
         "ak.realm.link",
         "ak.realm.owner.transfer",
-        "ak.realm.plaintext_visible_services",
-        "ak.realm.policy_bundle",
         "ak.realm.profile",
-        "ak.realm.restore",
+        "ak.realm.settings.update",
         "ak.realm.tombstone",
-        "ak.realm.unfreeze",
         "ak.realm_invite_link.accept",
         "ak.realm_invite_link.create",
         "ak.realm_invite_link.revoke",
@@ -10870,34 +9165,18 @@
         "ak.moderation.review.resolve",
         "ak.poll.close",
         "ak.read_cursor.advance",
-        "ak.realm.actor.control.reset",
-        "ak.realm.actor.control.update",
         "ak.realm.actor.create",
-        "ak.realm.actor.devices.reset",
-        "ak.realm.actor.manager.change",
-        "ak.realm.actor.recovery.begin",
-        "ak.realm.actor.recovery.set",
         "ak.realm.actor.status.set",
+        "ak.realm.actor.update",
         "ak.realm.alias",
-        "ak.realm.asset_privacy_policy",
-        "ak.realm.default_strand.set",
-        "ak.realm.discovery",
         "ak.realm.ghost.create",
         "ak.realm.ghost.profile.update",
         "ak.realm.ghost.status.set",
-        "ak.realm.media_service",
         "ak.realm.organization",
-        "ak.realm.preview_policy",
-        "ak.realm.schema",
-        "ak.realm.search_policy",
         "ak.rsvp.set",
-        "ak.scope.read_receipt_policy",
-        "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
-        "ak.sidecar.endpoint.confirm",
         "ak.sidecar.exchange.control",
         "ak.sidecar.permission.set",
-        "ak.sidecar.solo.begin",
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",

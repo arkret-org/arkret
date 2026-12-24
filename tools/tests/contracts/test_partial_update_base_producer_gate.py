@@ -115,6 +115,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                 "mls_group",
                 "strand",
                 "realm_authority_root",
+                "realm_settings",
                 "relation",
                 "space",
                 "strand",
@@ -228,16 +229,13 @@ class StateFamilyWriteAgreementTest(_GateHarness):
         self.assertEqual(self._run(), [])
 
     def test_a_row_may_omit_the_value_schema_ref(self) -> None:
-        """`realm_history_access` is written by four rows and only one names a
-        `value_schema_ref`: the other three are genesis transitions, which write
-        no projection members and so have nothing to declare. Agreement is
-        checked among the rows that declare one, not presence."""
+        """Transition writers for Agent status do not need value member projections."""
         registry = gate.load_json(gate.Lint(), EVENT_KIND_REGISTRY)
         refs = [
             write.get("value_schema_ref")
             for row in registry["event_kinds"]
             for write in row.get("state_writes") or ()
-            if write["state_family"] == "realm_history_access"
+            if write["state_family"] == "agent_status"
         ]
         self.assertGreater(len(refs), 1)
         self.assertIn(None, refs)

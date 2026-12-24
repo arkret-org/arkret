@@ -12,7 +12,6 @@ SCHEMAS = Path(__file__).resolve().parents[3] / "spec/v1/artifacts/schemas"
 CARRIERS = [
     ("event-payload.schema.json", "/$defs/agent_key_id"),
     ("event-payload.schema.json", "/$defs/agent_key_authorize_payload/properties/key_id"),
-    ("event-payload.schema.json", "/$defs/agent_key_authorize_payload/properties/supersedes/items/properties/key_id"),
     ("event-payload.schema.json", "/$defs/agent_key_revoke_payload/properties/key_id"),
     ("agent-operations.schema.json", "/$defs/agent_key_authorization_state/properties/key_id"),
     ("agent-authority-evidence.schema.json", "/$defs/agent_key_authorization/properties/agent_key_id"),

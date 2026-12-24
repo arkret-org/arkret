@@ -1,22 +1,14 @@
 {
   "codes": [
     {
-      "code": "json_invalid",
+      "code": "invalid_request",
       "http_status": 400,
       "scope": "both",
-      "description": "JSON body cannot be parsed.",
-      "type_uri": "https://arkret.org/problems/json_invalid",
-      "title": "Json invalid",
-      "status": "active"
-    },
-    {
-      "code": "query_invalid",
-      "http_status": 400,
-      "scope": "both",
-      "description": "Query parameters cannot be parsed or violate endpoint rules.",
-      "type_uri": "https://arkret.org/problems/query_invalid",
-      "title": "Query invalid",
-      "status": "active"
+      "description": "Invalid request.",
+      "type_uri": "https://arkret.org/problems/invalid_request",
+      "title": "Invalid request",
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "schema_violation",
@@ -25,52 +17,8 @@
       "description": "Parsed input does not satisfy the declared schema contract.",
       "type_uri": "https://arkret.org/problems/schema_violation",
       "title": "Schema violation",
-      "status": "active"
-    },
-    {
-      "code": "current_did_authority_unavailable",
-      "http_status": 503,
-      "scope": "both",
-      "description": "A call site explicitly registered as current-DID-dependent cannot obtain fresh current authority. Unrelated human PCR operations remain available.",
-      "type_uri": "https://arkret.org/problems/current_did_authority_unavailable",
-      "title": "Current did authority unavailable",
-      "status": "active"
-    },
-    {
-      "code": "did_method_successor_invalid",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The proposed current resolution is not a valid method-native same-core successor. A valid PCR author proof alone cannot advance it.",
-      "type_uri": "https://arkret.org/problems/did_method_successor_invalid",
-      "title": "DID method successor invalid",
-      "status": "active"
-    },
-    {
-      "code": "key_transparency_proof_missing",
-      "http_status": 422,
-      "scope": "both",
-      "description": "A profile requiring log-backed key transparency omitted its inclusion proof, consistency proof, log head, or required witness evidence.",
-      "type_uri": "https://arkret.org/problems/key_transparency_proof_missing",
-      "title": "Key transparency proof missing",
-      "status": "active"
-    },
-    {
-      "code": "param_missing",
-      "http_status": 400,
-      "scope": "both",
-      "description": "A required parameter is missing.",
-      "type_uri": "https://arkret.org/problems/param_missing",
-      "title": "Param missing",
-      "status": "active"
-    },
-    {
-      "code": "param_invalid",
-      "http_status": 400,
-      "scope": "both",
-      "description": "A parameter value is syntactically or semantically invalid.",
-      "type_uri": "https://arkret.org/problems/param_invalid",
-      "title": "Param invalid",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "unauthenticated",
@@ -79,7 +27,8 @@
       "description": "Authentication material is missing or invalid.",
       "type_uri": "https://arkret.org/problems/unauthenticated",
       "title": "Unauthenticated",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "reauthenticate_or_recover"
     },
     {
       "code": "auth_expired",
@@ -88,105 +37,8 @@
       "description": "Session, token, or grant has expired.",
       "type_uri": "https://arkret.org/problems/auth_expired",
       "title": "Auth expired",
-      "status": "active"
-    },
-    {
-      "code": "grant_already_consumed",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "Session-grant rotation targeted a grant that was already single-use consumed (rotated). Treated as a credential-compromise signal; the rotation chain SHOULD be terminated. See account-lifecycle §4.1.",
-      "type_uri": "https://arkret.org/problems/grant_already_consumed",
-      "title": "Grant already consumed",
-      "status": "active"
-    },
-    {
-      "code": "session_logged_out",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "Session-grant rotation refused because the underlying Auth Server browser session has been logged out (finished). The rotation chain cannot be resumed; full re-authentication is required. See account-lifecycle §4.1.",
-      "type_uri": "https://arkret.org/problems/session_logged_out",
-      "title": "Session logged out",
-      "status": "active"
-    },
-    {
-      "code": "audience_mismatch",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "Session-grant rotation requested an audience different from the grant's bound audience. Audience MUST NOT change across rotation.",
-      "type_uri": "https://arkret.org/problems/audience_mismatch",
-      "title": "Audience mismatch",
-      "status": "active"
-    },
-    {
-      "code": "soft_logged_out",
-      "http_status": 401,
-      "scope": "both",
-      "description": "Session was soft-logged-out and must be refreshed.",
-      "type_uri": "https://arkret.org/problems/soft_logged_out",
-      "title": "Soft logged out",
-      "status": "active"
-    },
-    {
-      "code": "account_locked",
-      "http_status": 401,
-      "http_status_by_context": {
-        "protected_resource": 401,
-        "session_issuance_or_refresh": 403
-      },
-      "scope": "both",
-      "description": "The principal account is locked. Existing session grants are invalidated and protected requests MUST fail closed; new session issuance MAY surface the same code with a 403 policy-denial status.",
-      "type_uri": "https://arkret.org/problems/account_locked",
-      "title": "Account locked",
-      "status": "active"
-    },
-    {
-      "code": "account_suspended",
-      "http_status": 403,
-      "scope": "both",
-      "description": "The principal account is suspended. Existing sessions may observe account state where permitted, but new session issuance and writes MUST fail closed with this code.",
-      "type_uri": "https://arkret.org/problems/account_suspended",
-      "title": "Account suspended",
-      "status": "active"
-    },
-    {
-      "code": "account_deactivated",
-      "http_status": 401,
-      "http_status_by_context": {
-        "protected_resource": 401,
-        "session_issuance_or_refresh": 403
-      },
-      "scope": "both",
-      "description": "The principal account is deactivated. Existing session grants are invalidated and protected requests MUST fail closed; new session issuance MAY surface the same code with a 403 policy-denial status.",
-      "type_uri": "https://arkret.org/problems/account_deactivated",
-      "title": "Account deactivated",
-      "status": "active"
-    },
-    {
-      "code": "account_erased",
-      "http_status": 401,
-      "scope": "both",
-      "description": "The principal account is in terminal erasure_pending state. Existing session grants are invalidated and protected requests MUST fail closed with this code instead of a generic unauthenticated response.",
-      "type_uri": "https://arkret.org/problems/account_erased",
-      "title": "Account erased",
-      "status": "active"
-    },
-    {
-      "code": "reauthentication_required",
-      "http_status": 401,
-      "scope": "endpoint",
-      "description": "A high-risk self-service action (for example ak.gate.account.erasure_request.command.create.v1) requires fresh high-risk action authentication â€” recent login, WebAuthn, recovery key or a deployment equivalent â€” and the presented session does not satisfy the deployment policy. The caller MUST re-authenticate and retry with new request material; the strength of the required proof is deployment governance. See zh/identity/account-lifecycle.md section 8.1 and section 10. In ak.gate.account.recovery_completion_grant.command.issue.v1, HTTP 401 with the registered reason_code=proof_invalid has the exclusive same-business-key serialized expired-frozen-PoP denial semantics specified in zh/identity/security-transactions.md section 2.3; generic authentication failures must not emit that combination.",
-      "type_uri": "https://arkret.org/problems/reauthentication_required",
-      "title": "Reauthentication required",
-      "status": "active"
-    },
-    {
-      "code": "did_proof_required",
-      "http_status": 401,
-      "scope": "both",
-      "description": "An explicitly selected DID-root authentication factor or sensitive account-control transition requires its operation-specific fresh DID proof. Soft logout does not use this code as a refresh challenge: it requires full reauthentication to a fresh AccountHandoff or an explicit account-control action.",
-      "type_uri": "https://arkret.org/problems/did_proof_required",
-      "title": "DID proof required",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "refresh_auth_and_retry"
     },
     {
       "code": "signature_invalid",
@@ -195,64 +47,28 @@
       "description": "A required signature or proof does not verify.",
       "type_uri": "https://arkret.org/problems/signature_invalid",
       "title": "Signature invalid",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "http_signature_required",
-      "http_status": 401,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "A service-to-service request that MUST carry a per-delivery RFC 9421 HTTP Message Signature presented only Authorization: Bearer with no Signature. Applies to Applet transaction push in both directions (node->Applet and app/bridge->arkret edge inbound) and to MIMI provider-to-provider writes (zh/extensions/mimi-interop.md §5). See zh/extensions/applet-integration.md §7.3.1.",
-      "type_uri": "https://arkret.org/problems/http_signature_required",
-      "title": "Http signature required",
-      "status": "active"
+      "code": "account_state_blocked",
+      "http_status": 403,
+      "scope": "both",
+      "description": "Account state blocked.",
+      "type_uri": "https://arkret.org/problems/account_state_blocked",
+      "title": "Account state blocked",
+      "status": "active",
+      "default_recovery_class": "reauthenticate_or_recover"
     },
     {
-      "code": "http_signature_invalid",
-      "http_status": 401,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "A per-delivery RFC 9421 HTTP Message Signature failed verification; the Content-Digest header profile, exact-content digest, or canonical-JSON wire check failed; or source_id disagreed with the Source-Service-ID header / signature transcript. Applies to Applet transaction push and to MIMI provider-to-provider writes (zh/extensions/mimi-interop.md §5). See zh/extensions/applet-integration.md §7.3.1.",
-      "type_uri": "https://arkret.org/problems/http_signature_invalid",
-      "title": "Http signature invalid",
-      "status": "active"
-    },
-    {
-      "code": "signature_window_invalid",
-      "http_status": 401,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "An RFC 9421 HTTP Message Signature failed the freshness window: created/expires missing or not integers, the claimed lifetime outside the registered ceiling, created outside the registered receiver skew, or expires already reached. It also covers byte-identical replays after the bounded replay cache evicted the entry. The window algorithm and its numerals are owned by http_signature_contract_registry in registry/contract-registry.json and stated in zh/sync/service-http-binding.md section 8.3; no other page or artifact carries those numerals. Scenario-specific tightening is registered as a freshness profile there, currently only for ak.peer.signal.command.relay.v1. Applies to every registered signing scenario, including Applet transaction push (zh/extensions/applet-integration.md section 7.3.1) and MIMI provider-to-provider writes (zh/extensions/mimi-interop.md section 5).",
-      "type_uri": "https://arkret.org/problems/signature_window_invalid",
-      "title": "Signature window invalid",
-      "status": "active"
-    },
-    {
-      "code": "source_refs_unverifiable",
-      "http_status": 400,
-      "scope": "service_call",
-      "description": "A registered cross-service operation could not verify its source references against the authoritative Station, resource source, or signed projection checkpoint. This code does not register Directory ingest or authorize Directory results as source evidence.",
-      "type_uri": "https://arkret.org/problems/source_refs_unverifiable",
-      "title": "Source refs unverifiable",
-      "status": "active"
-    },
-    {
-      "code": "policy_revision_rollback",
-      "http_status": 409,
-      "scope": "service_call",
-      "description": "A reducer rejected a Realm policy update because policy_revision is older than the current accepted revision.",
-      "type_uri": "https://arkret.org/problems/policy_revision_rollback",
-      "title": "Policy revision rollback",
-      "status": "active"
+      "code": "endpoint_revoked_or_fenced",
+      "http_status": 403,
+      "scope": "both",
+      "description": "Endpoint revoked or fenced.",
+      "type_uri": "https://arkret.org/problems/endpoint_revoked_or_fenced",
+      "title": "Endpoint revoked or fenced",
+      "status": "active",
+      "default_recovery_class": "reauthenticate_or_recover"
     },
     {
       "code": "capability_denied",
@@ -261,16 +77,8 @@
       "description": "Capability, policy, or visibility rules deny the request.",
       "type_uri": "https://arkret.org/problems/capability_denied",
       "title": "Capability denied",
-      "status": "active"
-    },
-    {
-      "code": "realm_frozen",
-      "http_status": 403,
-      "scope": "both",
-      "description": "The target Realm is reversibly frozen or archived and the attempted write is outside the closed exemption set in zh/models/realm-and-space.md §2.6.0. A tombstoned Realm rejects ordinary writes with active failed_precondition; realm_terminal_state remains a reserved reason.",
-      "type_uri": "https://arkret.org/problems/realm_frozen",
-      "title": "Realm frozen",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "claim_required",
@@ -279,52 +87,8 @@
       "description": "A required claim, attestation, or presentation is missing.",
       "type_uri": "https://arkret.org/problems/claim_required",
       "title": "Claim required",
-      "status": "active"
-    },
-    {
-      "code": "policy_violation",
-      "http_status": 403,
-      "scope": "both",
-      "description": "A realm-level policy refuses the requested write or fanout (read-receipts §2.5: ak.receipt.read drops when disclosure='disabled'; retry_after_ms is null because retry will not change the outcome).",
-      "type_uri": "https://arkret.org/problems/policy_violation",
-      "title": "Policy violation",
-      "status": "active"
-    },
-    {
-      "code": "policy_denied",
-      "http_status": 403,
-      "scope": "both",
-      "description": "A Realm, organization, account, holder-disclosure, agent, or deployment policy explicitly denied the requested operation after syntactic validation and authentication succeeded. Use a narrower code when a more specific registry entry applies.",
-      "type_uri": "https://arkret.org/problems/policy_denied",
-      "title": "Policy denied",
-      "status": "active"
-    },
-    {
-      "code": "signal_class_denied",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "ak.self.signal.command.send.v1 rejected the envelope because an outer-visible signal_class, current participant/membership/scope authority, or Realm policy gate failed. The Station cannot inspect encrypted product kind or target; all such outer admission failures use this non-enumerating code without naming the failed input.",
-      "type_uri": "https://arkret.org/problems/signal_class_denied",
-      "title": "Signal class denied",
-      "status": "active"
-    },
-    {
-      "code": "signal_ttl_out_of_range",
-      "http_status": 400,
-      "scope": "service_call",
-      "description": "ak.self.signal.command.send.v1 rejected the outer envelope lifetime because it is absent when required or outside the service's advertised signal_class-specific range.",
-      "type_uri": "https://arkret.org/problems/signal_ttl_out_of_range",
-      "title": "Signal ttl out of range",
-      "status": "active"
-    },
-    {
-      "code": "signal_rail_unavailable",
-      "http_status": 503,
-      "scope": "service_call",
-      "description": "ak.self.signal.command.send.v1 could not enqueue or fan out the transient signal because the signal channel is temporarily unavailable; durable Event history is not affected.",
-      "type_uri": "https://arkret.org/problems/signal_rail_unavailable",
-      "title": "Signal rail unavailable",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "await_external_gate"
     },
     {
       "code": "not_found",
@@ -333,40 +97,8 @@
       "description": "The target does not exist or is not visible to the requester.",
       "type_uri": "https://arkret.org/problems/not_found",
       "title": "Not found",
-      "status": "active"
-    },
-    {
-      "code": "unrecognized_endpoint",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "The path is inside the protocol namespace but not implemented by the service.",
-      "type_uri": "https://arkret.org/problems/unrecognized_endpoint",
-      "title": "Unrecognized endpoint",
       "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "method_not_allowed",
-      "http_status": 405,
-      "scope": "endpoint",
-      "description": "The path exists but the HTTP method is not supported.",
-      "type_uri": "https://arkret.org/problems/method_not_allowed",
-      "title": "Method not allowed",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "conflict",
-      "http_status": 409,
-      "scope": "both",
-      "description": "A generic state conflict occurred.",
-      "type_uri": "https://arkret.org/problems/conflict",
-      "title": "Conflict",
-      "status": "active"
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "cas_conflict",
@@ -375,78 +107,8 @@
       "description": "Private CAS conflict for registered account data, push installation or Agent settlement operations. Only the corresponding account data contract may disclose current_entry to its authorized owner. Shared stream submissions use failed_precondition.",
       "type_uri": "https://arkret.org/problems/cas_conflict",
       "title": "Cas conflict",
-      "status": "active"
-    },
-    {
-      "code": "discussion_track_disabled",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The active Strand discussion track is absent or disabled. Reject message creation, revision, redaction and attached reaction addition or removal after visibility and authorization checks.",
-      "type_uri": "https://arkret.org/problems/discussion_track_disabled",
-      "title": "Discussion track disabled",
       "status": "active",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ]
-    },
-    {
-      "code": "track_disabled",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The target Strand track has enabled=false and does not accept new writes (synthesis edits or track-scoped patches). Generic freeze code for any track; discussion_track_disabled is the discussion-track-specific specialization for ak.message.* writes. See zh/models/strand-and-message.md §4.1 / §4.7.",
-      "type_uri": "https://arkret.org/problems/track_disabled",
-      "title": "Track disabled",
-      "status": "active"
-    },
-    {
-      "code": "device_generation_fenced",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The receiver knows an authenticated device-generation revocation or the security command fails the current generation revision check. New affected live submissions are fenced; ordinary historical eligibility is recomputed from the signed authority context and authenticated closures, not the receiver arrival time.",
-      "type_uri": "https://arkret.org/problems/device_generation_fenced",
-      "title": "Device generation fenced",
-      "status": "active"
-    },
-    {
-      "code": "recovery_policy_mismatch",
-      "http_status": 409,
-      "scope": "both",
-      "description": "A recovery session or proof does not satisfy the principal's declared recovery policy. See zh/identity/key-management.md §8.",
-      "type_uri": "https://arkret.org/problems/recovery_policy_mismatch",
-      "title": "Recovery policy mismatch",
-      "status": "active"
-    },
-    {
-      "code": "device_reanchor_authority_mismatch",
-      "http_status": 409,
-      "scope": "both",
-      "description": "A device re-anchor receipt scope, recovery session or transaction snapshot selects an account-local lineage or device generation that does not exactly match the covered ak.device.reanchor payload.",
-      "type_uri": "https://arkret.org/problems/device_reanchor_authority_mismatch",
-      "title": "Device reanchor authority mismatch",
-      "status": "active",
-      "applies_to": [
-        "service_call",
-        "delivery"
-      ]
-    },
-    {
-      "code": "device_reanchor_authorize_mismatch",
-      "http_status": 409,
-      "scope": "both",
-      "description": "A device re-anchor completion authorization does not match the expected re-anchor authorization.",
-      "type_uri": "https://arkret.org/problems/device_reanchor_authorize_mismatch",
-      "title": "Device reanchor authorize mismatch",
-      "status": "active"
-    },
-    {
-      "code": "epoch_mismatch",
-      "http_status": 409,
-      "scope": "both",
-      "description": "An encrypted authoring request references an epoch, group_state_event_id or key_access_revision that differs from the ready current MLS group. HTTP 409. After verifying and acquiring current local MLS state, the sender re-encrypts into a new request; an exact retry of the old request does not re-encrypt. If the current scope itself awaits a winning Commit, failed_precondition with epoch_update_required takes precedence. Historical accepted Event replay and peer committed replication use their accepted historical binding.",
-      "type_uri": "https://arkret.org/problems/epoch_mismatch",
-      "title": "Epoch mismatch",
-      "status": "active"
+      "default_recovery_class": "resync_state_and_rebase"
     },
     {
       "code": "duplicate_conflict",
@@ -455,448 +117,8 @@
       "description": "The same idempotency key, non-Event stable identifier or Event identity was reused with different canonical content or canonical Event bytes. An Event Envelope whose carried event_id does not match its own digest uses event_id_digest_mismatch; confirmed full-hash collision evidence uses witness_disagreement.",
       "type_uri": "https://arkret.org/problems/duplicate_conflict",
       "title": "Duplicate conflict",
-      "status": "active"
-    },
-    {
-      "code": "session_grant_replay_expired",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "A durable exact-replay lookup found the original SessionGrant issuance outcome, but its immutable expires_at is past. The response details MUST include grant_id and state=expired. The issuer MUST NOT return the expired credential as success or issue a replacement under the same request identity; the client must perform full authentication with a new one-shot proof and request identity.",
-      "type_uri": "https://arkret.org/problems/session_grant_replay_expired",
-      "title": "Session grant replay expired",
-      "status": "active"
-    },
-    {
-      "code": "session_grant_replay_terminal",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A durable exact-replay lookup found the original SessionGrant issuance outcome in revoked or superseded state. The response details MUST include grant_id and the exact terminal state. The issuer MUST NOT return the credential as success or issue a replacement under the same request identity; the client must perform full authentication with a new one-shot proof and request identity.",
-      "type_uri": "https://arkret.org/problems/session_grant_replay_terminal",
-      "title": "Session grant replay terminal",
-      "status": "active"
-    },
-    {
-      "code": "session_grant_replay_indeterminate",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The stable SessionGrant request identity is older than the issuer's durable replay-record retention window, so the issuer cannot prove whether the one-shot request previously committed. It MUST fail closed and MUST NOT treat the request as first issuance; the client must obtain a new one-shot proof and request identity.",
-      "type_uri": "https://arkret.org/problems/session_grant_replay_indeterminate",
-      "title": "Session grant replay indeterminate",
-      "status": "active"
-    },
-    {
-      "code": "payload_too_large",
-      "http_status": 413,
-      "scope": "both",
-      "description": "The request or blob exceeds declared size limits.",
-      "type_uri": "https://arkret.org/problems/payload_too_large",
-      "title": "Payload too large",
-      "status": "active"
-    },
-    {
-      "code": "digest_mismatch",
-      "http_status": 422,
-      "scope": "both",
-      "description": "A declared digest does not match the transferred content.",
-      "type_uri": "https://arkret.org/problems/digest_mismatch",
-      "title": "Digest mismatch",
-      "status": "active"
-    },
-    {
-      "code": "state_mismatch",
-      "http_status": 409,
-      "scope": "both",
-      "description": "Encrypted content or MLS epoch is bound to an application state root that cannot be verified against accepted state.",
-      "type_uri": "https://arkret.org/problems/state_mismatch",
-      "title": "State mismatch",
-      "status": "active"
-    },
-    {
-      "code": "quota_exceeded",
-      "http_status": 403,
-      "scope": "both",
-      "description": "Storage, bandwidth, or compute quota was exceeded.",
-      "type_uri": "https://arkret.org/problems/quota_exceeded",
-      "title": "Quota exceeded",
-      "status": "active"
-    },
-    {
-      "code": "limit_exceeded",
-      "http_status": 413,
-      "scope": "both",
-      "description": "A semantic protocol limit was exceeded even though the request body itself may be well-formed, such as a bounded recurrence expansion that cannot be returned within the v1 maximum result count.",
-      "type_uri": "https://arkret.org/problems/limit_exceeded",
-      "title": "Limit exceeded",
-      "status": "active"
-    },
-    {
-      "code": "rate_limited",
-      "http_status": 429,
-      "scope": "both",
-      "description": "The caller exceeded the current rate limit policy.edge.push.command.notify.v1 (see reason_codes[]).",
-      "type_uri": "https://arkret.org/problems/rate_limited",
-      "title": "Rate limited",
-      "status": "active"
-    },
-    {
-      "code": "revision_stale",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The service's verified authority-stream head is behind the StreamCommit position required by the request.",
-      "type_uri": "https://arkret.org/problems/revision_stale",
-      "title": "Checkpoint stale",
-      "status": "active"
-    },
-    {
-      "code": "cursor_expired",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "The opaque cursor (ak:cursor:...) has a valid shape but its expires_at is in the past. Client MUST request a fresh cursor (initial /account/subscribe, /snapshot/head, or new write barrier).",
-      "type_uri": "https://arkret.org/problems/cursor_expired",
-      "title": "Cursor expired",
-      "status": "active"
-    },
-    {
-      "code": "cursor_integrity_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "Cursor integrity check failed for the v1 stateful opaque handle (client-sync §12.1, canonical body `{v, purpose, issued_at, expires_at, h}`): the h handle is unknown, its stored binding has expired, or the binding (including the private issuing-session identity for standard SessionGrant self continuation/pagination) does not match the authenticated account/device/service/operation/filter/purpose. A fresh cursor issued by another service and an unknown tampered handle are indistinguishable at this service and MUST both fail with this code. Syntax failures use param_invalid with cursor_invalid; wire expires_at expiry uses cursor_expired. Before any server-side advancement, reject and rebuild only the affected surface baseline without deleting verified Commits, MLS private state or delivery ACKs.",
-      "type_uri": "https://arkret.org/problems/cursor_integrity_invalid",
-      "title": "Cursor integrity invalid",
-      "status": "active"
-    },
-    {
-      "code": "audience_unknown",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "A token, invite, notification, or delivery request names an audience that is unknown or not visible to the caller.",
-      "type_uri": "https://arkret.org/problems/audience_unknown",
-      "title": "Audience unknown",
-      "status": "active"
-    },
-    {
-      "code": "blob_digest_mismatch",
-      "http_status": 422,
-      "scope": "endpoint",
-      "description": "Blob upload, head, download, or presign verification found that the transferred content digest does not match the declared digest.",
-      "type_uri": "https://arkret.org/problems/blob_digest_mismatch",
-      "title": "Blob digest mismatch",
-      "status": "active"
-    },
-    {
-      "code": "blob_expired",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "The referenced blob, upload slot, or presigned blob authority has expired.",
-      "type_uri": "https://arkret.org/problems/blob_expired",
-      "title": "Blob expired",
-      "status": "active"
-    },
-    {
-      "code": "blob_presign_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "A blob presign request or presigned URL token is malformed, out of policy, expired, or fails integrity checks.",
-      "type_uri": "https://arkret.org/problems/blob_presign_invalid",
-      "title": "Blob presign invalid",
-      "status": "active"
-    },
-    {
-      "code": "blob_quota_exceeded",
-      "http_status": 403,
-      "scope": "endpoint",
-      "description": "The blob operation exceeds actor, Realm, organization, or deployment storage/bandwidth quota.",
-      "type_uri": "https://arkret.org/problems/blob_quota_exceeded",
-      "title": "Blob quota exceeded",
-      "status": "active"
-    },
-    {
-      "code": "did_already_exists",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A DID operation attempted to create or register a DID that already exists under the registry's uniqueness rules.",
-      "type_uri": "https://arkret.org/problems/did_already_exists",
-      "title": "DID already exists",
-      "status": "active"
-    },
-    {
-      "code": "did_not_found",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "The requested DID cannot be found under the active identity registry and anti-enumeration policy.",
-      "type_uri": "https://arkret.org/problems/did_not_found",
-      "title": "DID not found",
-      "status": "active"
-    },
-    {
-      "code": "did_revoked",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "The requested DID exists in historical registry state but has been deactivated, revoked, or superseded.",
-      "type_uri": "https://arkret.org/problems/did_revoked",
-      "title": "DID revoked",
-      "status": "active"
-    },
-    {
-      "code": "keypackage_already_consumed",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "An MLS KeyPackage claim/consume/revoke operation targeted a KeyPackage that has already been consumed by a Welcome.",
-      "type_uri": "https://arkret.org/problems/keypackage_already_consumed",
-      "title": "Keypackage already consumed",
-      "status": "active"
-    },
-    {
-      "code": "keypackage_unknown",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "The referenced MLS KeyPackage is unknown, expired, revoked, or not visible to the caller under the active claim policy.",
-      "type_uri": "https://arkret.org/problems/keypackage_unknown",
-      "title": "Keypackage unknown",
-      "status": "active"
-    },
-    {
-      "code": "claim_failed",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "An atomic one-time key, pre-key, or KeyPackage claim failed. On privacy-sensitive claim surfaces this code deliberately collapses target absence, visibility, inventory, consent, policy, capability, freshness, and abuse-control failures into one non-enumerable outward result.",
-      "type_uri": "https://arkret.org/problems/claim_failed",
-      "title": "Claim failed",
-      "status": "active"
-    },
-    {
-      "code": "principal_unknown",
-      "http_status": 404,
-      "scope": "endpoint",
-      "description": "The referenced principal DID or account principal is unknown or not visible to the caller.",
-      "type_uri": "https://arkret.org/problems/principal_unknown",
-      "title": "Principal unknown",
-      "status": "active"
-    },
-    {
-      "code": "push_gateway_unreachable",
-      "http_status": 503,
-      "scope": "endpoint",
-      "description": "The push gateway or downstream push provider could not be reached or is unavailable for this route.edge.push.command.notify.v1 (see reason_codes[]).",
-      "type_uri": "https://arkret.org/problems/push_gateway_unreachable",
-      "title": "Push gateway unreachable",
-      "status": "active"
-    },
-    {
-      "code": "push_token_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The supplied push token is malformed, fails provider validation, or is not bound to the authenticated principal/device.edge.push.command.notify.v1 (see reason_codes[]).",
-      "type_uri": "https://arkret.org/problems/push_token_invalid",
-      "title": "Push token invalid",
-      "status": "active"
-    },
-    {
-      "code": "quarantine",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The submitted item or operation result was quarantined by moderation, abuse, fork, policy, or risk handling and is not accepted as ordinary visible state.",
-      "type_uri": "https://arkret.org/problems/quarantine",
-      "title": "Quarantine",
-      "status": "active"
-    },
-    {
-      "code": "realm_state_snapshot_authority_unverified",
-      "http_status": 403,
-      "scope": "endpoint",
-      "description": "The snapshot issuer, witness quorum, or signing authority cannot be verified for the requested Realm and manifest time.",
-      "type_uri": "https://arkret.org/problems/realm_state_snapshot_authority_unverified",
-      "title": "Snapshot authority unverified",
-      "status": "active"
-    },
-    {
-      "code": "realm_state_snapshot_unavailable",
-      "http_status": 503,
-      "scope": "endpoint",
-      "description": "The requested snapshot head or snapshot artifact is not currently available from this service.",
-      "type_uri": "https://arkret.org/problems/realm_state_snapshot_unavailable",
-      "title": "Snapshot unavailable",
-      "status": "active"
-    },
-    {
-      "code": "stream_dropped",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A subscription stream dropped events or account updates and the client must follow the server-directed recovery path.",
-      "type_uri": "https://arkret.org/problems/stream_dropped",
-      "title": "Stream dropped",
-      "status": "active"
-    },
-    {
-      "code": "stream_resync_required",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A subscription stream cannot safely continue from the supplied cursor; the client must resync from a fresh cursor or snapshot.",
-      "type_uri": "https://arkret.org/problems/stream_resync_required",
-      "title": "Stream resync required",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_did_method",
-      "http_status": 422,
-      "scope": "endpoint",
-      "description": "The DID method is syntactically valid but not supported by the active identity registry or resolver policy.",
-      "type_uri": "https://arkret.org/problems/unsupported_did_method",
-      "title": "Unsupported did method",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_media_policy",
-      "http_status": 422,
-      "scope": "endpoint",
-      "description": "The requested media, call, recording, or SFU policy is not supported by the service or negotiated media profile.",
-      "type_uri": "https://arkret.org/problems/unsupported_media_policy",
-      "title": "Unsupported media policy",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_event_kind",
-      "http_status": 501,
-      "scope": "both",
-      "description": "The service does not accept the requested active standard Event kind.",
-      "type_uri": "https://arkret.org/problems/unsupported_event_kind",
-      "title": "Unsupported event kind",
-      "status": "active"
-    },
-    {
-      "code": "not_implemented",
-      "http_status": 501,
-      "scope": "both",
-      "description": "The operation is registered but this deployment has not implemented the endpoint or binding.",
-      "type_uri": "https://arkret.org/problems/not_implemented",
-      "title": "Not implemented",
-      "status": "active"
-    },
-    {
-      "code": "internal_error",
-      "http_status": 500,
-      "scope": "endpoint",
-      "description": "An internal service error occurred.",
-      "type_uri": "https://arkret.org/problems/internal_error",
-      "title": "Internal error",
-      "status": "active"
-    },
-    {
-      "code": "temporarily_unavailable",
-      "http_status": 503,
-      "scope": "endpoint",
-      "description": "The service is temporarily unavailable or cannot currently satisfy the request.",
-      "type_uri": "https://arkret.org/problems/temporarily_unavailable",
-      "title": "Temporarily unavailable",
-      "status": "active"
-    },
-    {
-      "code": "service_unavailable",
-      "http_status": 503,
-      "scope": "both",
-      "description": "The service or a required upstream dependency is unavailable; callers MAY retry according to Retry-After / next_retry_at when provided.",
-      "type_uri": "https://arkret.org/problems/service_unavailable",
-      "title": "Service unavailable",
-      "status": "active"
-    },
-    {
-      "code": "service_identity_provider_unavailable",
-      "http_status": 503,
-      "scope": "service_call",
-      "description": "The configured Service Identity Provider is temporarily unreachable or unavailable. Callers may retry without changing the registration request.",
-      "type_uri": "https://arkret.org/problems/service_identity_provider_unavailable",
-      "title": "Service identity provider unavailable",
-      "status": "active"
-    },
-    {
-      "code": "service_registration_denied",
-      "http_status": 400,
-      "scope": "both",
-      "description": "A service-registration request is well formed but its signed inception, service type, canonical public base, or control proof violates the Provider profile.",
-      "type_uri": "https://arkret.org/problems/service_registration_denied",
-      "title": "Service registration denied",
-      "status": "active"
-    },
-    {
-      "code": "service_identity_conflict",
-      "http_status": 409,
-      "scope": "both",
-      "description": "The service registration key or declared public base is already bound to a different DID, inception operation, or control root. Providers MUST return this error instead of minting a fork.",
-      "type_uri": "https://arkret.org/problems/service_identity_conflict",
-      "title": "Service identity conflict",
-      "status": "active"
-    },
-    {
-      "code": "history_not_visible",
-      "http_status": 403,
-      "scope": "both",
-      "description": "The requested Event range, backfill window, or preview field is not visible to the caller under the target Event's T0 history_access and the current safety policy. Non-enumerating surfaces MAY map this to not_found. See zh/governance/history-visibility.md.",
-      "type_uri": "https://arkret.org/problems/history_not_visible",
-      "title": "History not visible",
-      "status": "active"
-    },
-    {
-      "code": "organization_registration_challenge_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The referenced organization registration challenge is unknown, expired, already consumed without an exact successful-replay ledger match, or its purpose / audience / origin / trust_domain / local_admin_subject / requested_scopes binding does not match the submitted request. On first success the registry atomically records (challenge_id, canonical_request_digest, outcome): a byte-identical retry returns that outcome, while the same challenge with a different digest fails here rather than authorising a second intent.",
-      "type_uri": "https://arkret.org/problems/organization_registration_challenge_invalid",
-      "title": "Organization registration challenge invalid",
-      "status": "active"
-    },
-    {
-      "code": "organization_registration_control_proof_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The method-native control proof fails verification, was produced under a different signing context, does not bind the submitted challenge / organization / version_id, or its signer is not in the organization DID's control relationship at the pinned version. Resolvability of the DID is never accepted in place of this proof.",
-      "type_uri": "https://arkret.org/problems/organization_registration_control_proof_invalid",
-      "title": "Organization registration control proof invalid",
-      "status": "active"
-    },
-    {
-      "code": "organization_registration_quorum_not_met",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "proof_kind=governance_quorum but fewer than min_signature_count distinct valid governance signatures were supplied, or two signatures resolve to the same verification method. JSON Schema cannot compare the array length against the declared threshold, so the receiver enforces it and fails closed rather than accepting a partial quorum.",
-      "type_uri": "https://arkret.org/problems/organization_registration_quorum_not_met",
-      "title": "Organization registration quorum not met",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_organization_registration_scope",
-      "http_status": 422,
-      "scope": "endpoint",
-      "description": "A requested delegated scope is outside the closed organization registration scope set, or this deployment does not offer it. The scope vocabulary is closed so that a deployment cannot mint administrative authority the organization never consented to.",
-      "type_uri": "https://arkret.org/problems/unsupported_organization_registration_scope",
-      "title": "Unsupported organization registration scope",
-      "status": "active"
-    },
-    {
-      "code": "organization_registration_revoked",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The local organization binding generation is revoked, which is terminal. This also covers an older generation atomically terminated with reason organization_registration_superseded when a new current generation was opened. Refresh MUST NOT revive it, and a receipt from it MUST NOT authorize after the current-generation pointer advances: a binding withdrawn locally, superseded by changed admin/scopes, or forced to revoked because the external DID was deactivated can only be replaced by a fresh registration with a new challenge and proof.",
-      "type_uri": "https://arkret.org/problems/organization_registration_revoked",
-      "title": "Organization registration revoked",
-      "status": "active"
-    },
-    {
-      "code": "organization_registration_stale",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The organization binding is stale â€” the pinned version no longer reflects current control after a controller rotation, or the receipt has passed expires_at â€” and the attempted operation is on a high-risk path. Low-risk reads may still proceed; high-risk paths MUST fail closed until a successful refresh, so that one first-time proof cannot authorise the relationship indefinitely.",
-      "type_uri": "https://arkret.org/problems/organization_registration_stale",
-      "title": "Organization registration stale",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_profile",
-      "http_status": 422,
-      "scope": "both",
-      "description": "The selected operation or portable artifact requires a profile or feature the service does not implement. Capabilities use supported_features / supported_profiles. The server MUST fail closed and MUST NOT substitute a local default or permissive interpretation.edge.push.command.notify.v1 (see reason_codes[]).",
-      "type_uri": "https://arkret.org/problems/unsupported_profile",
-      "title": "Unsupported profile",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "failed_precondition",
@@ -905,483 +127,78 @@
       "description": "Reducer state-machine or typed CAS precondition failed. A stale typed revision writes nothing and does not carry a generic current/current_state Problem extension; authorized current is obtained only through a separately registered read. Other failures may carry a registered reason_code in the {strand,space}_not_active / _not_archived or {strand,space,message,relation}_already_terminal families, or an object-specific reason such as space_parent_cycle. See zh/models/common-fields.md §5.1 and zh/sync/current-state.md §2.",
       "type_uri": "https://arkret.org/problems/failed_precondition",
       "title": "Failed precondition",
-      "status": "active"
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "direct_conversation_unavailable",
+      "code": "stream_resync_required",
       "http_status": 409,
+      "scope": "endpoint",
+      "description": "A subscription stream cannot safely continue from the supplied cursor; the client must resync from a fresh cursor or snapshot.",
+      "type_uri": "https://arkret.org/problems/stream_resync_required",
+      "title": "Stream resync required",
+      "status": "active",
+      "default_recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "code": "payload_too_large",
+      "http_status": 413,
       "scope": "both",
-      "description": "Opaque failed_precondition sub-reason for direct-conversation resolution when the peer, either directional Contact head/scope, trust-domain binding, or no-create binding state cannot be disclosed. Consent is not queried. Requester-visible status, body and timing MUST NOT distinguish those causes; detail is holder-private audit only.",
-      "type_uri": "https://arkret.org/problems/direct_conversation_unavailable",
-      "title": "Direct conversation unavailable",
-      "status": "active"
+      "description": "The request or blob exceeds declared size limits.",
+      "type_uri": "https://arkret.org/problems/payload_too_large",
+      "title": "Payload too large",
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "unsupported_hpke_suite",
-      "http_status": 422,
+      "code": "quota_exceeded",
+      "http_status": 403,
       "scope": "both",
-      "description": "HPKE suite id on an application-layer committed surface is not an active row of artifacts/registry/hpke-suite-registry.json (unknown, inactive, or reserved-but-not-activated). One of the four algorithm-agility fail-closed errors; Receivers MUST fail closed rather than infer suite parameters from the AEAD name. See zh/identity/key-management.md §7.5.2.",
-      "type_uri": "https://arkret.org/problems/unsupported_hpke_suite",
-      "title": "Unsupported hpke suite",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_protocol_version",
-      "http_status": 422,
-      "scope": "both",
-      "description": "A syntactically well-formed protocol-family bootstrap discriminator is not supported by the receiver. For v1 ServiceDescribe and equivalent ping surfaces, a protocol_version string other than the canonical value 1.0 makes the complete service unusable before capability intersection or route caching. Missing or non-string values remain schema_violation. A binding that implements Arkret-Protocol-Version header or equivalent media-type negotiation returns this code for an unsupported requested version. See zh/overview/current-contract.md §1 and §4.",
-      "type_uri": "https://arkret.org/problems/unsupported_protocol_version",
-      "title": "Unsupported protocol version",
-      "status": "active"
-    },
-    {
-      "code": "operation_selector_required",
-      "http_status": 400,
-      "scope": "both",
-      "description": "A WebSocket open frame lacks the required exact operation_id.",
-      "type_uri": "https://arkret.org/problems/operation_selector_required",
-      "title": "Operation selector required",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_operation_version",
-      "http_status": 422,
-      "scope": "both",
-      "description": "The WebSocket open frame names an unknown operation_id or an operation not advertised for the WebSocket binding.",
-      "type_uri": "https://arkret.org/problems/unsupported_operation_version",
-      "title": "Unsupported operation version",
-      "status": "active"
-    },
-    {
-      "code": "turn_credential_expired",
-      "http_status": 401,
-      "scope": "endpoint",
-      "description": "TURN REST-style ephemeral credential is past its TTL; client MUST request a fresh credential. See zh/crypto-media/webrtc-signaling.md §4.1.",
-      "type_uri": "https://arkret.org/problems/turn_credential_expired",
-      "title": "Turn credential expired",
-      "status": "active"
-    },
-    {
-      "code": "applet_registration_unauthorized",
-      "http_status": 403,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "An Applet registration or transaction attempted to enter a Realm without an explicit grant from the Realm owner, Realm admin, or Realm-policy-authorized administrator actor, as checked by the Station authorization capability. Namespace claims and self-signed applet registration are insufficient. See zh/extensions/applet-integration.md §4.",
-      "type_uri": "https://arkret.org/problems/applet_registration_unauthorized",
-      "title": "Applet registration unauthorized",
-      "status": "active"
-    },
-    {
-      "code": "applet_install_plan_mismatch",
-      "http_status": 409,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call"
-      ],
-      "description": "ak.self.applet.command.install.v1 recomputed the canonical InstallPlan from the submitted Applet Package, caller-signed registration/capability-grant Events, effective_scope, and current Realm policy, and the recomputed plan_digest did not exactly match the submitted plan_digest. Server MUST fail closed and require a fresh preview/approval before formal Event admission. See zh/extensions/applet-integration.md §4b.",
-      "type_uri": "https://arkret.org/problems/applet_install_plan_mismatch",
-      "title": "Applet install plan mismatch",
-      "status": "active"
-    },
-    {
-      "code": "applet_e2ee_join_unauthorized",
-      "http_status": 403,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision",
-        "state_resolution"
-      ],
-      "description": "An Applet, bot actor, or Applet-managed Ghost Actor attempted to join an E2EE Realm / MLS group without the independent E2EE join authorization required by ak.profile.applet_e2ee_join.v1. Ordinary message/write capability grants do not imply MLS join authority. See zh/extensions/applet-integration.md §12.",
-      "type_uri": "https://arkret.org/problems/applet_e2ee_join_unauthorized",
-      "title": "Applet e2ee join unauthorized",
-      "status": "active"
-    },
-    {
-      "code": "applet_revoked",
-      "http_status": 403,
-      "scope": "endpoint",
-      "applies_to": [
-        "service_call",
-        "auth_decision"
-      ],
-      "description": "A revoked effective Applet install attempted a future write, transaction push side effect, delegated action, widget token use, or E2EE join. Reducers and service-call handlers MUST fail closed after ak.self.applet.command.revoke.v1 / ak.capability.revoke has taken effect. See zh/extensions/applet-integration.md §4b. Inbound transaction with a matching revoked install returns this code; never-authorized, absent or mismatched installs return applet_registration_unauthorized.",
-      "type_uri": "https://arkret.org/problems/applet_revoked",
-      "title": "Applet revoked",
-      "status": "active"
-    },
-    {
-      "code": "avatar_blob_ref_invalid",
-      "http_status": 422,
-      "scope": "endpoint",
-      "applies_to": [
-        "schema_validation",
-        "service_call"
-      ],
-      "description": "`ak.self.events.command.submit.v1` received an `avatar_blob_ref` that is not a valid Arkret Blob reference, does not resolve under the caller's profile/avatar policy, or points to a blob the server cannot authorize for profile display. Protocol profile updates MUST use `avatar_blob_ref`; `avatar_url` is not a protocol field.",
-      "type_uri": "https://arkret.org/problems/avatar_blob_ref_invalid",
-      "title": "Avatar blob ref invalid",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_profile_patch_path",
-      "http_status": 422,
-      "scope": "endpoint",
-      "applies_to": [
-        "schema_validation",
-        "service_call"
-      ],
-      "description": "`ak.self.events.command.submit.v1` received a patch path outside the account self-service allowlist (`display_name`, `avatar_blob_ref`, `profile_fields.<key>`). Handle, lifecycle, principal, actor_kind, accountability, authorization, and handle-claim paths MUST be rejected instead of silently ignored.",
-      "type_uri": "https://arkret.org/problems/unsupported_profile_patch_path",
-      "title": "Unsupported profile patch path",
-      "status": "active"
-    },
-    {
-      "code": "session_grant_not_found",
-      "http_status": 404,
-      "scope": "endpoint",
-      "applies_to": [
-        "auth_decision",
-        "service_call"
-      ],
-      "description": "`ak.gate.account.session_grant.command.revoke.v1` targeted a session grant that is unknown, already inactive, or not owned by the current principal. Implementations SHOULD use a uniform response shape that does not disclose another principal's session grant existence.",
-      "type_uri": "https://arkret.org/problems/session_grant_not_found",
-      "title": "Session grant not found",
-      "status": "active"
-    },
-    {
-      "code": "session_revoke_selector_conflict",
-      "http_status": 422,
-      "scope": "endpoint",
-      "applies_to": [
-        "schema_validation",
-        "service_call"
-      ],
-      "description": "`ak.gate.account.session_grant.command.revoke.v1` supplied more than one mutually exclusive selector (`target_session_grant_id`, `target_device_id`, `all_sessions=true`) or otherwise failed selector closure. Receivers MUST reject instead of choosing one selector implicitly.",
-      "type_uri": "https://arkret.org/problems/session_revoke_selector_conflict",
-      "title": "Session revoke selector conflict",
-      "status": "active"
-    },
-    {
-      "code": "call_not_found",
-      "http_status": 404,
-      "scope": "service_call",
-      "description": "Call does not exist or is not visible to the caller.",
-      "type_uri": "https://arkret.org/problems/call_not_found",
-      "title": "Call not found",
+      "description": "Storage, bandwidth, or compute quota was exceeded.",
+      "type_uri": "https://arkret.org/problems/quota_exceeded",
+      "title": "Quota exceeded",
       "status": "active",
-      "applies_to": [
-        "service_call"
-      ]
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "call_expired",
-      "http_status": 410,
-      "scope": "service_call",
-      "description": "Call exists but its signaling window has expired.",
-      "type_uri": "https://arkret.org/problems/call_expired",
-      "title": "Call expired",
-      "status": "active",
-      "applies_to": [
-        "service_call"
-      ]
-    },
-    {
-      "code": "call_already_answered",
-      "http_status": 409,
-      "scope": "service_call",
-      "description": "Call answer was already accepted and the operation is not idempotent for this participant.",
-      "type_uri": "https://arkret.org/problems/call_already_answered",
-      "title": "Call already answered",
-      "status": "active",
-      "applies_to": [
-        "service_call"
-      ]
-    },
-    {
-      "code": "media_permission_denied",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "Caller lacks permission to create, join, answer, or modify the media session.",
-      "type_uri": "https://arkret.org/problems/media_permission_denied",
-      "title": "Media permission denied",
-      "status": "active",
-      "applies_to": [
-        "service_call"
-      ]
-    },
-    {
-      "code": "ice_config_denied",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "Service refused to issue ICE configuration for this call or participant.",
-      "type_uri": "https://arkret.org/problems/ice_config_denied",
-      "title": "Ice config denied",
-      "status": "active"
-    },
-    {
-      "code": "sfu_not_allowed",
-      "http_status": 403,
-      "scope": "service_call",
-      "description": "Requested SFU or media focus is not allowed by Realm policy or media service binding.",
-      "type_uri": "https://arkret.org/problems/sfu_not_allowed",
-      "title": "Sfu not allowed",
-      "status": "active",
-      "applies_to": [
-        "service_call"
-      ]
-    },
-    {
-      "code": "applet_namespace_conflict",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The applet namespace conflicts with an existing registration.",
-      "type_uri": "https://arkret.org/problems/applet_namespace_conflict",
-      "title": "Applet namespace conflict",
-      "status": "active"
-    },
-    {
-      "code": "applet_namespace_pattern_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "A Realm/portal or handle namespace pattern violates the registered segment, wildcard or escaping grammar. Preview and commit fail closed. Actor DID namespaces are not supported. See zh/extensions/applet-schema.md section 2.",
-      "type_uri": "https://arkret.org/problems/applet_namespace_pattern_invalid",
-      "title": "Applet namespace pattern invalid",
-      "status": "active"
-    },
-    {
-      "code": "authoring_request_expired",
-      "http_status": 410,
-      "scope": "endpoint",
-      "description": "A new authoring attempt arrived after its registered preparation expiry. Message prepare uses client created_at plus 300 seconds. The caller needs a new request identity; accepted Event validity and exact replay/recovery of an existing submission are unaffected.",
-      "type_uri": "https://arkret.org/problems/authoring_request_expired",
-      "title": "Authoring request expired",
-      "status": "active"
-    },
-    {
-      "code": "applet_registration_epoch_evidence_deactivated",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The exact DID method version pinned by the Applet registration epoch evidence resolves successfully but is deactivated. Preview and authoring fail closed without unversioned refetch or service-local key fallback.",
-      "type_uri": "https://arkret.org/problems/applet_registration_epoch_evidence_deactivated",
-      "title": "Applet registration epoch evidence deactivated",
-      "status": "active"
-    },
-    {
-      "code": "device_unauthorized",
-      "http_status": 403,
-      "scope": "endpoint",
-      "description": "The device is not authorized for the requested operation. This is the typed local/self-surface outcome when no complete current accepted device authorization can be derived; anti-enumerating peer device-revocation checks instead return a signed authority_mismatch decision. A malformed row that claims current verified authorization while omitting its required Event/generation binding is an internal projection-integrity failure, not this ordinary authorization outcome.",
-      "type_uri": "https://arkret.org/problems/device_unauthorized",
-      "title": "Device unauthorized",
-      "status": "active"
-    },
-    {
-      "code": "device_revoked",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The device has been revoked.",
-      "type_uri": "https://arkret.org/problems/device_revoked",
-      "title": "Device revoked",
-      "status": "active"
-    },
-    {
-      "code": "recovery_policy_device_unauthorized",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The device is not authorized under the recovery policy.",
-      "type_uri": "https://arkret.org/problems/recovery_policy_device_unauthorized",
-      "title": "Recovery policy device unauthorized",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "recovery_policy_revoked",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The recovery policy has been revoked.",
-      "type_uri": "https://arkret.org/problems/recovery_policy_revoked",
-      "title": "Recovery policy revoked",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "recovery_proof_kind_not_allowed",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The recovery proof kind is not allowed.",
-      "type_uri": "https://arkret.org/problems/recovery_proof_kind_not_allowed",
-      "title": "Recovery proof kind not allowed",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "recovery_proof_kind_unimplemented",
-      "http_status": 501,
-      "scope": "endpoint",
-      "description": "The recovery proof kind is not implemented.",
-      "type_uri": "https://arkret.org/problems/recovery_proof_kind_unimplemented",
-      "title": "Recovery proof kind unimplemented",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "recovery_session_not_pending",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "The recovery session is not in a pending state.",
-      "type_uri": "https://arkret.org/problems/recovery_session_not_pending",
-      "title": "Recovery session not pending",
-      "status": "active"
-    },
-    {
-      "code": "mimi_e2ee_boundary_unmarked",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The MIMI payload crosses the E2EE boundary without being marked.",
-      "type_uri": "https://arkret.org/problems/mimi_e2ee_boundary_unmarked",
-      "title": "Mimi e2ee boundary unmarked",
-      "status": "active"
-    },
-    {
-      "code": "mimi_room_binding_event_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The caller-authored room binding Event is missing, unexpected, semantically inconsistent, or does not exactly bind the authenticated MIMI room update. These pre-admission causes deliberately share one outward envelope; the precise reason is audit-only.",
-      "type_uri": "https://arkret.org/problems/mimi_room_binding_event_invalid",
-      "title": "Mimi room binding event invalid",
-      "status": "active"
-    },
-    {
-      "code": "unsupported_content_encoding",
-      "http_status": 415,
-      "scope": "both",
-      "description": "A canonical non-streaming JSON operation carried a Content-Encoding header. Canonical JSON bindings MUST reject the request before reading or decompressing the body; see zh/conformance/scalability-constraints.md section 2.1.4.",
-      "type_uri": "https://arkret.org/problems/unsupported_content_encoding",
-      "title": "Unsupported content encoding",
-      "status": "active"
-    },
-    {
-      "code": "contact_scope_stale",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "An existing Contact binding is discoverable but the source-signed issuer head checkpoint/current lease is stale, unknown or incomplete. Contact-based create/send fails closed while coordinates remain visible to authorized participants.",
-      "type_uri": "https://arkret.org/problems/contact_scope_stale",
-      "title": "Contact scope stale",
-      "status": "active"
-    },
-    {
-      "code": "contact_lineage_conflict",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A Contact fact forks an issuer-local version, skips a version, references a non-current predecessor, reuses a consumed request ref, or attempts to revive a tombstoned generation. The conflicting fact is quarantined.",
-      "type_uri": "https://arkret.org/problems/contact_lineage_conflict",
-      "title": "Contact lineage conflict",
-      "status": "active"
-    },
-    {
-      "code": "membership_compensation_conflict",
-      "http_status": 409,
-      "scope": "endpoint",
-      "description": "A compensation delegation/action/executor/admission/join binding is wrong, already consumed, absent, or conflicts with the current membership provenance. The operation performs no write on conflict and never removes a newer join Event.",
-      "type_uri": "https://arkret.org/problems/membership_compensation_conflict",
-      "title": "Membership compensation conflict",
-      "status": "active",
-      "applies_to": [
-        "endpoint"
-      ]
-    },
-    {
-      "code": "dependency_missing",
-      "http_status": 409,
-      "scope": "both",
-      "description": "One or more exact Event, StreamCommit, predecessor, proof, or other signed dependencies are absent. The response MUST identify the bounded missing set in the operation's closed details/item shape. This is recoverable only through bounded canonical backfill/resolve followed by a new evaluation; it is not authorization denial or service unavailability.",
-      "type_uri": "https://arkret.org/problems/dependency_missing",
-      "title": "Dependency missing",
-      "status": "active"
-    },
-    {
-      "code": "cursor_invalid",
-      "http_status": 400,
-      "scope": "endpoint",
-      "description": "The supplied cursor fails syntax, schema, purpose, binding, or integrity validation before the operation can advance state. Welcome recipient discovery also uses this code when its bound current eligibility revision changed or its frozen window is no longer retained; unrelated StreamCommit advancement alone does not invalidate it.",
-      "type_uri": "https://arkret.org/problems/cursor_invalid",
-      "title": "Cursor invalid",
-      "status": "active"
-    },
-    {
-      "code": "revision_unavailable",
+      "code": "temporarily_unavailable",
       "http_status": 503,
       "scope": "endpoint",
-      "description": "The service cannot currently produce the requested checkpoint because required authority commit, reducer, or witness state is unavailable.",
-      "type_uri": "https://arkret.org/problems/revision_unavailable",
-      "title": "Checkpoint unavailable",
-      "status": "active"
+      "description": "The service is temporarily unavailable or cannot currently satisfy the request.",
+      "type_uri": "https://arkret.org/problems/temporarily_unavailable",
+      "title": "Temporarily unavailable",
+      "status": "active",
+      "default_recovery_class": "retry_exact_backoff"
     },
     {
-      "code": "unsupported_feature",
+      "code": "unsupported",
       "http_status": 501,
       "scope": "both",
-      "description": "A required protocol feature is not supported. It also carries the per-item rejection for a structurally valid Event whose producer class or wire feature has no admissible v1 form, such as a referenced rather than inline Proposal in an MLS Commit; that case MUST NOT be reported as schema_violation.",
-      "type_uri": "https://arkret.org/problems/unsupported_feature",
-      "title": "Unsupported feature",
-      "status": "active"
+      "description": "Unsupported.",
+      "type_uri": "https://arkret.org/problems/unsupported",
+      "title": "Unsupported",
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "device_revocation_pending",
-      "http_status": 409,
+      "code": "rate_limited",
+      "http_status": 429,
+      "scope": "both",
+      "description": "The caller exceeded the current rate limit policy.edge.push.command.notify.v1 (see reason_codes[]).",
+      "type_uri": "https://arkret.org/problems/rate_limited",
+      "title": "Rate limited",
+      "status": "active",
+      "default_recovery_class": "retry_exact_backoff"
+    },
+    {
+      "code": "internal_error",
+      "http_status": 500,
       "scope": "endpoint",
-      "description": "The exact device generation is blocked by one or more durable accepted ak.device.revoke proposals that have not been terminally rejected by a confirmed StreamCommit command result or covered by an accepted StreamCommit. Timeout and cache eviction do not clear this state.",
-      "type_uri": "https://arkret.org/problems/device_revocation_pending",
-      "title": "Device revocation pending",
-      "status": "active"
-    },
-    {
-      "code": "account_generation_equivocation",
-      "http_status": 409,
-      "scope": "both",
-      "description": "Reject without state advancement. Endpoint authorization failure: account_generation_equivocation. See device-lifecycle section 8.2.",
-      "type_uri": "https://arkret.org/problems/account_generation_equivocation",
-      "title": "Account generation equivocation",
-      "status": "active"
-    },
-    {
-      "code": "endpoint_delegation_parent_revoked",
-      "http_status": 409,
-      "scope": "both",
-      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_delegation_parent_revoked. See device-lifecycle section 8.2.",
-      "type_uri": "https://arkret.org/problems/endpoint_delegation_parent_revoked",
-      "title": "Endpoint delegation parent revoked",
-      "status": "active"
-    },
-    {
-      "code": "recovery_policy_equivocation",
-      "http_status": 409,
-      "scope": "both",
-      "description": "Reject without state advancement. Endpoint authorization failure: recovery_policy_equivocation. See device-lifecycle section 8.2.",
-      "type_uri": "https://arkret.org/problems/recovery_policy_equivocation",
-      "title": "Recovery policy equivocation",
-      "status": "active"
-    },
-    {
-      "code": "endpoint_authorization_invalid",
-      "http_status": 409,
-      "scope": "both",
-      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_authorization_invalid. See device-lifecycle section 8.2.",
-      "type_uri": "https://arkret.org/problems/endpoint_authorization_invalid",
-      "title": "Endpoint authorization invalid",
-      "status": "active"
+      "description": "An internal service error occurred.",
+      "type_uri": "https://arkret.org/problems/internal_error",
+      "title": "Internal error",
+      "status": "active",
+      "default_recovery_class": "fail_terminal_no_retry"
     }
   ],
   "reason_codes": [
@@ -2333,7 +1150,7 @@
         "schema_validation",
         "state_resolution"
       ],
-      "description": "Sub-reason for a schema_violation on the join_policy component of ak.realm.policy_bundle where gates[] contains duplicate gate_id values. gate_id MUST be stable and unique within the policy so that audit refs in ak.member.state{gate_proofs[gate_id=â€¦]} are unambiguous. Wire response uses code=schema_violation with reason_code=join_policy_duplicate_gate_id. See zh/governance/join-policy.md §3.1.",
+      "description": "Sub-reason for a schema_violation on the join_policy component of ak.realm.settings.update where gates[] contains duplicate gate_id values. gate_id MUST be stable and unique within the policy so that audit refs in ak.member.state{gate_proofs[gate_id=â€¦]} are unambiguous. Wire response uses code=schema_violation with reason_code=join_policy_duplicate_gate_id. See zh/governance/join-policy.md §3.1.",
       "status": "active"
     },
     {
@@ -2342,7 +1159,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "Realm `ak.realm.join_rule` and `ak.realm.policy_bundle` declare conflicting join modes (e.g., `restricted` with no gate configuration, or `knock_restricted` with all-auto gates degrading to `restricted`). See zh/governance/join-policy.md §2.",
+      "description": "Realm settings fields `join_rule` and `policy_components.join_policy` declare conflicting join modes (e.g., `restricted` with no gate configuration, or `knock_restricted` with all-auto gates degrading to `restricted`). See zh/governance/join-policy.md §2.",
       "status": "active"
     },
     {
@@ -2452,7 +1269,7 @@
         "service_call",
         "state_resolution"
       ],
-      "description": "A media token / focus join was presented but the current MLS epoch governance binding does not cover the `ak.realm.media_service` binding the token relies on (token issuer trust-root sealing is unverifiable). The verifier MUST fail closed instead of trusting an uncovered media binding. See zh/crypto-media/media-service-binding.md §2.1.",
+      "description": "A media token / focus join was presented but the current MLS epoch governance binding does not cover the `realm_settings.media_service` binding the token relies on (token issuer trust-root sealing is unverifiable). The verifier MUST fail closed instead of trusting an uncovered media binding. See zh/crypto-media/media-service-binding.md §2.1.",
       "status": "active"
     },
     {
@@ -2461,7 +1278,7 @@
         "service_call",
         "schema_validation"
       ],
-      "description": "`ak.realm.media_service` is missing the required non-empty `foci[]` list. Services MUST reject payloads that do not declare explicit media foci and MUST NOT infer a focus from unrelated endpoint fields. See zh/crypto-media/media-service-binding.md §2.",
+      "description": "`realm_settings.media_service` is missing the required non-empty `foci[]` list. Services MUST reject payloads that do not declare explicit media foci and MUST NOT infer a focus from unrelated endpoint fields. See zh/crypto-media/media-service-binding.md §2.",
       "status": "active"
     },
     {
@@ -2488,7 +1305,7 @@
         "event_envelope",
         "state_resolution"
       ],
-      "description": "The optional expected_state_digest optimistic-concurrency guard on ak.member.identity.update does not equal the digest of the current effective set for the same (realm_id, member_actor_id, segment): sha256 over RFC 8785 JCS of the exact signed payload objects of the effective updates ordered by event_id ascending, [] when empty (zh/sync/current-state.md section 2). The Station MUST reject the Event with failed_precondition and zero writes instead of applying it as a valid replacement.",
+      "description": "The signed expected_commit_id does not match the locked revision of the member identity row.",
       "status": "active"
     },
     {
@@ -2542,7 +1359,7 @@
         "service_call",
         "state_resolution"
       ],
-      "description": "A MIMI room policy component does not match the accepted Arkret ak.realm.policy_bundle revision. Facade MUST reject the update until a fresh policy projection is available. See zh/extensions/mimi-interop.md §4.1.",
+      "description": "A MIMI room policy component does not match the accepted Arkret ak.realm.settings.update revision. Facade MUST reject the update until a fresh policy projection is available. See zh/extensions/mimi-interop.md §4.1.",
       "status": "active"
     },
     {
@@ -2584,7 +1401,9 @@
         "state_resolution"
       ],
       "description": "Sub-reason for failed_precondition when a Strand, Message or Blob content or metadata write, or a plaintext ak.rsvp.set entry.response, is submitted to a scope whose ak.mls.genesis is already accepted. Never reused for the opposite pre-genesis encrypted_response rejection. See zh/models/realm-and-space.md section 2.5.1, zh/models/calendar-event.md section 8.2 and zh/crypto-media/encryption-and-audit.md.",
-      "status": "active"
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "await_external_gate"
     },
     {
       "code": "mls_governance_binding_stale",
@@ -2662,7 +1481,7 @@
         "event_envelope",
         "service_call"
       ],
-      "description": "A `ak.call.state` participant's `participant_binding` failed one of: (a) issuer_kid resolution against current `ak.realm.media_service.service_id`; (b) field consistency with the participant entry (`realm_id` / `call_id` / `focus_id` / `actor_id` / `device_id` / `participant_id`); (c) both Event `created_at` and covering `committed_at` strictly before `expires_at` on admission or replacement; (d) signature verification. Reducer MUST `failed_precondition`. See zh/crypto-media/call-state.md §4.1.",
+      "description": "A `ak.call.state` participant's `participant_binding` failed one of: (a) issuer_kid resolution against current `realm_settings.media_service.service_id`; (b) field consistency with the participant entry (`realm_id` / `call_id` / `focus_id` / `actor_id` / `device_id` / `participant_id`); (c) both Event `created_at` and covering `committed_at` strictly before `expires_at` on admission or replacement; (d) signature verification. Reducer MUST `failed_precondition`. See zh/crypto-media/call-state.md §4.1.",
       "status": "active"
     },
     {
@@ -2754,7 +1573,7 @@
         "event_envelope",
         "state_resolution"
       ],
-      "description": "A ak.realm.policy_bundle update skipped one or more monotonic policy_revision values. Reducer MUST reject instead of accepting a discontinuous realm_policy_bundle revision.",
+      "description": "A ak.realm.settings.update update skipped one or more monotonic policy_revision values. Reducer MUST reject instead of accepting a discontinuous policy_components revision.",
       "status": "active"
     },
     {
@@ -3737,7 +2556,7 @@
         "service_call",
         "auth_decision"
       ],
-      "description": "A media token's `service_signature.kid` or `participant_binding.issuer_kid` resolves to a service DID that does NOT appear in the current epoch `ak.realm.media_service.service_id` (or the foci[]-aligned token endpoint authority commit). Clients MUST reject â€” this closes the attack where any service can forge a focus join token. See zh/crypto-media/media-service-binding.md §3.",
+      "description": "A media token's `service_signature.kid` or `participant_binding.issuer_kid` resolves to a service DID that does NOT appear in the current epoch `realm_settings.media_service.service_id` (or the foci[]-aligned token endpoint authority commit). Clients MUST reject â€” this closes the attack where any service can forge a focus join token. See zh/crypto-media/media-service-binding.md §3.",
       "status": "active"
     },
     {
@@ -3779,7 +2598,7 @@
         "service_call",
         "schema_validation"
       ],
-      "description": "A `ak.realm.media_service.foci[].focus_kind` value is not in the v1 registered set (`livekit` / `mediasoup` / `janus` / `arkret_native` / `moq_relay`) or is registered but not supported by this client / issuer. Clients MUST fail closed instead of forwarding the token to an arbitrary SDK. See zh/crypto-media/media-service-binding.md §2.",
+      "description": "A `realm_settings.media_service.foci[].focus_kind` value is not in the v1 registered set (`livekit` / `mediasoup` / `janus` / `arkret_native` / `moq_relay`) or is registered but not supported by this client / issuer. Clients MUST fail closed instead of forwarding the token to an arbitrary SDK. See zh/crypto-media/media-service-binding.md §2.",
       "status": "active"
     },
     {
@@ -3953,7 +2772,1542 @@
         "federation_transaction"
       ],
       "description": "Confirmed fork evidence: two byte-distinct canonical Event preimages pass structure, suite and proof prerequisites and independently recompute to the same complete suite-tagged event_id (full-hash collision evidence); two byte-distinct signed StreamCommit objects name the same (stream_ref, stream_position); or a profile declares the observed combination non-joinable. A carried event_id whose recomputed digest differs is only event_id_digest_mismatch and MUST be rejected before quarantine. Two different accepted Events by one actor are not by themselves disagreement: an actor may author any number of Events and event-and-patch.md section 2.6 gives ordering precedence to the StreamCommit alone, so only one stream position carrying two distinct commits is equivocation. Raw stream head differences observed across different replication or disclosure scopes also are not disagreement: a consumer only ever observes the heads of the streams it is granted. The verifier MUST quarantine only the affected evidence scope and fail closed; recovery requires raw replay plus an accepted operator-approved fork resolution. See zh/sync/operations-sync.md §12 and zh/sync/federation.md §4.5.1.",
-      "status": "active"
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "code": "json_invalid",
+      "scope": "both",
+      "description": "JSON body cannot be parsed.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "query_invalid",
+      "scope": "both",
+      "description": "Query parameters cannot be parsed or violate endpoint rules.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "current_did_authority_unavailable",
+      "scope": "both",
+      "description": "A call site explicitly registered as current-DID-dependent cannot obtain fresh current authority. Unrelated human PCR operations remain available.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "did_method_successor_invalid",
+      "scope": "both",
+      "description": "The proposed current resolution is not a valid method-native same-core successor. A valid PCR author proof alone cannot advance it.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "key_transparency_proof_missing",
+      "scope": "both",
+      "description": "A profile requiring log-backed key transparency omitted its inclusion proof, consistency proof, log head, or required witness evidence.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "param_missing",
+      "scope": "both",
+      "description": "A required parameter is missing.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "param_invalid",
+      "scope": "both",
+      "description": "A parameter value is syntactically or semantically invalid.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "grant_already_consumed",
+      "scope": "endpoint",
+      "description": "Session-grant rotation targeted a grant that was already single-use consumed (rotated). Treated as a credential-compromise signal; the rotation chain SHOULD be terminated. See account-lifecycle §4.1.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "session_logged_out",
+      "scope": "endpoint",
+      "description": "Session-grant rotation refused because the underlying Auth Server browser session has been logged out (finished). The rotation chain cannot be resumed; full re-authentication is required. See account-lifecycle §4.1.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "audience_mismatch",
+      "scope": "endpoint",
+      "description": "Session-grant rotation requested an audience different from the grant's bound audience. Audience MUST NOT change across rotation.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "soft_logged_out",
+      "scope": "both",
+      "description": "Session was soft-logged-out and must be refreshed.",
+      "status": "active",
+      "problem_code": "unauthenticated",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "account_locked",
+      "http_status_by_context": {
+        "protected_resource": 401,
+        "session_issuance_or_refresh": 403
+      },
+      "scope": "both",
+      "description": "The principal account is locked. Existing session grants are invalidated and protected requests MUST fail closed; new session issuance MAY surface the same code with a 403 policy-denial status.",
+      "status": "active",
+      "problem_code": "account_state_blocked",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "account_suspended",
+      "scope": "both",
+      "description": "The principal account is suspended. Existing sessions may observe account state where permitted, but new session issuance and writes MUST fail closed with this code.",
+      "status": "active",
+      "problem_code": "account_state_blocked",
+      "response_status": 403,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "account_deactivated",
+      "http_status_by_context": {
+        "protected_resource": 401,
+        "session_issuance_or_refresh": 403
+      },
+      "scope": "both",
+      "description": "The principal account is deactivated. Existing session grants are invalidated and protected requests MUST fail closed; new session issuance MAY surface the same code with a 403 policy-denial status.",
+      "status": "active",
+      "problem_code": "account_state_blocked",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "account_erased",
+      "scope": "both",
+      "description": "The principal account is in terminal erasure_pending state. Existing session grants are invalidated and protected requests MUST fail closed with this code instead of a generic unauthenticated response.",
+      "status": "active",
+      "problem_code": "account_state_blocked",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "reauthentication_required",
+      "scope": "endpoint",
+      "description": "A high-risk self-service action (for example ak.gate.account.erasure_request.command.create.v1) requires fresh high-risk action authentication â€” recent login, WebAuthn, recovery key or a deployment equivalent â€” and the presented session does not satisfy the deployment policy. The caller MUST re-authenticate and retry with new request material; the strength of the required proof is deployment governance. See zh/identity/account-lifecycle.md section 8.1 and section 10. In ak.gate.account.recovery_completion_grant.command.issue.v1, HTTP 401 with the registered reason_code=proof_invalid has the exclusive same-business-key serialized expired-frozen-PoP denial semantics specified in zh/identity/security-transactions.md section 2.3; generic authentication failures must not emit that combination.",
+      "status": "active",
+      "problem_code": "unauthenticated",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "did_proof_required",
+      "scope": "both",
+      "description": "An explicitly selected DID-root authentication factor or sensitive account-control transition requires its operation-specific fresh DID proof. Soft logout does not use this code as a refresh challenge: it requires full reauthentication to a fresh AccountHandoff or an explicit account-control action.",
+      "status": "active",
+      "problem_code": "unauthenticated",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "http_signature_required",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "A service-to-service request that MUST carry a per-delivery RFC 9421 HTTP Message Signature presented only Authorization: Bearer with no Signature. Applies to Applet transaction push in both directions (node->Applet and app/bridge->arkret edge inbound) and to MIMI provider-to-provider writes (zh/extensions/mimi-interop.md §5). See zh/extensions/applet-integration.md §7.3.1.",
+      "status": "active",
+      "problem_code": "unauthenticated",
+      "response_status": 401,
+      "default_recovery_class": "reauthenticate_or_recover"
+    },
+    {
+      "code": "http_signature_invalid",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "A per-delivery RFC 9421 HTTP Message Signature failed verification; the Content-Digest header profile, exact-content digest, or canonical-JSON wire check failed; or source_id disagreed with the Source-Service-ID header / signature transcript. Applies to Applet transaction push and to MIMI provider-to-provider writes (zh/extensions/mimi-interop.md §5). See zh/extensions/applet-integration.md §7.3.1.",
+      "status": "active",
+      "problem_code": "signature_invalid",
+      "response_status": 401,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "signature_window_invalid",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "An RFC 9421 HTTP Message Signature failed the freshness window: created/expires missing or not integers, the claimed lifetime outside the registered ceiling, created outside the registered receiver skew, or expires already reached. It also covers byte-identical replays after the bounded replay cache evicted the entry. The window algorithm and its numerals are owned by http_signature_contract_registry in registry/contract-registry.json and stated in zh/sync/service-http-binding.md section 8.3; no other page or artifact carries those numerals. Scenario-specific tightening is registered as a freshness profile there, currently only for ak.peer.signal.command.relay.v1. Applies to every registered signing scenario, including Applet transaction push (zh/extensions/applet-integration.md section 7.3.1) and MIMI provider-to-provider writes (zh/extensions/mimi-interop.md section 5).",
+      "status": "active",
+      "problem_code": "auth_expired",
+      "response_status": 401,
+      "default_recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "code": "source_refs_unverifiable",
+      "scope": "service_call",
+      "description": "A registered cross-service operation could not verify its source references against the authoritative Station, resource source, or signed projection checkpoint. This code does not register Directory ingest or authorize Directory results as source evidence.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "policy_revision_rollback",
+      "scope": "service_call",
+      "description": "A reducer rejected a Realm policy update because policy_revision is older than the current accepted revision.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "realm_frozen",
+      "scope": "both",
+      "description": "The target Realm is reversibly frozen or archived and the attempted write is outside the closed exemption set in zh/models/realm-and-space.md §2.6.0. A tombstoned Realm rejects ordinary writes with active failed_precondition; realm_terminal_state remains a reserved reason.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "policy_violation",
+      "scope": "both",
+      "description": "A realm-level policy refuses the requested write or fanout (read-receipts §2.5: ak.receipt.read drops when disclosure='disabled'; retry_after_ms is null because retry will not change the outcome).",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "policy_denied",
+      "scope": "both",
+      "description": "A Realm, organization, account, holder-disclosure, agent, or deployment policy explicitly denied the requested operation after syntactic validation and authentication succeeded. Use a narrower code when a more specific registry entry applies.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "signal_class_denied",
+      "scope": "service_call",
+      "description": "ak.self.signal.command.send.v1 rejected the envelope because an outer-visible signal_class, current participant/membership/scope authority, or Realm policy gate failed. The Station cannot inspect encrypted product kind or target; all such outer admission failures use this non-enumerating code without naming the failed input.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "signal_ttl_out_of_range",
+      "scope": "service_call",
+      "description": "ak.self.signal.command.send.v1 rejected the outer envelope lifetime because it is absent when required or outside the service's advertised signal_class-specific range.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "signal_rail_unavailable",
+      "scope": "service_call",
+      "description": "ak.self.signal.command.send.v1 could not enqueue or fan out the transient signal because the signal channel is temporarily unavailable; durable Event history is not affected.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unrecognized_endpoint",
+      "scope": "endpoint",
+      "description": "The path is inside the protocol namespace but not implemented by the service.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "method_not_allowed",
+      "scope": "endpoint",
+      "description": "The path exists but the HTTP method is not supported.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "invalid_request",
+      "response_status": 405,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "conflict",
+      "scope": "both",
+      "description": "A generic state conflict occurred.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "discussion_track_disabled",
+      "scope": "both",
+      "description": "The active Strand discussion track is absent or disabled. Reject message creation, revision, redaction and attached reaction addition or removal after visibility and authorization checks.",
+      "status": "active",
+      "applies_to": [
+        "service_call",
+        "delivery"
+      ],
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "track_disabled",
+      "scope": "both",
+      "description": "The target Strand track has enabled=false and does not accept new writes (synthesis edits or track-scoped patches). Generic freeze code for any track; discussion_track_disabled is the discussion-track-specific specialization for ak.message.* writes. See zh/models/strand-and-message.md §4.1 / §4.7.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "device_generation_fenced",
+      "scope": "both",
+      "description": "The receiver knows an authenticated device-generation revocation or the security command fails the current generation revision check. New affected live submissions are fenced; ordinary historical eligibility is recomputed from the signed authority context and authenticated closures, not the receiver arrival time.",
+      "status": "active",
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 409,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "recovery_policy_mismatch",
+      "scope": "both",
+      "description": "A recovery session or proof does not satisfy the principal's declared recovery policy. See zh/identity/key-management.md §8.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "device_reanchor_authority_mismatch",
+      "scope": "both",
+      "description": "A device re-anchor receipt scope, recovery session or transaction snapshot selects an account-local lineage or device generation that does not exactly match the covered ak.device.reanchor payload.",
+      "status": "active",
+      "applies_to": [
+        "service_call",
+        "delivery"
+      ],
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "device_reanchor_authorize_mismatch",
+      "scope": "both",
+      "description": "A device re-anchor completion authorization does not match the expected re-anchor authorization.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "epoch_mismatch",
+      "scope": "both",
+      "description": "An encrypted authoring request references an epoch, group_state_event_id or key_access_revision that differs from the ready current MLS group. HTTP 409. After verifying and acquiring current local MLS state, the sender re-encrypts into a new request; an exact retry of the old request does not re-encrypt. If the current scope itself awaits a winning Commit, failed_precondition with epoch_update_required takes precedence. Historical accepted Event replay and peer committed replication use their accepted historical binding.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "session_grant_replay_expired",
+      "scope": "endpoint",
+      "description": "A durable exact-replay lookup found the original SessionGrant issuance outcome, but its immutable expires_at is past. The response details MUST include grant_id and state=expired. The issuer MUST NOT return the expired credential as success or issue a replacement under the same request identity; the client must perform full authentication with a new one-shot proof and request identity.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 410,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "session_grant_replay_terminal",
+      "scope": "endpoint",
+      "description": "A durable exact-replay lookup found the original SessionGrant issuance outcome in revoked or superseded state. The response details MUST include grant_id and the exact terminal state. The issuer MUST NOT return the credential as success or issue a replacement under the same request identity; the client must perform full authentication with a new one-shot proof and request identity.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "session_grant_replay_indeterminate",
+      "scope": "endpoint",
+      "description": "The stable SessionGrant request identity is older than the issuer's durable replay-record retention window, so the issuer cannot prove whether the one-shot request previously committed. It MUST fail closed and MUST NOT treat the request as first issuance; the client must obtain a new one-shot proof and request identity.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "digest_mismatch",
+      "scope": "both",
+      "description": "A declared digest does not match the transferred content.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "state_mismatch",
+      "scope": "both",
+      "description": "Encrypted content or MLS epoch is bound to an application state root that cannot be verified against accepted state.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "limit_exceeded",
+      "scope": "both",
+      "description": "A semantic protocol limit was exceeded even though the request body itself may be well-formed, such as a bounded recurrence expansion that cannot be returned within the v1 maximum result count.",
+      "status": "active",
+      "problem_code": "payload_too_large",
+      "response_status": 413,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "revision_stale",
+      "scope": "both",
+      "description": "The service's verified authority-stream head is behind the StreamCommit position required by the request.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 409,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "cursor_expired",
+      "scope": "endpoint",
+      "description": "The opaque cursor (ak:cursor:...) has a valid shape but its expires_at is in the past. Client MUST request a fresh cursor (initial /account/subscribe, /snapshot/head, or new write barrier).",
+      "status": "active",
+      "problem_code": "stream_resync_required",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "cursor_integrity_invalid",
+      "scope": "endpoint",
+      "description": "Cursor integrity check failed for the v1 stateful opaque handle (client-sync §12.1, canonical body `{v, purpose, issued_at, expires_at, h}`): the h handle is unknown, its stored binding has expired, or the binding (including the private issuing-session identity for standard SessionGrant self continuation/pagination) does not match the authenticated account/device/service/operation/filter/purpose. A fresh cursor issued by another service and an unknown tampered handle are indistinguishable at this service and MUST both fail with this code. Syntax failures use param_invalid with cursor_invalid; wire expires_at expiry uses cursor_expired. Before any server-side advancement, reject and rebuild only the affected surface baseline without deleting verified Commits, MLS private state or delivery ACKs.",
+      "status": "active",
+      "problem_code": "stream_resync_required",
+      "response_status": 400,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "audience_unknown",
+      "scope": "endpoint",
+      "description": "A token, invite, notification, or delivery request names an audience that is unknown or not visible to the caller.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "blob_digest_mismatch",
+      "scope": "endpoint",
+      "description": "Blob upload, head, download, or presign verification found that the transferred content digest does not match the declared digest.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "blob_expired",
+      "scope": "endpoint",
+      "description": "The referenced blob, upload slot, or presigned blob authority has expired.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 410,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "blob_presign_invalid",
+      "scope": "endpoint",
+      "description": "A blob presign request or presigned URL token is malformed, out of policy, expired, or fails integrity checks.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "blob_quota_exceeded",
+      "scope": "endpoint",
+      "description": "The blob operation exceeds actor, Realm, organization, or deployment storage/bandwidth quota.",
+      "status": "active",
+      "problem_code": "quota_exceeded",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "did_already_exists",
+      "scope": "endpoint",
+      "description": "A DID operation attempted to create or register a DID that already exists under the registry's uniqueness rules.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "did_not_found",
+      "scope": "endpoint",
+      "description": "The requested DID cannot be found under the active identity registry and anti-enumeration policy.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "did_revoked",
+      "scope": "endpoint",
+      "description": "The requested DID exists in historical registry state but has been deactivated, revoked, or superseded.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 410,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "keypackage_already_consumed",
+      "scope": "endpoint",
+      "description": "An MLS KeyPackage claim/consume/revoke operation targeted a KeyPackage that has already been consumed by a Welcome.",
+      "status": "active",
+      "problem_code": "duplicate_conflict",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "keypackage_unknown",
+      "scope": "endpoint",
+      "description": "The referenced MLS KeyPackage is unknown, expired, revoked, or not visible to the caller under the active claim policy.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "claim_failed",
+      "scope": "endpoint",
+      "description": "An atomic one-time key, pre-key, or KeyPackage claim failed. On privacy-sensitive claim surfaces this code deliberately collapses target absence, visibility, inventory, consent, policy, capability, freshness, and abuse-control failures into one non-enumerable outward result.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "principal_unknown",
+      "scope": "endpoint",
+      "description": "The referenced principal DID or account principal is unknown or not visible to the caller.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "push_gateway_unreachable",
+      "scope": "endpoint",
+      "description": "The push gateway or downstream push provider could not be reached or is unavailable for this route.edge.push.command.notify.v1 (see reason_codes[]).",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "push_token_invalid",
+      "scope": "endpoint",
+      "description": "The supplied push token is malformed, fails provider validation, or is not bound to the authenticated principal/device.edge.push.command.notify.v1 (see reason_codes[]).",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "quarantine",
+      "scope": "both",
+      "description": "The submitted item or operation result was quarantined by moderation, abuse, fork, policy, or risk handling and is not accepted as ordinary visible state.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "realm_state_snapshot_authority_unverified",
+      "scope": "endpoint",
+      "description": "The snapshot issuer, witness quorum, or signing authority cannot be verified for the requested Realm and manifest time.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "realm_state_snapshot_unavailable",
+      "scope": "endpoint",
+      "description": "The requested snapshot head or snapshot artifact is not currently available from this service.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "stream_dropped",
+      "scope": "endpoint",
+      "description": "A subscription stream dropped events or account updates and the client must follow the server-directed recovery path.",
+      "status": "active",
+      "problem_code": "stream_resync_required",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_did_method",
+      "scope": "endpoint",
+      "description": "The DID method is syntactically valid but not supported by the active identity registry or resolver policy.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_media_policy",
+      "scope": "endpoint",
+      "description": "The requested media, call, recording, or SFU policy is not supported by the service or negotiated media profile.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_event_kind",
+      "scope": "both",
+      "description": "The service does not accept the requested active standard Event kind.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 501,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "not_implemented",
+      "scope": "both",
+      "description": "The operation is registered but this deployment has not implemented the endpoint or binding.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 501,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "service_unavailable",
+      "scope": "both",
+      "description": "The service or a required upstream dependency is unavailable; callers MAY retry according to Retry-After / next_retry_at when provided.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "service_identity_provider_unavailable",
+      "scope": "service_call",
+      "description": "The configured Service Identity Provider is temporarily unreachable or unavailable. Callers may retry without changing the registration request.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "service_registration_denied",
+      "scope": "both",
+      "description": "A service-registration request is well formed but its signed inception, service type, canonical public base, or control proof violates the Provider profile.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "service_identity_conflict",
+      "scope": "both",
+      "description": "The service registration key or declared public base is already bound to a different DID, inception operation, or control root. Providers MUST return this error instead of minting a fork.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "history_not_visible",
+      "scope": "both",
+      "description": "The requested Event range, backfill window, or preview field is not visible to the caller under the target Event's T0 history_access and the current safety policy. Non-enumerating surfaces MAY map this to not_found. See zh/governance/history-visibility.md.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "organization_registration_challenge_invalid",
+      "scope": "endpoint",
+      "description": "The referenced organization registration challenge is unknown, expired, already consumed without an exact successful-replay ledger match, or its purpose / audience / origin / trust_domain / local_admin_subject / requested_scopes binding does not match the submitted request. On first success the registry atomically records (challenge_id, canonical_request_digest, outcome): a byte-identical retry returns that outcome, while the same challenge with a different digest fails here rather than authorising a second intent.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "organization_registration_control_proof_invalid",
+      "scope": "endpoint",
+      "description": "The method-native control proof fails verification, was produced under a different signing context, does not bind the submitted challenge / organization / version_id, or its signer is not in the organization DID's control relationship at the pinned version. Resolvability of the DID is never accepted in place of this proof.",
+      "status": "active",
+      "problem_code": "signature_invalid",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "organization_registration_quorum_not_met",
+      "scope": "endpoint",
+      "description": "proof_kind=governance_quorum but fewer than min_signature_count distinct valid governance signatures were supplied, or two signatures resolve to the same verification method. JSON Schema cannot compare the array length against the declared threshold, so the receiver enforces it and fails closed rather than accepting a partial quorum.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_organization_registration_scope",
+      "scope": "endpoint",
+      "description": "A requested delegated scope is outside the closed organization registration scope set, or this deployment does not offer it. The scope vocabulary is closed so that a deployment cannot mint administrative authority the organization never consented to.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "organization_registration_revoked",
+      "scope": "endpoint",
+      "description": "The local organization binding generation is revoked, which is terminal. This also covers an older generation atomically terminated with reason organization_registration_superseded when a new current generation was opened. Refresh MUST NOT revive it, and a receipt from it MUST NOT authorize after the current-generation pointer advances: a binding withdrawn locally, superseded by changed admin/scopes, or forced to revoked because the external DID was deactivated can only be replaced by a fresh registration with a new challenge and proof.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "organization_registration_stale",
+      "scope": "endpoint",
+      "description": "The organization binding is stale â€” the pinned version no longer reflects current control after a controller rotation, or the receipt has passed expires_at â€” and the attempted operation is on a high-risk path. Low-risk reads may still proceed; high-risk paths MUST fail closed until a successful refresh, so that one first-time proof cannot authorise the relationship indefinitely.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_profile",
+      "scope": "both",
+      "description": "The selected operation or portable artifact requires a profile or feature the service does not implement. Capabilities use supported_features / supported_profiles. The server MUST fail closed and MUST NOT substitute a local default or permissive interpretation.edge.push.command.notify.v1 (see reason_codes[]).",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "direct_conversation_unavailable",
+      "scope": "both",
+      "description": "Opaque failed_precondition sub-reason for direct-conversation resolution when the peer, either directional Contact head/scope, trust-domain binding, or no-create binding state cannot be disclosed. Consent is not queried. Requester-visible status, body and timing MUST NOT distinguish those causes; detail is holder-private audit only.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_hpke_suite",
+      "scope": "both",
+      "description": "HPKE suite id on an application-layer committed surface is not an active row of artifacts/registry/hpke-suite-registry.json (unknown, inactive, or reserved-but-not-activated). One of the four algorithm-agility fail-closed errors; Receivers MUST fail closed rather than infer suite parameters from the AEAD name. See zh/identity/key-management.md §7.5.2.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_protocol_version",
+      "scope": "both",
+      "description": "A syntactically well-formed protocol-family bootstrap discriminator is not supported by the receiver. For v1 ServiceDescribe and equivalent ping surfaces, a protocol_version string other than the canonical value 1.0 makes the complete service unusable before capability intersection or route caching. Missing or non-string values remain schema_violation. A binding that implements Arkret-Protocol-Version header or equivalent media-type negotiation returns this code for an unsupported requested version. See zh/overview/current-contract.md §1 and §4.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "operation_selector_required",
+      "scope": "both",
+      "description": "A WebSocket open frame lacks the required exact operation_id.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_operation_version",
+      "scope": "both",
+      "description": "The WebSocket open frame names an unknown operation_id or an operation not advertised for the WebSocket binding.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "turn_credential_expired",
+      "scope": "endpoint",
+      "description": "TURN REST-style ephemeral credential is past its TTL; client MUST request a fresh credential. See zh/crypto-media/webrtc-signaling.md §4.1.",
+      "status": "active",
+      "problem_code": "auth_expired",
+      "response_status": 401,
+      "default_recovery_class": "refresh_auth_and_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "applet_registration_unauthorized",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "An Applet registration or transaction attempted to enter a Realm without an explicit grant from the Realm owner, Realm admin, or Realm-policy-authorized administrator actor, as checked by the Station authorization capability. Namespace claims and self-signed applet registration are insufficient. See zh/extensions/applet-integration.md §4.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "applet_install_plan_mismatch",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call"
+      ],
+      "description": "ak.self.applet.command.install.v1 recomputed the canonical InstallPlan from the submitted Applet Package, caller-signed registration/capability-grant Events, effective_scope, and current Realm policy, and the recomputed plan_digest did not exactly match the submitted plan_digest. Server MUST fail closed and require a fresh preview/approval before formal Event admission. See zh/extensions/applet-integration.md §4b.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "code": "applet_e2ee_join_unauthorized",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision",
+        "state_resolution"
+      ],
+      "description": "An Applet, bot actor, or Applet-managed Ghost Actor attempted to join an E2EE Realm / MLS group without the independent E2EE join authorization required by ak.profile.applet_e2ee_join.v1. Ordinary message/write capability grants do not imply MLS join authority. See zh/extensions/applet-integration.md §12.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "applet_revoked",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "A revoked effective Applet install attempted a future write, transaction push side effect, delegated action, widget token use, or E2EE join. Reducers and service-call handlers MUST fail closed after ak.self.applet.command.revoke.v1 / ak.capability.revoke has taken effect. See zh/extensions/applet-integration.md §4b. Inbound transaction with a matching revoked install returns this code; never-authorized, absent or mismatched installs return applet_registration_unauthorized.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "avatar_blob_ref_invalid",
+      "scope": "endpoint",
+      "applies_to": [
+        "schema_validation",
+        "service_call"
+      ],
+      "description": "`ak.self.events.command.submit.v1` received an `avatar_blob_ref` that is not a valid Arkret Blob reference, does not resolve under the caller's profile/avatar policy, or points to a blob the server cannot authorize for profile display. Protocol profile updates MUST use `avatar_blob_ref`; `avatar_url` is not a protocol field.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "unsupported_profile_patch_path",
+      "scope": "endpoint",
+      "applies_to": [
+        "schema_validation",
+        "service_call"
+      ],
+      "description": "`ak.self.events.command.submit.v1` received a patch path outside the account self-service allowlist (`display_name`, `avatar_blob_ref`, `profile_fields.<key>`). Handle, lifecycle, principal, actor_kind, accountability, authorization, and handle-claim paths MUST be rejected instead of silently ignored.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "session_grant_not_found",
+      "scope": "endpoint",
+      "applies_to": [
+        "auth_decision",
+        "service_call"
+      ],
+      "description": "`ak.gate.account.session_grant.command.revoke.v1` targeted a session grant that is unknown, already inactive, or not owned by the current principal. Implementations SHOULD use a uniform response shape that does not disclose another principal's session grant existence.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "session_revoke_selector_conflict",
+      "scope": "endpoint",
+      "applies_to": [
+        "schema_validation",
+        "service_call"
+      ],
+      "description": "`ak.gate.account.session_grant.command.revoke.v1` supplied more than one mutually exclusive selector (`target_session_grant_id`, `target_device_id`, `all_sessions=true`) or otherwise failed selector closure. Receivers MUST reject instead of choosing one selector implicitly.",
+      "status": "active",
+      "problem_code": "schema_violation",
+      "response_status": 422,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "call_not_found",
+      "scope": "service_call",
+      "description": "Call does not exist or is not visible to the caller.",
+      "status": "active",
+      "applies_to": [
+        "service_call"
+      ],
+      "problem_code": "not_found",
+      "response_status": 404,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "call_expired",
+      "scope": "service_call",
+      "description": "Call exists but its signaling window has expired.",
+      "status": "active",
+      "applies_to": [
+        "service_call"
+      ],
+      "problem_code": "not_found",
+      "response_status": 410,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "call_already_answered",
+      "scope": "service_call",
+      "description": "Call answer was already accepted and the operation is not idempotent for this participant.",
+      "status": "active",
+      "applies_to": [
+        "service_call"
+      ],
+      "problem_code": "duplicate_conflict",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "media_permission_denied",
+      "scope": "service_call",
+      "description": "Caller lacks permission to create, join, answer, or modify the media session.",
+      "status": "active",
+      "applies_to": [
+        "service_call"
+      ],
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "ice_config_denied",
+      "scope": "service_call",
+      "description": "Service refused to issue ICE configuration for this call or participant.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "sfu_not_allowed",
+      "scope": "service_call",
+      "description": "Requested SFU or media focus is not allowed by Realm policy or media service binding.",
+      "status": "active",
+      "applies_to": [
+        "service_call"
+      ],
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "applet_namespace_conflict",
+      "scope": "endpoint",
+      "description": "The applet namespace conflicts with an existing registration.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "applet_namespace_pattern_invalid",
+      "scope": "endpoint",
+      "description": "A Realm/portal or handle namespace pattern violates the registered segment, wildcard or escaping grammar. Preview and commit fail closed. Actor DID namespaces are not supported. See zh/extensions/applet-schema.md section 2.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "authoring_request_expired",
+      "scope": "endpoint",
+      "description": "A new authoring attempt arrived after its registered preparation expiry. Message prepare uses client created_at plus 300 seconds. The caller needs a new request identity; accepted Event validity and exact replay/recovery of an existing submission are unaffected.",
+      "status": "active",
+      "problem_code": "not_found",
+      "response_status": 410,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "applet_registration_epoch_evidence_deactivated",
+      "scope": "endpoint",
+      "description": "The exact DID method version pinned by the Applet registration epoch evidence resolves successfully but is deactivated. Preview and authoring fail closed without unversioned refetch or service-local key fallback.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "device_unauthorized",
+      "scope": "endpoint",
+      "description": "The device is not authorized for the requested operation. This is the typed local/self-surface outcome when no complete current accepted device authorization can be derived; anti-enumerating peer device-revocation checks instead return a signed authority_mismatch decision. A malformed row that claims current verified authorization while omitting its required Event/generation binding is an internal projection-integrity failure, not this ordinary authorization outcome.",
+      "status": "active",
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 403,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "device_revoked",
+      "scope": "endpoint",
+      "description": "The device has been revoked.",
+      "status": "active",
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 409,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "recovery_policy_device_unauthorized",
+      "scope": "endpoint",
+      "description": "The device is not authorized under the recovery policy.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "recovery_policy_revoked",
+      "scope": "endpoint",
+      "description": "The recovery policy has been revoked.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "recovery_proof_kind_not_allowed",
+      "scope": "endpoint",
+      "description": "The recovery proof kind is not allowed.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "recovery_proof_kind_unimplemented",
+      "scope": "endpoint",
+      "description": "The recovery proof kind is not implemented.",
+      "status": "active",
+      "applies_to": [
+        "endpoint"
+      ],
+      "problem_code": "unsupported",
+      "response_status": 501,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "recovery_session_not_pending",
+      "scope": "endpoint",
+      "description": "The recovery session is not in a pending state.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "mimi_e2ee_boundary_unmarked",
+      "scope": "endpoint",
+      "description": "The MIMI payload crosses the E2EE boundary without being marked.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "mimi_room_binding_event_invalid",
+      "scope": "endpoint",
+      "description": "The caller-authored room binding Event is missing, unexpected, semantically inconsistent, or does not exactly bind the authenticated MIMI room update. These pre-admission causes deliberately share one outward envelope; the precise reason is audit-only.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_content_encoding",
+      "scope": "both",
+      "description": "A canonical non-streaming JSON operation carried a Content-Encoding header. Canonical JSON bindings MUST reject the request before reading or decompressing the body; see zh/conformance/scalability-constraints.md section 2.1.4.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 415,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "contact_scope_stale",
+      "scope": "endpoint",
+      "description": "An existing Contact binding is discoverable but the source-signed issuer head checkpoint/current lease is stale, unknown or incomplete. Contact-based create/send fails closed while coordinates remain visible to authorized participants.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "contact_lineage_conflict",
+      "scope": "endpoint",
+      "description": "A Contact fact forks an issuer-local version, skips a version, references a non-current predecessor, reuses a consumed request ref, or attempts to revive a tombstoned generation. The conflicting fact is quarantined.",
+      "status": "active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "dependency_missing",
+      "scope": "both",
+      "description": "One or more exact Event, StreamCommit, predecessor, proof, or other signed dependencies are absent. The response MUST identify the bounded missing set in the operation's closed details/item shape. This is recoverable only through bounded canonical backfill/resolve followed by a new evaluation; it is not authorization denial or service unavailability.",
+      "status": "active",
+      "problem_code": "stream_resync_required",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "cursor_invalid",
+      "scope": "endpoint",
+      "description": "The supplied cursor fails syntax, schema, purpose, binding, or integrity validation before the operation can advance state. Welcome recipient discovery also uses this code when its bound current eligibility revision changed or its frozen window is no longer retained; unrelated StreamCommit advancement alone does not invalidate it.",
+      "status": "active",
+      "problem_code": "invalid_request",
+      "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "revision_unavailable",
+      "scope": "endpoint",
+      "description": "The service cannot currently produce the requested checkpoint because required authority commit, reducer, or witness state is unavailable.",
+      "status": "active",
+      "problem_code": "temporarily_unavailable",
+      "response_status": 503,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "unsupported_feature",
+      "scope": "both",
+      "description": "A required protocol feature is not supported. It also carries the per-item rejection for a structurally valid Event whose producer class or wire feature has no admissible v1 form, such as a referenced rather than inline Proposal in an MLS Commit; that case MUST NOT be reported as schema_violation.",
+      "status": "active",
+      "problem_code": "unsupported",
+      "response_status": 501,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "account_generation_equivocation",
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: account_generation_equivocation. See device-lifecycle section 8.2.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "isolate_scope_degrade",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "endpoint_delegation_parent_revoked",
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_delegation_parent_revoked. See device-lifecycle section 8.2.",
+      "status": "active",
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 409,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "recovery_policy_equivocation",
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: recovery_policy_equivocation. See device-lifecycle section 8.2.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "isolate_scope_degrade",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "endpoint_authorization_invalid",
+      "scope": "both",
+      "description": "Reject without state advancement. Endpoint authorization failure: endpoint_authorization_invalid. See device-lifecycle section 8.2.",
+      "status": "active",
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 409,
+      "default_recovery_class": "reauthenticate_or_recover",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "outgoing_higher_priority_request_active",
+      "problem_code": "cas_conflict",
+      "response_status": 409,
+      "scope": "both",
+      "applies_to": [
+        "http"
+      ],
+      "status": "active",
+      "description": "A higher-priority outgoing contact request is active.",
+      "default_recovery_class": "resync_state_and_rebase"
     }
   ],
   "vocabulary": {

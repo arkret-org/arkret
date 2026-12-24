@@ -514,11 +514,11 @@ Service Identity Provider 的标准操作是：
 恢复方必须按时间正序逐条验证 did:webvh 原生日志和对应的注册回执，核对注册键、服务身份、
 版本与日志头。末条回执必须等于当前回执，最终文档必须与包内 DID 文档一致。任一不符即停止恢复。
 
-`ServiceRegistrationReceipt` 采用 Arkret 统一 detached JWS，不引入 Data Integrity cryptosuite 例外。transcript 只能按下列步骤构造：
+`ServiceRegistrationReceipt` 采用 Arkret 统一 Ed25519 裸签名，不引入 Data Integrity cryptosuite 例外。transcript 只能按下列步骤构造：
 
 1. 令 `receipt_claims` 为不含 `registration_receipt_id` 与 `proof` 的对象 `{registration_key, service_id, did, version_id, log_head_digest, control_key_digest, issued_at, provider_id}`；`registration_receipt_id = "ak:service_registration_receipt:" || hex(SHA-256(canonical_json(receipt_claims)))`。
 2. 令 `document` 为包含 `registration_receipt_id`、但删除整个 `proof` 后的完整 receipt；`payload_digest = "sha256:" || hex(SHA-256(canonical_json(document)))`。
-3. detached JWS MUST 签 `canonical_json({context:"ak.service_registration_receipt_proof.v1", payload_digest, provider_id, registration_receipt_id, verification_method, created_at, domain?, audience?})`。`created_at` MUST 等于 receipt `issued_at`；代码块 / 对象书写顺序不构成 byte order，key 顺序唯一由 [`encoding.md` §2](../conformance/encoding.md) 决定。
+3. Ed25519 MUST 签 `UTF8(context + LF) || canonical_json({context:"ak.service_registration_receipt_proof.v1", payload_digest, provider_id, registration_receipt_id, verification_method, created_at, domain?, audience?})`。`created_at` MUST 等于 receipt `issued_at`；代码块 / 对象书写顺序不构成 byte order，key 顺序唯一由 [`encoding.md` §2](../conformance/encoding.md) 决定。
 4. `provider_id` MUST 是 Provider 的稳定 service `did_core_id`。消费者 MUST 取得 Provider 当前 `did`，用已登记 method adapter 验证其 method-native history 并要求 `project(did) == provider_id`；`verification_method` 的 bare controller DID MUST 等于该 `did`，且该 method 在 receipt 签发时属于对应 DID Document 的 `assertionMethod`。不得把 `provider_id` 当作可解析 DID，也不得把 VM controller DID 与它直接作字符串相等比较；transport bearer、mTLS、HTTPS 成功或 proof 结构校验均不得替代密码学验证。identity bundle 的离线恢复同样 MUST 完成上述验证。
 
 Provider 是 hosting 方而非控制者。transport bearer、mTLS 或内网凭据只认证部署通道；inception、rotation、endpoint update 与 registration-key migration 仍 MUST 由服务持有的 WebVH control/update key 签名。Provider 不得生成、接收或托管调用方私钥。服务自身必须持久化 active signing key ref、active control key ref、**next control key material**、version 与 receipt；B 类若要求数据库灾难后保持 DID，其可验证 identity bundle backend MUST 同时保存当前与下一代 control key material，否则不得声称可保持 DID。
@@ -747,7 +747,7 @@ Station MUST 通过 §4.2 的 immutable creation anchor 和完整 AccountId 选�
 `accepted_entry_digest` MUST 为 `SHA-256(RFC8785-JCS(exact_complete_accepted_method_entry))`，原像包含 method entry 的全部控制证明；不得使用 PCR Event digest、去 proof 投影或只对 DID Document 取 hash。收据 MUST 绑定精确的 `subject_did` 与 `seq`；同一位置的不同 digest 不得合并计入同一 byte-consensus quorum。
 
 `identity-receipt.schema.json` 的 `signature` 是非 Event detached proof。其
-`payload_digest = sha256(canonical_json(receipt_without_signature))`；detached JWS 的输入必须是：
+`payload_digest = sha256(canonical_json(receipt_without_signature))`；Ed25519 的输入必须是 `UTF8(context + LF)` 与以下对象的 JCS 字节的拼接：
 
 ```json fragment
 {
@@ -767,7 +767,7 @@ domain tag，不进入 receipt wire body。`signature.created_at` 必须与 rece
 `did` 的 adapter 解析并投影为 `registry_id`，且该 method 必须是当前有效的 assertion
 method；不得把 fragment 拼到 `registry_id`。顶层 `audience` 与 proof `audience` 必须同时缺失，或同时为相同的单个
 字符串；此对象族禁止 array audience。Verifier 必须先重算并常量时间比较
-`payload_digest`，再构造上述 binding object 验证 JWS。直接签 receipt body、遗漏
+`payload_digest`，再构造上述 binding object，按注册域前缀验证 Ed25519 签名。直接签 receipt body、遗漏
 `context`、复用 `ak.event_proof.v1` 或只签 proof 字段都必须拒绝。
 
 ### 4.4 DID 日志的返回形态（normative）
@@ -1127,7 +1127,7 @@ service identity registration 分开：三者的主体模型不同，混用会�
 
 **为什么不复用 service registration。** 结构先例可以借：root identity 下的 operation 位置、
 ensure 的幂等姿态与 resource.get 的只读分工、pinned `version_id + log_head_digest + control_key_digest`、
-闭合 receipt claims，以及 receipt id / payload digest / detached JWS / signing-time issuer authority 的
+闭合 receipt claims，以及 receipt id / payload digest / Ed25519 裸签名 / signing-time issuer authority 的
 transcript 构造方式。但主体不可借：`ServiceRegistrationResolveRequestBody {service_kind, public_base_url}`、
 service type/endpoint 校验、`service_id` 主体名、Provider 默认托管 service DID history 的含义，
 以及 `ak.service_registration_receipt_proof.v1` context 都不适用于组织。
@@ -1176,7 +1176,7 @@ organization_id, organization_did, local_admin_subject_id, version_id, log_head_
 没有 generation 时，"`revoked` 是终态"与"`ensure` 按 `organization_id` 幂等"互相矛盾，
 实现只能在"返回旧终态"、"报 duplicate conflict"、"非法复活终态"之间自行选择——三者会产生不同的 wire 行为。
 
-**receipt 构造唯一。** `OrganizationRegistrationReceipt` 沿用 Arkret detached JWS，且两个摘要
+**receipt 构造唯一。** `OrganizationRegistrationReceipt` 沿用 Arkret Ed25519 裸签名，且两个摘要
 不得把自身包含进输入：
 
 1. `receipt_claims` 精确为不含 `registration_receipt_id` 与 `proof` 的对象
@@ -1186,8 +1186,8 @@ organization_id, organization_did, local_admin_subject_id, version_id, log_head_
    hex(SHA-256(canonical_json(receipt_claims)))`。
 2. `document` 是加入 `registration_receipt_id`、但删除整个 `proof` 后的完整 receipt；
    `proof.payload_digest = "sha256:" || hex(SHA-256(canonical_json(document)))`。
-3. detached JWS MUST 签
-   `canonical_json({context:"ak.organization_registration_receipt_proof.v1", payload_digest,
+3. Ed25519 MUST 签
+   `UTF8(context + LF) || canonical_json({context:"ak.organization_registration_receipt_proof.v1", payload_digest,
    issuer_id, registration_receipt_id, organization_id, organization_did, verification_method, created_at,
    domain?, audience?})`；`created_at` MUST 等于 `issued_at`。任何实现把 receipt id 或 proof
    递归放回各自摘要输入都会得到不可构造的自引用合同，MUST 拒绝。

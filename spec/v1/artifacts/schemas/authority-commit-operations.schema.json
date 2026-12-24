@@ -148,11 +148,6 @@
                         "const": "ak.mls.commit",
                         "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
                       }
-                    },
-                    "authorization_ref": {
-                      "not": {
-                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                      }
                     }
                   }
                 }
@@ -319,11 +314,6 @@
                         "const": "ak.mls.commit",
                         "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
                       }
-                    },
-                    "authorization_ref": {
-                      "not": {
-                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                      }
                     }
                   }
                 }
@@ -356,16 +346,6 @@
           },
           "description": "Only authority_forward mls_submission: exactly one immutable claim-time authority source per Welcome in mls_submission.welcomes whose recipient routing Station is not the governing Station, in the exact relative order of those remote Welcomes. Forbidden when welcomes is empty, when every Welcome recipient is hosted by the governing Station, or on any other peer_submit branch. Frozen before producer_device_evidence so forward_body_digest covers it; governance verifies each source offline, checks target_membership_commit_id (mandatory after any prior departure) and 2 MiB roster page fit, and freezes the complete historical roster Add record atomically with the winning Commit."
         },
-        "content_backup_sources": {
-          "type": "array",
-          "minItems": 0,
-          "maxItems": 2,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./content-encryption.schema.json#/$defs/backup_source"
-          },
-          "description": "Only authority_forward: exactly one source per Human Account Device original Event containing registered epoch-content encrypted slots, in submission order. Agent and clear Events have no source. Omit or send [] when none qualify, including audit pairs. Every source is frozen before producer evidence, whose unchanged complete forward-body digest covers this field. The governor independently verifies physical Blob dependencies and commits this private audit source with the winning Event/Commit and coverage. Other ingress branches cannot substitute this source for their own native dependency checks. See content-history section 3.1."
-        },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
           "description": "authority_forward only. Complete account_device evidence for a cross-Station real Account Device producer (Human or accepted Applet-managed), freshly signed by the forwarding Station (the producer's account Station) from the same durable cut as its live gate before every first-admission forwarding attempt and persisted with its ref before sending; never a cached or keys/query-returned object. The governance Station verifies Source-Service-ID equals attestation.account_id.station_id, the attestation signature under the carried Service history at attested_at, now earlier than attestation expires_at, the original authorization_window covering both Event created_at and now, device_status active, and exact producer AccountId/device fragment/key binding, and persists the complete object and ref inside the acceptance transaction for audit only. An exact duplicate Event returns its original outcome before evidence freshness is checked. event_authorization is required, covers the exact original Event and destination/canonical body, and freezes independent original authorization coordinates, revision, PCR tenure and source accepted_at. The complete evidence remains private audit; only the separately committed minimal fact is replicated. Ordinary complete MLS original-result probes omit both producer evidence objects; they cannot perform first admission, even when an earlier frozen attestation remains unexpired.",
@@ -384,25 +364,7 @@
           "minItems": 1,
           "maxItems": 100,
           "items": {
-            "$ref": "#/$defs/committed_event_submission",
-            "not": {
-              "properties": {
-                "event_submission": {
-                  "properties": {
-                    "event": {
-                      "required": [
-                        "authorization_ref"
-                      ],
-                      "properties": {
-                        "authorization_ref": {
-                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "$ref": "#/$defs/committed_event_submission"
           }
         },
         "unit": {
@@ -418,12 +380,12 @@
         "service_resolutions": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 1,
           "uniqueItems": true,
           "items": {
             "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
           },
-          "description": "First-use ordered unique (service_id, version_id) entries. Direct Device founding requires exactly one entry referenced at index zero. Verify against the frozen request dictionary. Other forwards expand backup then producer references before digesting."
+          "description": "The sole producer Device resolution is referenced at index zero. Omit the table when unused."
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
@@ -583,11 +545,6 @@
               },
               {
                 "required": [
-                  "content_backup_sources"
-                ]
-              },
-              {
-                "required": [
                   "mls_submission"
                 ]
               },
@@ -653,11 +610,6 @@
               },
               {
                 "required": [
-                  "content_backup_sources"
-                ]
-              },
-              {
-                "required": [
                   "mls_submission"
                 ]
               },
@@ -719,11 +671,6 @@
               {
                 "required": [
                   "mls_add_claim_sources"
-                ]
-              },
-              {
-                "required": [
-                  "content_backup_sources"
                 ]
               },
               {
@@ -953,16 +900,6 @@
                 "required": [
                   "producer_device_evidence"
                 ]
-              },
-              {
-                "required": [
-                  "content_backup_sources"
-                ],
-                "properties": {
-                  "content_backup_sources": {
-                    "minItems": 1
-                  }
-                }
               },
               {
                 "required": [
@@ -1248,53 +1185,6 @@
           }
         },
         {
-          "if": {
-            "properties": {
-              "event_submission": {
-                "properties": {
-                  "event": {
-                    "required": [
-                      "authorization_ref"
-                    ],
-                    "properties": {
-                      "authorization_ref": {
-                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "producer_signer_fact"
-            ],
-            "properties": {
-              "producer_signer_fact": {
-                "$ref": "#/$defs/membership_compensation_signer_fact"
-              },
-              "source_commit": {
-                "required": [
-                  "producer_signer_fact_digest"
-                ]
-              }
-            }
-          },
-          "else": {
-            "not": {
-              "required": [
-                "producer_signer_fact"
-              ],
-              "properties": {
-                "producer_signer_fact": {
-                  "$ref": "#/$defs/membership_compensation_signer_fact"
-                }
-              }
-            }
-          }
-        },
-        {
           "properties": {
             "event_submission": {
               "not": {
@@ -1454,7 +1344,7 @@
     },
     "ordinary_realm_bootstrap_unit_submission": {
       "type": "object",
-      "description": "Self-only ordinary Collaboration Realm bootstrap. The caller submits the complete registered ordered unit to one current governance Station. Slot 0 derives the Realm ID; all following Events use that Realm and the same actor authority. The optional alias and conditional plaintext-visible-services slots retain registry order. The Station validates all slots against staged state, then atomically stores one consecutive StreamCommit per Event, every registered typed result, idempotency outcome and outbox or stores none. No batch-level authority artifact or receipt exists.",
+      "description": "One atomic creation unit with a complete settings row at index 2. Validate default_strand_id against the optional in-unit Strand before committing any event.",
       "required": [
         "unit_kind",
         "events"
@@ -1464,8 +1354,174 @@
           "const": "ordinary_realm_bootstrap"
         },
         "events": {
-          "description": "Closed Collaboration founding order. One Human device authorization signs all Events, including the optional default Strand pair and final inline MLS Genesis.",
           "oneOf": [
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
+                }
+              ],
+              "items": false
+            },
+            {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
+                },
+                {
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
+                }
+              ],
+              "items": false
+            },
             {
               "type": "array",
               "minItems": 7,
@@ -1478,179 +1534,7 @@
                   "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
                 },
                 {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 8,
-              "maxItems": 8,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 8,
-              "maxItems": 8,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 9,
-              "maxItems": 9,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 9,
-              "maxItems": 9,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 10,
-              "maxItems": 10,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
+                  "$ref": "#/$defs/ordinary_realm_bootstrap_settings_submission"
                 },
                 {
                   "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
@@ -1660,389 +1544,6 @@
                 },
                 {
                   "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 10,
-              "maxItems": 10,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 11,
-              "maxItems": 11,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 8,
-              "maxItems": 8,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 9,
-              "maxItems": 9,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 9,
-              "maxItems": 9,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 10,
-              "maxItems": 10,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 10,
-              "maxItems": 10,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 11,
-              "maxItems": 11,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 11,
-              "maxItems": 11,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
-                }
-              ],
-              "items": false
-            },
-            {
-              "type": "array",
-              "minItems": 12,
-              "maxItems": 12,
-              "prefixItems": [
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_realm_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_profile_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_policy_bundle_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_join_rule_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_history_access_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_discovery_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_alias_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_plaintext_visible_services_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_creator_join_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_strand_create_submission"
-                },
-                {
-                  "$ref": "#/$defs/ordinary_realm_bootstrap_default_strand_set_submission"
                 },
                 {
                   "$ref": "#/$defs/ordinary_realm_bootstrap_mls_genesis_submission"
@@ -2105,106 +1606,6 @@
         }
       ]
     },
-    "ordinary_realm_bootstrap_policy_bundle_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.policy_bundle"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "ordinary_realm_bootstrap_join_rule_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.join_rule"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "ordinary_realm_bootstrap_history_access_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.history_access"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "ordinary_realm_bootstrap_discovery_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.discovery"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
     "ordinary_realm_bootstrap_alias_submission": {
       "allOf": [
         {
@@ -2223,31 +1624,6 @@
               "properties": {
                 "kind": {
                   "const": "ak.realm.alias"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "ordinary_realm_bootstrap_plaintext_visible_services_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.plaintext_visible_services"
                 }
               }
             }
@@ -2306,8 +1682,8 @@
         },
         "commits": {
           "type": "array",
-          "minItems": 7,
-          "maxItems": 12,
+          "minItems": 4,
+          "maxItems": 7,
           "items": {
             "$ref": "./stream-commit.schema.json"
           }
@@ -2684,13 +2060,10 @@
       "x-arkret-outcome-scope": "direct_conversation_founding_acceptance"
     },
     "peer_registered_atomic_unit": {
-      "description": "Closed source-committed atomic-unit union: Direct Conversation founding and membership compensation. No first admission or arbitrary Event collection.",
+      "description": "Closed source-committed atomic-unit union: Direct Conversation founding. No first admission or arbitrary Event collection.",
       "oneOf": [
         {
           "$ref": "#/$defs/direct_conversation_founding_federation_submission"
-        },
-        {
-          "$ref": "#/$defs/membership_compensation_federation_submission"
         }
       ]
     },
@@ -2708,9 +2081,6 @@
           "oneOf": [
             {
               "$ref": "#/$defs/direct_conversation_founding_acceptance_outcome"
-            },
-            {
-              "$ref": "#/$defs/membership_compensation_acceptance_outcome"
             },
             {
               "$ref": "#/$defs/registered_atomic_unit_rejection"
@@ -2732,8 +2102,7 @@
       "properties": {
         "unit_kind": {
           "enum": [
-            "direct_conversation_founding",
-            "membership_compensation"
+            "direct_conversation_founding"
           ]
         },
         "status": {
@@ -2748,218 +2117,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "membership_compensation_unit_submission": {
-      "type": "object",
-      "description": "Only the current governor may sign this isolated no-leaf leave, serialized against all Add paths. No requester may activate the compensation over peer ingress.",
-      "required": [
-        "unit_kind",
-        "event_submission",
-        "membership_compensation_evidence"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "membership_compensation"
-        },
-        "event_submission": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "properties": {
-            "event": {
-              "required": [
-                "authorization_ref",
-                "executed_by"
-              ],
-              "properties": {
-                "authorization_ref": {
-                  "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                },
-                "executed_by": {
-                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
-                  "required": [
-                    "service_id"
-                  ]
-                },
-                "payload": {
-                  "required": [
-                    "membership"
-                  ],
-                  "properties": {
-                    "membership": {
-                      "const": "leave"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "membership_compensation_evidence": {
-          "$ref": "#/$defs/membership_compensation_evidence"
-        }
-      },
-      "additionalProperties": false
-    },
-    "membership_compensation_federation_submission": {
-      "type": "object",
-      "description": "One original compensation Event and its source Commit, including the mandatory Commit-bound public executor fact. Private first-admission evidence and openings never cross this member replication channel.",
-      "required": [
-        "unit_kind",
-        "committed_event"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "membership_compensation"
-        },
-        "committed_event": {
-          "$ref": "#/$defs/committed_event_submission",
-          "allOf": [
-            {
-              "required": [
-                "producer_signer_fact"
-              ],
-              "properties": {
-                "source_commit": {
-                  "required": [
-                    "producer_signer_fact_digest"
-                  ]
-                },
-                "producer_signer_fact": {
-                  "$ref": "#/$defs/membership_compensation_signer_fact"
-                },
-                "event_submission": {
-                  "properties": {
-                    "event": {
-                      "required": [
-                        "authorization_ref",
-                        "executed_by"
-                      ],
-                      "properties": {
-                        "authorization_ref": {
-                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                        },
-                        "executed_by": {
-                          "$ref": "./common-ids.schema.json#/$defs/actor_id",
-                          "required": [
-                            "service_id"
-                          ]
-                        },
-                        "payload": {
-                          "required": [
-                            "membership"
-                          ],
-                          "properties": {
-                            "membership": {
-                              "const": "leave"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "not": {
-                "required": [
-                  "join_grant"
-                ]
-              }
-            },
-            {
-              "properties": {
-                "event_submission": {
-                  "properties": {
-                    "event": {
-                      "required": [
-                        "authorization_ref"
-                      ],
-                      "properties": {
-                        "authorization_ref": {
-                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "membership_compensation_evidence": {
-      "type": "object",
-      "description": "Private execution facts matched to the signed timeout authorization held at the governing Station.",
-      "required": [
-        "mls_join_timeout_compensation"
-      ],
-      "properties": {
-        "mls_join_timeout_compensation": {
-          "$ref": "#/$defs/mls_join_timeout_compensation"
-        }
-      },
-      "additionalProperties": false
-    },
-    "mls_join_timeout_compensation": {
-      "type": "object",
-      "required": [
-        "join_commit_id",
-        "governance_generation",
-        "group_state_event_id",
-        "checked_at",
-        "admitted_add_count",
-        "active_leaf_count"
-      ],
-      "properties": {
-        "join_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "governance_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "group_state_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "checked_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "admitted_add_count": {
-          "type": "integer",
-          "const": 0
-        },
-        "active_leaf_count": {
-          "type": "integer",
-          "const": 0
-        }
-      },
-      "additionalProperties": false,
-      "description": "Private execution cut, validated by the current governor against the exact J-bound signed grant and current MLS tree. Does not authorize an MLS Remove."
-    },
-    "membership_compensation_acceptance_outcome": {
-      "type": "object",
-      "description": "Atomic compensation outcome. committed and duplicate both carry the one authority-signed source commit. Exact full-body replay returns the same outcome; no per-item partial exists.",
-      "required": [
-        "unit_kind",
-        "status",
-        "commit"
-      ],
-      "properties": {
-        "unit_kind": {
-          "const": "membership_compensation"
-        },
-        "status": {
-          "enum": [
-            "committed",
-            "duplicate"
-          ]
-        },
-        "commit": {
-          "$ref": "./stream-commit.schema.json"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "terminal_outcome",
-      "x-arkret-outcome-scope": "membership_compensation_acceptance"
     },
     "direct_conversation_founding_missing_dependency_list": {
       "type": "array",
@@ -2990,14 +2147,16 @@
         "title",
         "status",
         "detail",
-        "missing_dependencies"
+        "missing_dependencies",
+        "recovery_class",
+        "reason_code"
       ],
       "properties": {
         "type": {
-          "const": "https://arkret.org/problems/dependency_missing"
+          "const": "https://arkret.org/problems/stream_resync_required"
         },
         "title": {
-          "const": "Dependency missing",
+          "const": "Stream resync required",
           "x-arkret-value-ownership": {
             "class": "human_text"
           }
@@ -3018,6 +2177,12 @@
         },
         "missing_dependencies": {
           "$ref": "#/$defs/direct_conversation_founding_missing_dependency_list"
+        },
+        "recovery_class": {
+          "const": "resync_state_and_rebase"
+        },
+        "reason_code": {
+          "const": "dependency_missing"
         }
       },
       "additionalProperties": false
@@ -3601,48 +2766,12 @@
           "$ref": "#/$defs/realm_control_historical_signer_fact"
         },
         {
-          "$ref": "#/$defs/realm_recovery_service_historical_signer_fact"
-        },
-        {
           "$ref": "#/$defs/agent_runtime_historical_signer_fact"
         },
         {
           "$ref": "#/$defs/organization_genesis_signer_fact"
-        },
-        {
-          "$ref": "#/$defs/membership_compensation_signer_fact"
         }
       ]
-    },
-    "management_private_handoff_manifest": {
-      "type": "object",
-      "required": [
-        "realm_id",
-        "governance_generation",
-        "final_stream_heads_digest",
-        "nonce",
-        "state_digest"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "governance_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "final_stream_heads_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,64}$"
-        },
-        "state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA256 of the complete canonical private management-state export at the exact frozen Realm governance handoff cut, including every native RealmActor root namespace. Native domains include all first-PUT packets and immutable author/admission/governance sources even without an Event or with failed first use, losing CAS or lost ACK; complete scoped series/current pointers and original recipient declarations; persisted archive_revision, all root/coverage/replacement/last-sufficient retention obligations, original idempotency/fixed outcomes and challenge/nonce ledgers. Export and freeze share the native namespace locks and final_stream_heads cut. New authority independently verifies originals, physically imports and re-exports the complete retained state, comparing this digest before activation; a matching manifest/summary/file alone is insufficient. Preserve archive_revision and exact originals/results; never reconstruct only from successful business Event references. Format/domain unsupported or missing native state rejects activation. Manager archive private keys, ordinary Service signing keys and member private MLS state are excluded. Existing management_private_state_digest salted commitment and both handoff signature formulas are unchanged; no new public carrier or API. The finite Realm-owned inventory also includes each retained terminal complete ordinary/client MLS submission result, its original retry namespace/key/hash/status/body/times and exact source Event/terminal-state dependency; a no-Commit refusal must not be omitted by joining only through StreamCommits. Normalize local surrogate identities to immutable source Event identity, verify and remap inside the exact Realm, and reject missing/cross-Realm/conflicting state. This includes only actual source-owned records, not every cache row for an actor or invented keys for older Event-only originals. Source-retained minimal canonical outcomes survive generic short-lived cache GC and eligible handoff; private source/journal deletion follows its separately authorized retention/Account-terminal scope. The origin's transport journal and optional mirror cache are not governance authority, replica state or a new shared ledger. No manifest field, public inventory, digest formula, protocol version or private member MLS secret is added. For an eligible ordinary Collaboration Realm this same finite canonical export also binds its complete original Commit chains through every frozen final stream head, the actual retained full original Event envelopes including producer_proof, original Commit-bound signer facts and required native sources, and complete same-cut governance current/history-floor/tombstone state. Event IDs alone do not bind producer_proof. Collect each complete original once; an existing commitment may replace duplicate encoding only when it covers every omitted original field and durable installed-state comparison remains. Include actual in-scope content/Blob/ciphertext custody and its necessary original retention/legal-hold obligations; an independently continuing custodian must use its existing registered contract and real original binding, not a URL-only custody claim. The frozen cut stabilizes actual writers changing retained bodies, custody/GC/hold and source fences as well as authority/native acceptance and pending/fixed results. Lawfully deleted ordinary bodies no longer required by a source need not be reconstructed; caller floors, omitted Snapshot rows and non-durable withheld read markers do not prove lawful deletion. Full Commit chains remain retained. A complete authorized same-cut full_recovery Snapshot may install typed current and deterministically rebuild pure indexes, but never substitutes for immutable proof/unit/source/nonce/quota/custody or dedicated scope-recovery ledgers. Nonempty required domains that are missing, unknown or unsupported reject before the old authority freezes. This bounds the old authority statement against transport or import omission, not a Byzantine omission proof. For this ordinary Collaboration handoff, origin H's Account authority, Human/user-managed Agent PCR, Device/session/pairing and hosting-journal authority, and old/new Station identity secrets do not migrate; the separately eligible Organization PCR handoff and its required native inventory remain governed by their existing contracts. Existing subject eligibility, five manifest fields, nonce, digest formulas and both handoff signature contexts are unchanged."
-        }
-      },
-      "additionalProperties": false
     },
     "realm_device_historical_signer_fact": {
       "type": "object",
@@ -3836,80 +2965,6 @@
       },
       "additionalProperties": false
     },
-    "realm_recovery_service_historical_signer_fact": {
-      "type": "object",
-      "required": [
-        "kind",
-        "event_id",
-        "actor_id",
-        "target_actor_id",
-        "verification_method",
-        "public_key_base64url",
-        "accepted_at",
-        "applet_id",
-        "registration_epoch",
-        "registration_ref",
-        "manager_ref",
-        "recovery_ref"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_recovery_service"
-        },
-        "event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "actor_id": {
-          "allOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/actor_id"
-            },
-            {
-              "properties": {
-                "kind": {
-                  "const": "service"
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          ]
-        },
-        "target_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-          "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id"
-        },
-        "registration_epoch": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "registration_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "manager_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "recovery_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Original private current-manager Service producer fact for exactly recovery.begin, control.reset, or the native RealmActor branch of ak.key_backup.active_series. For native series, target_actor_id equals payload.actor_id; manager_ref/recovery_ref equal the earlier accepted source fields, not this Event. Actual Service Ed proof and original registration are required. recovery.enabled gates identity recovery begin/reset only, never native archive series or PUT. Not a business Service fact, public signer directory or generic Device fallback."
-    },
     "agent_runtime_historical_signer_fact": {
       "type": "object",
       "required": [
@@ -4036,56 +3091,6 @@
           }
         }
       ]
-    },
-    "compensation_station_signer": {
-      "type": "object",
-      "description": "Actual executing governor at the accepted no-leaf timeout cut. Never a delegated device signer.",
-      "required": [
-        "event_id",
-        "actor",
-        "verification_method",
-        "public_key_base64url",
-        "accepted_at"
-      ],
-      "properties": {
-        "event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "actor": {
-          "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "format": "uri"
-        },
-        "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-          "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
-    },
-    "membership_compensation_signer_fact": {
-      "type": "object",
-      "description": "Only the original executing governor signs. The source Commit binds the complete fact including the salted private basis digest. accepted_at equals committed_at.",
-      "required": [
-        "compensation_basis_digest",
-        "executor_signer_fact"
-      ],
-      "properties": {
-        "compensation_basis_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "executor_signer_fact": {
-          "$ref": "#/$defs/compensation_station_signer"
-        }
-      },
-      "additionalProperties": false
     },
     "project_head_query": {
       "type": "object",
@@ -4404,38 +3409,6 @@
         }
       ]
     },
-    "ordinary_realm_bootstrap_default_strand_set_submission": {
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "mls_group_state_material"
-            ]
-          }
-        },
-        {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
-        },
-        {
-          "properties": {
-            "event": {
-              "properties": {
-                "kind": {
-                  "const": "ak.realm.default_strand.set"
-                },
-                "payload": {
-                  "not": {
-                    "required": [
-                      "expected_default_strand_id"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
     "ordinary_realm_bootstrap_mls_genesis_submission": {
       "allOf": [
         {
@@ -4452,6 +3425,38 @@
               "properties": {
                 "kind": {
                   "const": "ak.mls.genesis"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ordinary_realm_bootstrap_settings_submission": {
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "mls_group_state_material"
+            ]
+          }
+        },
+        {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+        },
+        {
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "const": "ak.realm.settings.update"
+                },
+                "payload": {
+                  "properties": {
+                    "expected_commit_id": {
+                      "type": "null"
+                    }
+                  }
                 }
               }
             }

@@ -1,6 +1,7 @@
 """Artifact checks and a CAS/replay reference model, not production acceptance."""
 
 import copy
+import re
 import json
 
 from .core import ARTIFACTS, load_contract_json as load_json, schema_assertions
@@ -137,7 +138,7 @@ def contract_errors(contract, operations, typed):
             errors.append("Local authoring supply names an unregistered read")
     if {item.get("input") for item in message.get("input_supply", [])} != {
             "actor_account_device", "realm_strand_effective_scope_and_config", "direct_conversation_ref",
-            "delegated_sidecar_refs", "payload_time_ciphertext_aad", "sidecar_audience_and_target"}:
+            "delegated_sidecar_refs", "payload_time_ciphertext_aad", "sidecar_mls_and_target"}:
         errors.append("Local authoring must close all six input groups")
     branches = message.get("branches", [])
     if {row.get("kind") for row in branches} != {
@@ -153,6 +154,21 @@ def contract_errors(contract, operations, typed):
 
 def check_protocol_simplification(lint):
     path = ARTIFACTS / "registry/contract-registry.json"
+    boundary = load_json(lint, path).get("security_boundary_contract", {})
+    source = ARTIFACTS.parent / "zh/security/guarantees.md"
+    text = source.read_text(encoding="utf-8")
+    invariants = [f"AK-INV-{n:03d}" for n in range(1, 7)]
+    isolation = [f"B{n}" for n in range(1, 5)]
+    if boundary != {"source": "zh/security/guarantees.md", "invariants": invariants,
+                    "isolation": isolation, "stopping_boundaries": 5}:
+        lint.fail(path, "Security boundary registry must cover all invariants, stops and isolation rules")
+    if re.findall(r"^\d+\. \*\*(AK-INV-\d+)　", text, re.M) != invariants:
+        lint.fail(source, "Missing, repeated or reordered security invariant")
+    if re.findall(r"^- \*\*(B\d+)　", text, re.M) != isolation:
+        lint.fail(source, "Missing, repeated or reordered isolation boundary")
+    stops = text.partition("## 2. 协议停止边界")[2].partition("## 3. 故障隔离")[0]
+    if re.findall(r"^(\d+)\. ", stops, re.M) != list("12345"):
+        lint.fail(source, "Protocol must explicitly enumerate five stopping boundaries")
     for error in contract_errors(load_json(lint, path), load_json(lint, ARTIFACTS / "schemas/consent-operations.schema.json"),
                                  load_json(lint, ARTIFACTS / "schemas/current-state.schema.json")):
         lint.fail(path, error)

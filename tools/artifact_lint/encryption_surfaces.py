@@ -83,7 +83,7 @@ def check_encryption_surfaces(lint, active_vectors):
         seen.add(carrier)
         names.add(name)
         allowed = row["allowed_hpke_suites"]
-        split = bool(recipient) or name == "realm_actor_content_backup_sealed_handover"
+        split = bool(recipient)
         if not (row.get("hpke_info") and row.get("hpke_aad")
                 and row.get("info_equals_aad") is (not split)
                 and (row["hpke_info"] != row["hpke_aad"]) == split
@@ -117,7 +117,7 @@ def check_encryption_surfaces(lint, active_vectors):
                      and target.get("properties", {}).get(selector, {}).get("const") == default)
         if not valid:
             lint.fail(path, f"invalid HPKE selector: {name}")
-    if names != {"mls_history_grant", "file_transfer_key_envelope", "realm_actor_content_backup_sealed_handover",
+    if names != {"mls_history_grant", "file_transfer_key_envelope",
                  *("key_backup_" + branch for branch in branches)}:
         lint.fail(path, "unknown or missing HPKE application surface")
     if seen != carriers:

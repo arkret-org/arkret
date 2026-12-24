@@ -417,7 +417,7 @@ current governance Station MUST：
 
 1. 确认自己是 `realm_id` 的 current governance Station；携 `invite_id` 时在自身**已接受状态**中定位该 invite，
    要求其处于 live 状态并逐字绑定 `requester_account_id` 的完整 AccountId；
-2. 求值 effective `ak.realm.preview_policy` 对该 audience（受邀者或非受邀者）的披露范围，并只按其 `fields` 披露；
+2. 求值 effective `ak.realm.settings.update` 对该 audience（受邀者或非受邀者）的披露范围，并只按其 `fields` 披露；
 3. 返回 closed `peer_preview_response_body`（`request_id`、`preview`）。响应 MUST NOT 携带 authority bundle、
    `join_candidates`、`source_event_ids`、`stale` 或 `divergent`，也 MUST NOT 携带正文历史、成员列表、policy 原文、
    隐藏 edge 或 E2EE 明文。

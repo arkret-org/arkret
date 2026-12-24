@@ -96,7 +96,8 @@ def error_responses(row, binding, default_security, projection, mapping, codes):
             continue
         status = row_code.get("http_status_by_context", {}).get(context, row_code["http_status"])
         if 400 <= status <= 599:
-            by_status[str(status)].append(name)
+            problem = row_code.get("problem_code", name)
+            by_status[str(status)].append(problem if problem == name else f"{problem} ({name})")
 
     head = row["http"].startswith("HEAD ")
     result = binding.setdefault("responses", {})

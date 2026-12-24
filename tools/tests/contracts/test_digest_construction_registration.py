@@ -118,15 +118,15 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_canonical_digest_rows_are_closed(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
-                "prefix_hex", _row(d, "ak.contact.no_outgoing_slot.v1")["prefix_bytes_hex"]
+            lambda d: _row(d, "ak.contact.round.v1").__setitem__(
+                "prefix_hex", _row(d, "ak.contact.round.v1")["prefix_bytes_hex"]
             ),
             "open or incomplete shape",
         )
 
     def test_every_row_selects_a_registered_construction(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
+            lambda d: _row(d, "ak.contact.round.v1").__setitem__(
                 "digest_construction", "missing"
             ),
             "digest_construction is not registered",
@@ -142,15 +142,15 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_prefix_bytes_are_recomputed_from_domain(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
-                "domain", "ak.contact.no_outgoing_slot.v2"
+            lambda d: _row(d, "ak.contact.round.v1").__setitem__(
+                "domain", "ak.contact.round.v2"
             ),
             "recomputed from domain",
         )
 
     def test_transcript_definition_must_define_its_domain(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
+            lambda d: _row(d, "ak.contact.round.v1").__setitem__(
                 "transcript_defined_in",
                 "zh/models/actor.md#331-accountable_principal_ids-的可验证性normative",
             ),
@@ -159,7 +159,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_missing_kat_requires_a_reason_and_owner(self) -> None:
         def mutate(document: dict) -> None:
-            _row(document, "ak.contact.glare_unconsumed_slot.v1")["known_answer_ref"] = None
+            _row(document, "ak.contact.round.v1")["known_answer_ref"] = None
 
         self.assert_red(
             mutate,
@@ -168,12 +168,12 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_known_answer_digest_is_recomputed(self) -> None:
         def mutate_fixture(document: dict) -> None:
-            document["outgoing_slot_absence"]["case"]["expected_digest"] = "sha256:" + "0" * 64
+            document["cases"][1]["expected_digest"] = "sha256:" + "0" * 64
 
         self.assert_red(
             lambda _: None,
             "digest does not match its registered construction",
-            fixture_mutate=mutate_fixture,
+            digest_fixture_mutate=mutate_fixture,
         )
 
     def test_fixture_regenerator_does_not_rewrite_transcript_pairs(self) -> None:
@@ -255,7 +255,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_known_answer_reference_must_resolve_one_exact_pair(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.glare_unconsumed_slot.v1").__setitem__(
+            lambda d: _row(d, "ak.contact.round.v1").__setitem__(
                 "known_answer_ref", "fixtures/contact-round-kat.json"
             ),
             "resolves no registered KAT pair",

@@ -78,7 +78,7 @@ def _build_inputs():
     }
     evidence_transcript = {key: evidence[key] for key in ('principal_id', 'did', 'adapter_version', 'method_history_head', 'version_id', 'control_key_digest')}
     evidence_transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), **evidence['control_proof'])
-    signing_input = jcs(evidence_transcript)
+    signing_input = b'ak.registration_did_evidence_control_proof.v1\n' + jcs(evidence_transcript)
     evidence['control_proof']['signature'] = b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_input))
     published = {
         'identity_creation_lease_id': root['identity_creation_lease_id'], 'lease_fence': root['lease_fence'],

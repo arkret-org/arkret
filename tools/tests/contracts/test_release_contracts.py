@@ -183,11 +183,7 @@ class ReleaseContractTests(unittest.TestCase):
 
             body = _independent_jcs(projected_obj)
             encoding = desc["preimage_encoding"]
-            if encoding == "jcs_binding_object":
-                msg = body
-            elif encoding == "nul_prefixed_jcs":
-                msg = domain.encode("ascii") + bytes([0]) + body
-            elif encoding == "domain_prefixed_jcs":
+            if encoding == "domain_prefixed_jcs":
                 msg = domain.encode("utf-8") + b"\n" + body
             else:
                 self.fail(f"unexpected preimage_encoding {encoding}")
@@ -372,11 +368,6 @@ class ReleaseContractTests(unittest.TestCase):
                 "content_key_salt": "A" * 43,
                 "root_ref": "sha256:" + "1" * 64,
                 "key_commitment": "sha256:" + "2" * 64,
-                "protection": {
-                    "root_refs": ["sha256:" + "1" * 64],
-                    "blob_refs": [],
-                    "backup_ids": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
-                },
             },
             "ciphertext": "Y2lwaGVydGV4dC1leGFtcGxlLTAwMQ",
         }

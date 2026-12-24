@@ -52,7 +52,7 @@ def event(actor, action, position, *, realm=REALM, key="👍", created_at_overri
     digest = "sha256:" + hashlib.sha256(jcs(body)).hexdigest()
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": actor,
                "verification_method": VM, "created_at": created_at}
-    signing_input = jcs(binding)
+    signing_input = b"ak.event_proof.v1\n" + jcs(binding)
     sig = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
     return {"event_id": typed_id("event", body), **body, "producer_proof": {
         "verification_method": VM,
@@ -142,7 +142,7 @@ def build_fixture():
                    "revision": revision(commit),
                    "value": {"entries": copy.deepcopy(entries)}}
         checkpoints.append(sign_snapshot({
-            "realm_id": REALM, "governance_generation": "0", "snapshot_kind": "full_recovery",
+            "realm_id": REALM, "governance_generation": "0",
             "visible_stream_heads": [{"stream_ref": STREAM, **revision(commit)}],
             "current_state_entries": [current],
             "retention_and_history_floor": {"history_access": "since_join", "stream_floors": [
@@ -194,7 +194,7 @@ def build_fixture():
                "revision": revision(r["commit"]),
                "value": {"entries": copy.deepcopy(exact_entries)}}
         exact_checkpoints.append(sign_snapshot({
-            "realm_id": REALM, "governance_generation": "0", "snapshot_kind": "full_recovery",
+            "realm_id": REALM, "governance_generation": "0",
             "visible_stream_heads": [{"stream_ref": STREAM, **revision(r["commit"])}],
             "current_state_entries": [cur],
             "retention_and_history_floor": {"history_access": "since_join", "stream_floors": [

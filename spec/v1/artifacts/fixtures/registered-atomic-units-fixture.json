@@ -24,7 +24,7 @@
     },
     {
       "mutation": {
-        "unit_kind": "membership_compensation",
+        "unit_kind": "direct_conversation_founding",
         "replace": {
           "same_realm_stream": false
         }
@@ -34,7 +34,7 @@
     },
     {
       "mutation": {
-        "unit_kind": "membership_compensation",
+        "unit_kind": "direct_conversation_founding",
         "replace": {
           "all_or_nothing": false
         }
@@ -44,7 +44,7 @@
     },
     {
       "mutation": {
-        "unit_kind": "membership_compensation",
+        "unit_kind": "direct_conversation_founding",
         "replace": {
           "replay_fence": "transport_retry_only"
         }

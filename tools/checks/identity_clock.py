@@ -60,7 +60,7 @@ def private_response_shape(affirmative, depth, expiry, chain_expiry=None):
 
 
 def method_versions(starts, cut, *, same_registration=False, same_genesis=False):
-    rotation, _ = rule("did_rotation")
+    rotation = 0  # Historical ownership changes at the exact rotation instant.
     first = rotation
     if same_registration or same_genesis:
         first, _ = rule("user_did_genesis" if same_registration else "service_did_genesis")

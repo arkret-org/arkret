@@ -295,7 +295,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_peer_error_map_keeps_producer_device_codes(self) -> None:
         def mutate(documents: dict) -> None:
             self.error_mapping(documents, "ak.peer.events.command.submit.v1")["operation_specific"].remove(
-                "device_revocation_pending"
+                "device_revoked"
             )
 
         self.assert_red(mutate, "human producer device codes")
@@ -421,13 +421,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         def mutate(documents: dict) -> None:
             self.defs(documents)["peer_registered_atomic_unit"]["oneOf"].append({"$ref": "#/$defs/submit_request_body"})
 
-        self.assert_red(mutate, "exactly founding and compensation source units")
-
-    def test_compensation_requires_timeout_compensation(self) -> None:
-        def mutate(documents: dict) -> None:
-            self.defs(documents)["membership_compensation_evidence"]["required"].remove("mls_join_timeout_compensation")
-
-        self.assert_red(mutate, "closed G-escrowed mls_join_timeout_compensation")
+        self.assert_red(mutate, "exactly founding source unit")
 
     def test_peer_registry_uses_endpoint_schema(self) -> None:
         def mutate(documents: dict) -> None:
@@ -449,13 +443,6 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "rationale omits")
 
-    def test_reason_code_must_be_active(self) -> None:
-        def mutate(documents: dict) -> None:
-            row = gate._find(documents[gate.ERRORS.resolve()]["codes"], "code", "membership_compensation_conflict")
-            row["status"] = "reserved"
-
-        self.assert_red(mutate, "membership_compensation_conflict must be active")
-
     def test_independently_closed_reason_must_be_active(self) -> None:
         def mutate(documents: dict) -> None:
             rows = documents[gate.ERRORS.resolve()]["reason_codes"]
@@ -471,27 +458,6 @@ class PeerEventSubmitGateTest(unittest.TestCase):
             row["operation_specific"].remove("source_refs_unverifiable")
 
         self.assert_red(mutate, "error map omits")
-
-    def test_profile_uses_current_compensation_carriers(self) -> None:
-        def mutate(documents: dict) -> None:
-            profile = documents[gate.PROFILES.resolve()]["profile_requirements"]["ak.profile.membership_join_compensation.v1"]
-            profile["wire_contract_refs"] = ["schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body"]
-
-        self.assert_red(mutate, "both current aggregate carriers")
-
-    def test_profile_wire_ref_fragment_must_resolve(self) -> None:
-        def mutate(documents: dict) -> None:
-            profile = documents[gate.PROFILES.resolve()]["profile_requirements"]["ak.profile.membership_join_compensation.v1"]
-            profile["wire_contract_refs"][0] = "schemas/authority-commit-operations.schema.json#/$defs/missing"
-
-        self.assert_red(mutate, "fragment does not resolve", closure=True)
-
-    def test_profile_wire_ref_cannot_target_schema_root(self) -> None:
-        def mutate(documents: dict) -> None:
-            profile = documents[gate.PROFILES.resolve()]["profile_requirements"]["ak.profile.membership_join_compensation.v1"]
-            profile["wire_contract_refs"][0] = "schemas/authority-commit-operations.schema.json#"
-
-        self.assert_red(mutate, "named $defs fragment", closure=True)
 
     def test_vector_keeps_fourth_event_derivation(self) -> None:
         def mutate(documents: dict) -> None:

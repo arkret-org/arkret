@@ -62,7 +62,6 @@
         "ak.peer.keys.keypackages.command.claim.v1",
         "ak.peer.keys.read.lookup.v1",
         "ak.peer.mls.claim_finality.read.resolve.v1",
-        "ak.peer.mls.join_finality.read.resolve.v1",
         "ak.peer.mls.group_state_material.read.resolve.v1",
         "ak.peer.mls.first_leaf.command.reconcile.v1",
         "ak.peer.mls.recovery_scope.command.reconcile.v1",
@@ -84,23 +83,7 @@
       ],
       "operations": [
         "ak.self.committed_event.stream.subscribe.v1",
-        "ak.self.keys.backup.command.unlock.v1",
-        "ak.self.keys.backup.resource.replace.v1",
-        "ak.self.keys.backup.unlock_challenge.command.issue.v1",
-        "ak.self.realm_actor.material.read.resolve.v1",
         "ak.self.realm_state_snapshot.head.read.resolve.v1"
-      ]
-    },
-    {
-      "security_schemes": [
-        "ContentDigest",
-        "DestinationServiceId",
-        "HttpMessageSignature",
-        "RealmActorControlMetadata"
-      ],
-      "operations": [
-        "ak.self.events.command.submit.v1",
-        "ak.self.realm_actor.material.read.resolve.v1"
       ]
     },
     {
@@ -139,8 +122,6 @@
         "ak.root.identity.organization_registration.command.revoke.v1",
         "ak.root.identity.service_registration.command.ensure.v1",
         "ak.self.events.command.submit.v1",
-        "ak.self.keys.backup.command.unlock.v1",
-        "ak.self.keys.backup.unlock_challenge.command.issue.v1",
         "ak.self.keys.keypackages.command.claim.v1",
         "ak.self.keys.keypackages.command.consume.v1",
         "ak.self.realm_actor.material.read.resolve.v1",
@@ -176,7 +157,6 @@
         "ak.self.device_messages.command.ack.v1",
         "ak.self.device_messages.read.list.v1",
         "ak.self.events.command.submit.v1",
-        "ak.self.keys.backup.read.list.v1",
         "ak.self.keys.keypackage_claim.read.resolve.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1",
         "ak.self.keys.keypackages.command.claim.v1",
@@ -211,7 +191,6 @@
         "ak.self.blob.resource.head.v1",
         "ak.self.committed_event.resource.get.v1",
         "ak.self.current_state.read.exact.v1",
-        "ak.self.keys.backup.read.list.v1",
         "ak.self.realm_state_snapshot.resource.get.v1",
         "ak.self.security_transaction.resource.get.v1"
       ]
@@ -246,7 +225,7 @@
         "ak.gate.account.device_pairing.command.claim_code.v1",
         "ak.gate.account.erasure_request.command.create.v1",
         "ak.gate.account.recovery_policy_approval.command.issue.v1",
-        "ak.gate.account.security_rotation_approval.command.issue.v1",
+        "ak.gate.account.device_revoke_approval.command.issue.v1",
         "ak.gate.account.session_grant.command.refresh.v1",
         "ak.gate.account.session_grant.command.revoke.v1",
         "ak.open.device_pairing.read.resolve.v1",
@@ -338,7 +317,6 @@
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.proof.command.submit.v1",
         "ak.self.recovery_session.resource.get.v1",
-        "ak.self.security_transaction.command.continue.v1",
         "ak.self.security_transaction.command.create.v1",
         "ak.self.security_transaction.resource.get.v1",
         "ak.self.sidecar.command.ensure.v1",
@@ -378,11 +356,6 @@
       },
       "./endpoint_capability_certificate/candidate_pop_signature": {
         "transcript_descriptor_id": "ak.endpoint_auth.capability_candidate_pop.v1"
-      }
-    },
-    "realm_managed_delegation": {
-      "./device_signature": {
-        "transcript_descriptor_id": "ak.device_authorize_realm_actor_possession_proof.v1"
       }
     },
     "reconfirmation": {

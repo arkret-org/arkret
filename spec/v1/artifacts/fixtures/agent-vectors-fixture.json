@@ -236,8 +236,8 @@
         "proof_of_possession": {
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
-          "expires_at": "2026-12-10T01:15:00.000Z",
-          "signature": "ZqhO269VSkcHDmKn5_ugOwij2PgvXLPPbWdLvPwC3qHqMO-IulpRfVSTc49-sJjugDxazWHX4wsp33ynOUWyDg"
+          "expires_at": "2026-12-10T01:05:00.000Z",
+          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
         }
       }
     },
@@ -266,8 +266,8 @@
         "proof_of_possession": {
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
-          "expires_at": "2026-12-10T01:15:00.000Z",
-          "signature": "ZqhO269VSkcHDmKn5_ugOwij2PgvXLPPbWdLvPwC3qHqMO-IulpRfVSTc49-sJjugDxazWHX4wsp33ynOUWyDg"
+          "expires_at": "2026-12-10T01:05:00.000Z",
+          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
         }
       }
     },
@@ -291,8 +291,8 @@
         "proof_of_possession": {
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
-          "expires_at": "2026-12-10T01:15:00.000Z",
-          "signature": "ZqhO269VSkcHDmKn5_ugOwij2PgvXLPPbWdLvPwC3qHqMO-IulpRfVSTc49-sJjugDxazWHX4wsp33ynOUWyDg"
+          "expires_at": "2026-12-10T01:05:00.000Z",
+          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
         }
       }
     }
@@ -451,7 +451,7 @@
           {
             "verification_method": "did:webvh:z6mkcontroller:controller.example#device-1",
             "created_at": "2026-04-26T00:00:00.000Z",
-            "signature": "K3Coab9YH-g8-2uIy5MReQ1GgeO7DYxmpOVVmreIK5gC3pWCxAiWS6LF8sGm3THio8NNmNCpdbKK1DmF5tTgDA"
+            "signature": "O8fdMq-jYJqzuEQ1GyijdYUjtK2kYCoE9ZeRqFrSVGspQTGPDTL3ijaT-gRlrQYIA0_HpqiBKF7eNp4dvMf5Cw"
           }
         ]
       },
@@ -604,11 +604,11 @@
         "proof_of_possession": {
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
-          "expires_at": "2026-12-10T01:15:00.000Z",
-          "signature": "ZqhO269VSkcHDmKn5_ugOwij2PgvXLPPbWdLvPwC3qHqMO-IulpRfVSTc49-sJjugDxazWHX4wsp33ynOUWyDg"
+          "expires_at": "2026-12-10T01:05:00.000Z",
+          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
         }
       },
-      "canonical_transcript_json": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"context\":\"ak.agent_runtime_key_claim_proof.v1\",\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"created_at\":\"2026-12-10T01:00:00.000Z\",\"expires_at\":\"2026-12-10T01:15:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-\",\"public_key_digest\":\"sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8\",\"signature_algorithm\":\"Ed25519\"}",
+      "canonical_transcript_json": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"context\":\"ak.agent_runtime_key_claim_proof.v1\",\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"created_at\":\"2026-12-10T01:00:00.000Z\",\"expires_at\":\"2026-12-10T01:05:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-\",\"public_key_digest\":\"sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8\",\"signature_algorithm\":\"Ed25519\"}",
       "public_key_digest": "sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8",
       "acceptance_cases": [
         {
@@ -908,13 +908,7 @@
       "sidecar_write_grant_without_effective",
       "sidecar_write_grant_after_desired_loss",
       "sidecar_material_not_a_write_grant_operation",
-      "project_grant_cannot_authorize_private_reply",
-      "plaintext_confirm_readonly",
-      "plaintext_confirm_old_reference",
-      "plaintext_confirm_key_missing",
-      "plaintext_confirm_after_upgrade",
-      "plaintext_first_read",
-      "plaintext_read_before_confirmation"
+      "project_grant_cannot_authorize_private_reply"
     ],
     "cases": [
       {
@@ -1974,169 +1968,6 @@
             }
           ],
           "phase": "payload"
-        },
-        "expected": "deny"
-      },
-      {
-        "case_id": "plaintext_confirm_readonly",
-        "name": "plaintext_confirm_readonly",
-        "input": {
-          "resource_profile": "sidecar",
-          "action": "ak.sidecar.endpoint.confirm",
-          "paths": [
-            {
-              "kind": "sidecar_endpoint_confirmation",
-              "actions": [
-                "ak.sidecar.endpoint.confirm"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "bootstrap",
-          "plaintext": true,
-          "reply_allowed": false,
-          "effective": false,
-          "mls_ready": false,
-          "history_visible": false
-        },
-        "expected": "allow"
-      },
-      {
-        "case_id": "plaintext_confirm_old_reference",
-        "name": "plaintext_confirm_old_reference",
-        "input": {
-          "resource_profile": "sidecar",
-          "action": "ak.sidecar.endpoint.confirm",
-          "paths": [
-            {
-              "kind": "sidecar_endpoint_confirmation",
-              "actions": [
-                "ak.sidecar.endpoint.confirm"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "bootstrap",
-          "plaintext": true,
-          "reply_allowed": false,
-          "effective": false,
-          "mls_ready": false,
-          "history_visible": false,
-          "accepted_lineage": false
-        },
-        "expected": "deny"
-      },
-      {
-        "case_id": "plaintext_confirm_key_missing",
-        "name": "plaintext_confirm_key_missing",
-        "input": {
-          "resource_profile": "sidecar",
-          "action": "ak.sidecar.endpoint.confirm",
-          "paths": [
-            {
-              "kind": "sidecar_endpoint_confirmation",
-              "actions": [
-                "ak.sidecar.endpoint.confirm"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "bootstrap",
-          "plaintext": true,
-          "reply_allowed": false,
-          "effective": false,
-          "mls_ready": false,
-          "history_visible": false,
-          "key_allows": false
-        },
-        "expected": "deny"
-      },
-      {
-        "case_id": "plaintext_confirm_after_upgrade",
-        "name": "plaintext_confirm_after_upgrade",
-        "input": {
-          "resource_profile": "sidecar",
-          "action": "ak.sidecar.endpoint.confirm",
-          "paths": [
-            {
-              "kind": "sidecar_endpoint_confirmation",
-              "actions": [
-                "ak.sidecar.endpoint.confirm"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "bootstrap",
-          "plaintext": false,
-          "reply_allowed": false,
-          "effective": false,
-          "mls_ready": false,
-          "history_visible": false
-        },
-        "expected": "deny"
-      },
-      {
-        "case_id": "plaintext_first_read",
-        "name": "plaintext_first_read",
-        "input": {
-          "resource_profile": "sidecar",
-          "paths": [
-            {
-              "kind": "sidecar_read",
-              "actions": [
-                "ak.event.read"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "payload",
-          "plaintext": true,
-          "mls_ready": false
-        },
-        "expected": "allow"
-      },
-      {
-        "case_id": "plaintext_read_before_confirmation",
-        "name": "plaintext_read_before_confirmation",
-        "input": {
-          "resource_profile": "sidecar",
-          "paths": [
-            {
-              "kind": "sidecar_read",
-              "actions": [
-                "ak.event.read"
-              ],
-              "resources": [
-                "A"
-              ],
-              "complete": true,
-              "active": true
-            }
-          ],
-          "phase": "payload",
-          "plaintext": true,
-          "mls_ready": false,
-          "effective": false
         },
         "expected": "deny"
       }

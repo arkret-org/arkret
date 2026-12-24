@@ -151,12 +151,12 @@ class StateFamilyWriterGateTest(unittest.TestCase):
         def blank_the_family(registry):
             for row in registry["event_kinds"]:
                 for write in row.get("state_writes") or ():
-                    if write.get("state_family") == "realm_history_access":
+                    if write.get("state_family") == "realm_settings":
                         del write["state_family"]
 
         reported = self._newly_reported({EVENT_KINDS: blank_the_family})
         self.assertEqual(len(reported), 1, reported)
-        self.assertIn("'realm_history_access'", reported[0])
+        self.assertIn("'realm_settings'", reported[0])
 
 
 if __name__ == "__main__":

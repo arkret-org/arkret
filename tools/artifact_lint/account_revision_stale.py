@@ -20,8 +20,10 @@ def contract_errors(schema: dict, mapping: dict, fixture: dict) -> list[str]:
     properties = typed.get("properties", {})
     if "continuation_cursor" not in typed.get("required", []):
         errors.append("carrier must require continuation_cursor")
-    if properties.get("type") != {"const": "https://arkret.org/problems/revision_stale"}:
+    if properties.get("type") != {"const": "https://arkret.org/problems/temporarily_unavailable"}:
         errors.append("carrier must pin the registered Problem type")
+    if properties.get("reason_code") != {"const": "revision_stale"} or properties.get("recovery_class") != {"const": "retry_exact_backoff"}:
+        errors.append("stale cursor must retain exact backoff")
     if properties.get("status") != {"const": 409}:
         errors.append("carrier must pin status 409")
     if properties.get("continuation_cursor") != {"$ref": "./common-ids.schema.json#/$defs/cursor"}:

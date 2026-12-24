@@ -142,7 +142,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         self.assertEqual(len(reconstructed), 9)
         jcs_utf8 = canonical_jcs(reconstructed)
         self.assertEqual(jcs_utf8, kat["canonical_nine_field_jcs_utf8"])
-        signing_input = kat["domain_label"].encode("ascii") + b"\x00" + jcs_utf8.encode("utf-8")
+        signing_input = kat["domain_label"].encode("ascii") + b"\n" + jcs_utf8.encode("utf-8")
         self.assertEqual(signing_input.hex(), kat["signing_input_hex"])
 
         public_key = Ed25519PublicKey.from_public_bytes(unb64u(kat["issuer_public_key_base64url"]))
@@ -150,7 +150,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         public_key.verify(signature, signing_input)
 
         with self.assertRaises(InvalidSignature):
-            public_key.verify(signature, b"ak.media.backend_token.v1\x00" + jcs_utf8.encode("utf-8"))
+            public_key.verify(signature, b"ak.media.backend_token.v1\n" + jcs_utf8.encode("utf-8"))
 
         substitutions = {
             "scope_ref": {"kind": "realm", "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"},
@@ -174,7 +174,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
             with self.subTest(field=field):
                 mutated = deepcopy(reconstructed)
                 mutated[field] = replacement
-                bad_input = b"ak.media.participant_binding.v1\x00" + canonical_jcs(mutated).encode("utf-8")
+                bad_input = b"ak.media.participant_binding.v1\n" + canonical_jcs(mutated).encode("utf-8")
                 with self.assertRaises(InvalidSignature):
                     public_key.verify(signature, bad_input)
 

@@ -35,7 +35,7 @@
         "required": [
           "plaintext_visible_services"
         ],
-        "$comment": "forbidden Realm policy field; the only carrier is the ak.realm.plaintext_visible_services facet current state. See zh/sync/service-surface.md."
+        "$comment": "forbidden Realm policy field; the only carrier is the ak.realm.settings.update facet current state. See zh/sync/service-surface.md."
       }
     ]
   },
@@ -109,12 +109,12 @@
     "preview_policy_id": {
       "type": "string",
       "pattern": "^ak:policy:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "Optional materialized pointer to the effective preview / peek policy. Canonical writes use ak.realm.preview_policy; absence means directory card / stripped state only, no history stub/snippet preview."
+      "description": "Optional materialized pointer to the effective preview / peek policy. Canonical writes use ak.realm.settings.update; absence means directory card / stripped state only, no history stub/snippet preview."
     },
     "default_strand_id": {
       "type": "string",
       "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$",
-      "description": "Derived ordinary default-Strand pointer from single-authority current-value projection realm_set_default_strand, ordered solely by stream_position on this Realm stream. Omit this view member when the source register has never been written or is cleared. The durable register preserves explicit null and revision after a clear. Non-null writes admit only a projected active Strand in the same Realm; explicit null actively clears the pointer. Archiving an already-selected Strand retains the pointer until cleared or replaced, and an accepted ak.redaction of the selected Strand on the same Realm stream atomically clears it to null in the same transaction. Selection grants no authority."
+      "description": "Derived ordinary default-Strand pointer from single-authority current-value projection realm_settings.default_strand_id, ordered solely by stream_position on this Realm stream. Omit this view member when the source register has never been written or is cleared. The durable register preserves explicit null and revision after a clear. Non-null writes admit only a projected active Strand in the same Realm; explicit null actively clears the pointer. Archiving an already-selected Strand retains the pointer until cleared or replaced, and an accepted ak.redaction of the selected Strand on the same Realm stream atomically clears it to null in the same transaction. Selection grants no authority."
     },
     "default_discoverability": {
       "type": "string",

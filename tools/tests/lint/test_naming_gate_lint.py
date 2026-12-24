@@ -119,7 +119,7 @@ class DirectNamingBranchTest(MutationHarness):
 
     def test_fixed_metadata_not_camel_case(self):
         def mutate(document):
-            source = document["realm_actor_contract"]["content_backup_contract"]["source_disclosure"]
+            source = document["realm_actor_contract"]["service_change"]
             source["deviceOwner"] = []
 
         errors = self.lint_with_file(ARTIFACTS / "registry/contract-registry.json", mutate)
@@ -722,15 +722,15 @@ class IdentifierRoleSuffixTest(MutationHarness):
                 self.assertEqual(_shape_cardinalities(documents, "event-payload.schema.json", shape), set())
 
     def test_realm_actor_definition_must_remain_the_exact_closed_pair(self) -> None:
-        for change in ["missing", "extra", "open", "wrong_realm", "wrong_principal"]:
+        for change in ["missing", "extra", "open", "wrong_realm", "wrong_bot"]:
             with self.subTest(change=change):
                 def mutate(document):
                     shape = document["$defs"]["realm_actor_id"]
-                    if change == "missing": shape["required"].remove("principal_id")
+                    if change == "missing": shape["required"].remove("bot_id")
                     if change == "extra": shape["properties"]["station_id"] = {"$ref": "#/$defs/did_core_id"}
                     if change == "open": shape["additionalProperties"] = True
                     if change == "wrong_realm": shape["properties"]["realm_id"] = {"$ref": "#/$defs/event_id"}
-                    if change == "wrong_principal": shape["properties"]["principal_id"] = {"type": "string"}
+                    if change == "wrong_bot": shape["properties"]["bot_id"] = {"type": "string"}
                 errors = self.lint_with_file(SCHEMA_DIR / "common-ids.schema.json", mutate,
                                              check=check_identifier_role_suffix_contracts)
                 self.assertTrue(any("realm_actor_id" in error and "required carrier is realm_actor_id" in error

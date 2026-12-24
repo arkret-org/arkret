@@ -129,13 +129,17 @@ class MimiSubmitContract(unittest.TestCase):
         # the original event/attestation schemas. These are byte-projection KATs.
         table = deepcopy(contract['properties']['service_resolutions'])
         table['items']['$ref'] = table['items']['$ref'].replace('./', 'https://arkret.org/v1/schemas/')
+        evidence = json.loads((ART / 'schemas/account-device-signer-evidence.schema.json').read_text(
+            encoding='utf-8'))['$defs']['forward_account_device_signer_evidence']
+        index_schema = evidence['properties']['service_resolution_index']
         validator = Draft202012Validator({
-            'properties': {'service_resolutions': table},
+            'properties': {'service_resolutions': table,
+                           'producer_device_evidence': {'properties': {'service_resolution_index': index_schema}}},
             'allOf': [rule for rule in contract['allOf'] if 'service_resolutions' in str(rule)],
         }, registry=self.registry)
         self.assertTrue(validator.is_valid({}))
         self.assertEqual({v['id'] for v in self.vectors}, {
-            'without_encrypted_slots', 'with_encrypted_slots', 'with_distinct_versions'})
+            'without_encrypted_slots', 'with_encrypted_slots', 'alternate_device_version'})
         for vector in self.vectors:
             with self.subTest(vector['id']):
                 projection = self.projection(vector)
@@ -163,11 +167,6 @@ class MimiSubmitContract(unittest.TestCase):
                 mutations = [{k: v for k, v in projection.items() if k != name} for name in projection]
                 if len(rows) > 1:
                     mutations.append(dict(projection, service_resolutions=rows[::-1]))
-                if 'content_backup_source' in projection:
-                    altered = deepcopy(projection)
-                    altered['content_backup_source']['service_resolution_index'] = 1
-                    self.assertFalse(validator.is_valid(dict(altered, producer_device_evidence=device)))
-                    mutations.append(altered)
                 for name in ['service_id', 'version']:
                     altered = deepcopy(projection)
                     row = altered['service_resolutions'][0]

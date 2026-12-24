@@ -55,6 +55,9 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
     if error_mapping is not None:
         error_operations = {entry["operation_id"]: entry for entry in error_mapping["operations"]}
         codes = {entry["code"]: entry for entry in error_registry["codes"]}
+        for reason in error_registry["reason_codes"]:
+            if "response_status" in reason:
+                codes[reason["code"]] = dict(reason, http_status=reason["response_status"])
 
     def bind_schema(value: Any, row: dict[str, Any]) -> Any:
         if isinstance(value, list):

@@ -58,13 +58,13 @@ Station-to-Station 请求必须绑定 exact source/destination service identity�
 
 公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。独立部署的 Account Authority 与 Station 通过内部认证通道双向验证服务签名，不共享私钥或直接读取对方账本。
 
-`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative)验证。
+`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与首叶许可接替normative)验证。
 
 同一 Station TCB 内部的函数、RPC、标准认证 provider API、journal 与 outbox 都是实现细节，不登记 canonical
 operation，也不得借用 peer operation 假装成跨服务互操作。实现 MAY 为拆进程或拆库选择私有认证与恢复机制，
 但其内部请求、receipt 和中间态不得进入 operation registry、HTTP binding、schema、fixture 或 conformance surface。
 
-所有部署都必须在公开 operation 的边界上给出相同结果：current-device、generation、revocation pending、proof、
+所有部署都必须在公开 operation 的边界上给出相同结果：current-device、generation、proof、
 session/DPoP 与 intent 的判定 fail closed；成功的 Event、唯一 StreamCommit 与 terminal outcome 可 exact replay；
 未知或不确定内部状态不得扩大公开信息。只有确实跨独立 service identity 与治理边界的调用才使用本章的
 Station-to-Station binding。
@@ -75,7 +75,7 @@ Station-to-Station binding。
 "从哪来"。** 对每个 operation 请求 schema 的必填输入，其来源 MUST 落在以下封闭集合之一，
 不在集合内即为合同缺陷，release gate 拒绝：
 
-1. **调用方自产**（client_local）——调用方本地生成或签署的材料：自签 detached-JWS /
+1. **调用方自产**（client_local）——调用方本地生成或签署的材料：自签 Ed25519 裸签名 /
    Data Integrity proof、本地密钥与密文、自由内容、协议参数、幂等键与 nonce、对自己所
    授权内容的摘要，以及**签发者就是调用方本人**的签名声明（如 join-policy 的
    applicant/reviewer receipt）；
@@ -117,84 +117,6 @@ Station-to-Station binding。
 机器门禁：`tools/artifact_lint` 的 `request_material_supply` 与 `fsm_reachability`，
 随 release gate `--strict` 强制执行；例外表与本节双向绑定（门禁查表 + 反向校验行未失效）。
 
-#### 2.2.5 Realm Actor 原生备份角色与供给（normative）
-
-沿既有 keys/backups operation，不新增 backup resource GET、batch unlock、raw-R RPC 或另一个认证服务。
-Account／Agent 原分支保持原 session／proof 合同；原生 Realm Actor 角色必须按 exact operation、完整 subject、
-actual HTTP method/path 和已登记签名场景选择，混合 SessionGrant／DPoP、managed Device、control 或 Service
-凭据必须拒绝。self URL 前缀不把原生 Realm Actor 伪装成 Account，也不授权任意 Service 使用 session 例外。
-
-| 既有 operation | 新原生角色与边界 |
-| --- | --- |
-| ak.self.keys.backup.resource.replace.v1 | 真实 current managed Device；只 PUT 自己 exact scope 的 root-only native envelope，重核 authorization_binding、原 Device／device_generation、manager、双业务 gates、安装／scope/action、当前 MLS root、recipient 与 scoped series |
-| ak.self.keys.backup.read.list.v1 | Device 的 query_kind=series_predecessor 只读本 Actor/exact scope/current selected series 当前 head（空 series 为空，禁 cursor／series_id／旧包枚举）；manager 仅 query_kind=archive_inventory 全量库存分支，后者 Device／Account／Agent 禁用 |
-| ak.self.keys.backup.unlock_challenge.command.issue.v1 | current Device 的 series_predecessor 或 current manager Service 的 archive_recovery，按独立 closed native 请求签发单次 exact-object challenge |
-| ak.self.keys.backup.command.unlock.v1 | 相同原生 role／purpose、完整 challenge 与真实签名；Device 仅完整当前 head＋最小 admission，Manager 已知单包 archive 为完整原包＋native_source，不返回私钥／R／活跃 MLS state |
-| ak.edge.applet.transaction.command.submit.v1 | 沿既有 events[] 封闭入口提交真实 Service 原签 ak.key_backup.active_series 的 native realm_control 分支；已登记身份 create／begin／reset／manager.change 仍按各自原签入口，不新增 Service self/events Session 或 Bearer 权 |
-| ak.self.realm_actor.material.read.resolve.v1 | Device 只新增 current 本 Actor recovery＋exact scope series 两公共 selector 和合格 bound next_prepare_input；event 保旧仅自身 exact authorize 原件，不加声明／series 控制原件读取 |
-
-列表的规范响应为 schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body，按已验角色闭合
-为原 Account／Agent keys_backups_page、原生 Device realm_actor_backup_series_head_response_body 或 Manager
-realm_actor_archive_inventory_page；只有真正分页对象保留 Page 名称及 continuation 合同。unlock-challenge 使用
-schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_response_body，原 Account／Agent
-keys_backups_unlock_challenge 与原生 realm_actor_backup_unlock_challenge 分支互斥。unlock 使用
-schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_response_body；不能用 bare KeyBackup 资源类型
-替代跨角色响应。OpenAPI 的三操作均经各自 typed response-body 组件绑定同一 schema_ref，原 Page／Challenge
-组件仍只表示原 closed Account／Agent 载体。
-
-四个 native Device 备份操作仅作为 subject-only non-Event 执行 Controller 原签 DeviceAuthorize scope/action
-上界，不要求或铸造 Service parent／terminal child 业务 grant；真实 Device／实例／generation／exact scope、当前
-manager／registration／installation／consent／status／membership／MLS／Policy／quota 仍全部核验。该例外不授
-其它操作或实际业务 Event 的 grant／审批权，见 [device-lifecycle §16.2](../crypto-media/device-lifecycle.md#162-已登记-operation-的配对消费normative)。
-
-managed Device 的 RFC9421 场景绑定 Arkret-Managed-Device、operation、destination 和实际 target URI，body
-存在时覆盖 content digest，PUT 还覆盖原幂等键。Service 的管理请求使用实际当前 manager Service 的独立签名、
-source/destination 与重放窗口，不使用 Device key、裸 control 方法或自报 manager flag；每次重查原 manager
-绑定／登记及该原生维护操作的权限，不以业务安装或普通 grant 冒充归档权。
-原生 series Event 的 edge transaction standing-manager 分支须 current registration／manager、exact known scope、
-recipient／refs／CAS 与 pending=null；拒 owner／governance 任一 retired 和 Realm terminal，但不以业务 active
-install／grant、owner／governance paused 或 identity recovery disabled 阻断。该窄分支不放宽 Device PUT 或其它
-Service 写入；Device PUT 仍完整核 current installation／consent／业务状态／scope/action／MLS epoch。
-unlock proof 的 manager_ref／recovery_ref 与 requester Device／generation 属于本次当前资格，recipient_ref 则是
-目标原包的历史 accepted 声明，独立历史验并与完整 signed envelope_digest 绑定，不强逼等于当前 recipient；
-原 target authorization_binding／admission 仍全冻结。
-
-原生设备列表查询的 `realm_actor_realm_id`、`realm_actor_principal_id` 与 `purpose` 必须同时出现。按 RealmActorId 的完整约束校验两分量并核对当前授权设备。与 Agent 单参 `realm_id` 和账号专属过滤条件互斥，半对、重复、错主体或混用均拒绝。
-Device 按完整 Realm actor 身份锁定所属 Realm；series_predecessor 仅当前
-head，禁止 cursor／limit／series_id／backup_kind／previous-series 枚举；Manager inventory 仅保适用 limit／cursor，
-禁止 scope／series／backup_kind 子集筛选。两分支均禁止 agent_id 混用、
-任意 JSON query string、partial／重复／未知键。SDK raw-pair parser 是唯一协议解析器，不能依赖框架静默丢弃
-未知参数。manager-only archive_inventory 明确禁止 scope／series 子集过滤，以独立 typed page、冻结 cut、
-确定排序及 inventory_digest 表达完整 first-PUT、scoped series 与原声明库存，见 content-history §3.2.5。
-
-current material 仅在本次相同 Actor／Scope 的 recovery 和原生 scoped-series 两项完整、pending=null、原 Device／
-device_generation／current series 同 cut 均有效时提供 optional non-null closed
-next_prepare_input={authorization_binding,content_backup_recipient,active_series_id}。public native series current value 仅含
-active_series_id、series_pointer_revision、manager_ref、recovery_ref、recipient_ref；完整 record／previous_series_ids／
-inner proof 不给 Device，selector／source／revision 仍分别绑定完整 Actor／exact Scope／class 和原接受 ref。
-Device 逐字 echo 该正式输入，不能从
-嵌套 Event 猜坐标或自行重命名、拼装引用；否则无可 author 容器并沿既有不可用合同处理。Station 负责 current
-reset→exact accepted begin 的来源验证，日常 Device 不回放控制历史。Device 的 material_kind=event 仅保留自身 exact
-DeviceAuthorize，不能读取 current recipient／series、create／reset／manager.change／begin 的完整控制 Event，
-防止其 creation_scope 等超出有限 scope 的资料泄漏。公共 metadata／typed 输入不冒充嵌套 Event
-历史来源，不授 Actor DID／governance／signer 网络发现权。Nonce、request epoch、audience、签名和 reader 生命周期
-全部保留；该容器不授 writer 资格，也不返回任何 secret。Manager full archive/source 仍保完整原件。
-
-原生 root PUT 禁止 expires_at（含 null），head metadata 也无 expiry。已有 first-PUT 原包／source／索引／
-固定结果与 coverage 不得被通用 expiry 过滤／清理隐藏或删除；保管与充分替代合同独立执行，Account／Agent
-原 expiry 分支不变。
-
-Device 的 head／unlock／PUT ACK 仅披露最小 signed admission；Station 独立验并保管完整原 first-PUT 权威，
-本次 bound response 绑定原公钥后 Device 验真实包 Ed。禁止下发 sibling DeviceAuthorize／其它私密 scopes、
-完整 native_source 或让 Device 自行网络发现 signer。Manager inventory／archive unlock 才按本 Actor custody
-目的交付完整源，两角色响应必须封闭互斥，不接受 Device fullSource 参数。
-
-manager.change 另签 content_backup_inventory_digest，并在 owner paused、同 Actor root namespace 锁内与治理方
-当前持久全库存重算值比较；new-Service acceptance 的 content_backup_handover_digest 还绑定真正导入的私钥／
-旧声明／库存和上述摘要。不能从 signed digest／本地 journal 推定完整保管，不为尚未 accepted 的新 recipient
-伪造 PUT ACK 或引入 staging。首次 PUT、archive inventory、pointer、recipient、删除与结果保管共用明确原生 cut，
-失败／并发丢方／丢响应不解除最后充分根义务；服务端不取得 archive private key。
-
 ### 2.3 幂等与不确定结果
 
 exact Event retry 必须返回同一 committed outcome；同 Event ID 但 canonical bytes 不同必须
@@ -218,14 +140,14 @@ Blob GET 的 `200` 返回完整字节，接受 Range 时以 `206` 返回区间�
 `#/$defs/self_submit_response_body`。普通 `EventAdmissionSubmission` 与 MLS Commit 保持各自单提交合同；
 `ordinary_realm_bootstrap` 是按 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration`
 固定 slot 顺序、在同一治理 Station／Realm stream 上整体接纳或整体回滚的原子分支；
-`direct_conversation_founding` 是恰四条有序 Event 的原子分支。内部补偿单元禁止 self 提交。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
+`direct_conversation_founding` 是恰四条有序 Event 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
 producer-signed bytes，再解析 current authority bundle 并转发；没有验证到 authority-signed
 `StreamCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
 success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接纳：MUST 以 `unsupported_event_kind` 零写入拒绝，
 它们只走 [`../models/actor-private-effects.md` §2.1](../models/actor-private-effects.md#21-提交面normative) 登记的专用提交 operation。
 
 `ordinary_realm_bootstrap` 以 UUIDv7 `idempotency_key` 与完整 caller-signed
-`EventAdmissionSubmission[]` 提交；创建者加入后可选成对创建并指定默认讨论串，再可选末槽 `ak.mls.genesis`。仅此末槽必带 `mls_group_state_material`，其余槽位禁带。整包 JCS 不超过 8 MiB。共 n（7 至 12）条 Event 自位置 0 至 n−1 单独取得连续 StreamCommit，成功与
+`EventAdmissionSubmission[]` 提交；创建者加入后可选创建默认讨论串，若创建则槽 2 的设置必须显式引用该讨论串，再可选末槽 `ak.mls.genesis`。仅此末槽必带 `mls_group_state_material`，其余槽位禁带。整包 JCS 不超过 8 MiB。共 n（4 至 7）条 Event 自位置 0 至 n−1 单独取得连续 StreamCommit，成功与
 exact replay 均按原顺序返回同一批完整 source Commit，失败不产生部分成功。
 安全事务的 `prepared_event_unit.request` 直接引用收窄到 `event` 字段的 `service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission`。
 `security-transaction.schema.json#/$defs/prepared_event_unit` 内嵌使用，不是此
@@ -233,7 +155,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
 另行定义逐项 outcome、无 staged 同批依赖与无整组原子性；本 operation 当前
 不接受 caller 自选任意 Event 集合或 `atomic=true`。
 
-旧 Seal-style 的 pending-control 查询、prepare/fence 与 submit 命令不属于 v1 公开 operation 或 HTTP binding；服务 MUST NOT 暴露这些路径作为第二套 Event 接纳、frontier 或设备撤销状态真相源。设备 `revocation_pending` 仍由 [device-lifecycle.md §5.5.3](../crypto-media/device-lifecycle.md) 的 durable proposal 与 covering StreamCommit command result 折叠，pairing/current-device gate 仍必须 fail closed；移除旧路由不得删除这些事实或改变本节正式 Event submit 的事务与幂等语义。
+旧 Seal-style 的 pending-control 查询、prepare/fence 与 submit 命令不属于 v1 公开 operation 或 HTTP binding；服务 MUST NOT 暴露这些路径作为第二套 Event 接纳、frontier 或设备撤销状态真相源。设备吊销按[终局记录](../crypto-media/device-lifecycle.md)即时执行。
 
 ### 2.7 Peer 转发
 
@@ -246,7 +168,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   forwarding Station 调用 exact current governance Station；仅后者执行首次 admission 并签发新
   `StreamCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`forward_account_device_signer_evidence`，内含闭合 6+1 字段 `endpoint_liveness_attestation`），其有无由
   Event 决定：实际签名方是 Account 且 proof fragment 为 `ak:device:` 时必带，其它情况禁带，MLS 以 Commit Event
-  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／`revocation_pending`／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_id, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
+  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_id, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
   其它两支不得携带它。`event_submission`的Event是`ak.mls.genesis`时及每份Commit `mls_submission`均必带
   `mls_group_state_material`（原签Event所引两个Blob的原始字节），其它Event／atomic／replication禁带；
   治理Station核对内容寻址、RFC GroupInfo签名／external_pub及exact post-context／tree后在接纳事务内保存
@@ -263,13 +185,9 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   [`key-management.md` §3.6.1](../identity/key-management.md) 验证并在首接纳事务原子保留；
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
-  禁止首次转发补偿，只有当前 G 可内部执行原签预约。任何外站不得代签或凭提交的空叶声明触发减权。执行切面与获胜 Add 互斥，交接时完整迁移。
-  仅实际 Human Account Device 生产且含登记 Epoch Content AEAD 槽的原 Event 按原顺序携 `content_backup_sources`，每条一份，审计配对逐条计。Agent 不携来源，无合格项可省略或携 []；
   - Direct 创世转发的请求字典和摘要遵循[双人会话 §5.6](../identity/contact-and-direct-conversation.md#56-联邦例外)。设备分支的单份 `producer_device_evidence` 以索引 0 引用唯一一项服务解析。验证引用时展开，但计算 `forward_body_digest` 时保留冻结的请求级字典，只移除嵌套的单份设备证明。Agent 分支禁止该解析表。两分支的 HTTP 签名、Content-Digest 和幂等输入仍覆盖完整紧凑请求。
-  - 其余 `authority_forward` 在同一请求中按 `content_backup_sources` 数组顺序、再按 `producer_device_evidence` 枚举来源。各来源以零起始整数 `service_resolution_index` 引用请求顶层 `service_resolutions` 中的一份 `AuthenticatedServiceResolution`。无引用 MUST 省略表。最多两个备份来源和一个生产者，表长不超过三。按首次使用顺序连续编号，拒绝未用、越界、重复或乱序项。独立解析每项原生历史得到确切 `(service_id, version_id)`，同键只允许一份。版本不同不得合并，无法确定版本则拒绝。每个引用仍须分别核对所需服务、角色、签名时点、历史授权和原签。若一份材料不能同时证明所有引用，拒绝整批。独立的继任者、MLS 领取、复制及历史离线证据保留完整自包含材料。
-  - 上述非 Direct 分支的 HTTP 签名和 Content-Digest 覆盖紧凑请求原文。计算 `forward_body_digest` 和稳定重试投影前 MUST 先移除表并将每个索引原位替换为完整对象，备份使用 `origin_resolution`，生产者使用 `service_resolution`。其后再按各分支删除规定的可刷新证明。下文及其他章节所称此类摘要的完整请求均指该展开结果，禁止直接签索引、尝试第二种原像或因生产者凭据刷新而改写已冻结来源。展开时以只读引用处理，计入原请求资源上限，不允许递归解析。
-  这是独立原生根保管来源，按[content-history §3.1](../crypto-media/content-history.md#31-跨station的根保管来源normative)验证。
-  先冻结此来源再签producer evidence；既有forward_body_digest包含该字段，不改签名投影或以signer证明代替保管。
+  - 其余 `authority_forward` 在同一请求中按 `producer_device_evidence` 枚举来源。各来源以零起始整数 `service_resolution_index` 引用请求顶层 `service_resolutions` 中的一份 `AuthenticatedServiceResolution`。无引用 MUST 省略表。只有一个生产者，表长为一。按首次使用顺序连续编号，拒绝未用、越界、重复或乱序项。独立解析每项原生历史得到确切 `(service_id, version_id)`，同键只允许一份。版本不同不得合并，无法确定版本则拒绝。每个引用仍须分别核对所需服务、角色、签名时点、历史授权和原签。若一份材料不能同时证明所有引用，拒绝整批。独立的继任者、MLS 领取、复制及历史离线证据保留完整自包含材料。
+  - 上述非 Direct 分支的 HTTP 签名和 Content-Digest 覆盖紧凑请求原文。计算 `forward_body_digest` 和稳定重试投影前 MUST 先移除表并将每个索引原位替换为完整对象，生产者使用 `service_resolution`。其后再按各分支删除规定的可刷新证明。下文及其他章节所称此类摘要的完整请求均指该展开结果，禁止直接签索引、尝试第二种原像或因生产者凭据刷新而改写已冻结来源。展开时以只读引用处理，计入原请求资源上限，不允许递归解析。
 - `committed_replication`：携 `replications[1..100]`；每项直接是
   `{event_submission: EventAdmissionSubmission, source_commit: StreamCommit}`，其中 `event_submission` 只能是
   `{event: 完整 source Event}`；`approval_signatures` MUST 省略，带该成员的 item 为 `schema_violation` 且零写入。
@@ -286,7 +204,7 @@ Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_contr
   重签 Commit 或创建第二轮 fanout。response 的同序 `replication_outcomes[]` 只允许
   `{status:"stored"|"duplicate"}` 或 `{status:"rejected",reason_code}`；数组位置已绑定输入项，故不重复
   `index` 或 `committed_ref`，也不把 replica persistence 称为 `accepted` finality。
-- `registered_atomic_unit`：只允许 registry 内的 Direct Conversation founding 与 membership compensation source-committed unit。
+- `registered_atomic_unit`：只允许 registry 内的 Direct Conversation founding source-committed unit。
   整个 unit 要么 materialize、要么零写；不存在 per-item partial。DC dependency 缺口直接以顶层 `missing_dependencies` 数组（引用
   `direct_conversation_founding_missing_dependency_list`）承载有界 typed set，不使用外层 `details` 包装。
 
@@ -472,7 +390,7 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 
 - `schema_violation`：closed schema、canonical encoding 或 typed ID 失败。
 - 目标不是验证后的 current authority：使用已登记的 authority bundle 验证失败面，不输出未登记的顶层码。
-- self 提交与 peer authority_forward 先认证、核披露资格并恢复已接纳原件。首次接纳同锁比较，权威依据不可得返回 `revision_unavailable`。已知 position、前驱、expected_commit_id、expected_state_digest、audience revision 或精确 Reaction 引用不匹配统一返回 `409 failed_precondition`，保留领域 reason_code，零写入。调用方重读获权前态后构造并重签新 Event。复制已提交事实不再执行首次准入。
+- self 提交与 peer authority_forward 先认证、核披露资格并恢复已接纳原件。首次接纳同锁比较，权威依据不可得返回 `revision_unavailable`。已知 position、前驱、expected_commit_id、audience revision 或精确 Reaction 引用不匹配统一返回 `409 failed_precondition`，保留领域 reason_code，零写入。调用方重读获权前态后构造并重签新 Event。复制已提交事实不再执行首次准入。
 - `revision_stale` 仅用于副本未追平显式读取屏障。`cas_conflict` 仅用于按操作登记的私有 CAS（账号私有资料、推送安装和 Agent 请求结算），共享流不得借此披露 current_entry。先验当前身份和披露资格。推送注册及注销仅按各自安装冲突合同返回修订，actor_private_events 按原 kind 及可见条目返回对应扩展。dismiss 仅向有权本人返回 account_data_key、current_revision 和当前整键 current_entry。self 与 peer 的 Agent 结算发生槽位 CAS 冲突且未能确认可返回终态时，只返回 409 cas_conflict 基础 Problem，禁带账号、修订、工作流和决定。不得自动重提，先按原授权精确回读。已有可返回终态仍按结算成功处理。
 - `epoch_mismatch`：发送请求冻结的 MLS epoch／group-state／key-access revision 与已就绪的 current group 不符。
 - `duplicate_conflict`：相同幂等身份或内容 ID 对应不同 canonical bytes。
@@ -659,6 +577,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.gate.account.device_pairing.command.approve.v1` | `POST /_arkret/gate/account/device-pairings/approve` | - | - | request_schema_ref=schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body; response_schema_ref=schemas/agent-operations.schema.json#/$defs/account_device_pair_response_body |
 | `ak.gate.account.device_pairing.command.claim_code.v1` | `POST /_arkret/gate/account/device-pairings/claim-code` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_code_claim_request_body; response_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_code_claim_response_body |
 | `ak.gate.account.device_pairing.command.create.v1` | `POST /_arkret/gate/account/device-pairings` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_create_request_body; response_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_create_response_body |
+| `ak.gate.account.device_revoke_approval.command.issue.v1` | `POST /_arkret/gate/account/device-revoke-approvals` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/device_revoke_approval_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/device_revoke_approval |
 | `ak.gate.account.erasure_request.command.create.v1` | `POST /_arkret/gate/account/erasure-requests` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body |
 | `ak.gate.account.erasure_request.command.recover.v1` | `POST /_arkret/gate/account/erasure-requests/recover` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_recover_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body |
 | `ak.gate.account.erasure_request.resource.get.v1` | `GET /_arkret/gate/account/erasure-requests/{request_id}` | `request_id` (path) | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body |
@@ -666,7 +585,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.gate.account.read.onboarding.v1` | `GET /_arkret/gate/account/onboarding` | - | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_onboarding_state |
 | `ak.gate.account.recovery_completion_grant.command.issue.v1` | `POST /_arkret/gate/account/recovery-completion-grants/issue` | - | - | request_schema_ref=schemas/recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body; response_schema_ref=schemas/recovery-authority.schema.json#/$defs/issue_recovery_completion_grant_response_body |
 | `ak.gate.account.recovery_policy_approval.command.issue.v1` | `POST /_arkret/gate/account/recovery-policy-approvals` | - | - | request_schema_ref=schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval_request_body; response_schema_ref=schemas/recovery-policy.schema.json#/$defs/recovery_policy_approval |
-| `ak.gate.account.security_rotation_approval.command.issue.v1` | `POST /_arkret/gate/account/security-rotation-approvals` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval |
 | `ak.gate.account.session_grant.command.issue.v1` | `POST /_arkret/gate/account/session-grants` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody |
 | `ak.gate.account.session_grant.command.refresh.v1` | `POST /_arkret/gate/account/session-grants/refresh` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody |
 | `ak.gate.account.session_grant.command.revoke.v1` | `POST /_arkret/gate/account/session-grants/revoke` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/session_revoke_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/session_revoke_response_body |
@@ -710,7 +628,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.peer.mls.claim_finality.read.resolve.v1` | `POST /_arkret/peer/mls/claim-finality/resolve` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body |
 | `ak.peer.mls.first_leaf.command.reconcile.v1` | `POST /_arkret/peer/mls/first-leaves/reconcile` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf |
 | `ak.peer.mls.group_state_material.read.resolve.v1` | `POST /_arkret/peer/mls/group-state-material/resolve` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody |
-| `ak.peer.mls.join_finality.read.resolve.v1` | `POST /_arkret/peer/mls/join-finality/resolve` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body |
 | `ak.peer.mls.recovery_scope.command.reconcile.v1` | `POST /_arkret/peer/mls/recovery-scopes/reconcile` | - | - | request_schema_ref=schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source; response_schema_ref=schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body |
 | `ak.peer.mls.removal_target.read.resolve.v1` | `POST /_arkret/peer/mls/removal-targets/resolve` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body |
 | `ak.peer.mls.roster_authority.read.resolve.v1` | `POST /_arkret/peer/mls/roster-authority/resolve` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body |
@@ -786,12 +703,12 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.invite_receive_policy.resource.get.v1` | `GET /_arkret/self/invite-receive-policy` | - | - | response_schema_ref=schemas/invite-receive-policy.schema.json |
 | `ak.self.invite_receive_policy.resource.replace.v1` | `PUT /_arkret/self/invite-receive-policy` | - | - | request_schema_ref=schemas/invite-receive-policy.schema.json; response_schema_ref=schemas/invite-receive-policy.schema.json#/$defs/replace_response_body |
 | `ak.self.invites.command.dispatch.v1` | `POST /_arkret/self/invites/dispatch` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/invite-delivery-request.schema.json#/$defs/self_invite_dispatch_request_body; response_schema_ref=schemas/invite-delivery-request.schema.json#/$defs/invite_delivery_response_body |
-| `ak.self.keys.backup.command.erase.v1` | `POST /_arkret/self/keys/backups/{backup_id}/erase` | `backup_id` (path) | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_delete_request_body |
+| `ak.self.keys.backup.command.erase.v1` | `POST /_arkret/self/keys/backups/erase` | - | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_erase_request_body |
 | `ak.self.keys.backup.command.unlock.v1` | `POST /_arkret/self/keys/backups/{backup_id}/unlock` | `backup_id` (path) | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_request_body; response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_response_body |
 | `ak.self.keys.backup.delete_challenge.command.issue.v1` | `POST /_arkret/self/keys/backups/{backup_id}/delete-challenges` | `backup_id` (path) | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_issue_delete_challenge_request_body; response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_delete_challenge |
-| `ak.self.keys.backup.read.list.v1` | `GET /_arkret/self/keys/backups` | - | `series_id` (query), `backup_kind` (query), `cursor` (query), `limit` (query), `realm_actor_realm_id` (query), `realm_actor_principal_id` (query), `query_kind` (query), `realm_id` (query) | response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body |
+| `ak.self.keys.backup.read.list.v1` | `GET /_arkret/self/keys/backups` | - | `series_id` (query), `backup_kind` (query), `cursor` (query), `limit` (query), `realm_id` (query) | response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body |
 | `ak.self.keys.backup.resource.replace.v1` | `PUT /_arkret/self/keys/backups/{backup_id}` | `backup_id` (path), `Idempotency-Key` (header) | - | request_schema_ref=schemas/key-backup.schema.json#/$defs/upload; response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_replace_response_body |
-| `ak.self.keys.backup.unlock_challenge.command.issue.v1` | `POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges` | `backup_id` (path) | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_request_body; response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_response_body |
+| `ak.self.keys.backup.unlock_challenge.command.issue.v1` | `POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges` | `backup_id` (path) | - | request_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_request_body; response_schema_ref=schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_challenge |
 | `ak.self.keys.keypackage_claim.read.resolve.v1` | `POST /_arkret/self/keys/keypackage-claims/resolve` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body |
 | `ak.self.keys.keypackage_disposal.read.resolve.v1` | `POST /_arkret/self/keys/keypackage-disposals/resolve` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackage_disposal_response_body |
 | `ak.self.keys.keypackages.command.claim.v1` | `POST /_arkret/self/keys/keypackages/claim` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body |
@@ -819,8 +736,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.recovery_session.command.create.v1` | `POST /_arkret/self/recovery-sessions` | - | - | request_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_create_request_body; response_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_state |
 | `ak.self.recovery_session.proof.command.submit.v1` | `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` | `recovery_session_id` (path) | - | request_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body; response_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_response_body |
 | `ak.self.recovery_session.resource.get.v1` | `GET /_arkret/self/recovery-sessions/{recovery_session_id}` | `recovery_session_id` (path) | - | response_schema_ref=schemas/recovery-session.schema.json#/$defs/recovery_session_state |
-| `ak.self.security_transaction.command.continue.v1` | `POST /_arkret/self/security-transactions/{transaction_id}/continue` | `transaction_id` (path) | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_continue_request_body; response_schema_ref=schemas/security-transaction.schema.json |
-| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_create_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body |
+| `ak.self.security_transaction.command.create.v1` | `POST /_arkret/self/security-transactions` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/recovery_create_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/recovery_create_response_body |
 | `ak.self.security_transaction.resource.get.v1` | `GET /_arkret/self/security-transactions/{transaction_id}` | `transaction_id` (path) | - | response_schema_ref=schemas/security-transaction.schema.json |
 | `ak.self.sidecar.command.ensure.v1` | `POST /_arkret/self/sidecars/ensure` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body; response_schema_ref=schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body |
 | `ak.self.sidecar.read.list.v1` | `GET /_arkret/self/sidecars` | - | `source_realm_id` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/sidecar_page |

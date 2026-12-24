@@ -15,38 +15,7 @@
   ],
   "$defs": {
     "selector": {
-      "oneOf": [
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_identity_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_control_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_manager_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_status_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_device_generation_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_device_authorization_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_profile_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_recovery_selector"
-        },
-        {
-          "$ref": "./current-state.schema.json#/$defs/realm_actor_key_backup_active_series_selector"
-        }
-      ]
+      "$ref": "./current-state.schema.json#/$defs/realm_actor_state_selector"
     },
     "realm_actor_material_request_body": {
       "oneOf": [
@@ -75,7 +44,7 @@
                 "$ref": "#/$defs/selector"
               },
               "minItems": 1,
-              "maxItems": 16,
+              "maxItems": 1,
               "uniqueItems": true
             }
           },
@@ -191,86 +160,25 @@
       "x-arkret-name-role": "request_body"
     },
     "current_entry": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "current_state",
-            "source_ref"
-          ],
-          "properties": {
-            "status": {
-              "const": "present"
-            },
-            "current_state": {
-              "oneOf": [
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_identity"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_control"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_manager"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_status"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_device_generation"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_device_authorization"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_device_revocation_proposals"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_profile"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_recovery"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/current_realm_actor_key_backup_active_series"
-                }
-              ]
-            },
-            "source_ref": {
-              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-              "description": "Original accepted source of this selector at the same private read cut; stream and revision equal current_state."
-            }
-          },
-          "additionalProperties": false
+      "type": "object",
+      "required": [
+        "status",
+        "current_state",
+        "source_ref"
+      ],
+      "properties": {
+        "status": {
+          "const": "present"
         },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "selector"
-          ],
-          "properties": {
-            "status": {
-              "const": "never_written"
-            },
-            "selector": {
-              "oneOf": [
-                {
-                  "$ref": "./current-state.schema.json#/$defs/realm_actor_device_authorization_selector"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_selector"
-                },
-                {
-                  "$ref": "./current-state.schema.json#/$defs/realm_actor_profile_selector"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false
+        "current_state": {
+          "$ref": "./current-state.schema.json#/$defs/current_realm_actor_state"
+        },
+        "source_ref": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
+          "description": "Original accepted source of this selector at the same private read cut; stream and revision equal current_state."
         }
-      ]
+      },
+      "additionalProperties": false
     },
     "current_material": {
       "type": "object",
@@ -284,11 +192,8 @@
             "$ref": "#/$defs/current_entry"
           },
           "minItems": 1,
-          "maxItems": 16,
+          "maxItems": 1,
           "uniqueItems": true
-        },
-        "next_prepare_input": {
-          "$ref": "#/$defs/content_backup_next_prepare_input"
         }
       },
       "additionalProperties": false
@@ -313,84 +218,6 @@
       },
       "additionalProperties": false
     },
-    "device_revocation_status_view": {
-      "type": "object",
-      "required": [
-        "status",
-        "proposal_ref",
-        "device_id",
-        "authorization_ref",
-        "authorized_device_generation",
-        "state",
-        "decided_at"
-      ],
-      "properties": {
-        "status": {
-          "const": "device_revoke"
-        },
-        "proposal_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        },
-        "authorization_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "authorized_device_generation": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "state": {
-          "enum": [
-            "pending",
-            "accepted",
-            "rejected"
-          ]
-        },
-        "decided_at": {
-          "oneOf": [
-            {
-              "$ref": "./time.schema.json#/$defs/timestamp"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "state": {
-                "const": "pending"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          },
-          "then": {
-            "properties": {
-              "decided_at": {
-                "type": "null"
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "decided_at": {
-                "$ref": "./time.schema.json#/$defs/timestamp"
-              }
-            }
-          }
-        }
-      ],
-      "x-arkret-name-role": "status_view"
-    },
     "request_status_view": {
       "type": "object",
       "required": [
@@ -403,9 +230,6 @@
         },
         "request_status": {
           "oneOf": [
-            {
-              "$ref": "#/$defs/device_revocation_status_view"
-            },
             {
               "$ref": "./authority-commit-operations.schema.json#/$defs/submit_response_body"
             },
@@ -425,70 +249,6 @@
                 }
               },
               "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "required": [
-                "status",
-                "begin_ref",
-                "state",
-                "terminal_ref"
-              ],
-              "properties": {
-                "status": {
-                  "const": "recovery"
-                },
-                "begin_ref": {
-                  "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-                },
-                "state": {
-                  "enum": [
-                    "pending",
-                    "completed",
-                    "cancelled",
-                    "superseded"
-                  ]
-                },
-                "terminal_ref": {
-                  "oneOf": [
-                    {
-                      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              },
-              "additionalProperties": false,
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "state": {
-                        "const": "pending"
-                      }
-                    },
-                    "required": [
-                      "state"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "terminal_ref": {
-                        "type": "null"
-                      }
-                    }
-                  },
-                  "else": {
-                    "properties": {
-                      "terminal_ref": {
-                        "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-                      }
-                    }
-                  }
-                }
-              ]
             }
           ]
         }
@@ -984,27 +744,6 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "request_body"
-    },
-    "content_backup_next_prepare_input": {
-      "type": "object",
-      "required": [
-        "authorization_binding",
-        "content_backup_recipient",
-        "active_series_id"
-      ],
-      "properties": {
-        "authorization_binding": {
-          "$ref": "./key-backup.schema.json#/$defs/realm_actor_backup_authorization_binding"
-        },
-        "content_backup_recipient": {
-          "$ref": "./realm-actor.schema.json#/$defs/content_backup_recipient"
-        },
-        "active_series_id": {
-          "$ref": "./keys-operations.schema.json#/$defs/backup_series_id"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Optional authenticated public input supplied only for this request exactly selecting own Recovery and scoped native active series at one qualified current cut. pending must be null and Device/original authorization/generation, manager, recipient and series must all match. The Device echoes this object byte-for-byte; it cannot derive coordinates from nested current values. No private key or other control material is disclosed. Station alone independently validates full original recipient declaration, creation scope/external-ref privacy, exact Reset-to-Begin closure, native DID keyAgreement and series original. Device does not fetch these Events, replay DID/governance, or derive refs; event permission remains only its own exact Device authorization. authorization_binding.recovery_ref is the current Recovery source, while accepted series.recovery_ref remains its independently verified selection-time source. Same-cut qualification does not require equality between these references; current manager and recipient must match and all other gates remain unchanged."
     },
     "ghost_current_material": {
       "type": "object",

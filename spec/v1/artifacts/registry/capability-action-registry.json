@@ -226,18 +226,6 @@
       "required_evaluator_checks": []
     },
     {
-      "action": "ak.sidecar.endpoint.confirm",
-      "category": "general",
-      "action_risk_tier": "low",
-      "required_constraints": [],
-      "target_event_kinds": [
-        "ak.sidecar.endpoint.confirm"
-      ],
-      "profile": "ak.profile.sidecar.v1",
-      "event_mapping_kind": "same_name",
-      "required_evaluator_checks": []
-    },
-    {
       "action": "ak.sidecar.write",
       "category": "general",
       "action_risk_tier": "low",
@@ -558,26 +546,6 @@
       "notes": "No delegated or Agent selection. The current Account Device selects its own series by self-authored proof. Native realm_control maintenance is non-grantable and requires the exact current manager Service; recovery.enabled is not its gate.",
       "event_mapping_kind": "same_name",
       "required_evaluator_checks": []
-    },
-    {
-      "action": "ak.member.compensate.leave",
-      "category": "membership",
-      "action_risk_tier": "high",
-      "required_constraints": [],
-      "required_evaluator_checks": [
-        "mls_join_timeout_compensation_exact",
-        "accepted_join_event_is_current_membership_head",
-        "destination_single_use_cas",
-        "signed_timeout_authorization_only",
-        "no_admitted_add_and_no_active_leaf",
-        "current_governor_only"
-      ],
-      "target_event_kinds": [
-        "ak.member.state"
-      ],
-      "profile": "ak.profile.membership_join_compensation.v1",
-      "event_mapping_kind": "scope_suffix_variant",
-      "notes": "Accepted-at compensation for a self-authored join only. It authorizes one fresh standard leave transition for the exact admission and old membership incarnation; it cannot be transferred or used as ordinary membership authority."
     },
     {
       "action": "ak.member.leave.own",
@@ -965,11 +933,7 @@
       "target_event_kinds": [
         "ak.policy.set",
         "ak.policy.action",
-        "ak.realm.policy_bundle",
-        "ak.realm.asset_privacy_policy",
-        "ak.scope.read_receipt_policy",
-        "ak.realm.preview_policy",
-        "ak.realm.search_policy",
+        "ak.realm.settings.update",
         "ak.mimi.room_binding"
       ],
       "profile": null,
@@ -1050,14 +1014,13 @@
         "realm_actor_management_policy"
       ],
       "target_event_kinds": [
-        "ak.realm.actor.status.set",
-        "ak.realm.actor.recovery.set"
+        "ak.realm.actor.status.set"
       ],
       "event_mapping_kind": "operation_verb",
       "notes": "Exact realm_actor resource and owning Realm permission; neither an administrator label nor membership implies authorization. Audit grants exact private disclosure, never public stream scan."
     },
     {
-      "action": "ak.realm.actor.manager.change",
+      "action": "ak.realm.actor.update",
       "category": "management",
       "action_risk_tier": "high",
       "required_constraints": [],
@@ -1067,10 +1030,10 @@
         "realm_actor_management_policy"
       ],
       "target_event_kinds": [
-        "ak.realm.actor.manager.change"
+        "ak.realm.actor.update"
       ],
       "event_mapping_kind": "same_name",
-      "notes": "Exact realm_actor resource and owning Realm permission; neither an administrator label nor membership implies authorization. Audit grants exact private disclosure, never public stream scan."
+      "notes": "Governance permission binds Bot and new service on a cross-service transfer only."
     },
     {
       "action": "ak.realm.admin",
@@ -1081,17 +1044,7 @@
         "ak.realm.organization",
         "ak.realm.link",
         "ak.realm.alias",
-        "ak.realm.join_rule",
-        "ak.realm.history_access",
-        "ak.realm.discovery",
-        "ak.realm.preview_policy",
-        "ak.realm.policy_bundle",
-        "ak.realm.asset_privacy_policy",
-        "ak.scope.read_receipt_policy",
-        "ak.realm.media_service",
-        "ak.realm.schema",
-        "ak.realm.search_policy",
-        "ak.realm.default_strand.set",
+        "ak.realm.settings.update",
         "ak.applet.registration",
         "ak.member.state",
         "ak.mimi.room_binding"
@@ -1120,8 +1073,7 @@
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.archive",
-        "ak.realm.restore"
+        "ak.realm.lifecycle.set"
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
@@ -1169,8 +1121,7 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.freeze",
-        "ak.realm.unfreeze"
+        "ak.realm.lifecycle.set"
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
@@ -1207,10 +1158,10 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.media_service"
+        "ak.realm.settings.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name",
+      "event_mapping_kind": "operation_verb",
       "required_evaluator_checks": []
     },
     {
@@ -1273,30 +1224,16 @@
         "ak.poll.close",
         "ak.reaction.add",
         "ak.reaction.remove",
-        "ak.realm.actor.manager.change",
-        "ak.realm.actor.recovery.set",
         "ak.realm.actor.status.set",
+        "ak.realm.actor.update",
         "ak.realm.alias",
-        "ak.realm.archive",
-        "ak.realm.asset_privacy_policy",
-        "ak.realm.default_strand.set",
-        "ak.realm.discovery",
-        "ak.realm.freeze",
         "ak.realm.ghost.profile.update",
         "ak.realm.ghost.status.set",
-        "ak.realm.history_access",
-        "ak.realm.join_rule",
+        "ak.realm.lifecycle.set",
         "ak.realm.link",
-        "ak.realm.media_service",
         "ak.realm.organization",
-        "ak.realm.plaintext_visible_services",
-        "ak.realm.policy_bundle",
-        "ak.realm.preview_policy",
         "ak.realm.profile",
-        "ak.realm.restore",
-        "ak.realm.schema",
-        "ak.realm.search_policy",
-        "ak.realm.unfreeze",
+        "ak.realm.settings.update",
         "ak.realm_invite_link.create",
         "ak.realm_invite_link.revoke",
         "ak.redaction",
@@ -1305,7 +1242,6 @@
         "ak.relation.tombstone",
         "ak.relation.update",
         "ak.schema.define",
-        "ak.scope.read_receipt_policy",
         "ak.space.archive",
         "ak.space.create",
         "ak.space.parent",
@@ -1377,7 +1313,7 @@
         "ak.reaction.remove.others",
         "ak.realm.actor.audit",
         "ak.realm.actor.manage",
-        "ak.realm.actor.manager.change",
+        "ak.realm.actor.update",
         "ak.realm.admin",
         "ak.realm.alias",
         "ak.realm.archive",
@@ -1494,10 +1430,10 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.plaintext_visible_services"
+        "ak.realm.settings.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name",
+      "event_mapping_kind": "operation_verb",
       "required_evaluator_checks": []
     },
     {
@@ -1506,10 +1442,10 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.preview_policy"
+        "ak.realm.settings.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name",
+      "event_mapping_kind": "operation_verb",
       "required_evaluator_checks": []
     },
     {
@@ -1532,10 +1468,10 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.search_policy"
+        "ak.realm.settings.update"
       ],
       "profile": "ak.profile.search.client_index.v1",
-      "event_mapping_kind": "same_name",
+      "event_mapping_kind": "operation_verb",
       "required_evaluator_checks": []
     },
     {
@@ -1544,11 +1480,11 @@
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.default_strand.set"
+        "ak.realm.settings.update"
       ],
       "profile": null,
-      "notes": "Sets / changes the Realm's authoritative default discussion Strand pointer (ak.realm.default_strand.set event; projects Realm default_strand_id). Same-name discipline. The Realm authz gate is realm-admin: holding ak.realm.admin (aggregate admin coverage) satisfies admission, or grant this specific action directly. Reducer MUST verify the referenced Strand already exists (failed_precondition otherwise). See zh/models/strand-and-message.md default-Strand discovery section.",
-      "event_mapping_kind": "same_name",
+      "notes": "Sets / changes the Realm's authoritative default discussion Strand pointer (ak.realm.settings.update event; projects Realm default_strand_id). Same-name discipline. The Realm authz gate is realm-admin: holding ak.realm.admin (aggregate admin coverage) satisfies admission, or grant this specific action directly. Reducer MUST verify the referenced Strand already exists (failed_precondition otherwise). See zh/models/strand-and-message.md default-Strand discovery section.",
+      "event_mapping_kind": "operation_verb",
       "required_evaluator_checks": []
     },
     {

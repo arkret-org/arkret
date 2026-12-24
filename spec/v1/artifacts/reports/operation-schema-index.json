@@ -950,84 +950,27 @@
       }
     },
     {
-      "operation_id": "ak.gate.account.security_rotation_approval.command.issue.v1",
+      "operation_id": "ak.gate.account.device_revoke_approval.command.issue.v1",
       "success_shape_kind": "schema_resource",
       "request": {
-        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
-        "schema_kind": "oneOf",
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/device_revoke_approval_request_body",
+        "schema_kind": "object",
         "required": [
-          "rotation_kind",
           "account_id",
           "authorizing_device_id",
           "device_generation",
-          "transaction_id",
-          "prepared_plan_digest"
+          "revoke_event_id"
         ],
         "properties": [
-          "rotation_kind",
           "account_id",
           "authorizing_device_id",
           "device_generation",
-          "transaction_id",
-          "prepared_plan_digest",
-          "request_intent_digest",
-          "continuation_basis",
-          "execution_window_expires_at"
+          "revoke_event_id"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
-            "schema_kind": "object",
-            "required": [
-              "rotation_kind",
-              "account_id",
-              "authorizing_device_id",
-              "device_generation",
-              "transaction_id",
-              "prepared_plan_digest",
-              "request_intent_digest"
-            ],
-            "properties": [
-              "rotation_kind",
-              "account_id",
-              "authorizing_device_id",
-              "device_generation",
-              "transaction_id",
-              "prepared_plan_digest",
-              "request_intent_digest"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_approval_request_body",
-            "schema_kind": "object",
-            "required": [
-              "rotation_kind",
-              "account_id",
-              "authorizing_device_id",
-              "device_generation",
-              "transaction_id",
-              "prepared_plan_digest",
-              "continuation_basis",
-              "execution_window_expires_at"
-            ],
-            "properties": [
-              "rotation_kind",
-              "account_id",
-              "authorizing_device_id",
-              "device_generation",
-              "transaction_id",
-              "prepared_plan_digest",
-              "continuation_basis",
-              "execution_window_expires_at"
-            ],
-            "closed": true
-          }
-        ]
+        "closed": true
       },
       "response": {
-        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval",
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/device_revoke_approval",
         "schema_kind": "object",
         "required": [
           "issuer_id",
@@ -1035,10 +978,7 @@
           "account_id",
           "authorizing_device_id",
           "device_generation",
-          "transaction_id",
-          "prepared_plan_digest",
-          "request_intent_digest",
-          "rotation_kind",
+          "revoke_event_id",
           "issued_at",
           "expires_at",
           "verification_method",
@@ -1050,14 +990,10 @@
           "account_id",
           "authorizing_device_id",
           "device_generation",
-          "transaction_id",
-          "prepared_plan_digest",
-          "request_intent_digest",
-          "rotation_kind",
+          "revoke_event_id",
           "issued_at",
           "expires_at",
           "verification_method",
-          "execution_window_expires_at",
           "signature"
         ],
         "closed": true
@@ -1699,7 +1635,6 @@
         "properties": [
           "event_submission",
           "mls_group_id",
-          "content_backup_source",
           "producer_device_evidence",
           "producer_agent_evidence",
           "endpoint_auth_bundles",
@@ -2531,12 +2466,7 @@
           "trust_domain_id",
           "initial_contact_round_id",
           "known_revision",
-          "grant_event_ids",
-          "contact_round_id",
-          "contact_round",
-          "request_receipts",
-          "remote_mirror_receipt",
-          "glare_concurrency_attestation"
+          "grant_event_ids"
         ],
         "closed": true,
         "variants": [
@@ -2654,29 +2584,6 @@
               "contact_address"
             ],
             "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
-            "schema_kind": "object",
-            "required": [
-              "kind",
-              "contact_round_id",
-              "contact_round",
-              "request_receipts",
-              "remote_mirror_receipt",
-              "glare_concurrency_attestation",
-              "contact_address"
-            ],
-            "properties": [
-              "kind",
-              "contact_round_id",
-              "contact_round",
-              "request_receipts",
-              "remote_mirror_receipt",
-              "glare_concurrency_attestation",
-              "contact_address"
-            ],
-            "closed": true
           }
         ]
       },
@@ -2695,7 +2602,6 @@
           "retry_after_ms",
           "control_receipt",
           "material",
-          "glare_concurrency_attestation",
           "request_kind"
         ],
         "closed": true,
@@ -2731,60 +2637,6 @@
               "status",
               "control_receipt",
               "material"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body",
-            "schema_kind": "object",
-            "required": [
-              "operation_kind",
-              "status",
-              "control_receipt",
-              "glare_concurrency_attestation"
-            ],
-            "properties": [
-              "operation_kind",
-              "status",
-              "control_receipt",
-              "glare_concurrency_attestation",
-              "current_proof"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body",
-            "schema_kind": "object",
-            "required": [
-              "operation_kind",
-              "status",
-              "control_receipt",
-              "glare_concurrency_attestation"
-            ],
-            "properties": [
-              "operation_kind",
-              "status",
-              "control_receipt",
-              "glare_concurrency_attestation",
-              "current_proof"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body",
-            "schema_kind": "object",
-            "required": [
-              "operation_kind",
-              "status",
-              "request_kind",
-              "control_receipt"
-            ],
-            "properties": [
-              "operation_kind",
-              "status",
-              "request_kind",
-              "control_receipt",
-              "retry_after_ms"
             ],
             "closed": true
           },
@@ -3346,7 +3198,6 @@
         "required": [],
         "properties": [
           "proof",
-          "terminal_receipt",
           "pending"
         ],
         "closed": true,
@@ -3364,68 +3215,6 @@
           },
           {
             "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
-            "schema_kind": "object",
-            "required": [
-              "terminal_receipt"
-            ],
-            "properties": [
-              "terminal_receipt"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
-            "schema_kind": "object",
-            "required": [
-              "pending"
-            ],
-            "properties": [
-              "pending"
-            ],
-            "closed": true
-          }
-        ]
-      }
-    },
-    {
-      "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_request_body",
-        "schema_kind": "object",
-        "required": [
-          "join_commit_id",
-          "claim_attestation"
-        ],
-        "properties": [
-          "join_commit_id",
-          "claim_attestation"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
-        "schema_kind": "oneOf",
-        "required": [],
-        "properties": [
-          "terminal_receipt",
-          "pending"
-        ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
-            "schema_kind": "object",
-            "required": [
-              "terminal_receipt"
-            ],
-            "properties": [
-              "terminal_receipt"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
             "schema_kind": "object",
             "required": [
               "pending"
@@ -4953,7 +4742,8 @@
             "schema_kind": null,
             "required": [
               "create_event",
-              "main_strand_event"
+              "main_strand_event",
+              "mls_genesis_submission"
             ],
             "properties": [],
             "closed": false
@@ -5046,21 +4836,17 @@
         "schema_kind": "object",
         "required": [
           "sidecar",
+          "mls_context",
           "access_readiness",
-          "participant_authority",
           "effective_endpoints",
-          "audience_state",
           "main_strand_id"
         ],
         "properties": [
           "sidecar",
           "mls_context",
           "access_readiness",
-          "participant_authority",
           "effective_endpoints",
-          "audience_state",
           "main_strand_id",
-          "project_resume_candidate",
           "current_permissions"
         ],
         "closed": true
@@ -6840,69 +6626,31 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_request_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
           "request_id"
         ],
         "properties": [
           "request_id",
-          "content_history",
-          "kind",
-          "unlock_kind",
-          "realm_actor_id",
-          "effective_scope",
-          "envelope_digest"
+          "content_history"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_request_body",
-            "schema_kind": "object",
-            "required": [
-              "request_id"
-            ],
-            "properties": [
-              "request_id",
-              "content_history"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_request_body",
-            "schema_kind": "object",
-            "required": [
-              "request_id",
-              "kind",
-              "unlock_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "envelope_digest"
-            ],
-            "properties": [
-              "request_id",
-              "kind",
-              "unlock_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "envelope_digest"
-            ],
-            "closed": true
-          }
-        ]
+        "closed": true
       },
       "response": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_response_body",
-        "schema_kind": "oneOf",
+        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_challenge",
+        "schema_kind": "object",
         "required": [
           "challenge_token",
           "challenge",
           "operation",
+          "account_id",
           "backup_id",
           "audience",
           "service_id",
           "request_id",
           "issued_at",
           "expires_at",
+          "requesting_device_id",
           "series_id",
           "ciphertext_digest"
         ],
@@ -6920,107 +6668,9 @@
           "requesting_device_id",
           "series_id",
           "ciphertext_digest",
-          "content_history",
-          "kind",
-          "unlock_kind",
-          "realm_actor_id",
-          "effective_scope",
-          "manager_ref",
-          "recovery_ref",
-          "recipient_ref",
-          "device_authorize_event_id",
-          "device_generation",
-          "envelope_digest"
+          "content_history"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_challenge",
-            "schema_kind": "object",
-            "required": [
-              "challenge_token",
-              "challenge",
-              "operation",
-              "account_id",
-              "backup_id",
-              "audience",
-              "service_id",
-              "request_id",
-              "issued_at",
-              "expires_at",
-              "requesting_device_id",
-              "series_id",
-              "ciphertext_digest"
-            ],
-            "properties": [
-              "challenge_token",
-              "challenge",
-              "operation",
-              "account_id",
-              "backup_id",
-              "audience",
-              "service_id",
-              "request_id",
-              "issued_at",
-              "expires_at",
-              "requesting_device_id",
-              "series_id",
-              "ciphertext_digest",
-              "content_history"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_backup_unlock_challenge",
-            "schema_kind": "object",
-            "required": [
-              "challenge_token",
-              "challenge",
-              "operation",
-              "backup_id",
-              "audience",
-              "service_id",
-              "request_id",
-              "issued_at",
-              "expires_at",
-              "series_id",
-              "ciphertext_digest",
-              "kind",
-              "unlock_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "manager_ref",
-              "recovery_ref",
-              "recipient_ref",
-              "envelope_digest"
-            ],
-            "properties": [
-              "challenge_token",
-              "challenge",
-              "operation",
-              "backup_id",
-              "audience",
-              "service_id",
-              "request_id",
-              "issued_at",
-              "expires_at",
-              "series_id",
-              "ciphertext_digest",
-              "kind",
-              "unlock_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "manager_ref",
-              "recovery_ref",
-              "recipient_ref",
-              "requesting_device_id",
-              "device_authorize_event_id",
-              "device_generation",
-              "envelope_digest"
-            ],
-            "closed": true
-          }
-        ]
+        "closed": true
       }
     },
     {
@@ -7043,8 +6693,6 @@
         "required": [],
         "properties": [
           "backup",
-          "admission",
-          "native_source",
           "deposit_signer_key"
         ],
         "closed": false,
@@ -7055,32 +6703,6 @@
             "required": [],
             "properties": [],
             "closed": false
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_backup_unlock_response_body",
-            "schema_kind": "object",
-            "required": [
-              "backup",
-              "admission"
-            ],
-            "properties": [
-              "backup",
-              "admission"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_archive_unlock_response_body",
-            "schema_kind": "object",
-            "required": [
-              "backup",
-              "native_source"
-            ],
-            "properties": [
-              "backup",
-              "native_source"
-            ],
-            "closed": true
           },
           {
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/sidecar_deposit_backup_unlock_response_body",
@@ -7110,14 +6732,6 @@
           "active_series",
           "next_cursor",
           "has_more",
-          "query_kind",
-          "realm_actor_id",
-          "effective_scope",
-          "backup_heads",
-          "manager_ref",
-          "archive_revision",
-          "inventory_digest",
-          "entries",
           "realm_id",
           "root_context",
           "series_id",
@@ -7142,49 +6756,6 @@
             "properties": [
               "backups",
               "active_series",
-              "next_cursor",
-              "has_more"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_backup_series_head_response_body",
-            "schema_kind": "object",
-            "required": [
-              "query_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "active_series",
-              "backup_heads"
-            ],
-            "properties": [
-              "query_kind",
-              "realm_actor_id",
-              "effective_scope",
-              "active_series",
-              "backup_heads"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_archive_inventory_page",
-            "schema_kind": "object",
-            "required": [
-              "query_kind",
-              "realm_actor_id",
-              "manager_ref",
-              "archive_revision",
-              "inventory_digest",
-              "entries",
-              "has_more"
-            ],
-            "properties": [
-              "query_kind",
-              "realm_actor_id",
-              "manager_ref",
-              "archive_revision",
-              "inventory_digest",
-              "entries",
               "next_cursor",
               "has_more"
             ],
@@ -7244,20 +6815,33 @@
       "operation_id": "ak.self.keys.backup.command.erase.v1",
       "success_shape_kind": "empty_response",
       "request": {
-        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "challenge_token",
-          "proof"
-        ],
-        "properties": [
-          "request_id",
-          "challenge_token",
-          "reason",
-          "proof"
-        ],
-        "closed": true
+        "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_erase_request_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_erase_request_body",
+            "schema_kind": null,
+            "required": [
+              "backup_id",
+              "challenge_token",
+              "proof"
+            ],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_erase_request_body",
+            "schema_kind": null,
+            "required": [
+              "superseded_series_id"
+            ],
+            "properties": [],
+            "closed": false
+          }
+        ]
       }
     },
     {
@@ -7292,7 +6876,6 @@
           "contents",
           "ciphertext",
           "plaintext_commitment",
-          "authorization_binding",
           "retention",
           "expires_at",
           "created_at",
@@ -7304,7 +6887,7 @@
       },
       "response": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_replace_response_body",
-        "schema_kind": "oneOf",
+        "schema_kind": "object",
         "required": [
           "status",
           "backup_id",
@@ -7313,44 +6896,9 @@
         "properties": [
           "status",
           "backup_id",
-          "ciphertext_digest",
-          "admission"
+          "ciphertext_digest"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_replace_response_body",
-            "schema_kind": "object",
-            "required": [
-              "status",
-              "backup_id",
-              "ciphertext_digest"
-            ],
-            "properties": [
-              "status",
-              "backup_id",
-              "ciphertext_digest"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_replace_response_body",
-            "schema_kind": "object",
-            "required": [
-              "status",
-              "backup_id",
-              "ciphertext_digest",
-              "admission"
-            ],
-            "properties": [
-              "status",
-              "backup_id",
-              "ciphertext_digest",
-              "admission"
-            ],
-            "closed": true
-          }
-        ]
+        "closed": true
       }
     },
     {
@@ -8373,242 +7921,39 @@
       }
     },
     {
-      "operation_id": "ak.self.security_transaction.command.continue.v1",
+      "operation_id": "ak.self.security_transaction.command.create.v1",
       "success_shape_kind": "schema_resource",
       "request": {
-        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_continue_request_body",
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_create_request_body",
         "schema_kind": "object",
         "required": [
-          "aa_rotation_approval"
+          "kind",
+          "recovery_receipt"
         ],
         "properties": [
-          "aa_rotation_approval"
+          "kind",
+          "recovery_receipt"
         ],
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/security-transaction.schema.json",
-        "schema_kind": "oneOf",
+        "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_create_response_body",
+        "schema_kind": "object",
         "required": [
           "transaction_id",
           "kind",
           "account_id",
-          "created_at"
+          "created_at",
+          "completion_attestation"
         ],
         "properties": [
           "transaction_id",
           "kind",
           "account_id",
           "created_at",
-          "recovery_receipt",
-          "completion_attestation",
-          "authorizing_device_id",
-          "request_digest",
-          "prepared_plan",
-          "prepared_plan_digest",
-          "accepted_steps",
-          "revoke_proposal",
-          "revoke_command_outcome",
-          "terminal_outcome",
-          "continuation_basis",
-          "expires_at"
+          "completion_attestation"
         ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_transaction_completion",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "created_at",
-              "recovery_receipt",
-              "completion_attestation"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "created_at",
-              "recovery_receipt",
-              "completion_attestation"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_transaction",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "expires_at",
-              "created_at"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "revoke_proposal",
-              "revoke_command_outcome",
-              "terminal_outcome",
-              "continuation_basis",
-              "expires_at",
-              "created_at"
-            ],
-            "closed": true
-          }
-        ]
-      }
-    },
-    {
-      "operation_id": "ak.self.security_transaction.command.create.v1",
-      "success_shape_kind": "schema_resource",
-      "request": {
-        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_create_request_body",
-        "schema_kind": "oneOf",
-        "required": [
-          "kind"
-        ],
-        "properties": [
-          "kind",
-          "recovery_receipt",
-          "transaction_id",
-          "account_id",
-          "authorizing_device_id",
-          "expires_at",
-          "prepared_plan",
-          "aa_rotation_approval"
-        ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_create_request_body",
-            "schema_kind": "object",
-            "required": [
-              "kind",
-              "recovery_receipt"
-            ],
-            "properties": [
-              "kind",
-              "recovery_receipt"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_create_request_body",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "expires_at",
-              "prepared_plan",
-              "aa_rotation_approval"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "expires_at",
-              "prepared_plan",
-              "aa_rotation_approval"
-            ],
-            "closed": true
-          }
-        ]
-      },
-      "response": {
-        "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_transaction_create_response_body",
-        "schema_kind": "oneOf",
-        "required": [
-          "transaction_id",
-          "kind",
-          "account_id",
-          "created_at"
-        ],
-        "properties": [
-          "transaction_id",
-          "kind",
-          "account_id",
-          "created_at",
-          "completion_attestation",
-          "authorizing_device_id",
-          "request_digest",
-          "prepared_plan_digest",
-          "accepted_steps",
-          "revoke_proposal",
-          "revoke_command_outcome",
-          "terminal_outcome",
-          "continuation_basis",
-          "expires_at"
-        ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/recovery_create_response_body",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "created_at",
-              "completion_attestation"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "created_at",
-              "completion_attestation"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_create_response_body",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "expires_at",
-              "created_at"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "revoke_proposal",
-              "revoke_command_outcome",
-              "terminal_outcome",
-              "continuation_basis",
-              "expires_at",
-              "created_at"
-            ],
-            "closed": true
-          }
-        ]
+        "closed": true
       }
     },
     {
@@ -8621,7 +7966,9 @@
           "transaction_id",
           "kind",
           "account_id",
-          "created_at"
+          "created_at",
+          "recovery_receipt",
+          "completion_attestation"
         ],
         "properties": [
           "transaction_id",
@@ -8629,17 +7976,7 @@
           "account_id",
           "created_at",
           "recovery_receipt",
-          "completion_attestation",
-          "authorizing_device_id",
-          "request_digest",
-          "prepared_plan",
-          "prepared_plan_digest",
-          "accepted_steps",
-          "revoke_proposal",
-          "revoke_command_outcome",
-          "terminal_outcome",
-          "continuation_basis",
-          "expires_at"
+          "completion_attestation"
         ],
         "closed": true,
         "variants": [
@@ -8661,39 +7998,6 @@
               "created_at",
               "recovery_receipt",
               "completion_attestation"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_transaction",
-            "schema_kind": "object",
-            "required": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "expires_at",
-              "created_at"
-            ],
-            "properties": [
-              "transaction_id",
-              "kind",
-              "account_id",
-              "authorizing_device_id",
-              "request_digest",
-              "prepared_plan",
-              "prepared_plan_digest",
-              "accepted_steps",
-              "revoke_proposal",
-              "revoke_command_outcome",
-              "terminal_outcome",
-              "continuation_basis",
-              "expires_at",
-              "created_at"
             ],
             "closed": true
           }

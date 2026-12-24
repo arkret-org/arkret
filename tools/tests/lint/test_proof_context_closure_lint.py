@@ -111,7 +111,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
             )
             authoring["binding_fields"][1] = "delegation_ref"
             candidate = self._domain_row(
-                document, "ak.realm_actor_creation_signature.v1"
+                document, "ak.realm_actor_manager_acceptance_signature.v1"
             )
             candidate["binding_fields"][-1] = "issuer"
 

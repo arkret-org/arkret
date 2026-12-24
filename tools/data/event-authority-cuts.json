@@ -49,6 +49,161 @@
     "root_key": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
     "revoked_devices": []
   },
+  "ak.actor_profile.create": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+    },
+    "committed_at": "2026-11-08T00:00:00.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "source": {
+      "class": "account",
+      "subject": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+      },
+      "state": "active",
+      "operations": [
+        "ak.actor_profile.create"
+      ]
+    }
+  },
+  "ak.actor_profile.realm_override": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+    },
+    "committed_at": "2026-11-08T00:00:00.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "source": {
+      "class": "account",
+      "subject": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+      },
+      "state": "active",
+      "operations": [
+        "ak.actor_profile.realm_override"
+      ]
+    },
+    "resources": {
+      "actor_profile_id": {
+        "value": "ak:actor_profile:AXf25e4jUjagTAsTbcts4XjbdywPjvckKo-nzVTHwYEh",
+        "scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+        }
+      }
+    },
+    "record_owner": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      }
+    }
+  },
+  "ak.actor_profile.update": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+    },
+    "committed_at": "2026-11-08T00:00:00.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "source": {
+      "class": "account",
+      "subject": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "scope": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+      },
+      "state": "active",
+      "operations": [
+        "ak.actor_profile.update"
+      ]
+    },
+    "resources": {
+      "actor_profile_id": {
+        "value": "ak:actor_profile:AXf25e4jUjagTAsTbcts4XjbdywPjvckKo-nzVTHwYEh",
+        "scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+        }
+      }
+    },
+    "record_owner": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      }
+    }
+  },
   "ak.agent.action_approve": {
     "stream": {
       "kind": "realm",
@@ -208,6 +363,87 @@
     },
     "agent_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
     "lifecycle": "active"
+  },
+  "ak.agent.deactivate": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+    },
+    "committed_at": "2026-09-24T00:00:40.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "delegation": {
+      "controller": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "principal": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
+      "operations": [
+        "ak.agent.deactivate"
+      ],
+      "state": "active"
+    },
+    "issuer": "governance-1",
+    "issuer_generation": 2,
+    "revocations": [],
+    "denied_actions": [],
+    "grants": [
+      {
+        "grant_id": "grant-1",
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+          }
+        },
+        "scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+        },
+        "actions": [
+          "ak.agent.deactivate"
+        ],
+        "issuer": "governance-1",
+        "issuer_generation": 2,
+        "not_before": "2026-01-01T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "constraints": {}
+      }
+    ],
+    "pcr_owner": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+      }
+    },
+    "parent_active": true,
+    "agent_status": "active"
   },
   "ak.agent.interaction.set": {
     "stream": {
@@ -453,6 +689,87 @@
     "agent_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
     "lifecycle": "active"
   },
+  "ak.agent.pause": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+    },
+    "committed_at": "2026-09-24T00:00:40.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "delegation": {
+      "controller": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "principal": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
+      "operations": [
+        "ak.agent.pause"
+      ],
+      "state": "active"
+    },
+    "issuer": "governance-1",
+    "issuer_generation": 2,
+    "revocations": [],
+    "denied_actions": [],
+    "grants": [
+      {
+        "grant_id": "grant-1",
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+          }
+        },
+        "scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+        },
+        "actions": [
+          "ak.agent.pause"
+        ],
+        "issuer": "governance-1",
+        "issuer_generation": 2,
+        "not_before": "2026-01-01T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "constraints": {}
+      }
+    ],
+    "pcr_owner": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+      }
+    },
+    "parent_active": true,
+    "agent_status": "active"
+  },
   "ak.agent.provision": {
     "stream": {
       "kind": "realm",
@@ -495,6 +812,87 @@
     },
     "allocated_pcr": "ak:realm:ASm7QraW-Vdb-_X7rOT59_FC3_uuggoCwttSkQc8Xz8u",
     "occupied_slugs": []
+  },
+  "ak.agent.resume": {
+    "stream": {
+      "kind": "realm",
+      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+    },
+    "committed_at": "2026-09-24T00:00:50.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "delegation": {
+      "controller": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "principal": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        }
+      },
+      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
+      "operations": [
+        "ak.agent.resume"
+      ],
+      "state": "active"
+    },
+    "issuer": "governance-1",
+    "issuer_generation": 2,
+    "revocations": [],
+    "denied_actions": [],
+    "grants": [
+      {
+        "grant_id": "grant-1",
+        "subject": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+          }
+        },
+        "scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
+        },
+        "actions": [
+          "ak.agent.resume"
+        ],
+        "issuer": "governance-1",
+        "issuer_generation": 2,
+        "not_before": "2026-01-01T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "constraints": {}
+      }
+    ],
+    "pcr_owner": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
+        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+      }
+    },
+    "parent_active": true,
+    "agent_status": "paused"
   },
   "ak.applet.bridge_error": {
     "stream": {
@@ -1939,7 +2337,7 @@
   },
   "ak.key_backup.active_series": {
     "stream": {
-      "kind": "realm_control",
+      "kind": "realm",
       "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
     },
     "committed_at": "2026-11-07T00:00:01.000Z",
@@ -1947,8 +2345,11 @@
     "revoked_methods": [],
     "key": {
       "holder": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
       },
       "method": "did:web:fixture.example#producer",
       "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
@@ -1957,38 +2358,23 @@
       "valid_until": "2027-01-01T00:00:00Z"
     },
     "source": {
-      "class": "manager",
+      "class": "account",
       "subject": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
       },
       "scope": {
-        "kind": "realm_control",
+        "kind": "realm",
         "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
       },
       "state": "active",
       "operations": [
         "ak.key_backup.active_series"
       ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
-    "manager": {
-      "kind": "service",
-      "service_id": "ak:did_core:web:manager.example"
-    },
-    "manager_status": "current",
-    "pending": null,
-    "status_gates": [
-      "active",
-      "paused"
-    ]
+    }
   },
   "ak.member.identity.update": {
     "stream": {
@@ -3157,161 +3543,6 @@
     "encryption_epoch": "12",
     "encryption_group": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
   },
-  "ak.actor_profile.create": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "account",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-      },
-      "state": "active",
-      "operations": [
-        "ak.actor_profile.create"
-      ]
-    }
-  },
-  "ak.actor_profile.realm_override": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "account",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-      },
-      "state": "active",
-      "operations": [
-        "ak.actor_profile.realm_override"
-      ]
-    },
-    "resources": {
-      "actor_profile_id": {
-        "value": "ak:actor_profile:AXf25e4jUjagTAsTbcts4XjbdywPjvckKo-nzVTHwYEh",
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        }
-      }
-    },
-    "record_owner": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-      }
-    }
-  },
-  "ak.actor_profile.update": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "account",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-      },
-      "state": "active",
-      "operations": [
-        "ak.actor_profile.update"
-      ]
-    },
-    "resources": {
-      "actor_profile_id": {
-        "value": "ak:actor_profile:AXf25e4jUjagTAsTbcts4XjbdywPjvckKo-nzVTHwYEh",
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        }
-      }
-    },
-    "record_owner": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-      }
-    }
-  },
   "ak.reaction.add": {
     "stream": {
       "kind": "realm",
@@ -3482,113 +3713,6 @@
       }
     }
   },
-  "ak.realm.actor.control.reset": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "manager",
-      "subject": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
-      },
-      "scope": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "state": "active",
-      "operations": [
-        "ak.realm.actor.control.reset"
-      ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
-    "manager": {
-      "kind": "service",
-      "service_id": "ak:did_core:web:manager.example"
-    },
-    "manager_status": "current",
-    "recovery_enabled": true,
-    "pending_recovery": {
-      "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
-      "commit_id": "ak:stream_commit:AW3DPZjAyoaQxaXlMGP6Dm__6oEIVcbt0eUvpwDX9bxy",
-      "stream_ref": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "stream_position": 1
-    }
-  },
-  "ak.realm.actor.control.update": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "owner",
-      "subject": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "scope": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "state": "active",
-      "operations": [
-        "ak.realm.actor.control.update"
-      ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001"
-  },
   "ak.realm.actor.create": {
     "stream": {
       "kind": "realm_control",
@@ -3641,233 +3765,8 @@
         }
       }
     ],
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
     "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
     "registration_ref": "ak:event:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF"
-  },
-  "ak.realm.actor.devices.reset": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "owner",
-      "subject": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "scope": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "state": "active",
-      "operations": [
-        "ak.realm.actor.devices.reset"
-      ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
-    "generation": 1
-  },
-  "ak.realm.actor.manager.change": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "owner",
-      "subject": {
-        "kind": "realm",
-        "realm_actor_id": {
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-          "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-        }
-      },
-      "scope": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "state": "active",
-      "operations": [
-        "ak.realm.actor.manager.change"
-      ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
-    "generation": 1
-  },
-  "ak.realm.actor.recovery.begin": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-09-20T00:04:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "manager",
-      "subject": {
-        "kind": "service",
-        "service_id": "ak:did_core:web:manager.example"
-      },
-      "scope": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "state": "active",
-      "operations": [
-        "ak.realm.actor.recovery.begin"
-      ]
-    },
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001",
-    "generation": 1,
-    "manager": {
-      "kind": "service",
-      "service_id": "ak:did_core:web:manager.example"
-    },
-    "manager_status": "current",
-    "recovery_enabled": true,
-    "pending_recovery": {
-      "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
-      "commit_id": "ak:stream_commit:AW3DPZjAyoaQxaXlMGP6Dm__6oEIVcbt0eUvpwDX9bxy",
-      "stream_ref": {
-        "kind": "realm_control",
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-      },
-      "stream_position": 1
-    }
-  },
-  "ak.realm.actor.recovery.set": {
-    "stream": {
-      "kind": "realm_control",
-      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "ak:grant:AQYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYG",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm_control",
-          "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
-        },
-        "actions": [
-          "ak.realm.actor.manage"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "managed_actor": {
-      "kind": "realm",
-      "realm_actor_id": {
-        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
-      }
-    },
-    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001"
   },
   "ak.realm.actor.status.set": {
     "stream": {
@@ -3923,7 +3822,50 @@
       "kind": "realm",
       "realm_actor_id": {
         "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
-        "principal_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
+        "bot_id": "ak:bot:AVauOonCi85thnMecy5MopqVPIzhJK8a1GcxI5nkGNJT"
+      }
+    },
+    "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001"
+  },
+  "ak.realm.actor.update": {
+    "stream": {
+      "kind": "realm_control",
+      "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
+    },
+    "committed_at": "2026-11-08T00:00:00.000Z",
+    "current_generation": 1,
+    "revoked_methods": [],
+    "key": {
+      "holder": {
+        "kind": "service",
+        "service_id": "ak:did_core:web:manager.example"
+      },
+      "method": "did:web:fixture.example#producer",
+      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "generation": 1,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    "source": {
+      "class": "manager",
+      "subject": {
+        "kind": "service",
+        "service_id": "ak:did_core:web:manager.example"
+      },
+      "scope": {
+        "kind": "realm_control",
+        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE"
+      },
+      "state": "active",
+      "operations": [
+        "ak.realm.actor.update"
+      ]
+    },
+    "managed_actor": {
+      "kind": "realm",
+      "realm_actor_id": {
+        "realm_id": "ak:realm:AebALYHdY-SQs77h6UgtDDF7c-zH0rwVdmFGRCcsKuQE",
+        "bot_id": "ak:bot:AVauOonCi85thnMecy5MopqVPIzhJK8a1GcxI5nkGNJT"
       }
     },
     "applet_id": "ak:applet:0195be74-0000-7000-8000-000000000001"
@@ -3970,109 +3912,6 @@
         },
         "actions": [
           "ak.realm.alias"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.archive": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.archive"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "previous": false
-  },
-  "ak.realm.asset_privacy_policy": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.policy.manage"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -4132,7 +3971,7 @@
         "constraints": {}
       }
     ],
-    "state_digest": "sha256:e0ff1969725ddc56f4d70086dbcdeac997cf087671214b114a923b8d42fc3091"
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm.create": {
     "stream": {
@@ -4193,109 +4032,6 @@
         "ak.realm.create"
       ]
     }
-  },
-  "ak.realm.discovery": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.admin"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.freeze": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.freeze"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "previous": false
   },
   "ak.realm.ghost.create": {
     "stream": {
@@ -4530,7 +4266,7 @@
     "purpose": "collaboration",
     "governor": "ak:did_core:web:old.example"
   },
-  "ak.realm.history_access": {
+  "ak.realm.lifecycle.set": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
@@ -4571,7 +4307,7 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         },
         "actions": [
-          "ak.realm.admin"
+          "ak.realm.archive"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -4579,58 +4315,8 @@
         "expires_at": "2027-01-01T00:00:00Z",
         "constraints": {}
       }
-    ]
-  },
-  "ak.realm.join_rule": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.admin"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
+    ],
+    "commit_id": null
   },
   "ak.realm.link": {
     "stream": {
@@ -4674,57 +4360,6 @@
         },
         "actions": [
           "ak.realm.link"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.media_service": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.media_service"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -4847,149 +4482,7 @@
         "constraints": {}
       }
     ],
-    "state_digest": "sha256:e0ff1969725ddc56f4d70086dbcdeac997cf087671214b114a923b8d42fc3091"
-  },
-  "ak.realm.plaintext_visible_services": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "service",
-        "service_id": "ak:did_core:webvh:z6mkfixturecolandexample"
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "service",
-          "service_id": "ak:did_core:webvh:z6mkfixturecolandexample"
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
-        },
-        "actions": [
-          "ak.realm.plaintext_visible_services"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.policy_bundle": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.policy.manage"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "policy_revision": 0
-  },
-  "ak.realm.preview_policy": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "service",
-        "service_id": "ak:did_core:webvh:z6mkfixturecolandexample"
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "service",
-          "service_id": "ak:did_core:webvh:z6mkfixturecolandexample"
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
-        },
-        "actions": [
-          "ak.realm.preview_policy"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm.profile": {
     "stream": {
@@ -5047,161 +4540,7 @@
       }
     ]
   },
-  "ak.realm.restore": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.archive"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "previous": true
-  },
-  "ak.realm.schema": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.admin"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.search_policy": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.search_policy"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.realm.default_strand.set": {
+  "ak.realm.settings.update": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
@@ -5252,6 +4591,66 @@
           "kind": "realm",
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
         }
+      }
+    },
+    "commit_id": null,
+    "frozen": false,
+    "settings": {
+      "join_rule": "public",
+      "discoverability": {
+        "discoverability": "listed",
+        "directory_ids": [
+          "ak:did_core:webvh:z6mkdirectoryfixture"
+        ],
+        "anti_enumeration": {
+          "member_count_mode": "bucketed",
+          "member_count_hysteresis": {
+            "ratio_basis_points": 1500
+          },
+          "member_count_min_residence_ms": 300000
+        }
+      },
+      "history_access": "since_join",
+      "schema_refs": [
+        "ak.schema.realm.v1"
+      ],
+      "default_strand_id": null,
+      "preview_policy": {
+        "preview_kind": "directory_card",
+        "audiences": [
+          "invited"
+        ],
+        "fields": [
+          "title"
+        ]
+      },
+      "asset_privacy_policy": {
+        "download_mode": "provider_proxy",
+        "direct_download_allowed": false,
+        "client_digest_check_required": true
+      },
+      "read_receipt_policy": {
+        "disclosure": "required"
+      },
+      "search_policy": {
+        "enabled_profile_refs": [],
+        "allowed_service_ids": [],
+        "data_classes": []
+      },
+      "plaintext_visible_services": [],
+      "media_service": null,
+      "policy_components": {
+        "policy_revision": 1,
+        "handle_issuer_policies": [
+          {
+            "issuer_id": "ak:did_core:webvh:z6mkissuerfixture",
+            "authorized_handle_domains": [
+              "example.com",
+              "*.corp.example.com"
+            ],
+            "issuer_class": "domain_authority"
+          }
+        ]
       }
     }
   },
@@ -5306,58 +4705,6 @@
       }
     ],
     "tombstoned": false
-  },
-  "ak.realm.unfreeze": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.realm.freeze"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "previous": true
   },
   "ak.realm_invite_link.accept": {
     "stream": {
@@ -5986,349 +5333,6 @@
       }
     ]
   },
-  "ak.scope.read_receipt_policy": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:webvh:z6mkfixture",
-            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-        },
-        "actions": [
-          "ak.policy.manage"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ]
-  },
-  "ak.agent.deactivate": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-    },
-    "committed_at": "2026-09-24T00:00:40.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "delegation": {
-      "controller": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "principal": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
-      "operations": [
-        "ak.agent.deactivate"
-      ],
-      "state": "active"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-        },
-        "actions": [
-          "ak.agent.deactivate"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "pcr_owner": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-      }
-    },
-    "parent_active": true,
-    "agent_status": "active"
-  },
-  "ak.agent.pause": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-    },
-    "committed_at": "2026-09-24T00:00:40.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "delegation": {
-      "controller": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "principal": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
-      "operations": [
-        "ak.agent.pause"
-      ],
-      "state": "active"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-        },
-        "actions": [
-          "ak.agent.pause"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "pcr_owner": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-      }
-    },
-    "parent_active": true,
-    "agent_status": "active"
-  },
-  "ak.agent.resume": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-    },
-    "committed_at": "2026-09-24T00:00:50.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "delegation": {
-      "controller": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "principal": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
-      "operations": [
-        "ak.agent.resume"
-      ],
-      "state": "active"
-    },
-    "issuer": "governance-1",
-    "issuer_generation": 2,
-    "revocations": [],
-    "denied_actions": [],
-    "grants": [
-      {
-        "grant_id": "grant-1",
-        "subject": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-          }
-        },
-        "scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
-        },
-        "actions": [
-          "ak.agent.resume"
-        ],
-        "issuer": "governance-1",
-        "issuer_generation": 2,
-        "not_before": "2026-01-01T00:00:00Z",
-        "expires_at": "2027-01-01T00:00:00Z",
-        "constraints": {}
-      }
-    ],
-    "pcr_owner": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
-        "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-      }
-    },
-    "parent_active": true,
-    "agent_status": "paused"
-  },
-  "ak.sidecar.audience.confirm": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:web:controller.example",
-          "station_id": "ak:did_core:web:station.example"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "account",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:web:controller.example",
-          "station_id": "ak:did_core:web:station.example"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
-      },
-      "state": "active",
-      "operations": [
-        "ak.sidecar.audience.confirm"
-      ]
-    },
-    "audience_revision": "0",
-    "controller_actor": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:web:controller.example",
-        "station_id": "ak:did_core:web:station.example"
-      }
-    }
-  },
   "ak.sidecar.context.attach": {
     "stream": {
       "kind": "realm",
@@ -6374,49 +5378,6 @@
       "strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
     },
     "context_revision": 0
-  },
-  "ak.sidecar.endpoint.confirm": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "runtime",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-      },
-      "state": "active",
-      "operations": [
-        "ak.sidecar.endpoint.confirm"
-      ]
-    },
-    "audience": "ak:event:ASIfV1zkX9Dutm53Nm2IU5kavULtdiAW-fiGLOfFeCcf",
-    "admission_generation": "0"
   },
   "ak.sidecar.exchange.control": {
     "stream": {
@@ -6477,8 +5438,15 @@
         }
       }
     },
-    "audience_revision": "1",
-    "participant_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    "encryption_epoch": "12",
+    "encryption_group": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+    "controller_actor": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      }
+    }
   },
   "ak.sidecar.permission.set": {
     "stream": {
@@ -6529,55 +5497,6 @@
       "agent_join_event_id": "ak:event:AUsIi-tP4Xdcpteoh1oKAdGm3htM0zy9i8LBQLtIirqy",
       "admission_generation": "0"
     },
-    "controller_actor": {
-      "kind": "account",
-      "account_id": {
-        "principal_id": "ak:did_core:webvh:z6mkfixture",
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-      }
-    }
-  },
-  "ak.sidecar.solo.begin": {
-    "stream": {
-      "kind": "realm",
-      "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-    },
-    "committed_at": "2026-11-08T00:00:00.000Z",
-    "current_generation": 1,
-    "revoked_methods": [],
-    "key": {
-      "holder": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "method": "did:web:fixture.example#producer",
-      "key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "generation": 1,
-      "valid_from": "2026-01-01T00:00:00Z",
-      "valid_until": "2027-01-01T00:00:00Z"
-    },
-    "source": {
-      "class": "account",
-      "subject": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-        }
-      },
-      "scope": {
-        "kind": "realm",
-        "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
-      },
-      "state": "active",
-      "operations": [
-        "ak.sidecar.solo.begin"
-      ]
-    },
-    "audience_revision": "0",
     "controller_actor": {
       "kind": "account",
       "account_id": {

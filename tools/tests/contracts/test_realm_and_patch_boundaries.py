@@ -32,8 +32,8 @@ class RealmAndPatchBoundaries(unittest.TestCase):
         return Draft202012Validator({"$ref": ref}, registry=self.registry)
 
     def test_policy(self):
-        check = self.validator("event-payload", "/$defs/realm_asset_privacy_policy_payload")
-        payload = example("crypto-media/media-and-blob.md", "download_proxy_ids")["payload"]
+        check = self.validator("event-payload", "/$defs/realm_settings/properties/asset_privacy_policy")
+        payload = example("crypto-media/media-and-blob.md", "download_proxy_ids")["payload"]["settings"]["asset_privacy_policy"]
         check.validate(payload)
         for routing, direct, mode, allowed in product(
             (None, False, True), (None, False, True), (None, "direct", "provider_proxy"),
@@ -48,7 +48,7 @@ class RealmAndPatchBoundaries(unittest.TestCase):
                 ok = False
             if allowed is not None:
                 ok = ok and bool(allowed) and (not mode or mode in allowed) and (("direct" in allowed) == bool(direct))
-            self.assertEqual(check.is_valid({"value": value}), ok, value)
+            self.assertEqual(check.is_valid(value), ok, value)
 
     def test_genesis_and_activation(self):
         genesis = example("sync/sovereign-deployment.md", "genesis_salt")[0]["payload"]["object"]
@@ -57,7 +57,7 @@ class RealmAndPatchBoundaries(unittest.TestCase):
         core = "ak.schema.realm.v1"
         self.assertFalse(check.is_valid(dict(genesis, schema_refs=[core])))
         for check in (self.validator("realm", "/properties/schema_refs"),
-                      self.validator("event-payload", "/$defs/realm_schema_payload/properties/schema_refs")):
+                      self.validator("event-payload", "/$defs/realm_settings/properties/schema_refs")):
             check.validate([core])
             check.validate([core, "ak.schema.strand.v1"])
             for invalid in ([], [core, core], ["ak.schema.strand.v1"], [core, "ak.profile.realm.v1"]):

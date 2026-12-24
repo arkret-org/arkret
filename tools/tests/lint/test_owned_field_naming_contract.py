@@ -31,7 +31,7 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
 
     def test_stored_preview_policy_uses_permission_and_rejects_request_alias(self):
         validator = self.validator("event-payload.schema.json",
-                                   "/$defs/preview_policy_payload/properties/value/properties/history")
+                                   "/$defs/realm_settings/properties/preview_policy/properties/history")
         base = {"range": "event_stubs", "content": "none"}
         validator.validate(base)
         for value in (True, False):
@@ -41,22 +41,22 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
             self.assertFalse(validator.is_valid(invalid), invalid)
 
     def test_preview_policy_uses_only_closed_preview_kind(self):
-        validator = self.validator("event-payload.schema.json", "/$defs/preview_policy_payload")
+        validator = self.validator("event-payload.schema.json", "/$defs/realm_settings/properties/preview_policy")
         base = {"audiences": ["anonymous"], "fields": ["title"]}
         history = {"range": "event_stubs", "content": "redacted"}
         for kind in ("none", "directory_card", "stripped_state", "history_stub", "history_snippet"):
             with self.subTest(kind=kind):
                 value = {**base, "preview_kind": kind}
                 requires_history = kind in ("history_stub", "history_snippet")
-                self.assertEqual(validator.is_valid({"value": value}), not requires_history)
+                self.assertEqual(validator.is_valid(value), not requires_history)
                 if requires_history:
                     value["history"] = history
-                validator.validate({"value": value})
+                validator.validate(value)
                 old = {**value}
                 old["mode"] = old.pop("preview_kind")
-                self.assertFalse(validator.is_valid({"value": old}))
-                self.assertFalse(validator.is_valid({"value": {**value, "mode": kind}}))
-        self.assertFalse(validator.is_valid({"value": base}))
+                self.assertFalse(validator.is_valid(old))
+                self.assertFalse(validator.is_valid({**value, "mode": kind}))
+        self.assertFalse(validator.is_valid(base))
 
     def test_account_profile_update_constructs_with_canonical_target_only(self):
         from tools.generators.generate_call_current_fixture import event
@@ -197,7 +197,7 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
             ("applet-package.schema.json", "/$defs/limits/properties/max_transaction_count_per_minute", 120),
             ("space.schema.json", "/properties/fields/properties/max_active_strand_count", 2),
             ("push-operations.schema.json", "/$defs/counts/properties/unread_increment_count", 1),
-            ("event-payload.schema.json", "/$defs/realm_discovery_payload/properties/value/properties/anti_enumeration/properties/member_count_hysteresis/properties/absolute_count", 2),
+            ("event-payload.schema.json", "/$defs/realm_settings/properties/discoverability/properties/anti_enumeration/properties/member_count_hysteresis/properties/absolute_count", 2),
             ("service-describe.schema.json", "/properties/rate_limit_policy/properties/entries/items/properties/burst_request_count", 5),
         )
         for filename, pointer, value in cases:

@@ -31,7 +31,7 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
         contract = json.loads((ART / 'registry/applet-managed-authority-registry.json').read_text(encoding='utf-8'))['device_authentication']
         rules = contract['operation_scope_rules']
         self.assertEqual([r['operation_id'] for r in rules], contract['operations'])
-        self.assertEqual(len(rules), 28)
+        self.assertEqual(len(rules), 23)
         operations = json.loads((ART / "registry/operation-registry.json").read_text(encoding="utf-8"))["operations"]
         self.assertEqual(set(contract["operations"]), {v["operation_id"] for v in operations
                          if "managed_device_signature" in v.get("auth_requirements", {})})
@@ -40,38 +40,22 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
         repair = next(r for r in rules if r['operation_id'] == 'ak.self.mls.removal_target.read.resolve.v1')
         self.assertEqual(repair['actions'], ['ak.event.read'])
         self.assertEqual(repair['mode'], 'all_actions')
-        native_backups = {
-            'ak.self.keys.backup.resource.replace.v1',
-            'ak.self.keys.backup.read.list.v1',
-            'ak.self.keys.backup.unlock_challenge.command.issue.v1',
-            'ak.self.keys.backup.command.unlock.v1',
-        }
-        self.assertEqual({r['operation_id'] for r in rules if r['operation_id'].startswith('ak.self.keys.backup.')}, native_backups)
+        self.assertFalse(any(op.startswith("ak.self.keys.backup.") for op in contract["operations"]))
         actions = {r['action'] for r in json.loads((ART / 'registry/capability-action-registry.json').read_text(encoding='utf-8'))['actions']}
         for r in rules:
             self.assertTrue(set(r['actions']) <= actions)
             self.assertIn(r['mode'], ['all_actions', 'device_control', 'submitted_business_actions'])
             self.assertEqual(bool(r['actions']), r['mode'] == 'all_actions')
-            native_backup = r['operation_id'] in native_backups
-            self.assertEqual('control_rule' in r, r['mode'] == 'device_control' or native_backup)
-            if native_backup:
-                self.assertEqual(r['mode'], 'all_actions')
-                self.assertEqual(r['actions'], [r['operation_id']])
-                self.assertEqual(r['control_rule'], 'exact_self_native_root_scope_and_current_epoch_for_PUT_same_scope_predecessor_ciphertext_for_reads_no_archive_private_key_or_manager_role')
-        material = next(r for r in rules if r['operation_id'] == 'ak.self.realm_actor.material.read.resolve.v1')
-        self.assertEqual(material['control_rule'], 'own_exact_device_authorization_or_native_backup_current_material_read')
-        self.assertEqual(sum(r['mode'] == 'device_control' for r in rules), 6)
+            self.assertEqual("control_rule" in r, r["mode"] == "device_control")
+        self.assertEqual(sum(r["mode"] == "device_control" for r in rules), 5)
         disposal = next(r for r in rules if r['operation_id'] == 'ak.self.keys.keypackage_disposal.read.resolve.v1')
         self.assertEqual(disposal['control_rule'], 'own_exact_keypackage_disposal')
 
-    def test_payload_and_possession_use_the_same_pairs(self):
-        defs = json.loads((ART / 'schemas/event-payload.schema.json').read_text(encoding='utf-8'))['$defs']
-        scopes = {'$ref': '#/$defs/applet_managed_device_scopes'}
-        managed, = (branch["then"] for branch in defs["device_authorize_payload"]["allOf"]
-                    if branch["if"]["properties"]["authorization_binding_kind"]["const"] == "realm_managed_delegation")
-        self.assertEqual(managed["properties"]["scopes"], scopes)
-        self.assertEqual(defs['device_authorize_realm_actor_possession_transcript']['properties']['scopes'], scopes)
-        self.assertNotIn('device_signature', defs['device_authorize_possession_core']['properties'])
+    def test_bot_endpoint_possession_is_required(self):
+        defs = json.loads((ART / "schemas/realm-actor.schema.json").read_bytes())["$defs"]
+        self.assertIn("possession_signature", defs["endpoint_key"]["required"])
+        self.assertIn("active_endpoint_keys", defs["create_payload"]["required"])
+        self.assertEqual(defs["active_endpoint_keys"]["minItems"], 1)
 
     def test_blob_creation_target_is_not_content_authority(self):
         contract = json.loads((ART / 'registry/applet-managed-authority-registry.json').read_text(encoding='utf-8'))['device_authentication']

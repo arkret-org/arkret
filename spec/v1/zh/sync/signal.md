@@ -29,7 +29,7 @@ SignalEnvelope {
 
 Signal 始终是短 TTL encrypted-only transport，不是 Event 或 durable object。Sender proof 使用
 `ak.signal_proof.v1` 并覆盖移除 proof 后的完整 envelope digest。`envelope_digest` 只在验签时从该 JCS 重算，不进入 wire proof。Ed25519 对绑定对象的 JCS 原始字节签名。WebSocket 将同一信封放入 `data.payload`，同帧 `delivery_authority` 仍按原有接收端规则校验；transcript 成员 `created_at` 由外层 `sent_at` 注入
-（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；默认 Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端直接使用规范化绑定对象字节），仅可选非 Ed25519 profile（如 ES256）保留 detached `jws`。sender 是 closed XOR：ordinary
+（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端核验 UTF8(context + LF) 与规范化绑定对象的拼接字节）。sender 是 closed XOR：ordinary
 account-device MUST 携带 `sender_device_id: DeviceId`；Agent MUST 省略该字段，且 `null`/空值非法。
 字段存在性只选择候选分支，不能证明 actor 是 Agent；source 与 recipient 自己的 Station MUST 从 accepted principal
 classification 和 current authority 独立确认。
@@ -333,7 +333,7 @@ wrong Station、无权、不可见、撤销、冲突、过期或 membership endi
 不得借状态码、failure reason、长度或明显时序差异形成枚举 oracle。
 
 recipient MUST 要求 directory 的 exact device key 与 current authorization Event 同时匹配
-active leaf 的 accepted transition binding。已知 revoked、expired、revocation-pending、fenced
+active leaf 的 accepted transition binding。已知 revoked、expired、fenced
 或非 current generation 的设备，即使 leaf 尚未 Remove，也 MUST 被 source 与 recipient
 拒绝。TTL 不延长授权有效期；同 epoch secret 的其他持有者可以派生公开 sender domain 的 key，
 因此 AEAD 成功、leaf 存在、source service 签名均不能代替 producer signature 和设备信任。

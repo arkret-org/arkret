@@ -107,21 +107,6 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-and-blob.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.event_payload_actor_profile_update_payload_expected_state_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/event-payload.schema.json",
-        "json_path": "$.$defs.actor_profile_update_payload.properties",
-        "digest_field": "expected_state_digest",
-        "content_addressed_refs": [
-          "expected_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the complete prior profile value used by the separate patch/value integrity guard. expected_commit_id addresses its accepted covering StreamCommit including authority and stream metadata, not the profile value bytes.",
-      "spec_anchor": "spec/v1/zh/models/event-and-patch.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.event_payload_applet_registration_payload_registration_epoch.v1",
       "status": "active",
       "kind": "distinct_preimage",
@@ -135,22 +120,6 @@
       },
       "preimage": "SHA-256 of the closed Applet installation security binding that identifies a continuous installation instance. expected_commit_id addresses the prior accepted StreamCommit; security-equivalent reassertions can advance that Commit without changing registration_epoch.",
       "spec_anchor": "spec/v1/zh/extensions/applet-schema.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.event_payload_device_authorize_payload_pairing_challenge_transcript_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/event-payload.schema.json",
-        "json_path": "$.$defs.device_authorize_payload.properties",
-        "digest_field": "pairing_challenge_transcript_digest",
-        "content_addressed_refs": [
-          "expected_control_commit_id",
-          "expected_device_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the exact frozen device pairing challenge transcript, including the requester and approval bindings. The two expected Commit IDs identify accepted control/device current rows, not that challenge transcript.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.grant_constraint_registration_epoch.v1",
@@ -306,74 +275,6 @@
       "spec_anchor": "spec/v1/zh/authz/owned-agent-authority.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.realm_actor_manager_acceptance_transcript_content_backup_handover_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/realm-actor.schema.json",
-        "json_path": "$.$defs.manager_acceptance_transcript.properties",
-        "digest_field": "content_backup_handover_digest",
-        "content_addressed_refs": [
-          "expected_manager_commit_id",
-          "expected_control_commit_id",
-          "expected_device_generation_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the complete closed content-backup handover manifest for the new manager service. The expected Commit IDs address accepted manager/control/device-generation rows, not the transferred manifest bytes.",
-      "spec_anchor": "spec/v1/zh/extensions/realm-actors.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.realm_actor_manager_acceptance_transcript_content_backup_inventory_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/realm-actor.schema.json",
-        "json_path": "$.$defs.manager_acceptance_transcript.properties",
-        "digest_field": "content_backup_inventory_digest",
-        "content_addressed_refs": [
-          "expected_manager_commit_id",
-          "expected_control_commit_id",
-          "expected_device_generation_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the exact RealmActor content backup inventory with archive revision and entries. The expected Commit IDs address manager/control/device-generation current rows and do not commit to this private inventory.",
-      "spec_anchor": "spec/v1/zh/extensions/realm-actors.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.realm_actor_manager_change_payload_content_backup_handover_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/realm-actor.schema.json",
-        "json_path": "$.$defs.manager_change_payload.properties",
-        "digest_field": "content_backup_handover_digest",
-        "content_addressed_refs": [
-          "expected_manager_commit_id",
-          "expected_control_commit_id",
-          "expected_device_generation_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the complete closed content-backup handover manifest for the new manager service. The expected Commit IDs address accepted manager/control/device-generation rows, not the transferred manifest bytes.",
-      "spec_anchor": "spec/v1/zh/extensions/realm-actors.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.realm_actor_manager_change_payload_content_backup_inventory_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/realm-actor.schema.json",
-        "json_path": "$.$defs.manager_change_payload.properties",
-        "digest_field": "content_backup_inventory_digest",
-        "content_addressed_refs": [
-          "expected_manager_commit_id",
-          "expected_control_commit_id",
-          "expected_device_generation_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the exact RealmActor content backup inventory with archive revision and entries. The expected Commit IDs address manager/control/device-generation current rows and do not commit to this private inventory.",
-      "spec_anchor": "spec/v1/zh/extensions/realm-actors.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.realm_authority_handoff_final_stream_heads_digest.v1",
       "status": "active",
       "kind": "distinct_preimage",
@@ -449,36 +350,6 @@
       },
       "preimage": "Digest of the service DID log head at version_id; the receipt id is SHA-256(canonical_json(receipt claims))",
       "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.strand_patch_full_state_basis.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/event-payload.schema.json",
-        "json_path": "$.$defs.strand_patch_payload.properties",
-        "digest_field": "expected_state_digest",
-        "content_addressed_refs": [
-          "expected_synthesis_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the complete frozen Strand current object selected by the author; the synthesis CommitId addresses only the last explicit synthesis content write. A full-object guard is optional for synthesis-only writes and remains independently enforced when supplied.",
-      "spec_anchor": "spec/v1/zh/models/strand-and-message.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.strand_patch_participant_authority_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/event-payload.schema.json",
-        "json_path": "$.$defs.strand_patch_payload.properties",
-        "digest_field": "participant_authority_digest",
-        "content_addressed_refs": [
-          "expected_synthesis_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the canonical private Realm participant authority preimage, independent of the expected synthesis Commit locator.",
-      "spec_anchor": "spec/v1/zh/models/sidecar.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.stream_commit_producer_signer_fact.v1",
@@ -558,22 +429,6 @@
       },
       "preimage": "SHA256(RFC8785_JCS(account_device_historical_signer_fact)) of the immutable original Human authorization source, excluding business target Commit ID and position. This is distinct from both the complete unsigned Commit body addressed by commit_id and the preceding Commit addressed by previous_commit_id.",
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.mls_join_claim_terminal_receipt_keypackage_ref.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/keypackage-operations.schema.json",
-        "json_path": "$.$defs.mls_join_claim_terminal_receipt.properties",
-        "digest_field": "keypackage_ref",
-        "content_addressed_refs": [
-          "join_commit_id",
-          "winning_terminal_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the claimed raw RFC 9420 MLS KeyPackage TLS bytes being disposed on C; join_commit_id and winning_terminal_commit_id address the join and terminal StreamCommits on G.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.endpoint_liveness_owner_transfer_intent_digest.v1",

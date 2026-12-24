@@ -21,17 +21,6 @@
           ]
         },
         {
-          "id": "sidecar_members_are_scope_bound",
-          "requirement": "The Sidecar scope carries only its signed participant digest in addition to shared fields. Missing digest, foreign-scope digest and the removed reference array are rejected; the digest commits the required member incarnations without a business count veto.",
-          "evidence": [
-            "/cases/@case_id=governance_binding_wire_encoding_is_closed/accepted/@variant_id=sidecar_scope_commit",
-            "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=sidecar_member_missing",
-            "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=non_sidecar_carries_sidecar_member",
-            "/cases/@case_id=governance_binding_wire_encoding_is_closed/rejection_samples/@variant_id=authority_stream_head_forbidden",
-            "/participant_authority"
-          ]
-        },
-        {
           "id": "all_scope_branches_have_fixed_acceptance_bytes",
           "requirement": "Realm, Sidecar and Genesis/null branches each have a positive fixed-byte acceptance KAT.",
           "evidence": [
@@ -71,35 +60,12 @@
       ]
     }
   ],
-  "participant_authority": {
-    "schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage",
-    "scope": "Canonical byte/projection vectors only, not native eligibility, admission, delivery or readiness evidence.",
-    "samples": [
-      {
-        "name": "baseline",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-a.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:AcA5nPdCjRkbXZrp598jleLQtgLSLPlYPpGRxC_nKb8u\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-b.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
-      },
-      {
-        "name": "agent_rejoin",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-a.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:AeSe0qZ6GDtRfsc-kB5XpuSPQWgxc_AR9o7iu3mtfFt_\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-b.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:052efcda903bbd0ce0fb370be412d4de9b94494c4cb4b24640a2b2f8e2588968"
-      },
-      {
-        "name": "empty_desired",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:ea15e98dc66c3fbf3526f34dab1dd6243257299407f789ec04a01ef03fcc8afa"
-      }
-    ]
-  },
   "cases": [
     {
       "case_id": "governance_binding_wire_encoding_is_closed",
       "name": "governance_binding_wire_encoding_is_closed",
       "assertions": [
-        "binding_is_the_five_shared_members_plus_the_sidecar_only_digest",
-        "sidecar_members_are_required_for_sidecar_and_forbidden_elsewhere",
-        "participant_digest_commits_the_required_membership_incarnations",
+        "all_scopes_require_the_same_five_members",
         "map_keys_follow_rfc8949_bytewise_deterministic_order",
         "key_access_revision_is_an_unsigned_64_bit_monotonic_integer",
         "non_deterministic_or_out_of_bounds_input_is_rejected_without_normalisation"
@@ -109,11 +75,7 @@
         "previous_epoch",
         "effective_scope",
         "key_access_revision",
-        "base_group_state_event_id",
-        "participant_authority_digest"
-      ],
-      "sidecar_only_members": [
-        "participant_authority_digest"
+        "base_group_state_event_id"
       ],
       "member_order_rule": "RFC 8949 section 4.2.1 bytewise lexicographic order of deterministic key encodings.",
       "resource_limits": {
@@ -150,10 +112,9 @@
             "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
-            "key_access_revision": "17",
-            "participant_authority_digest": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
+            "key_access_revision": "17"
           },
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "accept"
           },
@@ -200,29 +161,9 @@
           "variant_id": "missing_member"
         },
         {
-          "name": "sidecar_member_missing",
-          "violation": "Sidecar scope omits participant_authority_digest",
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
-          "expected": {
-            "decision": "reject",
-            "reason": "schema_violation"
-          },
-          "variant_id": "sidecar_member_missing"
-        },
-        {
-          "name": "non_sidecar_carries_sidecar_member",
-          "violation": "Realm scope carries participant_authority_digest",
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
-          "expected": {
-            "decision": "reject",
-            "reason": "schema_violation"
-          },
-          "variant_id": "non_sidecar_carries_sidecar_member"
-        },
-        {
           "name": "authority_stream_head_forbidden",
           "violation": "removed member is not accepted for compatibility",
-          "encoded_map_hex": "a76a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1175617574686f726974795f73747265616d5f68656164817835616b3a6576656e743a41654746596f646b384a346479646f5531726a554f707466323231774e3571626378444b706d533234694c357819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
+          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1175617574686f726974795f73747265616d5f68656164817835616b3a6576656e743a41654746596f646b384a346479646f5531726a554f707466323231774e3571626378444b706d533234694c357819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -620,10 +561,9 @@
           "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
           "previous_epoch": "41",
           "next_epoch": "42",
-          "key_access_revision": "17",
-          "participant_authority_digest": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
+          "key_access_revision": "17"
         },
-        "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
+        "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
         "expected": {
           "decision": "accept"
         },

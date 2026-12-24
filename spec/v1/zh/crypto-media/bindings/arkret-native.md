@@ -15,7 +15,7 @@ sidebar:
 
 ## 1. 范围与定位
 
-本附录定义 `ak.realm.media_service.foci[].focus_kind = "arkret_native"` 的 backend binding，承载 Arkret 自定义信令，作为：
+本附录定义 `realm_settings.media_service.foci[].focus_kind = "arkret_native"` 的 backend binding，承载 Arkret 自定义信令，作为：
 
 1. **Reference impl**：协议自洽性测试与教学用途；
 2. **Conformance baseline**：不依赖任何外部 backend SDK 即可跑完 binding-framework 全套 vector。
@@ -50,7 +50,7 @@ sidebar:
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
-"ak.media.backend_token.v1" || 0x00 || canonical_json(payload)
+"ak.media.backend_token.v1" || 0x0A || canonical_json(payload)
 ```
 
 `canonical_json` 按 [`../../conformance/encoding.md` §2](../../conformance/encoding.md) 的 JCS 规则序列化
@@ -61,7 +61,7 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
 
 该对象直接作为 token-exchange response 的 `backend_token`；不得先 JSON 编码成 string。它与同级 `backend_kind="arkret_native"` 构成一个 closed branch，任意未知 member、缺字段或 string 形态均须在进入 backend 前拒绝。
 
-- `verification_method` 出现在当前 `ak.realm.media_service.service_id` 锚定的 DID 列表中（与 [`../media-service-binding.md` §3](../media-service-binding.md) issuer DID 锚定一致）；
+- `verification_method` 出现在当前 `realm_settings.media_service.service_id` 锚定的 DID 列表中（与 [`../media-service-binding.md` §3](../media-service-binding.md) issuer DID 锚定一致）；
 - `call_id` / `focus_id` 与 SFU 当前 session 一致；
 - `expires_at` 未过期；
 - `participant_id` 唯一性（同 call、同 focus 内不复用）。
@@ -111,12 +111,12 @@ SFU response：
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
-"ak.media.sfu_answer.v1" || 0x00 || canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})
+"ak.media.sfu_answer.v1" || 0x0A || canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})
 ```
 
 `sdp` 取该响应 `offer.sdp`（或 `answer.sdp`，取决于该轮协商方向）的逐字节原值；其余四项取该轮
 handshake 的对应值。客户端 MUST 用同一 signing_input 验签，并 MUST 确认 `verification_method` 落在当前
-`ak.realm.media_service.service_id` 锚定的 DID 列表内。
+`realm_settings.media_service.service_id` 锚定的 DID 列表内。
 
 SFU MUST 在 response 中回显 token exchange 阶段已 issued 的同一 `participant_id`；如果 SFU 派生了新的 internal participant id（如 RTP SSRC 或 LiveKit-style 短 ID），它 MUST 自己内部映射，不出 SFU API 边界。
 

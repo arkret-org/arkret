@@ -21,15 +21,15 @@ class IdentityClock(TestCase):
                 self.assertEqual(method_versions([100_000, 200_000], cut, **source), [index])
             self.assertEqual(method_versions([100_000], 200_000, **source), [0])
         self.assertEqual(method_versions([100_000], 99_999), [])
-        self.assertEqual(method_versions([100_000], 40_000, same_registration=True), [0])
-        self.assertEqual(method_versions([100_000], 39_999, same_registration=True), [])
+        self.assertEqual(method_versions([100_000], 70_000, same_registration=True), [0])
+        self.assertEqual(method_versions([100_000], 69_999, same_registration=True), [])
         self.assertEqual(method_versions([100_000], 70_000, same_genesis=True), [0])
         self.assertEqual(method_versions([100_000], 69_999, same_genesis=True), [])
 
     def test_implicit_activation_does_not_advance_the_parent_or_a_schedule(self):
         for name in ("endpoint_cert", "generation_cert", "device_window", "policy_republication", "recovery_key"):
             def active(immediate=True, parent_start=80_000, revoked=False):
-                return active_at(name, 150_000, 100_000, immediate=immediate,
+                return active_at(name, 130_000, 100_000, immediate=immediate,
                                  parent_start=parent_start, parent_end=200_000, revoked=revoked)
 
             self.assertTrue(active())
@@ -52,7 +52,7 @@ class IdentityClock(TestCase):
             "kind": "add",
             "committed_at": "2026-09-28T12:00:03.000Z",
             "claim_attestation": {
-                "claimed_at": "2026-09-28T12:01:03.000Z",
+                "claimed_at": "2026-09-28T12:00:33.000Z",
                 "expires_at": "2026-09-28T12:02:00.000Z",
             },
         }

@@ -57,11 +57,6 @@ class ReactionSelfRemoveAcrossWindowsTest(unittest.TestCase):
                             "content_key_salt": "A" * 43,
                             "root_ref": "sha256:" + "1" * 64,
                             "key_commitment": "sha256:" + "2" * 64,
-                            "protection": {
-                                "root_refs": ["sha256:" + "1" * 64],
-                                "blob_refs": [],
-                                "backup_ids": [],
-                            },
                         },
                         "ciphertext": "YWJj",
                     },

@@ -6,7 +6,6 @@
       "applet_management_source_contract",
       "applet_device_scope_contract",
       "realm_actor_contract",
-      "realm_actor_content_backup_contract",
       "authority_commit_protocol",
       "state_family_writer_gate",
       "current_principal_schema",
@@ -31,7 +30,7 @@
       "mimi_key_material_claim_contract",
       "mimi_submit_contract",
       "key_transparency_contract",
-      "mls_join_finality_contract",
+      "mls_claim_finality_contract",
       "published_did_registration_contract",
       "handle_claim_kat",
       "content_bound_event_id_kat",
@@ -189,9 +188,9 @@
       "owner_script": "tools/checks/check_mimi_submit_contract.py"
     },
     {
-      "check_id": "mls_join_finality_contract",
+      "check_id": "mls_claim_finality_contract",
       "label": "MLS signed join admission, winning claim finality and endpoint disposal",
-      "owner_script": "tools/checks/check_mls_join_finality_contract.py"
+      "owner_script": "tools/checks/check_mls_claim_finality_contract.py"
     },
     {
       "check_id": "operation_closures",
@@ -237,11 +236,6 @@
       "check_id": "published_did_registration_contract",
       "label": "Complete published-DID account initialization contract",
       "owner_script": "tools/checks/check_published_did_registration_contract.py"
-    },
-    {
-      "check_id": "realm_actor_content_backup_contract",
-      "label": "Realm Actor native content-root custody contract",
-      "owner_script": "tools/checks/check_realm_actor_backup_contract.py"
     },
     {
       "check_id": "realm_actor_contract",
@@ -333,7 +327,6 @@
     "published-did-registration-fixture.json": "tools/checks/check_published_did_registration_contract.py",
     "push-target-boundary-fixture.json": "tools/artifact_lint/push_target_boundary.py",
     "read-receipt-scope-policy-fixture.json": "tools/artifact_lint/read_receipt_scope_policy.py",
-    "realm-actor-content-backup-fixture.json": "tools/checks/check_realm_actor_backup_contract.py",
     "realm-actor-signature-kat-fixture.json": "tools/checks/check_realm_actor_contract.py",
     "registered-atomic-units-fixture.json": "tools/tests/contracts/test_registered_atomic_units.py",
     "signal-batch-results-fixture.json": "tools/tests/contracts/test_ghost_admission_and_signal_receipts.py",

@@ -531,7 +531,6 @@ def _check_boundary_vectors(
 SIGNATURE_BRANCHES = {
     "service_signature": ("SourceServiceId", "service_to_service"),
     "managed_device_signature": ("ManagedDeviceMetadata", "applet_managed_device"),
-    "realm_actor_control_signature": ("RealmActorControlMetadata", "realm_actor_direct"),
 }
 
 

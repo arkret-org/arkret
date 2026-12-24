@@ -89,7 +89,7 @@ class ReactionReference:
         unsigned = {key: value for key, value in manifest_of(snapshot).items() if key not in {"snapshot_id", "signature"}}
         if typed_id("realm_snapshot", unsigned) != snapshot["snapshot_id"]:
             raise ValueError("Snapshot content identity")
-        if snapshot["snapshot_kind"] != "full_recovery" or snapshot["realm_id"] != REALM:
+        if snapshot["realm_id"] != REALM:
             raise ValueError("complete scoped baseline required")
         heads = [head for head in snapshot["visible_stream_heads"] if head["stream_ref"] == STREAM]
         rows = [row for row in snapshot["current_state_entries"]
@@ -194,7 +194,7 @@ def run_reaction_case(fixture, name):
                 entries[0]["source"]["stream_position"] = 99
             model.install(sign_snapshot(snapshot))
         elif name == "partial_snapshot_not_installed":
-            snapshot["snapshot_kind"] = "stream_history"
+            snapshot["current_state_entries"] = []
             model.install(sign_snapshot(snapshot))
         elif name == "history_scan_read_only":
             model.install(snapshot)

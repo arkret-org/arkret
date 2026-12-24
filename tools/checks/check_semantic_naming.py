@@ -211,10 +211,8 @@ class SemanticNamingTests(unittest.TestCase):
                   'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'},
                   'device_id': 'ak:device:01964137-0000-7000-8000-000000000001',
                   'target_device_authorize_event_id': token('event'), 'target_device_generation': 1,
-                  'proposal_event_id': token('event', 2), 'accepted_at': '2026-10-24T00:00:00.000Z', 'acceptance_sequence': 1}
+                  'revoke_event_id': token('event', 2), 'accepted_at': '2026-10-24T00:00:00.000Z', 'acceptance_sequence': 1}
         for name, status, extras in [
-            ('device_revocation_pending_state', 'revocation_pending', {'denied_actions': ['session_grant_issue_or_refresh', 'device_pairing_code_claim', 'keypackage_claim', 'to_device_write', 'event_write']}),
-            ('device_revocation_rejected_state', 'revocation_rejected', {}),
             ('device_revoked_state', 'revoked', {'committed_at': '2026-10-24T00:00:01.000Z'}),
         ]:
             account = {**common, 'status': status, **extras}
@@ -224,14 +222,9 @@ class SemanticNamingTests(unittest.TestCase):
                 validator(name).validate(candidate)
                 validator('device_revocation_record').validate(candidate)
             validator('account_' + name).validate(account)
-            validator('account_device_revocation_record').validate(account)
             self.assertFalse(validator('account_' + name).is_valid(realm))
-            self.assertFalse(validator('account_device_revocation_record').is_valid(realm))
-            if status != 'revocation_rejected':
-                validator('account_device_revocation_gate_record').validate(account)
-                self.assertFalse(validator('account_device_revocation_gate_record').is_valid(realm))
-            else:
-                self.assertFalse(validator('account_device_revocation_gate_record').is_valid(account))
+            validator('account_device_revocation_gate_record').validate(account)
+            self.assertFalse(validator('account_device_revocation_gate_record').is_valid(realm))
 
     def test_snapshot_cannot_be_an_unbounded_summary_or_pin_optional_fields(self):
         snapshot = {'type': 'object', 'required': ['version', 'members'],

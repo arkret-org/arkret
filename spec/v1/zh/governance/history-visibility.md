@@ -55,7 +55,7 @@ recent tail；全历史是后续按需分页，不是 join 的前置条件。
 
 floor 不只是"更早的数据取不到"，它是该 caller 允许区间的下端，必须能被绑定到已接受的链上验证：
 `ak.self.committed_event.read.scan.v1` 的 `stream_scan_response_body.readable_floor` 给出 `oldest_position`、该位置的
-`floor_commit_id` 与 `floor_reason_code`（`stream_start` / `membership_join` / `history_access_policy`）。窗口侧没有 floor 之前的状态锚点：起点恰为 floor（> 0）的逐流窗口不携带 `window_start_basis`、按 [`../sync/client-sync.md` §5.2](../sync/client-sync.md) 为 `preview_only=true`，起点在 floor 之后的窗口以已向该 caller 签发、head 不早于 floor 的 snapshot 作 committed-prefix basis。
+`floor_commit_id` 与 `floor_reason_code`（`stream_start` / `membership_join` / `history_access_policy`）。窗口从可读下界开始验证，不要求读取更早的状态，见[客户端同步](../sync/client-sync.md)。
 `since_join` 的成员因此**不必**拿到 position 0 才能验证其获准前缀完整；floor 处的 Commit 是唯一允许
 携带该 caller 无法解析的 `previous_commit_id` 的可读行。
 
@@ -74,7 +74,7 @@ MUST 使用同一数值：
 
 分页与扫描的所有边界都按允许区间解释：floor 以下取不到不构成 gap，也不得据此推断隐藏活动、成员或存在性；
 `truncated` 只表示该方向还有该 caller 获准读取的 Commit，空结果不表示物理流不存在。
-只有该 caller 在该流没有获准扫描的 Commit 时才省略 `readable_floor`。个人 Sidecar 后加入者按 [Snapshot §4.1](../conformance/realm-state-snapshot-schema.md#41-exact-历史原件与当前披露权限) 仅核本流位置 0 的创建锚点，不改变本人可读下界。
+只有该 caller 在该流没有获准扫描的 Commit 时才省略 `readable_floor`。个人 Sidecar 后加入者按 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 仅核本流位置 0 的创建锚点，不改变本人可读下界。
 
 v1 的历史可读区间只能由 current governance Station 对已接受 StreamCommit 链、current membership 与 history-access policy 求得，并通过本节已登记的 stream discovery／snapshot／scan 结果呈现。旧 Seal／CellRef closure 形式的独立 history-authority HTTP oracle 不属于 v1：服务 MUST NOT 暴露它作为另一条历史权限或可枚举查询路径，客户端 MUST NOT 将其旧结果当作 `readable_floor`、Commit provenance 或 MLS 历史密钥的替代证明。此限制不移除现行获准 stream 发现、scan/floor、历史策略与 §4 的 MLS 密钥边界。
 
