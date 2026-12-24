@@ -95,7 +95,7 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 
 每一页及后续交付 MUST 重验当前凭据和披露范围，HTTP 与 WebSocket 执行同一规则。省略、清空、扩大或替换详情 filter 均不得提高权限。其他账号 channel、Realm 详情及业务内容分别按其原授权输出。controller 私有审批、草稿、Sidecar 视图和 human device 队列 MUST 对该 Agent 保密。不得用该订阅交付 Agent Welcome 或推进设备 ACK；领取与确认沿用 §10 的 endpoint 队列。
 
-Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已按当前保护方式生效（明文完成本端确认，加密完成本次启用的 MLS consume）时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
+Agent 凭据另获目标 Sidecar 历史读取权限、且端点在 H 已完成本次启用的 MLS consume 并仍为当前有效叶时，可在 self 窗口明确选择这条 Sidecar stream。H 仅交付该目标的获准私有历史和 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 的依据。成员列表、通配或空 filter 不授予此能力。逐页、续传及实际交付均须复核同一 Agent 端点和启用世代。
 
 运行时以同一冻结快照完成分页，按 revision 合并增量；断线沿 §2.2 的 cursor 恢复。离线期间已加入又退出的 Realm 不得凭旧 join 进入后续取材。运行时可用发现的 Realm ID 申请限定内容会话；每次 Welcome 领取、consume 和首条业务写入仍分别执行 [Sidecar](../models/sidecar.md) 的当前校验。无需主人或创建 Realm 的客户端同时在线。
 

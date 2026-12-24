@@ -2763,9 +2763,6 @@
           "$ref": "#/$defs/realm_device_historical_signer_fact"
         },
         {
-          "$ref": "#/$defs/realm_control_historical_signer_fact"
-        },
-        {
           "$ref": "#/$defs/agent_runtime_historical_signer_fact"
         },
         {
@@ -2926,44 +2923,6 @@
           }
         }
       }
-    },
-    "realm_control_historical_signer_fact": {
-      "type": "object",
-      "required": [
-        "kind",
-        "event_id",
-        "actor_id",
-        "verification_method",
-        "public_key_base64url",
-        "accepted_at",
-        "control_event_ref"
-      ],
-      "properties": {
-        "kind": {
-          "const": "realm_control"
-        },
-        "event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "control_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        }
-      },
-      "additionalProperties": false
     },
     "agent_runtime_historical_signer_fact": {
       "type": "object",

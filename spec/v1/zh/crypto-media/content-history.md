@@ -26,7 +26,7 @@ encrypted envelope必带`encryption_profile`；`content_type`只标识解密后�
 Realm genesis必带`initial_encryption_backup_policy`，参与原Event ID preimage；Realm query的
 `encryption_backup_policy`从该原签值投影。当前唯一active策略为
 `ak.encryption_backup.epoch_content_roots.v1`，create-locked。该字段不自动激活MLS。
-Sidecar 与其它 Realm 同样只从该 Realm 创世读取策略，不继承来源项目或主人 PCR。明文期间不启动备份，升级激活不追加策略。
+Sidecar 与其它 Realm 同样只从该 Realm 创世读取策略，不继承来源项目或主人 PCR。Sidecar 的 MLS 创世与私人流创建同时提交。
 
 H 向获权端提供验证策略所需的最小创世证明。所有 Realm 的 roster manifest 均不重复声明策略，后入端仍受本世代历史下界限制。
 
@@ -111,7 +111,7 @@ Bot 和桥接网关由服务管理端点，不承担个人历史冷备份义务�
 * **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 root_ref 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位由 Human Device 重封的独立 content_epoch_root_deposit 替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
 * **恢复与撤权。** 普通 Sidecar 根必须单包单根，解密领取仅在本 Sidecar 主人当前仍具备恢复资格且满足现有 unlock 门时通过。列表、按 ID 领取、challenge、unlock、替代包与轮换均从首次 PUT 的 root_context 分派并重核当前披露资格；Agent PCR 控制权本身不能读取这些业务根。失权立即停止新供给，已存包仍按 §8.3 保留充分的合法恢复覆盖。私钥不下发给运行端。
 
-**个人通话的单段寄存。** 同一 `sidecar_agent_runtime_deposit` 入口按下列两种用途互斥取材。聊天根沿用上文。捕获段不授予聊天写权，只有捕获许可而没有回复权的实际参会 Agent 仍能完成本段。仅有聊天写权不能寄存通话密钥。两种准备及 PUT 均须本流已激活 MLS，纯明文未激活时返回 `mls_activation_required`。
+**个人通话的单段寄存。** 同一 `sidecar_agent_runtime_deposit` 入口按下列两种用途互斥取材。聊天根沿用上文。捕获段不授予聊天写权，只有捕获许可而没有回复权的实际参会 Agent 仍能完成本段。仅有聊天写权不能寄存通话密钥。两种准备及 PUT 均须本流已激活 MLS，缺少有效 MLS 依据时返回 `mls_activation_required`。
 
 1. 运行端按原会话调用备份准备接口，仅传 `{realm_id,start_event_id}`。H 从已接纳的原签 Start 解析完整主人、私人流、通话、捕获类型、段号、确切生产者及原获胜通话组。核对请求端点和实际验签公钥、有效会话、当前准入世代及原段相应捕获许可、原授权仍有效、项目新鲜度、结果 pending 和可用恢复接收者。只返回 `sidecar_capture_series_context_response_body`，不披露主人库存、其他段、聊天根或控制链。缺少有效接收者时不允许 Agent 启动该段。
    实时导出、个人备份和获准私人寄存恢复均须在导出或解封后、解密前按[通话 §5.3](./call-state.md)核对同一原签 Ready 的 key_commitment。缺失或不符不得展示、降级或尝试其他钥。此校验仅保证同一原件的密钥一致。
@@ -409,7 +409,7 @@ StreamCommit.producer_signer_fact_digest；该联合新增第六分支而不把A
 recovery_inventory是closed canonical preimage，inventory_digest等于
 sha256(UTF8("ak.content.recovery_inventory.v1\n") || JCS(inventory))。
 H 在接纳替换授权的同一事务以 pcr_cut 冻结本地耐久账本。entries 每项闭合为 {effective_scope, genesis_event_id}，按完整项 JCS 无符号 UTF-8 字节升序去重。只列核查范围，叶位置不参与库存。合并历次未结风险、已接纳叶、已签发领取、未入树和结果不明的准入及旧恢复请求。已知完整坐标即可入表，不等外站在线。定位或枚举有缺口时保持准备中，禁止发布部分清单。
-每个已激活的协作 Realm、Direct、加密 Sidecar 分别取自身聊天 ak.mls.genesis，空群或没有当前叶仍须核查。项目创世、Sidecar 创建、通话创世均不能替代。私人群仅由 H 验证并出具证明。明文 Sidecar、PCR、通话组和捕获段不单列。仅有已证不可逆终止，或退群且旧端清零并无未决再入路径，才可从后续库存排除。上次完成换钥的端点本次被替换时仍须重核。
+每个已激活的协作 Realm、Direct、Sidecar 分别取自身聊天 ak.mls.genesis，空群或没有当前叶仍须核查。项目创世、Sidecar 创建、通话创世均不能替代。私人群仅由 H 验证并出具证明。PCR、通话组和捕获段不单列。仅有已证不可逆终止，或退群且旧端清零并无未决再入路径，才可从后续库存排除。上次完成换钥的端点本次被替换时仍须重核。
 
 完整性来自own Station从首次Genesis／Add／External Commit开始的durable admission／claim／consume／
 outgoing-intent与accepted结果账本。origin在转发或发claim前先耐久登记exact目标，governor只接纳有该来源的入群；

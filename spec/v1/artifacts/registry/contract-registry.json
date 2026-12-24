@@ -11274,7 +11274,7 @@
         "schema_id": "ak.schema.sidecar_event_exchange_binding.v1",
         "file": "schemas/sidecar-event-exchange-binding.schema.json",
         "status": "active",
-        "description": "Closed exchange binding inside the permitted plaintext metadata or authenticated encrypted metadata of Sidecar-scoped Message events. Sole normative declaration of explicit user-facing/internal response disposition. Never legal in plaintext metadata or shared Realm events. See zh/models/sidecar.md section 8."
+        "description": "Closed exchange binding inside authenticated encrypted metadata of Sidecar-scoped Message events. Sole normative declaration of explicit user-facing/internal response disposition. Never legal in plaintext metadata or shared Realm events. See zh/models/sidecar.md section 8."
       },
       {
         "schema_id": "ak.schema.sidecar_exchange_control.v1",

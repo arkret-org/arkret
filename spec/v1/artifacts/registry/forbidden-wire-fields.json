@@ -31,15 +31,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_create_payload",
           "instance_pointer": "",
-          "match_kind": "descendants",
-          "except_instance_pointer": "/metadata/sidecar_exchange_binding"
+          "match_kind": "descendants"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_revise_payload",
           "instance_pointer": "",
-          "match_kind": "descendants",
-          "except_instance_pointer": "/metadata/sidecar_exchange_binding"
+          "match_kind": "descendants"
         },
         {
           "document_kind": "schema_instance",
@@ -209,7 +207,7 @@
       "id": "sidecar_exchange_binding",
       "context": "plaintext_metadata_or_shared_scope_payload",
       "rejection_level": "hard_reject",
-      "notes": "A binding may occur only at the declared metadata member of a private Sidecar Message. Before MLS activation the authorized plaintext branch carries it in metadata alongside content. After activation it occurs only inside authenticated encrypted_metadata. Exchange controls use their corresponding plaintext_control or encrypted_payload branch. Never expose bindings, controls or exchange_id in shared content, account-data keys, publish output, notifications, push previews or telemetry. A shared-scope occurrence is a schema_violation, including after decryption. See zh/models/sidecar.md §8.",
+      "notes": "A binding may occur only at the declared metadata member of a private Sidecar Message. Carry it only inside authenticated encrypted_metadata. Exchange controls require encrypted_payload. Never expose bindings, controls or exchange_id in shared content, account-data keys, publish output, notifications, push previews or telemetry. A shared-scope occurrence is a schema_violation, including after decryption. See zh/models/sidecar.md §8.",
       "match": {
         "kind": "field",
         "values": [

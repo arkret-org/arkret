@@ -29,23 +29,22 @@
         "status": "present",
         "value": null,
         "revision_present": true,
-        "next_write_expected_commit_id": null
+        "next_write_expected_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
       }
     },
     {
-      "case_id": "whole_value_public_flag_must_match",
-      "name": "whole_value_public_flag_must_match",
+      "case_id": "public_flag_change_rejects_stale_revision",
+      "name": "public_flag_change_rejects_stale_revision",
       "current_value": {
         "level": "all",
         "level_public": true
       },
-      "attempt_expected_commit_id": {
-        "level": "all"
-      },
+      "attempt_expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
       "expected": {
-        "decision": "failed_precondition",
+        "decision": "cas_conflict",
         "effect_count": 0
-      }
+      },
+      "current_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
     },
     {
       "case_id": "reverse_arrival_and_missing_tail_do_not_change_current",
