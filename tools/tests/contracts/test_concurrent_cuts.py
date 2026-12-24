@@ -309,7 +309,7 @@ class ConcurrentCuts(unittest.TestCase):
         )
         self.assertEqual(
             agent_ceiling.dispatch_terminal_intent(a_race, "read_exact", authorized=False)[:2],
-            (403, "forbidden"),
+            (404, "not_found"),
         )
         a_expired = next(s for s in a_paths if s.winner == "closed_expired" and s.switched and s.todo_closed)
         self.assertEqual(
@@ -322,7 +322,7 @@ class ConcurrentCuts(unittest.TestCase):
         )
         self.assertEqual(
             agent_ceiling.dispatch_terminal_intent(a_expired, "approve", device="B")[:2],
-            (409, "request_closed_expired"),
+            (409, "agent_request_terminal_closed"),
         )
 
         # 4. uaa_mls_race: dual-capped liveness (<25,000ms parent cert < 30,000ms window), concurrent depth=2

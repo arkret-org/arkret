@@ -1089,7 +1089,7 @@
       "applies_to": [
         "service_call"
       ],
-      "description": "A to-device message ack carried an ack token that does not correspond to a delivered to-device cursor (unknown, malformed, or already-superseded). Carried under param_invalid. See zh/sync/client-sync.md §10.1 and zh/sync/service-http-binding.md device_messages/ack.",
+      "description": "Reason on 400 invalid_request for an unknown or expired page token, a different endpoint authorization instance or a selection outside the frozen page. Zero writes. See client-sync.md §10.1.",
       "status": "active"
     },
     {
@@ -4308,6 +4308,18 @@
       "status": "active",
       "description": "A higher-priority outgoing contact request is active.",
       "default_recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "code": "agent_request_not_expired",
+      "scope": "both",
+      "description": "No terminal decision exists and the trusted governor clock has not passed the attested expiry. Home owns one retry after retry_after_ms and a fresh exact read.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "retry_exact_backoff",
+      "applies_to": [
+        "http"
+      ]
     }
   ],
   "vocabulary": {

@@ -588,7 +588,7 @@ canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversa
 
 登记 `state_writes` 闭合条件 `first_authorized_direct_pair_commit`，仅用于 `ak.mls.commit`，在接纳前后经验证的权威切面检查本节首次成对谓词。仅该写入允许 composite 分量 `{kind:"derivation",derivation:"direct_founding_pair_key"}`，其值为已接纳原始创世单元的 pair_key，按字符串分量编码。`direct_conversation_binding_facts` 投影依下述规则从创世与提交派生，不接收调用方提供的字段。
 
-在唯一私聊 Realm 的获胜历史中，首次使该组合法活跃叶的主体集合精确等于创世双方的 `ak.mls.commit` 即为绑定原件。治理站 `G_0` 必须在接纳该 Add 与 Welcome 的同一事务内验证原始创世单元、双方当前授权、成员和端点、唯一组与获胜前驱，并按创世 `pair_key` 将 `direct_conversation_binding` 从未写入原子物化为 `{binding_event_id, binding}`。前者与后者的 `initial_exact_pair_group_state_event_id` 均取这笔获胜提交的 EventId，后者其余字段逐项取原始已接纳创世单元。任何不一致均零写入拒绝。重放按获胜顺序确定同一首笔，重试不产生额外效果。
+在唯一私聊 Realm 的获胜历史中，首次使该组合法活跃叶的主体集合精确等于创世双方的 `ak.mls.commit` 即为绑定原件。治理站 `G_0` 必须在接纳该 Add 与 Welcome 的同一事务内验证原始创世单元、双方当前授权、成员和端点、唯一组与获胜前驱，并按创世 `pair_key` 将 `direct_conversation_binding` 从未写入原子物化为完整 `direct_conversation_binding_facts`。唯一事件引用 `initial_exact_pair_group_state_event_id` 取这笔获胜提交的 EventId，其余字段逐项取原始已接纳创世单元。外部解析结果的 `binding_event_id` 从这一引用派生。任何不一致均零写入拒绝。重放按获胜顺序确定同一首笔，重试不产生额外效果。
 
 消息、通话 Signal、`ak.strand.watch.set` 与端点修复均以该原件作为唯一 critical `direct_conversation_binding` 引用。离线收件人的 Welcome 安装进度仅影响该端读取和端点修复。后续退群、撤权、换叶或修复均不替换绑定，仍须独立验证当前成员、端点、设备、授权及生命周期。
 

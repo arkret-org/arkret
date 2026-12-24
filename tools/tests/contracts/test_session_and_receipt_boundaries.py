@@ -32,8 +32,12 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         self.assertEqual(security("command.recover"), [])
         self.assertEqual(security("resource.get"), [{"ErasureStatusAuth": [], "DpopProof": []}])
         operations = read("schemas/account-operations.schema")["$defs"]["account_handoff_response_body"]
-        self.assertIn("ak.gate.account.erasure_request.command.create.v1",
-                      operations["properties"]["allowed_operations"]["const"])
+        self.assertNotIn("allowed_operations", operations["properties"])
+        upper = read("registry/contract-registry")["operation_registry"]["account_handoff_grant_operations"]
+        self.assertCountEqual(upper, [name for name, row in self.ops.items()
+                                     if any("AccountHandoffAuth" in auth for auth in
+                                            row.get("http_binding", {}).get("security", []))])
+        self.assertEqual(len(upper), 7)
 
     def test_exact_session_alternatives(self):
         for operation in (

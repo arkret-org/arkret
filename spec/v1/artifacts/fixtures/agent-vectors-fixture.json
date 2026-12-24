@@ -81,7 +81,6 @@
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": true,
       "instance": {
-        "status": "complete",
         "agent_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
         "did": "did:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
         "initial_resolution": {
@@ -519,7 +518,112 @@
         "deactivation accepts one lifecycle Event and rejects client-authored key or grant revocation bundles",
         "deactivated is a mandatory AND gate for every runtime key, session, pairing handle, grant, KeyPackage, presence and new Event path within sixty seconds",
         "agent views expose lifecycle, readiness blockers and expiring presence as three orthogonal axes",
-        "offline never means deactivated, unpaired or direct-conversation missing"
+        "offline never means deactivated, unpaired or direct-conversation missing",
+        "Changing only the signed kind between pause and resume invalidates the Event signature and any Event-target approval even with identical payload bytes."
+      ],
+      "transition_cases": [
+        {
+          "current": "active",
+          "kind": "ak.agent.pause",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": true
+        },
+        {
+          "current": "active",
+          "kind": "ak.agent.resume",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": false
+        },
+        {
+          "current": "active",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "active"
+          },
+          "accepted": true
+        },
+        {
+          "current": "active",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "paused"
+          },
+          "accepted": false
+        },
+        {
+          "current": "paused",
+          "kind": "ak.agent.pause",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": false
+        },
+        {
+          "current": "paused",
+          "kind": "ak.agent.resume",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": true
+        },
+        {
+          "current": "paused",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "active"
+          },
+          "accepted": false
+        },
+        {
+          "current": "paused",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "paused"
+          },
+          "accepted": true
+        },
+        {
+          "current": "deactivated",
+          "kind": "ak.agent.pause",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": false
+        },
+        {
+          "current": "deactivated",
+          "kind": "ak.agent.resume",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z"
+          },
+          "accepted": false
+        },
+        {
+          "current": "deactivated",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "active"
+          },
+          "accepted": false
+        },
+        {
+          "current": "deactivated",
+          "kind": "ak.agent.deactivate",
+          "payload": {
+            "status_changed_at": "2026-01-01T00:00:00.000Z",
+            "expected_status": "paused"
+          },
+          "accepted": false
+        }
       ]
     },
     {

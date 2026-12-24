@@ -98,6 +98,9 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertEqual(obj['request_digest'], digest(req))
             self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['verification_method'],
                                            bytes(range(32,64))), domain+'\n'))
+        self.assertNotIn('claim_request_token', outcome)
+        self.assertEqual(att['claim_request_token'], batch['claim_request_token'])
+        self.assertEqual(batch['claim_request_token'], req['claim_request_token'])
         self.assertEqual(batch['claims_digest'], digest(outcome['claims']))
         self.assertEqual(att['expires_at'], min(req['expires_at'], grant['expires_at'],
                                                record['expires_at'], batch['expires_at']))

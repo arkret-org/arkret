@@ -98,12 +98,13 @@ def contract_errors(contract, operations, typed):
     if (len(bindings) != 1 or bindings[0].get("condition") != {"kind": "first_authorized_direct_pair_commit"}
             or bindings[0].get("state_selector") != {"kind": "composite", "components": [
                 {"kind": "derivation", "derivation": "direct_founding_pair_key"}]}
-            or bindings[0].get("state_projection") != {"kind": "set", "value_projection": {
-                "kind": "object", "members": [{"name": "binding_event_id", "envelope_field": "event_id"},
-                                               {"name": "binding", "derivation": "direct_conversation_binding_facts"}]}}):
+            or bindings[0].get("value_schema_ref") != "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts"
+            or bindings[0].get("state_projection") != {"kind": "set", "value": {
+                "derivation": "direct_conversation_binding_facts"}}):
         errors.append("The first winning exact-pair Commit must establish its immutable binding")
-    if set(typed["$defs"]["direct_conversation_binding_value"]["required"]) != {"binding_event_id", "binding"}:
-        errors.append("Binding cannot retain endorsement collections")
+    if typed["$defs"]["current_direct_conversation_binding"]["properties"]["value"] != {
+            "$ref": "./event-payload.schema.json#/$defs/direct_conversation_binding_facts"}:
+        errors.append("Binding must directly store founding facts")
     guard = contract["event_kind_registry"].get("direct_conversation_binding_contract", {})
     if (guard.get("first_write_predicate") != "never_written" or guard.get("replacement_allowed") is not False
             or guard.get("source_ref") != "first_exact_pair_commit_event_id"

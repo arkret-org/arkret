@@ -216,14 +216,6 @@
       "description": "Content-addressed OrganizationRegistrationReceipt identifier. The lowercase hexadecimal suffix MUST equal SHA-256(canonical_json(receipt_claims)), where receipt_claims is exactly the receipt object with registration_receipt_id and proof both omitted; it is the same content-addressed family as service_registration_receipt and MUST NOT be reused as a Realm capability, membership, governance-Station designation or service delegation."
     },
     {
-      "kind": "plan",
-      "wire_form": "ak:plan:<base64url>",
-      "payload_pattern": "[A-Za-z0-9_-]+",
-      "status": "active",
-      "storage_recommendation": "Store as an opaque install-plan token; do not parse it as UUIDv7.",
-      "description": "Applet install-plan identifier. The suffix is an opaque non-empty base64url token."
-    },
-    {
       "kind": "pseudonym",
       "wire_form": "ak:pseudonym:<scope_id>:<random>",
       "payload_pattern": "[a-z0-9_]+:[A-Za-z0-9_-]+",

@@ -370,9 +370,11 @@ def check_domain(event, cut):
                     and p["accountable_principal_id"] == event["executed_by"]["account_id"]["principal_id"],
                     "agent key issuer")
         else:
-            valid = {"pause": {"active"}, "resume": {"paused"}, "deactivate": {"active", "paused"}}
-            require(kind == "ak.agent." + p["transition"] and p["expected_status"] == cut["agent_status"]
-                    and cut["agent_status"] in valid[p["transition"]], "agent lifecycle")
+            fixed = {"ak.agent.pause": "active", "ak.agent.resume": "paused"}
+            expected = fixed.get(kind, p.get("expected_status"))
+            require("transition" not in p and ("expected_status" in p) == (kind not in fixed)
+                    and expected in {"active", "paused"} and cut["agent_status"] == expected,
+                    "agent lifecycle")
     if kind == "ak.agent.action_approve":
         require(datetime.fromisoformat(cut["committed_at"]) <= datetime.fromisoformat(p["expires_at"])
                 and p["approval_nonce"] not in cut["used_nonces"]

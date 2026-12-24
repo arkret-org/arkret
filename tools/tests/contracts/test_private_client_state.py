@@ -57,8 +57,14 @@ def dispatch(steps):
                 revision += 1
             elif phase == "dispatching":
                 local = "unknown"
-        elif step == "history":
-            local = "cleared" if candidate[2] in accepted else "unknown"
+        elif step == "history" or isinstance(step, dict):
+            expected = dict(kind="ak.message.create", realm="R", strand="S", actor="me",
+                            device=candidate[1], revision=candidate[0], window=True, content="plan",
+                            signature=True, commit=True, decryption=True, event_id=candidate[2])
+            observed = expected.copy()
+            if isinstance(step, dict):
+                observed[step["history_mismatch"]] = None
+            local = "cleared" if observed == expected and candidate[2] in accepted else "unknown"
         else:
             raise ValueError(step)
     return [attempts, len(accepted), local]

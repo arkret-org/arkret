@@ -194,6 +194,8 @@ timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵�
 
 ### 5.2 State At Window Start (limited timeline 边界状态)
 
+逐流隔离也适用于设备交付。缺少验证依据或观察到同位异文时，客户端 MUST 隔离受损流及依赖项，保留其未决身份和恢复依据，不得提前确认。对同页及后页无依赖的健康项，按 §10.1 独立处理并按各页原序确认。
+
 帧损坏、账号或会话不匹配、无法确定流归属时，客户端 MUST 拒绝整帧且不推进总游标。通过帧级校验后按 `stream_ref` 分别验证 Realm 和 Sidecar。显示投影 `state_at_window_start` 不提供授权依据。
 
 `limited=true` 允许窗口起点与已验头之间存在缺口。共享当前态独立核验同帧或 `/head` 的完整 CurrentState，禁止从截断历史推算窗口前态。展示时核对 readable_floor、窗口内位置与 previous_commit_id 连续性、分段尾签、高敏原签、producer_proof 的历史密钥和 MLS AEAD 绑定。当前态安装不证明缺口已读。
@@ -252,7 +254,7 @@ Account-private 状态不进入 StreamCommit，包括 UI preference、DND、loca
 
 DeviceMessage 与 `MlsWelcomeDelivery` 是 recipient-scoped delivery，不是共享 Event。两者进入同一个
 recipient-private、有序耐久队列：account delta 的 `to_device.deliveries[]` 和
-`ak.self.device_messages.read.list.v1` 的 `limit` 默认为 20，范围 1–100。Welcome 与普通消息共用该页条数上限，各自队列配额保持独立。推进读游标不确认投递，累计确认只覆盖实际发出的集合。
+`ak.self.device_messages.read.list.v1` 的 `limit` 默认为 20，范围 1–100。Welcome 与普通消息共用该页条数上限，各自队列配额保持独立。推进读游标不确认投递，仅能按本页原序显式确认已处理项。
 
 `ak.self.device_messages.read.list.v1` 的 `deliveries[]` 均使用闭合判别联合，
 `delivery_kind="device_message"` 携原样 `device_message`，`delivery_kind="mls_welcome"` 携
@@ -263,8 +265,7 @@ account delta，两个分支都可从同一队列的 list 补拉。Agent runtime
 绑定队列与 token；不能借用 controller 的 account/device 队列、session 或 synthetic device_id。
 
 Realm Bot 或桥接网关的受管 Device 仅通过其原生身份使用 list／ACK，队列只承载 `mls_welcome`，
-不承载 DeviceMessage，也不走 account delta。收到非 Welcome 分支必须拒绝处理并停止累计 ACK 于该项之前；
-不得丢弃该项后确认更后位置。完整身份、scope 与当前交付门见
+不承载 DeviceMessage，也不走 account delta。本地入队、复制和交接导入前必须拒绝非 Welcome 分支，整批零写入。消费时发现混页或未知分支，整页停止处理与确认，告警并隔离路径，禁止过滤后继续或盲目重拉。完整身份、scope 与当前交付门见
 [`realm-actors.md` §5](../extensions/realm-actors.md#5-devicehttp-与业务身份)。
 
 **恰好一次的 durable handler 副作用（normative）**：重投递是正常路径——新建订阅、补拉、cursor 重置或
@@ -283,7 +284,7 @@ Welcome 的键是 `(recipient_actor_id, recipient_endpoint, welcome_id)`，并�
 
 human device 的主路径是 account stream 的 delivery delta；补拉路径与其共享同一 recipient queue 和 ACK
 token，不创建第二份消息。`deliveries[]` 按同一队列位置顺序返回，可交错出现两种分支；pagination
-cursor 按可见投递位点续读；累计 ACK 按 §10.1 冻结的实际交付集合确认，两个分支共用同一队列。Agent runtime 的 Welcome 由同一 list/ACK
+cursor 按可见投递位点续读；ACK 按 §10.1 的本页原序下标确认，两个分支共用同一队列。Agent runtime 的 Welcome 由同一 list/ACK
 operation 读取其 Agent endpoint 队列；service MUST 以当前 Agent session 与 accepted key authorization
 精确选择该队列，不可把 human device 的 account delta 暴露给 Agent。
 
@@ -327,9 +328,17 @@ Human device 与 Agent runtime，不因请求入口不同而豁免：
 
 ### 10.1 显式投递确认 (normative)
 
-只有 durable processing 后才能 ACK。H 在签发非空页时 MUST 耐久冻结该 token 对应的精确身份集合：本页实际返回项，加上同一端点沿该续读链先前页面实际返回并由该续点承接的项。新起读不得继承并发读取或丢响应分支独有的项。签发 token、只读续点、实际选页及可见前沿须使用一致切面；从未在该链返回的暂缓项、分页截断项及其他端点的项均不因位点较小而纳入。先前合法输出后再暂缓的对象仍按原 token 的冻结集合确认。服务端可使用等价的水位与排除记录，但 MUST 能在恢复、分页切换及重启后重现签发时集合。客户端沿自己已收到的连续页面持久化并 ACK，无需知晓暂缓项或上传位图。并行处理时，任一覆盖项尚未耐久即不得提交该 token。
+**签发。** 两个读取入口共用 `DeviceMessagesGetResponseBody`。当且仅当 `deliveries` 非空（1–100 项）时，归属站 H 必须在选页、只读续点和可见前沿的同一切面签发不可预测的 `acknowledgement_token`，耐久冻结 `{issued_at, expires_at, endpoint_auth_instance, P}`。P 只含本页实际输出的不可变身份，严格保持原序，不含其他页、并发分支、暂缓未发或被截断项。同页身份不得重复。每项绑定判别分支、§10 的去重键与原签原件摘要，Welcome 另绑定原 claim 和获胜 Add。重发同一签发实例必须保持映射不变，任何顺序、集合、端点或授权实例变化均须另发 token。不得从当前水位重建 P。
 
-H 先验证 token 的有效性及签发时的 exact endpoint 授权实例。Human 绑定账号、设备及其授权世代；Agent 绑定 Agent、verification method 与授权 Event。旧端点的 token 不能由替换端点使用。有效 ACK 对冻结集合累计取并集：只把其中首次确认的非终态项记为已确认并计入 `pruned_count`；已确认或已永久失效的项各计零，后者保留原终态。一次合法 ACK 可同时确认同批的其余健康项。重复 token 或覆盖集合已处理完的 token 返回零。不得按 ACK 到达时的当前位点或队列重算覆盖集合。account cursor、list 的 `after`、`dropped` 和 resync 均不执行 ACK，也不自行作废已签发 token。确认重试按原绑定幂等处理。
+**授权和期限。** Human 绑定完整 AccountId、device_id、device_generation 与 device_authorize_event_id。自有 Agent 绑定完整 agent_id、verification_method、当前 agent_key_authorize_event_id 及活跃准入。受管端绑定专用认证、精确 Realm Actor、Device、授权实例、作用域及当前管理关系。控制器不得代认，同名设备或同钥重授权也不得继承。末页独立确认窗口为 86 400 000 ms，有 `next_cursor` 时取签发后该窗口终点与续点原始到期时刻中的较晚者。续读、换会话、断流、总游标重置、`after`、`dropped` 与 resync 均不确认或改变既有期限。
+
+**选择与校验。** `POST /_arkret/self/device-messages/ack` 只接收 `{"acknowledgement_token":"opaque-page-token","acknowledged_indices":[1]}` 形状。认证与撤权门通过后，必须在查表前检查闭合属性、两成员必填、token 为 1–1024 字符字符串、下标为 1–100 个 0–99 整数且严格递增不重复。运行时逐对校验升序，缺失、null、空集、乱序或其他结构错误统一零查表返回 `422 schema_violation`。下标从零起，指原始混合页，不按显示顺序或分支重新编号。整页确认也必须显式列全下标。
+
+在同一事务锁内检查 token 存在、`now < expires_at`、精确授权实例及全部下标小于 P 的长度。任一失败整批零写入，统一返回 `400 invalid_request` 和单层 `reason_code="invalid_ack_token"`，不得泄露页长、出错位置或他端状态。两阶段拒绝均为 `fail_terminal_no_retry`。应有记录缺失又无终态证据时，按依赖不可用停止整批。
+
+**提交。** 对所选身份集合 A 和当前终态集合 D，只将 A 中尚未终结的项原子转为 `delivered`，每项仅一次释放所属容量并写终态去重及审计。保留既有 `invalidated` 或 `delivered` 原结果。成功返回 200，`pruned_count` 等于本次首次转移数，范围 0 至所选项数。有效期内可反复提交不同子集，部分或全部终结均须保留完整映射至到期，无须保留已核销密文。丢响应重发同一选择返回零，不使用 Idempotency-Key 回放首次计数。不得把最大下标视为连续完成水位。未决空洞不构成 `lost=true`，也不掩盖真实丢失证据。
+
+**客户端恢复。** 只有已验证并将业务副作用及去重记录耐久落盘的项可被选择。进程重启或 token 过期后停止重发旧请求，重新分页读取未确认队列，按不可变身份匹配已完成项，按新页原序重建选择，禁止移植旧下标或重复副作用。Welcome 的 consume 和 ACK 各自独立。
 
 **重新输出密文与确认重试的区分（normative）**：任何重新输出未确认 Welcome 密文字节的读取（含补拉、续页、丢响应重试与重启后重拉）MUST 再次通过 §10.0 的统一交付资格门；获准时原样返回同一原签 `MlsWelcomeDelivery` 字节，拒绝时不输出密文。`ak.self.device_messages.command.ack.v1` 与 `ak.self.keys.keypackages.command.consume.v1` 仅确认此前合法交付或耐久接收的既有记录，MUST NOT 借确认重试返回任何新 Welcome 密文或绕过交付资格门；丢回执重试沿各自既有 token／claim ledger 的幂等终态语义恢复。
 
@@ -340,7 +349,7 @@ H 先验证 token 的有效性及签发时的 exact endpoint 授权实例。Huma
 通用 `quota_exceeded`，且同一批次零部分入队；MLS Commit 携 Welcome 时，容量拒绝必须使
 Commit、公开 MLS state 与所有 Welcome 一起零写入。成员站经 committed replication 写入的跨站 Welcome
 （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）计入容量但不因容量被拒绝，
-因为它所属的 Commit 已被治理 Station 接纳，其数量由成员站自己的 claim 发放约束。同一 exact endpoint 的普通 DeviceMessage 与 Welcome 必须分设有界预算并分别计数，普通消息不能消耗 Welcome 预留。Welcome 预算至少覆盖已经接纳但尚未交付的全部条目，以及本端已经合法发放且仍可能并发消费的 claim 预留；发放新 claim 时须先在同一权威事务预留相应交付容量，不得以无依据的固定 256 限制合法交付。Welcome 自身满时拒绝新的本地接纳，不能先提交无法交付的 Add；跨站已经接纳的原 Commit 按已预留容量入队。进入 delivered 或 invalidated 的同一事务释放对应分支容量。只有可从权威源重新读取的唤醒提示可以合并；未确认的密钥交付不得挤掉或替换。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
+因为它所属的 Commit 已被治理 Station 接纳，其数量由成员站自己的 claim 发放约束。同一 exact endpoint 的普通 DeviceMessage 与 Welcome 必须分设有界预算并分别计数，普通消息不能消耗 Welcome 预留。按端点设普通消息上限 M 和 Welcome 上限 W。首次可信识别目标时即按 `(endpoint, target_realm_id)` 统计未转换有效 claim 预留 R 与已入队未终结 Welcome 数 Q（含 queued、deferred）。同一义务只计一次，所有作用域合计不得超过 W，各群须满足 `R + Q ≤ W − h`，其中 h ≥ 1 是留给其他健康群的余量。不得按远端 Station 合并群。目标尚不明确时使用独立受限池，计入总上限并确保后续归属不突破单群上限。入队同事务将 R 减一、Q 加一。仅首次 delivered、invalidated 或由权威证据证明 claim 未获胜终结时释放。Welcome 预算至少覆盖已经接纳但尚未交付的全部条目，以及本端已经合法发放且仍可能并发消费的 claim 预留；发放新 claim 时须先在同一权威事务预留相应交付容量，不得以无依据的固定 256 限制合法交付。Welcome 自身满时拒绝新的本地接纳，不能先提交无法交付的 Add；跨站已经接纳的原 Commit 按已预留容量入队。进入 delivered 或 invalidated 的同一事务释放对应分支容量。只有可从权威源重新读取的唤醒提示可以合并；未确认的密钥交付不得挤掉或替换。`lost` 仅可表示有持久证据的历史缺口或故障，不得把
 正常 TTL／容量淘汰当作它的生产来源；`lost` 为真时客户端 MUST 重建 MLS／密钥就绪状态。
 
 ### 10.2 队列分页

@@ -262,7 +262,7 @@
         "pagination_mode": "cursor_queue_window",
         "handle_purpose": "Advance visible read progress over retained to-device deliveries without implicitly acknowledging unconfirmed items.",
         "frozen_scope": "Authenticated recipient device queue scoped to the caller session and ordered delivery sequence.",
-        "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 acknowledgement_token only; page advancement never deletes unacknowledged items.",
+        "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 with acknowledgement_token and acknowledged_indices for the original page only. Read cursors never acknowledge.",
         "failure_recovery_action": "reset_cursor_to_earliest_unacknowledged_delivery"
       }
     },

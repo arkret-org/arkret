@@ -857,16 +857,23 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         if "sidecar_id" in properties or "sidecar_id" in branch.get("required", []):
             lint.fail(principal_path, "Sidecar outcome duplicates the derived identity")
 
-    agent_defs = agent.get("$defs", {})
-    pair = agent_defs.get("account_device_pair_request_body") if isinstance(agent_defs, dict) else None
-    pair_required = set(pair.get("required", [])) if isinstance(pair, dict) else set()
-    pair_properties = set(pair.get("properties", {})) if isinstance(pair, dict) else set()
-    duplicated_pair_fields = sorted({"hpke_key", "device_signature"} & (pair_required | pair_properties))
-    if duplicated_pair_fields:
-        lint.fail(agent_path, f"device pair commit duplicates signed payload fields {duplicated_pair_fields}")
-    for retained in ("new_device_public_key", "device_pairing_request_id", "authorize_event"):
-        if retained not in pair_required or retained not in pair_properties:
-            lint.fail(agent_path, f"device pair commit must retain required {retained}")
+    pair_path = schema_dir / "device-pairing.schema.json"
+    pairing = load_json(lint, pair_path)
+    if not isinstance(pairing, dict):
+        return
+    defs = pairing.get("$defs", {})
+    for name, required, optional in (
+        ("account_device_pair_request_body", {"pairing_code", "device_pairing_request_id", "authorize_event"}, {"claim_request_id"}),
+        ("device_pairing_create_request_body", {"target_proof", "candidate_pop"}, {"display_name", "device_metadata"}),
+        ("device_metadata", set(), {"platform", "app_id", "app_version"}),
+    ):
+        shape = defs.get(name, {})
+        if (set(shape.get("required", [])) != required
+                or set(shape.get("properties", {})) != required | optional
+                or shape.get("additionalProperties") is not False):
+            lint.fail(pair_path, f"device pair commit duplicates or omits frozen fields in {name}")
+    if {"account_device_pair_request_body", "account_device_pair_response_body", "device_metadata"} & set(agent.get("$defs", {})):
+        lint.fail(agent_path, "pairing DTOs must have a single schema owner")
 
 
 def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -> None:

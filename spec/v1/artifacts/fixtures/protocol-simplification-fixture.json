@@ -903,45 +903,42 @@
     {
       "case_id": "single_binding_value",
       "name": "single_binding_value",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts",
       "instance": {
-        "binding_event_id": "ak:event:AbNarFVChkBjrE1ZmxJhxBlKDduJgX7wvB4qRNBCtk4Y",
-        "binding": {
-          "authorization_basis": {
-            "event_refs": [
-              "ak:event:ASB1fZyHdGBhnTgzaHG5YjG4Gum3odC1Au9Au-6QzDEC",
-              "ak:event:AXhk7Ny8Zgsc-d45iY2WrvJm9nC0KURoF_kO7xIcp59r"
-            ],
-            "kind": "accepted_contact"
-          },
-          "founding_unit_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "initial_exact_pair_group_state_event_id": "ak:event:AbNarFVChkBjrE1ZmxJhxBlKDduJgX7wvB4qRNBCtk4Y",
-          "main_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
-          "pair_key": "sha256:eba6d391296a29f60ce55a5004f016a6e497e7f6d96383797d552d3ffddfc711",
-          "unordered_participant_ids": [
-            {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:webvh:z6mkfixture",
-                "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
-              }
-            },
-            {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
-                "station_id": "ak:did_core:webvh:z6mkfixturebobstationexample"
-              }
+        "authorization_basis": {
+          "event_refs": [
+            "ak:event:ASB1fZyHdGBhnTgzaHG5YjG4Gum3odC1Au9Au-6QzDEC",
+            "ak:event:AXhk7Ny8Zgsc-d45iY2WrvJm9nC0KURoF_kO7xIcp59r"
+          ],
+          "kind": "accepted_contact"
+        },
+        "founding_unit_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "initial_exact_pair_group_state_event_id": "ak:event:AbNarFVChkBjrE1ZmxJhxBlKDduJgX7wvB4qRNBCtk4Y",
+        "main_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "pair_key": "sha256:eba6d391296a29f60ce55a5004f016a6e497e7f6d96383797d552d3ffddfc711",
+        "unordered_participant_ids": [
+          {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
             }
-          ]
-        }
+          },
+          {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
+              "station_id": "ak:did_core:webvh:z6mkfixturebobstationexample"
+            }
+          }
+        ]
       },
       "expect_valid": true
     },
     {
       "case_id": "endorsement_array_removed",
       "name": "endorsement_array_removed",
-      "schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts",
       "instance": {
         "endorsements": [
           {
@@ -979,7 +976,7 @@
         ]
       },
       "expect_valid": false,
-      "first_expected_error": "$: 'binding_event_id' is a required property"
+      "first_expected_error": "$: 'pair_key' is a required property"
     },
     {
       "case_id": "bound_has_no_semantic_digest",

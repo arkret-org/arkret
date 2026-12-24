@@ -250,9 +250,15 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             name: definition
             for name, definition in schema["$defs"].items()
             if "selector" in definition.get("required", [])
-            and "revision" in definition.get("required", [])
+            and "revision" in definition.get("properties", {})
         }
         self.assertEqual(len(branches), 67)
+        conditional = {name for name, row in branches.items() if "revision" not in row["required"]}
+        self.assertEqual(conditional, {"current_agent_action_request_decision"})
+        self.assertEqual(branches["current_agent_action_request_decision"]["allOf"], [{
+            "if": {"properties": {"value": {"properties": {"decision": {"const": "approved"}}}}},
+            "then": {"required": ["revision"]}, "else": {"not": {"required": ["revision"]}}
+        }])
         for name, branch in branches.items():
             with self.subTest(name=name):
                 self.assertNotIn("source_stream_ref", branch["required"])

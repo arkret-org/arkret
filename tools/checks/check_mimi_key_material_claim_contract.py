@@ -101,7 +101,11 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
         receipt = outcome['claim_receipt']
         self.assertEqual(receipt['request_digest'], digest(self.fixture['request']))
         self.assertEqual(receipt['claims_digest'], digest(outcome['claims']))
-        self.assertEqual(outcome['claim_request_token'], receipt['claim_request_token'])
+        self.assertNotIn('claim_request_token', outcome)
+        self.assertEqual(self.fixture['request']['claim_request_token'], receipt['claim_request_token'])
+        for claim in outcome['claims']:
+            for key in ('claim_request_token', 'request_digest'):
+                self.assertEqual(claim['claim_attestation'][key], receipt[key])
         kat = json.loads((ART / 'fixtures/mls-keypackage-endpoint-kat-fixture.json').read_text(encoding='utf-8'))['cases'][0]
         publication = json.loads(kat['upload_entry_jcs'])
         self.assertEqual(outcome['claims'][0]['capabilities'], publication['capabilities'])

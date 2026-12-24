@@ -285,7 +285,6 @@
       "required": [
         "request_digest",
         "realm_id",
-        "governance_generation",
         "effective_stream_head",
         "current",
         "evaluated_at",
@@ -298,9 +297,6 @@
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "governance_generation": {
-          "const": "0"
         },
         "effective_stream_head": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_head"

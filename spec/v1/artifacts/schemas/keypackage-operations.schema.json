@@ -1362,14 +1362,10 @@
     "keypackages_claim_response_body": {
       "type": "object",
       "required": [
-        "claim_request_token",
         "claims",
         "claim_receipt"
       ],
       "properties": {
-        "claim_request_token": {
-          "$ref": "#/$defs/claim_request_token"
-        },
         "claims": {
           "type": "array",
           "items": {

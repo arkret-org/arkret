@@ -2,11 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/applet-install-plan.schema.json",
   "title": "Arkret Applet InstallPlan",
-  "description": "Canonical plan returned by ak.self.applet.install.read.preview.v1 and recomputed by ak.self.applet.command.install.v1 before commit. plan_digest is calculated over the canonical InstallPlan object with plan_digest omitted.",
+  "description": "Canonical install preview. The client hashes the entire closed plan using SHA-256 over JCS and submits the digest with the signed installation. The Station reconstructs the plan under lock.",
   "type": "object",
   "required": [
     "schema",
-    "plan_id",
     "applet_id",
     "service_id",
     "package_digest",
@@ -19,16 +18,11 @@
     "namespace_conflicts",
     "e2ee_effect",
     "widget_effect",
-    "warnings",
-    "plan_digest"
+    "warnings"
   ],
   "properties": {
     "schema": {
       "const": "ak.schema.applet_install_plan.v1"
-    },
-    "plan_id": {
-      "type": "string",
-      "pattern": "^ak:plan:[A-Za-z0-9_-]+$"
     },
     "applet_id": {
       "$ref": "#/$defs/applet_id"
@@ -88,9 +82,6 @@
       "items": {
         "$ref": "#/$defs/non_empty_string"
       }
-    },
-    "plan_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     }
   },
   "additionalProperties": false,

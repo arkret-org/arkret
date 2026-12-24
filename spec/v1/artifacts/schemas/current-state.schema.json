@@ -243,10 +243,9 @@
     },
     "current_agent_action_request_decision": {
       "type": "object",
-      "description": "Write-once authoritative terminal decision ledger row on the target Realm governor G for one Home-attested Agent action request, keyed by (controller_actor_id, realm_id, request_event_id).",
+      "description": "Write-once authoritative terminal decision ledger row on the target Realm governor G for one Home-attested Agent action request, keyed by (controller_actor_id, realm_id, request_event_id). Selector and value request_event_id must agree. Only approved has a revision, matching the covering approval commit. A private expiry close has no stream position.",
       "required": [
         "selector",
-        "revision",
         "value"
       ],
       "properties": {
@@ -282,7 +281,34 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "current_state"
+      "x-arkret-name-role": "current_state",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "properties": {
+                  "decision": {
+                    "const": "approved"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "revision"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "revision"
+              ]
+            }
+          }
+        }
+      ]
     },
     "sidecar_exchange_control_entry": {
       "type": "object",
@@ -656,23 +682,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "direct_conversation_binding_value": {
-      "type": "object",
-      "description": "One immutable confirmation; binding_event_id is the exact Event producing this revision. Its original covering Commit remains source. Never a collection.",
-      "required": [
-        "binding_event_id",
-        "binding"
-      ],
-      "properties": {
-        "binding_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "binding": {
-          "$ref": "./event-payload.schema.json#/$defs/direct_conversation_binding_facts"
-        }
-      },
-      "additionalProperties": false
-    },
     "current_direct_conversation_binding": {
       "type": "object",
       "description": "Write-once current inside the one Direct Conversation Realm, keyed by its verified founding pair_key; uniqueness still comes from founding admission.",
@@ -702,7 +711,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "#/$defs/direct_conversation_binding_value"
+          "$ref": "./event-payload.schema.json#/$defs/direct_conversation_binding_facts"
         }
       },
       "additionalProperties": false,

@@ -72,5 +72,29 @@
       ]
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "agent_request_not_expired"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "retry_after_ms"
+        ],
+        "properties": {
+          "status": {
+            "const": 409
+          }
+        }
+      }
+    }
+  ]
 }

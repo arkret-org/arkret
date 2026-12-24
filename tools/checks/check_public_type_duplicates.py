@@ -13,6 +13,10 @@ ANNOTATIONS = {'$schema', '$id', '$comment', 'title', 'description', 'examples'}
 # A third use of the same shape requires an explicit new semantic review.
 DISTINCT_PURPOSES = {
     frozenset({
+        'event-payload.schema.json#/$defs/agent_pause_payload',
+        'event-payload.schema.json#/$defs/agent_resume_payload',
+    }): 'Signed pause and resume have opposite source states, target states and capability actions. Their equal payloads do not authorize the other Event kind.',
+    frozenset({
         'account-operations.schema.json#/$defs/account_request_erasure_request_body',
         'keys-operations.schema.json#/$defs/keys_backups_issue_delete_challenge_request_body',
     }): 'Erasure intent and a backup-specific delete challenge bind distinct operation contracts.',

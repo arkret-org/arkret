@@ -11,6 +11,20 @@ TOKEN = "AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
 
 
 class AppletInstallIntent(unittest.TestCase):
+    def test_preview_carries_only_the_closed_plan(self):
+        def schema(name):
+            return json.loads((ART / "schemas" / (name + ".schema.json")).read_text(encoding="utf-8"))
+        plan = schema("applet-install-plan")
+        self.assertFalse(plan["additionalProperties"])
+        for field in ("plan_id", "plan_digest"):
+            self.assertNotIn(field, plan["properties"])
+            self.assertNotIn(field, plan["required"])
+        preview = schema("applet-install-authoring")["$defs"]["install_prepare_response_body"]
+        self.assertFalse(preview["additionalProperties"])
+        self.assertEqual(set(preview["properties"]), {"plan"})
+        self.assertEqual(preview["required"], ["plan"])
+        self.assertIn("plan_digest", schema("applet-install-operations")["$defs"]["applet_install_request_body"]["required"])
+
     @classmethod
     def setUpClass(cls):
         docs = [json.loads(p.read_text(encoding="utf-8"))

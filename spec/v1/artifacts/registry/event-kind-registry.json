@@ -732,7 +732,7 @@
             }
           },
           "value_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
-          "notes": "authz/constraint-schema.md section 9.2.6. Present iff payload.request_id is present (accompanied by a verified HomeRequestDescriptorAttestation supplying request_event_id); direct pre-authored Event confirmations without payload.request_id write only agent_action_approval. Expired unsettled requests may also be closed into closed_expired via ak.{self,peer}.agent.action_request.command.settle.v1."
+          "notes": "authz/constraint-schema.md section 9.2.6. Present iff payload.request_id is present (accompanied by a verified HomeRequestAttestation and matching HomeRequestDescriptor supplying request_event_id); direct pre-authored Event confirmations without payload.request_id write only agent_action_approval. Expired unsettled requests may also be closed into closed_expired via ak.{self,peer}.agent.action_request.command.settle.v1."
         }
       ]
     },
@@ -2939,21 +2939,11 @@
           },
           "state_projection": {
             "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "binding_event_id",
-                  "envelope_field": "event_id"
-                },
-                {
-                  "name": "binding",
-                  "derivation": "direct_conversation_binding_facts"
-                }
-              ]
+            "value": {
+              "derivation": "direct_conversation_binding_facts"
             }
           },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
+          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts",
           "notes": "Only for the first winning Commit establishing the exact authorized founding pair. Derive pair_key and immutable facts from the original accepted founding unit and this Event; see contact-and-direct-conversation section 8.3."
         }
       ],
@@ -5433,13 +5423,13 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.expected_status"
+              "const": "active"
             },
             "to": {
               "const": "paused"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as active to paused. from is read from payload.expected_status, which agent_pause_payload pins to the const active, rather than restated here: a hand-copied constant beside the schema that already closes it is the drift this array exists to prevent. to cannot be read from payload.transition, whose const is the verb pause, not the state name. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "The signed Event kind fixes both lifecycle states. Compare the current Agent status atomically before applying the transition."
         }
       ],
       "id_source": "not_an_object_id",
@@ -5489,13 +5479,13 @@
           "state_projection": {
             "kind": "transition",
             "from": {
-              "field": "payload.expected_status"
+              "const": "paused"
             },
             "to": {
               "const": "active"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, requiring the Agent PCR, current controller write authority, nonterminal Agent and valid controller/accountability parent gate. Child authority and Realm readiness are checked at action time only. from is read from payload.expected_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "The signed Event kind fixes both lifecycle states. Compare the current Agent status atomically before applying the transition."
         }
       ],
       "id_source": "not_an_object_id",

@@ -219,7 +219,7 @@
       "schema_id": "ak.schema.applet_install_plan.v1",
       "file": "schemas/applet-install-plan.schema.json",
       "status": "active",
-      "description": "Canonical Applet InstallPlan nested in the Station-signed authoring request and recomputed by install commit before admission. plan_digest is calculated over this object with plan_digest omitted."
+      "description": "Closed Applet InstallPlan returned as the sole preview member. Clients hash the complete JCS plan for the commit request and the Station recomputes it under the admission lock."
     },
     {
       "schema_id": "ak.schema.applet_managed_actor_authoring_request.v1",
@@ -515,7 +515,7 @@
       "schema_id": "ak.schema.device_pairing_operations.v1",
       "file": "schemas/device-pairing.schema.json",
       "status": "active",
-      "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (stage / finalize / resolve / code claim / status). See device-lifecycle.md §2.1.1."
+      "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (authenticated creation, resolve, code claim, approval and status). See device-lifecycle.md §2.1.1."
     },
     {
       "schema_id": "ak.schema.device_reanchor.v1",

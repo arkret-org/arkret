@@ -109,7 +109,7 @@ present 必须返回所有尚未被显式移除的条目，包括过期、未来
 
 request_digest 为完整请求 RFC8785 JCS 的 SHA-256。响应按请求前已独立确定的主体类别分为两个封闭形状（不得把公共 schema 的 `proof` 全局改为可选）：
 
-- **Human 本人固定原站 `self` 读取（`human_self_consent_current_read_response_body`）**：仅当客户端在请求前已据此核实认证原站、本人完整账号、原始注册 PCR、已接纳的 Human PCR 创世（固定 owning Station、代次 `0`）及未变化的本次会话与设备时，适用封闭的无 `proof` 最小结果（`governance_generation="0"`，不要求普通客户端执行 DID 历史解析）。此分支接受已认证原站通道提供当次读取的完整性，明确放弃在可信验签钥独立可得时发现响应单独被修改的能力；不得作为可转交凭证，**MUST NOT** 根据响应自报的 `generation=0`、缺签、解析失败或请求用途（如响铃）选择此分支。
+- **Human 本人固定原站 `self` 读取（`human_self_consent_current_read_response_body`）**：仅当客户端在请求前已据此核实认证原站、本人完整账号、原始注册 PCR、已接纳的 Human PCR 创世（固定 owning Station、代次 `0`）及未变化的本次会话与设备时，适用封闭的无 `proof` 最小结果（代次由原站创世固定为零，响应不携带代次）。客户端 MUST 在请求前依已验证主体类型锁定分支，核验 `request_digest`、`realm_id`、流头与时限。所有 Organization PCR（包含零代）及 peer 读取均必须验证 `proof` 与 `governance_generation`，缺任一项即拒绝。此分支接受已认证原站通道提供当次读取的完整性，明确放弃在可信验签钥独立可得时发现响应单独被修改的能力；不得作为可转交凭证，**MUST NOT** 根据响应自报的 `generation=0`、缺签、解析失败或请求用途（如响铃）选择此分支。
 - **Organization PCR `self` 读取与全部 `peer` 代理读取（`consent_current_read_response_body`）**：Organization 即使仍处代次 `0`、尚未交接也不适用 Human 例外；所有 Organization `self` 与全部 `ak.peer.consent.read.current.v1` 读取均 MUST 携带封闭 `proof: {verification_method, signature}`，直接签署原像，Ed25519 签名以无填充 Base64URL 表示。签名输入为 `UTF8("ak.consent.current_read.v1") || 0x0A || RFC8785_JCS(outcome仅去除proof)`，authority key／generation 从独立可信来源与权威链锚定。
 
 MUST 按[协议时间总表](../conformance/scalability-constraints.md)校验 `evaluated_at`、签发生命期、本机严格截止与请求起点至消费的单调耗时。签名读取使用 `ak.time_tolerance.consent_signed_read.v1`。Human 同站无独立证明的读取使用 `ak.time_tolerance.consent_human_read.v1`，只在原认证会话内消费。两个分支都须为本次随机数实时求值、在实际使用时再次核验并原子消费，超时或计时起点丢失必须以新 nonce 重读。

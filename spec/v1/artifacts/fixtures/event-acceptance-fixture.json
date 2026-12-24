@@ -727,21 +727,20 @@
         "authorization_ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
         "created_at": "2026-09-24T00:00:40.000Z",
         "payload": {
-          "transition": "deactivate",
           "expected_status": "active",
           "status_changed_at": "2026-09-24T00:00:40.000Z",
           "reason": "maintenance"
         },
-        "event_id": "ak:event:Aa8wU1lGeHOftDK75syzkjRmC-IybQFIM6HwsLhT_3WC",
+        "event_id": "ak:event:AesBCrUQW_d3j4wvGVN_Uhnb_xG88wJlSVBxnpe7KcL9",
         "producer_proof": {
           "verification_method": "did:web:fixture.example#producer",
           "created_at": "2026-09-24T00:00:40.000Z",
-          "signature": "Upns4Szn3zg6EvgUGL_iLlg1b12j1DH1XjAhdK5Cl-V6kcw6m9Rc5rKhMEcwqFcprT7pTS3P1Vg70mrQnqJCBw"
+          "signature": "1rSadiLLiCeVLt5VnSfldQpZAMRs61BxAJrzke3n2_s53dTytD0vwM088OBfDAl5LYDrzZS4sFlCoEw2sVp6Ag"
         }
       },
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:Aa8wU1lGeHOftDK75syzkjRmC-IybQFIM6HwsLhT_3WC",
-      "expected_signature": "Upns4Szn3zg6EvgUGL_iLlg1b12j1DH1XjAhdK5Cl-V6kcw6m9Rc5rKhMEcwqFcprT7pTS3P1Vg70mrQnqJCBw",
+      "expected_event_id": "ak:event:AesBCrUQW_d3j4wvGVN_Uhnb_xG88wJlSVBxnpe7KcL9",
+      "expected_signature": "1rSadiLLiCeVLt5VnSfldQpZAMRs61BxAJrzke3n2_s53dTytD0vwM088OBfDAl5LYDrzZS4sFlCoEw2sVp6Ag",
       "prestate": {
         "verified_authority": {
           "kind": "ak.agent.deactivate",
@@ -760,14 +759,14 @@
           "branch": "capability_gated",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:Aa8wU1lGeHOftDK75syzkjRmC-IybQFIM6HwsLhT_3WC",
+        "confirmed_event_id": "ak:event:AesBCrUQW_d3j4wvGVN_Uhnb_xG88wJlSVBxnpe7KcL9",
         "commits": {},
         "current": {
           "agent_status": "active"
         }
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:Aa8wU1lGeHOftDK75syzkjRmC-IybQFIM6HwsLhT_3WC",
+        "accepted_event_id": "ak:event:AesBCrUQW_d3j4wvGVN_Uhnb_xG88wJlSVBxnpe7KcL9",
         "owner": "typed_state_writer",
         "writes": [
           {
@@ -1186,21 +1185,19 @@
         "authorization_ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
         "created_at": "2026-09-24T00:00:40.000Z",
         "payload": {
-          "transition": "pause",
-          "expected_status": "active",
           "status_changed_at": "2026-09-24T00:00:40.000Z",
           "reason": "maintenance"
         },
-        "event_id": "ak:event:AfMy4DGIINDQVARtAHLoj91LCXjUdZUBY2NHPnRyb9W_",
+        "event_id": "ak:event:AWIXj0EZNrpF5Jl2_LjhtjPYthM2RL90VczW-CBPIo67",
         "producer_proof": {
           "verification_method": "did:web:fixture.example#producer",
           "created_at": "2026-09-24T00:00:40.000Z",
-          "signature": "tBWwmonixqof8HHHmu9sXAA60y0vHxCQ16x6hA7hqJI_sbsmHhH4Oul6VljsMeLdD4QMUOoHhs_9I0hCHC56Bg"
+          "signature": "hHyBR5gZ3xQZ-n5Ya3886fUQ_w5hw1ZDXekUgwhQkC0iwHStTZzJakNTuzEdQ6-Rh96iOxeh-eehUE3a5Z_KCQ"
         }
       },
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:AfMy4DGIINDQVARtAHLoj91LCXjUdZUBY2NHPnRyb9W_",
-      "expected_signature": "tBWwmonixqof8HHHmu9sXAA60y0vHxCQ16x6hA7hqJI_sbsmHhH4Oul6VljsMeLdD4QMUOoHhs_9I0hCHC56Bg",
+      "expected_event_id": "ak:event:AWIXj0EZNrpF5Jl2_LjhtjPYthM2RL90VczW-CBPIo67",
+      "expected_signature": "hHyBR5gZ3xQZ-n5Ya3886fUQ_w5hw1ZDXekUgwhQkC0iwHStTZzJakNTuzEdQ6-Rh96iOxeh-eehUE3a5Z_KCQ",
       "prestate": {
         "verified_authority": {
           "kind": "ak.agent.pause",
@@ -1219,14 +1216,14 @@
           "branch": "capability_gated",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:AfMy4DGIINDQVARtAHLoj91LCXjUdZUBY2NHPnRyb9W_",
+        "confirmed_event_id": "ak:event:AWIXj0EZNrpF5Jl2_LjhtjPYthM2RL90VczW-CBPIo67",
         "commits": {},
         "current": {
           "agent_status": "active"
         }
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:AfMy4DGIINDQVARtAHLoj91LCXjUdZUBY2NHPnRyb9W_",
+        "accepted_event_id": "ak:event:AWIXj0EZNrpF5Jl2_LjhtjPYthM2RL90VczW-CBPIo67",
         "owner": "typed_state_writer",
         "writes": [
           {
@@ -1384,20 +1381,18 @@
         "authorization_ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
         "created_at": "2026-09-24T00:00:50.000Z",
         "payload": {
-          "transition": "resume",
-          "expected_status": "paused",
           "status_changed_at": "2026-09-24T00:00:50.000Z"
         },
-        "event_id": "ak:event:AdVvxhoNfK9I6QoctbFpEzAQ0Sm-jagwvgsPHyVkxLKe",
+        "event_id": "ak:event:AVjDqN_8IE5FTyu0_M0gstNmUdyP5d8E4hTx0-Bu1C8W",
         "producer_proof": {
           "verification_method": "did:web:fixture.example#producer",
           "created_at": "2026-09-24T00:00:50.000Z",
-          "signature": "IZIeftBvEtbzJSaooxqNXyOMYPCnaS8c6Dv_EsoQrbfl1wexlkEbGI6BGU2qTzHpua3vCunculwe4t-4K5vPCQ"
+          "signature": "tfIalOsGR4qiBJ1WbCowkLYhiCjDjKCZTJVlwWGiIdZE43fx49tpuQ3e0pBtQ-sdB9047q7R3xKeDcFMn2jMDw"
         }
       },
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:AdVvxhoNfK9I6QoctbFpEzAQ0Sm-jagwvgsPHyVkxLKe",
-      "expected_signature": "IZIeftBvEtbzJSaooxqNXyOMYPCnaS8c6Dv_EsoQrbfl1wexlkEbGI6BGU2qTzHpua3vCunculwe4t-4K5vPCQ",
+      "expected_event_id": "ak:event:AVjDqN_8IE5FTyu0_M0gstNmUdyP5d8E4hTx0-Bu1C8W",
+      "expected_signature": "tfIalOsGR4qiBJ1WbCowkLYhiCjDjKCZTJVlwWGiIdZE43fx49tpuQ3e0pBtQ-sdB9047q7R3xKeDcFMn2jMDw",
       "prestate": {
         "verified_authority": {
           "kind": "ak.agent.resume",
@@ -1416,14 +1411,14 @@
           "branch": "capability_gated",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:AdVvxhoNfK9I6QoctbFpEzAQ0Sm-jagwvgsPHyVkxLKe",
+        "confirmed_event_id": "ak:event:AVjDqN_8IE5FTyu0_M0gstNmUdyP5d8E4hTx0-Bu1C8W",
         "commits": {},
         "current": {
           "agent_status": "paused"
         }
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:AdVvxhoNfK9I6QoctbFpEzAQ0Sm-jagwvgsPHyVkxLKe",
+        "accepted_event_id": "ak:event:AVjDqN_8IE5FTyu0_M0gstNmUdyP5d8E4hTx0-Bu1C8W",
         "owner": "typed_state_writer",
         "writes": [
           {

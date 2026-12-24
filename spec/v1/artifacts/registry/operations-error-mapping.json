@@ -1531,7 +1531,7 @@
       "operation_specific": [
         "invalid_ack_token"
       ],
-      "description": "No operation-specific error codes beyond the universal failure surface. Unknown / expired / cross-bound ack tokens map to param_invalid (reason invalid_ack_token) and MUST NOT delete any queued message.",
+      "description": "After authentication, static errors including non-increasing acknowledged_indices return 422 schema_violation without lookup. After lookup, unknown, expired, cross-bound tokens and out-of-page indices return 400 invalid_request with reason_code invalid_ack_token and zero writes. Both use fail_terminal_no_retry.",
       "codes": []
     },
     {
@@ -2301,12 +2301,9 @@
       "http_alias": "POST /_arkret/self/agent-action-requests/settle",
       "operation_specific": [
         "failed_precondition",
-        "duplicate_conflict",
-        "cas_conflict",
         "dependency_missing",
         "not_found",
-        "agent_request_already_approved",
-        "agent_request_terminal_closed"
+        "agent_request_not_expired"
       ],
       "codes": []
     },
@@ -2315,15 +2312,12 @@
       "http_alias": "POST /_arkret/peer/agent-action-requests/settle",
       "operation_specific": [
         "failed_precondition",
-        "duplicate_conflict",
         "http_signature_invalid",
         "http_signature_required",
         "signature_window_invalid",
-        "cas_conflict",
         "dependency_missing",
         "not_found",
-        "agent_request_already_approved",
-        "agent_request_terminal_closed"
+        "agent_request_not_expired"
       ],
       "codes": []
     }
@@ -2598,64 +2592,37 @@
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
-      "error_code": "duplicate_conflict",
-      "reason_code": null,
+      "error_code": "failed_precondition",
+      "reason_code": "agent_request_not_expired",
       "visible_discriminator_fields": {},
       "request_inputs": [
-        "attestation"
+        "agent_id",
+        "request_id"
       ],
-      "response_required": [],
+      "response_required": [
+        "retry_after_ms"
+      ],
       "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "fail_terminal_no_retry"
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "retry_exact_backoff"
     },
     {
       "operation_id": "ak.peer.agent.action_request.command.settle.v1",
       "auth_branch": "http_signature",
       "client_selected_auth_mode": "http_signature",
       "status_context": "default",
-      "error_code": "duplicate_conflict",
-      "reason_code": null,
+      "error_code": "failed_precondition",
+      "reason_code": "agent_request_not_expired",
       "visible_discriminator_fields": {},
       "request_inputs": [
         "attestation"
       ],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "fail_terminal_no_retry"
-    },
-    {
-      "operation_id": "ak.self.agent.action_request.command.settle.v1",
-      "auth_branch": "session_grant",
-      "client_selected_auth_mode": "session_grant",
-      "status_context": "default",
-      "error_code": "duplicate_conflict",
-      "reason_code": "agent_request_already_approved",
-      "visible_discriminator_fields": {},
-      "request_inputs": [
-        "attestation"
+      "response_required": [
+        "retry_after_ms"
       ],
-      "response_required": [],
       "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "fail_terminal_no_retry"
-    },
-    {
-      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "duplicate_conflict",
-      "reason_code": "agent_request_already_approved",
-      "visible_discriminator_fields": {},
-      "request_inputs": [
-        "attestation"
-      ],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "fail_terminal_no_retry"
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "retry_exact_backoff"
     },
     {
       "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
@@ -2868,38 +2835,6 @@
         "current_entry"
       ],
       "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_conflict_response_body",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "resync_state_and_rebase"
-    },
-    {
-      "operation_id": "ak.self.agent.action_request.command.settle.v1",
-      "auth_branch": "session_grant",
-      "client_selected_auth_mode": "session_grant",
-      "status_context": "default",
-      "error_code": "cas_conflict",
-      "reason_code": null,
-      "visible_discriminator_fields": {},
-      "request_inputs": [
-        "attestation"
-      ],
-      "response_required": [],
-      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/4",
-      "max_automatic_resubmissions": 0,
-      "recovery_class": "resync_state_and_rebase"
-    },
-    {
-      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
-      "auth_branch": "service_signature",
-      "client_selected_auth_mode": "service_signature",
-      "status_context": "default",
-      "error_code": "cas_conflict",
-      "reason_code": null,
-      "visible_discriminator_fields": {},
-      "request_inputs": [
-        "attestation"
-      ],
-      "response_required": [],
-      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/4",
       "max_automatic_resubmissions": 0,
       "recovery_class": "resync_state_and_rebase"
     }

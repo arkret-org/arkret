@@ -1123,7 +1123,7 @@
               }
             },
             "value_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
-            "notes": "authz/constraint-schema.md section 9.2.6. Present iff payload.request_id is present (accompanied by a verified HomeRequestDescriptorAttestation supplying request_event_id); direct pre-authored Event confirmations without payload.request_id write only agent_action_approval. Expired unsettled requests may also be closed into closed_expired via ak.{self,peer}.agent.action_request.command.settle.v1."
+            "notes": "authz/constraint-schema.md section 9.2.6. Present iff payload.request_id is present (accompanied by a verified HomeRequestAttestation and matching HomeRequestDescriptor supplying request_event_id); direct pre-authored Event confirmations without payload.request_id write only agent_action_approval. Expired unsettled requests may also be closed into closed_expired via ak.{self,peer}.agent.action_request.command.settle.v1."
           }
         ]
       },
@@ -3330,21 +3330,11 @@
             },
             "state_projection": {
               "kind": "set",
-              "value_projection": {
-                "kind": "object",
-                "members": [
-                  {
-                    "name": "binding_event_id",
-                    "envelope_field": "event_id"
-                  },
-                  {
-                    "name": "binding",
-                    "derivation": "direct_conversation_binding_facts"
-                  }
-                ]
+              "value": {
+                "derivation": "direct_conversation_binding_facts"
               }
             },
-            "value_schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
+            "value_schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts",
             "notes": "Only for the first winning Commit establishing the exact authorized founding pair. Derive pair_key and immutable facts from the original accepted founding unit and this Event; see contact-and-direct-conversation section 8.3."
           }
         ],
@@ -5824,13 +5814,13 @@
             "state_projection": {
               "kind": "transition",
               "from": {
-                "field": "payload.expected_status"
+                "const": "active"
               },
               "to": {
                 "const": "paused"
               }
             },
-            "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as active to paused. from is read from payload.expected_status, which agent_pause_payload pins to the const active, rather than restated here: a hand-copied constant beside the schema that already closes it is the drift this array exists to prevent. to cannot be read from payload.transition, whose const is the verb pause, not the state name. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+            "notes": "The signed Event kind fixes both lifecycle states. Compare the current Agent status atomically before applying the transition."
           }
         ],
         "id_source": "not_an_object_id",
@@ -5880,13 +5870,13 @@
             "state_projection": {
               "kind": "transition",
               "from": {
-                "field": "payload.expected_status"
+                "const": "paused"
               },
               "to": {
                 "const": "active"
               }
             },
-            "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, requiring the Agent PCR, current controller write authority, nonterminal Agent and valid controller/accountability parent gate. Child authority and Realm readiness are checked at action time only. from is read from payload.expected_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+            "notes": "The signed Event kind fixes both lifecycle states. Compare the current Agent status atomically before applying the transition."
           }
         ],
         "id_source": "not_an_object_id",
@@ -9924,7 +9914,7 @@
         "schema_id": "ak.schema.applet_install_plan.v1",
         "file": "schemas/applet-install-plan.schema.json",
         "status": "active",
-        "description": "Canonical Applet InstallPlan nested in the Station-signed authoring request and recomputed by install commit before admission. plan_digest is calculated over this object with plan_digest omitted."
+        "description": "Closed Applet InstallPlan returned as the sole preview member. Clients hash the complete JCS plan for the commit request and the Station recomputes it under the admission lock."
       },
       {
         "schema_id": "ak.schema.applet_managed_actor_authoring_request.v1",
@@ -10220,7 +10210,7 @@
         "schema_id": "ak.schema.device_pairing_operations.v1",
         "file": "schemas/device-pairing.schema.json",
         "status": "active",
-        "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (stage / finalize / resolve / code claim / status). See device-lifecycle.md §2.1.1."
+        "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (authenticated creation, resolve, code claim, approval and status). See device-lifecycle.md §2.1.1."
       },
       {
         "schema_id": "ak.schema.device_reanchor.v1",
@@ -11946,14 +11936,6 @@
         "content_addressed": true,
         "storage_recommendation": "Store the 32-byte receipt-claims digest or the complete typed content-addressed identifier.",
         "description": "Content-addressed OrganizationRegistrationReceipt identifier. The lowercase hexadecimal suffix MUST equal SHA-256(canonical_json(receipt_claims)), where receipt_claims is exactly the receipt object with registration_receipt_id and proof both omitted; it is the same content-addressed family as service_registration_receipt and MUST NOT be reused as a Realm capability, membership, governance-Station designation or service delegation."
-      },
-      {
-        "kind": "plan",
-        "wire_form": "ak:plan:<base64url>",
-        "payload_pattern": "[A-Za-z0-9_-]+",
-        "status": "active",
-        "storage_recommendation": "Store as an opaque install-plan token; do not parse it as UUIDv7.",
-        "description": "Applet install-plan identifier. The suffix is an opaque non-empty base64url token."
       },
       {
         "kind": "pseudonym",
@@ -19800,13 +19782,13 @@
       {
         "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
         "http": "POST /_arkret/gate/account/device-pairings/approve",
-        "notes": "The Station TCB owns one pairing ledger. Durable terminal exact replay is keyed by pairing request id, approving AccountId/device and canonical request digest and returns the same Event, unique StreamCommit and accepted outcome without a second Event or stage consumption; same identity with changed intent conflicts. On first valid intent the TCB validates current device authority, admits the byte-exact authorize_event once, consumes pending/code once and stores the byte-identical client outcome. A retained request consumes one unit of its service-private ten-failure budget when code, approving AccountId/device, transcript, signature, proof/staged material or ready_for_claim state is invalid; the tenth failure atomically expires an otherwise pending record. Incomplete admission is exempt from ordinary TTL cleanup, failure counting and later finalize supersession, and only the same pair_device intent may resume. Exact terminal replay never counts, and authorized or durable terminal state is never rewritten. Internal transactions, journals, outboxes, RPCs and recovery states are implementation details rather than canonical operations or wire members.",
+        "notes": "The Account Authority owns the pairing ledger. Short-code approval requires claim_request_id matching the winning claim key. Direct approval omits it and requires an unclaimed record. Durable terminal exact replay is keyed by pairing request id, approving AccountId/device and canonical request digest and returns the same Event, unique StreamCommit and accepted outcome without a second Event or code consumption; same identity with changed intent conflicts. On first valid intent the Account Authority validates current device authority, admits the byte-exact authorize_event once, consumes pending/code once and stores the byte-identical client outcome. A retained request consumes one unit of its service-private ten-failure budget when code, approving AccountId/device, transcript, signature, proof/frozen material or ready_for_claim state is invalid; the tenth failure atomically expires an otherwise pending record. Incomplete admission is exempt from ordinary TTL cleanup, failure counting and replacement by later creation, and only the same pair_device intent may resume. Exact terminal replay never counts, and authorized or durable terminal state is never rewritten. Internal transactions, journals, outboxes, RPCs and recovery states are implementation details rather than canonical operations or wire members.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "canonical_hash",
         "retry_safe": true,
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body",
-        "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/account_device_pair_response_body",
+        "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/account_device_pair_request_body",
+        "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/account_device_pair_response_body",
         "durable_effect": {
           "kind": "event_log",
           "event_kinds": [
@@ -20268,7 +20250,7 @@
       {
         "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
         "http": "POST /_arkret/gate/account/device-pairings/claim-code",
-        "notes": "Authenticated retrieval of one pending pairing request by its normalized eight-character code, so a desktop browser with no camera can join a device by typing the code shown on the new device (device-lifecycle.md 2.1.1). The caller is a current accepted, non-pending-revocation device of an exact AccountId and the code is the whole input; it MUST be sent in the JSON body, never in URL path or query string. Before locating any code, the Account Authority MUST verify an active Standard human SessionGrant plus exact HTTP DPoP/JTI, apply the caller-device/AccountId/service transport buckets, and obtain a fresh matching private current-device decision using both expected selectors from the signed device_binding. SessionGrant is only a selector source, never the current-state authority. Any non-allow, unavailable, mismatched or expired gate result fails closed before pairing lookup and consumes no per-request failure budget, with behavior independent of whether the submitted code exists. The service returns the resolved bootstrap and the byte-equivalent target proof only when the code then hits a unique unexpired ready_for_claim unconsumed request in the Account Authority's single gate-side pending ledger whose signed account_id and gate audience equal the caller's own account, and when proof, staged key, request id, code and transcript digest all agree. Unknown, wrong, expired, superseded, cross-account, not yet finalized and already consumed codes MUST all return the same not_found, so an error shape never says whether a code exists or which account it belongs to. The response carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing: the accepted device still has to review it and sign ak.device.authorize. A code that cannot locate an exact retained request creates no per-request counter row; once it does locate one, an AccountId/gate/proof/staged-material or usable-state failure counts against the Account Authority's service-private ledger keyed by device_pairing_request_id. Attempts one through nine keep pending state unchanged; the tenth atomically expires and consumes it without changing the uniform not_found response. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations. Freeze the authenticated device, account and exact code on the first claim. A retry must reference the same pending request even after code reuse. Recheck authorization and expiry before disclosure. Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
+        "notes": "Authenticated retrieval of one pending pairing request by its normalized eight-character code, so a desktop browser with no camera can join a device by typing the code shown on the new device (device-lifecycle.md 2.1.1). The caller is a current accepted, non-pending-revocation device of an exact AccountId and the code is the whole input; it MUST be sent in the JSON body, never in URL path or query string. Before locating any code, the Account Authority MUST verify an active Standard human SessionGrant plus exact HTTP DPoP/JTI, apply the caller-device/AccountId/service transport buckets, and obtain a fresh matching private current-device decision using both expected selectors from the signed device_binding. SessionGrant is only a selector source, never the current-state authority. Any non-allow, unavailable, mismatched or expired gate result fails closed before pairing lookup and consumes no per-request failure budget, with behavior independent of whether the submitted code exists. The service returns the resolved bootstrap and the byte-equivalent target proof only when the code then hits a unique unexpired ready_for_claim unconsumed request in the Account Authority's single gate-side pending ledger whose signed account_id and gate audience equal the caller's own account, and when proof, derived key, request id, code and transcript digest all agree. Unknown, wrong, expired, superseded, cross-account and already consumed codes MUST all return the same not_found, so an error shape never says whether a code exists or which account it belongs to. The response carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing: the accepted device still has to review it and sign ak.device.authorize. A code that cannot locate an exact retained request creates no per-request counter row; once it does locate one, an AccountId/gate/proof/frozen-material or usable-state failure counts against the Account Authority's service-private ledger keyed by device_pairing_request_id. Attempts one through nine keep pending state unchanged; the tenth atomically expires and consumes it without changing the uniform not_found response. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations. Freeze the authenticated device, account and exact code on the first claim. A retry must reference the same pending request even after code reuse. Recheck authorization and expiry before disclosure. Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_code_claim_request_body",
@@ -20297,7 +20279,7 @@
             "notes": "The caller MUST be a current accepted, non-pending-revocation device of an exact AccountId. The pairing code is the whole input and MUST stay in the JSON body, never in URL path or query string, so it never reaches an access log or an analytics event."
           },
           "summary": "Claim one pending pairing request by its eight-character code.",
-          "description": "Lets an already authorized device find the exact pending pairing\nrequest behind the code shown on a new device, so a desktop browser with\nno camera can complete a join by typing eight characters.\n\nA result is returned only when the code hits a unique unexpired\nready_for_claim unconsumed request whose signed account_id and gate\naudience equal the caller account, and when proof, staged key, request id,\ncode and transcript digest all agree. Unknown, wrong, expired,\ncross-account, not yet finalized and already consumed codes all return the\nsame not_found, so no error shape says whether a code exists or which\naccount it belongs to.\n\nThe response carries the bootstrap and the byte-equivalent target proof\nneeded for local verification, and no private key, session credential,\nrecovery material, or information about any other device of the account.\nClaiming retrieves a request and grants nothing: an accepted device still\nreviews it and signs ak.device.authorize. Calls are rate limited per\ncaller device, per AccountId and per service, and a request locks out\nafter its cumulative failure budget.\n Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
+          "description": "Lets an already authorized device find the exact pending pairing\nrequest behind the code shown on a new device, so a desktop browser with\nno camera can complete a join by typing eight characters.\n\nA result is returned only when the code hits a unique unexpired\nready_for_claim unconsumed request whose signed account_id and gate\naudience equal the caller account, and when proof, derived key, request id,\ncode and transcript digest all agree. Unknown, wrong, expired,\ncross-account and already consumed codes all return the\nsame not_found, so no error shape says whether a code exists or which\naccount it belongs to.\n\nThe response carries the bootstrap and the byte-equivalent target proof and candidate PoP\nneeded for local verification, and no private key, session credential,\nrecovery material, or information about any other device of the account.\nClaiming retrieves a request and grants nothing: an accepted device still\nreviews it and signs ak.device.authorize. Calls are rate limited per\ncaller device, per AccountId and per service, and a request locks out\nafter its cumulative failure budget.\n Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
           "responses": {
             "200": {
               "description": "Resolved pending pairing request for the caller account.",
@@ -20435,7 +20417,7 @@
       {
         "operation_id": "ak.open.device_pairing.read.resolve.v1",
         "http": "POST /_arkret/open/device-pairings/resolve",
-        "notes": "Resolves a device-pairing short-link token carried out-of-band, usually as a URL fragment in a QR/link. The pairing token MUST be sent in the JSON body, never in URL path or query string; the response is the DevicePairingBootstrap. The bootstrap carries only server-minted challenge material: it does not carry the challenge proof, the target attestation, or the hpke_key and algorithms that attestation signs, and those MUST NOT be mirrored here. Only a record that has already been finalized to ready_for_claim can be resolved; resolve MUST return a uniform not_found for unknown id, pairing_code mismatch, expiry, or a record that is not ready_for_claim so the failing condition is not enumerable. Authorization is unchanged: the returned bootstrap is only consumed by an authenticated device that has independently verified the out-of-band challenge proof and target attestation before driving ak.gate.account.device_pairing.command.approve.v1. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations.",
+        "notes": "Resolves a device-pairing short-link token carried out-of-band, usually as a URL fragment in a QR/link. The pairing token MUST be sent in the JSON body, never in URL path or query string; the response is the DevicePairingBootstrap. The bootstrap carries only server-minted challenge material: it does not carry the challenge proof, the target attestation, or the hpke_key and algorithms that attestation signs, and those MUST NOT be mirrored here. Only a record that is in ready_for_claim can be resolved; resolve MUST return a uniform not_found for unknown id, pairing_code mismatch, expiry, or a record that is not ready_for_claim so the failing condition is not enumerable. Authorization is unchanged: the returned bootstrap is only consumed by an authenticated device that has independently verified the out-of-band challenge proof and target attestation before driving ak.gate.account.device_pairing.command.approve.v1. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_request_body",
@@ -20454,7 +20436,7 @@
             "proof_in_body": true
           },
           "summary": "Resolve a device-pairing short-link token.",
-          "description": "Resolves an out-of-band device-pairing token into a\nDevicePairingBootstrap. The token is sent in the JSON body; QR/link\nhandoff SHOULD carry it in the URL fragment so HTTP servers, proxies,\nand Referer logs do not receive the token in path or query string.\nThe bootstrap carries only server-minted challenge material: never the\nchallenge proof, never the target attestation, and never the hpke_key\nand algorithms that attestation signs.\nOnly a record already finalized to ready_for_claim and not protected by\na pair_device admission fence can be resolved.\nUnknown id, pairing_code mismatch, expiry, or a record that is not\nready_for_claim all return an indistinguishable not_found.\n",
+          "description": "Resolves an out-of-band device-pairing token into a\nDevicePairingBootstrap. The token is sent in the JSON body; QR/link\nhandoff SHOULD carry it in the URL fragment so HTTP servers, proxies,\nand Referer logs do not receive the token in path or query string.\nThe bootstrap carries only server-minted challenge material: never the\nchallenge proof, never the target attestation, and never the hpke_key\nand algorithms that attestation signs.\nOnly a record in ready_for_claim and not protected by\na pair_device admission fence can be resolved.\nUnknown id, pairing_code mismatch, expiry, or a record that is not\nready_for_claim all return an indistinguishable not_found.\n",
           "requestBody": {
             "required": true,
             "content": {
@@ -20490,7 +20472,7 @@
             "public_metadata": false,
             "proof_in_body": true
           },
-          "summary": "Poll the authorization status of a staged device-pairing record.",
+          "summary": "Poll the authorization status of a device-pairing record.",
           "description": "Only the exact request credential may read its state. Indistinguishable not_found for hidden, invalid or incomplete admission. Never disclose account identity, private proof or internal recovery progress.",
           "requestBody": {
             "required": true,
@@ -26959,7 +26941,7 @@
       {
         "operation_id": "ak.self.device_messages.command.ack.v1",
         "http": "POST /_arkret/self/device-messages/ack",
-        "notes": "Explicit, cumulative, monotonic recipient-delivery acknowledgement for one authenticated human-device or Agent-runtime endpoint (client-sync.md §10.1). The token covers one ordered queue containing both DeviceMessageEnvelope and MlsWelcomeDelivery branches; only this operation prunes it. Account stream and list cursors are read-only. Tokens freeze this continuation chain's actual output identities on issue. Apply their union monotonically; already confirmed or invalidated identities count zero. Never recompute coverage from the current watermark. Confirmation retries never return new Welcome ciphertext or bypass the delivery gate. Unknown / expired / cross-bound tokens are rejected with param_invalid (reason invalid_ack_token) without deleting anything. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Realm Bot or managed bridge gateway queues contain only MLS Welcome deliveries; DeviceMessage is forbidden and MUST NOT be processed or acknowledged. Ordinary Account and Agent behavior is unchanged.",
+        "notes": "One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original continuation cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal. Select only verified and durably processed entries of this token's page using acknowledged_indices, in strictly increasing zero-based original order. Reject malformed selections before token lookup with 422 schema_violation. Unknown, expired, cross-bound tokens or indices outside the actual page reject the whole batch with 400 invalid_request and reason invalid_ack_token. Each selected nonterminal item is delivered and releases capacity exactly once. Each selected terminal item contributes zero, including on retry. Partial selections leave the token live. No Idempotency-Key, cursor advancement, ciphertext disclosure or implicit prefix. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow MLS Welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "protocol_sequence",
@@ -26991,7 +26973,7 @@
             }
           ],
           "summary": "Explicit to-device delivery acknowledgement.",
-          "description": "Cumulative, monotonic, naturally idempotent acknowledgement bound to the\nauthenticated (principal, device). Prunes delivered messages up to and\nincluding the token's queue position. Stream cursor advancement never\ndeletes queued messages (client-sync.md §10.1). Unknown / expired /\ncross-bound tokens return `param_invalid` (reason `invalid_ack_token`)\nwithout deleting anything.\n",
+          "description": "Select only verified and durably processed entries of this token's page using acknowledged_indices, in strictly increasing zero-based original order. Reject malformed selections before token lookup with 422 schema_violation. Unknown, expired, cross-bound tokens or indices outside the actual page reject the whole batch with 400 invalid_request and reason_code invalid_ack_token. Each selected nonterminal item is delivered and releases capacity exactly once. Each selected terminal item contributes zero, including on retry. Partial selections leave the token live. No Idempotency-Key, cursor advancement, ciphertext disclosure or implicit prefix.",
           "requestBody": {
             "required": true,
             "content": {
@@ -27002,7 +26984,7 @@
           },
           "responses": {
             "200": {
-              "description": "Acknowledgement accepted (including older-token no-op)",
+              "description": "Number newly delivered by this selection. Exact retry while valid returns zero.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -27069,7 +27051,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
-        "notes": "Reads the authenticated recipient endpoint's single ordered private queue. Each deliveries[] item is a closed device_message or mls_welcome branch; both use one visible delivery order, a read-only continuation and exact cumulative ACK. Deferred Welcomes retain capacity and do not block healthy Realms or DeviceMessages. Restore in original Realm order beyond issued read frontiers. Invalidated Welcomes release capacity and remain terminal on replay. Every actual output of mls_welcome ciphertext across account delta, list pull and continuation runs the same home-Station delivery gate for both Human devices and Agent runtimes: local exact session/endpoint authorization plus the anchored local verified Realm replica cut (current effective membership, Welcome Commit in the current join generation, and for owned Agents the controller membership and replicated Agent delivery policy), obeying the symmetric G-to-H replication propagation boundary without per-read remote governor RPC. Leave/ban and rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction so cumulative ACK stays intact. Human devices may also receive these items in account delta; Agent runtimes use their own current authorized endpoint and MUST NOT borrow a controller/device queue. See client-sync.md §10. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Realm Bot or managed bridge gateway queues contain only mls_welcome deliveries; device_message is forbidden and MUST NOT be processed or acknowledged. Ordinary Account and Agent behavior is unchanged.",
+        "notes": "Reads the authenticated recipient endpoint's single ordered private queue. Each deliveries[] item is a closed device_message or mls_welcome branch; both use one visible delivery order, a read-only continuation and explicit per-page acknowledgement. Deferred Welcomes retain capacity and do not block healthy Realms or DeviceMessages. Restore in original Realm order beyond issued read frontiers. Invalidated Welcomes release capacity and remain terminal on replay. Every actual output of mls_welcome ciphertext across account delta, list pull and continuation runs the same home-Station delivery gate for both Human devices and Agent runtimes: local exact session/endpoint authorization plus the anchored local verified Realm replica cut (current effective membership, Welcome Commit in the current join generation, and for owned Agents the controller membership and replicated Agent delivery policy), obeying the symmetric G-to-H replication propagation boundary without per-read remote governor RPC. Leave/ban and rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction without changing frozen page mappings. Human devices may also receive these items in account delta; Agent runtimes use their own current authorized endpoint and MUST NOT borrow a controller/device queue. See client-sync.md §10. One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original next_cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow mls_welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -27127,7 +27109,7 @@
           "pagination_mode": "cursor_queue_window",
           "handle_purpose": "Advance visible read progress over retained to-device deliveries without implicitly acknowledging unconfirmed items.",
           "frozen_scope": "Authenticated recipient device queue scoped to the caller session and ordered delivery sequence.",
-          "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 acknowledgement_token only; page advancement never deletes unacknowledged items.",
+          "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 with acknowledgement_token and acknowledged_indices for the original page only. Read cursors never acknowledge.",
           "failure_recovery_action": "reset_cursor_to_earliest_unacknowledged_delivery"
         }
       },
@@ -30296,12 +30278,12 @@
       {
         "operation_id": "ak.self.agent.action_request.command.settle.v1",
         "http": "POST /_arkret/self/agent-action-requests/settle",
-        "notes": "Return the existing terminal decision or close an expired action request.",
+        "notes": "Resolve the controller-scoped Home request and reconcile against exact governor state.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "idempotency_mechanism": "object_id",
         "retry_safe": true,
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/self_agent_action_request_settle_request_body",
         "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
         "durable_effect": {
           "kind": "none",
@@ -30315,8 +30297,8 @@
               "DpopProof": []
             }
           ],
-          "summary": "Return the existing terminal decision or close an expired action request.",
-          "description": "Return the existing terminal decision or close an expired action request.",
+          "summary": "Resolve the controller-scoped Home request and reconcile against exact governor state.",
+          "description": "Resolve the controller-scoped Home request and reconcile against exact governor state.",
           "requestBody": {
             "required": true,
             "content": {
@@ -30327,7 +30309,7 @@
           },
           "responses": {
             "200": {
-              "description": "Return the existing terminal decision or close an expired action request.",
+              "description": "Original write-once terminal decision.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -30340,12 +30322,12 @@
       {
         "operation_id": "ak.peer.agent.action_request.command.settle.v1",
         "http": "POST /_arkret/peer/agent-action-requests/settle",
-        "notes": "Return the existing terminal decision or close an expired action request.",
+        "notes": "Authenticate the Home attestation and return the original terminal decision or atomically close an expired request.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "idempotency_mechanism": "object_id",
         "retry_safe": true,
-        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/peer_agent_action_request_settle_request_body",
         "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
         "durable_effect": {
           "kind": "none",
@@ -30363,8 +30345,8 @@
               "ContentDigest": []
             }
           ],
-          "summary": "Return the existing terminal decision or close an expired action request.",
-          "description": "Return the existing terminal decision or close an expired action request.",
+          "summary": "Authenticate the Home attestation and return the original terminal decision or atomically close an expired request.",
+          "description": "Authenticate the Home attestation and return the original terminal decision or atomically close an expired request.",
           "requestBody": {
             "required": true,
             "content": {
@@ -30375,7 +30357,7 @@
           },
           "responses": {
             "200": {
-              "description": "Return the existing terminal decision or close an expired action request.",
+              "description": "Original write-once terminal decision.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -31902,6 +31884,15 @@
       "ak.self.recovery_session.resource.get.v1",
       "ak.self.security_transaction.command.create.v1",
       "ak.self.security_transaction.resource.get.v1"
+    ],
+    "account_handoff_grant_operations": [
+      "ak.gate.account.read.onboarding.v1",
+      "ak.gate.account.identity_creation.command.abandon.v1",
+      "ak.gate.account.command.register.v1",
+      "ak.gate.account.device_pairing.command.create.v1",
+      "ak.gate.account.session_grant.command.issue.v1",
+      "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "ak.gate.account.erasure_request.command.create.v1"
     ]
   },
   "calendar_timezone_registry": {
@@ -34550,7 +34541,7 @@
           "AccountHandoffAuth": {
             "type": "http",
             "scheme": "DPoP",
-            "description": "Opaque, short-lived account-authentication handoff returned by\nak.gate.account.authentication_handoff.exchange.create.v1. The Authorization scheme on\nthe wire is `DPoP`, not `Bearer`, and the credential MUST co-occur with\nDpopProof whose key thumbprint matches the handoff's cnf.jkt. It is not\nak.session.grant and is accepted only by the three operations listed in\nAccountHandoffResponseBody.allowed_operations.\n"
+            "description": "Opaque, short-lived account-authentication handoff returned by\nak.gate.account.authentication_handoff.exchange.create.v1. The Authorization scheme on\nthe wire is `DPoP`, not `Bearer`, and the credential MUST co-occur with\nDpopProof whose key thumbprint matches the handoff's cnf.jkt. It is not\nak.session.grant and is accepted only by the seven operations in the closed\naccount_handoff_grant_operations registry, subject to current binding, freshness and holder checks.\n"
           },
           "HttpMessageSignature": {
             "type": "apiKey",
@@ -34659,10 +34650,10 @@
             "openapi_reference": "../schemas/account-data-operations.schema.json#/$defs/account_data_page"
           },
           "AccountDevicePairRequestBody": {
-            "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body"
+            "openapi_reference": "../schemas/device-pairing.schema.json#/$defs/account_device_pair_request_body"
           },
           "AccountDevicePairResponseBody": {
-            "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/account_device_pair_response_body"
+            "openapi_reference": "../schemas/device-pairing.schema.json#/$defs/account_device_pair_response_body"
           },
           "AccountHandoffRequestBody": {
             "openapi_reference": "../schemas/account-operations.schema.json#/$defs/account_handoff_request_body"

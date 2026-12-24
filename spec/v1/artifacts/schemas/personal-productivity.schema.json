@@ -93,9 +93,6 @@
         "candidate_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "candidate_message_id": {
-          "$ref": "./common-ids.schema.json#/$defs/message_id"
-        },
         "updated_hlc": {
           "$ref": "#/$defs/hlc"
         }
@@ -115,23 +112,13 @@
           },
           "then": {
             "required": [
-              "candidate_event_id",
-              "candidate_message_id"
+              "candidate_event_id"
             ]
           },
           "else": {
             "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "candidate_event_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "candidate_message_id"
-                  ]
-                }
+              "required": [
+                "candidate_event_id"
               ]
             }
           }

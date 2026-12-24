@@ -29,7 +29,7 @@ def dispatch_terminal_intent(s, intent, device="", authorized=True, mutate=False
     if not authorized:
         if mutate == "leak unauthorized terminal":
             return 200, s.winner, s._replace(violation="unauthorized_terminal_disclosure")
-        return 403, "forbidden", s
+        return 404, "not_found", s
     if intent in ("read_exact", "settle"):
         if intent == "settle" and (mutate is True or mutate == "overwrite winner on settle") and s.winner in ("A", "B"):
             return 200, "closed_expired", s._replace(winner="closed_expired", violation="overwrote_approved_winner")
@@ -46,7 +46,7 @@ def dispatch_terminal_intent(s, intent, device="", authorized=True, mutate=False
                 return 200, f"approved_{device}", s._replace(
                     winner=device, violation="late_approve_overwrote_expired"
                 )
-            return 409, "request_closed_expired", s
+            return 409, "agent_request_terminal_closed", s
     raise ValueError(f"unexpected terminal dispatch: intent={intent!r}, winner={s.winner!r}")
 
 
@@ -56,7 +56,7 @@ def edges(s, mutate=False):
     if not s.switched:
         yield "transfer", s._replace(switched=True)
 
-    # Request-bound approval must match H-signed HomeRequestDescriptorAttestation (request_id <-> request_event_id);
+    # Request-bound approval must match H-signed HomeRequestAttestation and descriptor digest (request_id <-> request_event_id);
     # missing attestation or swapped request_id must be rejected without downgrading to direct confirm.
     if mutate == "accept swapped request" and not s.winner:
         yield "swapped request", s._replace(winner="A", violation="swapped_request_id_accepted")

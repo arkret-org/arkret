@@ -17,6 +17,7 @@ SCHEMA_NAMES = (
     "principal-operations.schema.json",
     "contact-operations.schema.json",
     "agent-operations.schema.json",
+    "device-pairing.schema.json",
     "agent-membership-cascade.schema.json",
     "account-data-encrypted-value.schema.json",
     "key-backup.schema.json",
@@ -78,7 +79,7 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
             pair = schema["$defs"]["account_device_pair_request_body"]
             pair["properties"]["device_signature"] = {"type": "object"}
 
-        errors = self._lint("agent-operations.schema.json", mutate)
+        errors = self._lint("device-pairing.schema.json", mutate)
         self.assertTrue(any("device pair commit duplicates" in error for error in errors), errors)
 
     def test_contact_draft_kind_specialization_fails(self) -> None:

@@ -224,7 +224,7 @@ Service安装与managed主体创建 **MUST** 分离。安装只在一项exact ef
 registration不携bot_actor_id或applet_actor_id。一个 Applet 可管理多个 Bot 和轻量 Ghost，也可以不管理任何主体。inventory 从已接纳的创建原件和当前管理关系派生；
 新增主体不改变Service registration epoch。
 
-preview 使用 `ak.self.applet.install.read.preview.v1`，输入 `applet_package` 与闭合未签名的管理员安装意图 `install_intent`（固定目标 Realm、Applet、Service、范围、授权主体、资源、动作、约束、签发时间、权威引用、`expected_registration_epoch` 与独立校验的 `expected_commit_id`，签名前即可看见精确影响，无需先预签管理员 Event），返回 canonical `InstallPlan`（使用闭合的 `planned_registration_projection` 保留预期 epoch 而省略仅提交时才携带的 `registration_epoch_evidence` 与管理员签名字节；先由不含 ID 与摘要的计划确定 `plan_id`，再含 ID、仅去 `plan_digest` 求稳定摘要；只披露当前治理站可证、有权披露且确实共用同一登记的失效影响，当前有效范围仅 Realm，若无共同依赖则为空）。
+preview 使用 `ak.self.applet.install.read.preview.v1`，输入 `applet_package` 与闭合未签名的管理员安装意图 `install_intent`（固定目标 Realm、Applet、Service、范围、授权主体、资源、动作、约束、签发时间、权威引用、`expected_registration_epoch` 与独立校验的 `expected_commit_id`，签名前即可看见精确影响，无需先预签管理员 Event），返回 canonical `InstallPlan`（使用闭合的 `planned_registration_projection` 保留预期 epoch 而省略仅提交时才携带的 `registration_epoch_evidence` 与管理员签名字节；成功体仅含 `{plan}`，不回显摘要；只披露当前治理站可证、有权披露且确实共用同一登记的失效影响，当前有效范围仅 Realm，若无共同依赖则为空）。
 InstallPlan 的 `approved_scopes[].constraints` 是对应 scope 的 canonical `GrantConstraint[]`；预览、摘要和提交 MUST 保留每项原始约束，不得提升为未限定 scope 的根字段或跨 scope 合并。`planned_events[]` 仅携带已登记 durable `event_kind` 与其对应计划投影或 payload 的闭合联合，不是已签名的 `event_submission`，不得带 envelope、proof 或 HTTP 元数据。
 
 安装意图的 `expected_registration_epoch` 必填，采用 `sha256_digest`。首次安装也须提交摘要，逐字匹配包、计划和提交时使用登记证据独立重算的安全版本。禁止将其转为十进制、截断或以包摘要替代。独立的 `expected_commit_id` 不得省略，显式 null 仅断言无当前登记，更新须精确匹配登记的 StreamCommitId。预览检查两项条件，接纳事务重新检查。任何不符均零写入拒绝。
@@ -233,7 +233,7 @@ InstallPlan 的 `approved_scopes[].constraints` 是对应 scope 的 canonical `G
 
 1. 对每项输入生成恰好一个 `ak.capability.grant` 和一个 `scope_grant`。授权的唯一资源为 `{"kind":"realm","realm_id":effective_scope.realm_id}`，主体为 `ActorId.service(service_id)`。授权的 Realm 取自有效范围，`issuer_actor_id` 取 `install_actor_id`，`issued_at` 取意图同名字段。按 `authority_ref` 解析同一 Realm 的已接纳权威来源，以该来源及其已验证的代次构造 `issuer_authority_refs`，不得推测代次或替换来源。
 2. 单项动作须同时属于 `approval_request.approve_actions` 和包的 `requested_scopes`，按 UTF-8 字节升序去重。额外约束须是标准 GrantConstraint 数组，省略与空数组等价。投影必须含且仅含一个 `authority_control` / `applet_authority` 约束，绑定本意图的 `applet_id`、`executed_by=ActorId.service(service_id)`、`registration_epoch=expected_registration_epoch`。缺失则补齐，完全相同则去重，冲突即拒绝。约束按各项 JCS 字节升序去重，同一授权与计划中的约束逐项相同且非空。
-3. 规范化后重复的授权整项拒绝，不得拆分、合并或裁剪。按每项 JCS 字节升序排列 `approved_scopes`。在 `planned_events` 中登记投影固定排首位，随后按各授权 payload 的 JCS 字节升序排列。预览和提交按相同规则独立复算 `plan_id`、`plan_digest`，提交时从已签事件反算，禁止修改原签。遇到未知字段、非法约束、动作越界、绑定冲突或事件集不一致，均零写入拒绝。
+3. 规范化后重复的授权整项拒绝，不得拆分、合并或裁剪。按每项 JCS 字节升序排列 `approved_scopes`。在 `planned_events` 中登记投影固定排首位，随后按各授权 payload 的 JCS 字节升序排列。客户端对实际展示的完整闭合计划 P 计算 `plan_digest = "sha256:" || lowercase_hex(SHA256(JCS(P)))`。Station 在提交锁内从原签事件集合、包及当前权威状态独立重建同一计划，核对摘要、`registration_epoch` 和 `expected_commit_id` CAS，禁止修改原签。展示依据有任何变化时必须重新展示并确认。遇到未知字段、非法约束、动作越界、绑定冲突或事件集不一致，均零写入拒绝。
 
 commit 使用 `ak.self.applet.command.install.v1`，提交一次管理员完整原签 Event 集合（`registration_event`、`capability_grant_events`）、`plan_digest` 及 `Idempotency-Key`；
 Station 在提交锁内重算实际影响、package/controller proof、epoch/DID endpoint、安全网络目标、namespace、当前治理与管理员 `ak.realm.admin`；若实际影响相对已确认的 `plan_digest` 发生漂移，MUST 零写入拒绝并要求管理员重新预览确认。

@@ -6,7 +6,7 @@
   "covers_vectors": [
     "ak.vector.mls.welcome_recipient_delivery_queue.v1"
   ],
-  "description": "Each object name stands for distinct immutable signed bytes of the indicated recipient branch. Each case starts with a fresh exact endpoint; other_device or reauthorized labels select a different binding. Read returns the actual byte labels, a nonempty page name binds its token and continuation. ACK receives client-durable identities. Steps compare actual results, including outstanding capacity, after each transition. A successful local enqueue models one atomic admission; replica may exceed capacity.",
+  "description": "Every name identifies immutable signed bytes. Reads use symbolic page names and separate continuations. ACK passes the exact request, authorized endpoint and client-durable identities. Each case starts empty. Welcome claims reserve capacity before conversion, including replicas.",
   "objects": {
     "a": {
       "kind": "mls_welcome",
@@ -61,6 +61,20 @@
       "kind": "unknown",
       "identity": "unknown",
       "realm": null,
+      "generation": 1,
+      "binding": "current"
+    },
+    "a3": {
+      "kind": "mls_welcome",
+      "identity": "a3",
+      "realm": "A",
+      "generation": 1,
+      "binding": "current"
+    },
+    "d": {
+      "kind": "mls_welcome",
+      "identity": "d",
+      "realm": "D",
       "generation": 1,
       "binding": "current"
     }
@@ -149,13 +163,32 @@
         {
           "action": "ack",
           "args": [
-            "q",
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            []
+          ],
+          "expect": "client_withholds_ack"
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "dm"
             ]
           ],
-          "expect": "client_withholds_ack"
+          "expect": 1
         },
         {
           "action": "change",
@@ -168,14 +201,14 @@
         {
           "action": "restart",
           "args": [],
-          "expect": 3
+          "expect": 2
         },
         {
           "action": "read",
           "args": [
             "list",
             "current",
-            "q",
+            "p",
             1,
             "r"
           ],
@@ -189,19 +222,28 @@
         {
           "action": "ack",
           "args": [
-            "q",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
-              "c",
-              "dm"
+              "c"
             ]
           ],
-          "expect": 2
+          "expect": 1
         },
         {
           "action": "ack",
           "args": [
-            "q",
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "c",
@@ -225,7 +267,12 @@
         {
           "action": "ack",
           "args": [
-            "r",
+            {
+              "acknowledgement_token": "r",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "a",
@@ -335,7 +382,12 @@
         {
           "action": "ack",
           "args": [
-            "other",
+            {
+              "acknowledgement_token": "other",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "c"
@@ -356,7 +408,7 @@
           "args": [
             "subscribe",
             "current",
-            "other",
+            null,
             2,
             "retry"
           ],
@@ -370,7 +422,12 @@
         {
           "action": "ack",
           "args": [
-            "lost",
+            {
+              "acknowledgement_token": "lost",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "a"
@@ -381,7 +438,12 @@
         {
           "action": "ack",
           "args": [
-            "retry",
+            {
+              "acknowledgement_token": "retry",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "c",
@@ -453,6 +515,13 @@
           "expect": "duplicate"
         },
         {
+          "action": "reserve",
+          "args": [
+            "a2"
+          ],
+          "expect": "reserved"
+        },
+        {
           "action": "enqueue",
           "args": [
             "replica",
@@ -475,7 +544,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "current",
             [
               "a",
@@ -502,6 +577,13 @@
           }
         },
         {
+          "action": "reserve",
+          "args": [
+            "rejoined"
+          ],
+          "expect": "reserved"
+        },
+        {
           "action": "enqueue",
           "args": [
             "replica",
@@ -516,7 +598,7 @@
           "args": [
             "list",
             "current",
-            "p",
+            null,
             2,
             "new"
           ],
@@ -530,7 +612,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "current",
             [
               "a",
@@ -612,11 +700,27 @@
           "expect": 0
         },
         {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "c"
+            ]
+          ],
+          "expect": 1
+        },
+        {
           "action": "read",
           "args": [
             "list",
             "current",
-            "p",
+            null,
             3,
             "q"
           ],
@@ -626,17 +730,6 @@
             ],
             "more": false
           }
-        },
-        {
-          "action": "ack",
-          "args": [
-            "p",
-            "current",
-            [
-              "c"
-            ]
-          ],
-          "expect": 1
         },
         {
           "action": "change",
@@ -653,6 +746,13 @@
             "controller_joined"
           ],
           "expect": 0
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a2"
+          ],
+          "expect": "reserved"
         },
         {
           "action": "enqueue",
@@ -672,7 +772,12 @@
         {
           "action": "ack",
           "args": [
-            "q",
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "a",
@@ -758,7 +863,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "reauthorized",
             [
               "c",
@@ -780,6 +891,13 @@
             "objects": [],
             "more": false
           }
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a2"
+          ],
+          "expect": "reserved"
         },
         {
           "action": "enqueue",
@@ -836,11 +954,18 @@
           "expect": 2
         },
         {
+          "action": "reserve",
+          "args": [
+            "c"
+          ],
+          "expect": "reserved"
+        },
+        {
           "action": "enqueue",
           "args": [
             "local",
             [
-              "c"
+              "d"
             ]
           ],
           "expect": "quota_exceeded"
@@ -940,7 +1065,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "current",
             [
               "c",
@@ -972,7 +1103,8 @@
             "capacity_used": 1
           }
         }
-      ]
+      ],
+      "message_capacity": 1
     },
     {
       "case_id": "realm_order_and_missing_material",
@@ -1026,11 +1158,27 @@
           "expect": "accepted"
         },
         {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "c"
+            ]
+          ],
+          "expect": 1
+        },
+        {
           "action": "read",
           "args": [
             "list",
             "current",
-            "p",
+            null,
             2,
             "empty"
           ],
@@ -1052,7 +1200,7 @@
           "args": [
             "list",
             "current",
-            "p",
+            null,
             1,
             "q"
           ],
@@ -1080,17 +1228,6 @@
           }
         },
         {
-          "action": "ack",
-          "args": [
-            "p",
-            "current",
-            [
-              "c"
-            ]
-          ],
-          "expect": 1
-        },
-        {
           "action": "read",
           "args": [
             "list",
@@ -1110,7 +1247,28 @@
         {
           "action": "ack",
           "args": [
-            "r",
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": 1
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "r",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "a",
@@ -1118,7 +1276,7 @@
               "a2"
             ]
           ],
-          "expect": 2
+          "expect": 1
         }
       ]
     },
@@ -1170,7 +1328,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "other_device",
             [
               "c",
@@ -1231,7 +1395,13 @@
         {
           "action": "ack",
           "args": [
-            "p",
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
             "generation2",
             [
               "c",
@@ -1249,6 +1419,13 @@
             ]
           ],
           "expect": "duplicate"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a2"
+          ],
+          "expect": "reserved"
         },
         {
           "action": "enqueue",
@@ -1281,6 +1458,13 @@
       "capacity": 2,
       "given": "G accepted before claim expiry. H receives while the device is offline. The original verified generation and endpoint remain current on recovery.",
       "steps": [
+        {
+          "action": "reserve",
+          "args": [
+            "a"
+          ],
+          "expect": "reserved"
+        },
         {
           "action": "enqueue",
           "args": [
@@ -1336,13 +1520,630 @@
         {
           "action": "ack",
           "args": [
-            "restored",
+            {
+              "acknowledgement_token": "restored",
+              "acknowledged_indices": [
+                0
+              ]
+            },
             "current",
             [
               "a"
             ]
           ],
           "expect": 1
+        }
+      ]
+    },
+    {
+      "case_id": "page_isolation",
+      "recipient": "human",
+      "capacity": 3,
+      "message_capacity": 2,
+      "healthy_headroom": 1,
+      "steps": [
+        {
+          "action": "enqueue",
+          "args": [
+            "local",
+            [
+              "a",
+              "dm",
+              "c",
+              "dm2"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            null,
+            2,
+            "p"
+          ],
+          "expect": {
+            "objects": [
+              "a",
+              "dm"
+            ],
+            "more": true
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                1,
+                0
+              ]
+            },
+            "current",
+            []
+          ],
+          "expect": "schema_violation"
+        },
+        {
+          "action": "lookups",
+          "args": [],
+          "expect": 0
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                2
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": "invalid_ack_token"
+        },
+        {
+          "action": "inspect",
+          "args": [],
+          "expect": {
+            "states": {
+              "a": "queued",
+              "dm": "queued",
+              "c": "queued",
+              "dm2": "queued"
+            },
+            "capacity_used": 4
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                1
+              ]
+            },
+            "current",
+            [
+              "dm"
+            ]
+          ],
+          "expect": 1
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            "p",
+            100,
+            "q"
+          ],
+          "expect": {
+            "objects": [
+              "c",
+              "dm2"
+            ],
+            "more": false
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "q",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
+            "current",
+            [
+              "c",
+              "dm2"
+            ]
+          ],
+          "expect": 2
+        },
+        {
+          "action": "inspect",
+          "args": [],
+          "expect": {
+            "states": {
+              "a": "queued",
+              "dm": "delivered",
+              "c": "delivered",
+              "dm2": "delivered"
+            },
+            "capacity_used": 1
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": 1
+        },
+        {
+          "action": "restart",
+          "args": [],
+          "expect": 0
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0,
+                1
+              ]
+            },
+            "current",
+            [
+              "a",
+              "dm"
+            ]
+          ],
+          "expect": 0
+        }
+      ]
+    },
+    {
+      "case_id": "page_expiry_remap",
+      "recipient": "human",
+      "capacity": 3,
+      "message_capacity": 2,
+      "healthy_headroom": 1,
+      "steps": [
+        {
+          "action": "enqueue",
+          "args": [
+            "local",
+            [
+              "a",
+              "dm"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            null,
+            100,
+            "old"
+          ],
+          "expect": {
+            "objects": [
+              "a",
+              "dm"
+            ],
+            "more": false
+          }
+        },
+        {
+          "action": "advance",
+          "args": [
+            86400000
+          ],
+          "expect": 86400000
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "old",
+              "acknowledged_indices": [
+                1
+              ]
+            },
+            "current",
+            [
+              "dm"
+            ]
+          ],
+          "expect": "invalid_ack_token"
+        },
+        {
+          "action": "material",
+          "args": [
+            "a",
+            false
+          ],
+          "expect": "deferred"
+        },
+        {
+          "action": "material",
+          "args": [
+            "a",
+            true
+          ],
+          "expect": "queued"
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            null,
+            100,
+            "new"
+          ],
+          "expect": {
+            "objects": [
+              "dm",
+              "a"
+            ],
+            "more": false
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "new",
+              "acknowledged_indices": [
+                1
+              ]
+            },
+            "current",
+            [
+              "dm"
+            ]
+          ],
+          "expect": "client_withholds_ack"
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "new",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "dm"
+            ]
+          ],
+          "expect": 1
+        }
+      ]
+    },
+    {
+      "case_id": "managed_transfer",
+      "recipient": "managed",
+      "capacity": 3,
+      "message_capacity": 2,
+      "healthy_headroom": 1,
+      "steps": [
+        {
+          "action": "enqueue",
+          "args": [
+            "local",
+            [
+              "a",
+              "dm"
+            ]
+          ],
+          "expect": "wrong_branch"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "replica",
+            [
+              "a",
+              "dm"
+            ]
+          ],
+          "expect": "wrong_branch"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "transfer",
+            [
+              "a",
+              "dm"
+            ]
+          ],
+          "expect": "wrong_branch"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "local",
+            [
+              "a"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            null,
+            100,
+            "p"
+          ],
+          "expect": {
+            "objects": [
+              "a"
+            ],
+            "more": false
+          }
+        },
+        {
+          "action": "transfer",
+          "args": [
+            false
+          ],
+          "expect": "activation_refused"
+        },
+        {
+          "action": "transfer",
+          "args": [
+            true
+          ],
+          "expect": "activated"
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": 1
+        },
+        {
+          "action": "transfer",
+          "args": [
+            true
+          ],
+          "expect": "activated"
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": 0
+        },
+        {
+          "action": "managed_page",
+          "args": [
+            "mls_welcome",
+            "device_message"
+          ],
+          "expect": "alert_and_isolate"
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "a"
+            ]
+          ],
+          "expect": "denied"
+        }
+      ]
+    },
+    {
+      "case_id": "claim_isolation",
+      "recipient": "human",
+      "capacity": 3,
+      "message_capacity": 2,
+      "healthy_headroom": 1,
+      "steps": [
+        {
+          "action": "reserve",
+          "args": [
+            "a"
+          ],
+          "expect": "reserved"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a2"
+          ],
+          "expect": "reserved"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a3"
+          ],
+          "expect": "quota_exceeded"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "replica",
+            [
+              "a"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "material",
+          "args": [
+            "a",
+            false
+          ],
+          "expect": "deferred"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a3"
+          ],
+          "expect": "quota_exceeded"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "replica",
+            [
+              "a2"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a3"
+          ],
+          "expect": "quota_exceeded"
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "c"
+          ],
+          "expect": "reserved"
+        },
+        {
+          "action": "enqueue",
+          "args": [
+            "replica",
+            [
+              "c"
+            ]
+          ],
+          "expect": "accepted"
+        },
+        {
+          "action": "read",
+          "args": [
+            "list",
+            "current",
+            null,
+            100,
+            "p"
+          ],
+          "expect": {
+            "objects": [
+              "c"
+            ],
+            "more": false
+          }
+        },
+        {
+          "action": "ack",
+          "args": [
+            {
+              "acknowledgement_token": "p",
+              "acknowledged_indices": [
+                0
+              ]
+            },
+            "current",
+            [
+              "c"
+            ]
+          ],
+          "expect": 1
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a3"
+          ],
+          "expect": "quota_exceeded"
+        },
+        {
+          "action": "change",
+          "args": [
+            "A",
+            "leave_with_leaf"
+          ],
+          "expect": 1
+        },
+        {
+          "action": "reserve",
+          "args": [
+            "a3"
+          ],
+          "expect": "reserved"
+        },
+        {
+          "action": "claim_lost",
+          "args": [
+            "a3"
+          ],
+          "expect": "A"
         }
       ]
     }

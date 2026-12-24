@@ -26,7 +26,7 @@ class DirectConversationBindingFamilyTest(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_endorsement_array_rejected(self):
-        self.t["$defs"]["direct_conversation_binding_value"]["required"] = ["endorsements"]
+        self.t["$defs"]["current_direct_conversation_binding"]["properties"]["value"] = {"required": ["endorsements"]}
         self.assertTrue(self.errors())
 
     def test_replacement_guard_cannot_be_weakened(self):

@@ -429,6 +429,8 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 **唯一账本与结果恢复**：适配入口遵循 §5 的两层幂等合同，且强制 `Idempotency-Key` 逐字等于 `claim_request_token`，在外层 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 校验 canonical request digest（同键异体返回 `409 duplicate_conflict`）的同时，直接落入原生 destination authority 的同一 `(source_id, claim_request_token)` ledger；MIMI／原生接口不得按 URL 或 operation id 分出第二个领取域。HTTP signature 除 §5 的 provider 覆盖项外还 MUST 覆盖 `idempotency-key` header，以及跨 trust domain 时原生 service-to-service 合同要求的两个 trust-domain header。首次成功与 exact replay 均返回原生带状态结果及原签 `claim_outcome`；其中 `claims[]` 已含 `claim_id`、KeyPackage bytes／ref、endpoint binding、expiry 与 capabilities，`claim_receipt` 负责原生签名归责。不得另外要求 MIMI outcome `signature` 或重新签发领取收据。响应丢失后只能按原生规则重放同一 canonical request，或以原 source 身份使用既有 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询；不得换领取身份、改请求或另领替代包。
 
+成功领取正文仅从已验证的批签回执读取令牌，并按 device-lifecycle §9 核对冻结请求和每条签章的令牌、请求摘要。外层查询关联与 pending 令牌不变。
+
 **Welcome 与核销**：沿用原生 `MlsWelcomeDelivery.keypackage_claim_id`，逐字引用上述 `claim_id`；Welcome 入队与单次绑定、recipient 查询原 claim、成功处理后 durable 保存群状态，再调用既有 `ak.self.keys.keypackages.command.consume.v1` 的完整规则均由 device-lifecycle §9 规定。发送或返回 KeyPackage 不等于 consumed；同一 claim 不得绑定第二份 Welcome，到期／撤权不得重新成为可用包。到期、重放、错 scope、撤权与 consume 响应丢失均复用原生拒绝／恢复规则，不新增 MIMI consume、查询端点或生命周期。
 
 通过 transport 认证后的目标不存在、不可见、无材料、能力不满足、授权／policy 拒绝 MUST 使用原生不透明 `claim_failed` 外观，不返回目标设备列表、库存数或逐设备失败原因。transport 失败仍按 §5 在读取目标状态前拒绝。该最小 profile 不提供仅凭外部 provider 身份代领的通用互通能力；实现声明仍须满足已登记 profile 的全部要求，不能因本节收敛而豁免验收。

@@ -490,8 +490,8 @@
         "pruned_count": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Count of identities newly confirmed by this ACK. Previously confirmed and permanently invalidated objects count zero; their terminal outcome is preserved.",
+          "maximum": 100,
+          "description": "Number of selected items newly delivered, bounded by the selection length. Delivered and invalidated items retain their terminal state and count zero.",
           "x-arkret-member-role": "count"
         }
       },
@@ -501,14 +501,27 @@
     "DeviceMessagesAcknowledgementRequestBody": {
       "type": "object",
       "required": [
-        "acknowledgement_token"
+        "acknowledgement_token",
+        "acknowledged_indices"
       ],
       "properties": {
         "acknowledgement_token": {
           "type": "string",
           "minLength": 1,
           "maxLength": 1024,
-          "description": "Acknowledgement token previously issued to the same authenticated recipient endpoint by account subscribe or the recipient-delivery list. It cumulatively prunes both DeviceMessage and MlsWelcomeDelivery queue items by their exact identities frozen at issuance on this read chain, after client durable processing. Deferred holes cannot become covered by recovery; invalidated or previously acknowledged items count zero. Unknown / expired / cross-bound tokens MUST be rejected with param_invalid (reason invalid_ack_token) without deleting anything. Naturally idempotent; no Idempotency-Key required."
+          "description": "Opaque handle for one page and the exact endpoint authorization that received it. Select only verified and durably processed entries of this token's page using acknowledged_indices, in strictly increasing zero-based original order. Reject malformed selections before token lookup with 422 schema_violation. Unknown, expired, cross-bound tokens or indices outside the actual page reject the whole batch with 400 invalid_request and reason_code invalid_ack_token. Each selected nonterminal item is delivered and releases capacity exactly once. Each selected terminal item contributes zero, including on retry. Partial selections leave the token live. No Idempotency-Key, cursor advancement, ciphertext disclosure or implicit prefix."
+        },
+        "acknowledged_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "description": "Strictly increasing original zero-based deliveries indices. Enforce adjacent order before lookup and check the actual page length under lock."
         }
       },
       "additionalProperties": false
@@ -532,7 +545,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 1024,
-          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Freezes actual outputs in this page and its predecessor pages on the same continuation chain, for the exact recipient authorization. Excludes unreturned items. Queue deletion happens only through ak.self.device_messages.command.ack.v1 with this token, never through the after= read cursor (client-sync.md §10.1)."
+          "description": "One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original next_cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal."
         },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor",
@@ -543,7 +556,7 @@
         },
         "lost": {
           "type": "boolean",
-          "description": "SHOULD be true only for a durably evidenced historical gap or failure since this recipient endpoint's last acknowledged position; normal expiry and capacity MUST NOT delete unacknowledged deliveries of either kind. Clients MUST re-establish MLS/key readiness when true."
+          "description": "Only a durably evidenced gap or failure. Unselected items, expiry, quota pressure and deferred delivery never constitute loss. If true, re-establish MLS and key readiness."
         }
       },
       "allOf": [
@@ -559,6 +572,13 @@
             "required": [
               "acknowledgement_token"
             ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "acknowledgement_token"
+              ]
+            }
           }
         },
         {
@@ -1008,10 +1028,13 @@
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_key_claim"
         },
         "request_attestation": {
-          "$ref": "./agent-operations.schema.json#/$defs/home_request_descriptor_attestation"
+          "$ref": "./agent-operations.schema.json#/$defs/home_request_attestation"
         },
         "device_revoke_approval": {
           "$ref": "./security-transaction.schema.json#/$defs/device_revoke_approval"
+        },
+        "request_descriptor": {
+          "$ref": "./agent-operations.schema.json#/$defs/home_request_descriptor"
         }
       },
       "additionalProperties": false,
@@ -1085,13 +1108,23 @@
           },
           "then": {
             "required": [
-              "request_attestation"
+              "request_attestation",
+              "request_descriptor"
             ]
           },
           "else": {
             "not": {
-              "required": [
-                "request_attestation"
+              "anyOf": [
+                {
+                  "required": [
+                    "request_attestation"
+                  ]
+                },
+                {
+                  "required": [
+                    "request_descriptor"
+                  ]
+                }
               ]
             }
           }

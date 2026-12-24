@@ -62,7 +62,7 @@
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
       "occurrences": 3,
-      "example_path": "agent-operations.schema.json#/$defs/device_metadata/properties/app_id",
+      "example_path": "device-pairing.schema.json#/$defs/device_metadata/properties/app_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
@@ -174,7 +174,7 @@
       "terminal_signature": "[[\"pattern\", \"^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
       "category": "opaque_correlation",
       "occurrences": 4,
-      "example_path": "agent-operations.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
+      "example_path": "device-pairing.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
@@ -469,7 +469,7 @@
       "name": "request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "opaque_correlation",
-      "occurrences": 7,
+      "occurrences": 8,
       "example_path": "event-payload.schema.json#/$defs/agent_action_approve_payload/properties/request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },

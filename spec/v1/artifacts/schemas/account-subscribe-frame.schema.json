@@ -37,7 +37,7 @@
     },
     "to_device": {
       "$ref": "./service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
-      "description": "To-device message batch on `delta` frames."
+      "description": "One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original next_cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal."
     },
     "device_lists": {
       "$ref": "#/$defs/device_list_changes",

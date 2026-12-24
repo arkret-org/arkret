@@ -327,7 +327,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertEqual(set(d['properties']), {
             'event', 'approval_signatures', 'mls_join_keypackage_grant',
             'mls_group_state_material',
-            'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation', 'device_revoke_approval',
+            'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation', 'request_descriptor', 'device_revoke_approval',
         })
         self.assertEqual(
             d['properties']['recovery_policy_approval']['$ref'],

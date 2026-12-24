@@ -5,12 +5,6 @@
   "description": "Closed request and response DTOs for account pairing and Agent management operations.",
   "oneOf": [
     {
-      "$ref": "#/$defs/account_device_pair_request_body"
-    },
-    {
-      "$ref": "#/$defs/account_device_pair_response_body"
-    },
-    {
       "$ref": "#/$defs/agent_provision_request_body"
     },
     {
@@ -41,7 +35,10 @@
       "$ref": "#/$defs/agent_runtime_key_claim"
     },
     {
-      "$ref": "#/$defs/agent_action_request_settle_request_body"
+      "$ref": "#/$defs/self_agent_action_request_settle_request_body"
+    },
+    {
+      "$ref": "#/$defs/peer_agent_action_request_settle_request_body"
     },
     {
       "$ref": "#/$defs/agent_action_request_decision"
@@ -59,9 +56,6 @@
     },
     "did_url": {
       "$ref": "./account-operations.schema.json#/$defs/did_url"
-    },
-    "device_id": {
-      "$ref": "./common-ids.schema.json#/$defs/device_id"
     },
     "backup_id": {
       "type": "string",
@@ -90,9 +84,6 @@
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
-    "non_empty_string": {
-      "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
-    },
     "agent_slug": {
       "$ref": "string-profiles.schema.json#/$defs/agent_slug",
       "description": "Required controller-scoped Agent label slug. Used only to verify or display an already-known authorized full Agent AccountId; not a free-text mention address, global handle, or authorization subject. The accepted ak.agent.provision is the only writer of the agent_selector_claim current state that binds this label."
@@ -106,19 +97,6 @@
       "type": "string",
       "pattern": "^(?!ak:)[A-Za-z0-9._:-]{1,128}$",
       "description": "Deployment-local short-lived account/auth artifact id. It is an opaque_correlation value, so its lexical space is disjoint from the ak: typed-ID namespace: a value MUST NOT begin with ak:."
-    },
-    "device_pairing_code": {
-      "type": "string",
-      "pattern": "^[A-HJ-NP-Z2-9]{8}$",
-      "description": "Eight-character human-readable Crockford-style code carrying 40 CSPRNG bits. The minting service MUST keep it unique across its whole live pending window, because it is also the sole lookup key of the authenticated code claim; it is bound to a short-lived pairing challenge transcript and protected by a ten-failure lockout."
-    },
-    "device_pairing_request_id": {
-      "type": "string",
-      "pattern": "^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-    },
-    "public_key": {
-      "$ref": "./public-key.schema.json#/$defs/public_key",
-      "description": "Canonical PublicKey DTO. Defined once in public-key.schema.json so device, agent and account surfaces share one definition."
     },
     "agent_runtime_public_key": {
       "description": "Closed v1 Agent runtime signing-key profile. Ed25519 is the fully-specified JOSE algorithm identifier from RFC 9864; polymorphic algorithm identifiers are rejected.",
@@ -150,31 +128,6 @@
         "key": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{43}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "device_metadata": {
-      "type": "object",
-      "properties": {
-        "display_name": {
-          "$ref": "string-profiles.schema.json#/$defs/display_text_256"
-        },
-        "platform": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "app_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ]
-        },
-        "app_version": {
-          "$ref": "#/$defs/non_empty_string"
         }
       },
       "additionalProperties": false
@@ -464,68 +417,6 @@
     "agent_key_scope": {
       "$ref": "./event-payload.schema.json#/$defs/agent_key_scope"
     },
-    "account_device_pair_request_body": {
-      "type": "object",
-      "description": "Account Authority terminal pairing command. The Station TCB validates the sole pending ledger and current-device authority, admits the exact authorize_event once, stores its unique StreamCommit, consumes pending/code once, and stores a byte-identical terminal outcome. Exact retry returns the same Event, Commit and outcome; changed intent conflicts with zero writes. The request does not carry a client-selected Station, receipt, internal recovery state or private coordination member.",
-      "required": [
-        "pairing_code",
-        "new_device_public_key",
-        "authorize_event",
-        "device_pairing_request_id"
-      ],
-      "properties": {
-        "pairing_code": {
-          "$ref": "#/$defs/device_pairing_code"
-        },
-        "new_device_public_key": {
-          "$ref": "#/$defs/public_key"
-        },
-        "authorize_event": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Fully signed ak.device.authorize initial submission authored by a current accepted device. The service MUST admit this exact Event through the Event validation/reducer path; it MUST NOT mint an Event id, rewrite the Event, or directly insert a device projection. Its typed payload is the sole source of hpke_key and the target-device possession device_signature, MUST match new_device_public_key by device id and Ed25519 key bytes, MUST set authorization_binding_kind=accepted_device, and MUST name the approving current device id in authorized_by. The proof.verification_method bare DID component MUST project through its registered adapter to Event.actor_id.account_id.principal_id and its fragment MUST equal authorized_by; appending a fragment to did_core_id is forbidden. That Event proof, not the target device_signature, binds the exact account actor, authorized_by, not_before, expires_at and scopes, because only the approving device knows those values."
-        },
-        "display_name": {
-          "$ref": "string-profiles.schema.json#/$defs/display_text_256"
-        },
-        "device_metadata": {
-          "$ref": "#/$defs/device_metadata"
-        },
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id",
-          "description": "Required pairing identity bound by the single target device_signature over the full final-account challenge descriptor, including metadata digest with explicit nulls. The verifier reconstructs and compares the transcript digest. Exact replay returns the durable terminal outcome without re-reading pending state."
-        },
-        "claim_request_id": {
-          "$ref": "./common-ids.schema.json#/$defs/request_id",
-          "description": "Optional short-code claim correlation key. Required on the short-code path (binding the winning ak.gate.account.device_pairing.command.claim_code.v1 Idempotency-Key whose minimal dedup tuple (account_id, approving_device_id, claim_request_id) is retained until the approving device's device_authorize_event_id expires or is revoked); omitted on the QR / link direct-approve path."
-        }
-      },
-      "additionalProperties": false
-    },
-    "account_device_pair_response_body": {
-      "type": "object",
-      "description": "Byte-identical terminal outcome stored by the Account Authority only after the owning Station StreamCommit has been verified and the local fence reaches completed. Exact replay returns these bytes without another Event submission or pending read.",
-      "required": [
-        "device_id",
-        "authorized_event_id"
-      ],
-      "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "authorized_event_id": {
-          "$ref": "#/$defs/event_id"
-        },
-        "device_grant": {
-          "$ref": "#/$defs/agent_grant_view"
-        },
-        "key_backup_hint": {
-          "type": "object",
-          "additionalProperties": true
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
     "agent_human_approval_problem_extensions": {
       "type": "object",
       "description": "Closed RFC 9457 extension set returned by ak.gate.account.session_grant.command.issue.v1 when an agent_key_proof request needs out-of-band controller approval. The enclosing Problem type MUST be https://arkret.org/problems/claim_required. The agent runtime MUST NOT be given CAPTCHA, OTP, browser-login, or other interactive human challenge material.",
@@ -604,9 +495,8 @@
     },
     "agent_provision_response_body": {
       "type": "object",
-      "description": "Idempotent did:key owned-Agent provisioning. Complete means the declared Agent PCR genesis is accepted.",
+      "description": "HTTP 200 only after owner PCR provision and Agent PCR genesis commit atomically at the same Station. Any failure rolls back both.",
       "required": [
-        "status",
         "agent_id",
         "did",
         "initial_resolution",
@@ -617,9 +507,6 @@
         "account_authority_base_url"
       ],
       "properties": {
-        "status": {
-          "const": "complete"
-        },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
         },
@@ -1355,90 +1242,11 @@
       },
       "additionalProperties": false
     },
-    "home_request_descriptor_attestation": {
-      "type": "object",
-      "required": [
-        "home_station_id",
-        "controller_account_id",
-        "agent_id",
-        "target_realm_id",
-        "request_id",
-        "request_event_id",
-        "request_canonical_digest",
-        "proposed_action",
-        "target_descriptor",
-        "request_expires_at",
-        "verification_method",
-        "signature"
-      ],
-      "properties": {
-        "home_station_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "controller_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "agent_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "target_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "request_id": {
-          "allOf": [
-            {
-              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
-        },
-        "request_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "proposed_action": {
-          "type": "string",
-          "minLength": 1
-        },
-        "target_descriptor": {
-          "$ref": "./event-payload.schema.json#/$defs/agent_action_target"
-        },
-        "request_expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "verification_method": {
-          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
-        },
-        "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
-        }
-      },
-      "additionalProperties": false
-    },
-    "agent_action_request_settle_request_body": {
-      "type": "object",
-      "required": [
-        "attestation"
-      ],
-      "properties": {
-        "attestation": {
-          "$ref": "#/$defs/home_request_descriptor_attestation"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
-    },
     "agent_action_request_decision": {
       "type": "object",
       "required": [
         "request_event_id",
         "decision",
-        "commit_id",
         "committed_at"
       ],
       "properties": {
@@ -1477,13 +1285,23 @@
           },
           "then": {
             "required": [
-              "approve_event_id"
+              "approve_event_id",
+              "commit_id"
             ]
           },
           "else": {
             "not": {
-              "required": [
-                "approve_event_id"
+              "anyOf": [
+                {
+                  "required": [
+                    "approve_event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "commit_id"
+                  ]
+                }
               ]
             }
           }
@@ -1503,14 +1321,18 @@
           "items": {
             "type": "object",
             "required": [
-              "attestation"
+              "attestation",
+              "descriptor"
             ],
             "properties": {
               "attestation": {
-                "$ref": "#/$defs/home_request_descriptor_attestation"
+                "$ref": "#/$defs/home_request_attestation"
               },
               "terminal_decision": {
                 "$ref": "#/$defs/agent_action_request_decision"
+              },
+              "descriptor": {
+                "$ref": "#/$defs/home_request_descriptor"
               }
             },
             "additionalProperties": false
@@ -1679,6 +1501,122 @@
         }
       },
       "additionalProperties": false
+    },
+    "home_request_attestation": {
+      "type": "object",
+      "required": [
+        "home_station_id",
+        "controller_account_id",
+        "agent_id",
+        "target_realm_id",
+        "request_event_id",
+        "descriptor_digest",
+        "request_expires_at",
+        "verification_method",
+        "signature"
+      ],
+      "properties": {
+        "home_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "agent_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "target_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "request_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "descriptor_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+          "description": "sha256: followed by lowercase hex SHA-256 of JCS(home_request_descriptor)."
+        },
+        "request_expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "verification_method": {
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false
+    },
+    "home_request_descriptor": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "request_canonical_digest",
+        "proposed_action",
+        "target_descriptor"
+      ],
+      "properties": {
+        "request_id": {
+          "allOf": [
+            {
+              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            }
+          ],
+          "maxLength": 256
+        },
+        "request_canonical_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        },
+        "proposed_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_descriptor": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_target"
+        }
+      },
+      "additionalProperties": false
+    },
+    "self_agent_action_request_settle_request_body": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "request_id"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "request_id": {
+          "allOf": [
+            {
+              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            }
+          ],
+          "maxLength": 256
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "peer_agent_action_request_settle_request_body": {
+      "type": "object",
+      "required": [
+        "attestation"
+      ],
+      "properties": {
+        "attestation": {
+          "$ref": "#/$defs/home_request_attestation"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

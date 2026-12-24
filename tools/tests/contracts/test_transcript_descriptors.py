@@ -50,8 +50,8 @@ class TranscriptTests(unittest.TestCase):
             ("ak.account_erasure_recover_proof.v1",
              "purpose target_service_id account_id request_id issued_at"),
             ("ak.agent_action_request_attestation.v1",
-             "home_station_id controller_account_id agent_id target_realm_id request_id request_event_id "
-             "request_canonical_digest proposed_action target_descriptor request_expires_at verification_method"),
+             "home_station_id controller_account_id agent_id target_realm_id request_event_id "
+             "descriptor_digest request_expires_at verification_method"),
         ]:
             fields = {k: k for k in keys.split()}
             carrier = dict(fields, signature="detached")

@@ -56,6 +56,7 @@ class ConsentMediaTime(unittest.TestCase):
         defs = json.loads((ART / "schemas/consent-operations.schema.json").read_bytes())["$defs"]
         unsigned = defs["human_self_consent_current_read_response_body"]
         self.assertNotIn("proof", unsigned["properties"])
+        self.assertNotIn("governance_generation", unsigned["properties"])
         self.assertFalse(unsigned["additionalProperties"])
         self.assertIn("proof", defs["consent_current_read_response_body"]["required"])
         self.assertFalse(usable("consent_human_read", 0, 60000, 0, elapsed=1))

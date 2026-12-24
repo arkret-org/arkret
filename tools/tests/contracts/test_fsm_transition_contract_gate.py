@@ -132,10 +132,10 @@ class FsmTransitionContractGateTest(unittest.TestCase):
             projection = write["state_projection"]
             self.assertEqual(projection["kind"], "transition")
             self.assertEqual(projection["to"], {"const": to_state})
-            # The prestate is read from the payload rather than restated here:
-            # deactivate legally starts from either non-terminal state, so no
-            # single const could carry both of its edges.
-            self.assertEqual(projection["from"], {"field": "payload.expected_status"})
+            expected = {"ak.agent.pause": {"const": "active"},
+                        "ak.agent.resume": {"const": "paused"},
+                        "ak.agent.deactivate": {"field": "payload.expected_status"}}
+            self.assertEqual(projection["from"], expected[kind])
 
     # ---- the gate cannot be silenced by removing its input ---------------
 
@@ -237,7 +237,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
         reported = self._newly_reported(mutate)
         # The undeclared target, plus the edge and the state that pause was the
         # only writer of.
-        self.assertEqual(len(reported), 3, reported)
+        self.assertEqual(len(reported), 4, reported)
         self.assertTrue(any("undeclared state retired" in e for e in reported), reported)
 
     def test_a_const_edge_outside_the_table_is_reported(self) -> None:

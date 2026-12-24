@@ -165,7 +165,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 进入 `v1-conformance-certified` 前，sync runner MUST 执行 `protocol-edge-cases-fixture.json` 中 active 的 `ak.vector.sync.delivery_ack.v1`、`ak.vector.sync.cursor_binding.v1` 与 `ak.vector.sync.state_at_window_start.v1` 全部覆盖：
 
-- explicit delivery ack：`acknowledgement_token` 签发、累计单调 ack、cross-binding 校验、invalid ack 拒绝，以及服务端丢弃未确认 to-device 消息后 `to_device.lost=true` 的升级路径。
+- explicit delivery ack：`acknowledgement_token` 签发、单页严格升序分项确认、终态重试与单群容量隔离、cross-binding 校验、invalid ack 拒绝，以及服务端丢弃未确认 to-device 消息后 `to_device.lost=true` 的升级路径。
 - cursor binding：`filter_digest` canonical 计算、query-scope digest 绑定、跨 scope 回传 cursor 时返回 `cursor_integrity_invalid`。
 - limited timeline state：实现返回确定性 `state_at_window_start` 时，MUST 分别按该 stream 上 window 起点之前的 confirmed StreamCommit 前缀重建普通投影，并按对应历史 confirmed StreamCommit state 取得安全/MLS 投影；无法计算时 MUST 使用安全降级而不得伪造状态。
 

@@ -346,8 +346,6 @@ def build_states(key_id: str) -> dict:
         "authorization_ref": genesis_event_id,
         "created_at": t2,
         "payload": {
-            "transition": "pause",
-            "expected_status": "active",
             "status_changed_at": t2,
             "reason": "maintenance",
         },
@@ -366,8 +364,6 @@ def build_states(key_id: str) -> dict:
         "authorization_ref": genesis_event_id,
         "created_at": t3,
         "payload": {
-            "transition": "resume",
-            "expected_status": "paused",
             "status_changed_at": t3,
         },
     }
@@ -495,7 +491,7 @@ def build_states(key_id: str) -> dict:
         if kind == "deactivate":
             unsigned = copy.deepcopy(pause_unsigned)
             unsigned["kind"] = "ak.agent.deactivate"
-            unsigned["payload"]["transition"] = kind
+            unsigned["payload"]["expected_status"] = "active"
             event = sign_event(unsigned, controller_seed, CONTROLLER_METHOD, t2)
             accepted = sign_commit(pcr_stream_ref, 2, commit_1["commit_id"], event["event_id"],
                                    genesis_event_id, t2, station_seed)

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -33,6 +34,33 @@ ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 EVENT_PAYLOAD_SCHEMA = ARTIFACTS / "schemas" / "event-payload.schema.json"
 FIXTURE = ARTIFACTS / "fixtures" / "pcr-genesis-fixture.json"
 PROOF_CONTEXT_REGISTRY = ARTIFACTS / "registry" / "proof-context-registry.json"
+
+
+class PairingSingleSourceTests(unittest.TestCase):
+    def test_pairing_only_public_key_and_metadata_are_closed(self):
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+
+        docs = [json.loads(path.read_text(encoding="utf-8"))
+                for path in (ARTIFACTS / "schemas").glob("*.schema.json")]
+        registry = Registry().with_resources((doc["$id"], Resource.from_contents(doc)) for doc in docs)
+        url = "https://arkret.org/v1/schemas/device-pairing.schema.json"
+        defs = registry.contents(url)["$defs"]
+        def validator(name):
+            return Draft202012Validator({"$ref": url + "#/$defs/" + name}, registry=registry)
+        key = dict(kty="OKP", algorithm="Ed25519", device_id="ak:device:01904100-0000-7000-8000-000000000001", key="A" * 43)
+        validator("public_key").validate(key)
+        for extra in (dict(kty="EC"), dict(algorithm="X25519"), dict(key_digest="sha256:" + "0"*64)):
+            self.assertFalse(validator("public_key").is_valid(key | extra))
+        validator("device_metadata").validate({"platform": "desktop"})
+        self.assertFalse(validator("device_metadata").is_valid({"display_name": "copy"}))
+        create = defs["device_pairing_create_request_body"]
+        self.assertEqual(set(create["required"]), {"target_proof", "candidate_pop"})
+        self.assertEqual(set(create["properties"]), {"target_proof", "candidate_pop", "device_metadata", "display_name"})
+        self.assertEqual(set(defs["account_device_pair_request_body"]["properties"]),
+                         {"device_pairing_request_id", "pairing_code", "authorize_event", "claim_request_id"})
+        self.assertNotIn("state", defs["device_pairing_create_response_body"]["properties"])
+        self.assertIn("state", defs["device_pairing_status_response_body"]["required"])
 
 POSSESSION_ROWS = {
     "ak.device_authorize_possession_proof.v1": (

@@ -351,7 +351,9 @@
       "vector_id": "ak.vector.sync.delivery_ack.v1",
       "variants": [
         "opaque_token_round_trip",
-        "monotonic_cumulative_ack",
+        "partial_page_selection",
+        "non_increasing_indices",
+        "out_of_page",
         "cross_binding_token",
         "invalid_token",
         "unacked_drop",
@@ -359,42 +361,86 @@
         "realm_device_message_rejected_before_ack"
       ],
       "expected": {
-        "cross_binding": "param_invalid",
-        "invalid": "param_invalid",
+        "cross_binding": "invalid_ack_token",
+        "invalid": "invalid_ack_token",
+        "static": "schema_violation",
         "unacked_drop_lost": true,
-        "realm_device_delivery_kinds": [
-          "mls_welcome"
-        ],
         "realm_device_message_processing": false,
-        "realm_device_message_ack": false,
-        "ordinary_account_agent_unchanged": true
+        "realm_device_message_ack": false
       },
       "given": {
         "tokens": {
           "one": [
             "alice",
-            1
+            [
+              "a",
+              "b"
+            ]
           ],
           "two": [
             "alice",
-            2
+            [
+              "c"
+            ]
           ],
           "foreign": [
             "bob",
-            3
+            [
+              "a"
+            ]
           ]
         },
         "acks": [
-          "two",
-          "one",
-          "foreign",
-          "missing"
+          {
+            "acknowledgement_token": "one",
+            "acknowledged_indices": [
+              1,
+              0
+            ]
+          },
+          {
+            "acknowledgement_token": "one",
+            "acknowledged_indices": [
+              0,
+              2
+            ]
+          },
+          {
+            "acknowledgement_token": "one",
+            "acknowledged_indices": [
+              1
+            ]
+          },
+          {
+            "acknowledgement_token": "two",
+            "acknowledged_indices": [
+              0
+            ]
+          },
+          {
+            "acknowledgement_token": "foreign",
+            "acknowledged_indices": [
+              0
+            ]
+          },
+          {
+            "acknowledgement_token": "missing",
+            "acknowledged_indices": [
+              0
+            ]
+          },
+          {
+            "acknowledgement_token": "one",
+            "acknowledged_indices": [
+              1
+            ]
+          }
         ],
         "binding": "alice",
         "pending": [
-          1,
-          2,
-          3
+          "a",
+          "b",
+          "c"
         ],
         "kinds": [
           "mls_welcome",
@@ -402,10 +448,19 @@
         ]
       },
       "observations": {
-        "cursor": 2,
-        "dropped": [
-          3
-        ]
+        "results": [
+          "schema_violation",
+          "invalid_ack_token",
+          1,
+          1,
+          "invalid_ack_token",
+          "invalid_ack_token",
+          0
+        ],
+        "pending": [
+          "a"
+        ],
+        "lookups": 6
       }
     },
     {
@@ -1515,8 +1570,6 @@
       "name": "device_pairing_challenge_transcript",
       "vector_id": "ak.vector.device_pairing.challenge_transcript.v1",
       "variants": [
-        "complete_stage_resolve_gate_round_trip",
-        "two_phase_stage_finalize_claim_round_trip",
         "gate_audience_mismatch",
         "stale_pairing_code",
         "cross_request_replay",
@@ -1525,11 +1578,14 @@
         "signature_invalid",
         "verification_method_key_mismatch",
         "non_canonical_transcript_name",
-        "stage_request_carries_target_proof",
-        "gate_request_omits_staged_request_id",
-        "stage_response_leaks_principal_or_siblings",
         "fresh_device_self_device_messages_call",
-        "gate_request_references_unfinalized_staged_record"
+        "complete_create_resolve_approve_round_trip",
+        "create_claim_approve_round_trip",
+        "create_repeated_proof_member",
+        "approval_omits_request_id",
+        "pairing_key_digest_rejected",
+        "metadata_duplicate_display_name_rejected",
+        "create_replay_after_terminal"
       ],
       "expected": {
         "positive_decision": "accept",
@@ -1538,22 +1594,20 @@
         "public_key_canonical_bytes": "stable"
       },
       "assertions": [
-        "the verifier independently rebuilds the complete challenge transcript before signature verification",
-        "new_device_public_key canonical bytes and digest remain identical across stage, resolve and gate",
-        "stage accepts only the canonical PublicKey shape and rejects a target proof minted before server challenge material exists",
-        "the gate request requires one still-pending staged request and rejects every client-supplied substitute transcript",
-        "stage resolve and status remain account-less and expose neither principal binding nor sibling targets",
-        "an unauthorized fresh device receives no SessionGrant and cannot call any self device-messages operation",
-        "the gate request requires a ready_for_claim record and refuses one that is still staged"
+        "The gate rebuilds the transcript from the verified originals and the atomic creation record.",
+        "The Ed25519 key is the exact four-field projection of endpoint_subject. Adding key_digest or nesting display_name is invalid.",
+        "The authenticated creation verifies target_proof and candidate_pop at their original byte order before allocating a pending record.",
+        "Only the verified frozen record supplies the approval challenge and metadata.",
+        "Anonymous resolve discloses only bootstrap. Authenticated resolve and code claim carry the exact two proofs.",
+        "A fresh device cannot use authenticated device messages before authorization.",
+        "Exact creation replay cannot reactivate a claimed, expired or authorized record."
       ],
       "given": {
-        "staged_key": {
-          "x": "a",
-          "kty": "OKP"
-        },
         "resolved_key": {
           "kty": "OKP",
-          "x": "a"
+          "algorithm": "Ed25519",
+          "device_id": "ak:device:01904100-0000-7000-8000-000000000001",
+          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
         "audience": "station",
         "request": "pending",
@@ -1563,32 +1617,41 @@
             "station",
             "pending",
             4,
-            "a"
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           ],
           [
             "other",
             "pending",
             4,
-            "a"
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           ],
           [
             "station",
             "old",
             4,
-            "a"
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           ],
           [
             "station",
             "pending",
             5,
-            "a"
+            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           ],
           [
             "station",
             "pending",
             4,
-            "b"
+            "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
           ]
+        ],
+        "endpoint_subject": {
+          "device_id": "ak:device:01904100-0000-7000-8000-000000000001",
+          "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "replay_states": [
+          "ready_for_claim",
+          "authorized",
+          "expired"
         ]
       },
       "observations": {
@@ -1598,6 +1661,11 @@
           false,
           false,
           false
+        ],
+        "after_replay": [
+          "ready_for_claim",
+          "authorized",
+          "expired"
         ]
       }
     },
@@ -1614,7 +1682,7 @@
         "attestation_hpke_key_disagrees_with_request",
         "attestation_hpke_key_disagrees_with_payload",
         "attestation_algorithms_disagree_with_payload",
-        "attestation_device_public_key_disagrees_with_staged_key",
+        "attestation_device_public_key_disagrees_with_derived_key",
         "root_anchored_transcript_used_for_accepted_device",
         "accepted_device_transcript_used_for_root_anchored",
         "attestation_echoed_through_unauthenticated_surface",
@@ -1635,12 +1703,12 @@
         "the accepted_device possession object is closed over account_id, device_id, device_public_key_did, hpke_key, algorithms, gate_audience_uri, client_nonce and issued_at, and over nothing the approving device chooses",
         "the approving device and the Account Authority each rebuild that object independently and never accept a requester-supplied attestation copy",
         "pairing_challenge_transcript_digest is compared against a locally recomputed challenge transcript before signature verification",
-        "hpke_key and algorithms are read only from the verified attestation; neither the stage request nor the bootstrap carries them",
-        "the target attestation travels only in the out-of-band QR or short-link fragment and is never returned by stage or resolve",
+        "Both signed originals bind hpke_key and the same preordered algorithms without an outer copy.",
+        "The caller verifies the exact two proofs returned by authenticated resolve or claim.",
         "a transcript minted for one authorization_binding_kind never verifies for the other in either direction",
         "the target device fetches the accepted authorize Event and verifies byte-identical device_signature, byte-identical key material and an expected principal_id before it assembles the identity locally",
         "account_id is a signed member obtained from the candidate's own pending account handoff; a server side channel, a route, a session audience or an unsigned body member never substitutes for it",
-        "the authenticated finalize call is the only server-facing carrier of the proof, and the anonymous stage and resolve request surfaces still refuse it"
+        "The Account Authority freezes both original proofs at atomic creation and verifies them again before approval."
       ],
       "given": {
         "bindings": [
@@ -1685,18 +1753,10 @@
       "name": "device_pairing_code_claim",
       "vector_id": "ak.vector.device_pairing.code_claim.v1",
       "variants": [
-        "stage_finalize_claim_pair_round_trip",
         "pairing_code_unique_across_live_pending_window",
-        "restage_mints_a_distinct_request_and_code",
-        "finalize_supersedes_other_ready_for_claim_of_same_account",
         "supersession_key_is_account_id_not_candidate_key",
         "superseded_record_enters_terminal_expired_with_tombstone",
-        "finalize_never_rewrites_an_already_authorized_outcome",
-        "finalize_exact_retry_returns_same_outcome",
-        "finalize_exact_retry_does_not_supersede_twice",
-        "finalize_same_id_different_intent_conflicts",
         "claim_matches_qr_path_byte_for_byte",
-        "ready_for_claim_never_returns_to_staged",
         "authorized_never_skips_ready_for_claim",
         "claim_unknown_code",
         "claim_wrong_code",
@@ -1706,7 +1766,6 @@
         "pair_device_superseded_request",
         "status_superseded_request_reports_expired",
         "claim_cross_account_code",
-        "claim_unfinalized_request",
         "claim_consumed_code",
         "claim_current_device_gate_allow",
         "claim_current_device_gate_revoked",
@@ -1721,16 +1780,21 @@
         "failure_budget_exact_success_retry_does_not_count",
         "failure_budget_authorized_outcome_is_immutable",
         "failure_budget_transaction_rollback_is_atomic",
-        "finalize_account_id_disagrees_with_handoff",
-        "finalize_without_pending_account_handoff",
         "claim_code_in_url_query",
-        "claim_rate_budget_exhausted"
+        "claim_rate_budget_exhausted",
+        "create_claim_approve_round_trip",
+        "create_authenticated_handoff_required",
+        "replacement_expires_only_unclaimed",
+        "create_exact_retry_after_approval",
+        "creation_mismatch_no_budget",
+        "ninth_failure_preserves_pending",
+        "tenth_failure_consumes_code_and_expires"
       ],
       "expected": {
         "positive_decision": "accept",
         "negative_decision": "reject",
         "uniform_claim_failure": "not_found",
-        "staged_transition": "one_way_to_ready_for_claim",
+        "create_transition": "atomic_ready_for_claim",
         "failure_budget_key": "device_pairing_request_id",
         "failure_budget_limit": 10,
         "failure_budget_visibility": "service_private",
@@ -1745,30 +1809,22 @@
         "current_device_gate_failure": "fail_closed_before_pending_lookup_without_failure_budget_charge"
       },
       "assertions": [
-        "the stage response and the stored record carry no principal and no AccountId, and the record state is staged",
-        "a pairing code is unique across the whole live pending set of the service, and a second stage call mints a distinct request and a distinct code",
-        "finalize recomputes the challenge transcript from the service's own durable stage, verifies the candidate signature with the staged new_device_public_key, and requires target_proof.account_id to equal the AccountId the presented account handoff is bound to",
-        "finalize moves the record from staged to ready_for_claim one way; no run returns to staged and no run reaches authorized without passing through it",
-        "a successful finalize moves every other unaccepted ready_for_claim record of the same AccountId to terminal expired in the same durable transaction, so the account never holds two approvable records at once",
         "the supersession key is the AccountId alone: reusing the candidate key (a refreshed pairing page) and minting a fresh candidate key (a different new device) retire the earlier record identically",
         "a superseded record keeps a bounded tombstone that covers at least its own expires_at, so its code stays consumed for the rest of the window it could otherwise be replayed in",
-        "a record already accepted by pair_device keeps its terminal outcome: a later finalize for the same account never rewrites it and its exact replay still returns the same authorized_event_id",
-        "an exact finalize retry returns the same outcome and performs no second supersession",
         "the superseded request is not_found for code claim, resolve and pair_device, while status with the correct request id and pairing code reports expired, indistinguishable from a naturally elapsed TTL",
-        "an exact finalize retry returns the same outcome without re-attaching a proof, and the same request id with different canonical content conflicts",
         "the code claim returns the same bootstrap and a byte-equivalent target proof as the QR and link path for the same request",
         "the claim response carries no private key, no session credential, no recovery material and nothing about any other device of the account, and it grants no long-lived authority",
-        "an unknown, wrong, expired, superseded, cross-account, not yet finalized and already consumed code all return one indistinguishable not_found with no observable difference in body, code, reason code or timing",
         "the pairing code never appears in a URL path or query string, an access log or an analytics event",
         "exceeding the per-caller-device, per-AccountId or per-service rate budget returns rate_limited; those transport buckets neither replace nor reset the exact-request failure budget",
         "the Station TCB verifies an active Standard human SessionGrant and exact HTTP DPoP JTI, applies all transport buckets, and obtains a fresh current-device decision before it performs any pairing-code lookup",
         "the private current-device decision compares both expected selectors from the signed device_binding against its locked durable current projection; the SessionGrant snapshot alone never authorizes claim",
         "only the pairing authority reads its single gate-side pending and abuse ledger; private current-device validation never reads or mirrors pairing state",
         "only a failure after an exact retained request is located can create or increment the ledger row keyed by device_pairing_request_id; an unknown request id or a code that resolves to no exact request creates no row",
-        "the first nine counted failures leave staged or ready_for_claim unchanged, while the tenth count, pending-to-expired transition, code consumption and bounded tombstone are one durable transaction",
         "a failed counter transaction rolls back both the increment and pending-state transition, so no partial abuse-control or business write is observable",
-        "byte-identical replay of a successful finalize or terminal pair_device result never counts, and authorized or durable pair_device terminal outcomes are never rewritten by later failures",
-        "counting or lockout never changes the existing not_found, proof_invalid or duplicate_conflict surface, reveals the count, authors an Event, grants authority, writes a current state or records a success outcome"
+        "counting or lockout never changes the existing not_found, proof_invalid or duplicate_conflict surface, reveals the count, authors an Event, grants authority, writes a current state or records a success outcome",
+        "Creation freezes both verified proofs under the bound handoff. Replacement expires only unclaimed live records.",
+        "Creation failure, pre-lookup authentication failure and recovery of accepted intent do not consume an attempt.",
+        "Failures one through nine leave the record usable. Failure ten atomically expires it, consumes its code once and establishes a tombstone."
       ],
       "given": {
         "attempts": [
@@ -1796,6 +1852,16 @@
             "unavailable",
             true,
             9
+          ],
+          [
+            "create",
+            false,
+            9
+          ],
+          [
+            "recover",
+            true,
+            9
           ]
         ]
       },
@@ -1805,11 +1871,15 @@
           10,
           9,
           9,
+          9,
+          9,
           9
         ],
         "expired": [
           false,
           true,
+          false,
+          false,
           false,
           false,
           false
@@ -1818,6 +1888,17 @@
           true,
           true,
           true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "consumed_and_tombstoned": [
+          false,
+          true,
+          false,
+          false,
+          false,
           false,
           false
         ]

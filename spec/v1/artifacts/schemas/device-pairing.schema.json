@@ -36,6 +36,12 @@
     },
     {
       "$ref": "#/$defs/device_pairing_status_response_body"
+    },
+    {
+      "$ref": "#/$defs/account_device_pair_request_body"
+    },
+    {
+      "$ref": "#/$defs/account_device_pair_response_body"
     }
   ],
   "$defs": {
@@ -67,12 +73,13 @@
       "description": "Origin of the Account Authority gate surface (gate_account_base_url) this pairing request is bound to. Minted by the staging service; the target proof commits to it so a proof cannot be replayed against another Account Authority."
     },
     "device_pairing_request_id": {
-      "$ref": "./agent-operations.schema.json#/$defs/device_pairing_request_id",
-      "description": "Opaque identity of one ."
+      "type": "string",
+      "pattern": "^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "device_pairing_code": {
-      "$ref": "./agent-operations.schema.json#/$defs/device_pairing_code",
-      "description": "Eight-character pairing lookup credential. A code claim that cannot resolve this value to one exact retained request never creates a per-request failure-counter row."
+      "type": "string",
+      "pattern": "^[A-HJ-NP-Z2-9]{8}$",
+      "description": "Eight-character human-readable Crockford-style code carrying 40 CSPRNG bits. The minting service MUST keep it unique across its whole live pending window, because it is also the sole lookup key of the authenticated code claim; it is bound to a short-lived pairing challenge transcript and protected by a ten-failure lockout."
     },
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -86,10 +93,46 @@
     },
     "public_key": {
       "$ref": "./public-key.schema.json#/$defs/public_key",
-      "description": "Canonical PublicKey shape shared with agent-operations."
+      "properties": {
+        "kty": {
+          "const": "OKP",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          }
+        },
+        "algorithm": {
+          "const": "Ed25519",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
+          }
+        },
+        "key_digest": false
+      },
+      "description": "The closed four-field pairing projection uses endpoint_subject.device_id and endpoint_subject.signing_key after verification of both original proofs."
     },
     "device_metadata": {
-      "$ref": "./agent-operations.schema.json#/$defs/device_metadata"
+      "type": "object",
+      "properties": {
+        "platform": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "app_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            }
+          ]
+        },
+        "app_version": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      },
+      "additionalProperties": false
     },
     "device_pairing_state": {
       "type": "string",
@@ -320,11 +363,11 @@
       "properties": {
         "account_id": {
           "$ref": "#/$defs/account_id",
-          "description": "Complete AccountId this pairing request is bound to. A verifier MUST compare it byte-for-byte against the AccountId the finalizing pending account handoff is bound to, and the target device MUST compare it against the accepted Event actor_id.account_id before local assembly. A server-side field, a route, a session audience or an unsigned request body member MUST NOT substitute for it."
+          "description": "Complete AccountId this pairing request is bound to. A verifier MUST compare it byte-for-byte against the AccountId bound by the authenticated creation handoff, and the target device MUST compare it against the accepted Event actor_id.account_id before local assembly. A server-side field, a route, a session audience or an unsigned request body member MUST NOT substitute for it."
         },
         "device_id": {
           "$ref": "#/$defs/device_id",
-          "description": "MUST equal new_device_public_key.verification_method."
+          "description": "MUST equal new_device_public_key.device_id and candidate_pop.endpoint_subject.device_id."
         },
         "device_public_key_did": {
           "$ref": "./common-ids.schema.json#/$defs/device_key_did",
@@ -408,37 +451,17 @@
     },
     "device_pairing_create_request_body": {
       "type": "object",
-      "description": "All shared target fields (account_id, device_id, decoded Ed25519 signing key, hpke_key, pre-sorted algorithms) must match across the request body, target_proof (no device_generation) and candidate_pop (carries device_generation checked against the account's current generation). Verifiers MUST NOT re-sort algorithms before signature verification. Freeze metadata, display name and both proofs in the same atomic creation.",
+      "description": "Verify target_proof and candidate_pop without changing algorithms. Match account_id, device_id, decoded Ed25519 key, hpke_key and algorithms and check the current generation, audience and time windows before freezing the pairing key and target_proof.client_nonce.",
       "required": [
-        "new_device_public_key",
-        "client_nonce",
-        "device_id",
-        "hpke_key",
-        "algorithms",
         "target_proof",
         "candidate_pop"
       ],
       "properties": {
-        "new_device_public_key": {
-          "$ref": "#/$defs/public_key"
-        },
-        "client_nonce": {
-          "$ref": "#/$defs/pairing_nonce"
-        },
         "display_name": {
           "$ref": "#/$defs/non_empty_string"
         },
         "device_metadata": {
           "$ref": "#/$defs/device_metadata"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "hpke_key": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "algorithms": {
-          "$ref": "#/$defs/algorithm_set"
         },
         "target_proof": {
           "$ref": "#/$defs/device_pairing_target_proof"
@@ -457,8 +480,7 @@
         "pairing_code",
         "gate_audience_uri",
         "server_nonce",
-        "expires_at",
-        "state"
+        "expires_at"
       ],
       "properties": {
         "device_pairing_request_id": {
@@ -475,9 +497,58 @@
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
+    },
+    "account_device_pair_request_body": {
+      "type": "object",
+      "description": "Account Authority terminal pairing command. The Station TCB validates the sole pending ledger and current-device authority, admits the exact authorize_event once, stores its unique StreamCommit, consumes pending/code once, and stores a byte-identical terminal outcome. Exact retry returns the same Event, Commit and outcome; changed intent conflicts with zero writes. The request does not carry a client-selected Station, receipt, internal recovery state or private coordination member.",
+      "required": [
+        "pairing_code",
+        "authorize_event",
+        "device_pairing_request_id"
+      ],
+      "properties": {
+        "pairing_code": {
+          "$ref": "#/$defs/device_pairing_code"
         },
-        "state": {
-          "const": "ready_for_claim"
+        "authorize_event": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "description": "Fully signed ak.device.authorize initial submission authored by a current accepted device. The service MUST admit this exact Event through the Event validation/reducer path; it MUST NOT mint an Event id, rewrite the Event, or directly insert a device projection. Its typed payload is the sole source of hpke_key and the target-device possession device_signature, MUST match new_device_public_key by device id and Ed25519 key bytes, MUST set authorization_binding_kind=accepted_device, and MUST name the approving current device id in authorized_by. The proof.verification_method bare DID component MUST project through its registered adapter to Event.actor_id.account_id.principal_id and its fragment MUST equal authorized_by; appending a fragment to did_core_id is forbidden. That Event proof, not the target device_signature, binds the exact account actor, authorized_by, not_before, expires_at and scopes, because only the approving device knows those values."
+        },
+        "device_pairing_request_id": {
+          "$ref": "#/$defs/device_pairing_request_id",
+          "description": "Required pairing identity bound by the single target device_signature over the full final-account challenge descriptor, including metadata digest with explicit nulls. The verifier reconstructs and compares the transcript digest. Exact replay returns the durable terminal outcome without re-reading pending state."
+        },
+        "claim_request_id": {
+          "$ref": "./common-ids.schema.json#/$defs/request_id",
+          "description": "Optional short-code claim correlation key. Required on the short-code path (binding the winning ak.gate.account.device_pairing.command.claim_code.v1 Idempotency-Key whose minimal dedup tuple (account_id, approving_device_id, claim_request_id) is retained until the approving device's device_authorize_event_id expires or is revoked); omitted on the QR / link direct-approve path."
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_device_pair_response_body": {
+      "type": "object",
+      "description": "Byte-identical terminal outcome stored by the Account Authority only after the owning Station StreamCommit has been verified and the local fence reaches completed. Exact replay returns these bytes without another Event submission or pending read.",
+      "required": [
+        "device_id",
+        "authorized_event_id"
+      ],
+      "properties": {
+        "device_id": {
+          "$ref": "#/$defs/device_id"
+        },
+        "authorized_event_id": {
+          "$ref": "#/$defs/event_id"
+        },
+        "device_grant": {
+          "$ref": "./agent-operations.schema.json#/$defs/agent_grant_view"
+        },
+        "key_backup_hint": {
+          "type": "object",
+          "additionalProperties": true
         }
       },
       "additionalProperties": false,

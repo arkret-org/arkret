@@ -101,11 +101,11 @@ class EncryptedAccountDataTest(unittest.TestCase):
                         leaf.validate(candidate)
                         if candidate["kind"] == "scheduled_send":
                             token = strand.split(":")[-1]
-                            pair = dict(candidate_event_id="ak:event:" + token,
-                                        candidate_message_id="ak:message:" + token)
+                            pair = dict(candidate_event_id="ak:event:" + token)
                             self.assertFalse(leaf.is_valid(dict(candidate, **pair)))
                             locked = dict(candidate, dispatch_state="dispatching", **pair)
                             leaf.validate(locked)
+                            self.assertFalse(leaf.is_valid(dict(locked, candidate_message_id="ak:message:" + token)))
                             for field in pair:
                                 self.assertFalse(leaf.is_valid({k: v for k, v in locked.items() if k != field}))
                     else:

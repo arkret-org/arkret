@@ -106,9 +106,9 @@ components:
 
         DpopProof whose key thumbprint matches the handoff''s cnf.jkt. It is not
 
-        ak.session.grant and is accepted only by the three operations listed in
+        ak.session.grant and is accepted only by the seven operations in the closed
 
-        AccountHandoffResponseBody.allowed_operations.
+        account_handoff_grant_operations registry, subject to current binding, freshness and holder checks.
 
         '
     HttpMessageSignature:
@@ -292,9 +292,9 @@ components:
     AccountDataPage:
       $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_page
     AccountDevicePairRequestBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body
+      $ref: ../schemas/device-pairing.schema.json#/$defs/account_device_pair_request_body
     AccountDevicePairResponseBody:
-      $ref: ../schemas/agent-operations.schema.json#/$defs/account_device_pair_response_body
+      $ref: ../schemas/device-pairing.schema.json#/$defs/account_device_pair_response_body
     AccountHandoffRequestBody:
       $ref: ../schemas/account-operations.schema.json#/$defs/account_handoff_request_body
     AccountHandoffResponseBody:
@@ -2886,10 +2886,10 @@ paths:
       description: "Lets an already authorized device find the exact pending pairing\nrequest behind the code shown\
         \ on a new device, so a desktop browser with\nno camera can complete a join by typing eight characters.\n\
         \nA result is returned only when the code hits a unique unexpired\nready_for_claim unconsumed request whose\
-        \ signed account_id and gate\naudience equal the caller account, and when proof, staged key, request id,\n\
-        code and transcript digest all agree. Unknown, wrong, expired,\ncross-account, not yet finalized and already\
-        \ consumed codes all return the\nsame not_found, so no error shape says whether a code exists or which\n\
-        account it belongs to.\n\nThe response carries the bootstrap and the byte-equivalent target proof\nneeded\
+        \ signed account_id and gate\naudience equal the caller account, and when proof, derived key, request id,\n\
+        code and transcript digest all agree. Unknown, wrong, expired,\ncross-account and already consumed codes\
+        \ all return the\nsame not_found, so no error shape says whether a code exists or which\naccount it belongs\
+        \ to.\n\nThe response carries the bootstrap and the byte-equivalent target proof and candidate PoP\nneeded\
         \ for local verification, and no private key, session credential,\nrecovery material, or information about\
         \ any other device of the account.\nClaiming retrieves a request and grants nothing: an accepted device\
         \ still\nreviews it and signs ak.device.authorize. Calls are rate limited per\ncaller device, per AccountId\
@@ -4543,7 +4543,7 @@ paths:
 
         and algorithms that attestation signs.
 
-        Only a record already finalized to ready_for_claim and not protected by
+        Only a record in ready_for_claim and not protected by
 
         a pair_device admission fence can be resolved.
 
@@ -4650,7 +4650,7 @@ paths:
       x-arkret-auth:
         public_metadata: false
         proof_in_body: true
-      summary: Poll the authorization status of a staged device-pairing record.
+      summary: Poll the authorization status of a device-pairing record.
       description: Only the exact request credential may read its state. Indistinguishable not_found for hidden,
         invalid or incomplete admission. Never disclose account identity, private proof or internal recovery progress.
       requestBody:
@@ -5397,17 +5397,19 @@ paths:
         SourceTrustDomain: []
         DestinationTrustDomain: []
         ContentDigest: []
-      summary: Return the existing terminal decision or close an expired action request.
-      description: Return the existing terminal decision or close an expired action request.
+      summary: Authenticate the Home attestation and return the original terminal decision or atomically close an
+        expired request.
+      description: Authenticate the Home attestation and return the original terminal decision or atomically close
+        an expired request.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: ../schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body
+              $ref: ../schemas/agent-operations.schema.json#/$defs/peer_agent_action_request_settle_request_body
       responses:
         '200':
-          description: Return the existing terminal decision or close an expired action request.
+          description: Original write-once terminal decision.
           content:
             application/json:
               schema:
@@ -5440,8 +5442,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include cas_conflict, failed_precondition (conflict), stream_resync_required
-            (dependency_missing), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include failed_precondition (agent_request_not_expired), failed_precondition
+            (conflict), stream_resync_required (dependency_missing), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -11196,17 +11198,17 @@ paths:
       security:
       - SessionGrantAuth: []
         DpopProof: []
-      summary: Return the existing terminal decision or close an expired action request.
-      description: Return the existing terminal decision or close an expired action request.
+      summary: Resolve the controller-scoped Home request and reconcile against exact governor state.
+      description: Resolve the controller-scoped Home request and reconcile against exact governor state.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: ../schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body
+              $ref: ../schemas/agent-operations.schema.json#/$defs/self_agent_action_request_settle_request_body
       responses:
         '200':
-          description: Return the existing terminal decision or close an expired action request.
+          description: Original write-once terminal decision.
           content:
             application/json:
               schema:
@@ -11239,8 +11241,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include cas_conflict, failed_precondition (conflict), stream_resync_required
-            (dependency_missing), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include failed_precondition (agent_request_not_expired), failed_precondition
+            (conflict), stream_resync_required (dependency_missing), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -14772,19 +14774,13 @@ paths:
         ManagedDeviceMetadata: []
         DestinationServiceId: []
       summary: Explicit to-device delivery acknowledgement.
-      description: 'Cumulative, monotonic, naturally idempotent acknowledgement bound to the
-
-        authenticated (principal, device). Prunes delivered messages up to and
-
-        including the token''s queue position. Stream cursor advancement never
-
-        deletes queued messages (client-sync.md §10.1). Unknown / expired /
-
-        cross-bound tokens return `param_invalid` (reason `invalid_ack_token`)
-
-        without deleting anything.
-
-        '
+      description: Select only verified and durably processed entries of this token's page using acknowledged_indices,
+        in strictly increasing zero-based original order. Reject malformed selections before token lookup with 422
+        schema_violation. Unknown, expired, cross-bound tokens or indices outside the actual page reject the whole
+        batch with 400 invalid_request and reason_code invalid_ack_token. Each selected nonterminal item is delivered
+        and releases capacity exactly once. Each selected terminal item contributes zero, including on retry. Partial
+        selections leave the token live. No Idempotency-Key, cursor advancement, ciphertext disclosure or implicit
+        prefix.
       requestBody:
         required: true
         content:
@@ -14793,7 +14789,7 @@ paths:
               $ref: '#/components/schemas/DeviceMessagesAcknowledgementRequestBody'
       responses:
         '200':
-          description: Acknowledgement accepted (including older-token no-op)
+          description: Number newly delivered by this selection. Exact retry while valid returns zero.
           content:
             application/json:
               schema:

@@ -348,9 +348,13 @@ class StateWriteValueSchemaBindingTest(unittest.TestCase):
                 seen += 1
                 with self.subTest(kind=row["event_kind"], index=index):
                     self.assertEqual(
-                        [m for m in ("field", "envelope_field", "const") if m in value],
+                        [m for m in ("field", "envelope_field", "const", "derivation") if m in value],
                         list(value),
                     )
+                    if "derivation" in value:
+                        self.assertEqual(row["event_kind"], "ak.mls.commit")
+                        self.assertEqual(write["state_family"], "direct_conversation_binding")
+                        self.assertEqual(value, {"derivation": "direct_conversation_binding_facts"})
                     if "const" in value:
                         self.assertIsNone(value["const"])
         self.assertGreater(seen, 0)

@@ -882,27 +882,23 @@
       "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
       "success_shape_kind": "typed_response",
       "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/account_device_pair_request_body",
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/account_device_pair_request_body",
         "schema_kind": "object",
         "required": [
           "pairing_code",
-          "new_device_public_key",
           "authorize_event",
           "device_pairing_request_id"
         ],
         "properties": [
           "pairing_code",
-          "new_device_public_key",
           "authorize_event",
-          "display_name",
-          "device_metadata",
           "device_pairing_request_id",
           "claim_request_id"
         ],
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/account_device_pair_response_body",
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/account_device_pair_response_body",
         "schema_kind": "object",
         "required": [
           "device_id",
@@ -1235,7 +1231,6 @@
           "account_subject",
           "account_handoff_grant",
           "expires_at",
-          "allowed_operations",
           "binding"
         ],
         "properties": [
@@ -1245,7 +1240,6 @@
           "preferred_locale",
           "account_handoff_grant",
           "expires_at",
-          "allowed_operations",
           "binding"
         ],
         "closed": true
@@ -1312,22 +1306,12 @@
         "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_create_request_body",
         "schema_kind": "object",
         "required": [
-          "new_device_public_key",
-          "client_nonce",
-          "device_id",
-          "hpke_key",
-          "algorithms",
           "target_proof",
           "candidate_pop"
         ],
         "properties": [
-          "new_device_public_key",
-          "client_nonce",
           "display_name",
           "device_metadata",
-          "device_id",
-          "hpke_key",
-          "algorithms",
           "target_proof",
           "candidate_pop"
         ],
@@ -1341,16 +1325,14 @@
           "pairing_code",
           "gate_audience_uri",
           "server_nonce",
-          "expires_at",
-          "state"
+          "expires_at"
         ],
         "properties": [
           "device_pairing_request_id",
           "pairing_code",
           "gate_audience_uri",
           "server_nonce",
-          "expires_at",
-          "state"
+          "expires_at"
         ],
         "closed": true
       }
@@ -4563,7 +4545,6 @@
         "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
         "schema_kind": "object",
         "required": [
-          "status",
           "agent_id",
           "did",
           "initial_resolution",
@@ -4574,7 +4555,6 @@
           "account_authority_base_url"
         ],
         "properties": [
-          "status",
           "agent_id",
           "did",
           "initial_resolution",
@@ -5550,7 +5530,6 @@
         "required": [
           "request_digest",
           "realm_id",
-          "governance_generation",
           "effective_stream_head",
           "current",
           "evaluated_at",
@@ -5599,7 +5578,6 @@
             "required": [
               "request_digest",
               "realm_id",
-              "governance_generation",
               "effective_stream_head",
               "current",
               "evaluated_at",
@@ -5608,7 +5586,6 @@
             "properties": [
               "request_digest",
               "realm_id",
-              "governance_generation",
               "effective_stream_head",
               "current",
               "evaluated_at",
@@ -5920,10 +5897,12 @@
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesAcknowledgementRequestBody",
         "schema_kind": "object",
         "required": [
-          "acknowledgement_token"
+          "acknowledgement_token",
+          "acknowledged_indices"
         ],
         "properties": [
-          "acknowledgement_token"
+          "acknowledgement_token",
+          "acknowledged_indices"
         ],
         "closed": true
       },
@@ -6948,12 +6927,10 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_token",
           "claims",
           "claim_receipt"
         ],
         "properties": [
-          "claim_request_token",
           "claims",
           "claim_receipt",
           "endpoint_auth_bundles"
@@ -7068,12 +7045,10 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_token",
           "claims",
           "claim_receipt"
         ],
         "properties": [
-          "claim_request_token",
           "claims",
           "claim_receipt",
           "endpoint_auth_bundles"
@@ -8523,13 +8498,15 @@
       "operation_id": "ak.self.agent.action_request.command.settle.v1",
       "success_shape_kind": "schema_resource",
       "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/self_agent_action_request_settle_request_body",
         "schema_kind": "object",
         "required": [
-          "attestation"
+          "agent_id",
+          "request_id"
         ],
         "properties": [
-          "attestation"
+          "agent_id",
+          "request_id"
         ],
         "closed": true
       },
@@ -8539,7 +8516,6 @@
         "required": [
           "request_event_id",
           "decision",
-          "commit_id",
           "committed_at"
         ],
         "properties": [
@@ -8556,7 +8532,7 @@
       "operation_id": "ak.peer.agent.action_request.command.settle.v1",
       "success_shape_kind": "schema_resource",
       "request": {
-        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/peer_agent_action_request_settle_request_body",
         "schema_kind": "object",
         "required": [
           "attestation"
@@ -8572,7 +8548,6 @@
         "required": [
           "request_event_id",
           "decision",
-          "commit_id",
           "committed_at"
         ],
         "properties": [

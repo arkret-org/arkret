@@ -297,6 +297,61 @@ class EventAcceptance(unittest.TestCase):
         cls.rows = {r["event_kind"]: r for r in registry["event_kinds"] if r["status"] == "active"}
         cls.cases = document("fixtures/event-acceptance-fixture.json")["event_cases"]
 
+    def test_agent_lifecycle_kind_and_prestate(self):
+        from tools.checks.event_authority import check_domain
+        fixture = document("fixtures/agent-vectors-fixture.json")
+        cases = next(c for c in fixture["cases"] if c["name"] == "agent_controller_lifecycle")
+        events = {c["input"]["kind"]: c for c in self.cases}
+        covered = set()
+        for vector in cases["transition_cases"]:
+            kind, current = vector["kind"], vector["current"]
+            event = dict(events[kind]["input"], payload=vector["payload"])
+            covered.add((kind, current, event["payload"].get("expected_status")))
+            validator().validate(event)
+            cut = dict(snapshots()[kind], agent_status=current)
+            if vector["accepted"]:
+                check_domain(event, cut)
+            else:
+                with self.assertRaises(ValueError):
+                    check_domain(event, cut)
+            for key in ["transition"] + ([] if kind.endswith("deactivate") else ["expected_status"]):
+                bad = dict(event, payload=dict(event["payload"], **{key: "active"}))
+                self.assertFalse(validator().is_valid(bad))
+        self.assertEqual(len(covered), 12)
+        for source, target in [("pause", "resume"), ("resume", "pause")]:
+            case = events["ak.agent." + source]
+            event = dict(case["input"], kind="ak.agent." + target)
+            original_approval_target = event["event_id"]
+            body = {k: v for k, v in event.items() if k not in {"event_id", "producer_proof", "unsigned"}}
+            event["event_id"] = "ak:event:" + b64(b"\x01" + hashlib.sha256(canonical(body)).digest())
+            self.assertNotEqual(original_approval_target, event["event_id"])
+            with self.assertRaises(InvalidSignature):
+                verify_event(event, Ed25519PublicKey.from_public_bytes(bytes.fromhex(case["public_key_hex"])))
+
+    def test_agent_settlement_disclosure_and_revision(self):
+        event = next(c["input"] for c in self.cases if c["case_id"] == "agent_pause")
+        def valid(schema, name, value):
+            return validator(schema).evolve(schema={"$ref": "#/$defs/" + name}).is_valid(value)
+
+        closed = {"decision": "closed_expired", "request_event_id": event["event_id"],
+                  "committed_at": event["created_at"]}
+        selector = {"kind": "agent_action_request_decision", "controller_actor_id": event["executed_by"],
+                    "request_event_id": event["event_id"], "realm_id": event["scope_ref"]["realm_id"]}
+        current = {"selector": selector, "value": closed}
+        self.assertTrue(valid("current-state", "current_agent_action_request_decision", current))
+        self.assertFalse(valid("current-state", "current_agent_action_request_decision",
+                               dict(current, revision={})))
+        commit_id = "ak:stream_commit:" + event["event_id"].split(":")[-1]
+        for key, value in (("commit_id", commit_id), ("approve_event_id", event["event_id"])):
+            self.assertFalse(valid("agent-operations", "agent_action_request_decision", dict(closed, **{key: value})))
+        approved = dict(closed, decision="approved", approve_event_id=event["event_id"], commit_id=commit_id)
+        self.assertFalse(valid("current-state", "current_agent_action_request_decision", dict(current, value=approved)))
+        self.assertTrue(valid("current-state", "current_agent_action_request_decision",
+                              dict(current, value=approved, revision={"commit_id": commit_id, "stream_position": 1})))
+        lookup = {"agent_id": event["actor_id"]["account_id"]["principal_id"], "request_id": "pending"}
+        self.assertTrue(valid("agent-operations", "self_agent_action_request_settle_request_body", lookup))
+        self.assertFalse(valid("agent-operations", "peer_agent_action_request_settle_request_body", lookup))
+
     def test_signed_domain_transitions(self):
         from tools.checks import check_release_blocking_event_behavior as domain
 

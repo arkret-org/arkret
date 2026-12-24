@@ -393,11 +393,13 @@ Authorization: DPoP <account_handoff_grant>
 DPoP: <DPoP proof JWT>
 ```
 
-Account Authority MUST 验证 DPoP signature key thumbprint 等于 handoff `cnf.jkt`，`htm` / `htu` 精确绑定当前 method 与外部完整 endpoint URI，`ath` 等于所出示 handoff 的 hash，`jti` 未使用，`iat` 在新鲜度窗口内，handoff 未过期/撤销且当前 operation 位于其闭合 `allowed_operations`。外部 URI 重建与受信代理规则完全复用 §3.3；不得 path-only 比对。任一失败均 `unauthenticated` 或该 operation 登记的 `proof_invalid`，且不得进入 lease、challenge、DID publish、binding 或 grant 副作用。
+Account Authority MUST 验证 DPoP signature key thumbprint 等于 handoff `cnf.jkt`，`htm` / `htu` 精确绑定当前 method 与外部完整 endpoint URI，`ath` 等于所出示 handoff 的 hash，`jti` 未使用，`iat` 在新鲜度窗口内，handoff 未过期/撤销且当前 operation 同时满足登记表 `account_handoff_grant_operations` 七操作上界、当前 binding 允许集及操作专属新鲜度和 DPoP 持有验证。封闭上界仅含 `ak.gate.account.read.onboarding.v1`、`ak.gate.account.identity_creation.command.abandon.v1`、`ak.gate.account.command.register.v1`、`ak.gate.account.device_pairing.command.create.v1`、`ak.gate.account.session_grant.command.issue.v1`、`ak.gate.account.recovery_completion_grant.command.issue.v1`、`ak.gate.account.erasure_request.command.create.v1`。每次请求独立核验，越界或 binding 不允许均拒绝。外部 URI 重建与受信代理规则完全复用 §3.3；不得 path-only 比对。任一失败均 `unauthenticated` 或该 operation 登记的 `proof_invalid`，且不得进入 lease、challenge、DID publish、binding 或 grant 副作用。
 
 仅显式登记请求摘要的 DPoP 合同覆盖请求体。`register(identity_creation)` 的身份关键字段由 root-signed control proof 与 reserved operation digest覆盖。高安全部署 MAY 额外要求 §3.2 RFC 9421 `content-digest`，但不得因此省略 DPoP holder 校验或 root control proof。
 
 ## 4. 标准 HTTP 成功响应
+
+`ak.self.agent.command.provision.v1` 仅在同站同事务完成主人 PCR 的 `ak.agent.provision` 与 Agent PCR genesis 后返回 HTTP 200 和完整 `agent_provision_response_body`，不得另传 status。任何失败均返回非 2xx，零业务写入。Agent 请求的自助与跨站结算各用独立闭合请求体，200 只返回原权威决定，早到退避及披露条件见 [Agent 审批](../authz/constraint-schema.md)。
 
 每个 operation MUST 在 `operation_registry.operations[].success_shape_kind` 声明一种成功响应形态。取值和含义见 [contract registry](../../artifacts/registry/contract-registry.json) 的 `operation_registry.success_shape_kind_definitions`。接收方按该行及其 [HTTP binding](../../artifacts/openapi/arkret-service-api.openapi.yaml) 读取正文、流或响应头。例如，同一 Blob 的 GET 返回二进制正文，HEAD 返回元数据头；ServiceDescribe 返回其已登记的 JSON 对象。
 

@@ -12,8 +12,23 @@ SCENARIOS = {
     "agent_policy_and_controller", "agent_endpoint_replacement", "capacity_and_replay",
     "realm_order_and_missing_material", "human_generation_and_revocation",
     "bound_welcome_survives_expiry_offline_restart",
+    "page_isolation", "page_expiry_remap", "managed_transfer", "claim_isolation",
 }
 TERMINAL = {"delivered", "invalidated"}
+ACK_WINDOW_MS = 86_400_000
+
+
+def ack_indices(body):
+    """Static validation only. No authority or token lookup is permitted here."""
+    if type(body) is not dict or set(body) != {"acknowledgement_token", "acknowledged_indices"}:
+        return None
+    token, indices = body["acknowledgement_token"], body["acknowledged_indices"]
+    if (type(token) is not str or not 1 <= len(token) <= 1024 or
+            type(indices) is not list or not 1 <= len(indices) <= 100 or
+            any(type(i) is not int or not 0 <= i <= 99 for i in indices) or
+            any(left >= right for left, right in zip(indices, indices[1:]))):
+        return None
+    return indices
 
 
 class Queue:
@@ -21,6 +36,12 @@ class Queue:
         self.objects = objects
         self.profile = case["recipient"]
         self.capacity = case["capacity"]
+        self.messages = case.get("message_capacity", self.capacity)
+        self.headroom = case.get("healthy_headroom", 1)
+        self.claims = {}
+        self.now = self.lookups = 0
+        self.isolated = False
+        self.cursors = {}
         self.rows = {}
         self.realm = {}
         self.pages = {}
@@ -39,6 +60,13 @@ class Queue:
 
     def occupancy(self):
         return sum(row["state"] not in TERMINAL for row in self.rows.values())
+
+    def quota(self, pending, claims):
+        rows = [row for row in self.rows.values() if row["state"] not in TERMINAL] + pending
+        realms = list(claims.values()) + [r["realm"] for r in rows if r["kind"] == "mls_welcome"]
+        return (sum(r["kind"] == "device_message" for r in rows) <= self.messages and
+                len(realms) <= self.capacity and
+                all(realms.count(scope) <= self.capacity - self.headroom for scope in set(realms)))
 
     def gate(self, row):
         if row["kind"] == "device_message":
@@ -77,7 +105,8 @@ class Queue:
         pending = {}
         for name in names:
             obj = self.objects[name]
-            if obj["kind"] not in {"mls_welcome", "device_message"}:
+            if (obj["kind"] not in {"mls_welcome", "device_message"} or
+                    self.profile == "managed" and obj["kind"] != "mls_welcome"):
                 return "wrong_branch"
             key = obj["identity"]
             previous = self.rows.get(key) or pending.get(key)
@@ -87,8 +116,15 @@ class Queue:
                 pending[key] = dict(obj, object=name, state="queued", material=True)
         if not pending:
             return "duplicate"
-        if source != "replica" and self.occupancy() + len(pending) > self.capacity:
+        claims = self.claims.copy()
+        for key, row in pending.items():
+            if row["kind"] == "mls_welcome":
+                if source == "replica" and claims.get(key) != row["realm"]:
+                    return "missing_reservation"
+                claims.pop(key, None)
+        if not self.quota(list(pending.values()), claims):
             return "quota_exceeded"
+        self.claims = claims
         for key, row in pending.items():
             self.last_position += 1
             row["position"] = self.last_position
@@ -99,8 +135,10 @@ class Queue:
     def read(self, surface, binding, after, limit, page):
         if not self.endpoint_active or binding != self.auth or (surface == "subscribe" and self.profile != "human"):
             return "denied"
-        parent = self.pages[after] if after else None
-        if parent and parent["binding"] != binding:
+        parent = self.cursors.get(after) if after else None
+        if after and (not parent or self.now >= parent["expires_at"]):
+            return "denied"
+        if self.isolated or parent and parent["binding"] != binding:
             return "denied"
         start = parent["end"] if parent else 0
         rows = sorted(self.rows.values(), key=lambda row: row["position"])
@@ -110,21 +148,34 @@ class Queue:
         if batch:
             end = batch[-1]["position"]
             self.frontier = max(self.frontier, end)
-            identities = [r["identity"] for r in batch]
-            self.pages[page] = {
-                "end": end, "binding": binding,
-                "covered": sorted(set((parent["covered"] if parent else []) + identities)),
-            }
+            if len(batch) < len(visible):
+                self.cursors[page] = {"end": end, "binding": binding, "expires_at": self.now + 3_600_000}
+            frozen = {"issued_at": self.now, "expires_at": self.now + ACK_WINDOW_MS,
+                      "binding": binding, "items": [[r["identity"], r["object"]] for r in batch]}
+            if page in self.cursors and frozen["expires_at"] < self.cursors[page]["expires_at"]:
+                raise ValueError("acknowledgement expired before continuation")
+            if self.pages.setdefault(page, frozen) != frozen:
+                raise ValueError("token reuse changed page mapping")
         return {"objects": [r["object"] for r in batch], "more": len(batch) < len(visible)}
 
-    def acknowledge(self, page, binding, durable):
-        token = self.pages.get(page)
-        if not self.endpoint_active or not token or binding != self.auth or token["binding"] != binding:
+    def acknowledge(self, body, binding, durable):
+        if self.isolated or not self.endpoint_active:
+            return "denied"
+        indices = ack_indices(body)
+        if indices is None:
+            return "schema_violation"
+        self.lookups += 1
+        token = self.pages.get(body["acknowledgement_token"])
+        if (not token or binding != self.auth or token["binding"] != binding or
+                self.now >= token["expires_at"] or indices[-1] >= len(token["items"])):
             return "invalid_ack_token"
-        if not set(token["covered"]).issubset(durable):
+        selected = [token["items"][i] for i in indices]
+        if any(self.rows.get(key, {}).get("object") != obj for key, obj in selected):
+            return "temporarily_unavailable"
+        if any(key not in durable for key, _ in selected):
             return "client_withholds_ack"
         count = 0
-        for key in token["covered"]:
+        for key, _ in selected:
             if self.rows[key]["state"] not in TERMINAL:
                 self.rows[key]["state"] = "delivered"
                 count += 1
@@ -152,6 +203,33 @@ class Queue:
         return cut["revision"]
 
     def step(self, action, args):
+        if action == "reserve":
+            obj = self.objects[args[0]]
+            key = obj["identity"]
+            if key in self.rows or key in self.claims:
+                return "duplicate"
+            claims = {**self.claims, key: obj["realm"]}
+            if not self.quota([], claims):
+                return "quota_exceeded"
+            self.claims = claims
+            return "reserved"
+        if action == "claim_lost":
+            return self.claims.pop(args[0])
+        if action == "advance":
+            self.now += args[0]
+            return self.now
+        if action == "lookups":
+            return self.lookups
+        if action == "managed_page":
+            if self.profile == "managed" and any(branch != "mls_welcome" for branch in args):
+                self.isolated = True
+                return "alert_and_isolate"
+            return "accepted"
+        if action == "transfer":
+            if not args[0]:
+                return "activation_refused"
+            self.__dict__ = json.loads(json.dumps(vars(self)))
+            return "activated"
         if action == "enqueue":
             return self.enqueue(*args)
         if action == "read":
@@ -176,7 +254,7 @@ class Queue:
             self.endpoint_active, = args
             return self.occupancy()
         if action == "restart":
-            # Reconstruct the durable cut, including issued snapshots and their exception sets.
+            # Restore frozen page order, expiry, reservations and terminal records.
             self.__dict__ = json.loads(json.dumps(vars(self)))
             self.reconcile()
             return self.occupancy()

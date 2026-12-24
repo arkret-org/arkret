@@ -705,6 +705,234 @@
         "sent"
       ],
       "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_kind",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "kind"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_realm",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "realm"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_strand",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "strand"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_actor",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "actor"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_device",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "device"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_revision",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "revision"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_window",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "window"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_content",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "content"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_signature",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "signature"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_commit",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "commit"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_decryption",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "decryption"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "history_mismatch_event_id",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        {
+          "history_mismatch": "event_id"
+        }
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
     }
   ]
 }

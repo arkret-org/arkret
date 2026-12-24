@@ -5,6 +5,7 @@ import hmac
 import unicodedata
 
 from tools.checks.fixture_admission import unpadded
+from tools.artifact_lint.welcome_delivery_queue import ack_indices
 from tools.generators.lib.reference_json import jcs_text
 
 
@@ -205,15 +206,27 @@ def edge(row, compare):
             return compare({"allow_plus_" + d: max("allow", d, key=order.index)
                             for d in decisions if d != "allow"}, expected) + compare("allow" in decisions, True)
         case "explicit_delivery_ack":
-            cursor = 0
-            for token in data["acks"]:
-                binding, position = data["tokens"].get(token, (None, None))
-                if binding == data["binding"]:
-                    cursor = max(cursor, position)
-                else:
-                    count += compare("param_invalid", expected["invalid" if binding is None else "cross_binding"])
-            count += compare([k for k in data["kinds"] if k == "mls_welcome"], expected["realm_device_delivery_kinds"])
-            actual = dict(cursor=cursor, dropped=[p for p in data["pending"] if p > cursor])
+            results, pending, lookups = [], set(data["pending"]), 0
+            for body in data["acks"]:
+                indices = ack_indices(body)
+                if indices is None:
+                    results.append("schema_violation")
+                    count += compare(results[-1], expected["static"])
+                    continue
+                lookups += 1
+                binding, page = data["tokens"].get(body["acknowledgement_token"], (None, []))
+                if binding != data["binding"] or indices[-1] >= len(page):
+                    results.append("invalid_ack_token")
+                    key = "cross_binding" if binding and binding != data["binding"] else "invalid"
+                    count += compare(results[-1], expected[key])
+                    continue
+                selected = {page[i] for i in indices}
+                results.append(len(pending & selected))
+                pending -= selected
+            managed = all(k == "mls_welcome" for k in data["kinds"])
+            count += compare(managed, expected["realm_device_message_processing"])
+            count += compare(managed, expected["realm_device_message_ack"])
+            actual = dict(results=results, pending=sorted(pending), lookups=lookups)
         case "cursor_binding":
             original = jcs_text([data["scope"], data["filters"]])
             actual = dict(accepted=[jcs_text(attempt) == original for attempt in data["attempts"]])
@@ -267,9 +280,22 @@ def edge(row, compare):
             actual = dict(entries=[int(s in kinds) for s in data["surfaces"]],
                           incoming=[int(s == "contact_delivery") for s in data["surfaces"]])
         case "device_pairing_challenge_transcript":
-            count += compare(jcs_text(data["staged_key"]), jcs_text(data["resolved_key"]))
+            subject = data["endpoint_subject"]
+            key = dict(kty="OKP", algorithm="Ed25519", device_id=subject["device_id"], key=subject["signing_key"])
+            count += compare(jcs_text(key), jcs_text(data["resolved_key"]))
+            # A replay returns the retained challenge. It cannot allocate a
+            # fresh pending record over an existing terminal tombstone.
+            count += compare(sorted(data["replay_states"]), ["authorized", "expired", "ready_for_claim"])
+            after_replay = []
+            for state in data["replay_states"]:
+                challenge = (data["audience"], data["expires"], jcs_text(key))
+                ledger = {data["request"]: (state, challenge)}
+                retained_state, retained = ledger.setdefault(data["request"], ("ready_for_claim", challenge))
+                count += compare(retained, challenge)
+                after_replay.append(retained_state)
             actual = dict(allowed=[a == data["audience"] and r == data["request"] and t < data["expires"]
-                                   and k == data["staged_key"]["x"] for a, r, t, k in data["gates"]])
+                                   and k == key["key"] for a, r, t, k in data["gates"]],
+                          after_replay=after_replay)
         case "device_pairing_accepted_device_attestation":
             domains = {b: expected[b + "_domain"] for b in data["bindings"]}
             count += compare(len(set(domains.values())), 2)
@@ -279,6 +305,7 @@ def edge(row, compare):
             count += compare(10, expected["failure_budget_limit"])
             counts = [n + int(gate == "allow" and found) for gate, found, n in data["attempts"]]
             actual = dict(counts=counts, expired=[n >= 10 for n in counts],
+                          consumed_and_tombstoned=[n == 10 for n in counts],
                           lookup=[gate == "allow" for gate, _, _ in data["attempts"]])
         case "per_stream_isolation":
             return sum(compare("freeze" if fork else

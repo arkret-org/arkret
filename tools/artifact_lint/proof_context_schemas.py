@@ -3510,7 +3510,9 @@ def check_result_write_contracts(lint: Lint) -> None:
                     EVENT_KIND_REGISTRY,
                     f"{where}.state_projection must declare value or value_projection",
                 )
-            elif "value" in projection:
+            elif ("value" in projection and not (
+                    write.get("state_family") == "direct_conversation_binding"
+                    and projection["value"] == {"derivation": "direct_conversation_binding_facts"})):
                 _check_projection_value_source(
                     lint, f"{where}.state_projection.value", projection["value"]
                 )

@@ -126,7 +126,7 @@ def _build_inputs():
         'signature': b64(destination.sign(b'ak.keypackage.peer_claim_receipt.v1\n' + jcs(receipt))),
     }
     outcome = {'claim_request_token': request['claim_request_token'], 'state': 'claimed', 'claim_outcome': {
-        'claim_request_token': request['claim_request_token'], 'claims': [claim], 'claim_receipt': receipt}}
+        'claims': [claim], 'claim_receipt': receipt}}
     cases = []
     schemas = [json.loads(p.read_text(encoding='utf-8')) for p in (ART / 'schemas').glob('*.json')]
     registry = Registry().with_resources((d['$id'], Resource.from_contents(d)) for d in schemas)
