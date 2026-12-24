@@ -54,22 +54,6 @@
     "effective_scope": {
       "$ref": "../schemas/applet-install-plan.schema.json#/$defs/effective_scope"
     },
-    "applet_scope_rejection": {
-      "type": "object",
-      "required": [
-        "reason_code"
-      ],
-      "properties": {
-        "requested_scope": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        }
-      },
-      "additionalProperties": false
-    },
     "applet_install_prepare_request_body": {
       "type": "object",
       "description": "Unsigned administrator preview request for Applet installation. Validates current admin authority, package and publisher/controller proofs, and computes a deterministic AppletInstallPlan without requiring pre-signed admin Events.",
@@ -117,10 +101,7 @@
         "registration_event_id",
         "registration_epoch",
         "capability_grant_ids",
-        "e2ee_authorization_event_ids",
-        "widget_policy_event_id",
-        "effective_status",
-        "rejections"
+        "effective_status"
       ],
       "properties": {
         "install_id": {
@@ -145,35 +126,8 @@
           },
           "uniqueItems": true
         },
-        "e2ee_authorization_event_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/event_id"
-          },
-          "uniqueItems": true
-        },
-        "widget_policy_event_id": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/event_id"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "effective_status": {
-          "type": "string",
-          "enum": [
-            "installed",
-            "partially_installed"
-          ]
-        },
-        "rejections": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/applet_scope_rejection"
-          }
+          "const": "installed"
         }
       },
       "additionalProperties": false,
@@ -288,7 +242,28 @@
           "description": "Caller-signed membership removals in the plan, or an empty array when the install owns no managed membership."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revoke_mode": {
+                "const": "revoke_widget_only"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "capability_revoke_events": {
+                "maxItems": 0
+              },
+              "membership_state_events": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "applet_revoke_preview_request_body": {
       "type": "object",
@@ -383,7 +358,44 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revoke_mode": {
+                "const": "revoke_widget_only"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "capability_revocations": {
+                "maxItems": 0
+              },
+              "membership_removals": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "revoke_mode": {
+                "const": "revoke_runtime_only"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "widget_token_refs": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "applet_capability_revoke_intent": {
       "type": "object",
@@ -454,171 +466,49 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "applet_revoke_step": {
-      "description": "Closed state-dependent saga step. Event steps use the immutable submitted EventId before acceptance and the exact CommittedEventRef only after acceptance or duplicate resolution. Local effects always use a non-Event typed resource reference.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/applet_revoke_submitted_event_step"
-        },
-        {
-          "$ref": "#/$defs/applet_revoke_committed_event_step"
-        },
-        {
-          "$ref": "#/$defs/applet_revoke_local_effect_step"
-        }
-      ]
-    },
-    "applet_revoke_submitted_event_step": {
-      "type": "object",
-      "required": [
-        "effect_kind",
-        "submitted_event_id",
-        "status"
-      ],
-      "properties": {
-        "effect_kind": {
-          "$ref": "#/$defs/applet_revoke_event_effect_kind"
-        },
-        "submitted_event_id": {
-          "$ref": "#/$defs/event_id"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "pending",
-            "rejected"
-          ]
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "applet_revoke_committed_event_step": {
-      "type": "object",
-      "required": [
-        "effect_kind",
-        "committed_event_ref",
-        "status"
-      ],
-      "properties": {
-        "effect_kind": {
-          "$ref": "#/$defs/applet_revoke_event_effect_kind"
-        },
-        "committed_event_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "accepted",
-            "duplicate"
-          ]
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "applet_revoke_local_effect_step": {
-      "type": "object",
-      "required": [
-        "effect_kind",
-        "effect_ref",
-        "status"
-      ],
-      "properties": {
-        "effect_kind": {
-          "type": "string",
-          "enum": [
-            "widget_token_invalidation",
-            "local_applet_fence"
-          ]
-        },
-        "effect_ref": {
-          "$ref": "#/$defs/applet_revoke_local_effect_ref"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "pending",
-            "accepted",
-            "duplicate",
-            "rejected"
-          ]
-        },
-        "reason_code": {
-          "$ref": "#/$defs/non_empty_string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        }
-      },
-      "additionalProperties": false
-    },
-    "applet_revoke_event_effect_kind": {
-      "type": "string",
-      "enum": [
-        "capability_revoke_event",
-        "membership_state_event"
-      ]
-    },
     "applet_revoke_response_body": {
       "type": "object",
       "required": [
         "revoke_plan_digest",
-        "status",
-        "steps"
+        "effective_stream_head",
+        "capability_revoke_commit_refs",
+        "membership_state_commit_refs",
+        "local_effect_refs"
       ],
       "properties": {
         "revoke_plan_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "status": {
-          "type": "string",
-          "enum": [
-            "complete",
-            "in_progress",
-            "partially_completed"
-          ]
+        "effective_stream_head": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
         },
-        "steps": {
+        "capability_revoke_commit_refs": {
           "type": "array",
-          "minItems": 1,
-          "maxItems": 1024,
+          "maxItems": 256,
+          "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/applet_revoke_step"
+            "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
           }
         },
-        "revoked_refs": {
+        "membership_state_commit_refs": {
           "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/applet_revoke_effect_ref"
-          },
-          "uniqueItems": true
+            "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+          }
         },
-        "rejections": {
+        "local_effect_refs": {
           "type": "array",
+          "maxItems": 257,
+          "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/applet_scope_rejection"
+            "$ref": "#/$defs/applet_revoke_local_effect_ref"
           }
         }
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
-    },
-    "applet_revoke_effect_ref": {
-      "description": "CommittedEventRef for a durable revoke Event, or a local typed resource reference for service-local widget token or fence effects. Bare EventId and StreamCommitId strings are not valid effect references.",
-      "oneOf": [
-        {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        {
-          "$ref": "#/$defs/applet_revoke_local_effect_ref"
-        }
-      ]
     },
     "applet_revoke_local_effect_ref": {
       "description": "Typed service-local revoke effect reference. EventId and StreamCommitId are forbidden because only Event admission can produce a committed Event coordinate.",

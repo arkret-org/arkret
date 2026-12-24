@@ -226,10 +226,10 @@ class DerivedRelationEvidenceGateTest(unittest.TestCase):
 
     def test_forged_possession_signature_fails(self) -> None:
         def mutate(_bound, pcr):
-            signature = pcr["device_possession"]["device_signature"]
+            signature = pcr["founding_authorize"]["payload"]["account_generation_certificate"]["anchor_device_pop_signature"]
             raw = bytearray(base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4)))
             raw[0] ^= 0x01
-            pcr["device_possession"]["device_signature"] = (
+            pcr["founding_authorize"]["payload"]["account_generation_certificate"]["anchor_device_pop_signature"] = (
                 base64.urlsafe_b64encode(bytes(raw)).rstrip(b"=").decode("ascii")
             )
 

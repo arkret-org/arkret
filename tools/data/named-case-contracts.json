@@ -457,8 +457,14 @@
       },
       "claim_issuer_resolution_byte_bounded_pages_positive": {
         "probes": [
+          "different_cut",
+          "distinct_histories_peer_bound",
+          "large_recovery_inline",
           "pages_count_257_own_2048_peer_1024",
-          "pages_count_3_own_1048576_peer_500000"
+          "pages_count_3_own_1048576_peer_500000",
+          "recovery_independent_exact_limits",
+          "same_history_50",
+          "two_versions"
         ]
       },
       "claim_issuer_resolution_missing_or_wrong_reject": {
@@ -474,8 +480,14 @@
       },
       "claim_issuer_resolution_oversize_or_gap_reject": {
         "probes": [
+          "duplicate",
+          "missing",
           "pages_count_1_own_2097153_peer_100",
-          "read_offset_2"
+          "read_offset_2",
+          "record_tamper",
+          "recovery_peer_oversize",
+          "revoked",
+          "wrong_order"
         ]
       },
       "consumed_proposal_ordinal_sender_or_body_mismatch": {

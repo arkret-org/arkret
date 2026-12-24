@@ -27,7 +27,7 @@ class DeploymentAndAuthentication(unittest.TestCase):
                     row["operation_requirements"].extend(row["conditional_operation_requirements"]["capture"]["operations"])
                 self.assertTrue(list(deployment_errors(registry, profiles)))
 
-    def test_reject_lost_transport_or_copy_cycle(self):
+    def test_reject_lost_transport_or_signature_mirror(self):
         import json
         inventory = json.loads((TOOLS_ROOT / "data/registries/authentication-branches.json").read_text())
         ops = document("registry/operation-registry.json")["operations"]
@@ -47,6 +47,6 @@ class DeploymentAndAuthentication(unittest.TestCase):
         security["DpopProof"] = []
         self.assertFalse(errors())
         branches = inventory["device_authorize_payload"]
-        target = branches["reconfirmation"]["./device_signature"]["copied_signature_source"]
-        branches["reconfirmation"][target] = {"copied_signature_source": "./device_signature"}
-        self.assertTrue(any("cyclic" in error for error in errors()))
+        branches["reconfirmation"]["./device_signature"] = {
+            "copied_signature_source": "./endpoint_capability_certificate/candidate_pop_signature"}
+        self.assertTrue(any("incomplete proof sources" in error for error in errors()))

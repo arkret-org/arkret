@@ -229,7 +229,6 @@ def owner_errors(docs, file, pointer, props, kinds):
             # Transporting an MLS Commit blob and referring to the source
             # invitation Event are distinct from MessageId and InviteId.
             if (path, actual) in {
-                ("event-payload.schema.json/$defs/mls_commit_payload/properties/commit_message_ref", "blob"),
                 ("principal-operations.schema.json/$defs/receiver_eligibility_basis/oneOf/1/properties/invite_ref", "event"),
             }:
                 continue

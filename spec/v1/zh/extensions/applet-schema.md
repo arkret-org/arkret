@@ -182,6 +182,12 @@ Service 返回唯一原签 create_event，其中候选的控制签名与外层 S
 [Applet integration §9.1、§18](./applet-integration.md)和[managed governance](../authz/managed-governance.md)执行。
 同 Applet 新增主体不更新 Service epoch。
 
+安装成功仅返回 `install_id, applet_id, service_id, registration_event_id, registration_epoch, capability_grant_ids, effective_status`。状态固定为 `installed`，覆盖全部原签 Grant，失败零写。
+
+## 1c. Applet Revoke Operation Objects
+
+[§4b](./applet-integration.md) 的原子终局只返回 `revoke_plan_digest, effective_stream_head, capability_revoke_commit_refs, membership_state_commit_refs, local_effect_refs`。两组 CommittedEventRef 与请求逐项同序，最后一项对应事务完成时的 Realm 流头；无 Event 时返回未变流头。本地引用按计划顺序列出实际失效的 Widget token ref，再列实际新增围栏的 AppletId（围栏范围由计划模式和安装决定），禁止 Event 或 Commit 标识替代。三数组均必填，缺项用空数组，空计划无效果时全部为空。不得返回中间进度或部分成功。
+
 ## 2. Namespace Pattern
 
 ```json fragment

@@ -37,12 +37,12 @@ def claim_source(mimi):
     return dict(claim_attestation=claim,claim_issuer_resolution=closure)
 
 
-def page_bounds(page, reserves):
+def page_bounds(page, reserves, resolution):
     roster = page['roster']
     difference = sum(reserves[prop + '_value_bytes'] - len(jcs(roster[prop]))
                      for prop in ('manifest', 'next_cursor', 'page_index'))
     method = page['manifest_signing_key']['verification_method']
-    return (len(jcs(roster)) + difference, len(jcs(page)) + difference
+    return (len(jcs(dict(roster, service_resolutions=[resolution]))) + difference, len(jcs(page)) + difference
             + reserves['manifest_verification_method_value_bytes'] - len(jcs(method)))
 
 
@@ -283,6 +283,19 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertTrue(schema.is_valid(distinct[:1000]))
         self.assertFalse(schema.is_valid(distinct))
 
+    def test_commit_has_one_inline_handshake_carrier(self):
+        case = fixture("mls-cross-station-welcome-replication")["schema_validation_cases"][0]
+        payload = case["instance"]["event_submission"]["event"]["payload"]
+        validator = Draft202012Validator(
+            {"$ref": "https://arkret.org/v1/schemas/event-payload.schema.json#/$defs/mls_commit_payload"},
+            registry=self.registry,
+        )
+        self.assertTrue(validator.is_valid(payload))
+        reference = {"_".join(("commit", "message", "ref")): payload["group_info_ref"]}
+        missing = {k: v for k, v in payload.items() if k != "commit_base64url"}
+        for invalid in (missing, missing | reference, payload | reference):
+            self.assertFalse(validator.is_valid(invalid))
+
     def test_complete_peer_and_self_byte_limit(self):
         doc = json.loads((ART/'schemas/mls-roster-authority.schema.json').read_text())
         reserves = doc['$defs']['roster_add_record']['x-arkret-admission-page-budget']
@@ -293,26 +306,28 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         record = dict(kind='add', commit_event_id=page['roster']['manifest']['target_commit_event_id'],
                       committed_at=attestation["claimed_at"],commit_stream_position=2,epoch='1',consumed_proposal_ordinal=0,
                       sender_actor_id=attestation['requester_actor_id'],proposal_wire_base64url='AA',
-                      **source)
+                      claim_attestation=attestation, claim_issuer_resolution_digest="sha256:"+hashlib.sha256(jcs(source["claim_issuer_resolution"])).hexdigest())
         page['roster'].update(records=[record],next_cursor='界'*1024)
         projected = verifier_key(attestation['signature']['verification_method'], bytes(range(32)))
         entry = dict(record_digest='sha256:'+hashlib.sha256(jcs(record)).hexdigest(),claim_attestation_signing_key=projected)
         page['add_signing_keys']=[entry]
         limit = 2097152
-        self.assertEqual(reserves['page_limit_bytes'],limit)
-        record['proposal_wire_base64url'] += 'A' * (limit - page_bounds(page,reserves)[1])
-        self.assertEqual(page_bounds(page,reserves)[1],limit)
-        initial = page_bounds(page,reserves)
+        self.assertEqual(reserves['self_page_limit_bytes'],limit)
+        record['proposal_wire_base64url'] += 'A' * (limit - page_bounds(page,reserves,source['claim_issuer_resolution'])[1])
+        self.assertEqual(page_bounds(page,reserves,source['claim_issuer_resolution'])[1],limit)
+        initial = page_bounds(page,reserves,source['claim_issuer_resolution'])
         page['roster']['next_cursor']='\x00'*1024
         page['roster']['manifest']['caller_actor_id']['account_id']['principal_id'] += 'z'*20
         page['manifest_signing_key']['verification_method']='did:web:other.example#rotated'
-        self.assertEqual(page_bounds(page,reserves),initial)
+        self.assertEqual(page_bounds(page,reserves,source['claim_issuer_resolution']),initial)
         self.assertEqual(len(jcs(page['roster']['next_cursor'])),reserves['next_cursor_value_bytes'])
         record['proposal_wire_base64url']+='A'
-        peer, owner=page_bounds(page,reserves)
+        peer, owner=page_bounds(page,reserves,source['claim_issuer_resolution'])
         self.assertLess(peer,limit)
         self.assertEqual(owner,limit+1)
+        limit=reserves['peer_page_limit_bytes']
+        self.assertEqual(limit,4194304)
         record['proposal_wire_base64url'] += 'A' * (limit-peer)
-        self.assertEqual(page_bounds(page,reserves)[0],limit)
+        self.assertEqual(page_bounds(page,reserves,source['claim_issuer_resolution'])[0],limit)
         record['proposal_wire_base64url'] += 'A'
-        self.assertEqual(page_bounds(page,reserves)[0],limit+1)
+        self.assertEqual(page_bounds(page,reserves,source['claim_issuer_resolution'])[0],limit+1)

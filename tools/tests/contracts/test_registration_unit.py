@@ -80,7 +80,7 @@ def accept(request, writes):
 class RegistrationUnit(unittest.TestCase):
     def test_no_backward_commitment(self):
         fixture = document("fixtures/pcr-genesis-fixture.json")
-        for candidate in (fixture["founding_device_descriptor"], fixture["device_possession"]["canonical_object"],
+        for candidate in (fixture["founding_device_descriptor"], fixture["founding_authorize"]["payload"],
                           document("fixtures/published-did-registration-fixture.json")["request"]
                           ["published_identity"]["pcr_genesis_unit"]["events"][0]["payload"]):
             for forbidden in (b'"pcr_realm_id"', b'"event_id"', b'"envelope_digest"'):

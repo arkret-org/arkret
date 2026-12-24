@@ -344,7 +344,7 @@ def main() -> int:
     initial = dict(
         schema="ak.schema.recovery_policy.v1",
         policy_id="ak:policy:019a0000-0000-7000-8000-000000000001",
-        account_id=genesis["device_possession"]["canonical_object"]["account_id"],
+        account_id=payload["account_generation_certificate"]["account_id"],
         policy_revision=1, supersedes_id=None,
         trust_domain=genesis["identity_creation_control_transcript"]["signed_object"]["trust_domain"],
         cooldown_ms=0, methods=policy["methods"], issued_at=payload["not_before"],
@@ -365,7 +365,7 @@ def main() -> int:
         for field in ("created_at", "producer_proof.created_at")
     ]
     certificate = dict(
-        account_id=genesis["device_possession"]["canonical_object"]["account_id"],
+        account_id=payload["account_generation_certificate"]["account_id"],
         device_generation=1, anchor_device_id=payload["device_id"],
         anchor_signing_key=b64u(public_bytes(CONFORMANCE_ED25519_SEED)),
         anchor_hpke_key=b64u(raw[2:]), anchor_algorithms=payload["algorithms"],
@@ -384,6 +384,11 @@ def main() -> int:
         b"ak.endpoint_auth.account_generation_cert.v1\n" + canonical(certificate).encode(),
     ))]
     payload["account_generation_certificate"] = certificate
+    genesis["generation_anchor_pop"] = dict(
+        domain="ak.endpoint_auth.generation_anchor_pop.v1",
+        canonical_json=canonical({k: v for k, v in certificate.items()
+                                  if k not in ("anchor_device_pop_signature", "authority_proof")}),
+    )
     founding["canonical_payload_json"] = canonical(payload)
     previous = founding["payload_digest"]
     founding["payload_digest"] = sha256_token(canonical(payload).encode())

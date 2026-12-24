@@ -59,7 +59,7 @@ class ContentHistoryContractTest(unittest.TestCase):
     def test_pcr_private_profile_has_account_data_schema(self):
         schema = json.loads((ART / "schemas/actor-profile.schema.json").read_text(encoding="utf-8"))
         self.assertNotIn("encrypted_private_fields", schema["properties"])
-        plain = {"profile_fields": {"biography": "private profile", "locale": "zh-CN"}}
+        plain = {"profile_fields": {"biography": "private profile", "x_locale": "zh-CN"}}
         self.validate("private-profile-fields.schema.json", plain)
         self.invalid("private-profile-fields.schema.json", {**plain, "device_authorization": {}})
         self.invalid("private-profile-fields.schema.json", {"profile_fields": {"biography": "x" * 257}})

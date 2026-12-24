@@ -38,7 +38,7 @@
           "type": "null"
         }
       ],
-      "description": "Signed PCR CAS for this account and backup kind. Null matches only a never-written pointer. Otherwise compare the last pointer revision.commit_id under lock before writing."
+      "description": "Signed predecessor. For the next CAS use the outer CurrentState revision.commit_id."
     },
     "series_pointer_revision": {
       "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal",
@@ -50,7 +50,8 @@
       "items": {
         "$ref": "#/$defs/backup_series_id"
       },
-      "description": "Retained old series used only for read-old-data or erasure transition. MUST NOT be treated as a primary recovery source."
+      "description": "Exclude all confirmed erased series on each new signature. Never trim an unerased series to fit.",
+      "maxItems": 64
     },
     "source_commit_ref": {
       "$ref": "./key-backup.schema.json#/properties/source_commit_ref",

@@ -59,7 +59,9 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/did_core_id"
-      }
+      },
+      "uniqueItems": true,
+      "maxItems": 32
     },
     "resolution": {
       "$ref": "./identity-resolution.schema.json#/$defs/resolution_projection",
@@ -80,7 +82,26 @@
           "$ref": "#/$defs/applet_interaction"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false,
+      "maxProperties": 32,
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": {
+          "oneOf": [
+            {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          ]
+        }
+      }
     },
     "created_at": {
       "$ref": "#/$defs/timestamp"
@@ -142,7 +163,9 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/did_core_id"
-          }
+          },
+          "uniqueItems": true,
+          "maxItems": 32
         },
         "profile_fields": {
           "type": "object",
@@ -159,7 +182,26 @@
               "$ref": "#/$defs/applet_interaction"
             }
           },
-          "additionalProperties": true
+          "additionalProperties": false,
+          "maxProperties": 32,
+          "patternProperties": {
+            "^x_[a-z][a-z0-9_]{0,63}$": {
+              "oneOf": [
+                {
+                  "$ref": "./string-profiles.schema.json#/$defs/short_text",
+                  "maxLength": 256
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            }
+          }
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"

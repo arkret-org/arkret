@@ -1092,6 +1092,15 @@
     ],
     "schemas/signer-key-operations.schema.json#/$defs/historical_realm_device_selector/properties/verification_mode": [
       "historical"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan/allOf/0/if/properties/revoke_mode": [
+      "revoke_widget_only"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan/allOf/1/if/properties/revoke_mode": [
+      "revoke_runtime_only"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body/allOf/0/if/properties/revoke_mode": [
+      "revoke_widget_only"
     ]
   }
 }

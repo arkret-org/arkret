@@ -906,9 +906,7 @@
         ],
         "properties": [
           "device_id",
-          "authorized_event_id",
-          "device_grant",
-          "key_backup_hint"
+          "authorized_event_id"
         ],
         "closed": true
       }
@@ -3451,7 +3449,8 @@
           "manifest",
           "page_index",
           "records",
-          "has_more"
+          "has_more",
+          "service_resolutions"
         ],
         "properties": [
           "manifest",
@@ -3459,7 +3458,8 @@
           "records",
           "next_cursor",
           "has_more",
-          "endpoint_auth_bundles"
+          "endpoint_auth_bundles",
+          "service_resolutions"
         ],
         "closed": true
       }
@@ -5001,10 +5001,7 @@
           "registration_event_id",
           "registration_epoch",
           "capability_grant_ids",
-          "e2ee_authorization_event_ids",
-          "widget_policy_event_id",
-          "effective_status",
-          "rejections"
+          "effective_status"
         ],
         "properties": [
           "install_id",
@@ -5013,10 +5010,7 @@
           "registration_event_id",
           "registration_epoch",
           "capability_grant_ids",
-          "e2ee_authorization_event_ids",
-          "widget_policy_event_id",
-          "effective_status",
-          "rejections"
+          "effective_status"
         ],
         "closed": true
       }
@@ -5052,15 +5046,17 @@
         "schema_kind": "object",
         "required": [
           "revoke_plan_digest",
-          "status",
-          "steps"
+          "effective_stream_head",
+          "capability_revoke_commit_refs",
+          "membership_state_commit_refs",
+          "local_effect_refs"
         ],
         "properties": [
           "revoke_plan_digest",
-          "status",
-          "steps",
-          "revoked_refs",
-          "rejections"
+          "effective_stream_head",
+          "capability_revoke_commit_refs",
+          "membership_state_commit_refs",
+          "local_effect_refs"
         ],
         "closed": true
       }

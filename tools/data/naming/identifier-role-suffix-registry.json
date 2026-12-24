@@ -863,8 +863,7 @@
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/1/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/2/then/properties/authorized_by",
       "event-payload.schema.json#/$defs/device_authorize_payload/allOf/3/then/properties/authorized_by",
-      "event-payload.schema.json#/$defs/device_authorize_payload/properties/authorized_by",
-      "event-payload.schema.json#/$defs/device_authorize_possession_core/properties/authorized_by"
+      "event-payload.schema.json#/$defs/device_authorize_payload/properties/authorized_by"
     ],
     "base_url": [
       "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/base_url",
@@ -1159,7 +1158,8 @@
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/4/then/properties/service_resolutions",
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/service_resolutions",
       "endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle/properties/service_resolutions",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/service_resolutions"
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/service_resolutions",
+      "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/service_resolutions"
     ],
     "service_scope": [
       "erasure-receipt.schema.json#/$defs/scope/properties/service_scope"

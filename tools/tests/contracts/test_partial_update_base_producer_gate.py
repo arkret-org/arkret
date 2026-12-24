@@ -111,6 +111,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
             # asks for holds by construction rather than by coincidence.
             {
                 "actor_profile",
+                "actor_profile_realm_override",
                 "capability_grant",
                 "mls_group",
                 "strand",
@@ -122,7 +123,10 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                 "realm_ghost_status",
             },
         )
-        self.assertLessEqual(updated, produced)
+        # Only a null predecessor seeds an override from an empty display.
+        override = write_of(registry, "ak.actor_profile.realm_override", "actor_profile_realm_override")
+        self.assertEqual(override["state_projection"]["kind"], "apply_patch")
+        self.assertEqual(updated - produced, {"actor_profile_realm_override"})
         # Consent is now a complete replacement; it has no partial writer.
         self.assertNotIn("consent", updated)
         self.assertIn("consent", produced)

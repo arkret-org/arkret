@@ -37,11 +37,11 @@ updated: 2026-07-03
   "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "profile_fields": {
     "status_message": "On vacation until May 5",
-    "pronouns": "she/her",
-    "timezone": "Asia/Shanghai",
-    "locale": "zh-CN",
-    "title": "Senior Engineer",
-    "organization": "Acme Corp"
+    "x_pronouns": "she/her",
+    "x_timezone": "Asia/Shanghai",
+    "x_locale": "zh-CN",
+    "x_title": "Senior Engineer",
+    "x_organization": "Acme Corp"
   },
   "created_at": "2026-04-26T00:00:00.000Z",
   "updated_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
@@ -67,7 +67,7 @@ updated: 2026-07-03
 | `avatar_blob_ref` | id:blob | 可选 | 头像图片的 Blob 引用。 |
 | `accountable_principal_ids` | did[] | 可选 | agent / service / 托管账号的责任主体。 |
 | `resolution` | object | 可选 | 只读身份解析投影。 |
-| `profile_fields` | object | 可选 | 个人简介的 canonical 落点是 `profile_fields.bio`；此外可承载代词、时区、locale、状态消息与组织自定义展示字段。`bio` 与 `status_message` 各 MUST ≤ 256 字符（Unicode code point 计），并受 §3.3 相同的 NFC / 控制字符约束。`avatar_url` 不是协议字段；头像必须先保存为 Blob，再写入顶层 `avatar_blob_ref`。 |
+| `profile_fields` | object | 可选 | 个人简介的 canonical 落点是 `profile_fields.biography`；此外可承载代词、时区、locale、状态消息与组织自定义展示字段。`biography` 与 `status_message` 各 MUST ≤ 256 字符（Unicode code point 计），并受 §3.3 相同的 NFC / 控制字符约束。`avatar_url` 不是协议字段；头像必须先保存为 Blob，再写入顶层 `avatar_blob_ref`。 |
 | `created_at` | timestamp | MUST | 创建时间。 |
 | `updated_by` | ActorId | 可选 | 最近更新者；由 profile update Event actor 派生。 |
 | `updated_at` | timestamp | 可选 | 最近更新时间。 |
@@ -102,8 +102,8 @@ updated: 2026-07-03
     "display_name": "Alice Chen",
     "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "profile_fields": {
-      "timezone": "Asia/Shanghai",
-      "locale": "zh-CN"
+      "x_timezone": "Asia/Shanghai",
+      "x_locale": "zh-CN"
     }
   }
 }
@@ -140,9 +140,8 @@ Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event �
 `ak.actor_profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `envelope.scope_ref.realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。
 
 该 Event 写 `actor_profile_realm_override` current state：目标 Realm 是结果作用域，selector 只取
-`payload.actor_profile_id`；value 是 canonical Event dot 标记的完整 override payload assertion set。读取方按
-accepted commit 顺序折叠 patch，所得当前值仅含 `display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、
-`accountable_principal_ids`、`profile_fields` 六条展示路径。集合从空集开始，首条 patch 不依赖隐式空对象；
+`payload.actor_profile_id`；G 在锁内从已有 value（从未写入时为 `{}`）按 accepted commit 顺序应用 patch，unset 删除键，清空仍保存 present 空对象并推进 revision。快照与精确读直接使用物化值，不要求读取入群前原件，所得当前值仅含 `display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、
+`accountable_principal_ids`、`profile_fields` 六条展示路径。全局资料与覆盖的 accountable_principal_ids 至多 32 个互异主体，profile_fields 至多 32 键。扩展键匹配 `^x_[a-z][a-z0-9_]{0,63}$`，值限 256 码点内的 short_text、布尔或 JSON 安全整数。
 `expected_commit_id` 必填，绑定覆写行的修订。仅当从未写入时提交 null。
 
 ```json schema=schemas/event-payload.schema.json#/$defs/profile_realm_override_payload

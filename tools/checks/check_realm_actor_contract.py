@@ -70,7 +70,7 @@ class RealmActorContractTests(unittest.TestCase):
         policy.validate({"kind": "applet", "applet_id": applet})
         policy.validate({"kind": "installation", "applet_id": applet, "service_id": service, "effective_scope": scope})
         self.assertFalse(policy.is_valid({"kind": "installation", "applet_id": applet, "effective_scope": scope}))
-        plan = json.loads((ART / "fixtures/applet-revoke-saga-fixture.json").read_text(encoding="utf-8"))["preview_plan_digest_kat"]
+        plan = json.loads((ART / "fixtures/applet-revoke-atomic-fixture.json").read_text(encoding="utf-8"))["preview_plan_digest_kat"]
         changed = dict(plan["revoke_plan"], service_id="ak:did_core:webvh:zOther")
         self.assertNotEqual(plan["expected_revoke_plan_digest"], digest(changed))
         for name, definition in [("applet-install-operations", "applet_revoke_request_body"), ("applet-install-operations", "applet_revoke_preview_request_body"), ("applet-configuration-operations", "intent")]:

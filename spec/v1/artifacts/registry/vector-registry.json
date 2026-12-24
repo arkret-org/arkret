@@ -486,15 +486,15 @@
       ]
     },
     {
-      "vector_id": "ak.vector.applet.revoke_saga.v1",
+      "vector_id": "ak.vector.applet.revoke_atomic.v1",
       "status": "active",
       "domain": "applet",
       "applies_to_fixtures": [
-        "applet-revoke-saga-fixture.json"
+        "applet-revoke-atomic-fixture.json"
       ],
-      "description": "Caller-signed Applet revoke plan binding, same-snapshot capability Grant value and exact revision, plan-digest coverage of expected_commit_id, stale preview and stale Event rejection with re-preview/reconfirmation/re-signing, durable pre-effect ledger bound to principal service and admin actor, exact replay, conflict rejection, non-skip partial outcomes, restart recovery, and first-accepted-event write fencing.",
+      "description": "Atomic Applet revoke plan binding, grant revision CAS, mode-specific effects, manager and independent residency, MLS fencing, exact replay, managed backup denial and native MIMI closure.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/applet-revoke-saga-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-revoke-atomic-fixture.json"
       ]
     },
     {

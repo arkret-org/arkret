@@ -986,7 +986,7 @@ REQUIRED_DERIVED_RELATIONS: tuple[tuple[str, str, str], ...] = (
     (
         "content-bound-event-id-fixture.json",
         "ed25519_signature_over_prefixed_canonical_json",
-        "fixture:pcr-genesis-fixture.json#/device_possession/device_signature",
+        "fixture:pcr-genesis-fixture.json#/founding_authorize/payload/account_generation_certificate/anchor_device_pop_signature",
     ),
     (
         "content-bound-event-id-fixture.json",
@@ -1137,7 +1137,7 @@ REQUIRED_DERIVED_RELATIONS: tuple[tuple[str, str, str], ...] = (
     (
         "content-bound-event-id-fixture.json",
         "ed25519_signature_over_prefixed_canonical_json",
-        "fixture:pcr-genesis-fixture.json#/device_possession/device_signature",
+        "fixture:pcr-genesis-fixture.json#/founding_authorize/payload/account_generation_certificate/anchor_device_pop_signature",
     ),
     (
         "content-bound-event-id-fixture.json",
@@ -2237,9 +2237,9 @@ def check_producer_allocated_identity_vectors(lint: Lint) -> None:
         lint.fail(fixture_path, "producer identity fixture must contain the closed five-case matrix")
 
 
-def check_applet_revoke_saga_contract(lint: Lint) -> None:
-    """Pin the executable revoke saga matrix to its schema and operation contract."""
-    fixture_path = ARTIFACTS / "fixtures" / "applet-revoke-saga-fixture.json"
+def check_applet_revoke_atomic_contract(lint: Lint) -> None:
+    """Pin the executable atomic revoke matrix to its schema and operation contract."""
+    fixture_path = ARTIFACTS / "fixtures" / "applet-revoke-atomic-fixture.json"
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
     schema_path = ARTIFACTS / "schemas" / "applet-install-operations.schema.json"
     fixture = load_json(lint, fixture_path)
@@ -2251,180 +2251,16 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
     runner = fixture.get("runner", {})
     if runner != {
         "kind": "named_suite",
-        "entrypoint": "ak.suite.applet.revoke_saga.v1",
+        "entrypoint": "ak.suite.applet.revoke_atomic.v1",
     }:
-        lint.fail(fixture_path, "revoke saga fixture must expose the canonical named suite")
-    if fixture.get("covers_vectors") != ["ak.vector.applet.revoke_saga.v1"]:
-        lint.fail(fixture_path, "revoke saga fixture must cover exactly its registered vector")
-
-    required_invariants = {
-        "persist_ledger_before_first_effect",
-        "ledger_binds_principal_service_and_admin_actor",
-        "exact_replay_resumes_same_ledger",
-        "conflicting_replay_has_no_effect",
-        "accepted_or_duplicate_steps_are_never_reexecuted",
-        "rejected_step_cannot_be_skipped",
-        "first_accepted_revoke_event_fences_future_applet_writes",
-        "complete_requires_every_planned_step_terminal_success",
-        "preview_revision_is_same_snapshot_grant_revision",
-        "plan_digest_covers_capability_expected_revision",
-        "submitted_revoke_revision_matches_plan",
-        "stale_revision_requires_repreview_and_resign",
-        "event_step_reference_is_closed_by_status",
-        "local_effect_ref_never_carries_event_identity",
-        "revoked_refs_exclude_submitted_or_rejected_identity",
-    }
-    if set(fixture.get("invariants", [])) != required_invariants:
-        lint.fail(fixture_path, "revoke saga fixture invariants are incomplete or drifted")
-
-    plan = fixture.get("plan", {})
-    steps = plan.get("steps", []) if isinstance(plan, dict) else []
-    step_ids = {
-        step.get("step_id")
-        for step in steps
-        if isinstance(step, dict) and isinstance(step.get("step_id"), str)
-    }
-    if len(step_ids) != len(steps) or not {
-        "capability:0",
-        "membership:0",
-        "widget_token:0",
-    }.issubset(step_ids):
-        lint.fail(fixture_path, "revoke saga plan must contain unique Event and local steps")
-
-    step_kat = fixture.get("step_reference_kat")
-    step_schema_ref = "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_step"
-    if not isinstance(step_kat, dict) or step_kat.get("schema_ref") != step_schema_ref:
-        lint.fail(fixture_path, "step_reference_kat must bind the closed Applet revoke step schema")
-    else:
-        expected_step_cases = {
-            "submitted_pending",
-            "submitted_rejected",
-            "committed_accepted",
-            "local_pending",
-        }
-        if set(step_kat) != expected_step_cases | {"schema_ref"}:
-            lint.fail(fixture_path, "step_reference_kat must contain the closed four-case matrix")
-        for name in sorted(expected_step_cases):
-            check_json_instance_against_schema(
-                lint,
-                fixture_path,
-                f"step_reference_kat.{name}",
-                step_schema_ref,
-                step_kat.get(name),
-            )
-
-    invalid_steps = fixture.get("invalid_step_reference_cases")
-    expected_invalid_steps = {
-        "pending_event_with_committed_coordinate",
-        "accepted_event_with_only_submitted_identity",
-        "event_id_disguised_as_local_effect_ref",
-        "event_step_disguised_as_local_resource",
-    }
-    invalid_by_name = {
-        row.get("case_id"): row.get("value")
-        for row in invalid_steps or []
-        if isinstance(row, dict) and isinstance(row.get("case_id"), str)
-    }
-    if len(invalid_steps or []) != len(expected_invalid_steps) or set(invalid_by_name) != expected_invalid_steps:
-        lint.fail(fixture_path, "invalid Applet revoke step references must contain the closed four-case matrix")
-    for name, value in invalid_by_name.items():
-        check_json_instance_against_schema(
-            lint,
-            fixture_path,
-            f"invalid_step_reference_cases.{name}",
-            step_schema_ref,
-            value,
-            expect_valid=False,
-        )
+        lint.fail(fixture_path, "atomic revoke fixture must expose the canonical named suite")
+    if fixture.get("covers_vectors") != ["ak.vector.applet.revoke_atomic.v1"]:
+        lint.fail(fixture_path, "atomic revoke fixture must cover exactly its registered vector")
 
     cases = fixture.get("cases", [])
-    case_by_name = {
-        case.get("case_id"): case
-        for case in cases
-        if isinstance(case, dict) and isinstance(case.get("case_id"), str)
-    }
-    required_cases = {
-        "complete_exact_plan",
-        "event_rejected_without_skip",
-        "crash_after_first_acceptance_then_exact_restart",
-        "same_key_different_body_conflicts",
-        "same_key_different_actor_or_service_conflicts",
-        "local_effect_partial_then_restart",
-        "plan_or_submission_mismatch_is_pre_effect",
-        "stale_preview_revision_requires_repreview",
-        "stale_signed_event_cas_has_no_domain_effect",
-    }
-    if len(cases) != len(required_cases) or set(case_by_name) != required_cases:
-        lint.fail(fixture_path, "revoke saga fixture must contain the closed nine-case matrix")
-        return
-
-    effect_prefixes = ("accepted:", "duplicate:", "rejected:")
-    for name, case in case_by_name.items():
-        for field in ("timeline", "first_attempt", "restart_timeline"):
-            timeline = case.get(field)
-            if not isinstance(timeline, list):
-                continue
-            effect_indexes = [
-                index
-                for index, action in enumerate(timeline)
-                if isinstance(action, str) and action.startswith(effect_prefixes)
-            ]
-            if field != "restart_timeline" and effect_indexes:
-                persist_index = timeline.index("persist_ledger") if "persist_ledger" in timeline else -1
-                if persist_index < 0 or persist_index > effect_indexes[0]:
-                    lint.fail(fixture_path, f"{name}.{field} performs an effect before ledger persistence")
-            for action in timeline:
-                if not isinstance(action, str) or not action.startswith(effect_prefixes):
-                    continue
-                step_id = action.split(":", 1)[1]
-                if step_id not in step_ids:
-                    lint.fail(fixture_path, f"{name}.{field} references unknown saga step {step_id!r}")
-
-    complete = case_by_name["complete_exact_plan"]["timeline"]
-    first_event = complete.index("accepted:capability:0")
-    if complete[first_event + 1] != "fence_applet_writes":
-        lint.fail(fixture_path, "first accepted revoke Event must immediately fence Applet writes")
-    rejected = case_by_name["event_rejected_without_skip"]
-    if rejected.get("expected_pending_steps") != [
-        "membership:0",
-        "widget_token:0",
-    ]:
-        lint.fail(fixture_path, "a rejected Event must preserve every later step as pending")
-    restart = case_by_name["crash_after_first_acceptance_then_exact_restart"]
-    if restart.get("request_binding") != restart.get("restart_request_binding"):
-        lint.fail(fixture_path, "restart case must replay the exact request binding")
-    if "accepted:capability:0" in restart.get("restart_timeline", []):
-        lint.fail(fixture_path, "restart must not re-execute an already accepted Event")
-    conflict = case_by_name["same_key_different_body_conflicts"]
-    if (
-        conflict.get("request_binding") == conflict.get("replay_request_binding")
-        or conflict.get("expected_new_effect_count") != 0
-    ):
-        lint.fail(fixture_path, "conflicting idempotency replay must have zero new effects")
-    principal_conflict = case_by_name["same_key_different_actor_or_service_conflicts"]
-    if (
-        len(principal_conflict.get("replay_request_bindings", [])) != 2
-        or principal_conflict.get("expected_new_effect_count") != 0
-    ):
-        lint.fail(fixture_path, "revoke ledger must bind both principal service and admin actor")
-    mismatch = case_by_name["plan_or_submission_mismatch_is_pre_effect"]
-    if mismatch.get("timeline") != ["reject_plan_or_submission_mismatch"]:
-        lint.fail(fixture_path, "plan/submission mismatch must fail before ledger or effects")
-    stale_preview = case_by_name["stale_preview_revision_requires_repreview"]
-    if (
-        stale_preview.get("timeline") != ["reject_stale_recomputed_plan"]
-        or stale_preview.get("expected_new_effect_count") != 0
-        or stale_preview.get("required_recovery") != "repreview_reconfirm_resign"
-    ):
-        lint.fail(fixture_path, "stale preview revision must fail pre-effect and require a newly signed plan")
-    stale_event = case_by_name["stale_signed_event_cas_has_no_domain_effect"]
-    if (
-        stale_event.get("timeline") != ["persist_ledger", "rejected:capability:0", "persist_outcome"]
-        or stale_event.get("expected_new_domain_effect_count") != 0
-        or stale_event.get("required_recovery") != "repreview_reconfirm_resign"
-    ):
-        lint.fail(fixture_path, "stale signed capability Event must have no domain effect and require re-signing")
-
+    expected = ['managed_backup_self', 'managed_backup_edge', 'managed_backup_keys', 'widget_only', 'widget_smuggled_member', 'widget_smuggled_grant', 'transferred', 'independent', 'last_mls_access', 'runtime_only', 'stale_plan', 'stale_revision', 'late_failure', 'lost_response', 'changed_plan', 'changed_event', 'unknown_room_binding', 'unknown_payload', 'unknown_binding_scope', 'unknown_content_mapping_receipt']
+    if [case.get("case_id") for case in cases] != expected:
+        lint.fail(fixture_path, "atomic revoke coverage matrix drift")
     rows = operations.get("operations", [])
     revoke = next(
         (
@@ -2435,14 +2271,8 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
         ),
         {},
     )
-    saga = revoke.get("saga_contract", {}) if isinstance(revoke, dict) else {}
-    if (
-        saga.get("ledger") != "durable_before_first_effect"
-        or saga.get("restart_recovery")
-        != "resume_exact_persisted_submissions_and_pending_steps"
-        or saga.get("first_revoke_acceptance_fences_future_writes") is not True
-    ):
-        lint.fail(operation_path, "Applet revoke operation saga contract drifted from its vector")
+    if revoke.get("idempotency_mechanism") != "idempotency_key" or revoke.get("retry_safe") is not True or "saga_contract" in revoke:
+        lint.fail(operation_path, "atomic revoke must support exact key-bound retries")
 
     defs = schema.get("$defs", {})
     request = defs.get("applet_revoke_request_body", {}) if isinstance(defs, dict) else {}

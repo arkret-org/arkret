@@ -144,8 +144,6 @@ def resign_receipt(receipt):
 def specimen():
     hpke = X25519PrivateKey.from_private_bytes(bytes(range(129, 161))).public_key().public_bytes_raw()
     authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': multibase(b'\xec\x01' + hpke), 'algorithms': ['Ed25519', 'HPKE-X25519-HKDF-SHA256-AES128GCM'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_device_generation': 2, 'not_before': T, 'recovery_session_id': SESSION}
-    possession = {'account_id': ACCOUNT, **authorize, 'expires_at': None, 'scopes': None}
-    authorize['device_signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession)))
     authorize['account_generation_certificate'] = generation_certificate(hpke, authorize['algorithms'])
     reanchor = {'account_generation_certificate': copy.deepcopy(authorize['account_generation_certificate']), 'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
     receipt = {'schema': 'ak.schema.recovery_receipt.v1', 'receipt_id': 'ak:receipt:019ba000-0000-7000-8000-000000000004', 'transaction_id': 'ak:transaction:019ba000-0000-7000-8000-000000000005', 'account_id': copy.deepcopy(ACCOUNT), 'expires_at': END, 'recovery_session_id': SESSION, 'session_grant_ref': {'issuer_id': ACCOUNT['station_id'], 'id': 'ak:session_grant:019ba000-0000-7000-8000-000000000006'}, 'session_grant_cnf_jkt': 'A' * 43, 'policy_id': POLICY, 'policy_revision': 1, 'trust_domain': 'ak:trust_domain:single-submit-recovery', 'new_device_id': DEVICE, 'identity_model': 'pcr_policy', 'recovery_authority_kind': 'pcr_policy', 'previous_device_generation': 1, 'new_device_generation': 2, 'proof_summary': {'kind': 'recovery_unlock', 'proof_digest': 'sha256:' + '11' * 32}, 'recovery_unit': {'predecessor_commit_id': PREDECESSOR, 'events': [{'event': signed_event('ak.device.reanchor', reanchor)}, {'event': signed_event('ak.device.authorize', authorize)}]}, 'unlocked_backups': [], 'welcome_count': 0, 'outcome': 'completed', 'started_at': T, 'completed_at': T}
@@ -226,9 +224,8 @@ def admit(receipt, qualified, ledger):
     del cert['authority_proof']
     pop = cert.pop('anchor_device_pop_signature')
     public.verify(unb64(pop), b'ak.endpoint_auth.generation_anchor_pop.v1\n' + jcs(cert))
-    possession = {name: item for name, item in authorize.items() if name not in ('device_signature', 'account_generation_certificate')}
-    possession.update(account_id=receipt['account_id'], expires_at=authorize.get('expires_at'), scopes=authorize.get('scopes'))
-    public.verify(unb64(authorize['device_signature']), b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession))
+    if 'device_signature' in authorize:
+        raise ValueError('unexpected recovery device_signature')
     commits = []
     predecessor = qualified['predecessor_commit_id']
     for index, event in enumerate(events):

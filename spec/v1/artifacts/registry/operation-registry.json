@@ -4990,8 +4990,9 @@
     {
       "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
       "http": "POST /_arkret/peer/mls/roster-authority/resolve",
-      "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..256 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
+      "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and a digest of its frozen service history. The page dictionary contains exactly one original per referenced Add or recovery digest in first occurrence order. Pages hold the longest continuous prefix of 1..256 complete records fitting the 4 MiB canonical peer response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets the peer page within 4 MiB and the self key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
       "body_class": "non_streaming_json",
+      "max_canonical_body_bytes": 4194304,
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
       "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body",
@@ -5313,7 +5314,17 @@
             "description": "Opaque request takeover result. It does not reveal whether any\nRealm, scope, sender, binding or recipient exists and does not\npromise delivery. Successful responses have no body.\n"
           },
           "400": {
-            "description": "Malformed or cross-Realm relay request.",
+            "description": "Malformed JSON.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5323,7 +5334,7 @@
             }
           },
           "403": {
-            "description": "Unified minimally disclosing outer peer authentication, trust-domain,\ndestination-endpoint or request-policy rejection. Per-envelope\nsender/member binding and delivery-policy failures are silently\ndropped behind the opaque 200 outcome.\n",
+            "description": "Unified minimally disclosing outer peer authentication, trust-domain,\ndestination-endpoint or request-policy rejection. Per-envelope\nsender/member binding and delivery-policy failures are silently\ndropped behind the opaque 204 empty response.\n",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5333,7 +5344,17 @@
             }
           },
           "413": {
-            "description": "Canonical request body exceeds 1 MiB.",
+            "description": "Canonical batch exceeds 1 MiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Closed schema violation or mixed Realms.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6032,14 +6053,16 @@
         "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"
       },
       "http": "POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs",
-      "notes": "Requires the exact recovery_session grant id and cnf.jkt frozen by create. Proof transcript binds request_id, grant id, cnf.jkt and the complete recovery session tuple. Exact proof replay returns the retained verified outcome; another proof intent after terminal transition fails closed.",
+      "notes": "Requires the live recovery_session grant id and cnf.jkt frozen by create, even for retries. Proof transcript binds request_id and the complete recovery session tuple. Replay each recorded full-body outcome including deterministic failures without recounting. New attempts require pending state and an unexpired session.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
-      "idempotency_mechanism": "none",
-      "retry_safe": false,
+      "idempotency_mechanism": "canonical_hash",
+      "canonical_hash_input": "full_body",
+      "retry_safe": true,
       "uncertain_outcome": {
-        "strategy": "query_operation",
-        "operation_id": "ak.self.recovery_session.resource.get.v1"
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
+        "requires_same_request_identity_and_canonical_intent": true
       },
       "request_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body",
       "response_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_response_body",
@@ -7181,23 +7204,7 @@
           "ak.member.state"
         ]
       },
-      "saga_contract": {
-        "ledger": "durable_before_first_effect",
-        "step_states": [
-          "pending",
-          "accepted",
-          "duplicate",
-          "rejected"
-        ],
-        "local_effects": [
-          "widget_token_invalidation",
-          "applet_write_fence"
-        ],
-        "completion_condition": "all_required_events_accepted_or_duplicate_and_all_local_steps_accepted",
-        "restart_recovery": "resume_exact_persisted_submissions_and_pending_steps",
-        "first_revoke_acceptance_fences_future_writes": true
-      },
-      "notes": "Before the first domain effect, the Station recomputes the canonical AppletRevokePlan and verifies every caller-signed capability revoke against the plan's grant_id, expected_commit_id, registration_epoch and reason_code. A plan mismatch or stale capability CAS produces no new domain effect and requires a new preview, user confirmation and signature. Exact response-loss retries replay the persisted signed bytes; neither client nor Station rewrites expected_commit_id.",
+      "notes": "Before the first domain effect, the Station recomputes the canonical AppletRevokePlan and verifies every caller-signed capability revoke against the plan's grant_id, expected_commit_id, registration_epoch and reason_code. A plan mismatch or stale capability CAS produces no new domain effect and requires a new preview, user confirmation and signature. The atomic transaction commits all Events, local effects, applicable key access revisions and the final receipt. Reusing the same caller/Applet/idempotency key with changed request bytes returns duplicate_conflict. Exact retries replay the original receipt; neither client nor Station rewrites expected_commit_id.",
       "http_binding": {
         "security": [
           {
@@ -7355,7 +7362,7 @@
       "notes": "Each capability revoke intent atomically pairs an active Grant selected from the exact Applet install with that same capability_grant current state's expected_commit_id. The revision is a required canonical plan member covered by the caller-computed revoke_plan_digest and must be copied unchanged into the signed CapabilityRevokePayload. Grant ids, create Event ids, Realm heads, list digests and locally folded state are not revision carriers.",
       "http_binding": {
         "summary": "Recompute the exact caller-authored Applet revoke plan.",
-        "description": "Read-only preview over the current effective install. The returned\ncanonical plan enumerates every active grant, managed membership,\nand widget token that the commit saga must process.\n",
+        "description": "Read-only preview over the current effective install. The returned\ncanonical plan enumerates every active grant, managed membership,\nand widget token that the atomic transaction must process.\n",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -10861,8 +10868,9 @@
     {
       "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
       "http": "POST /_arkret/self/mls/roster-authority/resolve",
-      "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
+      "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and the frozen method histories committed by Add and recovery digests and each original claim_attestation signature at claimed_at, then projects the signed records without method histories and with purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 4 MiB canonical peer response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
       "body_class": "non_streaming_json",
+      "max_canonical_body_bytes": 2097152,
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
       "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
@@ -11626,7 +11634,7 @@
         },
         "responses": {
           "200": {
-            "description": "Encrypted signal envelope accepted into the live rail.",
+            "description": "One ordered outcome per envelope, even if all are rejected. Unknown and undisclosed scopes have identical errors.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -11634,7 +11642,7 @@
             }
           },
           "400": {
-            "description": "`param_invalid` or `schema_violation` — malformed envelope, expired\nsignal, or TTL/body above the hard ceiling.\n",
+            "description": "Malformed JSON.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11643,8 +11651,28 @@
               }
             }
           },
-          "403": {
-            "description": "`capability_denied` or `policy_violation` — caller cannot send the\ndeclared signal_class in the signed scope.\n",
+          "401": {
+            "description": "Missing, invalid or expired authentication.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Canonical batch exceeds 1 MiB or an envelope exceeds 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Closed schema or batch cardinality violation. No dispatch.",
             "content": {
               "application/problem+json": {
                 "schema": {

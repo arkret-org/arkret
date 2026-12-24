@@ -49,7 +49,9 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
             walk(doc)
 
-        self.assertEqual(checked, 101, "review schema authority inventory changes")
+        # The retired device authorization possession transcript owned two null
+        # constants (scopes and recovery_session_id) and its core owned Ed25519.
+        self.assertEqual(checked, 98, "review schema authority inventory changes")
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:

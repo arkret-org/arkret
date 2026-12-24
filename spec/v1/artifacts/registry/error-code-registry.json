@@ -1291,15 +1291,6 @@
       "status": "active"
     },
     {
-      "code": "member_identity_replacement_digest_mismatch",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "A ak.member.identity.update replaces[] entry references an event whose payload.identity_payload carrier digest does not equal the declared payload_digest, or references an event under a different (realm_id, member_actor_id, segment). The replacement edge is invalid; receivers MUST NOT remove the referenced event from the effective set on its basis. See zh/sync/client-sync.md §8.1.",
-      "status": "active"
-    },
-    {
       "code": "member_identity_state_mismatch",
       "applies_to": [
         "event_envelope",

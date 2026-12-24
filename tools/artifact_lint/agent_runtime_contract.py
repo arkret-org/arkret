@@ -428,7 +428,7 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
         key_event = state["key_authorization_event"]
         require(key_event["payload"]["expected_control_commit_id"] == commits[0]["commit_id"], "control_revision")
         expected_dot = {"tag_id": key_event["event_id"] + ":1", "value": key_event["payload"]}
-        require(state["key_state_witness"]["current_state"]["value"] == {"authorizations": [expected_dot]},
+        require(state["key_state_witness"]["current_state"]["value"] == expected_dot,
                 "authorization_dot")
         for witness, event in [(state["key_state_witness"], key_event), (lifecycle, status)]:
             current = witness["current_state"]

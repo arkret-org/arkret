@@ -1696,7 +1696,7 @@
         "positive_decision": "accept",
         "negative_decision": "reject",
         "accepted_device_domain": "ak.device_authorize_accepted_device_possession_proof.v1",
-        "root_anchored_domain": "ak.device_authorize_possession_proof.v1",
+        "root_anchored_domain": "ak.endpoint_auth.generation_anchor_pop.v1",
         "target_failure_mode": "fail_closed_and_warn_user"
       },
       "assertions": [

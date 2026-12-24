@@ -428,37 +428,8 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "member_identity_update_entry": {
-      "type": "object",
-      "required": [
-        "tag_id",
-        "value"
-      ],
-      "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/member_identity_update_payload"
-        }
-      },
-      "additionalProperties": false
-    },
     "member_identity_updates_value": {
-      "type": "object",
-      "required": [
-        "assertions"
-      ],
-      "properties": {
-        "assertions": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/member_identity_update_entry"
-          }
-        }
-      },
-      "additionalProperties": false
+      "$ref": "./event-payload.schema.json#/$defs/member_identity_update_payload"
     },
     "current_member_identity_updates": {
       "type": "object",
@@ -550,34 +521,26 @@
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
     },
-    "actor_profile_realm_override_entry": {
-      "type": "object",
-      "required": [
-        "tag_id",
-        "value"
-      ],
-      "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/profile_realm_override_payload"
-        }
-      },
-      "additionalProperties": false
-    },
     "actor_profile_realm_override_value": {
       "type": "object",
-      "required": [
-        "assertions"
-      ],
       "properties": {
-        "assertions": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/actor_profile_realm_override_entry"
-          }
+        "display_name": {
+          "$ref": "./actor-profile.schema.json#/properties/display_name"
+        },
+        "handle": {
+          "$ref": "./actor-profile.schema.json#/properties/handle"
+        },
+        "agent_slug": {
+          "$ref": "./actor-profile.schema.json#/properties/agent_slug"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./actor-profile.schema.json#/properties/avatar_blob_ref"
+        },
+        "accountable_principal_ids": {
+          "$ref": "./actor-profile.schema.json#/properties/accountable_principal_ids"
+        },
+        "profile_fields": {
+          "$ref": "./actor-profile.schema.json#/properties/profile_fields"
         }
       },
       "additionalProperties": false
@@ -1125,22 +1088,17 @@
       "x-arkret-name-role": "current_state"
     },
     "agent_key_value": {
-      "type": "object",
-      "description": "Closed value of the agent_key current state.",
-      "required": [
-        "authorizations"
-      ],
-      "properties": {
-        "authorizations": {
-          "type": "array",
-          "description": "Canonically sorted active tagged-set entries. A revoke entry is a witnessed revocation boundary marker, never an active authorization.",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/agent_key_authorization_entry"
-          }
+      "description": "Single current authorization or explicit revocation witness. An empty object records supersession by a different key at the outer revision.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/agent_key_authorization_entry"
+        },
+        {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ]
     },
     "current_realm_genesis": {
       "type": "object",
@@ -2632,44 +2590,51 @@
     },
     "moderation_decision_entry": {
       "type": "object",
-      "description": "One immutable assertion. Its tag is the Event write dot. Its complete decision, lift or review resolution payload identifies the branch. Decision and resolution retain issuer_id even without the outer envelope.",
       "required": [
-        "tag_id",
-        "value"
+        "decision_event_id",
+        "issuer_id",
+        "decision",
+        "request_canonical_digest"
       ],
       "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
+        "decision_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/event_id"
         },
-        "value": {
-          "oneOf": [
-            {
-              "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload"
-            },
-            {
-              "$ref": "./event-payload.schema.json#/$defs/moderation_decision_lift_payload"
-            },
-            {
-              "$ref": "./event-payload.schema.json#/$defs/moderation_review_resolve_payload"
-            }
-          ]
+        "issuer_id": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/issuer_id"
+        },
+        "decision": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/decision"
+        },
+        "action": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/action"
+        },
+        "reason_code": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/reason_code"
+        },
+        "request_canonical_digest": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/request_canonical_digest"
+        },
+        "expires_at": {
+          "$ref": "./event-payload.schema.json#/$defs/moderation_decision_payload/properties/expires_at"
         }
       },
       "additionalProperties": false
     },
     "moderation_state_value": {
       "type": "object",
-      "description": "Closed value of the moderation_state current state: the canonically sorted dot set of committed moderation assertions on one target. The join is the keyed-set union of models/common-fields.md section 2, which that section makes commutative, associative, idempotent and order-independent. All three writers project keyed_set_add and none removes a dot: that section says a family carrying concurrent assertions MUST express revocation as one more assertion, and governance/content-moderation.md section 5.3 has several issuers' records active at once, so a lift that deleted the decision dot would silently drop one side of a concurrent (decision, lift) pair and make the audit view unrebuildable. The active decision set and the hard_deny > quarantine > require_review > none fold of that section are read-side folds above this set and MUST NOT be stored as a second state.",
       "required": [
-        "assertions"
+        "active_decisions"
       ],
       "properties": {
-        "assertions": {
+        "active_decisions": {
           "type": "array",
+          "maxItems": 2048,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/moderation_decision_entry"
-          }
+          },
+          "description": "Strictly ascending by decision_event_id. Admission and pruning use the covering StreamCommit time."
         }
       },
       "additionalProperties": false
@@ -2935,7 +2900,6 @@
         "authorization_binding_kind",
         "authorized_device_generation",
         "not_before",
-        "device_signature",
         "device_authorize_event_id"
       ],
       "properties": {
@@ -3035,6 +2999,11 @@
               "anyOf": [
                 {
                   "required": [
+                    "device_signature"
+                  ]
+                },
+                {
+                  "required": [
                     "endpoint_capability_certificate"
                   ]
                 },
@@ -3085,6 +3054,11 @@
               "anyOf": [
                 {
                   "required": [
+                    "device_signature"
+                  ]
+                },
+                {
+                  "required": [
                     "endpoint_capability_certificate"
                   ]
                 },
@@ -3118,7 +3092,8 @@
               "endpoint_capability_certificate",
               "pairing_challenge_transcript_digest",
               "pairing_proof_context",
-              "expires_at"
+              "expires_at",
+              "device_signature"
             ],
             "properties": {
               "authorized_by": {
@@ -3129,6 +3104,9 @@
               },
               "expires_at": {
                 "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "device_signature": {
+                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
               }
             },
             "not": {
@@ -3172,9 +3150,6 @@
               },
               "expires_at": {
                 "$ref": "./time.schema.json#/$defs/timestamp"
-              },
-              "device_signature": {
-                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
               }
             },
             "not": {
@@ -3182,6 +3157,11 @@
                 {
                   "required": [
                     "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "device_signature"
                   ]
                 },
                 {

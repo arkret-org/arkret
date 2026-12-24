@@ -401,12 +401,8 @@ def build_states(key_id: str) -> dict:
                 "stream_position": 1,
             },
             "value": {
-                "authorizations": [
-                    {
-                        "tag_id": f"{auth_event['event_id']}:1",
-                        "value": auth_payload,
-                    }
-                ]
+                "tag_id": f"{auth_event['event_id']}:1",
+                "value": auth_payload,
             },
         },
     }

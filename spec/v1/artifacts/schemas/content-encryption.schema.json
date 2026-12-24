@@ -1476,6 +1476,23 @@
         }
       },
       "additionalProperties": false
+    },
+    "roster_recovery_source": {
+      "type": "object",
+      "description": "Roster-only commitment. The original submission retains the complete frozen resolution.",
+      "required": [
+        "attestation",
+        "origin_resolution_digest"
+      ],
+      "properties": {
+        "attestation": {
+          "$ref": "#/$defs/recovery_source_attestation"
+        },
+        "origin_resolution_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

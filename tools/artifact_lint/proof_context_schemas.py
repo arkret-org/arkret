@@ -4217,6 +4217,15 @@ def check_partial_update_base_producers(lint: Lint) -> None:
             if projection_kind in _PARTIAL_UPDATE_PROJECTIONS:
                 updaters.setdefault(family, set()).add(kind)
                 updater_shapes.setdefault(family, set()).add(_selector_shape(write))
+                # An explicit null predecessor creates the first display override.
+                # A later clear retains that row and can never use this branch.
+                if (family == "actor_profile_realm_override"
+                        and kind == "ak.actor_profile.realm_override"
+                        and projection_kind == "apply_patch"
+                        and write.get("state_selector") == {"kind": "id:actor_profile", "field": "payload.actor_profile_id"}
+                        and row.get("payload_schema_ref") == "schemas/event-payload.schema.json#/$defs/profile_realm_override_payload"):
+                    producers.setdefault(family, set()).add(kind)
+                    producer_shapes.setdefault(family, set()).add(_selector_shape(write))
             elif _is_base_producer(projection):
                 producers.setdefault(family, set()).add(kind)
                 producer_shapes.setdefault(family, set()).add(_selector_shape(write))

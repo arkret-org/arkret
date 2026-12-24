@@ -60,19 +60,13 @@ Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 pe
   而**不是** Arkret id——同一 Realm / Strand 可被绑进多个 room，该值是向 MIMI 的投影，从不是 Arkret 侧的真相；
 - `consent`：以完整 `payload.peer.actor_id` 选择 holder PCR 唯一许可集合，value 为完整 permissions，empty 保留真实 revision；只有原签 `ak.consent.replace` 全份替换，无独立 ID／status／any。见 [Consent §2](../identity/consent-model.md)。peer 永不可读；
 
-- `moderation_state`：以被裁决对象 `payload.target_ref` 的 canonical string 选择该 target 的
-  committed moderation 断言集合（见 [`../governance/content-moderation.md` §5.3](../governance/content-moderation.md)）；
-  值是 `keyed-set projection` 的 dot 集合，`ak.moderation.decision`、`ak.moderation.decision.lift` 与 `ak.moderation.review.resolve`
-  **都是 `keyed_set_add`**——lift 是再加一条断言而不是删掉原 dot，因为多个 issuer 的 record 可以同时 active
-  （[`../models/common-fields.md` §2](../models/common-fields.md) 的 join 是唯一真源）；
-  active record 筛选与 `hard_deny > quarantine > require_review > none` 折叠都是读侧折叠，不是存储状态；
+- `moderation_state`：以 `payload.target_ref` 选择目标，按提交顺序物化[活跃决定](../governance/content-moderation.md)。新增、结案与解除在目标行内原子更新，求值时过滤过期项并按 `hard_deny > quarantine > require_review > none` 折叠；
 - `object_redaction`：以被裁剪对象 `payload.message_id`（`ak.message.redact`）或 `payload.target_ref`
   （`ak.redaction`）选择该对象上的 redaction 断言集合
   （见 [`../models/event-and-patch.md` §4.2.4](../models/event-and-patch.md)）；两种拼法各自成 subject，
   从不合并；值是 `keyed-set projection` 的 dot 集合，两个 kind **都只能 `keyed_set_add`**——
-  同一对象上可以并存多条 redaction，协议不为它们定义任何排序或择一规则（`ak.message.redact` 的 Message
-  主体是例外：撤回是 Message 终态，至多一个 dot，见 [`../models/strand-and-message.md` §9.5.1](../models/strand-and-message.md)），
-  因此这里既没有"最后一条生效"也没有单值 `redaction_event_id`；`ak:event:` 目标只裁剪该 Event 自身；
+  同一对象的多条擦除按 preserve 交集生效。Message 首次撤回确定终态与 redaction_event_id，后续只可收紧保留集。
+  `ak:event:` 目标只裁剪该 Event 自身；
 - `policy`：以 `payload.policy_id` 选择一份 Policy 文档整体，由 `ak.policy.set` 单一写者整体置换
   （见 [`../models/governance-objects.md` §3.2](../models/governance-objects.md)）；
   `rules[]` 是该值的必填非空成员，优先级与 `default_effect` 求值全在这份文档内进行，
@@ -100,15 +94,14 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   update 对冻结前态 `apply_patch`，六条 `allowed_paths` 只覆盖展示成员；`principal_id` 与 `actor_kind` create-locked，
   `resolution` 由 `identity_resolution` 投影、`status` 已完全移出 durable 对象（改为读取响应的可选 `account_status`，见该节）；
 - `actor_profile_realm_override`：在目标 Realm 内以 `actor_profile_id` 选择一份显示字段覆写；
-  目标 Realm 仅由 envelope 的 `scope_ref.realm_id` 提供，禁止在载荷和 selector 重复传输。value 是 exact patch Event 的
-  dot-tagged assertion set；读侧按 accepted commit 顺序折叠同一组六个展示路径，并以
+  目标 Realm 仅由 envelope 的 `scope_ref.realm_id` 提供，禁止在载荷和 selector 重复传输。value 是写时按提交顺序折叠的六个展示路径的子集，以
   `expected_commit_id` 对折叠后的当前覆写作 CAS；
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
 - `agent_action_request_decision`：以 `(controller_actor_id, realm_id, request_event_id)` 选择目标治理站 G 对一条带 `request_id` 的跨站／同站 Agent action request 的唯一权威终态裁决（`value` 引用 [`agent-operations.schema.json#/$defs/agent_action_request_decision`](../../artifacts/schemas/agent-operations.schema.json)，`decision ∈ {"approved", "closed_expired"}`），由首次胜出的带 `request_id` `ak.agent.action_approve`（写 `"approved"`）或过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（写 `"closed_expired"`）一次性写入；`ak.{self,peer}.current_state.read.exact.v1` 仅在调用方通过披露资格校验且当前 G 具备完整治理任期覆盖（含 `RealmAuthorityHandoff` 私态完整导入完毕）时返回 `present` 或 `never_written`（`G0 -> G1` 交接在途或覆盖不完整时返回 `revision_unavailable`，越权／不可见统一 `not_found`）。外层必须返回同切面的 `governance_generation` 和 `effective_stream_head`。present 的 selector.request_event_id 必须等于 value.request_event_id。仅 approved 必带 revision，commit_id、stream_position 同源于批准覆盖提交且 commit_id 与 value 相等。closed_expired 为仅含 request_event_id、decision、committed_at 的私账决定，禁止 revision。相同流头也可从 never_written 变为 closed_expired，禁止按流头缓存空态，须同切面核验原生终态表与 private_state_digest 完整导入证据。
 - `sidecar_exchange_controls` 按私人流、Strand 及控制 Event 唯一定位，value 直接保存 encrypted_payload，revision 为该事件的接纳修订。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
 
-**群内资料覆盖精确读（`ak.vector.realm.profile_override_read.v1`）。** self 请求限定 `stream_ref={kind:"realm",realm_id}`，peer 沿用外层 `realm_id`。两者只用 `{kind:"actor_profile_realm_override",actor_profile_id}`。G 在同一切面先核调用账号当前有效成员读取权、资料归属及目标成员与资料的可见性。未知 Realm、未知资料、无权或不可见统一 `not_found`。已获权但任期、来源或覆盖不完整返回 `revision_unavailable`。确证该键从未写入才返回 `never_written`。已有写入必须返回 `present` 和完整 `current_actor_profile_realm_override` 行，保留 assertion set 与最后影响该行的 revision。两种结果均绑定同一任期及有效流头，禁止从快照缺项推断未写入。展示与条件更新按下文在已接纳提交顺序上折叠，不按 dot 排序决定胜者。全部 unset 后与未写入时的摘要输入同为 `{}`，清空不删除已写入事实。不得用折叠值覆盖原集合。
+**群内资料覆盖精确读（`ak.vector.realm.profile_override_read.v1`）。** self 请求限定 `stream_ref={kind:"realm",realm_id}`，peer 沿用外层 `realm_id`。两者只用 `{kind:"actor_profile_realm_override",actor_profile_id}`。G 在同一切面先核调用账号当前有效成员读取权、资料归属及目标成员与资料的可见性。未知 Realm、未知资料、无权或不可见统一 `not_found`。已获权但任期、来源或覆盖不完整返回 `revision_unavailable`。确证该键从未写入才返回 `never_written`。已有写入必须返回 `present` 和完整 `current_actor_profile_realm_override` 行，保留物化值与最后影响该行的 revision。两种结果均绑定同一任期及有效流头，禁止从快照缺项推断未写入。展示直接读取物化值，条件更新绑定当前 revision。全部 unset 后与未写入时的摘要输入同为 `{}`，清空不删除已写入事实。历史原件留在权威日志。
 
 self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，关联再传 `source_context_ref`，交互控制必传 `{kind:"sidecar_exchange_controls",realm_id,strand_id,control_event_id}`，realm_id 必须与流一致。仅可核验一个已知控制事件及其修订。未知、失权或低于可读下界均同形返回 `not_found`，不得返回 never_written。未知控制项只能通过受权快照分页加连续流尾部发现。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
 
@@ -118,9 +111,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
   `registration_epoch`、namespace 与 installer authority 全部在置换前验证；
 - `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次 `series_pointer_revision` 只能为 `"1"`（`positive_uint64_decimal`），
   后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；备份列表的 active 分支 MUST 将当前行 `revision.commit_id` 原样投影为 `current_commit_id`，后继切换据此填写 `expected_commit_id`。同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
-- `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
-  `replaces[]` 是读侧 effective-set fold，坏 replacement edge 不得删除被引用 Event；可选
-  `expected_commit_id` 对该 fold 的前态作 CAS；
+- `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择最新完整段载荷。必填 `expected_commit_id` 只在从未写入时为 null，之后必须匹配当前 revision.commit_id；快照不得附带历史段；
 - self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。同切面先按原创建事实核身份、流和作用域，再核当前成员或代理权限、保留、撤回、历史窗口和实际最新载体，禁止回退旧修订。创建早于下界而最新改写恰在或晚于下界时，只要目标、创建头和载体可读即返回该改写。历史窗口按自身获准切面，禁止跨流比较位置或继承旧授权。扫描与精确读共用[改写创建信息](../models/content-types.md)。
 - `message_revision`：以 MessageId 选择 create / revise chain 的当前 accepted carrier；create 的 id
   由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取已验创建事实（可由改写的 creation_context 证明）、当前 carrier
@@ -240,9 +231,7 @@ exact accepted Event replay 返回原 Commit，不重做当前 CAS，也不复�
    该 family MUST NOT 出现在 `transition_contracts` 中（`capability_grant`、`consent` 即此形）。
 
 **keyed-set family 不在这两种之内**：它没有存储的状态轴，生命周期是读侧 fold
-（[`models/common-fields.md` §2](../models/common-fields.md)），`moderation_state` 即此形——
-`ak.moderation.decision`、`ak.moderation.decision.lift` 与 `ak.moderation.review.resolve` 都只能 `keyed_set_add`，
-当前效力由读侧折叠得出。MUST NOT 为了形式统一再存第二份权威 status。
+（[`models/common-fields.md` §2](../models/common-fields.md)）。`moderation_state` 则按提交顺序写入活跃决定，求值时再过滤已过期项。MUST NOT 为了形式统一再存第二份权威 status。
 
 **`expected_commit_id` 不决定 value 形状。** 它要求的只是目标 typed result 存在可比较的 exact
 revision：scalar 状态轴、keyed set 与 body+status 组合对象都可以被它保护，也都可以不被它保护。

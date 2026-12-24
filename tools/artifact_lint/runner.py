@@ -122,7 +122,7 @@ from .bindings import (
 from .fixtures import (
     check_account_data_key_registry,
     check_agent_requested_scope_commitment_digest,
-    check_applet_revoke_saga_contract,
+    check_applet_revoke_atomic_contract,
     check_canonical_digest_fixtures,
     check_content_bound_event_id_fixture,
     check_derived_relation_evidence,
@@ -785,7 +785,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
             ("erasure_verification", lambda: check_erasure_verification_contract(lint)),
             ("producer_id_vectors", lambda: check_producer_allocated_identity_vectors(lint)),
-            ("applet_revoke_saga", lambda: check_applet_revoke_saga_contract(lint)),
+            ("applet_revoke_atomic", lambda: check_applet_revoke_atomic_contract(lint)),
             (
                 "agent_requested_scope_commitment",
                 lambda: check_agent_requested_scope_commitment_digest(lint),

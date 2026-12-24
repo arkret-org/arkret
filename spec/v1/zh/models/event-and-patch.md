@@ -214,6 +214,8 @@ MUST NOT 从散文重新推导。
 
 以下取值只从已验签的原始 Event 读取，payload 不得再次携带。验 Event ID、签名和 CAS 时始终使用实际传输的闭合 payload。进入 reducer 时，涉及的作用域和主体分支必须存在且与当前授权对象逐字一致，缺失、错支或跨主体均拒绝，零写入。
 
+- 成员身份按成员与段整值替换，群资料覆盖按已接纳顺序写时应用 patch。擦除 preserve 仅含目标登记的可保留路径，按 UTF-8 字节严格升序，最多 64 项、每项最多 128 码点。首次后必须使有效保留集与本次 preserve 的交集严格缩小，空集后拒绝重复擦除。原因文本按 audit_reason_text 最多 1024 码点或字段更小上限。
+
 - `ak.applet.bridge_error`、`ak.member.identity.update`、`ak.actor_profile.realm_override`、`ak.realm.organization`、`ak.realm.owner.transfer`、`ak.realm.settings.update` 和 `ak.realm.authority.reset` 的目标 Realm 取 `scope_ref.realm_id`。组织声明的独立签名转录仍须注入该 Realm，跨 Realm 不可移植。桥接错误仍携带 Applet 标识，Realm 不能唯一确定 Applet。
 - `ak.strand.watch.set` 的订阅者与 `ak.audit.accessed` 的写入者取完整 `actor_id`。`ak.device.reanchor` 的账号、`ak.agent.interaction.set` 的控制者、`ak.invite.accept` 的被邀请人取 `actor_id.account_id`。必须独立核验 PCR 归属、控制关系或冻结邀请目标，不能把代执行者当作主体。
 - `ak.agent.action_request`、`ak.applet.registration`、`ak.mls.genesis` 仅使用信封的 `created_at`。时间不从提交时刻、接收时刻或当前时钟补写。

@@ -713,6 +713,8 @@
       "keys-operations.schema.json#/$defs/keys_backups_page/properties/has_more",
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/allOf/0/if/properties/has_more",
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/has_more",
+      "mls-roster-authority.schema.json#/$defs/self_roster_page/allOf/0/if/properties/has_more",
+      "mls-roster-authority.schema.json#/$defs/self_roster_page/properties/has_more",
       "principal-locator.schema.json#/$defs/invite_locator_list_response_body/allOf/0/if/properties/has_more",
       "principal-locator.schema.json#/$defs/invite_locator_list_response_body/properties/has_more",
       "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
@@ -861,6 +863,7 @@
     ],
     "page_index": [
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/page_index",
+      "mls-roster-authority.schema.json#/$defs/self_roster_page/properties/page_index",
       "realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body/properties/page/allOf/1/properties/page_index",
       "realm-state-snapshot.schema.json#/$defs/signed_snapshot_first_response_body/properties/page/allOf/1/properties/page_index",
       "realm-state-snapshot.schema.json#/$defs/snapshot_page/properties/page_index"
@@ -1244,7 +1247,6 @@
       "account-blocklist.schema.json#/properties/entries/items/properties/target/anyOf/1/properties/value",
       "account-blocklist.schema.json#/properties/entries/items/properties/target/properties/value",
       "authority-commit-operations.schema.json#/$defs/self_submit_request_body/oneOf/0/allOf/3/if/properties/event/properties/payload/properties/value",
-      "current-state.schema.json#/$defs/actor_profile_realm_override_entry/properties/value",
       "current-state.schema.json#/$defs/agent_key_authorization_entry/properties/value",
       "current-state.schema.json#/$defs/call_moderation_entry/properties/value",
       "current-state.schema.json#/$defs/call_moderation_source/properties/value",
@@ -1319,8 +1321,6 @@
       "current-state.schema.json#/$defs/current_strand/properties/value",
       "current-state.schema.json#/$defs/current_strand_position/properties/value",
       "current-state.schema.json#/$defs/current_strand_watch/properties/value",
-      "current-state.schema.json#/$defs/member_identity_update_entry/properties/value",
-      "current-state.schema.json#/$defs/moderation_decision_entry/properties/value",
       "current-state.schema.json#/$defs/object_redaction_entry/properties/value",
       "did-binding-contracts.schema.json#/$defs/normalized_did_document/properties/extensions/items/allOf/1/then/properties/value",
       "did-binding-contracts.schema.json#/$defs/normalized_did_document_extension/properties/value",

@@ -3426,13 +3426,6 @@
             },
             "envelope_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-            },
-            "dispatched_recipient_count": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Optional implementation hint for fanout recipients queued locally.",
-              "x-arkret-member-role": "count"
             }
           },
           "additionalProperties": false

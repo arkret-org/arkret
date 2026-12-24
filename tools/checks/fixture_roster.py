@@ -60,9 +60,22 @@ def observe(action, a):
             outcome = "material"
             result.update(cut=a.get("cursor_cut", "cut"), offset=a.get("offset", 1))
         result.update(installed=outcome == "material", credential_disclosed=False)
+    elif action == "resolution_page":
+        originals = [{"service_id": "H", "history": v} for v in a["versions"]] * a.get("repeat", 1)
+        records = [dict(ordinal=i, claim_issuer_resolution_digest=digest(r)) for i, r in enumerate(originals)]
+        expected = list(dict.fromkeys(r["claim_issuer_resolution_digest"] for r in records))
+        supplied = [digest(originals[i]) for i in a["dictionary"]]
+        cut = a.get("cut", 1)
+        pages = [records[:cut], records[cut:]]
+        received = pages if a.get("authorized", True) else pages[:1]
+        if a.get("tamper"):
+            received[-1] = received[-1][:-1]
+        complete = digest(sum(received, [])) == digest(records)
+        result.update(peer=len(supplied), own=0, reassembled=complete,
+                      install=complete and supplied == expected and len(received) == len(pages))
     elif action == "pages":
-        width = max(a["peer"], a["own"])
-        limit = min(256, 2**21 // width)
+        limit = min(256, 2**22 // a["peer"], 2**21 // a["own"])
+        result["writes"] = int(limit > 0)
         if not limit:
             outcome = "failed_precondition"
         else:

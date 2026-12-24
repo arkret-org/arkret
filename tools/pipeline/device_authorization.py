@@ -8,7 +8,7 @@ BRANCHES = {
                      ("account_generation_certificate", "recovery_session_id"), ()),
     "accepted_device": ({"minimum": 1}, "device_id",
                         ("endpoint_capability_certificate", "pairing_challenge_transcript_digest",
-                         "pairing_proof_context", "expires_at"), ()),
+                         "pairing_proof_context", "expires_at", "device_signature"), ()),
     "reconfirmation": ({"minimum": 2}, "device_id",
                        ("endpoint_capability_certificate", "expires_at"), ()),
 }
@@ -23,7 +23,7 @@ def rules(fields, *, snapshot=False):
                  "authorized_device_generation": generation}
         if "expires_at" in keys:
             props["expires_at"] = {"$ref": "./time.schema.json#/$defs/timestamp"}
-        if kind == "reconfirmation":
+        if kind == "accepted_device":
             props["device_signature"] = {"$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"}
         if not snapshot:
             props["scopes"] = {"$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"}
@@ -45,6 +45,8 @@ def synchronize(root, *, check):
     for key in ("account_generation_certificate", "endpoint_capability_certificate"):
         state["properties"][key] = payload["properties"][key]
     for target in (payload, state):
+        if "device_signature" in target["required"]:
+            target["required"].remove("device_signature")
         target["allOf"] = list(rules(target["properties"], snapshot=target is not payload))
     for path, schema in schemas.items():
         if schema != json.loads(path.read_text(encoding="utf-8")):

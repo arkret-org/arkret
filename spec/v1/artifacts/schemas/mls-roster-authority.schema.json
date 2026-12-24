@@ -166,7 +166,7 @@
         "sender_actor_id",
         "proposal_wire_base64url",
         "claim_attestation",
-        "claim_issuer_resolution"
+        "claim_issuer_resolution_digest"
       ],
       "properties": {
         "kind": {
@@ -205,14 +205,15 @@
         "claim_attestation": {
           "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
         },
-        "claim_issuer_resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution",
-          "description": "Immutable complete Station method history frozen atomically when the Add Commit is accepted; service_id equals claim_attestation.issuer_station_id and validates its signature at claimed_at. Never a current route."
+        "claim_issuer_resolution_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+          "description": "SHA-256 of JCS of the complete frozen claim issuer resolution, verified at claimed_at."
         }
       },
       "additionalProperties": false,
       "x-arkret-admission-page-budget": {
-        "page_limit_bytes": 2097152,
+        "peer_page_limit_bytes": 4194304,
+        "self_page_limit_bytes": 2097152,
         "manifest_value_bytes": 32768,
         "page_index_value_bytes": 16,
         "next_cursor_value_bytes": 6146,
@@ -316,12 +317,13 @@
     },
     "roster_read_response_body": {
       "type": "object",
-      "description": "One governance-signed page containing the longest continuous prefix of 1..256 complete records that fits the 2 MiB canonical JSON response limit. Pages are cut-bound, and next_cursor identifies the next record offset; no caller-selected page size or partial record is permitted. Page boundaries also include the exact self-only signing-key projection budget; either envelope exceeding 2 MiB makes the complete roster unavailable.",
+      "description": "Longest contiguous prefix fitting both independently reserved peer and self envelopes, at most 4194304 and 2097152 canonical bytes respectively.",
       "required": [
         "manifest",
         "page_index",
         "records",
-        "has_more"
+        "has_more",
+        "service_resolutions"
       ],
       "properties": {
         "manifest": {
@@ -350,6 +352,15 @@
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
+        },
+        "service_resolutions": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+          },
+          "description": "Exactly the frozen originals referenced by Add or Recovery records in first digest occurrence order on this page. Empty for Genesis alone."
         }
       },
       "additionalProperties": false,
@@ -408,7 +419,7 @@
       "properties": {
         "record_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 of RFC 8785 JCS of the exact complete Add record on this page, including frozen claim_issuer_resolution."
+          "description": "SHA-256 of JCS of the complete Add record including claim_issuer_resolution_digest."
         },
         "claim_attestation_signing_key": {
           "$ref": "#/$defs/roster_signing_key"
@@ -426,7 +437,7 @@
       ],
       "properties": {
         "roster": {
-          "$ref": "#/$defs/roster_read_response_body"
+          "$ref": "#/$defs/self_roster_page"
         },
         "manifest_signing_key": {
           "$ref": "#/$defs/roster_signing_key",
@@ -547,7 +558,7 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact"
         },
         "recovery_source": {
-          "$ref": "./content-encryption.schema.json#/$defs/recovery_source"
+          "$ref": "./content-encryption.schema.json#/$defs/roster_recovery_source"
         },
         "base_group_info_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -557,7 +568,15 @@
         }
       },
       "additionalProperties": false,
-      "description": "Complete original public recovery Commit Event, its covering StreamCommit and exact minimal historical producer fact. The fact digest, target coordinates, original producer proof and RFC path leaf are independently verified; never a fabricated Add/claim or a governance-only key assertion. No PCR source history is disclosed."
+      "description": "Complete original public recovery Commit Event, its covering StreamCommit and exact minimal historical producer fact. The fact digest, target coordinates, original producer proof and RFC path leaf are independently verified; never a fabricated Add/claim or a governance-only key assertion. No PCR source history is disclosed.",
+      "x-arkret-admission-page-budget": {
+        "peer_page_limit_bytes": 4194304,
+        "self_page_limit_bytes": 2097152,
+        "manifest_value_bytes": 32768,
+        "page_index_value_bytes": 16,
+        "next_cursor_value_bytes": 6146,
+        "manifest_verification_method_value_bytes": 13826
+      }
     },
     "roster_recovery_signing_key": {
       "type": "object",
@@ -722,6 +741,72 @@
           "properties": {
             "effective_scope": {
               "$ref": "./event-payload.schema.json#/$defs/effective_scope"
+            }
+          }
+        }
+      ]
+    },
+    "self_roster_page": {
+      "type": "object",
+      "description": "Verified page without service method histories. Only next_cursor may be rebound by the own Station.",
+      "required": [
+        "manifest",
+        "page_index",
+        "records",
+        "has_more"
+      ],
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/roster_manifest"
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/roster_record"
+          }
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
+          "description": "Continuation of the same result set."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True exactly when next_cursor is present."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
             }
           }
         }

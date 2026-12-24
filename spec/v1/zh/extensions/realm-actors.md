@@ -135,7 +135,7 @@ SessionGrant 或 DPoP，不能把服务器身份当作 Account，不能补造读
 
 成功响应复用本节原 outcome 与签名上下文。request_digest **MUST** 绑定内层 request，request_nonce 原样返回，
 requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 绑定由 S2S 请求签名负责。轻量 Ghost 请求使用 §8.2 的具名权限和披露门。当前治理任期、
-控制流 head、结果原件与签名规则均不变。内层、外层请求及响应各最多 4 MiB；1～16 个同主体 selectors 和最多
+控制流 head、结果原件与签名规则均不变。内层、外层请求及响应各最多 4 MiB；恰好一个同主体 selector 和最多
 60 秒且不超过相关授权窗口的原预算继续适用。不得截断签名材料。
 
 账号站交付前 **MUST** 验证治理链、治理方签名、实际 requester、目标、nonce、内层 request_digest、结果、任期与时窗，

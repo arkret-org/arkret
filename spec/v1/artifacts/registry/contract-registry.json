@@ -1243,7 +1243,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "After checking the exact PCR control revision, enumerate the locked active authorization set in key_id and authorized_event_id byte order. Remove all observed authorization dots before adding the new authorization."
+            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
           },
           {
             "state_family": "agent_key",
@@ -1264,7 +1264,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "identity/key-management.md section 3.6.1: the stable element tag is the canonical <event_id>:<write_index> dot of models/event-and-patch.md section 2.4.2 and never a bare event_id, and the element value is the complete authorize payload. The current-row locator MUST come from the registered family-specific derive_agent_key_current_key(agent_id, key_id) typed API and MUST NOT be spelled by a generic composite helper, string concatenation or a diagnostic subject; current_agent_key.selector carries the two components separately for the same reason. ak.agent.key.revoke is the family's second normative writer and is now registered. Its removal is scoped to the active authorize dots alone, spelled as the existence predicate {element_field: verification_method, present: true}: agent_key_authorization_entry.value is a oneOf of agent_key_authorize_payload and agent_key_revoke_payload, both additionalProperties:false with disjoint required sets, so verification_method is present on every authorize element and forbidden on every revocation marker."
+            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
           }
         ],
         "id_source": "not_an_object_id",
@@ -1299,7 +1299,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "identity/key-management.md section 3.6.1 fixes the order -- remove the observed active authorize dots first, then add the boundary marker -- so this is write_index 0 and the add below is write_index 1. The removal is scoped to every ACTIVE AUTHORIZE dot and NOT to every observed element: the same sentence says a marker is not an active authorization, and line 163 of that file says an active set may be empty because a revoke came first and a re-attach followed, so an earlier marker is still in the observed set and MUST survive. A match-less removal takes every observed element in scope (zh/models/event-and-patch.md section 2.4.2) and would drop it. The filter is the existence predicate {element_field, present: true} on verification_method, which is required on agent_key_authorize_payload and forbidden on agent_key_revoke_payload -- both are additionalProperties:false with disjoint required sets, so agent_key_authorization_entry.value discriminates exactly. The equality spelling {element_field, source} cannot stand in, because no member of the revoke payload equals an authorize-only element member, and keyed_set_remove_dots needs a for_each array this payload does not carry. The marker's polarity is deliberately not an element field: models/common-fields.md section 2 makes reading it from the signed envelope normative for every keyed-set family."
+            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
           },
           {
             "state_family": "agent_key",
@@ -1320,7 +1320,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "identity/key-management.md section 3.6.1: the revocation boundary marker. The stable element tag is the canonical <event_id>:<write_index> dot of models/event-and-patch.md section 2.4.2 and never a bare event_id -- this Event carries two writes on one subject, so a bare event_id would not even be unique within it. The element value is the complete revoke payload, unassembled. The marker records a witnessed revocation boundary and is NOT an active authorization; a reader tells it apart by the absence of verification_method, which is exactly the predicate write 0 removes by. The write 0 removal cannot reach this element: keyed_set_remove_observed only removes elements alive in the frozen prior state, and this one is added by the same Event."
+            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
           }
         ],
         "id_source": "not_an_object_id",
@@ -3050,7 +3050,7 @@
         "wire_scope": "durable_event",
         "reducer_input": true,
         "admission": "self_authored_proof",
-        "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.actor_profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_commit_id guard retains reducer semantics: when expected_commit_id does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
+        "payload": "Latest complete segment under mandatory revision CAS.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -3070,16 +3070,13 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
+              "kind": "set",
               "value": {
                 "field": "payload"
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/member_identity_updates_value",
-            "notes": "sync/client-sync.md section 8.1. Realm scope plus member ActorId and segment select an append-only dot set of exact update payloads. Readers validate proofs and replacement edges, then fold replaces[] into the effective set; an invalid edge never removes its target. expected_commit_id, when present, must match that prestate or no add occurs."
+            "notes": "Latest complete segment under mandatory revision CAS."
           }
         ]
       },
@@ -3455,7 +3452,7 @@
         "verb_form": "not_applicable",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "committed moderation decision (writes moderation_state current state)",
+        "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_decision_payload",
         "id_source": "not_an_object_id",
         "state_writes": [
@@ -3468,16 +3465,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "active_decisions",
+                    "derivation": "moderation_active_decisions"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-            "notes": "governance/content-moderation.md section 5.3 keys the set per moderated target and moderation_decision_payload already names the canonical string of target_ref as the subject. The element tag is the canonical <event_id>:<write_index> dot and NEVER a payload composite -- models/common-fields.md section 2 is the sole source of that join -- so issuer_id, request_canonical_digest, effective_at and expires_at all live in the element value and none of them enters set identity. The element value is the complete payload, unassembled. The active-record filter and the hard_deny > quarantine > require_review > none fold are read-side folds of that section and MUST NOT become a second stored state."
+            "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
           }
         ],
         "effect_ownership": {
@@ -3491,7 +3491,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Lift one active quarantine or hard_deny, including an effective replacement from review resolution.",
+        "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_decision_lift_payload",
         "id_source": "not_an_object_id",
         "state_writes": [
@@ -3504,16 +3504,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "active_decisions",
+                    "derivation": "moderation_active_decisions"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-            "notes": "The lift is one more asserted element, not a removal. models/common-fields.md section 2 says every Event of a keyed-set family MUST keyed_set_add and that revocation MUST be expressed as another assertion, and reserves keyed_set_remove_observed / keyed_set_remove_dots for same-writer explicitly named sets that carry no concurrent assertion semantics -- which moderation_state is not, because content-moderation.md section 5.3 has several issuers' records active at once. Deleting the decision dot would drop one side of a concurrent (decision, lift) pair and leave the audit view unrebuildable. payload.decision_event_id names which prior decision the fold must stop honouring; the reducer resolves it, the projection does not erase it. payload.expected_commit_id is a staleness guard on this result's revision; the registry has no spelling for an optimistic-concurrency guard, so it stays a prose rule."
+            "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
           }
         ],
         "effect_ownership": {
@@ -3527,7 +3530,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Resolve the complete active review set for one target and request digest under exact moderation_state revision. Match issuer to verified signer. Check lift authority for each review and separate authority for any replacement. Append one immutable assertion atomically.",
+        "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_review_resolve_payload",
         "id_source": "not_an_object_id",
         "state_writes": [
@@ -3540,16 +3543,19 @@
               ]
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
-              },
-              "value": {
-                "field": "payload"
+              "kind": "set",
+              "value_projection": {
+                "kind": "object",
+                "members": [
+                  {
+                    "name": "active_decisions",
+                    "derivation": "moderation_active_decisions"
+                  }
+                ]
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-            "notes": "One dot for the whole resolution. Retain every prior assertion. Fold named reviews out and apply any replacement together. Lifting the replacement never revives reviews."
+            "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
           }
         ],
         "effect_ownership": {
@@ -3867,16 +3873,21 @@
               "field": "payload.actor_profile_id"
             },
             "state_projection": {
-              "kind": "keyed_set_add",
-              "tag": {
-                "dot": true
+              "kind": "apply_patch",
+              "patch": {
+                "field": "payload.patch"
               },
-              "value": {
-                "field": "payload"
-              }
+              "allowed_paths": [
+                "display_name",
+                "handle",
+                "agent_slug",
+                "avatar_blob_ref",
+                "accountable_principal_ids",
+                "profile_fields"
+              ]
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/actor_profile_realm_override_value",
-            "notes": "discovery/profiles-presence.md section 2.4. The result lives in envelope.scope_ref.realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_commit_id freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
+            "notes": "Apply to the locked override or initially {}. Preserve the revision even after clearing every field."
           }
         ]
       },
@@ -15492,7 +15503,7 @@
           "zh/crypto-media/device-lifecycle.md"
         ],
         "machine_bindings": [
-          "schemas/event-payload.schema.json#/$defs/device_authorize_possession_core"
+          "schemas/event-payload.schema.json#/$defs/device_authorize_payload"
         ],
         "boundary_cases": [
           {
@@ -23070,8 +23081,9 @@
       {
         "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
         "http": "POST /_arkret/peer/mls/roster-authority/resolve",
-        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..256 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
+        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and a digest of its frozen service history. The page dictionary contains exactly one original per referenced Add or recovery digest in first occurrence order. Pages hold the longest continuous prefix of 1..256 complete records fitting the 4 MiB canonical peer response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets the peer page within 4 MiB and the self key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
         "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 4194304,
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
         "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body",
@@ -23393,7 +23405,17 @@
               "description": "Opaque request takeover result. It does not reveal whether any\nRealm, scope, sender, binding or recipient exists and does not\npromise delivery. Successful responses have no body.\n"
             },
             "400": {
-              "description": "Malformed or cross-Realm relay request.",
+              "description": "Malformed JSON.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Missing, invalid or expired authentication.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -23403,7 +23425,7 @@
               }
             },
             "403": {
-              "description": "Unified minimally disclosing outer peer authentication, trust-domain,\ndestination-endpoint or request-policy rejection. Per-envelope\nsender/member binding and delivery-policy failures are silently\ndropped behind the opaque 200 outcome.\n",
+              "description": "Unified minimally disclosing outer peer authentication, trust-domain,\ndestination-endpoint or request-policy rejection. Per-envelope\nsender/member binding and delivery-policy failures are silently\ndropped behind the opaque 204 empty response.\n",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -23413,7 +23435,17 @@
               }
             },
             "413": {
-              "description": "Canonical request body exceeds 1 MiB.",
+              "description": "Canonical batch exceeds 1 MiB.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Closed schema violation or mixed Realms.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -24112,14 +24144,16 @@
           "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"
         },
         "http": "POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs",
-        "notes": "Requires the exact recovery_session grant id and cnf.jkt frozen by create. Proof transcript binds request_id, grant id, cnf.jkt and the complete recovery session tuple. Exact proof replay returns the retained verified outcome; another proof intent after terminal transition fails closed.",
+        "notes": "Requires the live recovery_session grant id and cnf.jkt frozen by create, even for retries. Proof transcript binds request_id and the complete recovery session tuple. Replay each recorded full-body outcome including deterministic failures without recounting. New attempts require pending state and an unexpired session.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
+        "idempotency_mechanism": "canonical_hash",
+        "canonical_hash_input": "full_body",
+        "retry_safe": true,
         "uncertain_outcome": {
-          "strategy": "query_operation",
-          "operation_id": "ak.self.recovery_session.resource.get.v1"
+          "strategy": "replay_same_operation",
+          "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
+          "requires_same_request_identity_and_canonical_intent": true
         },
         "request_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_request_body",
         "response_schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_session_proof_submit_response_body",
@@ -25245,23 +25279,7 @@
             "ak.member.state"
           ]
         },
-        "saga_contract": {
-          "ledger": "durable_before_first_effect",
-          "step_states": [
-            "pending",
-            "accepted",
-            "duplicate",
-            "rejected"
-          ],
-          "local_effects": [
-            "widget_token_invalidation",
-            "applet_write_fence"
-          ],
-          "completion_condition": "all_required_events_accepted_or_duplicate_and_all_local_steps_accepted",
-          "restart_recovery": "resume_exact_persisted_submissions_and_pending_steps",
-          "first_revoke_acceptance_fences_future_writes": true
-        },
-        "notes": "Before the first domain effect, the Station recomputes the canonical AppletRevokePlan and verifies every caller-signed capability revoke against the plan's grant_id, expected_commit_id, registration_epoch and reason_code. A plan mismatch or stale capability CAS produces no new domain effect and requires a new preview, user confirmation and signature. Exact response-loss retries replay the persisted signed bytes; neither client nor Station rewrites expected_commit_id.",
+        "notes": "Before the first domain effect, the Station recomputes the canonical AppletRevokePlan and verifies every caller-signed capability revoke against the plan's grant_id, expected_commit_id, registration_epoch and reason_code. A plan mismatch or stale capability CAS produces no new domain effect and requires a new preview, user confirmation and signature. The atomic transaction commits all Events, local effects, applicable key access revisions and the final receipt. Reusing the same caller/Applet/idempotency key with changed request bytes returns duplicate_conflict. Exact retries replay the original receipt; neither client nor Station rewrites expected_commit_id.",
         "http_binding": {
           "security": [
             {
@@ -25415,7 +25433,7 @@
         "notes": "Each capability revoke intent atomically pairs an active Grant selected from the exact Applet install with that same capability_grant current state's expected_commit_id. The revision is a required canonical plan member covered by the caller-computed revoke_plan_digest and must be copied unchanged into the signed CapabilityRevokePayload. Grant ids, create Event ids, Realm heads, list digests and locally folded state are not revision carriers.",
         "http_binding": {
           "summary": "Recompute the exact caller-authored Applet revoke plan.",
-          "description": "Read-only preview over the current effective install. The returned\ncanonical plan enumerates every active grant, managed membership,\nand widget token that the commit saga must process.\n",
+          "description": "Read-only preview over the current effective install. The returned\ncanonical plan enumerates every active grant, managed membership,\nand widget token that the atomic transaction must process.\n",
           "security": [
             {
               "SessionGrantAuth": [],
@@ -28873,8 +28891,9 @@
       {
         "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
         "http": "POST /_arkret/self/mls/roster-authority/resolve",
-        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
+        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and the frozen method histories committed by Add and recovery digests and each original claim_attestation signature at claimed_at, then projects the signed records without method histories and with purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 4 MiB canonical peer response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
         "body_class": "non_streaming_json",
+        "max_canonical_body_bytes": 2097152,
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
         "response_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
@@ -29638,7 +29657,7 @@
           },
           "responses": {
             "200": {
-              "description": "Encrypted signal envelope accepted into the live rail.",
+              "description": "One ordered outcome per envelope, even if all are rejected. Unknown and undisclosed scopes have identical errors.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -29646,7 +29665,7 @@
               }
             },
             "400": {
-              "description": "`param_invalid` or `schema_violation` — malformed envelope, expired\nsignal, or TTL/body above the hard ceiling.\n",
+              "description": "Malformed JSON.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -29655,8 +29674,28 @@
                 }
               }
             },
-            "403": {
-              "description": "`capability_denied` or `policy_violation` — caller cannot send the\ndeclared signal_class in the signed scope.\n",
+            "401": {
+              "description": "Missing, invalid or expired authentication.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "413": {
+              "description": "Canonical batch exceeds 1 MiB or an envelope exceeds 64 KiB.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Closed schema or batch cardinality violation. No dispatch.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -33616,7 +33655,7 @@
           "consumed_by": [
             "sync/client-sync.md §8.1"
           ],
-          "note": "Client sync folds verified replacement edges into the current member identity display segment."
+          "note": "Client sync reads the latest accepted complete segment only."
         }
       },
       {

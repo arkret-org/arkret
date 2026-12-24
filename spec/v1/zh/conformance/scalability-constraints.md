@@ -282,6 +282,7 @@ Account baseline 分页不能替代同切面的 Realm 清单和全部页。恢�
 
 | 项 | 上限 | 规则 |
 | --- | ---: | --- |
+| MLS 名册 peer ／ self 页 | 4,194,304 B ／ 2,097,152 B | 各自完整 JCS 字节数。Add 和恢复记录接纳时逐条预检，签发时按同一预留切最长连续 1..256 条，见[名册预算](../crypto-media/encryption-and-audit.md)。 |
 | KeyPackage claim batch | 100 | 每个 claim一次消费。 |
 | MLS 内容恢复单份清单暂存上限 M_single | 至少 67,108,864 B（64 MiB） | 两数组完整 JCS 总字节。每个 (effective_scope, genesis_event_id) 的有限池 M_pool ≥ M_single，至少保证一个已准入活跃租约独占完整 M_single。 |
 | 恢复清单暂存单步租期 T_lease | 至少 900 秒 | 仅新连续页推进时滑动续期，旧页重放不延长。单页 ≤ 4,096 项且完整请求 ≤ 8,388,608 B。结构性超限与瞬时竞争按[内容历史 §10.1](../crypto-media/content-history.md)分别返回 413 与 429。 |

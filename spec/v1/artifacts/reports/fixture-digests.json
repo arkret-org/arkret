@@ -22,7 +22,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
-      "sha256": "311a47a64a149e475df6af9ca4297c4e56ca2a635882f926e126ebde6db572f3"
+      "sha256": "77797381af8f171d6d0c217f3d72d0d6d281461934e749c678dafb11bf7f66c9"
     },
     {
       "path": "spec/v1/artifacts/fixtures/agent-membership-cascade-fixture.json",
@@ -57,8 +57,8 @@
       "sha256": "8ac03be5d709ab563644506f9078eb4f4521a4e2f60d8b37bb4a65f21372d017"
     },
     {
-      "path": "spec/v1/artifacts/fixtures/applet-revoke-saga-fixture.json",
-      "sha256": "44cb17a86a50cf74bd336c0d3e5b7a21b74d1c12892aeaf2628310159ef01179"
+      "path": "spec/v1/artifacts/fixtures/applet-revoke-atomic-fixture.json",
+      "sha256": "14999c03c32bd8df3ae09406117fef85b80e21926b7d2d12b584d360da384fa9"
     },
     {
       "path": "spec/v1/artifacts/fixtures/approval-signature-kat-fixture.json",
@@ -150,7 +150,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json",
-      "sha256": "e8fa3b64e4ce2f086545525856c28e2352cc5bdd8c7ff0ec6b064e740ee2ebde"
+      "sha256": "c893ef6103626cd9a1e0c6df88eafd10f8d22b0465781628ddfe3e99c04bfa03"
     },
     {
       "path": "spec/v1/artifacts/fixtures/content-history-fixture.json",
@@ -158,7 +158,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-      "sha256": "9fa8696dbcd3615b5b2c397fd443bef74c2ba9b2ac55c7dd8d1365fad09eb6aa"
+      "sha256": "04f0b3d17d9acd7868014fd4c2cde6fb76718cf2b42f8d43f7b2e13ee08a588a"
     },
     {
       "path": "spec/v1/artifacts/fixtures/current-cas-failure-read-boundary-fixture.json",
@@ -218,7 +218,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
-      "sha256": "898746255864cc84a0fc3eca6a90f2377907ae7f15b30b905e1cc54c33df8338"
+      "sha256": "10e422ad531bfe0a8a93ec134585a8f8ddfd7b102cc4c765363521c83b48f49b"
     },
     {
       "path": "spec/v1/artifacts/fixtures/event-kind-payload-coverage-fixture.json",
@@ -230,7 +230,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
-      "sha256": "c930d2111488211ee48d1a219b7fc52e12ddbfbd8834464ecf1d0ab76387129c"
+      "sha256": "518bb6bf72580b3457fc32ba36646afba6cc555fed1421de36becb924ca2567c"
     },
     {
       "path": "spec/v1/artifacts/fixtures/fanout-route-miss-fixture.json",
@@ -378,7 +378,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
-      "sha256": "82b4d2181c3c1b18d83b6012697c5082e7a5df422ef9d32ed08e8b05e01151ce"
+      "sha256": "32916ddbdca6fa08945a912e0c159e2c509c4c9f38b14911d4660c96fea0cba3"
     },
     {
       "path": "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
@@ -402,7 +402,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json",
-      "sha256": "03381d30924e254c342e1a91abd0beb1b85b5936ce8cae1c7ec1d9689cee54d5"
+      "sha256": "fb31ddc8e2b2e3ca616224495e3ef09d294618373da5952bac93fa6ffbd90150"
     },
     {
       "path": "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
@@ -426,7 +426,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
-      "sha256": "be10b2546dbf4649f711cbdce84cd1cf10b2d186891e45f69a0c6dcf18841ddf"
+      "sha256": "7d7d392dff398060f1563ca46fa7011fc4d13f67f6477e28eb9c07ad98a5a2af"
     },
     {
       "path": "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
@@ -438,7 +438,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/published-did-registration-fixture.json",
-      "sha256": "042f8b793d3b8330716ea30b95b303c60d0cd573fc7cc404ff4491a4ee558922"
+      "sha256": "dc01926fb7acb92ba401eb6f5462df043906ea433b116ec4d8a904a13494924f"
     },
     {
       "path": "spec/v1/artifacts/fixtures/push-notify-outcome-fixture.json",
@@ -530,7 +530,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json",
-      "sha256": "a4b1dc1cb830f74a8675ec61a2d11805e1edb7cbfcf53718b13e92e6bc5882c7"
+      "sha256": "e024eb601c8467f6992c0901b629748eca2de5cb1e982d8e0512b93959dfe1c9"
     },
     {
       "path": "spec/v1/artifacts/fixtures/service-protocol-version-bootstrap-fixture.json",
@@ -554,7 +554,7 @@
     },
     {
       "path": "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json",
-      "sha256": "7b2722062fba572af76fd03123fb210d5714641ed31ea64daf7b2542ab1c76a8"
+      "sha256": "7acf7612ddb5418fb1774db920a7d8ad2c0ccf4b1e700c4127722c76e41c0e48"
     },
     {
       "path": "spec/v1/artifacts/fixtures/signal-federation-fixture.json",

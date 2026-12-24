@@ -221,7 +221,7 @@ service-to-service authentication 绑定 source/destination service identity、o
 | 完整 actor／account／Station／device signer | 已认证本地会话与已接纳设备，切号 fence 拒绝迟到结果。 |
 | Realm／Strand／effective scope | 自己 Station 的 accepted create／current state，经既有 `ak.self.current_state.read.exact.v1`、已授权 scan／snapshot／subscribe 与 accepted source 供给；不得由显示上下文、裸 ID 或字符串猜 Sidecar。 |
 | Realm digest suite／canonical Event | 已认证 Realm 固定配置与 SDK 唯一 canonical 算法；不得平行重算公式。 |
-| 普通 participant Direct ref | 既有 `ak.self.direct_conversation.read.resolve.v1` 的唯一 binding_event_id 与 current group state；provisional founder／repair 分支仍分别满足其已登记 authority。 |
+| 普通 participant Direct ref | 既有 `ak.self.direct_conversation.read.resolve.v1` 在 `found` 时返回的唯一 Direct 绑定与 current group state；provisional founder／repair 分支仍分别满足其已登记 authority。 |
 | 私人目标与受众 | 由 SidecarView 及已验证的本 Realm 创世、主讨论或当前私人讨论取得。请求建立时冻结获准端点，密文绑定本人本地 MLS 组与 epoch。首次公共入口私人请求指向主讨论，先关联再发送。旧请求不得换域或重签。 |
 | 委派／Agent／Sidecar authorizing refs | 对应已登记 current／grant／resolver，按该域最小权限与原 scope 取材。 |
 | payload／created_at／ciphertext／AAD | 调用方自产冻结，客户端本地 MLS 状态与 accepted public group state 绑定；Station 不提供私态或代加密。 |

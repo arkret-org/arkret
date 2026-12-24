@@ -3329,7 +3329,6 @@ CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("media-metadata.schema.json", ("properties", "thumbnails", "items"), "thumbnail_blob_ref", "thumbnail_ciphertext_digest"),
     ("call-recording-artifact.schema.json", (), "blob_ref", "content_digest"),
     ("call-recording-artifact.schema.json", (), "blob_ref", "ciphertext_digest"),
-    ("event-payload.schema.json", ("$defs", "mls_commit_payload"), "commit_message_ref", "commit_digest"),
     ("event-payload.schema.json", ("$defs", "agent_key_authorize_payload", "properties", "runtime_attestation"), "attestation_ref", "attestation_digest"),
     ("agent-membership-cascade.schema.json", ("$defs", "agent_cleanup_record"), "controller_terminal_event_id", "controller_terminal_event_digest"),
     ("recovery-authority.schema.json", ("$defs", "recovery_completion_attestation"), "device_authorization_event_ref", "device_authorization_event_digest"),

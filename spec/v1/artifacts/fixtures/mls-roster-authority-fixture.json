@@ -667,7 +667,7 @@
     },
     {
       "case_id": "remote_add_frozen_at_admission_survives_recipient_station_outage",
-      "given": "A three-station Add Commit carries immutable claim_attestation and claim_issuer_resolution in authority_forward mls_add_claim_sources; governance verifies them offline, checks target_membership_commit_id and 2 MiB roster page fit, and freezes the complete Add record atomically with the winning Commit before the recipient Station goes permanently offline",
+      "given": "A three-station Add Commit carries immutable claim_attestation and claim_issuer_resolution in authority_forward mls_add_claim_sources; governance verifies them offline, checks target_membership_commit_id and 4 MiB peer and 2 MiB self roster page fit, and freezes the complete Add record atomically with the winning Commit before the recipient Station goes permanently offline",
       "expected": {
         "decision": "Commit acceptance and historical roster freeze are atomic; even if the recipient Station permanently disconnects immediately after Commit acceptance, later new members and cold-starting clients read the complete verified roster offline without revision_unavailable"
       },
@@ -830,9 +830,9 @@
     },
     {
       "case_id": "claim_issuer_resolution_byte_bounded_pages_positive",
-      "given": "One roster contains 257 records with the first 256 fitting both page budgets. In another roster, complete WebVH histories make eight consecutive Add records exceed 2 MiB, while each full record plus signed envelope fits alone",
+      "given": "One roster contains 257 records with the first 256 fitting both page budgets. In another roster, complete WebVH histories make eight consecutive Add records exceed 4 MiB on peer, while each full record plus signed envelope fits alone",
       "expected": {
-        "decision": "the first roster yields pages of 256 and 1 records. For both rosters governance deterministically emits the largest contiguous 1..256-record prefix that fits each page, signs one complete-array digest and resulting page_count, and advances an opaque cursor to the exact next record without truncation, duplication or gap; both peer page and exact self-only key projection including wrapper fit the same 2 MiB bound"
+        "decision": "the first roster yields pages of 256 and 1 records. For both rosters governance deterministically emits the largest contiguous 1..256-record prefix that fits each page, signs one complete-array digest and resulting page_count, and advances an opaque cursor to the exact next record without truncation, duplication or gap; both peer page and exact self-only key projection including wrapper fit 4 MiB and 2 MiB respectively"
       },
       "name": "claim_issuer_resolution_byte_bounded_pages_positive",
       "covers_decision_points": [
@@ -868,12 +868,122 @@
               1
             ]
           }
+        },
+        {
+          "variant_id": "same_history_50",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1
+            ],
+            "repeat": 50,
+            "dictionary": [
+              0
+            ],
+            "cut": 25
+          },
+          "observations": {
+            "peer": 1,
+            "own": 0,
+            "reassembled": true,
+            "install": true
+          }
+        },
+        {
+          "variant_id": "two_versions",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0,
+              1
+            ],
+            "cut": 2
+          },
+          "observations": {
+            "peer": 2,
+            "own": 0,
+            "reassembled": true,
+            "install": true
+          }
+        },
+        {
+          "variant_id": "different_cut",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0,
+              1
+            ],
+            "cut": 1
+          },
+          "observations": {
+            "reassembled": true,
+            "install": true
+          }
+        },
+        {
+          "variant_id": "recovery_independent_exact_limits",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "own": 2097152,
+            "peer": 4194304
+          },
+          "observations": {
+            "pages": [
+              1
+            ],
+            "writes": 1
+          }
+        },
+        {
+          "variant_id": "large_recovery_inline",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "peer": 2733262,
+            "own": 1371144
+          },
+          "observations": {
+            "pages": [
+              1
+            ],
+            "writes": 1,
+            "reassembled": true
+          }
+        },
+        {
+          "variant_id": "distinct_histories_peer_bound",
+          "action": "pages",
+          "input": {
+            "count": 3,
+            "peer": 2097152,
+            "own": 500000
+          },
+          "observations": {
+            "pages": [
+              2,
+              1
+            ],
+            "writes": 1,
+            "reassembled": true
+          }
         }
       ]
     },
     {
       "case_id": "claim_issuer_resolution_oversize_or_gap_reject",
-      "given": "A single complete Add record with its claim_issuer_resolution cannot fit with the required signed manifest and cursor within the 2 MiB canonical response ceiling, or a continuation cursor skips a record or changes caller/cut",
+      "given": "A single complete Add record with its claim_issuer_resolution cannot fit with the required signed manifest and cursor within the peer 4 MiB or self 2 MiB canonical response ceiling, or a continuation cursor skips a record or changes caller/cut",
       "expected": {
         "decision": "governance rejects the oversized Add at Commit admission with failed_precondition and zero writes; any unreadable retained cut returns revision_unavailable with no partial closure, shortened record or alternate URL bootstrap"
       },
@@ -891,7 +1001,8 @@
             "own": 2097153
           },
           "observations": {
-            "outcome": "failed_precondition"
+            "outcome": "failed_precondition",
+            "writes": 0
           }
         },
         {
@@ -902,6 +1013,111 @@
           },
           "observations": {
             "outcome": "revision_unavailable"
+          }
+        },
+        {
+          "variant_id": "wrong_order",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              1,
+              0
+            ]
+          },
+          "observations": {
+            "install": false
+          }
+        },
+        {
+          "variant_id": "duplicate",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0,
+              1,
+              0
+            ]
+          },
+          "observations": {
+            "install": false
+          }
+        },
+        {
+          "variant_id": "missing",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0
+            ]
+          },
+          "observations": {
+            "install": false
+          }
+        },
+        {
+          "variant_id": "revoked",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0,
+              1
+            ],
+            "authorized": false
+          },
+          "observations": {
+            "install": false
+          }
+        },
+        {
+          "variant_id": "record_tamper",
+          "action": "resolution_page",
+          "input": {
+            "versions": [
+              1,
+              2,
+              1
+            ],
+            "dictionary": [
+              0,
+              1
+            ],
+            "tamper": true
+          },
+          "observations": {
+            "install": false
+          }
+        },
+        {
+          "variant_id": "recovery_peer_oversize",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "own": 100,
+            "peer": 4194305
+          },
+          "observations": {
+            "outcome": "failed_precondition",
+            "writes": 0
           }
         }
       ]
@@ -1126,7 +1342,7 @@
     },
     {
       "case_id": "genesis_cut_and_deterministic_pages",
-      "given": "epoch 0 roster read names Genesis as both target and authority head; later cuts enumerate Genesis then every historical Add by accepted Commit stream position and consumed Proposal wire order, with the longest complete 1..256-record prefix fitting the 2 MiB ceiling on each page",
+      "given": "epoch 0 roster read names Genesis as both target and authority head; later cuts enumerate Genesis then every historical Add by accepted Commit stream position and consumed Proposal wire order, with the longest complete 1..256-record prefix fitting the 4 MiB peer and 2 MiB self ceilings on each page",
       "expected": {
         "decision": "manifest page_count and SHA-256 JCS digest match the complete ordered array; byte-bounded page reassembly is deterministic without assuming a fixed number of records on nonfinal pages"
       },
@@ -1540,7 +1756,7 @@
     },
     {
       "case_id": "single_add_admission_byte_budget",
-      "given": "Compute both single-record page bounds including canonical manifest, cursor, index and manifest method reserves; place the longer bound at 2097152 and 2097153 bytes",
+      "given": "Compute both single-record page bounds including canonical manifest, cursor, index and manifest method reserves; place the self bound at 2097152 and 2097153 bytes",
       "expected": {
         "decision": "accept at ceiling; reject next byte with failed_precondition, even if peer fits; subsequent last-to-nonfinal transition and key rotation use the original fixed reserve"
       },

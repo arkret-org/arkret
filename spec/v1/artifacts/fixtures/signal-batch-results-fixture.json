@@ -379,6 +379,130 @@
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
       }
+    },
+    {
+      "case_id": "all_rejected_with_opaque_scopes",
+      "name": "all_rejected_with_opaque_scopes",
+      "schema_valid": true,
+      "binding_valid": true,
+      "response": {
+        "outcomes": [
+          {
+            "accepted": false,
+            "envelope_digest": "sha256:3492dea34e4e502d7f5799862117180fbcc57992cbca3efb416376455ac29547",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "error_code": "capability_denied"
+          },
+          {
+            "accepted": false,
+            "envelope_digest": "sha256:1f6a04d55b0d1810bc1e5ef0f45c03e51768180c8524a1b650fbd2c60ac3c2c2",
+            "error_code": "capability_denied",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
+          },
+          {
+            "accepted": false,
+            "envelope_digest": "sha256:58749ba600759ebcfedc9ed0ce1c040e10bc10c1ea7557ea29892a2754f22729",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            },
+            "error_code": "capability_denied"
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    },
+    {
+      "case_id": "fanout_hint_forbidden",
+      "name": "fanout_hint_forbidden",
+      "schema_valid": false,
+      "binding_valid": false,
+      "response": {
+        "outcomes": [
+          {
+            "accepted": true,
+            "envelope_digest": "sha256:3492dea34e4e502d7f5799862117180fbcc57992cbca3efb416376455ac29547",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            },
+            "dispatched_recipient_count": 1
+          },
+          {
+            "accepted": false,
+            "envelope_digest": "sha256:1f6a04d55b0d1810bc1e5ef0f45c03e51768180c8524a1b650fbd2c60ac3c2c2",
+            "error_code": "param_invalid",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+            }
+          },
+          {
+            "accepted": true,
+            "envelope_digest": "sha256:58749ba600759ebcfedc9ed0ce1c040e10bc10c1ea7557ea29892a2754f22729",
+            "scope_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+            }
+          }
+        ],
+        "server_received_at": "2026-08-31T00:00:10.000Z"
+      }
+    }
+  ],
+  "admission_vectors": [
+    {
+      "input": "malformed_json",
+      "status": 400,
+      "dispatches": 0
+    },
+    {
+      "input": "empty_batch",
+      "status": 422,
+      "dispatches": 0
+    },
+    {
+      "input": "malformed_final_item",
+      "status": 422,
+      "dispatches": 0
+    },
+    {
+      "input": "envelope_65537_bytes",
+      "status": 413,
+      "dispatches": 0
+    },
+    {
+      "input": "batch_1048577_bytes",
+      "status": 413,
+      "dispatches": 0
+    }
+  ],
+  "relay_vectors": [
+    {
+      "input": "local_recipient",
+      "status": 204,
+      "body_bytes": 0
+    },
+    {
+      "input": "no_local_recipient",
+      "status": 204,
+      "body_bytes": 0
+    },
+    {
+      "input": "unknown_realm",
+      "status": 204,
+      "body_bytes": 0
+    },
+    {
+      "input": "all_expired",
+      "status": 204,
+      "body_bytes": 0
     }
   ]
 }

@@ -74,7 +74,7 @@ flowchart TB
 
 **提交路径（normative）**：`ak.moderation.decision` 以 Event ID 作为稳定 decision identity；`ak.moderation.decision.lift` 的 payload 必须携带该 `decision_event_id` 与目标 moderation result 的 `expected_commit_id`。裁决一律经 `POST /_arkret/self/events` 作为 self-authored Event 提交，不经实现私有运维写路径。治理 Station在同一 commit 事务中检查 decision 当前仍 active、target 一致且 revision 精确匹配；stale lift 拒绝。lift 只解除被指名 decision 的后续治理效力，不删除审计事实，也不复原已经接受的 redaction、已经密码学销毁的 content key 或其它不可逆 effect。
 
-**active decision set 与 effective decision（normative）**：moderation_state current value 是按 target 索引的全部已提交断言，active 集合由断言推导。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 StreamCommit，不按本地到达时间选择。
+**active decision set 与 effective decision（normative）**：每个 target 的 `moderation_state.value.active_decisions` 按 `decision_event_id` 的 UTF-8 字节严格递增。写入时先按本次 committed_at 移除已到期项，新增决定以本 Event ID 标识，保留 issuer_id、decision、request_canonical_digest 以及存在的 action、reason_code、expires_at。人工说明只留原件。同一签发者的不同决定并存，重复同 action 的永久 hard_deny 拒为 duplicate_conflict。普通新增要求现存不足 512 项，hard_deny 要求不足 2048 项，同时遵守整行 1 MiB 硬上限，不得驱逐禁令。lift 必须在目标 CAS 下只移除指定的有效 quarantine 或 hard_deny，空数组仍推进修订。解除和结案不受新增水位限制。实时门禁取可信当前时间，历史复核取目标提交时间，忽略 expires_at 不晚于该时间的项，不得据此改写持久值或修订。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 StreamCommit，不按本地到达时间选择。
 
 **`require_review` 承载与解除（normative）**：active `decision="require_review"` add 本身就是 pending-review 的 canonical 承载；review queue 从这些 active adds 派生，不另造第三套中间态。候选 Event / operation 在 review 期间保持 proposal / observed-only，不得进入 effective state。reviewer 必须用以下封闭路径结束该 gate：
 
@@ -82,7 +82,7 @@ flowchart TB
 
 G 在同一提交事务锁定目标和候选摘要，核当前版本及结案能力，按该流已接纳顺序重算二者共同定位的全部有效待审项。逐一核对解除权限；替代处置另核当前决定权。集合不等、版本变化或任一授权失败均零写入。不得拆为多次提交或自组批次。
 
-单 Event、单 StreamCommit 只向该目标的 moderation_state 追加一个 keyed_set_add，以本次 Event 的唯一 dot 保存完整结案载荷。精确重放返回原提交。回放、分页合并和冷恢复均保留原断言，在同一步停止被点名待审项的效力并按以下规则折叠，不暴露中间放行状态。
+单 Event、单 StreamCommit 原子移除全部匹配待审项并按以下规则写入替代决定，精确重放返回原提交，禁止暴露中间状态。
 
 - `allow` 仅清除此候选的审查。重新接纳前仍须核当前能力、成员资格、策略、配额和目标状态。
 - `quarantine` 或 `hard_deny` 同时以结案 Event ID 建立一项替代决定。另一候选和独立禁令保持原效力，继续取最严格适用结果。

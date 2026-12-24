@@ -265,7 +265,7 @@
                   "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
                 }
               },
-              "additionalProperties": true
+              "additionalProperties": false
             },
             "hub_provider_id": {
               "$ref": "#/$defs/did_core_id"
@@ -324,6 +324,9 @@
             },
             "migration_proof": {
               "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_migration_proof"
+            },
+            "created_at": {
+              "$ref": "#/$defs/timestamp"
             }
           },
           "dependentRequired": {
@@ -334,10 +337,10 @@
               "migration_outcome"
             ]
           },
-          "additionalProperties": true
+          "additionalProperties": false
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "content_mapping_receipt": {
       "type": "object",
@@ -410,7 +413,7 @@
           "description": "Sign the flat JCS object containing context ak.mimi_content_mapping_receipt_proof.v1 and every receipt member except proof. No nested receipt or supplied context. Ed25519 uses signature only."
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "provider_directory_proof": {
       "type": "object",

@@ -362,8 +362,8 @@
             "inputs": [
               "ak:actor_profile:AXf25e4jUjagTAsTbcts4XjbdywPjvckKo-nzVTHwYEh"
             ],
-            "operation": "keyed_set_add",
-            "value_digest": "sha256:af564f2d60a3a516446d4ec5d424b6dc2063ef7ceed6236a8ae681ac95cd0965"
+            "operation": "apply_patch",
+            "patch_digest": "sha256:0889ff84ab2369f9e4e459ee3e01921272c4c686e7305020481b8946284414ed"
           }
         ]
       },
@@ -3753,7 +3753,7 @@
               },
               "member_identity"
             ],
-            "operation": "keyed_set_add",
+            "operation": "set",
             "value_digest": "sha256:94e6e9af4cd431619a9f6d9866be8545e638b7f5348bd53977c49650e5f6f055"
           }
         ]
@@ -4615,8 +4615,7 @@
             "inputs": [
               "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL"
             ],
-            "operation": "keyed_set_add",
-            "value_digest": "sha256:a486c3c922b40e6e3030e3f8ff890057ac846a7e4d4a6a4fa33d851630f81b75"
+            "operation": "set"
           }
         ]
       },
@@ -4685,8 +4684,7 @@
             "inputs": [
               "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL"
             ],
-            "operation": "keyed_set_add",
-            "value_digest": "sha256:f2b7aa26e935488e560038cf524085fd2d4acdcff0344d81089429e012b57cf6"
+            "operation": "set"
           }
         ]
       },
@@ -4761,8 +4759,7 @@
             "inputs": [
               "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL"
             ],
-            "operation": "keyed_set_add",
-            "value_digest": "sha256:b9af4d650ca7d57056fbbc642180d0cd6eaadf6244610b75c16b7f3dabc7c088"
+            "operation": "set"
           }
         ]
       },

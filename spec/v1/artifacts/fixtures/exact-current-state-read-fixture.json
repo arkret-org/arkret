@@ -150,15 +150,12 @@
             "stream_position": 12
           },
           "value": {
-            "assertions": [
+            "active_decisions": [
               {
-                "tag_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD:0",
-                "value": {
-                  "target_ref": "ak:message:Abz8ZrG1_9zdkxN9VA-u0IBsaEOpJkC71uo1V6fZ72VY",
-                  "decision": "quarantine",
-                  "issuer_id": "ak:did_core:web:moderator.example",
-                  "request_canonical_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                }
+                "decision_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+                "decision": "quarantine",
+                "issuer_id": "ak:did_core:web:moderator.example",
+                "request_canonical_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
               }
             ]
           }
@@ -228,32 +225,7 @@
             "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
             "stream_position": 12
           },
-          "value": {
-            "assertions": [
-              {
-                "tag_id": "ak:event:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq:0",
-                "value": {
-                  "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-                  "patch": {
-                    "display_name": "Alice"
-                  },
-                  "expected_commit_id": null
-                }
-              },
-              {
-                "tag_id": "ak:event:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0:0",
-                "value": {
-                  "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-                  "patch": {
-                    "display_name": {
-                      "$op": "unset"
-                    }
-                  },
-                  "expected_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-                }
-              }
-            ]
-          }
+          "value": {}
         }
       }
     }
@@ -1029,5 +1001,83 @@
     "ak.vector.realm.member_join_origin.v1",
     "ak.vector.realm.member_cleanup_basis.v1",
     "ak.vector.realm.profile_override_read.v1"
+  ],
+  "projection_vectors": [
+    {
+      "case_id": "since_join_materialized_override",
+      "patches": [
+        {
+          "display_name": "0"
+        },
+        {
+          "display_name": "1"
+        },
+        {
+          "display_name": "2"
+        },
+        {
+          "display_name": "3"
+        },
+        {
+          "display_name": "4"
+        },
+        {
+          "display_name": {
+            "$op": "unset"
+          }
+        },
+        {
+          "display_name": "renewed"
+        }
+      ],
+      "clear_revision": 6,
+      "expected": {
+        "display_name": "renewed"
+      },
+      "history_visible": false
+    },
+    {
+      "case_id": "same_issuer_lift",
+      "decisions": [
+        "hard_deny",
+        "quarantine"
+      ],
+      "lift_index": 1,
+      "expected": [
+        "hard_deny"
+      ]
+    },
+    {
+      "case_id": "separate_candidates",
+      "pending": [
+        "a",
+        "b",
+        "a"
+      ],
+      "resolve": "a",
+      "remaining": [
+        "b"
+      ]
+    },
+    {
+      "case_id": "ordinary_watermark",
+      "pending_count": 512,
+      "allow_new_review": false,
+      "allow_new_hard_deny": true,
+      "allow_resolve": true,
+      "allow_lift": true
+    },
+    {
+      "case_id": "strict_intersection",
+      "initial_fields": 64,
+      "accepted_tightenings": 64,
+      "allow_after_empty": false
+    },
+    {
+      "case_id": "expiry_is_read_only",
+      "stored_count": 1,
+      "effective_after_expiry": 0,
+      "revision_changed": false
+    }
   ]
 }

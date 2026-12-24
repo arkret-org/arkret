@@ -279,7 +279,7 @@ own Station按§9.1验证原origin service的完整method-native历史、exact r
 record按原顺序给一个record_digest绑定的recovery_signing_keys公钥；没有recovery record不得返回额外key。
 客户端必须再核该key与replacement／RFC path key相等并验证原签，不以manifest或一个verified布尔替代。
 历史Actor／授权资格按原接受cut验证，当前披露资格仍按原有self／peer roster读取门；source事实不授予新membership。
-该补充不修改Add记录的收件站 `claim_attestation` 签名、method-native 冻结 `claim_issuer_resolution` 及分页2MiB／1..256记录约束，
+该补充不修改Add记录的收件站 `claim_attestation` 签名、method-native 冻结 `claim_issuer_resolution` 及分页 peer 4 MiB、self 2 MiB／1..256记录约束，
 新记录与self公钥投影必须一起计入原预算；恢复之后的普通Add继续原合同。
 
 Agent恢复记录使用authority-commit-operations的agent_runtime_historical_signer_fact最小原事实，源于原接纳时已完成的native Agent authority校验，须匹配原Commit的producer_signer_fact_digest；该事实本身不证明授权，own Station必须验证§9.1原始冻结来源，缺失就失败。不得公开controller私有requested scope／PCR历史，不以当前DID key代替旧key，也不将Agent伪装成account_device或Service。
@@ -366,7 +366,7 @@ records_digest=sha256(JCS(完整有序records))，record_digest=sha256(JCS(该�
 self wrapper唯一字段顺序为roster、manifest_signing_key、add_signing_keys、可选recovery_signing_keys。
 Add rows按页内Add顺序一对一保留 `claim_attestation_signing_key`；recovery rows按页内recovery顺序一对一返回原producer raw key；
 没有recovery则禁止该字段，有则必带非空数组。任何额外、缺项、重复、错digest／key拒绝整个安装。
-每页仍取同时满足peer和完整self编码<=2MiB的最长1..256条连续前缀，预算包括两类key投影及全部wrapper／cursor。
+每页仍取同时满足 peer 编码 ≤ 4 MiB 和完整 self 编码 ≤ 2 MiB的最长1..256条连续前缀，预算包括两类key投影及全部wrapper／cursor。
 客户端 MUST 收齐同一 manifest 所有页，重算 records_digest，核每条原来源、`claim_id` 全名册唯一性与 RFC leaf，完成[全本核验](./encryption-and-audit.md)后原子安装。部分页和已知冲突均不得放行。
 Member PublicMessage按RFC核membership MAC；恢复NewMemberCommit没有Member MAC，不能伪造或要求不存在的MAC。
 这些规则替代仅收集Genesis／Add的旧算法，Add 原 `claim_attestation` 与 native authority 责任不减少。
@@ -387,7 +387,7 @@ binding.base_group_state_event_id及expected_epoch必须逐项等于原payload�
 source.verification_method仅标识该owning Station对source的服务签名方法；它不是原Event的Device／Agent producer方法，二者不得强制相等。
 重试保留完全相同source；终局未知先对账，不能重绑到新Event或新base。
 
-roster recovery记录保留完整recovery_source，origin_resolution不是当前路由。own Station独立验证该原origin角色、
+提交和冻结保留完整 recovery_source。名册 `roster_recovery_record.recovery_source` 只含原 attestation 与 `origin_resolution_digest`，对应原件仅在 peer 页 service_resolutions 中随附，禁止用作当前路由。G 在 External Commit 接纳事务内对每条恢复记录执行 encryption-and-audit §2.2.2 的独立双页预检，原 Event、covering Commit、fact、引用、端点证据、peer 原件和 self 公钥分别按所属响应计费，peer 超过 4,194,304 字节或 self 超过 2,097,152 字节时 failed_precondition 零写入拒绝。所有普通、纯排除及恢复 Commit 均只用 commit_base64url 内联完整 RFC 9420 PublicMessage，按实际原签 Event 预检，名册、复制及存储禁止裁剪和改写。own Station独立验证该原origin角色、
 同core、已登记方法版本、完整历史及原签，核source与原Event／binding逐项一致；
 另核covering StreamCommit的producer_signer_fact_digest等于SHA256(JCS完整原fact))。
 原fact的Event、完整Actor和authorization Event须逐字绑定source／replacement；其实际method须逐字等于原Event.producer_proof.verification_method，并以原fact的公钥独立验证该Event producer原签，
@@ -402,9 +402,7 @@ Agent私有requested_scope和PCR闭包只在owning Account Station按原native�
 Agent恢复采用authority-commit-operations的agent_runtime_historical_signer_fact闭合分支，原接纳后入
 StreamCommit.producer_signer_fact_digest；该联合新增第六分支而不把Agent伪装成Device或Service。
 历史安装使用该原fact、origin source及原签；没有这组来源就revision_unavailable，绝不TOFU。
-若原Commit用commit_message_ref，按当前／target cut授权的roster可经既有Blob读取得该精确公开Commit Blob，
-先核typed ref的digest suite和原bytes，再解析；此窄读取仅允许已授权原roster引用的公开握手，不开放历史业务Blob。
-无需在record复制另一份wire，也不能从缺证据的当前tree猜原path。所有source／resolution及self key均计入2MiB预算。
+恢复客户端直接从原签 Event 解码内联握手，不得从当前树推断原 path。
 
 ## 10. 安全库存、收尾结果与私密Blob（normative）
 

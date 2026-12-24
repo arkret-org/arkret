@@ -29,32 +29,22 @@ def authentication_errors(operations, schemes, domains, payload, cert, inventory
                    if d["primitive"] == "detached_signature"}
     for kind, fields in branches.items():
         required = set(payload["required"]) | set(conditions.get(kind, {}).get("required", []))
-        targets = {device}
+        targets = {device} if kind == "accepted_device" else set()
+        if "account_generation_certificate" in required:
+            targets.add("./account_generation_certificate/anchor_device_pop_signature")
         if "endpoint_capability_certificate" in required and "candidate_pop_signature" in cert["required"]:
             targets.add(source)
-        if set(fields) != targets or "device_signature" not in required:
+        forbidden = conditions.get(kind, {}).get("not", {}).get("anyOf", [])
+        if (set(fields) != targets or ("device_signature" in required) != (device in targets)
+                or ({"required": ["device_signature"]} in forbidden) != (device not in targets)):
             yield f"{kind}: incomplete proof sources"
-        for path in fields:
-            current = path
-            visited = set()
-            while current in targets and current in fields and current not in visited:
-                visited.add(current)
-                entry = fields[current]
-                if set(entry) == {"transcript_descriptor_id"}:
-                    domain = entry["transcript_descriptor_id"]
-                    descriptor = descriptors.get(domain, {})
-                    if (not descriptor.get("positive_negative_vector_refs")
-                            or current == source and descriptor.get("proof_field_path") != "/candidate_pop_signature"):
-                        yield f"{kind}: unresolved descriptor {domain}"
-                    break
-                if set(entry) != {"copied_signature_source"}:
-                    yield f"{kind}: expected exactly one proof source for {current}"
-                    break
-                current = entry["copied_signature_source"]
-            else:
-                yield f"{kind}: cyclic or unavailable local signature source {current}"
-        if kind == "reconfirmation" and fields.get(device) != {"copied_signature_source": source}:
-            yield "reconfirmation must copy the verified candidate signature"
+        for path, entry in fields.items():
+            domain = entry.get("transcript_descriptor_id")
+            descriptor = descriptors.get(domain, {})
+            if (set(entry) != {"transcript_descriptor_id"}
+                    or not descriptor.get("positive_negative_vector_refs")
+                    or path != device and descriptor.get("proof_field_path") != "/" + path.split("/")[-1]):
+                yield f"{kind}: unresolved descriptor {domain}"
         if kind == "accepted_device" and fields.get(device) != {
             "transcript_descriptor_id": "ak.device_authorize_accepted_device_possession_proof.v1"
         }:

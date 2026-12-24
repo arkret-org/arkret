@@ -251,57 +251,23 @@ Arkret v1 只有一个 principal device model：DID 是 identity-root key log；
 
 本节同样适用于已发布 DID 注册：初始账号与 PCR 未存在时，必须由注册时已验证 terminal 的当前 active update key 授权完整 unit，不能要求旧 inception key。`account-lifecycle.md` §2.1.2a 的完整 `proof + published_identity` 分支仍执行本节全部 create-once／首设备／lease 门；它不发布 DID。已有 accepted PCR 不得凭当前 DID key 再次 genesis。
 
-首次创建 PCR 必须提交一个 closed ordered unit：
+首次创建 Human PCR 必须按[密钥管理 §5.0.1](../identity/key-management.md)提交同一完整账号 Actor 的封闭有序单元：
 
-1. `ak.realm.create`：由 registration-time DID control key 签名；`realm_genesis.fields.purpose` 必须是 `principal_control`，并携带 `FoundingDeviceDescriptor` 与 durable registration evidence digest。
-2. `ak.device.authorize`：由 descriptor 中 `device_public_key_did` 自签外层 `producer_proof`；`authorization_binding_kind="registration_anchor"`。仅在完整有序的 `registration_anchor` 与 `pcr_recovery` 单元中，第二条候选设备的原签 `producer_proof`（分别锚定于根承诺的 `FoundingDeviceDescriptor` 与已验证 session 冻结的候选钥）直接证明候选持钥，两分支仍 MUST 按 §5.2.1、§5.5.1 分别验证内层 `device_signature`，外签不得代替内签，任一缺失、错绑 generation 或 session 均拒绝整个单元且零写入（既有 `accepted_device` 分支仍 MUST 保留内层 `device_signature`，不得省略）。verifier 仍 MUST 逐一核对同一冻结时间 `T`、HPKE 密钥、完整 `account_id`、排序去重 `algorithms`、policy/session/generation 及上游单向 payload 摘要，且严禁单条脱离完整有序单元。它不携带任何指向第一条 create 的信封字段；两条的次序由这份 closed ordered unit 的 wire 顺序给出，由同一事务内 position 连续的两笔 StreamCommit 落定，绑定则由 `FoundingDeviceDescriptor` 对本条 authorize **payload** digest 的单向承诺给出（§5.0.1）。
+1. 位置 0 的 `ak.realm.create` 由注册时有效的根更新钥签名，目的为 `principal_control`。`FoundingDeviceDescriptor` 只承诺首设备材料与第二槽完整 payload 摘要，禁止携带注册控制证明摘要。仅由该 create 的 Event ID 派生 PCR Realm ID。
+2. 位置 1 的 `ak.device.authorize` 使用 `registration_anchor`，由描述符设备签署，按 §5.2.1 验证第 1 代证书。
+3. 位置 2 的 `ak.policy.set` 及其初版恢复策略均由该设备签署，策略投影必须与第 1 代证书的 `initial_recovery_policy` 一致。
 
-构造方必须按 [`event-and-patch.md` §3.2](../models/event-and-patch.md) 先冻结该 unit 唯一的 canonical 毫秒 authoring checkpoint `T`，再构造、求摘要并签署两条 Event；两条 `event.created_at` 与两个唯一 producer proof 的 `proof.created_at` 必须全部逐字等于 `T`。Station 必须在任何验签或状态写入前检查该等值关系；这不是普通 PCR Event 的全局规则。
+按[事件模型 §3.2](../models/event-and-patch.md)冻结唯一毫秒时点 `T`。Station 在验签或写入前核对三槽 Event 和各自 producer proof 的创建时刻均逐字等于 `T`。单元外根控制证明绑定两项 payload 摘要、派生 PCR 与三槽种类。核对空 checkpoint、账号维度唯一创世、有效的创建租约与栅栏、全部原签与承诺后，在同一事务连续接纳三槽，任一步失败零写入。传输签名不能替代根或设备证明。
 
-identity root 只单向承诺两条 Event 的 payload digest，不承诺 Event id 或 envelope digest。create 与 authorize Event 的完整 account `actor_id` 必须逐字一致；descriptor 与 authorize payload 必须在 `device_id`、device/HPKE key、算法集合和 authorize payload digest 上逐字一致。Station 必须验证 event-derived PCR id（`retype(create.event_id)`，见 [`../models/realm-and-space.md` §2.5.0](../models/realm-and-space.md)；它不由 principal DID 或 subject 派生）、空 checkpoint、**账号维度**的 create-once、当前 identity-creation lease fence/expiry 及完整 root/device proofs，然后在一个数据库原子边界内接受两条 Event；任一步失败均零写入。
+### 5.2 设备授权的持钥证明（normative）
 
-首设备无需已有设备、账号权威或管理员批准。Account Authority 的 S2S signature 只证明 transport source，不能替代 identity root 或 device proof。
+Human PCR 只允许四分支。仅 `accepted_device` 必须携带 §5.2.2 的 `payload.device_signature`，其他三支禁止该字段，包括显式 null。`reconfirmation` 按 §8 独立验证旧设备证书内候选原签与新代签发者的证书、Event 原签。受管 Bot 与桥接网关依[Realm Actor §§3、6](../extensions/realm-actors.md)在 `realm_control` 上由 Service 原签 `ak.realm.actor.create` 或 `ak.realm.actor.update`，端点 `possession_signature` 的域为 `ak.realm_actor_endpoint_possession.v1`。
 
-### 5.2 Device possession transcript（normative）
+#### 5.2.1 注册与恢复的设备证明（normative）
 
-`device_signature` 的 domain **由 `authorization_binding_kind` 判别**，不是单一固定值。该字段有四个取值，各自对应一个 domain 与一个封闭签名对象：
+仅在完整有序创世或恢复单元内，候选设备签署第二槽 `producer_proof`，并独立签署 `account_generation_certificate.anchor_device_pop_signature`。核对 Event Actor 与证书的完整 `account_id`、PCR 作用域、设备 ID、身份公钥、HPKE、算法及世代。外签覆盖完整 payload，包括密钥算法、授权者、分支、世代、有效窗口与范围。必须核验证书权威证明及上游对本槽 payload 的单向摘要承诺。任何缺失或错绑均拒绝整个单元且零写入。
 
-- `registration_anchor`：PCR genesis 的第二条 authorize；domain `ak.device_authorize_possession_proof.v1`，见 §5.2.1。
-- `pcr_recovery`：PCR-policy recovery unit 的第二条 authorize（包含 policy 显式选择 did_root factor 的情况）；domain `ak.device_authorize_recovery_possession_proof.v1`，并绑定 recovery session/policy/generation。
-- `accepted_device`：已有 accepted device 批准新设备；domain `ak.device_authorize_accepted_device_possession_proof.v1`，见 §5.2.2。
-
-重新确认按 reconfirmation 分支核验。四个 domain 都登记在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)。verifier MUST 先从 payload 的 `authorization_binding_kind` 选定 domain 与成员集合，MUST NOT 尝试其它 domain，也 MUST NOT 接受跨 binding kind 复用的 transcript。
-
-#### 5.2.1 registration/recovery possession transcript（normative）
-
-genesis 时候选设备签署第二条 authorize；recovery 时同一候选设备签署整个封闭 unit。设备 possession 签名对象覆盖完整 authorization core 加注入的 `account_id`；recovery 分支还必须加入 policy/session/generation binding。下面是 `registration_anchor` 分支的**完整成员集合**：
-
-```json fragment
-{
-  "account_id": {"principal_id": "ak:did_core:webvh:zExamplePrincipalScid", "station_id": "ak:did_core:webvh:zExampleStationScid"},
-  "device_id": "ak:device:...",
-  "device_public_key_did": "did:key:...",
-  "hpke_key": "z...",
-  "algorithms": ["..."],
-  "device_key_algorithm": "Ed25519",
-  "authorized_by": "ak:did_core:webvh:zExamplePrincipalScid",
-  "authorization_binding_kind": "registration_anchor",
-  "authorized_device_generation": 1,
-  "not_before": "2026-08-09T00:00:00.000Z",
-  "expires_at": null,
-  "scopes": null,
-  "recovery_session_id": null
-}
-```
-签名输入是 `UTF8("<domain>\n") || canonical_json(上述对象)`，`canonical_json` 按 [`../conformance/encoding.md` §2](../conformance/encoding.md)（JCS），`<domain>` 按 §5.2 从 `authorization_binding_kind` 选定。
-
-`algorithms` 必须先按 UTF-8 bytewise 排序去重；缺失的 optional 字段在 transcript 中规范化为 `null`——`expires_at` / `scopes` / `recovery_session_id` 在该对象里是**必需成员**，payload 未携带时取 `null`。把它们写成 optional 会让「成员缺失」与「成员为 `null`」成为同一份授权的两串 canonical bytes，规范化就不可执行；因此 transcript 成员集合恒定，与 payload 是否携带该 optional 字段无关。
-
-transcript 的 `account_id` 取自待签 Event 的完整 account `actor_id`，不是 payload 字段——`device_authorize_payload` 是封闭对象，MUST NOT 镜像 `principal_id` 或 `account_id`，verifier MUST 从自己已认证的 envelope `actor_id.account_id` 重建该成员，MUST NOT 取自 payload 成员、路由、session audience 或任何未签 body 成员。`device_signature` 是**本 transcript 的产物**，因此 MUST NOT 是它的成员：把输出签进输入是循环。Event id、envelope digest、`pairing_challenge_transcript_digest` 及其它 proof material 同样不进入该对象。
-
-`authorized_device_generation` **在**该对象内，由候选设备一并签名（§5.5.2）；`registration_anchor` 下它 MUST 等于 `1`，即同一 `pcr_genesis_unit` 初始化的值。`registration_anchor` 下 `authorized_by=account_id.principal_id`——这是同一对象两个成员之间的相等，JSON Schema 表达不了，由接纳方按本节校验；`pcr_recovery` 的 authority 来自 re-anchor Event 所绑定的 accepted recovery policy，而不是 current DID controller。
-
-**wire 形态（normative）**：三支 possession transcript 的 wire 形态是 [`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `device_authorize_possession_transcript` / `device_authorize_recovery_possession_transcript` / `device_authorize_applet_managed_possession_transcript`。三者 `allOf` 同一个 `device_authorize_possession_core`（完整 authorization core 加注入的 `account_id`，不含任何签名或 digest 成员），各自收窄自己的 `authorization_binding_kind` 分支，并以 `unevaluatedProperties: false` 自我收口，因此未登记的成员无法搭车。它们**不是** `device_authorize_payload` 的 `allOf`：payload required `device_signature` 且禁止 `account_id`，那种形态没有任何实例能满足。`accepted_device` 不在这三支之内，它签 §5.2.2 的独立封闭对象。
+`pcr_recovery` 的候选钥须与冻结的已验证会话一致，同钥签署连续的 `ak.device.reanchor` 与 `ak.device.authorize`。同一事务核对非空 `recovery_session_id`、策略 ID 与修订、世代、前代证书和策略摘要、两槽证书与替代授权摘要。不得脱离单元接受候选签名。
 
 #### 5.2.2 `accepted_device` target proof（normative）
 
@@ -355,7 +321,7 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 
 一台设备在 PCR 内的当前授权事实是一个 current state，family 名 `device_authorization`，subject 是 `payload.device_id`。account 由该 PCR 自身定位，value **MUST NOT** 另设 `account_id` / `principal_id` 副本。一条被接纳的 `ak.device.authorize` 以**整体置换**写入该 result；同一 `device_id` 的后继 authorize 覆盖前值，不做局部 patch。
 
-提交和快照共用 `tools/pipeline/device_authorization.py` 的五分支条件表。每个分支均须持久化原 `device_signature`，不得混入其他分支专属字段。注册锚点世代为 1，恢复和重确认世代至少为 2。受管设备仅在 Realm 设备投影保存其专属成员，提交时的两项 CAS 条件不写入快照。首次接纳按 §2.1 校验证书与请求期限。单凭快照不能证明私有请求在接纳时有效。
+提交和快照共用 `tools/pipeline/device_authorization.py` 的四分支条件表。仅 `accepted_device` 须持久化原 `device_signature`，不得混入其他分支专属字段。其余三支禁止该字段。注册锚点世代为 1，恢复和重确认世代至少为 2。受管设备仅在 Realm 设备投影保存其专属成员，提交时的两项 CAS 条件不写入快照。首次接纳按 §2.1 校验证书与请求期限。单凭快照不能证明私有请求在接纳时有效。
 
 封闭 value 恰由下列成员组成，不多不少：
 
@@ -373,7 +339,7 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 | `scopes` | payload 逐字（可缺） | PCR 仅接受非空字符串列表。受管分支的配对作用域和 `applet_id` 仅属于 Realm 设备投影 |
 | `recovery_session_id` | payload 逐字 | 仅 PCR 恢复必填 |
 | `pairing_challenge_transcript_digest` | payload 逐字（可缺） | §5.2.2 要求 accepted payload 持久保存它 |
-| `device_signature` | payload 逐字 | 同上：创建 清理后重验 target signature 的材料 |
+| `device_signature` | 仅 `accepted_device`，payload 逐字 | 同上：创建 清理后重验 target signature 的材料 |
 | `device_authorize_event_id` | 本 Event envelope 的 `event_id` | 唯一来源；payload **MUST NOT** 携带它 |
 | `pairing_proof_context` | payload 逐字 | 仅配对必填，保留复算目标证明所需原件 |
 | `account_generation_certificate` | payload 逐字 | 仅注册锚点和 PCR 恢复必填 |
@@ -402,7 +368,7 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 
 接纳方在原子事务内核对已提交的授权实例与设备世代。签名者不得自报权威方尚未产生的提交顺序。
 
-签名覆盖：`registration_anchor` / `pcr_recovery` 两支的 possession transcript 把本字段登记为 `device_authorize_possession_core` 的必需成员（§5.2.1），因此候选设备连同本字段一起签名。这两个 transcript 覆盖的是 **authorization core 加注入的 `account_id`**，并排除 `device_signature` 与一切 digest / proof material，因此它们**不是**完整 payload 的 `allOf`；payload 的封闭成员表与 transcript 的成员表是两张表，各自由 schema 独立收口。`accepted_device` 的 §5.2.2 target proof 是一个**显式封闭的八成员对象**，本字段**不**在其中——它与 `authorized_by` / `not_before` / `expires_at` / `scopes` 同处，由批准设备覆盖完整 canonical Event bytes 的 Event proof 承担；§5.2.2 的封闭对象成员表因此不变，目标设备也不需要在 §5.4.1 的装配前比对中新增一项（它的 attestation 本就不承诺 generation）。
+所有分支均由 Event 原签覆盖授权世代；锚点证书与能力证书分别按 §5.2 复核世代。`accepted_device` 的 §5.2.2 target proof 是一个**显式封闭的八成员对象**，本字段**不**在其中——它与 `authorized_by` / `not_before` / `expires_at` / `scopes` 同处，由批准设备覆盖完整 canonical Event bytes 的 Event proof 承担；§5.2.2 的封闭对象成员表因此不变，目标设备也不需要在 §5.4.1 的装配前比对中新增一项（它的 attestation 本就不承诺 generation）。
 
 设备 generation **MUST NOT** 塞进 `object_*` 公共元数据派生名：公共名的规范输入不含 PCR generation。
 
@@ -717,7 +683,7 @@ Contact 列表的 peer_endpoint 只提供首次 exact device selector，不代�
 - 换代后逐项核准的幸存端点登记 pending_reconfirmation，绑定账号、新代、旧端点身份、原始公钥指纹与冻结投影。上线端点以原私钥持钥认证，仅可取本人记录、新代锚点前缀及回交持钥签名。独立验链且新代严格前进后方可签名。新代合格签发者复核批准记录与双签，拒绝未列入清单及已撤端点。未完成前绝不授予业务会话或发言权。
 - 当前人类签发设备经会话和 DPoP 向原站 `POST /_arkret/self/endpoint-reconfirmations/register` 登记已逐项批准的候选。站核验签发设备、前代已授权身份、原公钥、未撤销状态与当前代。相同投影可取得当前回签；只有过期候选才可重新冻结，旧签名不可沿用。
 - 旧端只可向原站 `POST /_arkret/gate/station/endpoint-reconfirmations/exchange`。每次用原 Ed25519 私钥对 `UTF8("ak.endpoint_auth.reconfirmation_holder.v1" + LF) || JCS(请求去掉 holder_signature)` 签名，包含账号、端点、时间与随机 32 字节无填充 base64url nonce。每次（含重试）均须核验 holder_signature 与绝对时间差不超过 60 秒。原站 MUST 原子绑定已验证主体、操作、nonce、Idempotency-Key 和规范请求，至少保留至签名失效。跨意图复用或同键异请求必须拒绝。相同请求重试仍须通过当前资格门，仅返回原结果。只读时省略候选摘要与候选证明签名，仍须提交 holder_signature，回交时两项同时提供，必须与冻结投影一致。每次重新检查批准和撤销状态，未知或不匹配统一返回 not_found。
-- 旧人类设备重确认的终态由新代合格设备在原账号主控流签署 ak.device.authorize，authorization_binding_kind 为 reconfirmation，authorized_by 为签发设备。必须携 endpoint_capability_certificate，device_signature 逐字等于该证书的 candidate_pop_signature，按 ak.endpoint_auth.capability_candidate_pop.v1 域复核候选四项投影。账号取 Event actor，设备、签名钥、HPKE、算法、世代、签发者和有效期必须与证书逐项相等，新代至少为 2。不得附带 pairing_proof_context、pairing_challenge_transcript_digest、recovery_session_id 或 account_generation_certificate。站在同一接纳事务检查原批准、旧公钥指纹、未撤销状态、逐字一致的 pending_reconfirmation 与双签及 900 秒交换窗，原子消费该记录。不得使用普通配对或旧代签名作为重确认。
+- 旧人类设备重确认的终态由新代合格设备在原账号主控流签署 ak.device.authorize，authorization_binding_kind 为 reconfirmation，authorized_by 为签发设备。必须携 endpoint_capability_certificate，禁止顶层 device_signature。接纳站与历史验证方独立验证旧设备 candidate_pop_signature、新代签发设备 issuer_signature 与 producer_proof，按 ak.endpoint_auth.capability_candidate_pop.v1 域复核候选四项投影。账号取 Event actor，设备、签名钥、HPKE、算法、世代、签发者和有效期必须与证书逐项相等，新代至少为 2。不得附带 pairing_proof_context、pairing_challenge_transcript_digest、recovery_session_id 或 account_generation_certificate。站在同一接纳事务检查原批准、旧公钥指纹、未撤销状态、逐字一致的 pending_reconfirmation 与双签及 900 秒交换窗，原子消费该记录。不得使用普通配对或旧代签名作为重确认。
 - 两命令要求 Idempotency-Key。相同身份、幂等键和规范请求只能有一次状态效果，不得以重试替换已确认签名；交换以签名请求的 SHA-256(JCS) 摘要作为幂等键，登记以 candidate_digest 绑定冻结原文。响应交付完整当前代空委托前缀。仅允许长期人类设备与自有 Agent；临时会话不得重确认。
 
 - 仅经 DPoP 与 session_grant_cnf_jkt 绑定且未过期的 RecoverySession 自读交付 current_endpoint_auth_bundle，账号及最后一代与会话一致，capability_certificates 为空。从第一代重验完整控制链与恢复策略并对照本地前缀，重算 previous_generation_cert_digest 与 previous_policy_digest，按旧策略批准后才能签下一代、换锚和初始设备授权。不得据此取得旧锚或业务权限。
@@ -1341,6 +1307,16 @@ Client-local secret storage 的存储格式仍可使用本节的 `ak.secret_stor
 
 ## 14. PCR-Policy Device Recovery
 
+见[安全事务](../identity/security-transactions.md)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
+
+| 当前条件（按顺序） | 结果 |
+| --- | --- |
+| 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
+| 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
+| `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
+| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 409 conflict，不改变状态 |
+| 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
+
 全设备丢失时，账号重新登录不能替代 PCR recovery proof。基础路径由丢失前已进入 accepted StreamCommit 的
 recovery policy 授权，并由唯一的 RecoveryTransaction terminal commit
 （[`../identity/security-transactions.md` §2](../identity/security-transactions.md)）在同一事务内提交两条 Event
@@ -1488,25 +1464,15 @@ operation 字符串当作任意 Event 权限，禁止以 Device 提交新增 Dev
 `device_control` 只登记五个窄例外，不铸造通用业务 action：upload 只发布本人 Device、exact scope
 绑定的 KeyPackage，须该 scope 原签项、有效安装及原 E2EE 同意；revoke 只收回本人原 KeyPackage；
 consume 只消费本人已经验证并耐久接收的 exact Welcome／claim receipt；ACK 只确认本人已合法交付的
-exact durable items；material 只读取本人 exact Device 授权原件及原生备份本 Actor recovery＋exact scope series 两公共 current selector／合格 bound next_prepare_input（见§17与 Realm actors §10.9），不授其它控制原件或历史回放。这些分支均须 exact scope 原签项、原 Realm Actor／Device／authorization 实例及各自原生
+exact durable items；material 只读取本人 exact Device 授权原件，不授其它控制原件或历史回放。这些分支均须 exact scope 原签项、原 Realm Actor／Device／authorization 实例及各自原生
 签名／幂等合同；revoke／consume／ACK 可在安装失效后仅作收权／完成旧交付，不返回新群材料或新内容。
 queue list 及每个新 item 始终逐 scope 执行当前全部交付屏障。
 
-**仅四个原生备份 subject-only non-Event 分支**：`ak.self.keys.backup.resource.replace.v1`、
-`ak.self.keys.backup.read.list.v1`、`ak.self.keys.backup.unlock_challenge.command.issue.v1`、
-`ak.self.keys.backup.command.unlock.v1` 的已登记 action 可由该原生主体 current control 方法原签写入
-DeviceAuthorize 的 exact scope/actions 上界，并由 Device possession proof 认证完整列表。它们是 subject_only
-的 non_event_surface，不能铸入 Service parent／terminal child capability grant，不能由 owner/member 派生 mask
-代签，也不要求为这些动作捏造业务 grant。每次调用仍须真实 Device RFC9421／原授权实例／generation／窗口、
-metadata exact scope 与同一原签 action 上界、current manager／registration／installation／E2EE consent／status／
-membership、当前 MLS／root policy／quota 以及各 native branch 的完整门；Device 不得取得 Manager archive role／
-private key／其它 scope 或旧 Event。它们不继承真正业务 Event 的动作权，后续业务 Event 的真实 grant、审批、
-membership/history、Policy 和各持有人 quota 仍独立完整求值。
+受管 Device 不得访问账号备份，DeviceAuthorize 不得签入 `keys.backup.*`。
 
 配对命中只证明原 Device 授权上界，不替代 HTTP allowlist、current Device／generation／期限、
 各操作实际适用的 membership／history、当前安装与 Policy；这些条件 MUST 求 AND。普通业务还必须独立验证
-实际业务 grant；上述恰四个 subject-only native 操作按其封闭非 Event 权威核验，不能因其不 grantable 而拒绝
-原 Controller 签入的 Device scope action，也不能把此例外扩到其它操作。撤销 A 安装不误撤
+实际业务 grant。撤销 A 安装不误撤
 独立合法的 B；新增 B 安装不扩展只签 A 的 Device。扩 B 必须由 Principal 原签 replacement authorize，
 候选 Device 再签包含完整新列表的原 possession transcript，沿所属 Realm 私有控制流的 generation／revision CAS 接纳。
 不新增签名域或预像，typed current 原样保留该列表；历史 accepted 事实按原时点和原授权实例复验。

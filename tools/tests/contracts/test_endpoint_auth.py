@@ -428,7 +428,8 @@ class AdmissionProjectionTests(unittest.TestCase):
                 with self.subTest(kind=kind, snapshot=model is not payload):
                     rule, = (r["then"] for r in model["allOf"]
                              if r["if"]["properties"]["authorization_binding_kind"]["const"] == kind)
-                    self.assertIn("device_signature", model["required"])
+                    self.assertNotIn("device_signature", model["required"])
+                    self.assertEqual("device_signature" in rule["required"], kind == "accepted_device")
                     expected = required + (transient if model is payload else ())
                     self.assertEqual(set(rule["required"]), set(expected))
                     self.assertTrue(set(expected) <= model["properties"].keys())
@@ -446,7 +447,7 @@ class AdmissionProjectionTests(unittest.TestCase):
         fixture = document("fixtures/pcr-genesis-fixture.json")
         payload = fixture["founding_authorize"]["payload"]
         cert = deepcopy(payload["account_generation_certificate"])
-        self.assertEqual(cert["account_id"], fixture["device_possession"]["canonical_object"]["account_id"])
+        self.assertEqual(cert["account_id"], fixture["initial_recovery_policy"]["account_id"])
         self.assertEqual(cert["anchor_device_id"], payload["device_id"])
         self.assertEqual(cert["anchor_algorithms"], payload["algorithms"])
         self.assertEqual(cert["device_generation"], 1)

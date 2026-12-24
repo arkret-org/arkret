@@ -2406,7 +2406,7 @@
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -2426,7 +2426,7 @@
           "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -2653,7 +2653,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false,
@@ -2789,7 +2789,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false,
@@ -2987,13 +2987,17 @@
           "$ref": "#/$defs/cross_object_redaction_target_ref"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "preserve": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 64,
+          "uniqueItems": true,
+          "description": "Registered preservable paths for the target in strictly increasing UTF-8 order. Subsequent intersections must strictly shrink."
         }
       },
       "additionalProperties": false
@@ -3006,7 +3010,7 @@
     },
     "device_authorize_payload": {
       "type": "object",
-      "description": "Account device authorization in the principal control Realm.",
+      "description": "Account device authorization in the principal control Realm. Time checks: ak.time_tolerance.device_window.v1.",
       "required": [
         "device_id",
         "device_public_key_did",
@@ -3016,8 +3020,7 @@
         "authorized_by",
         "authorization_binding_kind",
         "authorized_device_generation",
-        "not_before",
-        "device_signature"
+        "not_before"
       ],
       "properties": {
         "device_id": {
@@ -3117,6 +3120,11 @@
               "anyOf": [
                 {
                   "required": [
+                    "device_signature"
+                  ]
+                },
+                {
+                  "required": [
                     "endpoint_capability_certificate"
                   ]
                 },
@@ -3170,6 +3178,11 @@
               "anyOf": [
                 {
                   "required": [
+                    "device_signature"
+                  ]
+                },
+                {
+                  "required": [
                     "endpoint_capability_certificate"
                   ]
                 },
@@ -3203,7 +3216,8 @@
               "endpoint_capability_certificate",
               "pairing_challenge_transcript_digest",
               "pairing_proof_context",
-              "expires_at"
+              "expires_at",
+              "device_signature"
             ],
             "properties": {
               "authorized_by": {
@@ -3214,6 +3228,9 @@
               },
               "expires_at": {
                 "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "device_signature": {
+                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
               },
               "scopes": {
                 "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
@@ -3261,9 +3278,6 @@
               "expires_at": {
                 "$ref": "./time.schema.json#/$defs/timestamp"
               },
-              "device_signature": {
-                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
-              },
               "scopes": {
                 "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
               }
@@ -3273,6 +3287,11 @@
                 {
                   "required": [
                     "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "device_signature"
                   ]
                 },
                 {
@@ -3513,8 +3532,8 @@
           "$ref": "#/$defs/device_id"
         },
         "reason": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "revoked_by": {
           "$ref": "#/$defs/device_or_principal_ref"
@@ -3778,7 +3797,7 @@
           "description": "Optional supplementary diagnostic for the transition this Event carries. The cause is already fixed by the Event kind and target_state (zh/models/governance-objects.md section 5.3), so admission never decides legality from it. Values that cross service or federation boundaries MUST be registered in error-code-registry.json reason_codes; reason stays free text for humans."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "patternProperties": {
@@ -3819,7 +3838,7 @@
           "description": "Optional supplementary diagnostic for the transition this Event carries. The cause is already fixed by the Event kind and target_state (zh/models/governance-objects.md section 5.3), so admission never decides legality from it. Values that cross service or federation boundaries MUST be registered in error-code-registry.json reason_codes; reason stays free text for humans. A policy revoke may diagnose invalidated_by_rate_limit; this never creates a distinct shared state."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "patternProperties": {
@@ -4320,7 +4339,7 @@
     },
     "member_identity_update_payload": {
       "type": "object",
-      "description": "Payload for ak.member.identity.update. Append-only replacement event for one Realm-scoped member display/subject projection segment. Service-visible metadata names the segment and the prior events it replaces; the segment body is plaintext or the original encrypted envelope and MUST contain the complete data for that segment. Handle lifecycle is excluded from this event and is governed by ak.schema.handle_claim.v1 issuer claims.",
+      "description": "Complete latest segment. Compare expected_commit_id against the locked row revision before replacement.",
       "required": [
         "member_actor_id",
         "segment",
@@ -4338,29 +4357,6 @@
           ],
           "description": "v1 core defines a single full MemberIdentity segment. Narrower segments require a future schema/profile revision that extends this enum or defines a new payload schema; v1 receivers MUST reject unknown segment values.",
           "$comment": "Reducer rejection for a segment value outside the v1 enum carries reason member_identity_unknown_segment. See zh/sync/client-sync.md §8.1."
-        },
-        "replaces": {
-          "type": "array",
-          "description": "Prior ak.member.identity.update events in the same (realm_id, actor_id, segment) that this event supersedes for current profile projection. Referenced events remain immutable history.",
-          "items": {
-            "type": "object",
-            "required": [
-              "event_id",
-              "payload_digest"
-            ],
-            "properties": {
-              "event_id": {
-                "$ref": "#/$defs/event_id",
-                "x-arkret-preimage-commitment": "fixed_event"
-              },
-              "payload_digest": {
-                "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-                "description": "sha256 over RFC 8785 JCS canonical JSON of the replaced event's full payload.identity_payload carrier wrapper ({member_identity: ...} or {encrypted_payload: ...}). Prevents replacing a different payload under a reused or confused event id."
-              }
-            },
-            "additionalProperties": false
-          },
-          "uniqueItems": true
         },
         "identity_payload": {
           "oneOf": [
@@ -4807,13 +4803,17 @@
           "description": "Active track_name of the redacted message's parent Strand. Optional: when omitted, reducers MUST resolve from the existing message. When present, MUST equal that resolved track_name."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "preserve": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 64,
+          "uniqueItems": true,
+          "description": "Registered preservable paths for the target in strictly increasing UTF-8 order. Subsequent intersections must strictly shrink."
         }
       },
       "additionalProperties": false
@@ -4908,7 +4908,7 @@
           "$ref": "#/$defs/message_encrypted_metadata"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -5078,9 +5078,6 @@
           "minLength": 1,
           "pattern": "^[A-Za-z0-9_-]+$",
           "x-arkret-member-role": "binary_encoding"
-        },
-        "commit_message_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         },
         "governance_binding": {
           "$ref": "#/$defs/mls_governance_binding"
@@ -5290,7 +5287,7 @@
           "pattern": "^[a-z][a-z0-9_]{0,63}$"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "effective_at": {
           "$ref": "#/$defs/timestamp"
@@ -5300,7 +5297,7 @@
     },
     "moderation_decision_payload": {
       "type": "object",
-      "description": "Payload for ak.moderation.decision. A committed moderation decision that writes a keyed_set_add effect onto the moderation_state current state whose subject is the canonical string of target_ref. Multiple active adds fold by hard_deny > quarantine > require_review > none. Runtime allow and soft_deny remain out-of-band outcomes. The actor MUST independently hold the registered ak.moderation.decision capability.",
+      "description": "Immediate committed decision on target_ref, identified by its Event ID.",
       "required": [
         "target_ref",
         "decision",
@@ -5323,11 +5320,11 @@
         },
         "issuer_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Actor or service DID issuing the committed moderation decision. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot (models/event-and-patch.md section 2.4.2), so no payload member ever enters set identity. content-moderation.md section 5.3 folds several issuers' active records together, which is why the issuer has to survive in the value."
+          "description": "Actor or service DID issuing the committed moderation decision."
         },
         "request_canonical_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
-          "description": "JCS SHA-256 digest of the moderated request or Event preview. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot, so no payload member ever enters set identity."
+          "description": "JCS SHA-256 digest of the moderated request or Event preview."
         },
         "action": {
           "type": "string",
@@ -5364,9 +5361,6 @@
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
-    "nullable_timestamp": {
-      "$ref": "./time.schema.json#/$defs/nullable_timestamp"
-    },
     "object_lifecycle_payload": {
       "type": "object",
       "description": "Generic lifecycle payload for the Strand archive-restore-tombstone kinds. The target object is single-sourced by target_ref. The payload does NOT carry the target state: zh/models/common-fields.md section 5.2 maps the event kind itself to the state -- archive -> archived, restore -> active, tombstone -> tombstoned -- and the reducer produces it through the object_lifecycle_state derivation. An author-suppliable target state would put the object's `state` member, which universal_forbidden_patch_paths reserves for the reducer, back inside the author region through a second door, and would make ak.strand.archive able to spell a restore.",
@@ -5378,7 +5372,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -6046,7 +6040,7 @@
           "uniqueItems": true
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -6306,7 +6300,7 @@
       ],
       "properties": {
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "successor_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
@@ -6880,7 +6874,7 @@
           "$ref": "#/$defs/space_id"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "replacement_space_id": {
           "$ref": "#/$defs/space_id"
@@ -7049,7 +7043,7 @@
           "$ref": "#/$defs/space_id"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "effective_at": {
           "$ref": "#/$defs/timestamp"
@@ -7769,64 +7763,6 @@
       },
       "additionalProperties": false
     },
-    "device_authorize_possession_transcript": {
-      "description": "Candidate-device possession transcript of the registration_anchor branch: the second Event of a PCR genesis unit. The signing input is UTF8(\"ak.device_authorize_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. authorized_device_generation is fixed to 1, the value the same pcr_genesis_unit initializes. recovery_session_id and scopes are the normalized nulls of a branch whose payload carries neither.",
-      "x-arkret-signature-domain": "ak.device_authorize_possession_proof.v1",
-      "allOf": [
-        {
-          "$ref": "#/$defs/device_authorize_possession_core"
-        }
-      ],
-      "properties": {
-        "authorization_binding_kind": {
-          "const": "registration_anchor"
-        },
-        "authorized_device_generation": {
-          "const": 1
-        },
-        "scopes": {
-          "const": null,
-          "x-arkret-value-ownership": {
-            "class": "numeric"
-          }
-        },
-        "recovery_session_id": {
-          "const": null,
-          "x-arkret-value-ownership": {
-            "class": "numeric"
-          }
-        }
-      },
-      "unevaluatedProperties": false
-    },
-    "device_authorize_recovery_possession_transcript": {
-      "description": "Candidate-device possession transcript of the pcr_recovery branch. The signing input is UTF8(\"ak.device_authorize_recovery_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. recovery_session_id is narrowed to the non-null accepted recovery session, so the transcript cannot be replayed outside the unit that authorized it, and authorized_device_generation MUST equal the sibling ak.device.reanchor new_device_generation.",
-      "x-arkret-signature-domain": "ak.device_authorize_recovery_possession_proof.v1",
-      "allOf": [
-        {
-          "$ref": "#/$defs/device_authorize_possession_core"
-        }
-      ],
-      "properties": {
-        "authorization_binding_kind": {
-          "const": "pcr_recovery"
-        },
-        "recovery_session_id": {
-          "$ref": "#/$defs/device_authorize_recovery_session_id"
-        },
-        "scopes": {
-          "oneOf": [
-            {
-              "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "unevaluatedProperties": false
-    },
     "realm_authority_reset_payload": {
       "type": "object",
       "description": "ak.realm.authority.reset — invalidate every capability grant that descends from this Realm's authority root in one accepted Event. It increments authority_generation only: controller_actor_id and controller_epoch are preserved verbatim, so the reset is not a controller change and never moves the root. Every realm_root grant ref carries the generation it was issued under, so advancing the generation is exactly what makes a whole delegated authority tree stop evaluating; ak.realm.owner.transfer preserves the generation and therefore leaves every child grant valid. The current controller is the only possible author: the compare-and-set below requires the frozen pre-state digest, so this is a deliberate act by the holder of root control, never an automatic takeover of a lost authority.",
@@ -7853,105 +7789,6 @@
       "type": "string",
       "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "description": "Accepted recovery session this device authorization is admitted beside. One form, referenced by the device_authorize_payload member and by the possession core so the transcript cannot drift to a second spelling."
-    },
-    "device_authorize_possession_core": {
-      "type": "object",
-      "description": "Shared signing-input core of the three candidate-device possession transcripts: registration_anchor, pcr_recovery and applet_managed_delegation. This object is not a wire member of any Event: it is the object the candidate device signs, and the signing input is UTF8(\"<domain>\\n\") || canonical_json(this object) with canonical_json per conformance/encoding.md section 2 (JCS) and <domain> the variant's x-arkret-signature-domain. The resulting signature is what the ak.device.authorize payload then carries as device_signature, so this core MUST NOT contain device_signature, any Event id, any Event or envelope digest, pairing_challenge_transcript_digest or any other proof material: those are outputs of this transcript or carriers for it, and signing them would be circular. account_id is present and is injected from the Event envelope actor_id rather than mirrored by the closed payload. Every authorization member the payload may omit is required here and normalized to null, so 'absent' and 'present as null' cannot both encode the same authorization (crypto-media/device-lifecycle.md section 5.2.1). The core is deliberately not closed; each registered variant closes itself with unevaluatedProperties false after narrowing its branch, so exactly the members that variant registers may appear. Time checks: ak.time_tolerance.device_window.v1.",
-      "required": [
-        "account_id",
-        "device_id",
-        "device_public_key_did",
-        "hpke_key",
-        "algorithms",
-        "device_key_algorithm",
-        "authorized_by",
-        "authorization_binding_kind",
-        "authorized_device_generation",
-        "not_before",
-        "expires_at",
-        "scopes",
-        "recovery_session_id"
-      ],
-      "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Complete account AccountId subject of the ak.device.authorize Event this transcript authorizes, injected from that Event envelope's account actor_id. It is NOT a payload member: device_authorize_payload is closed and MUST NOT mirror a principal_id or an account_id, so a verifier MUST rebuild this member from the envelope actor_id.account_id it already authenticated and MUST NOT take it from a payload member, a route, a session audience or any unsigned body member."
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id",
-          "description": "Candidate device identity, byte-equal to device_authorize_payload.device_id."
-        },
-        "device_public_key_did": {
-          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
-          "description": "Candidate device Ed25519 signing key in did:key form, byte-equal to device_authorize_payload.device_public_key_did. It is the key that verifies this transcript's own signature."
-        },
-        "hpke_key": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Candidate device HPKE public key, byte-equal to device_authorize_payload.hpke_key. Signing it here is what forbids a service from substituting it."
-        },
-        "algorithms": {
-          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array",
-          "description": "Canonical sorted unique algorithm ids, byte-equal to device_authorize_payload.algorithms. The producer MUST sort and deduplicate them by UTF-8 bytewise order before signing."
-        },
-        "device_key_algorithm": {
-          "const": "Ed25519",
-          "description": "Byte-equal to device_authorize_payload.device_key_algorithm.",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "authorized_by": {
-          "$ref": "#/$defs/device_or_principal_ref",
-          "description": "Byte-equal to device_authorize_payload.authorized_by. Under registration_anchor it MUST equal account_id.principal_id; that is an equality between two members of this same object, which JSON Schema cannot express, so it is a normative requirement of crypto-media/device-lifecycle.md section 5.2.1 that the accepting side checks. Under pcr_recovery the same principal is selected by the accepted recovery policy and the account-local lineage, not by current DID controller state. Under applet_managed_delegation it is the Applet-managed principal's own principal_id."
-        },
-        "authorization_binding_kind": {
-          "type": "string",
-          "enum": [
-            "registration_anchor",
-            "pcr_recovery",
-            "applet_managed_delegation"
-          ],
-          "description": "The branch this transcript is signed for. accepted_device is absent by construction: that branch's candidate signs device-pairing.schema.json#/$defs/device_pairing_target_proof under its own domain instead, because at stage time it does not yet know the approving sibling. A verifier MUST select the domain from this member and MUST NOT accept a transcript reused across binding kinds."
-        },
-        "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
-          "description": "PCR-local device generation this authorization is bound to, byte-equal to device_authorize_payload.authorized_device_generation. The candidate device signs it, so a relay cannot move an authorization to another generation without invalidating this signature (crypto-media/device-lifecycle.md section 5.5.2)."
-        },
-        "not_before": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Byte-equal to device_authorize_payload.not_before."
-        },
-        "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp",
-          "description": "Required here and null when the payload omits it. Making it required is what makes the section 5.2.1 normalization executable: if it were optional, an omitted member and an explicit null would be two canonical byte strings for one authorization and the normalization could not be enforced."
-        },
-        "scopes": {
-          "oneOf": [
-            {
-              "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
-            },
-            {
-              "$ref": "#/$defs/applet_managed_device_scopes"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Required here and null when the payload omits it, for the same reason as expires_at."
-        },
-        "recovery_session_id": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/device_authorize_recovery_session_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Required here; non-null only on the pcr_recovery branch and normalized to null on the two branches whose payload forbids the member."
-        }
-      }
     },
     "strand_tracks_update_payload": {
       "type": "object",
@@ -8083,7 +7920,7 @@
           "description": "Optional reference to claim disclosure, presentation response, or invite proof that triggered this consent (audit trail)."
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -8284,7 +8121,8 @@
           "items": {
             "$ref": "#/$defs/event_id"
           },
-          "description": "All and only active require_review Event IDs for the exact target and candidate digest, strictly ascending by UTF-8 bytes."
+          "description": "All and only active require_review Event IDs for the exact target and candidate digest, strictly ascending by UTF-8 bytes.",
+          "maxItems": 512
         },
         "resolution": {
           "type": "string",
@@ -9434,7 +9272,7 @@
           "type": "boolean"
         },
         "reason": {
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false

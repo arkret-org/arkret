@@ -9219,7 +9219,13 @@ paths:
 
             '
         '400':
-          description: Malformed or cross-Realm relay request.
+          description: Malformed JSON.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Missing, invalid or expired authentication.
           content:
             application/problem+json:
               schema:
@@ -9231,7 +9237,7 @@ paths:
 
             sender/member binding and delivery-policy failures are silently
 
-            dropped behind the opaque 200 outcome.
+            dropped behind the opaque 204 empty response.
 
             '
           content:
@@ -9239,14 +9245,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '413':
-          description: Canonical request body exceeds 1 MiB.
+          description: Canonical batch exceeds 1 MiB.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+        '422':
+          description: Closed schema violation or mixed Realms.
           content:
             application/problem+json:
               schema:
@@ -9259,12 +9264,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '415':
           description: Possible registered errors include invalid_request (unsupported_content_encoding).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
           content:
             application/problem+json:
               schema:
@@ -12063,7 +12062,7 @@ paths:
 
         canonical plan enumerates every active grant, managed membership,
 
-        and widget token that the commit saga must process.
+        and widget token that the atomic transaction must process.
 
         '
       security:
@@ -19882,35 +19881,39 @@ paths:
               $ref: '#/components/schemas/SignalBatchSubmitRequestBody'
       responses:
         '200':
-          description: Encrypted signal envelope accepted into the live rail.
+          description: One ordered outcome per envelope, even if all are rejected. Unknown and undisclosed scopes
+            have identical errors.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignalBatchSubmitResponseBody'
         '400':
-          description: '`param_invalid` or `schema_violation` — malformed envelope, expired
-
-            signal, or TTL/body above the hard ceiling.
-
-            '
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: '`capability_denied` or `policy_violation` — caller cannot send the
-
-            declared signal_class in the signed scope.
-
-            '
+          description: Malformed JSON.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
-            (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+          description: Missing, invalid or expired authentication.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Canonical batch exceeds 1 MiB or an envelope exceeds 64 KiB.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Closed schema or batch cardinality violation. No dispatch.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
+            capability_denied (signal_class_denied).
           content:
             application/problem+json:
               schema:
@@ -19921,20 +19924,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '415':
           description: Possible registered errors include invalid_request (unsupported_content_encoding).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
           content:
             application/problem+json:
               schema:

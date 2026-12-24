@@ -308,6 +308,7 @@ VALUE_PROJECTION_DERIVATIONS = {
     # prestate, the accepted delta and its actual Commit. Historical issuer
     # keys come from independently verified original material, never payload.
     "call_roster_effective_entries",
+    "moderation_active_decisions",
     "call_moderation_effective_entries",
     "call_axis_last_source",
     "calendar_source_effective_scope",

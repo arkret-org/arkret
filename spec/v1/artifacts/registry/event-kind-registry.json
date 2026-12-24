@@ -847,7 +847,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "After checking the exact PCR control revision, enumerate the locked active authorization set in key_id and authorized_event_id byte order. Remove all observed authorization dots before adding the new authorization."
+          "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
         },
         {
           "state_family": "agent_key",
@@ -868,7 +868,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1: the stable element tag is the canonical <event_id>:<write_index> dot of models/event-and-patch.md section 2.4.2 and never a bare event_id, and the element value is the complete authorize payload. The current-row locator MUST come from the registered family-specific derive_agent_key_current_key(agent_id, key_id) typed API and MUST NOT be spelled by a generic composite helper, string concatenation or a diagnostic subject; current_agent_key.selector carries the two components separately for the same reason. ak.agent.key.revoke is the family's second normative writer and is now registered. Its removal is scoped to the active authorize dots alone, spelled as the existence predicate {element_field: verification_method, present: true}: agent_key_authorization_entry.value is a oneOf of agent_key_authorize_payload and agent_key_revoke_payload, both additionalProperties:false with disjoint required sets, so verification_method is present on every authorize element and forbidden on every revocation marker."
+          "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
         }
       ],
       "id_source": "not_an_object_id",
@@ -903,7 +903,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1 fixes the order -- remove the observed active authorize dots first, then add the boundary marker -- so this is write_index 0 and the add below is write_index 1. The removal is scoped to every ACTIVE AUTHORIZE dot and NOT to every observed element: the same sentence says a marker is not an active authorization, and line 163 of that file says an active set may be empty because a revoke came first and a re-attach followed, so an earlier marker is still in the observed set and MUST survive. A match-less removal takes every observed element in scope (zh/models/event-and-patch.md section 2.4.2) and would drop it. The filter is the existence predicate {element_field, present: true} on verification_method, which is required on agent_key_authorize_payload and forbidden on agent_key_revoke_payload -- both are additionalProperties:false with disjoint required sets, so agent_key_authorization_entry.value discriminates exactly. The equality spelling {element_field, source} cannot stand in, because no member of the revoke payload equals an authorize-only element member, and keyed_set_remove_dots needs a for_each array this payload does not carry. The marker's polarity is deliberately not an element field: models/common-fields.md section 2 makes reading it from the signed envelope normative for every keyed-set family."
+          "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
         },
         {
           "state_family": "agent_key",
@@ -924,7 +924,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1: the revocation boundary marker. The stable element tag is the canonical <event_id>:<write_index> dot of models/event-and-patch.md section 2.4.2 and never a bare event_id -- this Event carries two writes on one subject, so a bare event_id would not even be unique within it. The element value is the complete revoke payload, unassembled. The marker records a witnessed revocation boundary and is NOT an active authorization; a reader tells it apart by the absence of verification_method, which is exactly the predicate write 0 removes by. The write 0 removal cannot reach this element: keyed_set_remove_observed only removes elements alive in the frozen prior state, and this one is added by the same Event."
+          "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
         }
       ],
       "id_source": "not_an_object_id",
@@ -2654,7 +2654,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.actor_profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_commit_id guard retains reducer semantics: when expected_commit_id does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
+      "payload": "Latest complete segment under mandatory revision CAS.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2674,16 +2674,13 @@
             ]
           },
           "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
+            "kind": "set",
             "value": {
               "field": "payload"
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/member_identity_updates_value",
-          "notes": "sync/client-sync.md section 8.1. Realm scope plus member ActorId and segment select an append-only dot set of exact update payloads. Readers validate proofs and replacement edges, then fold replaces[] into the effective set; an invalid edge never removes its target. expected_commit_id, when present, must match that prestate or no add occurs."
+          "notes": "Latest complete segment under mandatory revision CAS."
         }
       ]
     },
@@ -3059,7 +3056,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "committed moderation decision (writes moderation_state current state)",
+      "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_decision_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -3072,16 +3069,19 @@
             ]
           },
           "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
-            "value": {
-              "field": "payload"
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "active_decisions",
+                  "derivation": "moderation_active_decisions"
+                }
+              ]
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-          "notes": "governance/content-moderation.md section 5.3 keys the set per moderated target and moderation_decision_payload already names the canonical string of target_ref as the subject. The element tag is the canonical <event_id>:<write_index> dot and NEVER a payload composite -- models/common-fields.md section 2 is the sole source of that join -- so issuer_id, request_canonical_digest, effective_at and expires_at all live in the element value and none of them enters set identity. The element value is the complete payload, unassembled. The active-record filter and the hard_deny > quarantine > require_review > none fold are read-side folds of that section and MUST NOT become a second stored state."
+          "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
         }
       ],
       "effect_ownership": {
@@ -3095,7 +3095,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Lift one active quarantine or hard_deny, including an effective replacement from review resolution.",
+      "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_decision_lift_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -3108,16 +3108,19 @@
             ]
           },
           "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
-            "value": {
-              "field": "payload"
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "active_decisions",
+                  "derivation": "moderation_active_decisions"
+                }
+              ]
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-          "notes": "The lift is one more asserted element, not a removal. models/common-fields.md section 2 says every Event of a keyed-set family MUST keyed_set_add and that revocation MUST be expressed as another assertion, and reserves keyed_set_remove_observed / keyed_set_remove_dots for same-writer explicitly named sets that carry no concurrent assertion semantics -- which moderation_state is not, because content-moderation.md section 5.3 has several issuers' records active at once. Deleting the decision dot would drop one side of a concurrent (decision, lift) pair and leave the audit view unrebuildable. payload.decision_event_id names which prior decision the fold must stop honouring; the reducer resolves it, the projection does not erase it. payload.expected_commit_id is a staleness guard on this result's revision; the registry has no spelling for an optimistic-concurrency guard, so it stays a prose rule."
+          "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
         }
       ],
       "effect_ownership": {
@@ -3131,7 +3134,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Resolve the complete active review set for one target and request digest under exact moderation_state revision. Match issuer to verified signer. Check lift authority for each review and separate authority for any replacement. Append one immutable assertion atomically.",
+      "payload": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/moderation_review_resolve_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
@@ -3144,16 +3147,19 @@
             ]
           },
           "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
-            },
-            "value": {
-              "field": "payload"
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "active_decisions",
+                  "derivation": "moderation_active_decisions"
+                }
+              ]
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-          "notes": "One dot for the whole resolution. Retain every prior assertion. Fold named reviews out and apply any replacement together. Lifting the replacement never revives reviews."
+          "notes": "Commit-ordered active decisions by Event ID under governance/content-moderation.md section 2.6."
         }
       ],
       "effect_ownership": {
@@ -3471,16 +3477,21 @@
             "field": "payload.actor_profile_id"
           },
           "state_projection": {
-            "kind": "keyed_set_add",
-            "tag": {
-              "dot": true
+            "kind": "apply_patch",
+            "patch": {
+              "field": "payload.patch"
             },
-            "value": {
-              "field": "payload"
-            }
+            "allowed_paths": [
+              "display_name",
+              "handle",
+              "agent_slug",
+              "avatar_blob_ref",
+              "accountable_principal_ids",
+              "profile_fields"
+            ]
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/actor_profile_realm_override_value",
-          "notes": "discovery/profiles-presence.md section 2.4. The result lives in envelope.scope_ref.realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_commit_id freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
+          "notes": "Apply to the locked override or initially {}. Preserve the revision even after clearing every field."
         }
       ]
     },

@@ -442,14 +442,6 @@
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
-      "name": "recovery_session_id",
-      "terminal_signature": "[[\"const\", \"None\"]]",
-      "category": "typed_object_id",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/device_authorize_possession_transcript/properties/recovery_session_id",
-      "reason": "Branch that pins the member to null on the two possession transcripts whose payload forbids a recovery session; the value category comes from the base declaration, which is a typed recovery-session id."
-    },
-    {
       "name": "registration_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{22,128}$\"]]",
       "category": "opaque_correlation",

@@ -217,3 +217,20 @@ class SignalBatchResultVectors(unittest.TestCase):
                     self.assertEqual(actual == inputs, case["binding_valid"])
         mixed = fixture["cases"][0]["response"]["outcomes"]
         self.assertEqual([item["accepted"] for item in mixed], [True, False, True])
+
+    def test_outer_failure_and_opaque_peer_results(self):
+        fixture = load("fixtures/signal-batch-results-fixture.json")
+        ops = {row["operation_id"]: row["http_binding"]["responses"]
+               for row in load("registry/operation-registry.json")["operations"]}
+        submit = ops["ak.self.signal.command.send.v1"]
+        relay = ops["ak.peer.signal.command.relay.v1"]
+        for case in fixture["admission_vectors"]:
+            self.assertIn(str(case["status"]), submit)
+            self.assertEqual(case["dispatches"], 0)
+        for case in fixture["relay_vectors"]:
+            self.assertEqual((case["status"], case["body_bytes"]), (204, 0))
+            self.assertNotIn("content", relay[str(case["status"])])
+        self.assertNotIn("200", relay)
+        denied = next(row for row in fixture["cases"] if row["name"] == "all_rejected_with_opaque_scopes")
+        self.assertEqual({(item["accepted"], item["error_code"], item.get("reason_code"))
+                          for item in denied["response"]["outcomes"]}, {(False, "capability_denied", None)})

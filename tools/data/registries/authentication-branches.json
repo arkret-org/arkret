@@ -341,13 +341,13 @@
   ],
   "device_authorize_payload": {
     "registration_anchor": {
-      "./device_signature": {
-        "transcript_descriptor_id": "ak.device_authorize_possession_proof.v1"
+      "./account_generation_certificate/anchor_device_pop_signature": {
+        "transcript_descriptor_id": "ak.endpoint_auth.generation_anchor_pop.v1"
       }
     },
     "pcr_recovery": {
-      "./device_signature": {
-        "transcript_descriptor_id": "ak.device_authorize_recovery_possession_proof.v1"
+      "./account_generation_certificate/anchor_device_pop_signature": {
+        "transcript_descriptor_id": "ak.endpoint_auth.generation_anchor_pop.v1"
       }
     },
     "accepted_device": {
@@ -359,9 +359,6 @@
       }
     },
     "reconfirmation": {
-      "./device_signature": {
-        "copied_signature_source": "./endpoint_capability_certificate/candidate_pop_signature"
-      },
       "./endpoint_capability_certificate/candidate_pop_signature": {
         "transcript_descriptor_id": "ak.endpoint_auth.capability_candidate_pop.v1"
       }

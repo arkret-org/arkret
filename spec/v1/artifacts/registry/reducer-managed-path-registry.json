@@ -604,6 +604,17 @@
         "always_maintained": [],
         "conditional_producers": []
       }
+    },
+    {
+      "state_family": "actor_profile_realm_override",
+      "value_schema_ref": "schemas/current-state.schema.json#/$defs/actor_profile_realm_override_value",
+      "description": "Display fields only. Identity and revision are never patch members.",
+      "forbidden_patch_paths": [],
+      "value_member_maintenance": {
+        "normative_source": "zh/discovery/profiles-presence.md section 2.4",
+        "always_maintained": [],
+        "conditional_producers": []
+      }
     }
   ]
 }

@@ -240,6 +240,8 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 
 ### 4.2 `status` 生命周期状态机（normative）
 
+原生 `room_binding`、其 `payload` 和 `binding_scope` 各层均闭合，未知字段 MUST 在持久化前以 422 拒绝。
+
 `payload.status` 是 binding 的生命周期判定字段，取值为封闭枚举 `proposed`、`accepted`、`revoked`、`migrating`（以 [`../../artifacts/schemas/mimi-interop.schema.json`](../../artifacts/schemas/mimi-interop.schema.json) 为权威源）。状态迁移规则：
 
 - **初始状态**：对某个 `mimi_room_uri` 的首个被接受的 `ak.mimi.room_binding` state-changing Event MUST 把 `status` 设为 `proposed`（跨 provider 协商中，等待对端确认）或 `accepted`（本地 facade 即 hub 且无需对端确认时可直接激活）。以 `revoked` 或 `migrating` 作为初始状态的写入 MUST 被拒绝。
@@ -495,7 +497,7 @@ facade 在 Arkret ↔ MIMI 之间转换一条内容时，SHOULD 生成 **Content
 
 **生成强度（normative）**：Content Mapping Receipt 是跨协议内容映射的唯一可审计证据。`ak.peer.mimi.message.command.submit.v1` 每次成功接纳原签入站 Event 时，facade MUST 在同一接纳事务内生成并持久化由自身服务密钥签署的 Content Mapping Receipt（绑定 `mimi_room_uri`、`original_envelope_digest` 与 `mapped_event_id`）。对于出站及其它转换，在 E2EE Realm、regulated-audit Realm（Realm policy 声明合规审计要求），或本地 binding `local_provider_role="hub"`（本地 facade 即拥有该 room URI、对外承担 room 真相投影责任）时，facade 在每次 Arkret ↔ MIMI 内容转换时亦 MUST 生成 Content Mapping Receipt；这些场景下缺失 receipt 的映射 MUST 被视为不可审计而拒绝或 quarantine。其余普通出站场景仍为 SHOULD。
 
-入站回执由 facade 在 created_at 有效的 assertion method 签署。删除 proof 后将其余全部回执成员（包括存在的扩展）与固定的 context 值 ak.mimi_content_mapping_receipt_proof.v1 平铺为一个 JCS 对象。回执本身不得携带 context，禁止在签名输入中另包 receipt。Ed25519 使用标准分离签名输入，线上仅携带 64 字节 signature 的无填充 Base64URL 表示。请求方须独立验签并核对 mimi_room_uri、original_envelope_digest 和 mapped_event_id 与本次送交的 room、完整请求摘要及原 Event ID 一致。
+入站回执由 facade 在 created_at 有效的 assertion method 签署。删除 proof 后将其余全部闭合回执成员与固定的 context 值 ak.mimi_content_mapping_receipt_proof.v1 平铺为一个 JCS 对象。回执本身不得携带 context，禁止在签名输入中另包 receipt。Ed25519 使用标准分离签名输入，线上仅携带 64 字节 signature 的无填充 Base64URL 表示。请求方须独立验签并核对 mimi_room_uri、original_envelope_digest 和 mapped_event_id 与本次送交的 room、完整请求摘要及原 Event ID 一致。
 
 ## 9. Policy Mapping
 
@@ -535,6 +537,8 @@ Arkret v1 把 Realm-level policy 映射为 state-changing Event 的 registered c
 > MIMI room policy 投影 MUST 落在目标 Realm 的 `ak.realm.settings.update` current state。Strand 的所有 track 共享该 Realm 的访问策略。
 
 ### 9.2 Unknown Handling
+
+外部草案透传包络的开放规则不适用于原生 `content_mapping_receipt`，未知字段 MUST 以 422 拒绝。
 
 Arkret 的 unknown handling 来自登记的 state model 与 criticality：
 

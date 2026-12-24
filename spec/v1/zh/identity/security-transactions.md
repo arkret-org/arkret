@@ -10,6 +10,16 @@ updated: 2026-11-09
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
+见[设备生命周期 §14](../crypto-media/device-lifecycle.md)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
+
+| 当前条件（按顺序） | 结果 |
+| --- | --- |
+| 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
+| 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
+| `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
+| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 409 conflict，不改变状态 |
+| 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
+
 ## 1. 恢复资源与接纳边界
 
 安全事务资源仅承载 RecoveryTransaction。归属站按完整 AccountId 和 transaction_id 固定原请求与终局，精确重试回放首次结果，异文拒绝。禁止向资源提交助记词、私钥、明文 keybag 或 MLS secret。账号权威与归属站不得共享数据库或私钥。
@@ -67,6 +77,8 @@ PCR成功而response丢失，即使旧recovery grant已到期、AA账号仍deact
 H 在同一 PCR 事务锁内先识别精确重试，再核对原签、批文、当前代次和委托深度，确认扣除目标及失效下游后至少保留一台有效人类设备。批文一次消费、Event、StreamCommit、不可逆 revoked 记录、目标全部 SessionGrant 与未消费 KeyPackage 作废、各群排除通知入队、账号 `secret_storage_rotation_needed` 置位必须同时提交。任一失败全部回滚。终局与随后备份进度相互独立。
 
 ## 4. 后续换钥与故障恢复
+
+每次新签 active series 必须排除已确认整系擦除的 superseded_series_id。previous_series_ids 至多 64 项且不得重复，超限前必须完成擦除，禁止静默裁剪。保留原签 expected_commit_id 供重验，下一次 CAS 必须取外层 revision.commit_id。
 
 存活设备生成新 secret_storage 系列，PUT 后验证覆盖和实际可恢复性，再以 `ak.key_backup.active_series` 的 `expected_commit_id` 比较并交换。并发失败者重读当前指针，未获胜的候选不构成已取代系列。
 

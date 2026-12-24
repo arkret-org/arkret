@@ -102,7 +102,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     for name, fields in (
         ("mls_member_roster_authority_read_request_body", ["effective_scope", "target_commit_event_id", "target_epoch", "caller_actor_id", "cursor"]),
         ("roster_genesis_record", ["kind", "genesis_event_id", "committed_at", "actor_id", "leaf_signature_key_base64url", "endpoint", "authorization_event_id"]),
-        ("roster_add_record", ["kind", "commit_event_id", "committed_at", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
+        ("roster_add_record", ["kind", "commit_event_id", "committed_at", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution_digest"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
         ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
         ("roster_signing_key", ["verification_method", "public_key_base64url"]),

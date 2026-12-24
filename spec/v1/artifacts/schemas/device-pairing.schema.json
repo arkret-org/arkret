@@ -391,7 +391,7 @@
         },
         "device_signature": {
           "$ref": "./event-payload.schema.json#/$defs/signature_material",
-          "description": "Ed25519 signature by the private key of device_public_key_did over the canonical signing input above. The approving device MUST copy it byte-for-byte into device_authorize_payload.device_signature and into the pair_device request device_signature."
+          "description": "Ed25519 signature by the private key of device_public_key_did over the canonical signing input above. The approving device MUST copy it byte-for-byte into device_authorize_payload.device_signature only, never into the approval request at top level."
         }
       },
       "additionalProperties": false,
@@ -516,11 +516,11 @@
         },
         "authorize_event": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Fully signed ak.device.authorize initial submission authored by a current accepted device. The service MUST admit this exact Event through the Event validation/reducer path; it MUST NOT mint an Event id, rewrite the Event, or directly insert a device projection. Its typed payload is the sole source of hpke_key and the target-device possession device_signature, MUST match new_device_public_key by device id and Ed25519 key bytes, MUST set authorization_binding_kind=accepted_device, and MUST name the approving current device id in authorized_by. The proof.verification_method bare DID component MUST project through its registered adapter to Event.actor_id.account_id.principal_id and its fragment MUST equal authorized_by; appending a fragment to did_core_id is forbidden. That Event proof, not the target device_signature, binds the exact account actor, authorized_by, not_before, expires_at and scopes, because only the approving device knows those values."
+          "description": "Fully signed ak.device.authorize initial submission authored by a current accepted device. The service MUST admit this exact Event through the Event validation/reducer path; it MUST NOT mint an Event id, rewrite the Event, or directly insert a device projection. Its typed payload is the sole source of hpke_key and the target-device possession device_signature, MUST match the frozen target by device id and Ed25519 key bytes, MUST set authorization_binding_kind=accepted_device, and MUST name the approving current device id in authorized_by. The proof.verification_method bare DID component MUST project through its registered adapter to Event.actor_id.account_id.principal_id and its fragment MUST equal authorized_by; appending a fragment to did_core_id is forbidden. That Event proof, not the target device_signature, binds the exact account actor, authorized_by, not_before, expires_at and scopes, because only the approving device knows those values."
         },
         "device_pairing_request_id": {
           "$ref": "#/$defs/device_pairing_request_id",
-          "description": "Required pairing identity bound by the single target device_signature over the full final-account challenge descriptor, including metadata digest with explicit nulls. The verifier reconstructs and compares the transcript digest. Exact replay returns the durable terminal outcome without re-reading pending state."
+          "description": "Required pairing identity bound by the approving device via the challenge digest over the full final-account challenge descriptor, including metadata digest with explicit nulls. The verifier reconstructs and compares the transcript digest. Exact replay returns the durable terminal outcome without re-reading pending state."
         },
         "claim_request_id": {
           "$ref": "./common-ids.schema.json#/$defs/request_id",
@@ -542,13 +542,6 @@
         },
         "authorized_event_id": {
           "$ref": "#/$defs/event_id"
-        },
-        "device_grant": {
-          "$ref": "./agent-operations.schema.json#/$defs/agent_grant_view"
-        },
-        "key_backup_hint": {
-          "type": "object",
-          "additionalProperties": true
         }
       },
       "additionalProperties": false,
