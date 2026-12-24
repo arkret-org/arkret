@@ -21,15 +21,6 @@ jobs:
           cache-dependency-path: tools/requirements.txt
       - name: Install lint dependencies
         run: python -m pip install -r tools/requirements.txt
-      # The naming predicates are only as good as the surface they reach. This
-      # fails the build if the schema walker ever stops reaching a declared
-      # property, which is how the rules silently stopped applying before, and
-      # if any naming clause is filed as `uncovered` in the rule-contract
-      # coverage matrix; `prose_only` clauses are accepted review debt whose
-      # manual_review_reason the lint enforces, so they are reported here
-      # without failing the step.
-      - name: Verify naming predicate coverage
-        run: python tools/checks/check_naming_coverage.py --require-full
-
+      # release-gate runs the strict naming checks on the same events.
       - name: Verify artifact generation is byte-deterministic
         run: python tools/checks/check_artifact_determinism.py
