@@ -295,6 +295,8 @@ factor 时，current DID control proof 才可作为附加分支；该分支必�
 
 ## 3. Account Status Values
 
+受权交接 `AccountHandoff` 在 `binding.state="bound"` 时必须闭合返回 `state`、`principal_id`、`did` 与 `principal_control_realm_id`。认证交接与 onboarding 查询均限本账号当前交互持有者及匹配 DPoP。Account Authority 必须从本地已锁定的 `(local_account, audience_id)` 绑定读取 PCR，禁止取自请求或临时回查 Station。同一 PCR 必须写入 `credential_class="recovery_session"` 的 `SessionGrantMetadata`，受签发和内省绑定保护，其他授权不得携带。客户端必须与已有本地固定值及后续恢复切面核对，详见[密钥管理 §8.1](key-management.md)。
+
 服务账户 `status` 值（封闭枚举，v1 wire MUST 仅使用以下值）：
 
 - `active`

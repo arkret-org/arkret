@@ -2116,7 +2116,7 @@
       "applies_to": [
         "recovery_transaction"
       ],
-      "description": "Recovery evidence does not bind the current transaction, recovery session, principal, replacement device or prepared-plan digest.",
+      "description": "Recovery evidence does not bind the current transaction, recovery session, principal, Account PCR, replacement device or prepared-plan digest. An Account Authority PCR mismatch is a 409 with no writes.",
       "status": "active"
     },
     {

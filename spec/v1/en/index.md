@@ -67,4 +67,4 @@ This page exists only to orient English readers. Do not cite it, or any
 `/en/...` route, as an English normative contract — the normative text lives in
 `zh/` and `artifacts/`.
 
-[Approval capacity](../zh/authz/constraint-schema.md) permits 64 signatures per ordinary Event submission. A List move may need 17. [Managed governance](../zh/authz/managed-governance.md) limits each Realm to six active policies per family and eight distinct principals per review roster. Applet revoke items, MLS Commit submissions and organization genesis signer facts each retain a limit of 16.
+[Approval capacity](../zh/authz/constraint-schema.md) permits 64 signatures per ordinary Event submission. A List move may need 17. [Managed governance](../zh/authz/managed-governance.md) limits each Realm to six permanent policy IDs per management family. CAS replacements invalidate earlier approvals and never free a slot. Within one policy, review rosters for the same operation and priority (default zero) jointly allow at most eight principals, each represented by one full ActorId. Applet revoke items, MLS Commit submissions and organization genesis signer facts each retain a limit of 16.

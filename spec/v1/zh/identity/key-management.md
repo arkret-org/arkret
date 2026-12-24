@@ -1238,7 +1238,12 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 异步提交端点 `ak.self.recovery_session.proof.command.submit.v1` 的四类因子（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
 
 **恢复发布权限快照。** 仅本账号已认证的人类设备会话或本账号未过期、未撤销且 DPoP `cnf.jkt` 匹配的受限 RecoverySession grant 可调用 `GET /_arkret/self/recovery-policy`。匿名及跨账号分别拒绝 401、403，禁止通过匿名探测暴露因子、公钥或设备世代。存在 `active_policy` 时必须同时返回 `account_id`、`recovery_policy_ref`、`evaluated_at`、`authority_stream_head` 和同一 PCR 切面的 `current_device_generation`。流头检查点必须直接使用标准 `CommitStreamHead` 三元组，`stream_ref` 限该账号的 PCR Realm 流，`stream_position` 和 `commit_id` 对应评估时的最新已提交位置。外层 `evaluated_at` 是切面的唯一时间戳。缺字段或附带任何额外字段均按 `schema_violation` 拒绝。至少一条规则可执行时必须同时给出 `publication_authority_context` 和 `publication_authority_context_digest = "sha256:" + lowercase_hex(SHA-256(JCS(publication_authority_context)))`，否则两者均省略。
-候选恢复端必须通过身份文档或权威解析确认目标账号的 PCR，逐字核对 `authority_stream_head.stream_ref`。后续读到的流头或恢复收据的前驱 PCR Commit 若落后于该位置、同位异提交或经确认处于另一分支，必须重新拉取权威切面或按冲突中止。流头示例如下。
+
+候选恢复端必须以经认证且匹配 DPoP 的 Account Authority 交接中 `binding.state="bound"` 的 `binding.principal_control_realm_id` 为独立 PCR 锚点。必须核验绑定 DID 投影等于 `principal_id`、目标 Station 的已认证服务身份等于 `account_id.station_id == audience_id`，并与已有本地 PCR 固定值逐字一致；不一致时本地中止，禁止覆盖。公开 DID 文档、匿名或跨账号解析不得披露此值，受限恢复凭据不得获得普通目录、内部解析审计或普通 PCR 流读权。
+
+每次恢复读取必须校验完整账号、已接纳策略原签 `signature_proof`、流头及发布授权内外 `scope_ref` 所属 Realm 与独立锚点一致，并重算发布授权 JCS 摘要。不得从同一响应自证 PCR。跨次读取、冻结恢复会话和恢复收据前驱必须同流，位置回退、同位置异提交或分叉必须在签署内联或异步证明、提交恢复交易前中止。仅严格前进时可重新获取最新切面并重算准备参数。Station 在策略查询、会话创建、查验、证明和恢复交易创建时必须逐字核验受限授权元数据中的 PCR 与本站账号权威记录一致，冲突一律 `409 recovery_evidence_unbound`，零写入。
+
+流头示例如下。
 
 ```json fragment
 {

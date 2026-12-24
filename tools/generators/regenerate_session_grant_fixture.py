@@ -56,6 +56,7 @@ def build_fixture(previous: dict) -> dict:
     recovery = copy.deepcopy(base)
     recovery["id"] = RECORD[:-2] + "12"
     recovery["credential_class"] = "recovery_session"
+    recovery["principal_control_realm_id"] = "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD"
     recovery["holder_binding"] = {"kind": "recovery_candidate_device", "device_id": DEVICE}
     recovery["device_id"] = DEVICE
     recovery.pop("device_binding")

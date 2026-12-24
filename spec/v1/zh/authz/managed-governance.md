@@ -65,7 +65,11 @@ invoke 按完整 caller 和实际动作／资源匹配；调用人无权时不�
 
 每个 `management_review_requirement` 的 `approver_actor_ids` 必须包含 1 至 8 个可识别且 principal 互异的 Actor。即使 Account 或 Station 不同，同一签名 principal 也不得重复列入。`min_approver_count` 必须为 1 至名单长度的整数。默认审核与逐规则审核一律适用，违反时 `ak.policy.set` 返回 422 `schema_violation`，零写入。
 
-每个 Realm 在同一接纳事务中分别计算 `policy_kind` 为 `agent` 与 `applet` 的活跃 Policy，每族至多 6 个不同 `policy_id`，跨 scope 合计。已满时仍允许按原 CAS 条件更新既有 Policy。新增第 7 个活跃 Policy 返回 409 `failed_precondition`，reason 为 `state_entry_limit_exceeded`，整笔零写入。仅在正式停用或移除生效后释放名额。单个业务 Event 只匹配一族，且不同时触发 List WIP，故管理审批与授权、治理两层叠加最坏需要 8 + 8 + 6 × 8 = 64 票，见 [审批签名 §9.2](./constraint-schema.md)。
+对每份管理 Policy，按每条 `require_review` 规则的 `agent_operations` 或 `applet_operations` 中的每个操作和有效优先级（`priority` 缺省为 0）分组。无论目标和资源选择器是否相交，同组所有 `approver_actor_ids` 的并集 MUST 至多包含 8 个不同签名 principal，同一 principal 跨规则 MUST 使用相同的完整 ActorId。不同操作、不同优先级及 `default_review_requirement` 的名单分别计算。SDK、权威新建与 CAS 更新、副本重放均须校验，违反时 `ak.policy.set` 返回 422 `schema_violation`，整笔零写入。求值读到无效策略必须拒绝放行，不得截断、跳过或代签。
+
+单个候选只取一个操作的最高匹配优先级组，无匹配时才取默认名单。同一张合格签票可计入本 Policy 本次操作中包含该 ActorId 且满足票龄等条件的各条命中规则，每条规则仍须独立达到门限。因此每份至多需要 8 票。单个业务 Event 只匹配一族，且不同时触发 List WIP，故管理审批与授权、治理两层叠加最坏需要 8 + 8 + 6 × 8 = 64 票，见 [审批签名 §9.2](./constraint-schema.md)。
+
+每个 Realm 的 `current_policy` 按 `agent`、`applet` 分族跨 scope 各有 6 个永久 `policy_id` 槽位。所有已接纳 ID 终生绑定 Realm 和族。接纳事务在 Realm 授权锁下串行计数，同族并发争用最后一席时只有一笔可成功。新增第 7 个 ID 返回 409 `failed_precondition`，`reason_code = state_entry_limit_exceeded`，整笔零写入。满额仍可原地 CAS 替换，旧版本签票立即失效。关闭审批、尚未生效、过期或改为全 allow 均不释放名额，详见 [Policy §3.2](../models/governance-objects.md)。
 
 只有 join、publish、create_bot、map_ghost 支持本管理族的 require_review；其它管理操作 **MUST NOT** 配置
 require_review，须用可直接执行的 allow／deny／quarantine 或动作自身已登记审批合同。

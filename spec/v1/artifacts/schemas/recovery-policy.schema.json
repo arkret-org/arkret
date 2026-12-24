@@ -326,7 +326,7 @@
       "additionalProperties": false
     },
     "authority_stream_head": {
-      "description": "The exact committed head of the resolved Account PCR at evaluated_at. No local timestamp or digest wrapper.",
+      "description": "Exact committed head of the Account PCR at evaluated_at. A recovery candidate checks the Realm against the bound Account Authority handoff and any existing local pin.",
       "allOf": [
         {
           "$ref": "./stream-commit.schema.json#/$defs/stream_head"

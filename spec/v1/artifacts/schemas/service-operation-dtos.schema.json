@@ -3884,6 +3884,9 @@
         },
         "scope_details": {
           "$ref": "#/$defs/SessionGrantScope"
+        },
+        "principal_control_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         }
       },
       "allOf": [
@@ -3910,7 +3913,10 @@
                   "kind"
                 ]
               }
-            }
+            },
+            "required": [
+              "principal_control_realm_id"
+            ]
           },
           "else": {
             "properties": {
@@ -3927,6 +3933,11 @@
                   "kind"
                 ]
               }
+            },
+            "not": {
+              "required": [
+                "principal_control_realm_id"
+              ]
             }
           }
         },

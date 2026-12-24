@@ -390,6 +390,8 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 ```
 ### 7.3 Applet 授权绑定（constraint_subkind=applet_authority）
 
+每份 Agent 或 Applet 管理 Policy 内，所有 `require_review` 规则按操作和有效优先级（缺省 0）分组。同组审批名单并集至多 8 个 principal，每个 principal 只能对应一个完整 ActorId。组间及默认名单独立，详见 [管理治理 §3](./managed-governance.md)。
+
 Applet 管理操作与普通业务提交的协签容量见 §9.2。原子卸载仅消费授权与治理两层，每个卸载项仍至多 16 票。
 
 Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约束：

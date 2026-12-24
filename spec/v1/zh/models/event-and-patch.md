@@ -169,7 +169,20 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 - Space 只识别 `properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=space_fields` 的子树根 `properties.<key>`，路径唯一为 `fields.<key>`，禁用 rank。
 - 键匹配 `^[a-z][a-z0-9_]{0,63}$`，禁止 encrypted_ 前缀、内容槽及顶层别名。擦除优先，至少一份定义声明，且所有同名声明必须显式 `preservable_on_redaction: true` 且均无 `redactable: true`。未声明者不参与，除非对应容器以 `additionalProperties: false` 排除该键。仅保留获准且实际存在的叶字段，无剩余叶则删整个容器。
 
-首次有效集为原始 preserve。之后每次提交的原始列表必须是前次有效集的严格真子集，重复、复列已剔除路径、空集后再提交均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）零写入拒绝。点序不等于提交序，可按集合大小重建严格包含链，交集即最终有效集。至多 65 条断言、64 + … + 0 = 2,080 项。按 1,024 个四字节码点的 reason 估算，无可选路径、Event、基础对象、满扩展 Strand 的整行预算分别为 5,385、13,075、21,728、450,896 B，语法包络 580,506 B。每次仍 MUST 实测整行 JCS 不超过 1,048,576 B。
+首次有效集为原始 preserve。之后每次提交的原始列表必须是前次有效集的严格真子集，重复、复列已剔除路径、空集后再提交均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）零写入拒绝。点序不等于提交序，可按集合大小重建严格包含链，交集即最终有效集。至多 65 条断言、64 + … + 0 = 2,080 项。
+每次写入 MUST 实测完整 `current_object_redaction` 的 JCS 长度不超过 1,048,576 B。存根没有独立子限额。不得为了局部预算删去合法保留的归因、时间或作用域。同一修订上的持久行、快照和 self／peer 精确读 MUST 输出逐字节一致的 `object_redaction_value` 规范表示。
+
+下表按目标分别核算。每条 `reason` 取 1,024 个四字节码点，使用 `:0` 点标签，最后一步省略空 `preserve`。账号主体与站点标识各取 512 ASCII 字节，Message 同时保留创建者和更新者，Event 使用最长 34 字节 kind 和含父级 Realm 的 call 作用域。收紧时先移除时间再移除身份。
+
+| 目标 | 断言数上限 | 存根尺寸范围（B） | 各阶整行预算或末阶预算（B） |
+|---|---:|---:|---|
+| 无可选路径 | 1 | 无 | 5,385 |
+| Event | 3 | 438–1,581 | 6,155、10,395、13,548 |
+| 无扩展基础对象 | 5 | 无 | 21,728 |
+| Message | 5 | 486–2,776 | 7,405、11,701、15,984、19,189、22,368 |
+| 满扩展 Strand | 65 | 无 | 450,896（语法包络 580,506） |
+
+仅 Message 与 Event 携带存根，均不能叠加 65 条断言。显式空数组与省略在语义上等价，保留原签载荷时必须按实际编码计费。
 
 禁止将可收紧的元数据值写入原签撤回载荷或只增断言。仅在同一切面的 object_redaction_value 维护可替换存根。Message 目标必带 redacted_message，Event 目标必带 redacted_event_stub，二者互斥，其他目标均禁止。每次收紧重新投影并物理删除已剔除字段。
 

@@ -112,7 +112,7 @@
     },
     "policy_rule": {
       "type": "object",
-      "description": "Closed policy rule. Extension rules must carry an explicit schema_ref/profile_ref instead of adding undeclared fields to the signed policy body.",
+      "description": "Closed policy rule. For each agent or applet policy, group require_review rules by each listed management operation and priority (default 0), regardless of selectors. Each group must satisfy the management_review_requirement roster union constraint on creation, replacement and replay. Extension rules must carry an explicit schema_ref/profile_ref instead of adding undeclared fields to the signed policy body.",
       "required": [
         "rule_id",
         "kind",
@@ -832,6 +832,7 @@
       ]
     },
     "management_review_requirement": {
+      "description": "Semantic invariant: across the union of approver_actor_ids in each operation and effective priority group, at most eight distinct signing principals are allowed and each must use the same full ActorId throughout that group. Validate each threshold separately. Other groups and the default roster are independent. Violations reject ak.policy.set with 422 schema_violation.",
       "type": "object",
       "required": [
         "approver_actor_ids",

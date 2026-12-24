@@ -170,7 +170,16 @@ H 在加入、提交资格变更、治理交接以及 Station DID 方法发布�
 
 首次接受本地 Actor 所签 Event 的 Station 是该 Event 实时 push 的唯一编排方；通过 peer 接收面收到该 Event 的 remote Station MUST 验证、持久化并服务其本地成员，但 MUST NOT 因该次 peer ingress 再创建第二轮实时 fanout。缺失副本通过 frontier probe、pull、backfill 或 snapshot 修复，不能靠接收方无界转广播。
 
-补扫遇到可见的 ak.message.redact 或指向 ak:event: 的 ak.redaction，若同流前缀因 withheld 缺少原件，成员站必须按原目标调用 ak.peer.current_state.read.exact.v1 读取 object_redaction。核对流、治理代际、目标、present、revision.stream_position 不早于回放提交且断言含本次 Event 的 <event_id>:0 点。仅以已核验的返回存根作为最小保留基线，后续回放不得复活字段，不能以未来投影推进流游标。失败或 not_found 均以 revision_unavailable 中止整批且零写入。权威站首次接纳仍须验证原件。
+**跨任期补扫与撤回存根。** 成员站在每页 `ak.peer.committed_event.read.scan.v1` 前 MUST 从创世原件及连续、双签的 `RealmAuthorityHandoff` 链验证并固定当前治理站和代际 `(G_auth, gen_auth)`。本页扫描及所需的全部精确读只能发往 G_auth。页内每个历史提交按自己的 `gen_commit = commit.governance_generation <= gen_auth` 核验，按交接链中该任期的治理公钥验证 StreamCommit 签名与前驱连续性，按原生产者的历史签名材料验证原 Event 及适用的 `historical_producer_signer_fact`。
+
+可见的 `ak.message.redact` 或指向 `ak:event:` 的 `ak.redaction` 缺少因 withheld 扣留的同流前态时，成员站 MUST 按原目标调用 `ak.peer.current_state.read.exact.v1`，禁止查询历史存根。对 `present` 结果同时核验：
+
+1. 认证的 `Source-Service-ID` 等于 G_auth，响应外层 `governance_generation == gen_auth`。历史提交可早于本任期，禁止以 gen_commit 代替 gen_auth。
+2. `effective_stream_head.stream_ref` 等于历史提交流，`current_state.selector` 为精确的 `{kind: "object_redaction", target_ref}`，存根的 Message 或 Event 主键等于 target_ref。
+3. `commit.stream_position <= current_state.revision.stream_position <= effective_stream_head.stream_position`。修订与回放提交同位时，两者 commit_id 必须逐字节相等。
+4. `assertions` 含原签事件的 `<event_id>:0`，该点的 value 与原签 event.payload 逐字段相等。已核验的当前存根仅作为最小保留基线，后续回放幂等收紧，禁止复活已删除字段。游标只跟随逐条核验的扫描提交推进，严禁跳至基线修订位置。
+
+任一核验失败或 not_found，以 `revision_unavailable` 丢弃整页，零写入。若补取时治理站冻结、返回 revision_unavailable、代际变化或本地确认更新交接束，必须先刷新并验证完整交接链，从最后持久提交位置向新治理站重新扫描；新 readable_floor 已越过该位置时转为最新获授权 `RealmStateSnapshot` 引导，禁止原地无限重试。权威站首次接纳仍须验证原件。
 
 对 Realm 共享 Event，发送方 MUST 从同一 accepted Realm view 取所有未撤销的 effective joined member ActorId，按 [`../models/common-fields.md`](../models/common-fields.md) §4.2 的封闭规则投影 routing service，排除本机并按 service `did_core_id` 去重。多个成员由同一 remote service 托管时只创建一份 Event transaction。bot、service、archive 或 search projection 若要持有 Realm Event，必须成为显式 joined ActorId，并受 membership、capability、E2EE 与 canonical payload／plaintext visibility 约束；已知 peer、allowlist、mirror、resolver 或部署拓扑都不自动取得内容。只有至少一个本机托管成员被授权取得该 Event 的**完整 canonical bytes** 时，其 remote Station 才进入 committed-replication target set。无权取得完整 Event 的成员不建立 canonical replica；授权读取面可返回 `CommittedEventView` 的 withheld 分支，但它不得进入 canonical Event store 或 reducer。E2EE ciphertext 的 canonical 持有权不自动授予 Station plaintext key 或本地 caller 明文读取权。
 

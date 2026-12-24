@@ -163,6 +163,8 @@ def validate_metadata(metadata: dict[str, Any]) -> None:
         raise GrantError("invalid_holder_binding")
     kind = holder.get("kind")
     credential_class = metadata.get("credential_class")
+    if (credential_class == "recovery_session") != ("principal_control_realm_id" in metadata):
+        raise GrantError("invalid_recovery_pcr")
     if credential_class == "recovery_session":
         if kind != "recovery_candidate_device" or set(holder) != {"kind", "device_id"}:
             raise GrantError("invalid_recovery_holder")

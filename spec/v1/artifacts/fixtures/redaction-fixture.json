@@ -642,5 +642,42 @@
       ],
       []
     ]
-  }
+  },
+  "scan_handoff_vectors": [
+    {
+      "case_id": "historical_commit_current_authority",
+      "commit_generation": 0,
+      "authority_generation": 1,
+      "response_generation": 1,
+      "source": "G1",
+      "expected": "install_tightened_stub"
+    },
+    {
+      "case_id": "retired_source",
+      "commit_generation": 0,
+      "authority_generation": 1,
+      "response_generation": 0,
+      "source": "G0",
+      "expected": "revision_unavailable",
+      "writes": 0
+    },
+    {
+      "case_id": "mid_page_handoff",
+      "commit_generation": 0,
+      "authority_generation": 1,
+      "response_generation": 1,
+      "source": "G1",
+      "observed_generation": 2,
+      "expected": "relocate",
+      "writes": 0
+    },
+    {
+      "case_id": "after_relocation",
+      "commit_generation": 0,
+      "authority_generation": 2,
+      "response_generation": 2,
+      "source": "G2",
+      "expected": "install_tightened_stub"
+    }
+  ]
 }

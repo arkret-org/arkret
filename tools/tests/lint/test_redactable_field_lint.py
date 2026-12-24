@@ -97,6 +97,66 @@ class RedactableFieldLintTest(unittest.TestCase):
                        "value": {"assertions": list(reversed(rows))}}
                 self.assertLess(len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()), 451 * 1024)
 
+    def test_complete_redaction_rows_keep_maximum_account_attribution(self):
+        from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
+
+        path = REGISTRY.parent.parent / "fixtures/exact-current-state-read-fixture.json"
+        cases = _load(path)["schema_validation_cases"]
+
+        def size(value):
+            return len(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+
+        actor = {"kind": "account", "account_id": {
+            "principal_id": "ak:did_core:web:alice.example:".ljust(512, "a"),
+            "station_id": "ak:did_core:web:station.example:".ljust(512, "b"),
+        }}
+        self.assertEqual(size(actor), 1091)
+        for family, fields, stub_bytes, row_bytes in (
+            ("message", ["created_at", "updated_at", "created_by", "updated_by"],
+             [2776, 2736, 2696, 1591, 486], [7405, 11701, 15984, 19189, 22368]),
+            ("event", ["created_at", "actor_id"], [1581, 1541, 438], [6155, 10395, 13548]),
+        ):
+            case = next(c for c in cases if c["case_id"] == f"redaction_{family}_present")
+            response = case["instance"]
+            row = response["current_state"]
+            response["effective_stream_head"]["stream_position"] = row["revision"]["stream_position"] = 9007199254740991
+            value = row["value"]
+            source = value["assertions"][1]
+            value["assertions"] = []
+            if family == "message":
+                stub = value["redacted_message"]
+                stub.update(created_by=actor, updated_by=actor, updated_at=stub["created_at"])
+                source["value"]["track_name"] = "discussion"
+            else:
+                stub = value["redacted_event_stub"]
+                scope = stub["scope_ref"]
+                stub.update(kind="ak.realm.governance_station.change", actor_id=actor,
+                            redaction_revision=row["revision"], scope_ref={
+                                "kind": "call", "parent_scope": scope,
+                                "call_id": scope["realm_id"].replace(":realm:", ":call:"),
+                            })
+                self.assertEqual(size(stub["scope_ref"]), 179)
+            for index, expected in enumerate(row_bytes):
+                if index:
+                    del stub[fields[index - 1]]
+                payload = dict(source["value"], reason="😀" * 1024, preserve=sorted(fields[index:]))
+                if not payload["preserve"]:
+                    del payload["preserve"]
+                dot = source["tag_id"][:-3] + chr(ord("A") + index) + ":0"
+                if not index and family == "message":
+                    stub["redaction_event_id"] = dot[:-2]
+                value["assertions"].append({"tag_id": dot, "value": payload})
+                self.assertEqual(size(stub), stub_bytes[index])
+                self.assertEqual(size(row), expected)
+                lint = Lint()
+                check_json_instance_against_schema(lint, path, family, case["schema_ref"], response)
+                self.assertFalse(lint.errors, lint.errors[:1])
+            payload["preserve"] = []
+            self.assertEqual(size(row), row_bytes[-1] + 14)
+            lint = Lint()
+            check_json_instance_against_schema(lint, path, family, case["schema_ref"], response)
+            self.assertFalse(lint.errors, lint.errors[:1])
+
     def test_closed_erasure_views_and_compact_values(self):
         from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
         path = REGISTRY.parent.parent / "fixtures/redaction-fixture.json"

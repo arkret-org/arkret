@@ -984,14 +984,17 @@
     {
       "operation_id": "ak.self.recovery_policy.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-policy",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface. A missing accepted policy is a successful response with active_policy=null.",
+      "operation_specific": [
+        "recovery_evidence_unbound"
+      ],
+      "description": "A missing accepted policy is a successful response with active_policy=null. A recovery grant bound to another PCR is rejected before disclosure.",
       "codes": []
     },
     {
       "operation_id": "ak.self.recovery_session.command.create.v1",
       "http_alias": "POST /_arkret/self/recovery-sessions",
       "operation_specific": [
+        "recovery_evidence_unbound",
         "recovery_policy_mismatch",
         "recovery_publication_authority_invalid"
       ],
@@ -1021,7 +1024,8 @@
       "operation_id": "ak.self.recovery_session.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-sessions/{recovery_session_id}",
       "operation_specific": [
-        "not_found"
+        "not_found",
+        "recovery_evidence_unbound"
       ],
       "codes": []
     },

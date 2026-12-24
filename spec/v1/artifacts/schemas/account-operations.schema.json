@@ -556,7 +556,8 @@
           "required": [
             "state",
             "principal_id",
-            "did"
+            "did",
+            "principal_control_realm_id"
           ],
           "properties": {
             "state": {
@@ -567,6 +568,9 @@
             },
             "did": {
               "$ref": "./common-ids.schema.json#/$defs/did"
+            },
+            "principal_control_realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
             }
           },
           "additionalProperties": false
