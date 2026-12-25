@@ -66,8 +66,7 @@ native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 
 
 消费 Station 可以投影和缓存 current state，但不能用本地重放产生另一种 accepted 判决。
 
-peer MUST NOT 把 SealBasis、
-actor Event aggregate 或跨 stream 的聚合位置当作 StreamCommit head、复制权、visibility 或 readable floor。
+peer MUST NOT 把按 actor 聚合的 Event 计数或跨 stream 的聚合位置当作独立 stream 的 StreamCommit head、复制权、visibility 或 readable floor。
 补缺和恢复使用已登记的 `ak.peer.committed_event.read.scan.v1`，对每条获准 stream 分别验证
 `stream_ref`、`stream_position`、Commit 链与可读边界。
 

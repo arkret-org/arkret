@@ -56,7 +56,8 @@
         "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
         "spec/v1/artifacts/fixtures/mls-keypackage-endpoint-kat-fixture.json",
         "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json",
-        "spec/v1/artifacts/fixtures/recovery-transcript-fixture.json"
+        "spec/v1/artifacts/fixtures/recovery-transcript-fixture.json",
+        "spec/v1/artifacts/fixtures/schema-validation-fixture.json"
       ],
       "recomputation": {
         "fixture": "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
@@ -1244,6 +1245,20 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/key-backup-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:alice.example.net#key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/schema-validation-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureproviderexample:provider.example.net#key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/schema-validation-fixture.json"
       ]
     }
   ]

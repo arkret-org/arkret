@@ -79,7 +79,7 @@ updated: 2026-11-15
 - `service_did_document` MUST 包含完整的服务 DID（`did`）、规范 DID 文档的 `document_digest` 与封闭对象 `method_version`。`did` 经方法适配器投影后 MUST 等于 `derived_registration.service_id`。
 - `method_version.method` 只允许 `did:webvh` 和 `did:key`，`unversioned_refetch_performed` MUST 为 `false`。`did:webvh` MUST 至少提供 `version_id` 或 `version_created_at` 之一。`did:key` MUST 提供合成的稳定 `version_id`。缺少稳定版本证据或依赖重新获取当前文档的实现 MUST 拒绝将该文档用作 Applet 生产者的历史签名信任根。
 - 外部协议标识 `protocol` MUST 是 1 至 64 个 ASCII 字符，首位为小写字母，其余只允许小写字母、数字、下划线、点、短横线。逐字匹配整个值，拒绝尾换行、空白与斜杠。禁止裁剪、折叠大小写、重复解码或归一化。包、安装计划、登记、current、epoch transcript、外部引用、频道授权、路径与查询参数及响应共用此值域。生产者先排序再签名。接收方在每个独立输入边界 MUST 校验原始 protocols 非空、无重复且严格升序，不得重排后接纳。
-- 以下数组是数学集合，producer MUST 先按 UTF-8 字节序升序排列并拒绝重复项：`protocols`、`requested_scopes`、`claimed_profiles`、`webhook_signature_policy.accepted_signature_algorithms`、`accepted_signing_keys`（按 `key_ref`）、两个 namespace bucket（按 `pattern`，相同 pattern 再按 `exclusive=false` 在前）、`endpoint_policy.endpoints`（按 `method`、`path`、`authentication_kind` 的 tuple）。同一排序键重复 MUST fail closed，不能靠“保留第一项”消歧。
+- 以下数组是数学集合，producer MUST 先按 UTF-8 字节序升序排列并拒绝重复项：`protocols`、`requested_scopes`、`claimed_profiles`、`webhook_signature_policy.accepted_signature_algorithms`、`accepted_signing_keys`（按 `key_ref`）、两个 namespace bucket（按 `pattern`，相同 pattern 再按 `exclusive=false` 在前）、`endpoint_policy.endpoints`（按 `method`、`path`、`authentication_kind` 的 tuple）、以及存在 `security_policy.command_catalog` 时的 `commands`（按 `command_key`）、每条命令的 `contexts` 与 `enum` 参数的 `options`（按 `option_key`）。同一排序键重复 MUST fail closed，不能靠“保留第一项”消歧。`security_policy.command_catalog` MUST 与 `AppletPackage.command_catalog` 逐字一致（声明 `ak.profile.applet_commands.v1` 时必填且 RFC 8785 JCS 字节数 `<= 32768`，未声明时 MUST 省略）。
 - 任意 optional 字段缺失时 MUST 直接省略；不得以 JSON `null` 代替。对象成员顺序最终由 JCS 处理；上述数组排序在 JCS 之前完成。
 - transcript 通过 schema 与集合规范化校验后，令 `canonical_bytes = JCS(transcript)`；令域分离字节为 UTF-8 `arkret-applet-registration-epoch-v1\n`（末尾单个 LF，字节 `0a`）；最终值为 `registration_epoch = "sha256:" + lowercase_hex(SHA-256(domain_separator || canonical_bytes))`。
 
@@ -123,6 +123,7 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 | `delegation_policy` | yes | delegated native-user acting 请求；默认 false。 |
 | `e2ee_policy` | yes | MLS join 请求；默认 false。 |
 | `widget` | optional | Applet UI widget declaration；若存在，MUST 通过 `ak.schema.applet_widget_declaration.v1`（[`applet-widget-declaration.schema.json`](../../artifacts/schemas/applet-widget-declaration.schema.json)）校验。 |
+| `command_catalog` | conditional | 有界静态业务命令目录（[`applet-package.schema.json#/$defs/command_catalog`](../../artifacts/schemas/applet-package.schema.json)，覆盖于 `ak.vector.applet.command_discovery.v1`）；当且仅当 `claimed_profiles` 包含 `ak.profile.applet_commands.v1` 时必填，否则禁止出现；若含 `binding.kind="widget"` 命令则 `widget` 与 `ak.profile.applet_widget.v1` 亦必填。 |
 | `package_digest` | yes | canonical package hash。 |
 | `registration_epoch` | yes | canonical security epoch hash。 |
 | `expires_at` | optional | package 可安装截止时间。 |
@@ -149,7 +150,7 @@ Package 与安装上下文到 `planned_registration_projection` 的派生映射�
 | `requested_scopes` | `requested_scopes` | 原样复制；仍只是请求声明。 |
 | `registration_epoch` | `registration_epoch` | 由 canonical derived registration + DID/key/endpoint/auth evidence 计算。 |
 | `webhook_signature_policy` | `webhook_signature_policy` | 原样复制；必须覆盖 transaction push signature 验证锚点。`key_ref` 的 bare controller `did` 经已登记 adapter 投影后 MUST 等于 `service_id`，并绑定当前 `registration_epoch`；key rotate 后必须通过新的 effective registration / install 生效，旧 key 不得继续放行 inbound push。 |
-| `manifest` | `claimed_profiles` + `limits` + policies + optional widget declaration + install evidence | 作为 snapshot 放入 manifest，但不得替代顶层 required 字段；安装 authoring 时加入唯一 `registration_epoch_evidence`，并由管理员 Event proof 覆盖；widget snapshot MUST 保持 `ak.schema.applet_widget_declaration.v1` 的闭合形态。 |
+| `manifest` | `claimed_profiles` + `limits` + policies + optional widget declaration + optional command_catalog + install evidence | 作为 snapshot 放入 manifest，但不得替代顶层 required 字段；安装 authoring 时加入唯一 `registration_epoch_evidence`，并由管理员 Event proof 覆盖；widget snapshot MUST 保持 `ak.schema.applet_widget_declaration.v1` 的闭合形态，`command_catalog` 存在性及内容 MUST 与包及 `registration_epoch` transcript 一致。 |
 | `created_at` | `created_at` | 原样复制。 |
 | `proof` | `proof` | accepted package 的 controller detached proof 逐字副本；`payload_digest` 只覆盖 canonical package，formal registration Event 使用独立 `producer_proof`。 |
 

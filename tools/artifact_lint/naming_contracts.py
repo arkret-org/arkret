@@ -3254,6 +3254,18 @@ def _to_snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
+def _is_http_operation_dto_name(normalized_snake: str) -> bool:
+    return normalized_snake.endswith(
+        (
+            "_request_body",
+            "_response_body",
+            "_lookup_response_body",
+            "_page",
+            "_parameters",
+        )
+    )
+
+
 def type_role_errors(name: str, node: dict[str, Any]) -> list[str]:
     role = node.get("x-arkret-name-role")
     normalized = _to_snake(name) if name[:1].isupper() else name
@@ -3261,6 +3273,20 @@ def type_role_errors(name: str, node: dict[str, Any]) -> list[str]:
     if "x-arkret-name-role" in node and (not isinstance(role, str) or role not in NAME_ROLES):
         errors.append("unknown semantic type role; declare the actual registered contract role")
         role = None
+    if role == "domain_value":
+        wrapper_tail = (
+            unregistered_wrapper_word(name, DEFAULT_REJECTED_WRAPPER_WORDS)
+            if name[:1].isupper()
+            else unregistered_snake_wrapper_word(name, DEFAULT_REJECTED_WRAPPER_WORDS)
+        )
+        if _is_http_operation_dto_name(normalized):
+            errors.append(
+                "domain_value role is forbidden on HTTP operation request, response, parameter, or page DTOs"
+            )
+        elif wrapper_tail is None or wrapper_tail.lower() in {"result", "results", "row", "rows"}:
+            errors.append(
+                "domain_value role is only permitted when the type name ends in a restricted NC-TYPE-001 wrapper suffix"
+            )
     if normalized in {"result", "results"} or normalized.endswith(("_result", "_results")):
         errors.append("Result is not a semantic protocol role")
     if normalized in {"row", "rows"} or normalized.endswith(("_row", "_rows")) or role == "row":
@@ -5797,6 +5823,18 @@ def check_naming_predicates(lint: Lint) -> None:
     expected_names: set[str] = set()
     expected_paths: set[tuple[str, str, str]] = set()
 
+    operation_dto_pointers: set[tuple[str, str]] = set()
+    op_reg_doc = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
+    if isinstance(op_reg_doc, dict):
+        for op_row in op_reg_doc.get("operations", []):
+            if not isinstance(op_row, dict):
+                continue
+            for ref_key in ("request_schema_ref", "response_schema_ref"):
+                ref_val = op_row.get(ref_key)
+                if isinstance(ref_val, str) and ref_val:
+                    ref_file, _, ref_frag = ref_val.partition("#")
+                    operation_dto_pointers.add((Path(ref_file).name, ref_frag or ""))
+
     for schema_path in schema_paths:
         schema_data = schema_documents.get(schema_path.name)
         if schema_data is None:
@@ -5847,24 +5885,42 @@ def check_naming_predicates(lint: Lint) -> None:
         for type_name in enumerate_schema_type_names(file_name, schema_data):
             def_node = resolve_json_pointer(schema_data, "#" + type_name.pointer)
             declared_role = def_node.get("x-arkret-name-role") if isinstance(def_node, dict) else None
+            normalized_type_snake = _to_snake(type_name.name) if type_name.name[:1].isupper() else type_name.name
+            is_operation_dto = (
+                is_dto_mirror
+                or (file_name, type_name.pointer) in operation_dto_pointers
+                or _is_http_operation_dto_name(normalized_type_snake)
+            )
             if is_dto_mirror:
+                wrapper_word = unregistered_wrapper_word(type_name.name, rejected_wrapper_words)
+                if declared_role == "domain_value":
+                    lint.fail(
+                        schema_path,
+                        f"{type_name.pointer} violates NC-TYPE-001 (`{type_name.name}`: domain_value is forbidden on HTTP operation DTO definitions)",
+                    )
                 violates = (
                     not PASCAL_CASE_RE.fullmatch(type_name.name)
                     or stacked_wrapper_words(type_name.name) is not None
-                    or (
-                        unregistered_wrapper_word(type_name.name, rejected_wrapper_words) is not None
-                        and not (
-                            declared_role == "domain_value"
-                            and not type_name.name.endswith(("Result", "Results", "Row", "Rows"))
-                        )
-                    )
+                    or wrapper_word is not None
                 )
             else:
                 snake_tail = unregistered_snake_wrapper_word(type_name.name, rejected_wrapper_words)
+                if declared_role == "domain_value":
+                    if is_operation_dto:
+                        lint.fail(
+                            schema_path,
+                            f"{type_name.pointer} violates NC-TYPE-001 (`{type_name.name}`: domain_value is forbidden on HTTP operation request/response/page DTOs)",
+                        )
+                    elif snake_tail is None or snake_tail in {"result", "row"}:
+                        lint.fail(
+                            schema_path,
+                            f"{type_name.pointer} violates NC-TYPE-001 (`{type_name.name}`: redundant or invalid x-arkret-name-role=domain_value without a restricted wrapper suffix)",
+                        )
                 violates = not SNAKE_CASE_RE.fullmatch(type_name.name) or (
                     snake_tail is not None
                     and not (
                         declared_role == "domain_value"
+                        and not is_operation_dto
                         and snake_tail not in {"result", "row"}
                     )
                 )
@@ -6023,7 +6079,7 @@ def check_naming_predicates(lint: Lint) -> None:
         if exception_key in lexeme_non_contract_exceptions:
             matched_lexeme_non_contract_exceptions.add(exception_key)
             return
-        if re.fullmatch(r"(?!ak\.)[a-z0-9]+(?:\.[a-z0-9]+){2,}", key):
+        if re.fullmatch(r"(?!ak\.)[a-z0-9-]+(?:\.[a-z0-9_-]+){2,}", key):
             return
         replacement = None
         if key.endswith("_valid_until"):
@@ -6066,6 +6122,8 @@ def check_naming_predicates(lint: Lint) -> None:
             if not isinstance(value, str):
                 continue
             if value in lexeme_qualified_external_forms:
+                continue
+            if re.fullmatch(r"(?!ak\.)[a-z0-9-]+(?:\.[a-z0-9_-]+){2,}", value):
                 continue
             if path == CANONICAL_LEXEME_REGISTRY_PATH and ".forbidden_aliases[" in json_path:
                 continue

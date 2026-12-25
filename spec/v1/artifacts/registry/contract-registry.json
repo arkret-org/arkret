@@ -9982,6 +9982,17 @@
         }
       },
       {
+        "schema": "ak.schema.applet_widget_command_launch.v1",
+        "file": "schemas/applet-widget-command-launch.schema.json",
+        "status": "active",
+        "description": "Closed host-to-widget postMessage launch context binding the verified Realm, installation epoch, Managed Bot identity, command key, frozen context revision coordinates, and validated arguments.",
+        "consumer_binding": {
+          "kind": "standalone_schema_alias",
+          "selector": "schemas/applet-widget-command-launch.schema.json",
+          "normative_ref": "zh/extensions/applet-integration.md#20-applet-命令目录受管-bot-公开表面与双路径交互normative"
+        }
+      },
+      {
         "schema": "ak.schema.applet_widget_declaration.v1",
         "file": "schemas/applet-widget-declaration.schema.json",
         "status": "active",
@@ -10243,17 +10254,6 @@
         "file": "schemas/device-pairing.schema.json",
         "status": "active",
         "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (authenticated creation, resolve, code claim, approval and status). See device-lifecycle.md §2.1.1."
-      },
-      {
-        "schema": "ak.schema.device_reanchor.v1",
-        "file": "schemas/device-reanchor.schema.json",
-        "status": "active",
-        "description": "Closed PCR-policy recovery payload binding one account-local lineage, accepted policy/session, monotonic PCR generation CAS, complete pre-fence StreamCommit checkpoint and replacement authorization digest.",
-        "consumer_binding": {
-          "kind": "dynamic_schema_ref",
-          "selector": "event kind ak.device.reanchor payload",
-          "normative_ref": "zh/identity/key-management.md#503-pcr-policy-re-anchor-unitnormative"
-        }
       },
       {
         "schema": "ak.schema.device_revocation_state.v1",
@@ -10807,7 +10807,7 @@
         "schema": "ak.schema.public_key.v1",
         "file": "schemas/public-key.schema.json",
         "status": "active",
-        "description": "Defs-only canonical PublicKey DTO (kty/kid/algorithm/key, optional key_digest). Owned by its own document so device, agent, account and to-device surfaces reference one shared definition instead of reverse-referencing each other's bundles. The {kid, alg, public_key} spelling is not canonical wire and MUST be rejected."
+        "description": "Defs-only canonical PublicKey DTO (kty/kid/algorithm/key). Owned by its own document so device, agent, account and to-device surfaces reference one shared definition instead of reverse-referencing each other's bundles. The {kid, alg, public_key} spelling is not canonical wire and MUST be rejected."
       },
       {
         "schema": "ak.schema.push_operations.v1",
@@ -26634,7 +26634,7 @@
       {
         "operation": "ak.self.contact.command.reject.v1",
         "http": "POST /_arkret/self/contacts/reject",
-        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.reject.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
+        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.reject.v1). First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -26695,7 +26695,7 @@
       {
         "operation": "ak.self.contact.command.request.v1",
         "http": "POST /_arkret/self/contacts/request",
-        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.request.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
+        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.request.v1). First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -26727,7 +26727,7 @@
             }
           ],
           "summary": "Submit a contact request to another principal.",
-          "description": "Runs the holder-local prepare/commit chain for one holder-signed Contact\nrequest Event. The operation publishes no Private Consent authority.\n",
+          "description": "Submits one holder-signed Contact request Event in a single atomic admission. The operation publishes no Private Consent authority.\n",
           "requestBody": {
             "required": true,
             "content": {
@@ -26738,7 +26738,7 @@
           },
           "responses": {
             "200": {
-              "description": "Signing reservation on prepare, or Contact fact accepted for delivery on commit.",
+              "description": "Contact request fact accepted for delivery.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -26756,7 +26756,7 @@
       {
         "operation": "ak.self.contact.command.respond.v1",
         "http": "POST /_arkret/self/contacts/respond",
-        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.respond.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
+        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.respond.v1). First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -26799,7 +26799,7 @@
           },
           "responses": {
             "200": {
-              "description": "Signing reservation on prepare, or Contact response fact accepted on commit.",
+              "description": "Contact response fact accepted.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -26817,7 +26817,7 @@
       {
         "operation": "ak.self.contact.scope.command.update.v1",
         "http": "POST /_arkret/self/contacts/scope/update",
-        "notes": "Single-shot original-signed Contact command (ak.self.contact.scope.command.update.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
+        "notes": "Single-shot original-signed Contact command (ak.self.contact.scope.command.update.v1). First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -26849,7 +26849,7 @@
             }
           ],
           "summary": "Replace the holder-granted directional Contact scope.",
-          "description": "Two-phase prepare/commit operation for the unique ak.contact.scope.update\nEvent. The payload is a full-set replacement on one issuer-local lineage;\nversion and predecessor are mandatory successors and no Private Consent\ncurrent state is an authority source.\n",
+          "description": "Single-shot holder-signed submission for the unique ak.contact.scope.update\nEvent. The payload is a full-set replacement on one issuer-local lineage;\nversion and predecessor are mandatory successors and no Private Consent\ncurrent state is an authority source.\n",
           "requestBody": {
             "required": true,
             "content": {
@@ -26860,7 +26860,7 @@
           },
           "responses": {
             "200": {
-              "description": "Scope replacement prepared, accepted, or deterministically rejected.",
+              "description": "Scope replacement accepted or deterministically rejected.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -26878,7 +26878,7 @@
       {
         "operation": "ak.self.contact.command.tombstone.v1",
         "http": "POST /_arkret/self/contacts/tombstone",
-        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.tombstone.v1). Legacy prepare/commit phase and reservation_handle are retired. First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
+        "notes": "Single-shot original-signed Contact command (ak.self.contact.command.tombstone.v1). First checks Idempotency-Key, frozen original signature, and applicable private material for an accepted or pending outcome; on first admission locks the direction and verifies current authority, exact prestate, rounds, closure, and quota, atomically persisting the original Event, receipt, delivery intent, and billing. Conflicts MUST NOT auto-re-sign with a new prestate.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -27250,7 +27250,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
-        "notes": "Reads the authenticated recipient endpoint's single ordered private queue. Each deliveries[] item is a closed device_message or mls_welcome branch; both use one visible delivery order, a read-only continuation and explicit per-page acknowledgement. Deferred Welcomes retain capacity and do not block healthy Realms or DeviceMessages. Restore in original Realm order beyond issued read frontiers. Invalidated Welcomes release capacity and remain terminal on replay. Every actual output of mls_welcome ciphertext across account delta, list pull and continuation runs the same home-Station delivery gate for both Human devices and Agent runtimes: local exact session/endpoint authorization plus the anchored local verified Realm replica cut (current effective membership, Welcome Commit in the current join generation, and for owned Agents the controller membership and replicated Agent delivery policy), obeying the symmetric G-to-H replication propagation boundary without per-read remote governor RPC. Leave/ban and rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction without changing frozen page mappings. Human devices may also receive these items in account delta; Agent runtimes use their own current authorized endpoint and MUST NOT borrow a controller/device queue. See client-sync.md §10. One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original next_cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow mls_welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
+        "notes": "Reads the authenticated recipient endpoint's single ordered private queue. Each deliveries[] item is a closed device_message or mls_welcome branch; both use one visible delivery order, a read-only continuation and explicit per-page acknowledgement. Deferred Welcomes retain capacity and do not block healthy Realms or DeviceMessages. Restore in original Realm order beyond issued read continuations. Invalidated Welcomes release capacity and remain terminal on replay. Every actual output of mls_welcome ciphertext across account delta, list pull and continuation runs the same home-Station delivery gate for both Human devices and Agent runtimes: local exact session/endpoint authorization plus the anchored local verified Realm replica cut (current effective membership, Welcome Commit in the current join generation, and for owned Agents the controller membership and replicated Agent delivery policy), obeying the symmetric G-to-H replication propagation boundary without per-read remote governor RPC. Leave/ban and rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction without changing frozen page mappings. Human devices may also receive these items in account delta; Agent runtimes use their own current authorized endpoint and MUST NOT borrow a controller/device queue. See client-sync.md §10. One immutable page in original delivery order. A nonempty page requires an unpredictable token frozen with the exact endpoint authorization, issue time, expiry and ordered distinct signed item identities. An empty page forbids it. Expiry is issue time plus 86400000 ms or the original next_cursor expiry, whichever is later. A final page uses 86400000 ms. Retain the mapping until expiry even after every item is terminal. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow mls_welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",

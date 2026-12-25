@@ -544,7 +544,7 @@
         },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor",
-          "description": "Read-only visible delivery frontier. Restored Welcomes remain reachable beyond previously issued continuations; cursor advancement never acknowledges any item."
+          "description": "Read-only visible delivery continuation cursor. Restored Welcomes remain reachable beyond previously issued continuations; cursor advancement never acknowledges any item."
         },
         "has_more": {
           "type": "boolean"

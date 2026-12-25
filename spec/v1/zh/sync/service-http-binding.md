@@ -164,7 +164,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
 另行定义逐项 outcome、无 staged 同批依赖与无整组原子性；本 operation 当前
 不接受 caller 自选任意 Event 集合或 `atomic=true`。
 
-旧 Seal-style 的 pending-control 查询、prepare/fence 与 submit 命令不属于 v1 公开 operation 或 HTTP binding；服务 MUST NOT 暴露这些路径作为第二套 Event 接纳、frontier 或设备撤销状态真相源。设备吊销按[终局记录](../crypto-media/device-lifecycle.md)即时执行。
+服务 MUST NOT 在已登记的公开 operation 与 HTTP binding 之外暴露未登记的待决控制查询或分段预留提交路径作为第二套 Event 接纳、流进度或设备撤销状态真相源。设备吊销按[终局记录](../crypto-media/device-lifecycle.md)即时执行。
 
 ### 2.7 Peer 转发
 

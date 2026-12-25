@@ -478,6 +478,22 @@
       ]
     },
     {
+      "vector": "ak.vector.applet.command_discovery.v1",
+      "status": "active",
+      "domain": "applet",
+      "applies_to_fixtures": [
+        "applet-command-discovery-fixture.json"
+      ],
+      "description": "Bounded static command_catalog schema and 32 KiB JCS budget, registration_epoch binding, non-enumerating applet_public_bot_surface exact read under runtime/widget fences and dual status gates, deterministic bot_message grammar with consumption floor and loop prevention, and two-stage widget launch context with frozen message carrier revision.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/applet-command-discovery-fixture.json",
+        "spec/v1/zh/extensions/applet-integration.md",
+        "spec/v1/zh/extensions/applet-schema.md",
+        "spec/v1/zh/extensions/realm-actors.md",
+        "spec/v1/zh/sync/current-state.md"
+      ]
+    },
+    {
       "vector": "ak.vector.applet.device_scopes.v1",
       "status": "active",
       "domain": "applet",
@@ -3962,7 +3978,7 @@
         "ak.profile.e2ee_client.v1",
         "ak.profile.agent_runtime.v1"
       ],
-      "description": "An accepted MLS Commit atomically queues exact producer-signed MlsWelcomeDelivery objects. Account delta and same-queue list return ordered device_message/mls_welcome discriminator branches with one position, cursor and explicit per-page indexed ACK, and both paths execute the same home-Station Welcome delivery gate before emitting Welcome ciphertext (local exact Human device or Agent runtime authorization plus the anchored local verified Realm replica cut for current effective membership, current join generation, and applicable owned-Agent delivery policy, under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC). Installing a member's leave/ban or rejoin Commit terminally invalidates prior-generation undelivered Welcomes in the same transaction without rewriting terminal outcomes. Re-emitting Welcome ciphertext re-runs the delivery gate while ACK/consume confirmation retries never emit new Welcome bytes. Welcome deduplicates by recipient endpoint plus welcome_id; wrong branch, changed bytes, cross-endpoint token, stale Agent authorization, premature ACK and dropped-item silence fail closed. Unacknowledged deliveries survive content expiry; full endpoint capacity rejects fresh DeviceMessage or Commit+Welcome atomically without evicting old items or writing request idempotency. Human devices and Agent runtimes use their own authenticated endpoint without synthetic device ids or an independent Welcome-ref GET. Deferred items keep capacity and isolate only their Realm. Freeze exact returned identities per page in original order; restore beyond issued frontiers, retain terminal deduplication and release invalidated capacity. Ordinary Agent policy changes do not advance the key access revision. Count unconverted claims and queued or deferred Welcomes once per endpoint and Realm, with independent healthy-Realm headroom. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow mls_welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
+      "description": "An accepted MLS Commit atomically queues exact producer-signed MlsWelcomeDelivery objects. Account delta and same-queue list return ordered device_message/mls_welcome discriminator branches with one position, cursor and explicit per-page indexed ACK, and both paths execute the same home-Station Welcome delivery gate before emitting Welcome ciphertext (local exact Human device or Agent runtime authorization plus the anchored local verified Realm replica cut for current effective membership, current join generation, and applicable owned-Agent delivery policy, under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC). Installing a member's leave/ban or rejoin Commit terminally invalidates prior-generation undelivered Welcomes in the same transaction without rewriting terminal outcomes. Re-emitting Welcome ciphertext re-runs the delivery gate while ACK/consume confirmation retries never emit new Welcome bytes. Welcome deduplicates by recipient endpoint plus welcome_id; wrong branch, changed bytes, cross-endpoint token, stale Agent authorization, premature ACK and dropped-item silence fail closed. Unacknowledged deliveries survive content expiry; full endpoint capacity rejects fresh DeviceMessage or Commit+Welcome atomically without evicting old items or writing request idempotency. Human devices and Agent runtimes use their own authenticated endpoint without synthetic device ids or an independent Welcome-ref GET. Deferred items keep capacity and isolate only their Realm. Freeze exact returned identities per page in original order; restore beyond issued continuations, retain terminal deduplication and release invalidated capacity. Ordinary Agent policy changes do not advance the key access revision. Count unconverted claims and queued or deferred Welcomes once per endpoint and Realm, with independent healthy-Realm headroom. Human, owned Agent and applet_managed_device endpoints bind their exact current authorization instance. Realm Bot and managed bridge gateway queues allow mls_welcome only. Reject other branches before enqueue, including replication and handover. Quarantine a mixed page without processing or acknowledging it and alert the operator.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md",
         "spec/v1/artifacts/fixtures/mls-welcome-recipient-delivery-queue-fixture.json"

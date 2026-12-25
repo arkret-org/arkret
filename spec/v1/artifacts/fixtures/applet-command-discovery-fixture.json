@@ -1,0 +1,157 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.applet.command_discovery.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.applet.command_discovery.v1"
+  ],
+  "machine_contracts": [
+    "schemas/applet-package.schema.json",
+    "schemas/applet-widget-command-launch.schema.json",
+    "schemas/applet-registration-epoch-transcript.schema.json",
+    "schemas/applet-install-plan.schema.json",
+    "schemas/event-payload.schema.json",
+    "schemas/realm-actor.schema.json",
+    "schemas/exact-current-state-read.schema.json"
+  ],
+  "description": "Bounded static Applet command catalog, registration_epoch binding, non-enumerating applet_public_bot_surface exact read, deterministic bot_message trigger grammar and consumption floor, and frozen-revision widget launch handshake.",
+  "cases": [
+    {
+      "case_id": "catalog_requires_profile_and_binds_registration_epoch",
+      "name": "catalog_requires_profile_and_binds_registration_epoch",
+      "decision": "accept",
+      "input": {
+        "command_catalog": {
+          "commands": [
+            {
+              "command_key": "help",
+              "title": "Show Bridge Help",
+              "contexts": [
+                "composer",
+                "strand"
+              ],
+              "binding": {
+                "kind": "bot_message"
+              }
+            },
+            {
+              "command_key": "issue.create_from_message",
+              "title": "Create GitHub Issue",
+              "description": "Preview the locked message revision and create an external GitHub issue",
+              "contexts": [
+                "message"
+              ],
+              "binding": {
+                "kind": "widget",
+                "external_disclosure_required": true
+              },
+              "parameters": [
+                {
+                  "parameter_key": "source_message",
+                  "title": "Source Message",
+                  "parameter_kind": "context_message_ref",
+                  "parameter_required": true
+                },
+                {
+                  "parameter_key": "repository",
+                  "title": "Repository",
+                  "parameter_kind": "string",
+                  "parameter_required": true,
+                  "max_code_point_count": 128
+                },
+                {
+                  "parameter_key": "priority",
+                  "title": "Priority",
+                  "parameter_kind": "enum",
+                  "parameter_required": false,
+                  "options": [
+                    {
+                      "option_key": "high",
+                      "title": "High"
+                    },
+                    {
+                      "option_key": "normal",
+                      "title": "Normal"
+                    }
+                  ],
+                  "default_value": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "epoch_changes_on_catalog_mutation": true,
+        "max_jcs_bytes": 32768
+      }
+    },
+    {
+      "case_id": "unsorted_duplicate_or_mismatched_context_catalog_rejected",
+      "name": "unsorted_duplicate_or_mismatched_context_catalog_rejected",
+      "decision": "reject",
+      "reason": "schema_violation",
+      "input": {
+        "violations": [
+          "unsorted_command_keys",
+          "duplicate_parameter_keys",
+          "context_message_ref_outside_message_context",
+          "bot_message_with_arbitrary_parameters",
+          "widget_command_without_applet_widget_profile"
+        ]
+      },
+      "expected": {
+        "admitted": false
+      }
+    },
+    {
+      "case_id": "public_bot_surface_gates_on_active_join_public_and_fences",
+      "name": "public_bot_surface_gates_on_active_join_public_and_fences",
+      "decision": "accept",
+      "input": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "bot_id": "ak:bot:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+        "applet_id": "ak:applet:01904100-0000-7000-8000-000000000001",
+        "service_id": "ak:did_core:webvh:z5ApPLeTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z",
+        "registration_event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
+        "registration_epoch": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
+      },
+      "expected": {
+        "unjoined_or_private_or_paused_returns": "not_found",
+        "widget_fence_strips_widget_commands": [
+          "help"
+        ]
+      }
+    },
+    {
+      "case_id": "bot_message_enforces_single_mention_floor_and_human_sender",
+      "name": "bot_message_enforces_single_mention_floor_and_human_sender",
+      "decision": "accept",
+      "input": {
+        "command_consumption_floor": 10,
+        "valid_body": "@github-bot /help"
+      },
+      "expected": {
+        "at_or_below_floor_triggered": false,
+        "revise_or_external_ref_or_bot_sender_triggered": false,
+        "above_floor_exact_mention_triggered": true
+      }
+    },
+    {
+      "case_id": "widget_launch_aborts_on_message_revision_drift_or_redaction",
+      "name": "widget_launch_aborts_on_message_revision_drift_or_redaction",
+      "decision": "reject",
+      "reason": "failed_precondition",
+      "input": {
+        "frozen_carrier_event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
+        "current_carrier_event_id": "ak:event:AR3ud0srmtpodQ47XfsVC4uD75mQDAGaKLEww6VGMZZC"
+      },
+      "expected": {
+        "iframe_loaded": false,
+        "plaintext_disclosed": false
+      }
+    }
+  ]
+}

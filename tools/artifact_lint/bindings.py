@@ -2334,6 +2334,26 @@ def _operation_surface_prefixes(operation_ids: set[str]) -> list[str]:
                    if operation_id.count(".") >= 3})
 
 
+def _fixture_contains_named_case_with_token(document: Any, case_name: str, token: str) -> bool:
+    """Return True when a named fixture case object exists and contains token."""
+
+    def walk(node: Any) -> bool:
+        if isinstance(node, dict):
+            if node.get("case_id") == case_name or node.get("name") == case_name:
+                serialized = json.dumps(node, ensure_ascii=False)
+                if token in serialized:
+                    return True
+            if case_name in node and isinstance(node[case_name], dict):
+                if token in json.dumps(node[case_name], ensure_ascii=False):
+                    return True
+            return any(walk(child) for child in node.values())
+        if isinstance(node, list):
+            return any(walk(item) for item in node)
+        return False
+
+    return walk(document)
+
+
 def _load_operation_id_reference_exemptions(
     lint: Lint,
 ) -> dict[tuple[str, str], dict[str, Any]]:
@@ -2345,6 +2365,7 @@ def _load_operation_id_reference_exemptions(
         lint.fail(OPERATION_ID_REFERENCE_LEDGER_PATH, f"unable to parse ledger: {exc}")
         return {}
     rows: dict[tuple[str, str], dict[str, Any]] = {}
+    allowed_keys = {"token", "artifact", "kind", "case", "rationale"}
     for row in document.get("references", []):
         if not isinstance(row, dict):
             lint.fail(OPERATION_ID_REFERENCE_LEDGER_PATH, f"row is not an object: {row!r}")
@@ -2352,48 +2373,38 @@ def _load_operation_id_reference_exemptions(
         token = row.get("token")
         artifact = row.get("artifact")
         kind = row.get("kind")
-        reason = row.get("reason")
+        rationale = row.get("rationale")
         if not isinstance(token, str) or not isinstance(artifact, str):
             lint.fail(
                 OPERATION_ID_REFERENCE_LEDGER_PATH, f"row lacks token/artifact: {row!r}"
             )
             continue
         label = f"{artifact} {token}"
-        if not isinstance(reason, str) or not reason.strip():
+        extra_keys = sorted(set(row) - allowed_keys)
+        if extra_keys:
             lint.fail(
                 OPERATION_ID_REFERENCE_LEDGER_PATH,
-                f"{label}: no reason; a row nobody can read is a permanent hole",
+                f"{label}: unexpected member(s) {extra_keys}; only negative_token rows with rationale and case are permitted",
             )
             continue
-        if kind == "owned_gap":
-            owner = row.get("owner_report")
-            if not isinstance(owner, str) or not owner.strip():
-                lint.fail(
-                    OPERATION_ID_REFERENCE_LEDGER_PATH,
-                    f"{label}: an owned_gap row needs owner_report, otherwise the "
-                    "gap has nobody to close it",
-                )
-                continue
-        elif kind == "negative_token":
-            case = row.get("case")
-            if not isinstance(case, str) or not case.strip():
-                lint.fail(
-                    OPERATION_ID_REFERENCE_LEDGER_PATH,
-                    f"{label}: a negative_token row must name the case that "
-                    "asserts the rejection",
-                )
-                continue
-            if row.get("owner_report") is not None:
-                lint.fail(
-                    OPERATION_ID_REFERENCE_LEDGER_PATH,
-                    f"{label}: a negative_token is the case working as intended, "
-                    "so it has no owner_report; use kind owned_gap for a real gap",
-                )
-                continue
-        else:
+        if not isinstance(rationale, str) or not rationale.strip():
             lint.fail(
                 OPERATION_ID_REFERENCE_LEDGER_PATH,
-                f"{label}: kind must be negative_token or owned_gap, not {kind!r}",
+                f"{label}: no rationale; a row nobody can read is a permanent hole",
+            )
+            continue
+        if kind != "negative_token":
+            lint.fail(
+                OPERATION_ID_REFERENCE_LEDGER_PATH,
+                f"{label}: kind must be negative_token, not {kind!r}",
+            )
+            continue
+        case = row.get("case")
+        if not isinstance(case, str) or not case.strip():
+            lint.fail(
+                OPERATION_ID_REFERENCE_LEDGER_PATH,
+                f"{label}: a negative_token row must name the case that "
+                "asserts the rejection",
             )
             continue
         rows[(artifact, token)] = row
@@ -2411,11 +2422,9 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
     fixtures kept asserting obligations against it -- the fixture becomes the
     only surviving trace of a surface that no longer exists.
 
-    Two kinds of unregistered token are legitimate and the ledger keeps them
-    apart. A `negative_token` is deliberate: the case exists to assert that an
-    unregistered id is refused, so registering it would destroy the case. An
-    `owned_gap` is a reference that should resolve, owned by the spec report
-    that must close it. Everything else is an error here.
+    Only deliberate `negative_token` refusal cases are admissible in the
+    exemption ledger, and each row must name an existing case in the target
+    fixture that carries the unregistered token.
     """
     registry_path = ARTIFACTS / "registry" / "operation-registry.json"
     registry = load_json(lint, registry_path)
@@ -2464,14 +2473,9 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
     for key in sorted(ledger):
         row = ledger[key]
         if key[1] in operation_ids:
-            detail = (
-                "the case asserts a rejection the registry now contradicts"
-                if row.get("kind") == "negative_token"
-                else "the operation is registered now"
-            )
             lint.fail(
                 OPERATION_ID_REFERENCE_LEDGER_PATH,
-                f"{key[0]} {key[1]}: {detail}, so its row MUST be removed",
+                f"{key[0]} {key[1]}: the case asserts a rejection the registry now contradicts, so its row MUST be removed",
             )
         elif key not in seen:
             lint.fail(
@@ -2479,6 +2483,16 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
                 f"{key[0]} {key[1]}: this artifact does not name the token any "
                 "more, so its row MUST be removed",
             )
+        else:
+            target_path = ROOT / key[0]
+            target_doc = load_json(lint, target_path) if target_path.is_file() else None
+            if target_doc is None or not _fixture_contains_named_case_with_token(
+                target_doc, row["case"], key[1]
+            ):
+                lint.fail(
+                    OPERATION_ID_REFERENCE_LEDGER_PATH,
+                    f"{key[0]} {key[1]}: case {row['case']!r} does not exist or does not carry the exempted token in {key[0]}",
+                )
 
 
 # --- Consolidated from cursor_wait_bindings.py ---
@@ -3832,7 +3846,7 @@ def check_signal_endpoint_contract(lint):
         assert entry["primitive"] == "ExpandWithLabel" and entry["parent_secret"] == "ak.signal.root.v1"
         assert entry["context_fields"] == FIELDS and entry["context_schema_ref"] == CONTEXT_SCHEMA
         assert entry["context_encoding"] == CONTEXT_ENCODING and entry["output_bytes"] == "AEAD.Nk"
-        assert entry["empty_context_forbidden"] is True and entry["grandfathered"] is False
+        assert entry["empty_context_forbidden"] is True
         verify_fixture(load_json(lint, path))
     except (AssertionError, KeyError, ValueError, TypeError, StopIteration, ValidationError) as error:
         lint.fail(path, "Signal verified endpoint registry/KDF/AEAD contract drift: " + str(error))

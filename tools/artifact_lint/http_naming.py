@@ -16,8 +16,8 @@ from .core import ARTIFACTS, ROOT, Lint, load_json, load_yaml
 
 
 SURFACES = frozenset({"self", "gate", "root", "find", "peer", "open", "edge"})
-KINDS = frozenset({"read", "stream", "resource", "command", "upload", "exchange"})
-HTTP_METHODS = frozenset({"get", "head", "post", "put", "patch", "delete", "options", "trace"})
+KINDS = frozenset({"read", "stream", "resource", "command", "exchange"})
+HTTP_METHODS = frozenset({"get", "head", "post", "put", "options"})
 SNAKE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*\Z")
 KEBAB = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 HEADER_TOKEN = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")

@@ -521,7 +521,7 @@ Realm 内 membership 不自动变成 ban；是否移除由 Realm policy 决定�
 | **KeyPackage** | 由认证 `AccountId` 解析本地 `account_pk`，按该本地外键逐行 read/CAS 到终态：`published+unused → revoked`，reason=`principal_deactivated`；`claimed+unconsumed → revoked`并保留原 claim ID；`consumed`保持 immutable。KeyPackage wire object 不携 owner ID。CAS stale 必须重读并继续，直到写入目标终态或确认已处同一终态；stale conflict 不得计作完成。任何 terminal 不得复活或二次 claim。 | reducer + KeyPackage store 失效 |
 | **Push route** | 撤销 exact `AccountId` 下的全部 `ak.device.push_route`；push gateway MUST 停止向这些注册 endpoint 投递。 | reducer + push gateway 缓存失效 |
 | **To-device queue** | 服务端 to-device 队列 drop 所有目标 `AccountId == deactivated_account_id` 的 pending message；后续发送 MUST 把这些目标计入 `unknown_devices`，与其它不可投递设备不可区分。 | server-side queue 状态 |
-| **Identity link current disclosure** | 已登记操作的当前身份披露 MUST 在下一次授权检查中拒绝 deactivated account；历史 MLS IdentityLink 验签证据仍按原 Event/epoch 保留，不得追溯清除。v1 无通用四层 identity-link lookup/cache 操作。 | current authorization gate；历史 proof 保留 |
+| **Current identity disclosure** | 已登记操作的当前身份披露 MUST 在下一次授权检查中拒绝 deactivated account；已接纳 v1 历史消息仍按其原签 Event、`StreamCommit`、MLS epoch／leaf 与接纳时有效授权证据验签，不得追溯清除，也不得将历史验签证据当作当前披露许可。未登记的 `IdentityLink` 载体一律拒绝。 | current authorization gate；历史原签证据保留 |
 | **Capability cache** | 所有 cached `ak.capability.grant` decision 以该完整 `AccountId` / account ActorId 作为 subject 或 issuer 的 MUST eager invalidate；下次 capability check 走完整判定。 | cache invalidation |
 
 **受限恢复例外（normative）**：下述普通写屏障不阻断 §3 已获本地策略允许且绑定候选设备的 recovery_session 对登记恢复操作的调用，或由同一合法 RecoveryTransaction 的原策略证明和接纳事务明确作者化的候选设备 re-anchor／generation 推进。该窄例外不得用于普通 device authorize、会话、消息、grant 或历史交付；普通权限仍须有效状态后继、已完成恢复设备证明及当前策略允许三者齐备。拒绝恢复的部署路径零写入并保持当前限制；擦除终态无例外。

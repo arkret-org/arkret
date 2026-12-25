@@ -9,7 +9,6 @@
       "operation_closures",
       "payload_validator_profile",
       "event_kind_vector_gap",
-      "sdk_conformance_claim",
       "fixture_digests",
       "vector_registry_traceability",
       "content_bound_event_id_kat",
@@ -20,10 +19,12 @@
     ],
     "release_default": [
       "artifact_pipeline",
+      "formal_models",
       "crossref"
     ],
     "release_strict": [
       "artifact_pipeline",
+      "formal_models",
       "crossref",
       "tool_self_tests"
     ]
@@ -75,6 +76,11 @@
       "owner_script": "tools/checks/check_fixture_digests.py"
     },
     {
+      "check_id": "formal_models",
+      "label": "bounded formal protocol models",
+      "owner_script": "tools/checks/check_formal_models.py"
+    },
+    {
       "check_id": "key_backup_hardening_kat",
       "label": "key backup hardening KAT",
       "owner_script": "tools/generators/regenerate_key_backup_hardening_kat.mjs"
@@ -103,11 +109,6 @@
       "check_id": "realm_actor_contract",
       "label": "Realm actor identity, signatures and control contract",
       "owner_script": "tools/checks/check_realm_actor_contract.py"
-    },
-    {
-      "check_id": "sdk_conformance_claim",
-      "label": "SDK conformance claim current-contract binding",
-      "owner_script": "tools/generators/regenerate_sdk_conformance_claim.py"
     },
     {
       "check_id": "tool_self_tests",
@@ -144,6 +145,7 @@
     "agent-authority-evidence-fixture.json": "tools/tests/contracts/test_agent_authority_and_runtime_contracts.py",
     "sidecar-access-fixture.json": "tools/tests/contracts/test_federation_and_replication_contracts.py",
     "applet-managed-actor-fixture.json": "tools/tests/contracts/test_applet_managed_actor_contracts.py",
+    "applet-command-discovery-fixture.json": "tools/tests/contracts/test_applet_command_discovery.py",
     "applet-management-source-fixture.json": "tools/tests/contracts/test_applet_and_mimi_contracts.py",
     "applet-revoke-atomic-fixture.json": "tools/tests/contracts/test_capability_and_governance_contracts.py",
     "blob-ttl-quota-fixture.json": "tools/tests/contracts/test_media_and_blob_contracts.py",

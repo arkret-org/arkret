@@ -98,12 +98,12 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 | `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization、受权检索。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载复杂 JCS typed request body 时使用 `POST`（此类只读 `POST` 请求严禁被 HTTP 中间层或 CDN 按 URL 缓存，同时保持协议层零副作用与客户端安全重放）；唯一 binding 由 operation registry 固定。 |
 | `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 核心 HTTP 流使用 `GET` 与登记的 NDJSON framing；可选实时 WebSocket 按信号绑定。 |
 | `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`；`resource.head` 使用 `HEAD`，返回同一资源表示的元数据且无正文；`resource.replace` 使用 `PUT`。当前 v1 不登记任何 `resource.delete`（HTTP `DELETE`）或 HTTP `PATCH` 操作。 |
-| `command` | 触发协议动作、状态推进、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
-| `upload` | 上传 blob、KeyPackage、密钥材料或可续传 artifact。 | 通常 `POST`；若某 binding 定义客户端指定对象 URI 的完整内容替换，才可单独使用 `PUT`。 |
+| `command` | 触发协议动作、状态推进、上传（Blob、KeyPackage、密钥材料）、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
 | `exchange` | token、OIDC callback、媒体凭证、MIMI key material 等握手或跨系统交换。 | 通常 `POST`，并由请求体或 HTTP Message Signature 绑定 proof / audience / digest。 |
 
 下列 action 语义是规范性约束：
 
+- `<kind>` 不设独立的 `upload` 分类：按协议效果，上传操作归入 `command`（`<action>=upload`，使用 `POST`，例如 `ak.self.blob.command.upload.v1`、`ak.self.keys.keypackages.command.upload.v1`），或者在客户端对已知槽位 URI 执行完整表示覆盖时归入 `resource`（`<action>=replace`，使用 `PUT`）。
 - `resource.replace` 表示请求体是目标 URI 当前表示或 slot 值的完整替换；HTTP/JSON binding MUST 使用 `PUT`。
 - `command.publish` 表示发布调用方签名的 policy / identity state / 权威文档，由服务端按签名、版本和 `supersedes` 链验证后接受；除非目标 URI 本身就是可完整替换的 slot，否则 MUST 使用 `POST`。
 - `command.send` / `command.notify` 表示投递、入队或 fanout；即使有幂等键，也不是 `resource.replace`。
@@ -190,7 +190,7 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 - **公共类型镜像**：OpenAPI schema component 直接引用 canonical 公共 DTO 时，component 名 MUST 与该 DTO 的 canonical 类型名逐字相同；不得为同一领域合同另造镜像别名。
 - **component 本地引用名**：Arkret 自有 `components` 下的 schema、parameter、response、header、request body、example、security scheme、link、callback、path item 与 media type 引用名 MUST 为 PascalCase，并遵循 R4 的缩写折叠规则。它们是 OpenAPI 文档内各自独立的引用 namespace，引用名与 wire header / 参数名是不同角色，不能因本地引用名变更而改写 HTTP 字节拼写。
 - **HTTP header**：header 名 MUST 使用 HTTP ASCII token 语法，identity 按 HTTP 的不区分大小写规则比较；同一参数集合或响应中 MUST NOT 以不同大小写重复声明同一个 header。已有 `DPoP`、`MIMI-Room-URI`、`Source-Service-ID` 等名称保留其所属 HTTP 合同拼写，MUST NOT 按 JSON snake_case 或概念类型 PascalCase 改写。operation 层覆盖 path 层的 header 声明时 MUST 保留其 canonical 拼写。请求参数、响应 header 与 security scheme 的 header 声明遵守同一规则。
-- **HTTP operation identity**：每个 registry operation MUST 具有唯一登记的 method/path，OpenAPI `operationId` MUST 严格等于该带版本的操作 ID，并以该 exact method/path 绑定；不得通过参数占位符改名、宽松 namespace segment 或 HTTP method 别名生成第二个入口。OpenAPI Operation Object MUST 使用其规定的小写 method key 声明；current-v1 只使用 `get`、`head`、`post`、`put`、`patch`、`delete`、`options`、`trace`、`query` 这组 key，不使用 `additionalOperations` 绕过登记或引入未定义的 method。
+- **HTTP operation identity**：每个 registry operation MUST 具有唯一登记的 method/path，OpenAPI `operationId` MUST 严格等于该带版本的操作 ID，并以该 exact method/path 绑定；不得通过参数占位符改名、宽松 namespace segment 或 HTTP method 别名生成第二个入口。OpenAPI Operation Object MUST 使用其规定的小写 method key 声明；与 §2.5 一致，current-v1 仅允许 `get`、`head`、`post`、`put`（及浏览器 CORS preflight 的 `options`）这组小写方法键，不使用 `patch`、`delete`、`trace`、`query` 或 `additionalOperations` 绕过登记或引入未定义的 method。
 
 以上路径规则只约束 Arkret 自有 canonical HTTP operation binding。独立 transport profile 登记的连接 locator（例如 WebSocket binding 的 wss 连接地址）按该 profile 解释，不是另一个 HTTP operation route。OIDC discovery URL、W3C / IETF 文档 URL、raw 外部标准对象与外部协议自己拥有的 endpoint，继续遵守其所有者的词法；引用这些值不会把 Arkret 的 `/_arkret/*` 路径变成外部逐字例外。`device-messages`、`account-data` 与 `third-party` 均为 Arkret-owned resource segment，其对应 operation / JSON 词仍分别使用 `device_messages`、`account_data` 与 `third_party`。
 
@@ -782,10 +782,22 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 ### 11.3 `v1.0.0` 冻结后的不可变 `.v1` 符号与零例外闭合 Schema 演进合同（normative）
 
-一旦 `v1.0.0` 通过发布门槛正式冻结，线上协议演进 MUST 同时遵守**不可变 `.v1` 符号律**与**全量 DTO 零例外闭合律**：
+一旦 `v1.0.0` 通过发布门槛正式冻结，线上协议演进 MUST 同时遵守**不可变 `.v1` 符号律**、**核心 DTO 严格闭合律**与**显式受限扩展槽无损原签保留律**：
 
-- **已发布 `.v1` 符号不可原地改写**：所有已随 `v1.0.0` 发布的 `.v1` 符号（`operation`、`schema`、`profile`、`operation_bundle_id`、`feature` 以及已发布 `event_kind` 绑定的 payload schema）及其字段集合、类型、必填性、枚举闭集、摘要原像与错误投影均永久冻结，**MUST NOT** 在已发布的 `.v1` schema 上原地增删字段、放宽未知字段或改变语义（该 `.v1` schema 在冻结前已显式声明的 `x_*` 扩展槽除外）。
-- **零例外 `additionalProperties: false`（含全部只读视图与响应体）**：所有 wire JSON Schema 对象——不仅包括写入请求、Event Envelope 与签名凭证，也**无例外包括**所有只读投影、分页容器与 HTTP 响应体（`*View`、`*Page`、`*ResponseBody`、`*Snapshot`、`ServiceDescribe` 等）——均 **MUST** 维持 `additionalProperties: false`。规范严禁采用“响应体允许未知字段并由旧客户端静默忽略”的宽松兼容模式，以保证强类型生成 SDK 反序列化、跨实现 canonical JSON 摘要与投影审计在任何节点间零歧义闭合。
+- **已发布 `.v1` 符号不可原地改写**：所有已随 `v1.0.0` 发布的 `.v1` 符号（`operation`、`schema`、`profile`、`operation_bundle_id`、`feature` 以及已发布 `event_kind` 绑定的 payload schema）及其字段集合、类型、必填性、枚举闭集、摘要原像与错误投影均永久冻结，**MUST NOT** 在已发布的 `.v1` schema 上原地增删字段、放宽未知字段或改变语义（该 `.v1` schema 在冻结前已按下表显式登记的受限扩展槽除外）。
+- **固定 DTO、只读视图与已知内容分支严格闭合（`additionalProperties: false`）**：除下表逐槽登记的受限业务扩展槽与外部标准格式容器外，所有 wire JSON Schema 对象——包括写入请求、`EventEnvelope`（含 `external_ref`，Portal 创建精确校验 `{protocol, external_instance_id, external_location_id}`，严禁以任意命名空间键替代来源证明）、签名凭证、全部已知 `ak.content.*` 内容块分支（含嵌套组合 `parts`），以及所有只读投影、分页容器与 HTTP 响应体（`*View`、`*Page`、`*ResponseBody`、`*Snapshot`、`ServiceDescribe` 等）——均 **MUST** 维持 `additionalProperties: false`（顶层带多态 `oneOf` 时使用等价闭合的 `unevaluatedProperties: false`），新增任何未分类的 `additionalProperties: true` 开放节点均视为门禁违规。
+- **显式受限扩展槽与外部容器契约（normative）**：所有允许业务或第三方扩展的槽位均须以 `additionalProperties: false` 配合显式键正则（`patternProperties`）、值域、属性数上限（`maxProperties`）与规范 JCS 字节上限（`x-arkret-max-canonical-bytes`）闭合，并遵循下表逐槽边界：
+
+| 槽位 / 容器 | 适用 Profile / 范围 | 校验入口 Schema | 允许扩展键词法 | 值域与容量上限 | 保留键 / 未知关键项与原签处置 |
+| --- | --- | --- | --- | --- | --- |
+| 自定义反向域名 `content_block`（`kind` 不以 `ak.` 开头） | Message / Strand 自定义内容扩展 | `message.schema.json#/$defs/content_block_extension`、`strand.schema.json#/$defs/content_block_extension` | 通用块成员外允许 `^(?!encrypted_\|x_crit_)(?:x_[a-z][a-z0-9_]{0,61}\|[a-z][a-z0-9-]{0,31}(?:\.[a-z0-9_-]{1,63})+)$` | JSON 任意合法值；`maxProperties: 64`，`<= 65536` JCS bytes | 已知 `ak.content.*` 分支零额外键闭合；未知 `ak.content.*`、`x_crit_*`、`type`/`blocks`/`size` 一律 `schema_violation`；合法扩展字节随原签无损保留。 |
+| `message_metadata` / `strand_metadata` | Message / Strand 元数据顶层 | `message.schema.json#/$defs/message_metadata`、`strand.schema.json#/$defs/strand_metadata` | 固定成员（`fields`、`title`/`summary`、Sidecar 绑定）外仅允许 `^x_(?!crit_)[a-z][a-z0-9_]{0,61}$` | JSON 任意合法值；`maxProperties: 32`，`<= 65536` JCS bytes | 严禁镜像顶层归约器字段或注入 `x_crit_*`；受签/加密原件内的允许 `x_*` 项即使业务层忽略也必须逐字节无损保留。 |
+| `Message` `metadata.fields` | Message 业务元数据字段映射 | `message.schema.json#/$defs/metadata_fields` | `^(?!encrypted_\|ak_\|x_crit_)(?:x_[a-z][a-z0-9_]{0,61}\|[a-z][a-z0-9-]{0,31}(?:\.[a-z0-9_-]{1,63})+)$` | JSON 任意合法值；`maxProperties: 64`，`<= 65536` JCS bytes | 禁止 `revision_root_id`、`state`、`edited_at`、`track_name` 等归约器保留键及 `encrypted_*`/`ak_*`/`x_crit_*`。 |
+| `Strand` `metadata.fields` | Strand / Calendar / 领域业务字段映射 | `strand.schema.json#/$defs/metadata_fields` | 已登记 `calendar` 外允许 `^(?!encrypted_\|ak_\|x_crit_)(?:[a-z][a-z0-9_]{0,63}\|[a-z][a-z0-9-]{0,31}(?:\.[a-z0-9_-]{1,63})+)$` | JSON 任意合法值；`maxProperties: 64`，`<= 65536` JCS bytes | 禁止 `stage`、`status`、`rank`、`board_space_id`、`list_space_id`、`assigned_*`、`profile_refs`、扁平日历键及 `x_crit_*`；`calendar` 与 `schema_refs` 双向共现。 |
+| `strand_track.metadata` | Track 纯 UI 提示元数据 | `strand.schema.json#/$defs/strand_track/properties/metadata` | `^(?!encrypted_\|ak_\|x_crit_)[a-z][a-z0-9_]{0,63}$` | JSON 任意合法值；`maxProperties: 64`，`<= 16384` JCS bytes | 归约器永不解释；禁止 `members`、`access`、`participants`、`watchers` 等伪访问控制键及 `x_crit_*`。 |
+| `Space.fields` 与 `space_metadata.fields` | Space 容器结构政策与用户扩展字段 | `space.schema.json#/properties/fields`、`#/$defs/space_metadata/properties/fields` | 结构键（仅 `kind=list` 顶层）外，明文顶层与解密 `space_metadata.fields` 允许 `^(?!encrypted_\|ak_\|x_crit_\|rank$)[a-z][a-z0-9_]{0,63}$` | JSON 任意合法值；`maxProperties: 64`，`<= 65536` JCS bytes | 激活 MLS 后顶层 `Space.fields` 闭合为仅允许两项列表限额结构策略；`space_metadata.fields` 禁止携带结构限额策略与 `rank`。 |
+| 外部密钥与协议标准容器（JWK、RFC 9457 Problem、Patch、设备键映射） | 对应认证、错误、补丁与密钥查询契约 | `authenticated-signer-resolution-evidence.schema.json#/$defs/public_key_jwk`、`websocket-dpop-proof.schema.json#/$defs/public_jwk`、`http-problem-details.schema.json`、`patch.schema.json`、`signer-key-operations.schema.json` | 按各自专门契约闭合：签名者证据 JWK 闭合为 OKP `Ed25519` 公钥成员集（严禁私钥参数 `d` 或未支持曲线）；Patch 路径与设备键映射按 `propertyNames` 校验；RFC 9457 顶层扩展按问题类型契约解析 | 按各自 Schema 边界校验 | 不套用普通业务 `x_*` 槽规则；JWK 与受签对象必须保持精确 JCS 字节一致，篡改任一允许或扩展字节均导致验签失败。 |
+
 - **能力协商驱动的增量演进**：`v1.0.0` 之后的任何增量能力或扩展视图，**MUST** 注册新的独立符号（新的 capability-gated `operation`、`operation_bundle_id`、`profile`、`feature`、`schema` 或新的可选 `event_kind`），并经 `ServiceDescribe`（`supported_operation_bundles`、`supported_profiles`、`supported_features`）显式发现与协商启用。未声明或未请求新符号的既有 `v1.0.0` 客户端与对端节点始终接收严格符合原 `.v1` 闭合 schema 的字节，绝不会遭遇未知响应成员导致的反序列化拒绝。
 
 ## 12. 安全要求

@@ -32,8 +32,8 @@ Arkret v1 interoperability surface，不得通过 ServiceDescribe、SDK 或私�
 规则重新确认的旧行必须隐藏；空索引返回空结果或不透明 `not_found`。
 
 `listed`、`restricted`、`unlisted`、`invite_only`、`secret`、过期、隐藏与不存在必须同形处理；已知 RealmId 也不能绕过
-该边界。Directory 不得自动续期条目。未来若要恢复跨服务写入，必须先登记新的完整 current-governance／opt-in 证据合同，
-不得复活已删除的旧 DTO、旧 announce ID namespace、detached proof、source callback 或 exact resolve 回源。
+该边界。Directory 不得自动续期条目。未来若要定义跨服务写入，必须先登记新的完整 current-governance／opt-in 证据合同，
+不得使用未登记的分离证明、来源回调或精确解析实时回源。
 
 ### 2.1 只读来源边界
 
@@ -41,8 +41,8 @@ Arkret v1 interoperability surface，不得通过 ServiceDescribe、SDK 或私�
 
 ## 3. 写入（normative）
 
-current-v1 没有 Directory 写 operation。任何旧 announce／withdraw 请求必须按未知或 unsupported operation fail closed，
-且零索引变化；不得保留兼容 alias、双读或双写。
+Directory 服务不定义任何公开写 operation。任何对 Directory 发起的未登记写入请求必须按未知或 unsupported operation fail closed，
+且零索引变化；不得暴露私有写入别名。
 
 ### 3.2 非公开状态
 

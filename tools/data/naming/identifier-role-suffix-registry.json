@@ -357,32 +357,26 @@
         "typed_object_id"
       ],
       "exact_names": [
-        "cursor"
+        "cursor",
+        "after",
+        "wait_for"
       ],
       "suffixes": [
         "_cursor"
       ]
     },
     {
-      "category": "frontier_coordinate",
+      "category": "action_keyed_commit_event_id",
       "terminal_categories": [
         "typed_object_id"
       ],
       "exact_names": [
-        "frontier",
-        "heads",
-        "leaves",
-        "before",
-        "after",
-        "wait_for",
         "invite",
         "join",
         "remove",
         "share"
       ],
-      "suffixes": [
-        "_frontier"
-      ]
+      "suffixes": []
     },
     {
       "category": "did_material",

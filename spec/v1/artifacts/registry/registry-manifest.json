@@ -106,7 +106,7 @@
       "file": "registry/exporter-label-registry.json",
       "kind": "exporter_label_registry",
       "source_role": "canonical",
-      "description": "Canonical registry of media-key MLS-Exporter labels (Context field shape, output length, applicable profiles, grandfathering, no-reuse rules)."
+      "description": "Canonical registry of normative MLS-Exporter and ExpandWithLabel domain-separation labels (Context field shape, output length, applicable profiles, empty-context prohibition, no-reuse rules)."
     },
     {
       "name": "forbidden_wire_fields",

@@ -377,7 +377,7 @@ from pathlib import Path
 TEST_EVENT_SUBMIT_IDEMPOTENCY_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_EVENT_SUBMIT_IDEMPOTENCY_GATE_ROOT))
 
-from tools.artifact_lint import bindings as gate
+from tools.artifact_lint import bindings as _event_idemp_gate
 from tools.artifact_lint.core import Lint
 
 
@@ -387,8 +387,8 @@ def test_event_submit_idempotency_gate_read(path: Path) -> dict:
 
 class EventSubmitIdempotencyGateTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.documents = {gate.CONTRACT.resolve(): test_event_submit_idempotency_gate_read(gate.CONTRACT)}
-        self.prose = gate.PROSE.read_text(encoding="utf-8")
+        self.documents = {_event_idemp_gate.CONTRACT.resolve(): test_event_submit_idempotency_gate_read(_event_idemp_gate.CONTRACT)}
+        self.prose = _event_idemp_gate.PROSE.read_text(encoding="utf-8")
 
     def run_gate(self, mutate=None, prose_mutate=None) -> list[str]:
         documents = copy.deepcopy(self.documents)
@@ -397,33 +397,33 @@ class EventSubmitIdempotencyGateTest(unittest.TestCase):
             mutate(documents)
         if prose_mutate is not None:
             prose = prose_mutate(prose)
-        original_json = gate.load_json
-        original_text = gate.read_text
+        original_json = _event_idemp_gate.load_json
+        original_text = _event_idemp_gate.read_text
 
         def load_json(lint, path):  # type: ignore[no-untyped-def]
             resolved = Path(path).resolve()
             return documents.get(resolved) if resolved in documents else original_json(lint, path)
 
         def read_text(path):  # type: ignore[no-untyped-def]
-            return prose if Path(path).resolve() == gate.PROSE.resolve() else original_text(path)
+            return prose if Path(path).resolve() == _event_idemp_gate.PROSE.resolve() else original_text(path)
 
-        gate.load_json = load_json
-        gate.read_text = read_text
+        _event_idemp_gate.load_json = load_json
+        _event_idemp_gate.read_text = read_text
         try:
             lint = Lint()
-            gate.check_event_submit_idempotency(lint)
+            _event_idemp_gate.check_event_submit_idempotency(lint)
             return lint.errors
         finally:
-            gate.load_json = original_json
-            gate.read_text = original_text
+            _event_idemp_gate.load_json = original_json
+            _event_idemp_gate.read_text = original_text
 
     def assert_red(self, mutate=None, marker: str = "", prose_mutate=None) -> None:
         errors = self.run_gate(mutate, prose_mutate)
         self.assertTrue(any(marker in error for error in errors), errors)
 
     def operation(self, documents: dict, operation_id: str) -> dict:
-        rows = documents[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-        return gate._find(rows, "operation", operation_id)
+        rows = documents[_event_idemp_gate.CONTRACT.resolve()]["operation_registry"]["operations"]
+        return _event_idemp_gate._find(rows, "operation", operation_id)
 
     def test_complete_contract_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])
@@ -776,34 +776,34 @@ from pathlib import Path
 TEST_MLS_GOVERNANCE_BINDING_CLOSURE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_MLS_GOVERNANCE_BINDING_CLOSURE_ROOT))
 
-from tools.artifact_lint import fixtures as gate
+from tools.artifact_lint import fixtures as _mls_gov_gate
 import tools.generators.regenerate_mls_governance_binding_fixture as generator
-TEST_MLS_GOVERNANCE_BINDING_CLOSURE_FIXTURE = (gate.ARTIFACTS / "fixtures/mls-governance-binding-closure-fixture.json").resolve()
-FINAL = (gate.ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").resolve()
-SCHEMA = (gate.ARTIFACTS / "schemas/event-payload.schema.json").resolve()
-AGENT_SCHEMA = (gate.ARTIFACTS / "schemas/agent-operations.schema.json").resolve()
-EXTENSIONS = (gate.ARTIFACTS / "registry/mls-extension-registry.json").resolve()
+TEST_MLS_GOVERNANCE_BINDING_CLOSURE_FIXTURE = (_mls_gov_gate.ARTIFACTS / "fixtures/mls-governance-binding-closure-fixture.json").resolve()
+FINAL = (_mls_gov_gate.ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").resolve()
+SCHEMA = (_mls_gov_gate.ARTIFACTS / "schemas/event-payload.schema.json").resolve()
+AGENT_SCHEMA = (_mls_gov_gate.ARTIFACTS / "schemas/agent-operations.schema.json").resolve()
+EXTENSIONS = (_mls_gov_gate.ARTIFACTS / "registry/mls-extension-registry.json").resolve()
 
 
 class MlsGovernanceBindingClosureTest(unittest.TestCase):
     def _run(self, path: Path | None = None, mutate=None) -> list[str]:
-        original = gate.load_json
+        original = _mls_gov_gate.load_json
         overrides: dict[Path, object] = {}
         if path is not None and mutate is not None:
-            value = copy.deepcopy(original(gate.Lint(), path))
+            value = copy.deepcopy(original(_mls_gov_gate.Lint(), path))
             mutate(value)
             overrides[path] = value
 
         def load_json_with_override(lint, candidate):
             return overrides.get(candidate.resolve(), original(lint, candidate))
 
-        gate.load_json = load_json_with_override
+        _mls_gov_gate.load_json = load_json_with_override
         try:
-            lint = gate.Lint()
-            gate.check_mls_governance_binding_closure_vector(lint)
+            lint = _mls_gov_gate.Lint()
+            _mls_gov_gate.check_mls_governance_binding_closure_vector(lint)
             return lint.errors
         finally:
-            gate.load_json = original
+            _mls_gov_gate.load_json = original
 
     def test_committed_closure_passes(self) -> None:
         self.assertEqual(self._run(), [])
@@ -977,6 +977,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
                 gate.OPENAPI,
                 *gate.PROSE_MARKERS,
                 gate.SPEC_ROOT / "zh" / "sync" / "service-surface.md",
+                gate.SPEC_ROOT / "zh" / "crypto-media" / "mls-keypackage-claim.md",
             )
         }
 

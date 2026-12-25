@@ -67,9 +67,9 @@ Spec、SDK 与服务实现的 SemVer 只管理发布制品，不参与联邦请�
 
 ## 4. Schema 与功能修订
 
-- closed schema 的新形状使用新的 schema ID、Event kind 或 operation carrier；
-- extensible map 内的 namespaced 非 critical 字段按 schema 规则保留或忽略；
-- critical extension 不受支持时只拒绝相关 Event；
+- **固定对象与已知内容分支严格闭合**：所有固定 DTO、只读投影、`Event.external_ref` 与全部已知 `ak.content.*` 内容块分支（含嵌套组合 `parts`）均使用 `additionalProperties: false` / `unevaluatedProperties: false` 闭合，新形状必须使用新的 schema ID、Event kind 或 operation carrier；
+- **显式受限扩展槽无损保留**：仅 [`sync/api-conventions.md` §11.3](../sync/api-conventions.md#113-v100-冻结后的不可变-v1-符号与零例外闭合-schema-演进合同normative) 逐槽登记的业务扩展槽（反向域名自定义 `content_block`、`message_metadata` / `strand_metadata` 的 `x_*`、`metadata.fields`、`strand_track.metadata`、`Space.fields` / `space_metadata.fields`）允许符合对应键正则、属性数量上限（`maxProperties`）与 JCS 字节上限（`x-arkret-max-canonical-bytes`）的非关键扩展字段；签名或 AEAD 覆盖的允许扩展项即使业务层忽略，也 **MUST** 在存储、复制、回填与重序列化中按原始 RFC 8785 JCS 字节无损保留，严禁注入归约器保留键；
+- **未知关键项与外部标准容器**：current-v1 不启用通用关键扩展载体，任何 `x_crit_*` 未知关键扩展键及未登记的 `ak.content.*` 分支均 **MUST** 以 `schema_violation` fail closed 拒绝；外部 JWK（如签名者解析证据中的闭合 OKP `Ed25519` 公钥 JWK）、RFC 9457 Problem、通用 Patch 映射与设备键映射各自按其专门契约校验，不套用普通业务 DTO 的 `x_*` 规则；
 - 不改变共享状态解释的功能使用 capability 协商；
 - 任何改变 Event admission、current state、StreamCommit 验证或 key-access revision 的修订必须同步更新规范、机器工件、SDK 与 conformance vectors。
 

@@ -1053,7 +1053,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
                     "json_path_prefix": "nonexistent_field",
                     "disposition": "external_form",
                     "rationale": "Probe row that matches no failing demand and must be reported stale.",
-                    "review_anchor": None,
+                    "spec_anchor": "spec/v1/zh/identity/identity-did.md",
                 }
             )
 
@@ -1067,41 +1067,34 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
         self.assertTrue(any("disposition" in e for e in errors), errors)
 
-    def test_open_finding_requires_review_anchor(self) -> None:
-        # An open finding must stay traceable to a live review entry, so that
-        # closing the finding forces the row out in the same change.
+    def test_exemption_requires_non_empty_spec_anchor(self) -> None:
         def mutate(registry):
             for row in registry["exemptions"]:
                 if row["exemption_id"] == DID_OPERATION_ROW:
-                    row["disposition"] = "open_finding"
-                    row["review_anchor"] = None
+                    row["spec_anchor"] = ""
 
         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
-        self.assertTrue(any("review_anchor" in error for error in errors), errors)
+        self.assertTrue(any("spec_anchor" in error for error in errors), errors)
 
-    def test_open_finding_anchor_must_resolve_to_a_live_review_entry(self) -> None:
+    def test_spec_anchor_must_resolve_to_existing_prose_and_heading(self) -> None:
         with TemporaryDirectory() as directory:
             workspace = Path(directory)
-            review = workspace / "arkret/spec/v1/zh/probe.md"
-            review.parent.mkdir(parents=True)
-            review.write_text("# Current finding\n", encoding="utf-8")
+            prose = workspace / "arkret/spec/v1/zh/probe.md"
+            prose.parent.mkdir(parents=True)
+            prose.write_text("# Current section\n\nBody.\n", encoding="utf-8")
 
-            for file, heading, expected_error in (
-                ("probe.md", "Current finding", None),
-                ("probe.md", "Missing heading", "review_anchor must resolve within this specification checkout"),
-                ("missing.md", "Current finding", "review_anchor must resolve within this specification checkout"),
+            for anchor, expected_error in (
+                ("spec/v1/zh/probe.md#current-section", None),
+                ("spec/v1/zh/probe.md#missing-heading", "heading #missing-heading does not exist"),
+                ("spec/v1/zh/missing.md", "must point at an existing spec/v1/zh prose file"),
             ):
-                with self.subTest(file=file, heading=heading):
-                    def mutate(registry):
+                with self.subTest(anchor=anchor):
+                    def mutate(registry, anchor=anchor):
                         for row in registry["exemptions"]:
-                            if row["exemption_id"] == DID_OPERATION_ROW:
-                                row["disposition"] = "open_finding"
-                                row["review_anchor"] = {
-                                    "file": f"spec/v1/zh/{file}",
-                                    "heading": heading,
-                                }
+                            row["spec_anchor"] = anchor
 
                     with patch.object(core, "ROOT", workspace / "arkret"):
+                        core.read_text.cache_clear()
                         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
                     if expected_error is None:
                         self.assertEqual(errors, [])

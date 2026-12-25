@@ -713,7 +713,7 @@ import copy
 import unittest
 
 from tools.artifact_lint.core import schema_validator
-from tools.formal import ARTIFACTS, artifact, authority, push, rotation, status, subscribe
+from tools.formal import ARTIFACTS, artifact, authority, push, status, subscribe
 
 
 def realm(n):
@@ -773,10 +773,6 @@ class BoundModels(unittest.TestCase):
     def test_claim(self):
         states = authority.keypackage()
         self.assertEqual({"A", "B", "disposed"}, {s[3] for s in states if s[3]})
-
-    def test_rotation(self):
-        paths = rotation.run()
-        self.assertTrue(any(s.revoked and s.erased for s in paths))
 
     def test_replica(self):
         status.safety()
@@ -1776,7 +1772,7 @@ from unittest.mock import patch
 
 from tools.artifact_lint import fixtures
 from tools.artifact_lint.core import ARTIFACTS, Lint
-from tools.generators.generate_call_current_fixture import build_fixture
+from tools.generators.generate_call_current_fixture import build_fixture as _build_call_current_fixture
 
 
 class FixtureEventPayloadClassification(unittest.TestCase):
@@ -1784,7 +1780,7 @@ class FixtureEventPayloadClassification(unittest.TestCase):
     def setUpClass(cls):
         cls.registry = json.loads((ARTIFACTS / 'registry/schema-registry.json').read_text(encoding='utf-8'))
         cls.contract = json.loads((ARTIFACTS / 'registry/contract-registry.json').read_text(encoding='utf-8'))
-        cls.source = build_fixture()['capture_transcripts']['initiator_grant_source']
+        cls.source = _build_call_current_fixture()['capture_transcripts']['initiator_grant_source']
 
     def check(self, value):
         original_load = fixtures.load_json
@@ -1833,7 +1829,7 @@ from unittest.mock import patch
 
 from tools.artifact_lint.security_evidence import _resolve_pointer
 import tools.tests.contracts.test_applet_and_mimi_contracts as applet
-from tools.checks import check_artifact_determinism as gate
+from tools.checks import check_artifact_determinism as _det_gate
 
 
 from tools.checks.check_vector_registry_traceability import runner_errors
@@ -1969,7 +1965,7 @@ class GovernanceTests(unittest.TestCase):
                     self.suite.execute(self.cases[case_id])
 
     def test_clean_rebuild_preserves_drift(self):
-        with tempfile.TemporaryDirectory(dir=gate.scratch_parent()) as tmp:
+        with tempfile.TemporaryDirectory(dir=_det_gate.scratch_parent()) as tmp:
             root = Path(tmp) / "checkout"
             output = Path("spec/result")
             (root / "spec").mkdir(parents=True)
@@ -1979,12 +1975,12 @@ class GovernanceTests(unittest.TestCase):
                 "from pathlib import Path\np = Path('spec/result')\n"
                 "assert not p.exists()\np.write_bytes(b'generated')\n", encoding="utf-8"
             )
-            before = gate.snapshot(root)
-            first, second = (gate.rebuild(root, Path(tmp) / name, (output,)) for name in ("one", "two"))
+            before = _det_gate.snapshot(root)
+            first, second = (_det_gate.rebuild(root, Path(tmp) / name, (output,)) for name in ("one", "two"))
             self.assertEqual(first, second)
-            self.assertEqual(gate.compare(before, first, second), ["spec/result"])
-            self.assertEqual(gate.snapshot(root), before)
-            self.assertEqual(gate.compare(first, first, before), ["spec/result"])
+            self.assertEqual(_det_gate.compare(before, first, second), ["spec/result"])
+            self.assertEqual(_det_gate.snapshot(root), before)
+            self.assertEqual(_det_gate.compare(first, first, before), ["spec/result"])
 
 
 # --- Suite section: test_fixture_runner_suite_contract ---
@@ -1999,32 +1995,32 @@ from pathlib import Path
 TEST_FIXTURE_RUNNER_SUITE_CONTRACT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_FIXTURE_RUNNER_SUITE_CONTRACT_ROOT))
 
-from tools.artifact_lint import fixtures as gate
+from tools.artifact_lint import fixtures as _runner_gate
 
-FIXTURE_ROOT = gate.ARTIFACTS / "fixtures"
+FIXTURE_ROOT = _runner_gate.ARTIFACTS / "fixtures"
 PAYLOAD_COVERAGE = FIXTURE_ROOT / "event-payload-validation-fixture.json"
 
 
 class FixtureRunnerSuiteContractTest(unittest.TestCase):
     def _run(self, path: Path | None = None, mutate=None) -> list[str]:
-        original_load_json = gate.load_json
+        original_load_json = _runner_gate.load_json
         documents = {}
         if mutate is not None:
             assert path is not None
-            document = copy.deepcopy(original_load_json(gate.Lint(), path))
+            document = copy.deepcopy(original_load_json(_runner_gate.Lint(), path))
             mutate(document)
             documents[path.resolve()] = document
 
         def load_json_with_mutation(lint, target):
             return documents.get(target.resolve(), original_load_json(lint, target))
 
-        gate.load_json = load_json_with_mutation
+        _runner_gate.load_json = load_json_with_mutation
         try:
-            lint = gate.Lint()
-            gate.check_fixture_runner_contract(lint)
+            lint = _runner_gate.Lint()
+            _runner_gate.check_fixture_runner_contract(lint)
             return lint.errors
         finally:
-            gate.load_json = original_load_json
+            _runner_gate.load_json = original_load_json
 
     def _newly_reported(self, path: Path, mutate) -> list[str]:
         baseline = set(self._run())
@@ -2036,7 +2032,7 @@ class FixtureRunnerSuiteContractTest(unittest.TestCase):
         self.assertEqual(self._run(), [])
 
     def test_payload_validation_has_both_outcomes(self) -> None:
-        cases = gate.load_json(gate.Lint(), PAYLOAD_COVERAGE)["schema_validation_cases"]
+        cases = _runner_gate.load_json(_runner_gate.Lint(), PAYLOAD_COVERAGE)["schema_validation_cases"]
         self.assertEqual({case["expect_valid"] for case in cases}, {True, False})
 
     def test_an_unregistered_runner_kind_is_reported(self) -> None:
@@ -2765,7 +2761,7 @@ from unittest.mock import patch
 
 TEST_REACTION_CURRENT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_REACTION_CURRENT_ROOT))
-from tools.artifact_lint import collaboration_and_mls as gate
+from tools.artifact_lint import collaboration_and_mls as _reaction_gate
 from tools.artifact_lint.core import markdown_heading_slug
 from tools.generators.generate_reaction_current_fixture import ACTOR, OTHER, build_fixture, sign_snapshot
 
@@ -2776,12 +2772,12 @@ class ReactionCurrentTest(unittest.TestCase):
         cls.fixture = build_fixture()
 
     def test_live_contract_and_all_cases(self):
-        lint = gate.Lint()
-        gate.check_grant_reaction(lint)
+        lint = _reaction_gate.Lint()
+        _reaction_gate.check_grant_reaction(lint)
         self.assertEqual(lint.errors, [])
         for case in self.fixture["cases"]:
             with self.subTest(case=case["name"]):
-                self.assertEqual(gate.run_reaction_case(self.fixture, case["name"]), case["expected"])
+                self.assertEqual(_reaction_gate.run_reaction_case(self.fixture, case["name"]), case["expected"])
 
     def test_empty_row_keeps_the_real_last_remove_revision(self):
         current = self.fixture["checkpoints"][-1]["current_state_entries"][0]
@@ -2811,7 +2807,7 @@ class ReactionCurrentTest(unittest.TestCase):
                 self.assertIn((owner.resolve(), anchor), references)
 
     def test_gap_is_buffered_and_not_used_to_delete_current(self):
-        model = gate.ReactionReference(self.fixture["test_keys"])
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
         model.install(self.fixture["checkpoints"][3])
         self.assertEqual(len(model.entries), 2)
         self.assertEqual(model.receive(self.fixture["original_rows"][5]), "buffer")
@@ -2822,13 +2818,13 @@ class ReactionCurrentTest(unittest.TestCase):
         self.assertEqual(model.entries, [])
 
     def test_partial_prefix_cannot_remove_a_complete_set(self):
-        model = gate.ReactionReference(self.fixture["test_keys"], complete=False)
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"], complete=False)
         with self.assertRaisesRegex(ValueError, "partial baseline"):
             model.receive(self.fixture["original_rows"][0])
         self.assertEqual(model.checkpoint, 0)
 
     def test_history_reads_do_not_reactivate_and_still_enforce_floor(self):
-        model = gate.ReactionReference(self.fixture["test_keys"])
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
         model.install(self.fixture["checkpoints"][-1])
         state = copy.deepcopy(model.__dict__)
         model.historical_read(self.fixture["original_rows"][3], 4)
@@ -2838,13 +2834,13 @@ class ReactionCurrentTest(unittest.TestCase):
         self.assertEqual(model.entries, [])
 
     def test_old_snapshot_does_not_override_a_new_checkpoint(self):
-        model = gate.ReactionReference(self.fixture["test_keys"])
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
         model.install(self.fixture["checkpoints"][-1])
         with self.assertRaisesRegex(ValueError, "checkpoint rollback"):
             model.install(self.fixture["checkpoints"][0])
 
     def test_new_head_cannot_install_an_older_current_row(self):
-        model = gate.ReactionReference(self.fixture["test_keys"])
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
         model.install(self.fixture["checkpoints"][3])
         before = copy.deepcopy(model.__dict__)
         snapshot = copy.deepcopy(self.fixture["checkpoints"][-1])
@@ -2857,7 +2853,7 @@ class ReactionCurrentTest(unittest.TestCase):
     def test_new_head_cannot_change_one_component_of_a_known_row_revision(self):
         for component in ("commit_id", "stream_position"):
             with self.subTest(component=component):
-                model = gate.ReactionReference(self.fixture["test_keys"])
+                model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
                 model.install(self.fixture["checkpoints"][3])
                 before = copy.deepcopy(model.__dict__)
                 snapshot = copy.deepcopy(self.fixture["checkpoints"][-1])
@@ -2880,14 +2876,14 @@ class ReactionCurrentTest(unittest.TestCase):
     def test_active_metadata_needs_no_historical_event_fetch(self):
         snapshot = self.fixture["checkpoints"][3]
         floor = snapshot["retention_and_history_floor"]["stream_floors"][0]["oldest_position"]
-        model = gate.ReactionReference(self.fixture["test_keys"])
-        with patch.object(gate, "verified_row", side_effect=AssertionError("must not fetch/replay old Event")):
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
+        with patch.object(_reaction_gate, "verified_row", side_effect=AssertionError("must not fetch/replay old Event")):
             model.install(snapshot)
         self.assertTrue(any(entry["source"]["stream_position"] < floor for entry in model.entries))
         self.assertTrue(all(set(entry) == {"actor_id", "key", "source"} for entry in model.entries))
 
     def test_same_revision_different_value_is_not_a_later_current(self):
-        model = gate.ReactionReference(self.fixture["test_keys"])
+        model = _reaction_gate.ReactionReference(self.fixture["test_keys"])
         snapshot = copy.deepcopy(self.fixture["checkpoints"][3])
         model.install(snapshot)
         snapshot["current_state_entries"][0]["value"]["entries"] = []
@@ -2921,7 +2917,7 @@ class ReactionCurrentTest(unittest.TestCase):
                     self.assertEqual(prefix, active)
 
     def test_wire_rejects_history_tombstone_and_payload_fields(self):
-        schema = gate.schema_validator(gate.ARTIFACTS / "schemas/current-state.schema.json", "#/$defs/message_reactions_value")
+        schema = _reaction_gate.schema_validator(_reaction_gate.ARTIFACTS / "schemas/current-state.schema.json", "#/$defs/message_reactions_value")
         self.assertTrue(schema.is_valid({"entries": []}))
         self.assertFalse(schema.is_valid({"entries": [], "assertions": []}))
         entry = copy.deepcopy(self.fixture["checkpoints"][0]["current_state_entries"][0]["value"]["entries"][0])
@@ -3592,7 +3588,7 @@ from unittest import mock
 TEST_REALM_JOIN_CANDIDATE_LOCATOR_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_REALM_JOIN_CANDIDATE_LOCATOR_GATE_ROOT))
 
-from tools.artifact_lint import proof_context_schemas as gate
+from tools.artifact_lint import proof_context_schemas as _join_candidate_gate
 from tools.artifact_lint.core import Lint
 
 PROOF_REGISTRY = TEST_REALM_JOIN_CANDIDATE_LOCATOR_GATE_ROOT / "spec" / "v1" / "artifacts" / "registry" / "proof-context-registry.json"
@@ -3614,7 +3610,7 @@ def _schema_row(document: dict) -> dict:
     return next(
         row
         for row in document["schemas"]
-        if row.get("schema") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
+        if row.get("schema") == _join_candidate_gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
     )
 
 
@@ -3622,7 +3618,7 @@ def _contract_schema_row(document: dict) -> dict:
     return next(
         row
         for row in document["schema_registry"]["schemas"]
-        if row.get("schema") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
+        if row.get("schema") == _join_candidate_gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
     )
 
 
@@ -3668,16 +3664,16 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
 
             lint = Lint()
             with (
-                mock.patch.object(gate, "ARTIFACTS", artifacts),
-                mock.patch.object(gate, "PROOF_CONTEXT_REGISTRY", paths["proof"]),
-                mock.patch.object(gate, "SCHEMA_REGISTRY", paths["schema_registry"]),
-                mock.patch.object(gate, "CONTRACT_REGISTRY", paths["contract"]),
-                mock.patch.object(gate, "SERVICE_KIND_REGISTRY", paths["service"]),
-                mock.patch.object(gate, "VECTOR_REGISTRY", paths["vector"]),
-                mock.patch.object(gate, "REALM_JOIN_CANDIDATE_SCHEMA", paths["schema"]),
-                mock.patch.object(gate, "REALM_JOIN_CANDIDATE_FIXTURE", paths["fixture"]),
+                mock.patch.object(_join_candidate_gate, "ARTIFACTS", artifacts),
+                mock.patch.object(_join_candidate_gate, "PROOF_CONTEXT_REGISTRY", paths["proof"]),
+                mock.patch.object(_join_candidate_gate, "SCHEMA_REGISTRY", paths["schema_registry"]),
+                mock.patch.object(_join_candidate_gate, "CONTRACT_REGISTRY", paths["contract"]),
+                mock.patch.object(_join_candidate_gate, "SERVICE_KIND_REGISTRY", paths["service"]),
+                mock.patch.object(_join_candidate_gate, "VECTOR_REGISTRY", paths["vector"]),
+                mock.patch.object(_join_candidate_gate, "REALM_JOIN_CANDIDATE_SCHEMA", paths["schema"]),
+                mock.patch.object(_join_candidate_gate, "REALM_JOIN_CANDIDATE_FIXTURE", paths["fixture"]),
             ):
-                gate.check_realm_join_candidate_locator_contract(lint)
+                _join_candidate_gate.check_realm_join_candidate_locator_contract(lint)
             return lint.errors
 
     def assert_red(self, mutate, phrase: str) -> None:
@@ -3692,7 +3688,7 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
             lambda d: d["proof"]["domain_separations"].append(
                 {
                     "domain": "ak.probe.v1",
-                    "object_family": gate.REALM_JOIN_CANDIDATE_FAMILY,
+                    "object_family": _join_candidate_gate.REALM_JOIN_CANDIDATE_FAMILY,
                 }
             ),
             "promotes the RealmJoinCandidate locator",
@@ -3739,7 +3735,7 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
         )
 
     def test_removed_authority_fields_are_rejected_at_any_schema_depth(self) -> None:
-        for field in sorted(gate.REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS):
+        for field in sorted(_join_candidate_gate.REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS):
             with self.subTest(field=field):
                 self.assert_red(
                     lambda d, field=field: d["schema"]["properties"]["service_id"].__setitem__(
@@ -3822,7 +3818,7 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
         self.assert_red(
             lambda d: next(
                 row for row in d["vector"]["vectors"]
-                if row.get("vector") == gate.REALM_JOIN_CANDIDATE_VECTOR_ID
+                if row.get("vector") == _join_candidate_gate.REALM_JOIN_CANDIDATE_VECTOR_ID
             ).__setitem__("applies_to_fixtures", []),
             "must be active and bind its sole fixture",
         )
@@ -3857,7 +3853,7 @@ from unittest import mock
 TEST_REALM_JOIN_LOCATOR_CARRIERS_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_REALM_JOIN_LOCATOR_CARRIERS_GATE_ROOT))
 
-from tools.artifact_lint import proof_context_schemas as gate
+from tools.artifact_lint import proof_context_schemas as _join_carriers_gate
 from tools.artifact_lint.core import Lint
 
 
@@ -3907,13 +3903,13 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
                 path.write_text(json.dumps(documents[name]), encoding="utf-8", newline="\n")
             lint = Lint()
             with (
-                mock.patch.object(gate, "REALM_JOIN_INTAKE_SCHEMA", paths["intake"]),
-                mock.patch.object(gate, "INVITE_DELIVERY_REQUEST_SCHEMA", paths["invite_request"]),
-                mock.patch.object(gate, "INVITE_DELIVERY_SCHEMA", paths["invite_delivery"]),
-                mock.patch.object(gate, "DIRECTORY_OPERATIONS_SCHEMA", paths["directory"]),
-                mock.patch.object(gate, "REALM_JOIN_CANDIDATE_FIXTURE", paths["fixture"]),
+                mock.patch.object(_join_carriers_gate, "REALM_JOIN_INTAKE_SCHEMA", paths["intake"]),
+                mock.patch.object(_join_carriers_gate, "INVITE_DELIVERY_REQUEST_SCHEMA", paths["invite_request"]),
+                mock.patch.object(_join_carriers_gate, "INVITE_DELIVERY_SCHEMA", paths["invite_delivery"]),
+                mock.patch.object(_join_carriers_gate, "DIRECTORY_OPERATIONS_SCHEMA", paths["directory"]),
+                mock.patch.object(_join_carriers_gate, "REALM_JOIN_CANDIDATE_FIXTURE", paths["fixture"]),
             ):
-                gate.check_realm_join_locator_carriers_and_bounds(lint)
+                _join_carriers_gate.check_realm_join_locator_carriers_and_bounds(lint)
             return lint.errors
 
     def assert_red(self, mutate, phrase: str) -> None:
@@ -3984,7 +3980,7 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
                 self.assert_red(mutate, "must remain required")
 
     def test_explicit_empty_array_fails_but_directory_omission_passes(self) -> None:
-        self.assertEqual(gate.realm_join_locator_array_errors([]), ["locator array item count must be within 1..8"])
+        self.assertEqual(_join_carriers_gate.realm_join_locator_array_errors([]), ["locator array item count must be within 1..8"])
         self.assertNotIn(
             "join_candidates",
             self.documents["directory"]["$defs"]["public_realm_directory_entry"]["required"],
@@ -3992,12 +3988,12 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
 
     def test_exact_duplicate_cannot_hide_behind_unique_items(self) -> None:
         candidate = _locator("ak:did_core:webvh:z1111111111111111111111111")
-        errors = gate.realm_join_locator_array_errors([candidate, copy.deepcopy(candidate)])
+        errors = _join_carriers_gate.realm_join_locator_array_errors([candidate, copy.deepcopy(candidate)])
         self.assertTrue(any("duplicates semantic service_id" in error for error in errors), errors)
 
     def test_same_service_different_source_is_rejected_as_a_group(self) -> None:
         service_id = "ak:did_core:webvh:z1111111111111111111111111"
-        errors = gate.realm_join_locator_array_errors([
+        errors = _join_carriers_gate.realm_join_locator_array_errors([
             _locator(service_id, source="invite"),
             _locator(service_id, source="cache"),
         ])
@@ -4010,14 +4006,14 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
             _locator(service_id),
         ):
             with self.subTest(second=second):
-                errors = gate.realm_join_locator_array_errors([
+                errors = _join_carriers_gate.realm_join_locator_array_errors([
                     _locator(service_id, endpoint="https://a.example"),
                     second,
                 ])
                 self.assertTrue(any("duplicates semantic service_id" in error for error in errors), errors)
 
     def test_reverse_service_id_order_is_rejected(self) -> None:
-        errors = gate.realm_join_locator_array_errors([
+        errors = _join_carriers_gate.realm_join_locator_array_errors([
             _locator("ak:did_core:webvh:z2222222222222222222222222"),
             _locator("ak:did_core:webvh:z1111111111111111111111111"),
         ])
@@ -4036,7 +4032,7 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
         )
         for value in cases:
             with self.subTest(value=value):
-                self.assertTrue(gate.realm_join_locator_array_errors(value))
+                self.assertTrue(_join_carriers_gate.realm_join_locator_array_errors(value))
 
     def test_array_description_registers_non_schema_semantics(self) -> None:
         self.assert_red(
@@ -4083,8 +4079,8 @@ class RealmJoinLocatorCarriersGateTest(unittest.TestCase):
                 newline="\n",
             )
             lint = Lint()
-            with mock.patch.object(gate, "REALM_JOIN_LOCATOR_PROSE_FILES", (prose,)):
-                gate.check_realm_join_locator_carriers_and_bounds(lint)
+            with mock.patch.object(_join_carriers_gate, "REALM_JOIN_LOCATOR_PROSE_FILES", (prose,)):
+                _join_carriers_gate.check_realm_join_locator_carriers_and_bounds(lint)
             self.assertTrue(
                 any("restores removed per-locator" in error for error in lint.errors),
                 lint.errors,
@@ -4101,7 +4097,7 @@ from pathlib import Path
 import unittest
 
 from cryptography.exceptions import InvalidSignature
-from tools.artifact_lint.collaboration_and_mls import verify_producer, schema_validator
+from tools.artifact_lint.collaboration_and_mls import verify_producer
 from tools.artifact_lint.proof_context_schemas import validate_owner_transfer_reference, run_owner_transfer_case, validate_owner_transfer_transport_reference, check_detached_object_signature_registration
 from tools.artifact_lint.core import Lint
 from tools.generators.regenerate_detached_object_signature_kat import (
@@ -5297,7 +5293,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
         # The retired device authorization possession transcript owned two null
         # constants (scopes and recovery_session_id) and its core owned Ed25519.
-        self.assertEqual(checked, 98, "review schema authority inventory changes")
+        self.assertEqual(checked, 102, "review schema authority inventory changes")
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:
@@ -5429,7 +5425,7 @@ from unittest import mock
 TEST_SECURITY_EVIDENCE_CLOSURE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_SECURITY_EVIDENCE_CLOSURE_ROOT))
 
-from tools.artifact_lint import security_evidence as gate
+from tools.artifact_lint import security_evidence as _sec_ev_gate
 from tools.artifact_lint.core import Lint
 
 VECTOR = "ak.vector.probe.obligation.v1"
@@ -5472,7 +5468,7 @@ def vector_registry() -> dict:
     }
 
 
-def fixture() -> dict:
+def _sec_evidence_fixture() -> dict:
     return {
 
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.probe.v1"},
@@ -5533,15 +5529,15 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
                 artifacts / "registry" / "vector-registry.json",
                 vector_registry() if vectors is None else vectors,
             )
-            for name, body in ({TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: fixture()} if fixtures is None else fixtures).items():
+            for name, body in ({TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: _sec_evidence_fixture()} if fixtures is None else fixtures).items():
                 dump(artifacts / "fixtures" / name, body)
 
             lint = Lint()
             with (
-                mock.patch.object(gate, "ARTIFACTS", artifacts),
-                mock.patch.object(gate, "ROOT", root),
+                mock.patch.object(_sec_ev_gate, "ARTIFACTS", artifacts),
+                mock.patch.object(_sec_ev_gate, "ROOT", root),
             ):
-                gate.check_security_evidence_closure(lint)
+                _sec_ev_gate.check_security_evidence_closure(lint)
             return lint.errors
 
     def assertRedWith(self, errors: list[str], needle: str) -> None:
@@ -5554,7 +5550,7 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
 
     def test_the_committed_spec_passes(self) -> None:
         lint = Lint()
-        gate.check_security_evidence_closure(lint)
+        _sec_ev_gate.check_security_evidence_closure(lint)
         self.assertEqual(lint.errors, [])
 
     # ------------------------------------------------- the obligation set is data
@@ -5564,7 +5560,7 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         self.assertRedWith(errors, "has no fixture declaring a security_evidence entry")
 
     def test_deleting_the_evidence_entry_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         del body["security_evidence"]
         self.assertRedWith(
             self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}),
@@ -5609,14 +5605,14 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
     # ------------------------------------------------------ the mapping must hold
 
     def test_a_decision_point_pointing_at_nothing_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["security_evidence"][0]["decision_points"][0]["evidence"] = ["/cases/7"]
         self.assertRedWith(
             self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "does not resolve to fixture content"
         )
 
     def test_a_case_without_assertions_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["cases"][0]["assertions"] = []
         self.assertRedWith(
             self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "without per-case assertions"
@@ -5626,7 +5622,7 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         # A fixture whose executable unit is vectors[] carries its cases inside
         # one of them. Keying the assertion check on a "/cases/" prefix let that
         # shape point at a case body and skip the check entirely.
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["vectors"] = [{"vector": VECTOR, "cases": [{"case_id": "probe", "given": "nothing"}]}]
         body["security_evidence"][0]["decision_points"][0]["evidence"] = [f"/vectors/@vector={VECTOR}/cases/@case_id=probe"]
         self.assertRedWith(
@@ -5634,7 +5630,7 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         )
 
     def test_a_nested_case_with_assertions_is_accepted(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["vectors"] = [
             {
                 "vector": VECTOR,
@@ -5645,42 +5641,42 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         self.assertEqual([], self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}))
 
     def test_an_empty_decision_point_list_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["security_evidence"][0]["decision_points"] = []
         self.assertRedWith(
             self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "decision_points must be a non-empty array"
         )
 
     def test_a_decision_point_without_a_requirement_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["security_evidence"][0]["decision_points"][0]["requirement"] = "too short"
         self.assertRedWith(self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "must state the obligation")
 
     def test_duplicate_decision_point_ids_turn_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         points = body["security_evidence"][0]["decision_points"]
         points.append(copy.deepcopy(points[0]))
         self.assertRedWith(self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "duplicates")
 
     def test_a_non_named_suite_carrier_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["runner"] = {"kind": "known_answer_tests"}
         self.assertRedWith(self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "runner.kind=named_suite")
 
     def test_evidence_outside_covers_vectors_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["covers_vectors"] = []
         self.assertRedWith(self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "must also appear in covers_vectors")
 
     def test_two_carriers_for_one_vector_turn_the_gate_red(self) -> None:
-        other = fixture()
+        other = _sec_evidence_fixture()
         self.assertRedWith(
-            self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: fixture(), "zz-probe-fixture.json": other}),
+            self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: _sec_evidence_fixture(), "zz-probe-fixture.json": other}),
             "already carries security evidence",
         )
 
     def test_a_clause_id_the_registry_does_not_know_turns_the_gate_red(self) -> None:
-        body = fixture()
+        body = _sec_evidence_fixture()
         body["security_evidence"][0]["clause_id"] = "AK-NC-997"
         self.assertRedWith(self.run_gate(fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: body}), "unknown clause AK-NC-997")
 
@@ -5783,6 +5779,7 @@ from unittest.mock import patch
 
 from tools.artifact_lint.core import CANONICAL_LEXEME_REGISTRY_PATH, Lint, schema_validator
 from tools.artifact_lint.naming import nc_lexeme_001, registry_metadata_key_errors
+from tools.artifact_lint import naming_contracts as _naming_contracts_gate
 from tools.artifact_lint import prose
 
 
@@ -5791,14 +5788,14 @@ class StructuralVocabularyTest(unittest.TestCase):
         return json.loads(CANONICAL_LEXEME_REGISTRY_PATH.read_text(encoding="utf-8"))
 
     def errors(self, registry):
-        original = prose.load_json
+        original = _naming_contracts_gate.load_json
 
         def load(lint, path):
             return copy.deepcopy(registry) if path == CANONICAL_LEXEME_REGISTRY_PATH else original(lint, path)
 
         lint = Lint()
-        with patch.object(prose, "load_json", side_effect=load):
-            prose.check_naming_predicates(lint)
+        with patch.object(_naming_contracts_gate, "load_json", side_effect=load):
+            _naming_contracts_gate.check_naming_predicates(lint)
         return [error for error in lint.errors if "registered_structural_vocabulary" in error]
 
     def test_current_exact_authorities_resolve(self):

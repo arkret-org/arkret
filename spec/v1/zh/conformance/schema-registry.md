@@ -93,7 +93,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile` 必�
 
 | 名称 | 当前语义 | 允许理由 | 防护参考 |
 | --- | --- | --- | --- |
-| operation id `ak.peer.mimi.strand.command.update.v1` | MIMI interop 命名空间内的标准操作；`room_update` 中的 `room` 术语与上游 MIMI 规范对齐 | 仅在 MIMI interop module 内部使用，不污染 core | `tools/data/registries/forbidden-model-terms.json` 把 `Room` 列为 `interop_module` allowed context |
+| schema `$defs` `mimi-operations.schema.json#/$defs/mimi_room_update_request_body`、`#/$defs/mimi_room_update_response_body`（绑定操作 `ak.peer.mimi.strand.command.update.v1`） | MIMI interop 命名空间内的请求／响应 DTO；`mimi_room_update_*` 中的 `room_update` 术语与上游 MIMI 规范对齐 | 仅在 MIMI interop module 内部使用，不污染 core | `tools/data/registries/forbidden-model-terms.json` 把 `Room` 列为 `interop_module` allowed context |
 | `Room visibility` | 外部 Matrix/MIMI 互通文档中引用的上游术语；Arkret core 必须拆成 discoverability / join rule / history visibility 三轴 | 仅允许在 interop module 中说明外部语义映射，不得作为 Arkret core 字段或 policy 名 | `tools/data/registries/forbidden-model-terms.json` 把 `Room visibility` 列为 `interop_module` allowed context |
 
 新增 interop 命名空间例外必须在此表登记并在对应 schema / registry 内联说明允许理由；不得仅靠口头约定。下游漂移扫描器 SHOULD 把此表作为 interop-only allowlist。

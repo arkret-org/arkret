@@ -1,20 +1,19 @@
 {
-  "description": "Closed named-exemption registry for zh/sync/service-http-binding.md 2.2.2. That section requires every gate-scoped required request input (evidence-shaped or CAS/echo-shaped leaves, and untyped required objects) to have a registered supply source, and every declared FSM state and allowed transition to have a registered write. Rows carry individually adjudicated exceptions in two kinds: request_input rows per operation and json-path prefix, fsm_transition rows per current state family with the waived states and transitions. Structural rules live in the machine gate, not here: this registry only carries individually adjudicated exceptions so that a blanket category can never be smuggled in as a row.",
+  "description": "Closed named-exemption registry for zh/sync/service-http-binding.md 2.2.2. That section requires every gate-scoped required request input (evidence-shaped or CAS/echo-shaped leaves, and untyped required objects) to have a registered supply source, and every declared FSM state and allowed transition to have a registered write. Rows carry individually justified protocol exceptions in two kinds: request_input rows per operation and json-path prefix, and fsm_transition rows per current state family with the waived states and transitions. Structural rules live in the machine gate, not here: this registry only carries individually justified exceptions with a verified normative spec_anchor, and stale or unmatched rows fail closed.",
   "registry_rules": {
     "exemption_id_pattern": "^ak\\.exemption\\.request_material_supply\\.[a-z0-9_]+\\.v[0-9]+$",
     "allowed_kinds": [
       "request_input",
       "fsm_transition"
     ],
+    "allowed_status": [
+      "active"
+    ],
     "allowed_dispositions": [
-      "external_form",
-      "open_finding",
-      "deferred_supply"
+      "external_form"
     ],
     "disposition_semantics": {
-      "external_form": "The field intentionally carries an external standard's own wire form (for example a did:webvh operation object). rationale MUST name the external standard and where its shape is defined. The row is permanent until the carrier design changes.",
-      "open_finding": "A confirmed supply or reachability gap that is not fixed yet. review_anchor MUST point at a tasks/spec-open entry in arkret-work that still exists; when the finding closes the row MUST be deleted in the same change, otherwise the reverse check fails.",
-      "deferred_supply": "The supply surface is adjudicated but its implementation is scheduled for a later wave. review_anchor MUST point at the adjudication record."
+      "external_form": "The field intentionally carries an external standard's native wire form or caller-observed historical coordinate validated directly by the receiving protocol surface. rationale MUST state the external standard or canonical protocol source, and spec_anchor MUST resolve to an existing spec/v1/zh prose file and optional heading."
     },
     "machine_gate": "tools/artifact_lint:request_material_supply + fsm_reachability",
     "prose_binding": "spec/v1/zh/sync/service-http-binding.md#224-请求材料供给闭合normative",
@@ -26,7 +25,7 @@
       "json_path_prefix",
       "disposition",
       "rationale",
-      "review_anchor"
+      "spec_anchor"
     ],
     "row_shape_fsm_transition": [
       "exemption_id",
@@ -37,9 +36,9 @@
       "transitions",
       "disposition",
       "rationale",
-      "review_anchor"
+      "spec_anchor"
     ],
-    "review_anchor_shape": "Relative path from the arkret workspace root plus a heading substring that MUST appear verbatim in that file. Only consulted for open_finding and deferred_supply rows; the gate skips the file check when the workspace root is absent (spec repo checked out alone)."
+    "spec_anchor_shape": "Repository-relative path under spec/v1/zh/ plus an optional #heading-slug anchor that MUST resolve within the specification prose."
   },
   "exemptions": [
     {
@@ -49,8 +48,8 @@
       "operation": "ak.root.identity.did_operation.command.submit.v1",
       "json_path_prefix": "operation",
       "disposition": "external_form",
-      "rationale": "Carries a did:webvh log operation in the DID method's own form, per the b8cfa51a ruling that DID logs cross the wire in method-native shape instead of an arkret envelope. The shape is defined by the did:webvh specification and validated by the method implementation, not by an arkret schema.",
-      "review_anchor": null
+      "rationale": "Carries a did:webvh log operation in the external DID method's native wire shape rather than an Arkret envelope. The object structure is defined by the did:webvh:1.0 specification and verified by the registered DID method adapter.",
+      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
     },
     {
       "exemption_id": "ak.exemption.request_material_supply.gate_register_identity_creation_did_operation.v1",
@@ -59,8 +58,8 @@
       "operation": "ak.gate.account.command.register.v1",
       "json_path_prefix": "identity_creation.principal_registration_anchor.registration_did_operation.operation",
       "disposition": "external_form",
-      "rationale": "Same method-native did:webvh operation carrier as ak.root.identity.did_operation.command.submit.v1, embedded in the webvh_registration branch of registration-time identity creation.",
-      "review_anchor": null
+      "rationale": "Carries the external method-native did:webvh genesis log operation embedded in the webvh_registration branch of registration-time identity creation, verified under the did:webvh:1.0 adapter contract.",
+      "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
       "exemption_id": "ak.exemption.request_material_supply.published_did_register_native_operation.v1",
@@ -69,8 +68,8 @@
       "operation": "ak.gate.account.command.register.v1",
       "json_path_prefix": "published_identity.principal_registration_anchor.registration_did_operation.operation",
       "disposition": "external_form",
-      "rationale": "Carries the original did:webvh log operation in the external method-native wire shape, as defined by did:webvh:1.0 and the complete webvh_registration anchor. The fact owner verifies this primary material and independently checks currentness; it is not an Arkret open payload or a trusted caller conclusion.",
-      "review_anchor": null
+      "rationale": "Carries the original did:webvh log operation in the external method-native wire shape defined by did:webvh:1.0 inside the complete webvh_registration anchor. The receiving authority verifies primary cryptographic material and currentness directly.",
+      "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
       "exemption_id": "ak.exemption.request_material_supply.self_signer_keys_committed_event_ref.v1",
@@ -79,8 +78,8 @@
       "operation": "ak.self.signer_keys.read.resolve.v1",
       "json_path_prefix": "queries[].committed_event_ref",
       "disposition": "external_form",
-      "rationale": "Caller supplies historical committed_event_ref coordinates observed from committed-event scan, account subscribe, or bound self-submission to resolve the historical signing key.",
-      "review_anchor": null
+      "rationale": "Caller supplies historical committed_event_ref coordinates observed from committed-event scan, account stream subscription, or bound self-submission to resolve the historical signing key at that committed coordinate.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-key-directory.md"
     }
   ]
 }

@@ -674,6 +674,775 @@
       },
       "expect_valid": false,
       "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "search_policy_with_search_snippet_valid",
+      "name": "search_policy_with_search_snippet_valid",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/search_policy",
+      "expect_valid": true,
+      "instance": {
+        "enabled_profile_refs": [
+          "ak.profile.search.authorized_plaintext.v1"
+        ],
+        "allowed_service_ids": [
+          "ak:did_core:webvh:z6mkfixturestationexample"
+        ],
+        "data_classes": [
+          "plaintext",
+          "search_snippet"
+        ],
+        "revocation_behavior": "fail_closed"
+      }
+    },
+    {
+      "case_id": "search_policy_rejects_unknown_data_class",
+      "name": "search_policy_rejects_unknown_data_class",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/search_policy",
+      "instance_from": "search_policy_with_search_snippet_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/data_classes",
+          "value": [
+            "message_content"
+          ]
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'message_content' is not one of"
+    },
+    {
+      "case_id": "search_policy_rejects_duplicate_data_class",
+      "name": "search_policy_rejects_duplicate_data_class",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/search_policy",
+      "instance_from": "search_policy_with_search_snippet_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/data_classes",
+          "value": [
+            "search_snippet",
+            "search_snippet"
+          ]
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:has non-unique elements"
+    },
+    {
+      "case_id": "encrypted_index_manifest_canonical_hlc_valid",
+      "name": "encrypted_index_manifest_canonical_hlc_valid",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest",
+      "expect_valid": true,
+      "instance": {
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI"
+        },
+        "index_generation": 7,
+        "shards": [
+          {
+            "shard_key": "0123456789abcdef",
+            "format_name": "local.index.v1",
+            "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "nonce_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+            "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17"
+          }
+        ],
+        "updated_hlc": "000001900000-0000-00000001"
+      }
+    },
+    {
+      "case_id": "encrypted_index_manifest_rejects_malformed_hlc",
+      "name": "encrypted_index_manifest_rejects_malformed_hlc",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest",
+      "instance_from": "encrypted_index_manifest_canonical_hlc_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/updated_hlc",
+          "value": "fixture-1"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'fixture-1' does not match"
+    },
+    {
+      "case_id": "encrypted_index_manifest_rejects_wrong_nonce_length",
+      "name": "encrypted_index_manifest_rejects_wrong_nonce_length",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest",
+      "expect_valid": false,
+      "first_expected_error": "contains:'AAECAwQFBgcICQoL' does not match",
+      "instance": {
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI"
+        },
+        "index_generation": 7,
+        "shards": [
+          {
+            "shard_key": "0123456789abcdef",
+            "format_name": "local.index.v1",
+            "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "nonce_base64url": "AAECAwQFBgcICQoL",
+            "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17"
+          }
+        ],
+        "updated_hlc": "000001900000-0000-00000001"
+      }
+    },
+    {
+      "case_id": "encrypted_index_manifest_rejects_padded_nonce",
+      "name": "encrypted_index_manifest_rejects_padded_nonce",
+      "schema_ref": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest",
+      "expect_valid": false,
+      "first_expected_error": "contains:'AAECAwQFBgcICQoLDA0ODxAREhMUFRY=' does not match",
+      "instance": {
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI"
+        },
+        "index_generation": 7,
+        "shards": [
+          {
+            "shard_key": "0123456789abcdef",
+            "format_name": "local.index.v1",
+            "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "nonce_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRY=",
+            "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17"
+          }
+        ],
+        "updated_hlc": "000001900000-0000-00000001"
+      }
+    },
+    {
+      "case_id": "draft_sync_canonical_hlc_valid",
+      "name": "draft_sync_canonical_hlc_valid",
+      "schema_ref": "schemas/draft-sync.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "target_ref": "ak:strand:AVK8GYTWvWfnkNjO2MMRJaNYukVBNiB0s6v8tdxK1nmu",
+        "kind": "message",
+        "draft_slot": "composer",
+        "content": {
+          "body": "draft body"
+        },
+        "updated_hlc": "000001900000-0001-00000002",
+        "origin_device_id": "ak:device:01964137-0000-7000-8000-000000000001",
+        "retention_expires_at": "2026-12-31T00:00:00.000Z"
+      }
+    },
+    {
+      "case_id": "draft_sync_rejects_uppercase_hlc",
+      "name": "draft_sync_rejects_uppercase_hlc",
+      "schema_ref": "schemas/draft-sync.schema.json",
+      "instance_from": "draft_sync_canonical_hlc_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/updated_hlc",
+          "value": "000001900000-0001-0000000A"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'000001900000-0001-0000000A' does not match"
+    },
+    {
+      "case_id": "personal_productivity_reminder_canonical_hlc_valid",
+      "name": "personal_productivity_reminder_canonical_hlc_valid",
+      "schema_ref": "schemas/personal-productivity.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "kind": "reminder",
+        "target_ref": "ak:message:AVSHhSS_nHM-k8vB4erfnnvnUFbfkHBYoo9gahFWqZQE",
+        "due_at": "2026-12-31T09:00:00.000Z",
+        "updated_hlc": "000001900000-0002-00000003"
+      }
+    },
+    {
+      "case_id": "personal_productivity_rejects_malformed_hlc",
+      "name": "personal_productivity_rejects_malformed_hlc",
+      "schema_ref": "schemas/personal-productivity.schema.json",
+      "instance_from": "personal_productivity_reminder_canonical_hlc_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/updated_hlc",
+          "value": "not-an-hlc"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "portal_strand_create_external_ref_valid",
+      "name": "portal_strand_create_external_ref_valid",
+      "schema_ref": "schemas/event-envelope.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "actor_id": {
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+          },
+          "kind": "account"
+        },
+        "applet_id": "ak:applet:01964137-0000-7000-8000-000000000001",
+        "authorization_ref": "ak:grant:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "external_ref": {
+          "protocol": "slack",
+          "external_instance_id": "T12345",
+          "external_location_id": "C67890"
+        },
+        "created_at": "2026-08-06T00:00:00.000Z",
+        "kind": "ak.strand.create",
+        "payload": {
+          "object": {
+            "created_at": "2026-08-06T00:00:00.000Z",
+            "created_by": {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:z6mkfixture",
+                "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+              },
+              "kind": "account"
+            },
+            "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J",
+            "schema": "ak.schema.strand.v1",
+            "tracks": {
+              "discussion": {
+                "enabled": true
+              }
+            }
+          }
+        },
+        "scope_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
+        },
+        "event_id": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
+        "producer_proof": {
+          "verification_method": "did:web:fixture.example#producer",
+          "created_at": "2026-08-06T00:00:00.000Z",
+          "signature": "q6agZ6btouf1Wxg3R0trqtlYAB4CjZBBo-jmfU0dHFCtB5zq1cIXH4szdKLDq_iezdAaC0wOgxmYpe2GHZ8QBw"
+        }
+      }
+    },
+    {
+      "case_id": "portal_strand_create_external_ref_rejects_missing_location_id",
+      "name": "portal_strand_create_external_ref_rejects_missing_location_id",
+      "schema_ref": "schemas/event-envelope.schema.json",
+      "instance_from": "portal_strand_create_external_ref_valid",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/external_ref/external_location_id"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'external_location_id' is a required property"
+    },
+    {
+      "case_id": "portal_strand_create_external_ref_rejects_undeclared_namespaced_key",
+      "name": "portal_strand_create_external_ref_rejects_undeclared_namespaced_key",
+      "schema_ref": "schemas/event-envelope.schema.json",
+      "instance_from": "portal_strand_create_external_ref_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/external_ref/x_vendor_channel",
+          "value": "general"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'x_vendor_channel' was unexpected"
+    },
+    {
+      "case_id": "message_content_block_text_closed_valid",
+      "name": "message_content_block_text_closed_valid",
+      "schema_ref": "schemas/message.schema.json#/$defs/content_block",
+      "expect_valid": true,
+      "instance": {
+        "kind": "ak.content.text",
+        "body": "Closed inline text block",
+        "format": "markdown",
+        "formatted_body": "**Closed inline text block**"
+      }
+    },
+    {
+      "case_id": "message_content_block_text_rejects_extra_key",
+      "name": "message_content_block_text_rejects_extra_key",
+      "schema_ref": "schemas/message.schema.json#/$defs/content_block",
+      "instance_from": "message_content_block_text_closed_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/x_unexpected_slot",
+          "value": "forbidden-on-known-branch"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'x_unexpected_slot' was unexpected"
+    },
+    {
+      "case_id": "message_content_block_rejects_unregistered_ak_content_kind",
+      "name": "message_content_block_rejects_unregistered_ak_content_kind",
+      "schema_ref": "schemas/message.schema.json#/$defs/content_block",
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas",
+      "instance": {
+        "kind": "ak.content.notice",
+        "body": "Unregistered standard kind"
+      }
+    },
+    {
+      "case_id": "message_content_block_reverse_dns_extension_valid",
+      "name": "message_content_block_reverse_dns_extension_valid",
+      "schema_ref": "schemas/message.schema.json#/$defs/content_block",
+      "expect_valid": true,
+      "instance": {
+        "kind": "org.example.card",
+        "body": "Fallback summary",
+        "x_card_layout": "compact",
+        "org.example.card_id": "card-42"
+      }
+    },
+    {
+      "case_id": "message_content_block_reverse_dns_rejects_unknown_critical_key",
+      "name": "message_content_block_reverse_dns_rejects_unknown_critical_key",
+      "schema_ref": "schemas/message.schema.json#/$defs/content_block",
+      "instance_from": "message_content_block_reverse_dns_extension_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/x_crit_must_understand",
+          "value": true
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'x_crit_must_understand' were unexpected"
+    },
+    {
+      "case_id": "message_metadata_extension_slot_valid",
+      "name": "message_metadata_extension_slot_valid",
+      "schema_ref": "schemas/message.schema.json#/$defs/message_metadata",
+      "expect_valid": true,
+      "instance": {
+        "fields": {
+          "org.example.tag": "release",
+          "x_note": "lossless-jcs"
+        },
+        "x_client_render_hint": "compact"
+      }
+    },
+    {
+      "case_id": "message_metadata_rejects_unknown_critical_key",
+      "name": "message_metadata_rejects_unknown_critical_key",
+      "schema_ref": "schemas/message.schema.json#/$defs/message_metadata",
+      "instance_from": "message_metadata_extension_slot_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/x_crit_gate",
+          "value": true
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'x_crit_gate' does not match any of the regexes"
+    },
+    {
+      "case_id": "message_metadata_fields_rejects_reducer_reserved_key",
+      "name": "message_metadata_fields_rejects_reducer_reserved_key",
+      "schema_ref": "schemas/message.schema.json#/$defs/message_metadata",
+      "instance_from": "message_metadata_extension_slot_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/fields/revision_root_id",
+          "value": "ak:message:AVSHhSS_nHM-k8vB4erfnnvnUFbfkHBYoo9gahFWqZQE"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:should not be valid under"
+    },
+    {
+      "case_id": "message_metadata_rejects_max_properties_overflow",
+      "name": "message_metadata_rejects_max_properties_overflow",
+      "schema_ref": "schemas/message.schema.json#/$defs/message_metadata",
+      "expect_valid": false,
+      "first_expected_error": "contains:has too many properties",
+      "instance": {
+        "x_k00": 0,
+        "x_k01": 1,
+        "x_k02": 2,
+        "x_k03": 3,
+        "x_k04": 4,
+        "x_k05": 5,
+        "x_k06": 6,
+        "x_k07": 7,
+        "x_k08": 8,
+        "x_k09": 9,
+        "x_k10": 10,
+        "x_k11": 11,
+        "x_k12": 12,
+        "x_k13": 13,
+        "x_k14": 14,
+        "x_k15": 15,
+        "x_k16": 16,
+        "x_k17": 17,
+        "x_k18": 18,
+        "x_k19": 19,
+        "x_k20": 20,
+        "x_k21": 21,
+        "x_k22": 22,
+        "x_k23": 23,
+        "x_k24": 24,
+        "x_k25": 25,
+        "x_k26": 26,
+        "x_k27": 27,
+        "x_k28": 28,
+        "x_k29": 29,
+        "x_k30": 30,
+        "x_k31": 31,
+        "x_k32": 32
+      }
+    },
+    {
+      "case_id": "strand_metadata_fields_rejects_reducer_stage_injection",
+      "name": "strand_metadata_fields_rejects_reducer_stage_injection",
+      "schema_ref": "schemas/strand.schema.json#/$defs/strand_metadata",
+      "expect_valid": false,
+      "first_expected_error": "contains:should not be valid under",
+      "instance": {
+        "title": "Payment refactor",
+        "fields": {
+          "stage": "done"
+        }
+      }
+    },
+    {
+      "case_id": "authenticated_signer_evidence_public_key_jwk_okp_ed25519_valid",
+      "name": "authenticated_signer_evidence_public_key_jwk_okp_ed25519_valid",
+      "schema_ref": "schemas/authenticated-signer-resolution-evidence.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "signer_kind": "principal",
+        "subject_id": "ak:did_core:webvh:z6mkfixture",
+        "verification_method": "did:webvh:z6mkfixture:alice.example.net#key-1",
+        "public_key_jwk": {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+        },
+        "authority_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+        "resolved_at": "2026-10-01T00:00:00.000Z"
+      }
+    },
+    {
+      "case_id": "authenticated_signer_evidence_public_key_jwk_rejects_private_d",
+      "name": "authenticated_signer_evidence_public_key_jwk_rejects_private_d",
+      "schema_ref": "schemas/authenticated-signer-resolution-evidence.schema.json",
+      "instance_from": "authenticated_signer_evidence_public_key_jwk_okp_ed25519_valid",
+      "mutations": [
+        {
+          "op": "add",
+          "path": "/public_key_jwk/d",
+          "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "authenticated_signer_evidence_public_key_jwk_rejects_unsupported_curve",
+      "name": "authenticated_signer_evidence_public_key_jwk_rejects_unsupported_curve",
+      "schema_ref": "schemas/authenticated-signer-resolution-evidence.schema.json",
+      "instance_from": "authenticated_signer_evidence_public_key_jwk_okp_ed25519_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/public_key_jwk/crv",
+          "value": "X25519"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "sidecar_exchange_control_close_valid",
+      "name": "sidecar_exchange_control_close_valid",
+      "schema_ref": "schemas/sidecar-exchange-control.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "schema": "ak.schema.sidecar_exchange_control.v1",
+        "exchange_handle": "exch_01964137_0000_7000_8000_000000000001",
+        "request_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "basis_event_ids": [
+          "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq"
+        ],
+        "action": "close",
+        "response_event_ids": []
+      }
+    },
+    {
+      "case_id": "sidecar_exchange_control_rejects_fail_without_reason_code",
+      "name": "sidecar_exchange_control_rejects_fail_without_reason_code",
+      "schema_ref": "schemas/sidecar-exchange-control.schema.json",
+      "instance_from": "sidecar_exchange_control_close_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/action",
+          "value": "fail"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'failure_reason_code' is a required property"
+    },
+    {
+      "case_id": "realm_invite_link_token_valid",
+      "name": "realm_invite_link_token_valid",
+      "schema_ref": "schemas/realm-invite-link-token.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "schema": "ak.schema.realm_invite_link_token.v1",
+        "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J",
+        "realm_invite_link_id": "ak:realm_invite_link:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "secret_seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "authority_locator_hints": [
+          {
+            "service_kind": "station",
+            "service_id": "ak:did_core:web:station.example",
+            "source": "invite"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "realm_invite_link_token_rejects_empty_locator_hints",
+      "name": "realm_invite_link_token_rejects_empty_locator_hints",
+      "schema_ref": "schemas/realm-invite-link-token.schema.json",
+      "instance_from": "realm_invite_link_token_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/authority_locator_hints",
+          "value": []
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:should be non-empty"
+    },
+    {
+      "case_id": "portable_export_archive_valid",
+      "name": "portable_export_archive_valid",
+      "schema_ref": "schemas/portable-export-archive.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "schema": "ak.schema.portable_export_archive.v1",
+        "exported_by_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "exported_at": "2026-10-01T00:00:00.000Z",
+        "scopes": [],
+        "blobs": [
+          {
+            "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17",
+            "size_bytes": 1024,
+            "archive_path": "blobs/AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17.bin"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "portable_export_archive_rejects_traversal_blob_path",
+      "name": "portable_export_archive_rejects_traversal_blob_path",
+      "schema_ref": "schemas/portable-export-archive.schema.json",
+      "expect_valid": false,
+      "first_expected_error": "contains:'../secret.bin' does not match",
+      "instance": {
+        "schema": "ak.schema.portable_export_archive.v1",
+        "exported_by_account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "exported_at": "2026-10-01T00:00:00.000Z",
+        "scopes": [],
+        "blobs": [
+          {
+            "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17",
+            "size_bytes": 1024,
+            "archive_path": "../secret.bin"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "portable_export_archive_local_decrypted_view_rejects_authoritative_true",
+      "name": "portable_export_archive_local_decrypted_view_rejects_authoritative_true",
+      "schema_ref": "schemas/portable-export-archive.schema.json#/$defs/local_decrypted_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:False was expected",
+      "instance": {
+        "authoritative": true,
+        "event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+        "decrypted_content": {
+          "kind": "ak.content.text",
+          "body": "local preview"
+        }
+      }
+    },
+    {
+      "case_id": "service_identity_bundle_valid",
+      "name": "service_identity_bundle_valid",
+      "schema_ref": "schemas/service-identity-bundle.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "schema": "ak.schema.service_identity_bundle.v1",
+        "identity": {
+          "identity": {
+            "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
+            "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
+            "registration_key": {
+              "service_kind": "station",
+              "public_base_url": "https://alice.example.net/"
+            },
+            "signing_key_refs": [
+              "kms:key/signing-1"
+            ],
+            "active_signing_key_ref": "kms:key/signing-1",
+            "control_key_ref": "kms:key/control-1",
+            "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
+            "last_verified_at": "2026-10-01T00:00:00.000Z"
+          },
+          "did_document": {
+            "id": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net"
+          },
+          "registration_receipt": {
+            "registration_receipt_id": "ak:service_registration_receipt:ARLdhgVESvYkuq0RKmUFilmW4S8-E1GS4M3CVO65Gr8J",
+            "registration_key": {
+              "service_kind": "station",
+              "public_base_url": "https://alice.example.net/"
+            },
+            "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
+            "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
+            "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
+            "log_head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "control_key_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "issued_at": "2026-10-01T00:00:00.000Z",
+            "provider_id": "ak:did_core:webvh:z6mkfixtureproviderexample",
+            "proof": {
+              "verification_method": "did:webvh:z6mkfixtureproviderexample:provider.example.net#key-1",
+              "created_at": "2026-10-01T00:00:00.000Z",
+              "signature": "q6agZ6btouf1Wxg3R0trqtlYAB4CjZBBo-jmfU0dHFCtB5zq1cIXH4szdKLDq_iezdAaC0wOgxmYpe2GHZ8QBw"
+            }
+          },
+          "stored_at": "2026-10-01T00:00:00.000Z"
+        },
+        "webvh_history_entries": [
+          {
+            "versionId": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS"
+          }
+        ],
+        "receipt_chains": [
+          {
+            "registration_receipt_id": "ak:service_registration_receipt:ARLdhgVESvYkuq0RKmUFilmW4S8-E1GS4M3CVO65Gr8J",
+            "registration_key": {
+              "service_kind": "station",
+              "public_base_url": "https://alice.example.net/"
+            },
+            "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
+            "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
+            "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
+            "log_head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "control_key_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "issued_at": "2026-10-01T00:00:00.000Z",
+            "provider_id": "ak:did_core:webvh:z6mkfixtureproviderexample",
+            "proof": {
+              "verification_method": "did:webvh:z6mkfixtureproviderexample:provider.example.net#key-1",
+              "created_at": "2026-10-01T00:00:00.000Z",
+              "signature": "q6agZ6btouf1Wxg3R0trqtlYAB4CjZBBo-jmfU0dHFCtB5zq1cIXH4szdKLDq_iezdAaC0wOgxmYpe2GHZ8QBw"
+            }
+          }
+        ],
+        "exported_at": "2026-10-01T00:00:00.000Z"
+      }
+    },
+    {
+      "case_id": "service_identity_bundle_rejects_empty_history_entries",
+      "name": "service_identity_bundle_rejects_empty_history_entries",
+      "schema_ref": "schemas/service-identity-bundle.schema.json",
+      "instance_from": "service_identity_bundle_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/webvh_history_entries",
+          "value": []
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:should be non-empty"
+    },
+    {
+      "case_id": "signal_typing_valid",
+      "name": "signal_typing_valid",
+      "schema_ref": "schemas/signal-typing.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "kind": "ak.typing",
+        "payload_sequence": "1",
+        "target_ref": {
+          "kind": "strand",
+          "strand_id": "ak:strand:AVK8GYTWvWfnkNjO2MMRJaNYukVBNiB0s6v8tdxK1nmu"
+        },
+        "typing": true,
+        "ttl_ms": 5000
+      }
+    },
+    {
+      "case_id": "signal_typing_rejects_excessive_ttl_ms",
+      "name": "signal_typing_rejects_excessive_ttl_ms",
+      "schema_ref": "schemas/signal-typing.schema.json",
+      "instance_from": "signal_typing_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/ttl_ms",
+          "value": 20000
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:20000 is greater than the maximum of 15000"
+    },
+    {
+      "case_id": "synthesis_collab_signal_plaintext_update_valid",
+      "name": "synthesis_collab_signal_plaintext_update_valid",
+      "schema_ref": "schemas/synthesis-collab-signal-plaintext.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "kind": "incremental_update",
+        "strand_id": "ak:strand:AVK8GYTWvWfnkNjO2MMRJaNYukVBNiB0s6v8tdxK1nmu",
+        "base_synthesis_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
+        "payload_sequence": "7",
+        "crdt_format": "yjs_update_v2",
+        "update_base64url": "AAECAwQF"
+      }
+    },
+    {
+      "case_id": "synthesis_collab_signal_plaintext_rejects_unknown_crdt_format",
+      "name": "synthesis_collab_signal_plaintext_rejects_unknown_crdt_format",
+      "schema_ref": "schemas/synthesis-collab-signal-plaintext.schema.json",
+      "instance_from": "synthesis_collab_signal_plaintext_update_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/crdt_format",
+          "value": "automerge_v1"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     }
   ]
 }

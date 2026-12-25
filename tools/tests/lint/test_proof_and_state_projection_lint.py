@@ -1612,7 +1612,7 @@ from pathlib import Path
 TEST_RESULT_EFFECT_OWNERSHIP_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_RESULT_EFFECT_OWNERSHIP_ROOT))
 
-from tools.artifact_lint import bindings as gate
+from tools.artifact_lint import bindings as _effect_ownership_gate
 
 
 def event_row(document: dict, kind: str) -> dict:
@@ -1625,23 +1625,23 @@ def event_row(document: dict, kind: str) -> dict:
 
 class EffectOwnershipTest(unittest.TestCase):
     def _run(self, mutate=None) -> list[str]:
-        original = gate.load_json
-        document = copy.deepcopy(original(gate.Lint(), gate.EFFECT_OWNERSHIP_CONTRACT_REGISTRY))
+        original = _effect_ownership_gate.load_json
+        document = copy.deepcopy(original(_effect_ownership_gate.Lint(), _effect_ownership_gate.EFFECT_OWNERSHIP_CONTRACT_REGISTRY))
         if mutate is not None:
             mutate(document)
 
         def load_json(lint, path):  # type: ignore[no-untyped-def]
-            if Path(path).resolve() == gate.EFFECT_OWNERSHIP_CONTRACT_REGISTRY.resolve():
+            if Path(path).resolve() == _effect_ownership_gate.EFFECT_OWNERSHIP_CONTRACT_REGISTRY.resolve():
                 return document
             return original(lint, path)
 
-        gate.load_json = load_json
+        _effect_ownership_gate.load_json = load_json
         try:
-            lint = gate.Lint()
-            gate.check_effect_ownership(lint)
+            lint = _effect_ownership_gate.Lint()
+            _effect_ownership_gate.check_effect_ownership(lint)
             return lint.errors
         finally:
-            gate.load_json = original
+            _effect_ownership_gate.load_json = original
 
     def _new_errors(self, mutate) -> list[str]:
         return sorted(set(self._run(mutate)) - set(self._run()))
@@ -2521,7 +2521,7 @@ from pathlib import Path
 TEST_TYPED_CURRENT_KEY_DERIVATIONS_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_TYPED_CURRENT_KEY_DERIVATIONS_ROOT))
 
-from tools.artifact_lint import foundation as gate
+from tools.artifact_lint import foundation as _typed_key_gate
 
 TEST_TYPED_CURRENT_KEY_DERIVATIONS_REGISTRY = TEST_TYPED_CURRENT_KEY_DERIVATIONS_ROOT / "spec/v1/artifacts/registry/contract-registry.json"
 
@@ -2533,15 +2533,15 @@ def test_typed_current_key_derivations_registry() -> dict:
 def test_typed_current_key_derivations_errors_for(mutate) -> list[str]:
     document = copy.deepcopy(test_typed_current_key_derivations_registry())
     mutate(document)
-    lint = gate.Lint()
-    gate._check_typed_current_key_derivations(lint, document)
+    lint = _typed_key_gate.Lint()
+    _typed_key_gate._check_typed_current_key_derivations(lint, document)
     return lint.errors
 
 
 class TypedCurrentKeyDerivationsTest(unittest.TestCase):
     def test_live_registry_is_closed_and_recomputable(self) -> None:
-        lint = gate.Lint()
-        gate._check_typed_current_key_derivations(lint, test_typed_current_key_derivations_registry())
+        lint = _typed_key_gate.Lint()
+        _typed_key_gate._check_typed_current_key_derivations(lint, test_typed_current_key_derivations_registry())
         self.assertEqual(lint.errors, [])
 
     def test_a_family_row_cannot_be_removed(self) -> None:

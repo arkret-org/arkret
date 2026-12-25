@@ -22,7 +22,7 @@
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "hlc": {
-      "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
+      "$ref": "./time.schema.json#/$defs/hlc"
     },
     "target_ref": {
       "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"

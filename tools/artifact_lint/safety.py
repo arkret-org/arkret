@@ -930,7 +930,7 @@ def check_exporter_label_registry(lint: Lint) -> None:
 
     Each label is a wire-breaking key-derivation domain separation parameter;
     the registry is the single source of truth for label string, Context field
-    shape, output length, applicable profiles, and grandfathering.
+    shape, output length, and applicable profiles.
     """
     path = ARTIFACTS / "registry" / "exporter-label-registry.json"
     data = load_json(lint, path)
@@ -943,7 +943,7 @@ def check_exporter_label_registry(lint: Lint) -> None:
         return
     from .blob_content_key import check as check_blob_content_key
     check_blob_content_key(lint, data)
-    required = {"label", "context_fields", "output_bytes", "applies_to_profiles", "grandfathered"}
+    required = {"label", "context_fields", "output_bytes", "applies_to_profiles"}
     seen: set[str] = set()
     for index, entry in enumerate(labels):
         if not isinstance(entry, dict):

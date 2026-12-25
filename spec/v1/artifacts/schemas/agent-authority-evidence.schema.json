@@ -200,7 +200,7 @@
     },
     "agent_key_state_witness": {
       "type": "object",
-      "description": "Reference to the signed StreamCommit in state.commits plus the closed agent_key current state it covers. v1 has no state_root, leaf digest, index, count or Merkle inclusion proof: the Commit itself in state.commits is the commitment.",
+      "description": "Reference to the signed StreamCommit in state.commits plus the closed agent_key current state it covers. The signed StreamCommit in state.commits is the sole commitment; separate root digests, leaf digests, positional indices, counts or Merkle inclusion proofs are forbidden.",
       "required": [
         "commit_id",
         "current_state"

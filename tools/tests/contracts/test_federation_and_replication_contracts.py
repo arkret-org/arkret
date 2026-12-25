@@ -35,13 +35,11 @@ from tools.artifact_lint.core import parse_json_file, read_text as cached_read_t
 def test_asserted_result_family_gate_errors_for(
     payload_schema: str | None = None,
     families: list[str] | None = None,
-    ledger: str | None = None,
     artifact_overrides: dict[Path, str] | None = None,
 ) -> list[str]:
     """Run the gate against substituted sources."""
     lint = gate.Lint()
     original_read = Path.read_text
-    original_is_file = Path.is_file
     original_families = gate._registered_state_families
     original_sources = gate._asserted_state_family_sources
     overrides = dict(artifact_overrides or {})
@@ -52,21 +50,13 @@ def test_asserted_result_family_gate_errors_for(
     def read_text(self, *args, **kwargs):  # type: ignore[no-untyped-def]
         if self in overrides:
             return overrides[self]
-        if ledger is not None and self == gate.ASSERTED_FAMILY_EXEMPTIONS:
-            return ledger
         return original_read(self, *args, **kwargs)
-
-    def is_file(self):  # type: ignore[no-untyped-def]
-        if ledger is not None and self == gate.ASSERTED_FAMILY_EXEMPTIONS:
-            return True
-        return original_is_file(self)
 
     # load_json memoises per path, so a substituted document would otherwise
     # outlive its own test and be read back as if it were the live tree.
     parse_json_file.cache_clear()
     cached_read_text.cache_clear()
     Path.read_text = read_text  # type: ignore[method-assign]
-    Path.is_file = is_file  # type: ignore[method-assign]
     if overrides:
         gate._asserted_state_family_sources = lambda: sorted(overrides)  # type: ignore[assignment]
     if families is not None:
@@ -75,7 +65,6 @@ def test_asserted_result_family_gate_errors_for(
         gate.check_asserted_state_families_are_registered(lint)
     finally:
         Path.read_text = original_read  # type: ignore[method-assign]
-        Path.is_file = original_is_file  # type: ignore[method-assign]
         gate._registered_state_families = original_families  # type: ignore[assignment]
         gate._asserted_state_family_sources = original_sources  # type: ignore[assignment]
         parse_json_file.cache_clear()
@@ -93,7 +82,6 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
         reported = test_asserted_result_family_gate_errors_for(
             payload_schema='{"d": "x_id is the never_registered current state subject."}',
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertTrue(
             any("never_registered" in error for error in reported), reported
@@ -103,72 +91,20 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
         reported = test_asserted_result_family_gate_errors_for(
             payload_schema='{"d": "Writes the realm_profile current state."}',
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertEqual(reported, [])
 
-    def test_a_ledgered_family_is_accepted(self) -> None:
-        reported = test_asserted_result_family_gate_errors_for(
-            payload_schema='{"d": "Writes the deferred_family current state."}',
-            families=["realm_profile"],
-            ledger=json.dumps(
-                {
-                    "unregistered_families": [
-                        {"state_family": "deferred_family", "reason": "why"}
-                    ]
-                }
-            ),
+    def test_exemption_ledger_is_retired_and_unconditional(self) -> None:
+        self.assertFalse(
+            (TEST_ASSERTED_RESULT_FAMILY_GATE_ROOT / "tools/data/exemptions/asserted-result-family-exemptions.json").exists()
         )
-        self.assertEqual(reported, [])
-
-    def test_registered_family_cannot_have_an_exemption(self) -> None:
-        """A listed family that acquires a registration is itself an error, so
-        the ledger cannot quietly outlive the gap it recorded."""
-        reported = test_asserted_result_family_gate_errors_for(
-            payload_schema='{"d": "Writes the deferred_family current state."}',
-            families=["deferred_family"],
-            ledger=json.dumps(
-                {
-                    "unregistered_families": [
-                        {"state_family": "deferred_family", "reason": "why"}
-                    ]
-                }
-            ),
-        )
-        self.assertTrue(any("remove the exemption" in e for e in reported), reported)
-
-    def test_exemption_requires_an_asserted_family(self) -> None:
-        reported = test_asserted_result_family_gate_errors_for(
-            payload_schema='{"d": "no claim here"}',
-            families=["realm_profile"],
-            ledger=json.dumps(
-                {
-                    "unregistered_families": [
-                        {"state_family": "deferred_family", "reason": "why"}
-                    ]
-                }
-            ),
-        )
-        self.assertTrue(any("no description asserts it" in e for e in reported), reported)
-
-    def test_a_ledger_entry_without_a_reason_is_reported(self) -> None:
-        """An exemption with no stated reason is how a ratchet turns into a
-        dumping ground."""
-        reported = test_asserted_result_family_gate_errors_for(
-            payload_schema='{"d": "Writes the deferred_family current state."}',
-            families=["realm_profile"],
-            ledger=json.dumps(
-                {"unregistered_families": [{"state_family": "deferred_family"}]}
-            ),
-        )
-        self.assertTrue(any("must state a reason" in e for e in reported), reported)
+        self.assertFalse(hasattr(gate, "ASSERTED_FAMILY_EXEMPTIONS"))
 
     def test_single_word_assignment_claims_are_reported(self) -> None:
         """A role noun plus ``stable`` is an assignment, not ordinary prose."""
         reported = test_asserted_result_family_gate_errors_for(
             payload_schema='{"d": "policy_id is the stable policy current state subject."}',
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertTrue(any("'policy'" in error for error in reported), reported)
 
@@ -178,7 +114,6 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
                 ERROR_CODE_REGISTRY: '{"d": "The stable phantom current state family."}'
             },
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertTrue(any("'phantom'" in error for error in reported), reported)
 
@@ -188,7 +123,6 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
                 '{"d": "A refusal does not produce never_registered current state state."}'
             ),
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertEqual(reported, [])
 
@@ -201,17 +135,8 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
                 generated: '{"d": "Writes generated_split current state state."}',
             },
             families=["realm_profile"],
-            ledger='{"unregistered_families": []}',
         )
         self.assertTrue(any("generated_split" in error for error in reported), reported)
-
-    def test_the_live_ledger_entries_each_state_a_reason(self) -> None:
-        document = json.loads(
-            gate.ASSERTED_FAMILY_EXEMPTIONS.read_text(encoding="utf-8")
-        )
-        for entry in document["unregistered_families"]:
-            self.assertTrue(entry.get("state_family"), entry)
-            self.assertGreater(len(entry.get("reason", "")), 80, entry)
 
 
 # --- Suite section: test_asserted_result_family_surface_mutations ---
@@ -247,17 +172,14 @@ class AssertedStateFamilySurfaceMutationTest(unittest.TestCase):
         original_sources = gate._asserted_state_family_sources
         original_families = gate._registered_state_families
         original_is_file = Path.is_file
-        ledger = json.dumps({"unregistered_families": []})
 
         def read_text(path, *args, **kwargs):  # type: ignore[no-untyped-def]
             if path in documents:
                 return documents[path]
-            if path == gate.ASSERTED_FAMILY_EXEMPTIONS:
-                return ledger
             return original_read(path, *args, **kwargs)
 
         def is_file(path):  # type: ignore[no-untyped-def]
-            if path in documents or path == gate.ASSERTED_FAMILY_EXEMPTIONS:
+            if path in documents:
                 return True
             return original_is_file(path)
 
@@ -684,16 +606,16 @@ from referencing import Registry, Resource
 
 TEST_EXACT_CURRENT_STATE_READ_ROOT = Path(__file__).resolve().parents[3]
 TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS = TEST_EXACT_CURRENT_STATE_READ_ROOT / "spec" / "v1" / "artifacts"
-SCHEMA = TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "schemas" / "exact-current-state-read.schema.json"
-FIXTURE = TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "fixtures" / "exact-current-state-read-fixture.json"
+_EXACT_READ_SCHEMA = TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "schemas" / "exact-current-state-read.schema.json"
+_EXACT_READ_FIXTURE = TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "fixtures" / "exact-current-state-read-fixture.json"
 TEST_EXACT_CURRENT_STATE_READ_REGISTRY = TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "registry" / "contract-registry.json"
 
 
 class ExactCurrentStateReadTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        cls.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        cls.schema = json.loads(_EXACT_READ_SCHEMA.read_text(encoding="utf-8"))
+        cls.fixture = json.loads(_EXACT_READ_FIXTURE.read_text(encoding="utf-8"))
         cls.registry = json.loads(TEST_EXACT_CURRENT_STATE_READ_REGISTRY.read_text(encoding="utf-8"))
         cls.schema_store = {}
         for path in (TEST_EXACT_CURRENT_STATE_READ_ARTIFACTS / "schemas").glob("*.json"):
@@ -907,9 +829,9 @@ TEST_FSM_TRANSITION_CONTRACT_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_FSM_TRANSITION_CONTRACT_GATE_ROOT))
 
 from tools.artifact_lint import proof_context_schemas as write_gate
-from tools.artifact_lint import schemas as gate
+from tools.artifact_lint import schemas as _fsm_schemas_gate
 
-TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY = gate.ARTIFACTS / "registry" / "contract-registry.json"
+TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY = _fsm_schemas_gate.ARTIFACTS / "registry" / "contract-registry.json"
 FSM_FAMILIES = (
     "agent_status",
     "call_recording_state",
@@ -935,23 +857,23 @@ def test_fsm_transition_contract_gate_write_of(registry: dict, kind: str, family
 
 class FsmTransitionContractGateTest(unittest.TestCase):
     def _run(self, mutate=None) -> list[str]:
-        original_load_json = gate.load_json
+        original_load_json = _fsm_schemas_gate.load_json
         documents = {}
         if mutate is not None:
-            document = copy.deepcopy(original_load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY))
+            document = copy.deepcopy(original_load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY))
             mutate(document)
             documents[TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY.resolve()] = document
 
         def load_json_with_mutation(lint, path):
             return documents.get(path.resolve(), original_load_json(lint, path))
 
-        gate.load_json = load_json_with_mutation
+        _fsm_schemas_gate.load_json = load_json_with_mutation
         try:
-            lint = gate.Lint()
-            gate.check_fsm_state_reachability(lint)
+            lint = _fsm_schemas_gate.Lint()
+            _fsm_schemas_gate.check_fsm_state_reachability(lint)
             return lint.errors
         finally:
-            gate.load_json = original_load_json
+            _fsm_schemas_gate.load_json = original_load_json
 
     def _newly_reported(self, mutate) -> list[str]:
         baseline = set(self._run())
@@ -965,7 +887,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
         self.assertEqual(self._run(), [])
 
     def test_every_transition_write_has_a_declared_machine(self) -> None:
-        registry = gate.load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
+        registry = _fsm_schemas_gate.load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
         contracts = registry["event_kind_registry"]["transition_contracts"]
         written: set[str] = set()
         for row in registry["event_kind_registry"]["event_kinds"]:
@@ -977,7 +899,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
 
     def test_no_fsm_family_is_written_by_a_whole_value_projection(self) -> None:
         """The defect this gate was blind to for the whole clean break."""
-        registry = gate.load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
+        registry = _fsm_schemas_gate.load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
         contracts = registry["event_kind_registry"]["transition_contracts"]
         offenders = [
             (row["event_kind"], write["state_family"])
@@ -991,7 +913,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
     def test_the_agent_lifecycle_kinds_carry_the_edges_the_table_declares(self) -> None:
         """`account-lifecycle.md` section 9.1 is a four-edge table; before this
         batch three of the four edges had no registered writer at all."""
-        registry = gate.load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
+        registry = _fsm_schemas_gate.load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
         edges = {
             ("ak.agent.pause", "paused"),
             ("ak.agent.resume", "active"),
@@ -1239,23 +1161,23 @@ class FsmTemplateIdiomTest(unittest.TestCase):
     """
 
     def _run(self, mutate=None) -> list[str]:
-        original_load_json = gate.load_json
+        original_load_json = _fsm_schemas_gate.load_json
         documents = {}
         if mutate is not None:
-            document = copy.deepcopy(original_load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY))
+            document = copy.deepcopy(original_load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY))
             mutate(document)
             documents[TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY.resolve()] = document
 
         def load_json_with_mutation(lint, path):
             return documents.get(path.resolve(), original_load_json(lint, path))
 
-        gate.load_json = load_json_with_mutation
+        _fsm_schemas_gate.load_json = load_json_with_mutation
         try:
-            lint = gate.Lint()
-            gate.check_fsm_state_reachability(lint)
+            lint = _fsm_schemas_gate.Lint()
+            _fsm_schemas_gate.check_fsm_state_reachability(lint)
             return lint.errors
         finally:
-            gate.load_json = original_load_json
+            _fsm_schemas_gate.load_json = original_load_json
 
     def _newly_reported(self, mutate) -> list[str]:
         baseline = set(self._run())
@@ -1282,7 +1204,7 @@ class FsmTemplateIdiomTest(unittest.TestCase):
     def test_the_live_registry_declares_no_template(self) -> None:
         """Pinned on purpose. An absent block is the correct state, and if one
         appears these tests stop describing the gate's real input."""
-        registry = gate.load_json(gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
+        registry = _fsm_schemas_gate.load_json(_fsm_schemas_gate.Lint(), TEST_FSM_TRANSITION_CONTRACT_GATE_CONTRACT_REGISTRY)
         self.assertNotIn(
             "transition_templates", registry["event_kind_registry"]
         )
@@ -2038,59 +1960,57 @@ import json
 import unittest
 
 from tools.artifact_lint.core import ARTIFACTS, Lint
-from tools.artifact_lint.peer_watch_current import (
-    CONTRACT, FIXTURE, PEER, case_input, check_peer_watch_current, contract_errors, evaluate_read,
-)
+from tools.artifact_lint import peer_watch_current as _pwc
 
 
 class PeerWatchCurrentTest(unittest.TestCase):
     def setUp(self):
-        self.catalog = json.loads(CONTRACT.read_text(encoding="utf-8"))
-        self.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        self.catalog = json.loads(_pwc.CONTRACT.read_text(encoding="utf-8"))
+        self.fixture = json.loads(_pwc.FIXTURE.read_text(encoding="utf-8"))
 
     def test_canonical_contract_and_all_schema_vectors(self):
         lint = Lint()
-        check_peer_watch_current(lint)
+        _pwc.check_peer_watch_current(lint)
         self.assertEqual([], lint.errors)
 
     def test_missing_operation_rejected(self):
-        self.catalog["operation_registry"]["operations"] = [row for row in self.catalog["operation_registry"]["operations"] if row["operation"] != PEER]
-        self.assertTrue(contract_errors(self.catalog, self.fixture))
+        self.catalog["operation_registry"]["operations"] = [row for row in self.catalog["operation_registry"]["operations"] if row["operation"] != _pwc.PEER]
+        self.assertTrue(_pwc.contract_errors(self.catalog, self.fixture))
 
     def test_signature_removal_rejected(self):
-        peer = next(row for row in self.catalog["operation_registry"]["operations"] if row["operation"] == PEER)
+        peer = next(row for row in self.catalog["operation_registry"]["operations"] if row["operation"] == _pwc.PEER)
         peer.pop("auth_requirements")
-        self.assertTrue(contract_errors(self.catalog, self.fixture))
+        self.assertTrue(_pwc.contract_errors(self.catalog, self.fixture))
 
     def test_shared_dto_and_budget_mutations_rejected(self):
         for field, value in [("request_schema_ref", "schemas/exact-current-state-read.schema.json"), ("response_schema_ref", "schemas/realm-state-snapshot.schema.json"), ("max_canonical_body_bytes", 32768)]:
             catalog = copy.deepcopy(self.catalog)
-            peer = next(row for row in catalog["operation_registry"]["operations"] if row["operation"] == PEER)
+            peer = next(row for row in catalog["operation_registry"]["operations"] if row["operation"] == _pwc.PEER)
             peer[field] = value
-            self.assertTrue(contract_errors(catalog, self.fixture), field)
+            self.assertTrue(_pwc.contract_errors(catalog, self.fixture), field)
 
     def test_missing_required_evidence_case_rejected(self):
         self.fixture["cross_station_cases"] = [case for case in self.fixture["cross_station_cases"] if case["name"] != "handoff_omitted_clear_row_fails_closed"]
-        self.assertTrue(contract_errors(self.catalog, self.fixture))
+        self.assertTrue(_pwc.contract_errors(self.catalog, self.fixture))
 
     def test_wrong_negative_verdict_cannot_be_blessed(self):
         for name in ["snapshot_omission_does_not_prove_never_written", "others_author_write_prevents_never_written", "handoff_late_response_is_discarded", "same_principal_other_station_is_private_cell"]:
             fixture = copy.deepcopy(self.fixture)
             next(case for case in fixture["cross_station_cases"] if case["name"] == name)["expected"] = "never_written"
-            self.assertTrue(contract_errors(self.catalog, fixture), name)
+            self.assertTrue(_pwc.contract_errors(self.catalog, fixture), name)
 
     def test_known_response_faults_have_concrete_wrong_bindings(self):
         for name in ["realm", "selector", "generation", "revision"]:
             case = next(case for case in self.fixture["cross_station_cases"] if case["name"] == "wrong_response_" + name + "_rejected")
-            value = case_input(self.fixture, case)
-            self.assertEqual("revision_unavailable", evaluate_read(value), name)
+            value = _pwc.case_input(self.fixture, case)
+            self.assertEqual("revision_unavailable", _pwc.evaluate_read(value), name)
             clean = copy.deepcopy(value["confirmed_response"])
             value["response"] = clean
-            self.assertIn(evaluate_read(value), {"present", "never_written"}, name)
+            self.assertIn(_pwc.evaluate_read(value), {"present", "never_written"}, name)
 
     def test_cas_mutation_rejected(self):
         next(case for case in self.fixture["submit_cas_cases"] if case["name"] == "written_clear_omission_rejected")["expected"] = "accepted"
-        self.assertTrue(contract_errors(self.catalog, self.fixture))
+        self.assertTrue(_pwc.contract_errors(self.catalog, self.fixture))
 
 
 # --- Suite section: test_reducer_managed_owner_gate ---
@@ -2112,10 +2032,10 @@ from pathlib import Path
 TEST_REDUCER_MANAGED_OWNER_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_REDUCER_MANAGED_OWNER_GATE_ROOT))
 
-from tools.artifact_lint import schemas as gate
+from tools.artifact_lint import schemas as _rmp_schemas_gate
 
-TEST_REDUCER_MANAGED_OWNER_GATE_REGISTRY = gate.REDUCER_MANAGED_REGISTRY_PATH
-FAMILIES = gate.CURRENT_RESULT_REGISTRY_PATH
+TEST_REDUCER_MANAGED_OWNER_GATE_REGISTRY = _rmp_schemas_gate.REDUCER_MANAGED_REGISTRY_PATH
+FAMILIES = _rmp_schemas_gate.CURRENT_RESULT_REGISTRY_PATH
 def object_of(registry: dict, kind: str) -> dict:
     for row in registry["objects"]:
         if row["object_kind"] == kind:
@@ -2132,23 +2052,23 @@ def path_row(registry: dict, kind: str, path: str) -> dict:
 
 class ReducerManagedOwnerGateTest(unittest.TestCase):
     def _run(self, mutations: dict | None = None) -> list[str]:
-        original_load_json = gate.load_json
+        original_load_json = _rmp_schemas_gate.load_json
         documents = {}
         for path, mutate in (mutations or {}).items():
-            document = copy.deepcopy(original_load_json(gate.Lint(), path))
+            document = copy.deepcopy(original_load_json(_rmp_schemas_gate.Lint(), path))
             mutate(document)
             documents[path.resolve()] = document
 
         def load_json_with_mutation(lint, path):
             return documents.get(path.resolve(), original_load_json(lint, path))
 
-        gate.load_json = load_json_with_mutation
+        _rmp_schemas_gate.load_json = load_json_with_mutation
         try:
-            lint = gate.Lint()
-            gate.check_reducer_managed_path_registry(lint)
+            lint = _rmp_schemas_gate.Lint()
+            _rmp_schemas_gate.check_reducer_managed_path_registry(lint)
             return lint.errors
         finally:
-            gate.load_json = original_load_json
+            _rmp_schemas_gate.load_json = original_load_json
 
     def _newly_reported(self, mutations: dict) -> list[str]:
         baseline = set(self._run())
@@ -2463,10 +2383,10 @@ from pathlib import Path
 TEST_RESULT_SELECTOR_ENDPOINT_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_RESULT_SELECTOR_ENDPOINT_GATE_ROOT))
 
-from tools.artifact_lint import schemas as gate
+from tools.artifact_lint import schemas as _sel_schemas_gate
 
-TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY = gate.ARTIFACTS / "registry" / "event-kind-registry.json"
-ENVELOPE_SCHEMA = gate.ARTIFACTS / "schemas" / "event-envelope.schema.json"
+TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY = _sel_schemas_gate.ARTIFACTS / "registry" / "event-kind-registry.json"
+ENVELOPE_SCHEMA = _sel_schemas_gate.ARTIFACTS / "schemas" / "event-envelope.schema.json"
 
 CAPTURE_ROWS = {
     "call_recording_state": "payload.recording_transition.recording_id",
@@ -2492,11 +2412,11 @@ def test_result_selector_endpoint_gate_write_of(registry: dict, kind: str, famil
 
 class StateSelectorEndpointGateTest(unittest.TestCase):
     def _run(self, mutate=None) -> list[str]:
-        original_load_json = gate.load_json
+        original_load_json = _sel_schemas_gate.load_json
         documents = {}
         if mutate is not None:
             document = copy.deepcopy(
-                original_load_json(gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
+                original_load_json(_sel_schemas_gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
             )
             mutate(document)
             documents[TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY.resolve()] = document
@@ -2504,14 +2424,14 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
         def load_json_with_mutation(lint, path):
             return documents.get(path.resolve(), original_load_json(lint, path))
 
-        gate.load_json = load_json_with_mutation
+        _sel_schemas_gate.load_json = load_json_with_mutation
         try:
-            lint = gate.Lint()
+            lint = _sel_schemas_gate.Lint()
             envelope = load_json_with_mutation(lint, ENVELOPE_SCHEMA)
-            gate.check_composite_subject_terminal_types(lint, ENVELOPE_SCHEMA, envelope)
+            _sel_schemas_gate.check_composite_subject_terminal_types(lint, ENVELOPE_SCHEMA, envelope)
             return lint.errors
         finally:
-            gate.load_json = original_load_json
+            _sel_schemas_gate.load_json = original_load_json
 
     def _newly_reported(self, mutate) -> list[str]:
         baseline = set(self._run())
@@ -2527,7 +2447,7 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
     def test_the_capture_rows_key_on_the_per_transition_segment_id(self) -> None:
         """The defect the port caught. `call_state_payload` has no top-level
         `recording_id`; each transition object carries its own."""
-        registry = gate.load_json(gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
+        registry = _sel_schemas_gate.load_json(_sel_schemas_gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
         for family, expected in CAPTURE_ROWS.items():
             write = test_result_selector_endpoint_gate_write_of(registry, "ak.call.state", family)
             self.assertEqual(
@@ -2540,7 +2460,7 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
         """`ak.call.recording.start` is the counterpart: its payload declares
         `recording_id` at the top level, and section 4.2 requires both sides to
         derive the same key."""
-        registry = gate.load_json(gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
+        registry = _sel_schemas_gate.load_json(_sel_schemas_gate.Lint(), TEST_RESULT_SELECTOR_ENDPOINT_GATE_EVENT_KIND_REGISTRY)
         for family in ("call_recording_state", "call_transcript_state"):
             write = test_result_selector_endpoint_gate_write_of(registry, "ak.call.recording.start", family)
             self.assertEqual(
@@ -3642,7 +3562,7 @@ import unittest
 from jsonschema.exceptions import ValidationError
 
 from tools.artifact_lint import identity_and_authz as agent_session_content
-from tools.artifact_lint.collaboration_and_mls import ARTIFACTS, schema_validator, verify_detached
+from tools.artifact_lint.collaboration_and_mls import ARTIFACTS, verify_detached
 from tools.generators.generate_reaction_current_fixture import sign_snapshot, typed_id
 from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, make_signature, public_key
 

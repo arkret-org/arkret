@@ -1,21 +1,42 @@
 # 协议工具分层与入口
 
-`tools/` 顶层只保留 5 个根文件（`__init__.py`、`README.md`、`requirements.txt`、`release_gate.py`、`artifact_pipeline.py`）与 6 个职责子目录：
+`tools/` 顶层只保留 5 个根文件（`__init__.py`、`README.md`、`requirements.txt`、`release_gate.py`、`artifact_pipeline.py`）与 7 个职责子目录：
 
 - `pipeline/`：派生投影、同步、规范摘要刷新与发布清单加载核心模块。
 - `artifact_lint/`：机器工件与规范正文（`prose_lint.py`）结构／语义检查包。
-- `checks/`：独立契约不变量、密码学 KAT 与流水线注册的正式检查套件（`check_*.py`）。
+- `checks/`：独立契约不变量、密码学 KAT、形式模型门禁与流水线注册的正式检查套件（`check_*.py`）。
+- `formal/`：有界状态空间安全探索与 Tarjan 强连通分量公平活性搜索模型（共 12 个模块）。
 - `generators/`：确定性 KAT 夹具／声明生成器与共享原像库（`lib/`）。
 - `data/`：统一收口全部工具侧 JSON 规则、台账、锁与豁免配置（`naming/`、`registries/`、`exemptions/`）。
 - `tests/`：全部工具自测与契约负例回归（`pipeline/`、`lint/`、`contracts/`），仅由严格模式发现执行，避免与默认流水线重复。
 
 ## 常用验证入口
 
-- 默认发布门禁：`python tools/release_gate.py`（执行 `artifact_pipeline.py check` 与站点 `crossref`）。
-- 严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况并运行工具单测。
+- 默认发布门禁：`python tools/release_gate.py`（执行 `artifact_pipeline.py check`、`check_formal_models` 与站点 `crossref`）。
+- 严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况、有界形式模型并运行工具单测。
+- 有界形式模型门禁：`python -B -m tools.checks.check_formal_models`。
 - 命名覆盖检查：`python -m tools.checks.check_naming_coverage --require-full`。
 - 确定性生成检查：`python -m tools.checks.check_artifact_determinism`。
 - 工件生成：`python tools/artifact_pipeline.py generate`。
+
+## 有界形式模型追溯表（`tools/formal/`）
+
+`tools/formal/` 中的模型仅在声明的有限状态边界内验证离散状态转移安全性与弱／强公平活性，**不替代密码学原语安全性证明、生产数据库事务隔离或跨机器网络实测**。默认与严格发布门禁统一通过 `python -B -m tools.checks.check_formal_models` 执行全部 12 个模块：
+
+| 模块文件 | 对应规范章节 | 验证的不变量（`AK-INV-*` / `B*`） | 有限状态边界 | 测试与门禁入口 | 未覆盖的实现与密码学范围 |
+| --- | --- | --- | --- | --- | --- |
+| `formal/fairness.py` | 通用有界模型检验内核（支撑 `sync/`、`authz/`、`identity/` 状态机活性） | `AK-INV-003`、`B3`（安全死锁／不变量反例 `FiniteFailureTrace` 与弱／强公平套索 `FairLassoTrace` 独立可复算） | `SEARCH_LIMIT = 50,000` 状态；微图暴力真值核对上界 `\|V\| <= 6, \|E\| <= 12` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_endpoint_auth::FairnessTests` | 仅检验给定有限迁移图，不验证无限队列、真实时钟调度或底层 I/O 公平性 |
+| `formal/agent_ceiling.py` | `zh/authz/owned-agent-authority.md` §3–§5；`zh/sync/authority-commit-log.md` §8 | `AK-INV-002`、`AK-INV-005`、`B2`（请求绑定单胜者审批锁、直接确认与请求审批隔离、过期封口不可覆盖、`G0 -> G1` 交接后必读回终态才关闭待办、4 类意图分派与未授权 404 不泄露） | 2 台竞争审批设备 `A/B`、离散时间步 `now in 0..3`、2 代治理世代 `G0/G1` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不验证 Ed25519 签名字节、HTTP DPoP 传输绑定或数据库锁超时参数 |
+| `formal/authority.py` | `zh/identity/recovery-and- lifecycle`（恢复会话）、`zh/sync/authority-commit-log.md`（Realm 交接）、`zh/authz/capabilities.md`（授权深度）、`zh/social/contacts-and-direct.md`（并发联系人创世）、`zh/crypto-media/mls-keypackage-claim.md` | `AK-INV-002`、`AK-INV-005`、`B2`（恢复法定人数与世代单调递增、交接冻结前写隔离与双签摘要校验、委托链子集收敛与祖先撤销传播、双向并发请求按无符号 JCS ActorId 唯一决胜、KeyPackage 认领单归属与持久化后消费） | 恢复 `quorum in {1, 2}`、`generation <= 2`；交接 `generation <= 2, head <= 2`；委托深度 `<= 4`、3 类资源选择器；KeyPackage 2 个调用方 `A/B` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_collaboration_and_object_contracts::BoundModels` | 抽象掉阈值密码学原语、真实 MLS Welcome 解密和跨站网络分片重传细节 |
+| `formal/endpoint_auth.py` | `zh/crypto-media/device-key-directory.md` §1.2；`zh/authz/endpoint-auth.md` | `AK-INV-001`、`AK-INV-002`、`B2`（世代与策略修订号单调不退、同世代或同修订摘要分叉立即冻结、交接未补交新鲜证明或已撤销时禁止放行实时请求） | `generation in 1..4`、`revision in 1..3`、布尔撤销／冻结／待决标志 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_endpoint_auth` | 假设静态签名与证书链结构校验已先通过，不建模底层公私钥运算 |
+| `formal/handoff_inflight.py` | `zh/crypto-media/calls-and-media.md`（服务端媒体采集封口）；`zh/sync/authority-commit-log.md` §8 | `AK-INV-002`、`AK-INV-003`、`B3`（`G0 -> G1` 交接完整持久化摘要门禁、继承原始 `stop` 截止期 `< 120,000ms` 严格上界、`policy_revoked` 优先于超时失败、同步中断期间清空媒体缓冲并禁止直接 `ready`） | 离散采样时刻 `{0, 30000, 119999, 120000} ms`、1 次世代交接、单段采集生命周期 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不覆盖真实音视频编解码分片、Blob 对象存储写入吞吐与 Cadra 进程隔离配置 |
+| `formal/idempotency_and_ws_slots.py` | `zh/sync/api-conventions.md`（幂等账本）；`zh/sync/websocket-binding.md`（连接槽认证）；`zh/interop/mimi-interop.md` | `AK-INV-002`、`AK-INV-006`、`B2`（WebSocket 双连接局部单槽独立认证与替换不继承旧会话、`409 dependency_missing` 不占幂等槽、MIMI 双层重试跨调用方／跨操作键隔离且至多产生 1 次领域副作用） | 2 个 WebSocket 槽位、2 个并发创世方 `A/B`、2 份 MIMI 补充材料 `E1/E2` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不验证真实 TCP/TLS 握手、WebSocket 帧二进制分片或 HTTP 代理连接复用 |
+| `formal/pairing_reconfirm.py` | `zh/identity/device-lifecycle.md` §2.1（设备配对短码认领、双证明与重确认） | `AK-INV-001`、`AK-INV-002`、`B2`（匿名预览零副作用、未排序算法数组禁止改写原字节放行、8 位短码回收后旧认领幂等键返回 404 不误领新请求、PCR 提交前后 3 处崩溃点恢复幂等、已提交方可重确认） | 2 轮配对请求序号（含短码回收）、2 台设备 `A/B`、3 个崩溃注入切点 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不验证终端二维码相机渲染、短码随机熵源质量与抗暴力速率限制桶计时精度 |
+| `formal/push.py` | `zh/sync/push-notifications.md`（推送注册句柄交接与网关安装回执 FSM-8） | `AK-INV-002`、`AK-INV-006`、`B3`（网关句柄不含裸 `device_id`、在途乱序／迟到回执不回退新句柄指针、注销吊销优先清除网关路由、故障模式 `collision`/`missing` 下终态拒绝可收敛） | 单租户单设备、2 次安装修订 + 注销修订 `revision <= 3`、网络在途消息数 `<= 2` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_collaboration_and_object_contracts::BoundModels` | 不覆盖 APNs/FCM 厂商通道传输安全、HPKE 唤醒载荷密文格式与生产重试退避抖动 |
+| `formal/rotation.py` | `zh/identity/device-lifecycle.md`；`zh/crypto-media/key-backup.md`（原子设备撤销与秘密存储指针竞争切换） | `AK-INV-002`、`AK-INV-005`、`B2`（设备撤销、授权消费与访问围栏三者原子同变、未完成 CAS 指针切换前禁止擦除活跃密钥、过期 CAS 交换保持无副作用） | 单次撤销事务、2 个竞争指针候选 `{1, 2}`、布尔擦除终态 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不覆盖 Argon2id/HKDF 密钥派生字节与客户端本地安全飞地物理擦除证明 |
+| `formal/status.py` | `zh/identity/account-lifecycle.md`（账号状态副本判定表 FSM-3） | `AK-INV-002`、`AK-INV-003`、`B3`（`account-status-replica-decision-table.json` 全部分支可达且互斥、序号缺口仅标可重试 `dependency_missing` 而不推进副本、同序号分叉与修订回退必拒绝、非分叉源任意乱序投递最终收敛到链尾） | 安全性探索：序号 `1..3` × 修订 `1..2` × 双分叉臂 `A/B`；活性收敛：长度 5 全排列 `5! = 120` 乱序轮次 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_collaboration_and_object_contracts::BoundModels` | 不验证跨站抓包重传间隔、账号状态记录原签 Ed25519 验签字节与磁盘持久化崩溃原子性 |
+| `formal/subscribe.py` | `zh/sync/client-sync.md`（流订阅冻结切点、有界缓冲、持久化回填与断点续传 FSM-8） | `AK-INV-003`、`B3`（`cursor <= saved <= head` 单调保持、崩溃／磁盘满／缓冲溢出不回退也不虚推进持久化游标、撤销权限立即清空内存缓冲并重置会话游标、任意允许态均可逆向可达追平态） | `head <= 4`、内存缓冲帧上限 `<= 2`、单流有序位置连续性校验 | `tools.checks.check_formal_models`；`tools.tests.contracts.test_collaboration_and_object_contracts` | 不验证多流并发跨进程锁竞争、NDJSON 字节流半包解析与操作系统页缓存刷盘语义 |
+| `formal/uaa_mls_race.py` | `zh/crypto-media/mls-keypackage-claim.md` §12；`zh/crypto-media/device-key-directory.md`（`EndpointLivenessAttestation` 双重上界与两层撤销竞态） | `AK-INV-001`、`AK-INV-002`、`B2`（存活证明有效期受 `attested_at + 30s` 与证书链最短到期 `min_chain_cert_expires_at` 双重封顶、`+60s` 时钟偏斜仅容忍起算点不延长到期、治理站观测到父级或根级撤销后禁止投递新 Welcome 且保留已接纳事件历史幂等回放） | 深度 2 证书链（父证书 `25,000ms` < 窗口 `30,000ms` < 叶证书 `60,000ms`）、Welcome 投递上界 `300,000ms` | `tools.checks.check_formal_models`；`tools.tests.contracts.test_capability_and_governance_contracts::ConcurrentCuts` | 不验证 RFC 9420 TreeKEM 棘轮树密码学推导与跨站撤销广播的物理网络延迟分布 |
 
 ## 人工维护 CLI 清单
 

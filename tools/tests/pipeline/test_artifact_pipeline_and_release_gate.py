@@ -139,7 +139,6 @@ class CheckVerdictTest(unittest.TestCase):
                 "run_operation_closures",
                 "run_payload_validator_profile_check",
                 "run_event_kind_vector_gap_check",
-                "run_sdk_conformance_claim_check",
                 "run_vector_registry_traceability_check",
                 "run_content_bound_event_id_check",
                 "run_key_backup_hardening_kat_check",
@@ -615,12 +614,16 @@ class ReleaseToolManifestTest(unittest.TestCase):
     def test_live_manifest_is_closed_and_every_owner_exists(self) -> None:
         body = load_manifest()
 
-        self.assertEqual(body["pipelines"]["release_default"], ["artifact_pipeline", "crossref"])
+        self.assertEqual(
+            body["pipelines"]["release_default"],
+            ["artifact_pipeline", "formal_models", "crossref"],
+        )
         self.assertEqual(
             body["pipelines"]["release_strict"],
-            ["artifact_pipeline", "crossref", "tool_self_tests"],
+            ["artifact_pipeline", "formal_models", "crossref", "tool_self_tests"],
         )
-        self.assertEqual(len(body["pipelines"]["artifact_check"]), 15)
+        self.assertEqual(len(body["pipelines"]["artifact_check"]), 14)
+        self.assertNotIn("sdk_conformance_claim", body["pipelines"]["artifact_check"])
         self.assertIn("operation_closures", body["pipelines"]["artifact_check"])
         self.assertIn("cryptographic_kats", body["pipelines"]["artifact_check"])
         self.assertIn("managed_governance_contract", body["pipelines"]["artifact_check"])

@@ -23,7 +23,7 @@
           ]
         },
         "updated_hlc": {
-          "$ref": "./sidecar-exchange-projection.schema.json#/$defs/hlc"
+          "$ref": "./time.schema.json#/$defs/hlc"
         },
         "origin_device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"

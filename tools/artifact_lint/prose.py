@@ -1959,13 +1959,34 @@ def operation_note_field_drift(
                 if isinstance(items, dict):
                     pending.append((owner_file, items))
         external = mentioned - declared
-        allowed = operation_exemptions.get(operation_id, [])
-        if not isinstance(allowed, list) or any(not isinstance(name, str) for name in allowed):
-            errors.append(f"{operation_id} exemptions must be a string array")
-            continue
-        if allowed != sorted(set(allowed)):
-            errors.append(f"{operation_id} exemptions must be sorted and unique")
-            continue
+        if operation_id in operation_exemptions:
+            entry = operation_exemptions[operation_id]
+            if not isinstance(entry, dict) or set(entry) != {"fields", "rationale"}:
+                errors.append(
+                    f"{operation_id} exemption must be an object with exact keys ['fields', 'rationale']"
+                )
+                continue
+            allowed = entry.get("fields")
+            rationale = entry.get("rationale")
+            if (
+                not isinstance(allowed, list)
+                or not allowed
+                or any(not isinstance(name, str) or not name for name in allowed)
+            ):
+                errors.append(
+                    f"{operation_id} exemption fields must be a non-empty string array"
+                )
+                continue
+            if not isinstance(rationale, str) or len(rationale.strip()) < 20:
+                errors.append(
+                    f"{operation_id} exemption rationale must be a non-empty string (>= 20 chars)"
+                )
+                continue
+            if allowed != sorted(set(allowed)):
+                errors.append(f"{operation_id} exemptions must be sorted and unique")
+                continue
+        else:
+            allowed = []
         for name in sorted(external - set(allowed)):
             errors.append(
                 f"{operation_id} notes name `{name}`, which its request/response schemas do not declare"

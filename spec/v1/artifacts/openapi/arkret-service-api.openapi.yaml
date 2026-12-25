@@ -14020,9 +14020,8 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Submit a contact request to another principal.
-      description: 'Runs the holder-local prepare/commit chain for one holder-signed Contact
-
-        request Event. The operation publishes no Private Consent authority.
+      description: 'Submits one holder-signed Contact request Event in a single atomic admission. The operation
+        publishes no Private Consent authority.
 
         '
       requestBody:
@@ -14033,7 +14032,7 @@ paths:
               $ref: '#/components/schemas/ContactRequestRequestBody'
       responses:
         '200':
-          description: Signing reservation on prepare, or Contact fact accepted for delivery on commit.
+          description: Contact request fact accepted for delivery.
           content:
             application/json:
               schema:
@@ -14143,7 +14142,7 @@ paths:
               $ref: '#/components/schemas/ContactRespondRequestBody'
       responses:
         '200':
-          description: Signing reservation on prepare, or Contact response fact accepted on commit.
+          description: Contact response fact accepted.
           content:
             application/json:
               schema:
@@ -14243,7 +14242,7 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Replace the holder-granted directional Contact scope.
-      description: 'Two-phase prepare/commit operation for the unique ak.contact.scope.update
+      description: 'Single-shot holder-signed submission for the unique ak.contact.scope.update
 
         Event. The payload is a full-set replacement on one issuer-local lineage;
 
@@ -14260,7 +14259,7 @@ paths:
               $ref: '#/components/schemas/ContactScopeUpdateRequestBody'
       responses:
         '200':
-          description: Scope replacement prepared, accepted, or deterministically rejected.
+          description: Scope replacement accepted or deterministically rejected.
           content:
             application/json:
               schema:

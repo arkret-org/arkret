@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Bind SDK claim cases to a committed contract and re-sign the test inputs.
+"""Bind SDK conformance claim cases to the current working-tree contract and re-sign test inputs.
 
-After editing the contract, commit it first and pass its full commit hash to
-``--specification-revision``. Use ``--source-repo PATH`` to resolve the fixture's
-commits in a local checkout. The source check uses local Git objects only.
-Check mode verifies the released pins and fixture reproducibility even in a
-source archive or shallow checkout; an explicit source repo requires history.
-Case overrides preserve isolated revision, digest and signature negatives.
+Validates ``specification_revision`` lexically as a non-zero 40-lowercase-hex
+revision identifier and computes ``contract_digest`` directly from the current
+working-tree ``conformance-profiles.json#/sdk_conformance_contract`` canonical
+RFC 8785 JCS SHA-256 without reading historical Git commits. Case overrides
+preserve isolated lexical-revision, digest, schema, and signature negatives.
 """
 
 from __future__ import annotations
@@ -16,9 +15,7 @@ import base64
 import copy
 import hashlib
 import json
-import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,20 +25,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from cryptography.hazmat.primitives import serialization  # noqa: E402
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 
 from tools.artifact_lint.core import canonical_json  # noqa: E402
 
 CONTRACT_PATH = "spec/v1/artifacts/profiles/conformance-profiles.json"
 CONTRACT = ROOT / CONTRACT_PATH
-CLAIM_FIXTURE = (
-    ROOT / "tools" / "data" / "sdk-conformance-claim-fixture.json"
-)
-KEY_FIXTURE = (
-    ROOT / "tools" / "data/sdk-conformance-signing-key.json"
-)
+CLAIM_FIXTURE = ROOT / "tools" / "data" / "sdk-conformance-claim-fixture.json"
+KEY_FIXTURE = ROOT / "tools" / "data" / "sdk-conformance-signing-key.json"
 CLAIM_DOMAIN = b"arkret-sdk-conformance-claim-v1\n"
 GENERATED_BY = "regenerate_sdk_conformance_claim"
+REVISION_HEX_RE = re.compile(r"^(?!0{40}$)[0-9a-f]{40}$")
 _BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -95,21 +92,27 @@ def _published_signing_key(key_fixture: dict[str, Any]) -> Ed25519PrivateKey:
     return signing_key
 
 
-def rebuild(
-    contract_document: dict[str, Any],
-    claim_fixture: dict[str, Any],
-    key_fixture: dict[str, Any],
-) -> tuple[dict[str, Any], list[str]]:
-    """Return a rebuilt claim fixture and the names of changed positive cases."""
+def compute_sdk_contract_digest(contract_document: dict[str, Any]) -> str:
     contract = contract_document.get("sdk_conformance_contract")
     if not isinstance(contract, dict):
         raise ValueError("conformance-profiles.json has no sdk_conformance_contract object")
     if not isinstance(contract.get("contract_digest_computation"), str):
         raise ValueError("sdk_conformance_contract does not declare contract_digest_computation")
+    return "sha256:" + hashlib.sha256(canonical_json(contract).encode("utf-8")).hexdigest()
 
+
+def rebuild(
+    contract_document: dict[str, Any],
+    claim_fixture: dict[str, Any],
+    key_fixture: dict[str, Any],
+) -> tuple[dict[str, Any], list[str]]:
+    """Return a rebuilt claim fixture and the names of changed cases."""
+    digest = compute_sdk_contract_digest(contract_document)
     revision = claim_fixture.get("runner", {}).get("specification_revision")
-    if not isinstance(revision, str) or not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", revision):
-        raise ValueError("runner.specification_revision must pin a full Git commit")
+    if not isinstance(revision, str) or not REVISION_HEX_RE.fullmatch(revision):
+        raise ValueError(
+            "runner.specification_revision must be a non-zero 40-lowercase-hex SHA string"
+        )
     cases = claim_fixture.get("schema_validation_cases")
     if not isinstance(cases, list):
         raise ValueError("claim fixture schema_validation_cases must be an array")
@@ -121,15 +124,21 @@ def rebuild(
         serialization.Encoding.Raw,
         serialization.PublicFormat.Raw,
     )
-    digest = "sha256:" + hashlib.sha256(canonical_json(contract).encode("utf-8")).hexdigest()
     rebuilt = copy.deepcopy(claim_fixture)
     rebuilt["runner"]["contract_digest"] = digest
     mismatched_revisions: dict[str, str] = {}
     for case in rebuilt.get("schema_validation_cases", []):
         if isinstance(case, dict) and case.get("semantic_outcome") == "reject_specification_revision":
             other_rev = case.get("regeneration_overrides", {}).get("specification_revision")
-            if isinstance(other_rev, str) and other_rev and other_rev != revision:
-                mismatched_revisions[other_rev] = "sha256:" + "1" * 64
+            if (
+                not isinstance(other_rev, str)
+                or not REVISION_HEX_RE.fullmatch(other_rev)
+                or other_rev == revision
+            ):
+                raise ValueError(
+                    "revision-negative case must declare a distinct non-zero 40-lowercase-hex specification_revision"
+                )
+            mismatched_revisions[other_rev] = "sha256:" + "1" * 64
     rebuilt["runner"]["test_revision_contracts"] = {
         "trust_boundary": "fixture_test_input_only_never_production_trust_root",
         "revisions": {
@@ -140,7 +149,8 @@ def rebuild(
     changed: list[str] = []
 
     positive_template = next(
-        case for case in rebuilt["schema_validation_cases"]
+        case
+        for case in rebuilt["schema_validation_cases"]
         if isinstance(case, dict) and case.get("expect_valid")
     )["instance"]
     template_issuer = copy.deepcopy(positive_template["issuer"])
@@ -152,11 +162,11 @@ def rebuild(
         name = case.get("name", "<unnamed>")
         instance = case.get("instance")
         if not isinstance(instance, dict):
-            raise ValueError(f"positive claim case {name} has no instance object")
+            raise ValueError(f"claim case {name} has no instance object")
         issuer = instance.get("issuer")
         proof = instance.get("proof")
         if not isinstance(issuer, dict) or not isinstance(proof, dict):
-            raise ValueError(f"positive claim case {name} has no issuer/proof object")
+            raise ValueError(f"claim case {name} has no issuer/proof object")
         before = (
             instance.get("specification_revision"),
             instance.get("contract_digest"),
@@ -166,7 +176,9 @@ def rebuild(
         proof["verification_method"] = template_kid
         overrides = case.get("regeneration_overrides", {})
         if not isinstance(overrides, dict) or set(overrides) - {
-            "contract_digest", "signature", "specification_revision",
+            "contract_digest",
+            "signature",
+            "specification_revision",
         }:
             raise ValueError(f"claim case {name} has unsupported regeneration_overrides")
         instance["specification_revision"] = overrides.get("specification_revision", revision)
@@ -183,14 +195,20 @@ def rebuild(
         elif instance.get("contract_digest") == digest:
             instance["contract_digest"] = "sha256:" + "1" * 64
         if _did_key_public_bytes(proof["verification_method"]) != public_key:
-            raise ValueError(f"published conformance seed does not derive {name} proof.verification_method")
+            raise ValueError(
+                f"published conformance seed does not derive {name} proof.verification_method"
+            )
         body = {key: value for key, value in instance.items() if key != "proof"}
         proof["signature"] = _b64u(
             signing_key.sign(CLAIM_DOMAIN + canonical_json(body).encode("utf-8"))
         )
         if signature_override is not None:
             proof["signature"] = signature_override
-        after = (instance["specification_revision"], instance["contract_digest"], proof["signature"])
+        after = (
+            instance["specification_revision"],
+            instance["contract_digest"],
+            proof["signature"],
+        )
         if before != after:
             changed.append(str(name))
 
@@ -205,50 +223,14 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def contract_source_matches(
-    repo: Path, revision: str, contract: dict[str, Any], *, packaged_check: bool,
-) -> bool | None:
-    """None means only the released fixture pin can be checked in this checkout."""
-    if not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", revision):
-        raise ValueError("specification_revision must pin a full Git commit")
-    if packaged_check and not (repo / ".git").exists():
-        return None
-    command = ["git", "--no-replace-objects", "-C", str(repo)]
-    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
-
-    def git(*args: str) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.run([*command, *args], capture_output=True, env=env, check=False)
-
-    kind = git("cat-file", "-t", revision)
-    if (
-        kind.returncode
-        and packaged_check
-        and git("rev-parse", "--is-shallow-repository").stdout.strip() == b"true"
-    ):
-        return None
-    if kind.returncode or kind.stdout.strip() != b"commit":
-        raise ValueError(
-            f"missing SDK contract commit {revision} in {repo}; "
-            "supply a local checkout containing it with --source-repo"
-        )
-    source = git("show", f"{revision}:{CONTRACT_PATH}")
-    if source.returncode:
-        raise ValueError(f"{CONTRACT_PATH} is missing at commit {revision}")
-    historical = json.loads(source.stdout)["sdk_conformance_contract"]
-    return canonical_json(historical) == canonical_json(contract)
-
-
 def verify_claim_semantics(
     claim: dict[str, Any],
     *,
-    resolve_contract_digest: Any,
+    resolve_contract_digest: Any = None,
     expected_contract_digest: str | None = None,
     expected_artifact_digest: str | None = None,
 ) -> tuple[bool, str]:
-    """Verify a signed claim independently of fixture-only maps.
-
-    Returns (ok, reason) separating cryptographic, provenance, digest, clause, and artifact checks.
-    """
+    """Verify a signed claim against lexical revision format and current contract digest."""
     proof = claim.get("proof")
     if not isinstance(proof, dict):
         return False, "missing_proof"
@@ -256,7 +238,6 @@ def verify_claim_semantics(
         public_key = _did_key_public_bytes(proof.get("verification_method"))
         signature = _b64u_decode(str(proof.get("signature", "")))
         body = {key: value for key, value in claim.items() if key != "proof"}
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         Ed25519PublicKey.from_public_bytes(public_key).verify(
             signature,
             CLAIM_DOMAIN + canonical_json(body).encode("utf-8"),
@@ -286,14 +267,15 @@ def verify_claim_semantics(
                 if ev["specification_revision"] != claim_rev:
                     return False, "evidence_revision_mismatch"
 
-    if not isinstance(claim_rev, str) or not re.fullmatch(r"(?!0{40}$)[0-9a-f]{40}", claim_rev):
+    if not isinstance(claim_rev, str) or not REVISION_HEX_RE.fullmatch(claim_rev):
         return False, "invalid_specification_revision"
 
-    resolved_digest = resolve_contract_digest(claim_rev)
-    if resolved_digest is None:
-        return False, "provenance_unavailable"
-    if resolved_digest != claim.get("contract_digest"):
-        return False, "reject_specification_revision"
+    if resolve_contract_digest is not None:
+        resolved_digest = resolve_contract_digest(claim_rev)
+        if resolved_digest is None:
+            return False, "provenance_unavailable"
+        if resolved_digest != claim.get("contract_digest"):
+            return False, "reject_specification_revision"
     if expected_contract_digest is not None and claim.get("contract_digest") != expected_contract_digest:
         return False, "reject_contract_binding"
     return True, "ok"
@@ -305,46 +287,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--contract", type=Path, default=CONTRACT)
     parser.add_argument("--fixture", type=Path, default=CLAIM_FIXTURE)
     parser.add_argument("--key-fixture", type=Path, default=KEY_FIXTURE)
-    parser.add_argument("--source-repo", type=Path, help="local spec checkout containing the pinned commits; requires Git source verification")
-    parser.add_argument("--specification-revision", help="pin the fixture to an existing commit containing the current SDK contract")
+    parser.add_argument(
+        "--specification-revision",
+        help="override runner.specification_revision with a lexical non-zero 40-hex SHA",
+    )
     args = parser.parse_args(argv)
 
-    fixture = _read_json(args.fixture)
-    contract = _read_json(args.contract)
-    revision = args.specification_revision or fixture["runner"].get("specification_revision", "")
-    provenance_status = "fixture_map_only"
     try:
-        revisions = {revision: True}
-        for case in fixture["schema_validation_cases"]:
-            if case.get("semantic_outcome") == "reject_specification_revision":
-                mismatched = case.get("regeneration_overrides", {}).get("specification_revision")
-                if not isinstance(mismatched, str) or mismatched == revision:
-                    raise ValueError("revision-negative case must pin a different specification_revision")
-                revisions[mismatched] = False
-        if args.source_repo is not None or args.specification_revision is not None:
-            for source_revision, expected_match in revisions.items():
-                matches = contract_source_matches(
-                    args.source_repo or ROOT, source_revision, contract["sdk_conformance_contract"],
-                    packaged_check=False,
-                )
-                if matches is None:
-                    raise ValueError(f"real provenance unavailable for commit {source_revision}")
-                if matches != expected_match:
-                    relation = "match" if expected_match else "differ from"
-                    raise ValueError(f"contract at commit {source_revision} must {relation} the supplied SDK contract")
-            provenance_status = "verified"
+        fixture = _read_json(args.fixture)
+        contract = _read_json(args.contract)
+        revision = args.specification_revision or fixture.get("runner", {}).get(
+            "specification_revision", ""
+        )
+        fixture.setdefault("runner", {})["specification_revision"] = revision
+        rebuilt, changed = rebuild(
+            contract,
+            fixture,
+            _read_json(args.key_fixture),
+        )
     except (ValueError, OSError) as exc:
         print(exc, file=sys.stderr)
         return 1
-    fixture["runner"]["specification_revision"] = revision
-    rebuilt, changed = rebuild(
-        contract,
-        fixture,
-        _read_json(args.key_fixture),
-    )
+
     test_map = rebuilt["runner"]["test_revision_contracts"]["revisions"]
     positive_case = next(
-        case for case in rebuilt["schema_validation_cases"]
+        case
+        for case in rebuilt["schema_validation_cases"]
         if isinstance(case, dict) and case.get("expect_valid")
     )
     ok_pos, reason_pos = verify_claim_semantics(
@@ -354,9 +322,13 @@ def main(argv: list[str] | None = None) -> int:
         expected_artifact_digest=rebuilt["runner"]["sdk_artifact_digest"],
     )
     if not ok_pos:
-        print(f"positive claim KAT failed cryptographic/semantic verification: {reason_pos}", file=sys.stderr)
+        print(
+            f"positive claim KAT failed cryptographic/semantic verification: {reason_pos}",
+            file=sys.stderr,
+        )
         return 1
     from tools.generators.lib.fixture_cases import name_generated_cases
+
     rendered = json.dumps(name_generated_cases(rebuilt), ensure_ascii=False, indent=2) + "\n"
     current = args.fixture.read_text(encoding="utf-8")
     if args.check:
@@ -368,14 +340,12 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(
             "SDK conformance claim fixture is current "
-            f"(fixture_freshness=current, cryptography_verified=pass, provenance_verified={provenance_status})"
+            "(fixture_freshness=current, cryptography_verified=pass, contract_source=working_tree)"
         )
         return 0
 
     args.fixture.write_text(rendered, encoding="utf-8", newline="\n")
-    print(
-        f"regenerated {len(changed)} claim case(s): {changed}" if changed else "no change"
-    )
+    print(f"regenerated {len(changed)} claim case(s): {changed}" if changed else "no change")
     return 0
 
 

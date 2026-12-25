@@ -1052,10 +1052,41 @@
             "widget": {
               "$ref": "applet-package.schema.json#/$defs/widget"
             },
+            "command_catalog": {
+              "$ref": "applet-package.schema.json#/$defs/command_catalog"
+            },
             "registration_epoch_evidence": {
               "$ref": "applet-registration-epoch-evidence.schema.json"
             }
           },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "claimed_profiles": {
+                    "contains": {
+                      "const": "ak.profile.applet_commands.v1"
+                    }
+                  }
+                },
+                "required": [
+                  "claimed_profiles"
+                ]
+              },
+              "then": {
+                "required": [
+                  "command_catalog"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "command_catalog"
+                  ]
+                }
+              }
+            }
+          ],
           "additionalProperties": false
         },
         "proof": {
@@ -2914,8 +2945,31 @@
       ]
     },
     "content_kind": {
-      "type": "string",
-      "pattern": "^(ak\\.content\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*|[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*)$"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ak.content.text",
+            "ak.content.code",
+            "ak.content.location",
+            "ak.content.composite",
+            "ak.content.long_text",
+            "ak.content.forwarded",
+            "ak.content.poll",
+            "ak.content.poll.response",
+            "ak.content.contact_verification",
+            "ak.content.image",
+            "ak.content.video",
+            "ak.content.audio",
+            "ak.content.file"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$",
+          "maxLength": 128
+        }
+      ]
     },
     "cross_object_redaction_payload": {
       "type": "object",
@@ -6740,6 +6794,7 @@
                   "ak.schema.applet_package.v1",
                   "ak.schema.applet_registration_epoch_evidence.v1",
                   "ak.schema.applet_registration_epoch_transcript.v1",
+                  "ak.schema.applet_widget_command_launch.v1",
                   "ak.schema.applet_widget_declaration.v1",
                   "ak.schema.approval_signature.v1",
                   "ak.schema.authenticated_signer_resolution_evidence.v1",
@@ -6776,7 +6831,6 @@
                   "ak.schema.device_message.v1",
                   "ak.schema.device_pairing_bootstrap.v1",
                   "ak.schema.device_pairing_operations.v1",
-                  "ak.schema.device_reanchor.v1",
                   "ak.schema.device_revocation_state.v1",
                   "ak.schema.did_binding_contracts.v1",
                   "ak.schema.direct_conversation_operations.v1",

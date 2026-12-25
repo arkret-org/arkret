@@ -50,7 +50,7 @@ ak.profile.<name>.v<major>
 | --- | --- | --- |
 | Minimal interop floor | 仅声称 v1 Event Store interop 时的最小声明。 | `ak.profile.core_event_store.v1`：Event Envelope、逐 stream authority commit log、events submit/get/list/checkpoint/backfill、标准错误。 |
 | Stable profile catalog | v1 stable catalog 中可独立声明的实现 profile，不构成默认全量包。 | `chat_mvp`、`kanban_mvp`、`minimal_client`、`full_client`、`station`、`identity_registry`、`blob_node`、`push_gateway`、`federation_minimal`、`sovereign_client` 等。 |
-| Extension（v1 interop） | 在 v1 stable catalog 中可独立声明，但**只在显式 opt-in 时启用**。未声明的实现遇到这些能力 MUST fail closed。 | `ak.profile.encoding.cbor.v1`、`ak.profile.hash.blake3.v1`（编码 / 哈希 扩展：只有对端显式声明后才启用，未声明一侧遇到该编码或哈希 MUST fail closed）。 |
+| Extension（v1 interop） | 在 v1 stable / extension catalog 中可独立声明，但**只在显式 opt-in 时启用**。未声明的实现遇到这些能力 MUST fail closed。 | `ak.profile.binding.websocket.v1`（可选实时多路复用 WebSocket 绑定，不替代必选 HTTP/JSON 绑定）、`ak.profile.encoding.cbor.v1`、`ak.profile.hash.blake3.v1`（编码 / 哈希扩展：只有对端显式声明后才启用，未声明一侧遇到该编码或哈希 MUST fail closed）。 |
 | Interop staging extension | **不属于 v1 core interop floor**，跟踪外部演进标准；声明 v1 core 的实现 MAY 完全省略。 | MIMI interop、Applet integration、Agent protocol bridge 等；这些 profile 在外部标准定型后将被稳定版本固定取代。 |
 
 Document、File、Poll 在 v1 MVP 中默认是 extension profile，不是 core 标准对象。实现不得因为未来可能标准化这些类型，就在 v1 wire contract 中要求对端支持专用对象类型。
@@ -77,7 +77,7 @@ Profile 不支持某个标准能力时的默认行为：
 
 机器可读默认行为见 `artifacts/profiles/conformance-profiles.json.default_unsupported_behavior`。其中 `must_not_accept`、`must_fail_closed`、`allowed_results` 等字段用于 conformance lint / test，而不是自由文本提示。
 
-Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系以 DAG 形式集中聚合在 [`artifacts/registry/../profiles/conformance-profiles.json#/profile_requirements`](../../artifacts/registry/../profiles/conformance-profiles.json)（canonical mirror，每次新增或修改 profile 关系时 MUST 同步）。该 graph 用于可视化 DAG 工具与 conformance loader：实现 SHOULD 先按 `inherits` 边做拓扑排序，再按 `depends_on` 检查共生约束，最后按 `mutually_exclusive_with` 检查冲突；任一阶段失败 MUST 拒绝 profile claim。
+Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系以 DAG 形式集中聚合在 [`artifacts/registry/../profiles/conformance-profiles.json#/profile_requirements`](../../artifacts/registry/../profiles/conformance-profiles.json)（canonical mirror，每次新增或修改 profile 关系时 MUST 同步）。活动 profile 的角色映射以顶层 `profile_roles` 为**唯一**权威来源（与 `profile_requirements` 键集严格相等，禁止在 `profile_requirements[*]` 内重复书写 `role`）；`candidate_profiles`（`ak.profile.search.blind_index.v1`、`ak.profile.search.forward_private.v1`）仅为禁止在 v1 声明、协商或写入活动策略的候选占位符，与全部活动 profile 集合严格互斥，不分配 `profile_roles` 或 `profile_requirements`。该 graph 用于可视化 DAG 工具与 conformance loader：实现 SHOULD 先按 `inherits` 边做拓扑排序，再按 `depends_on` 检查共生约束，最后按 `mutually_exclusive_with` 检查冲突；任一阶段失败 MUST 拒绝 profile claim。
 
 `profile_requirements.enforcement_phases[]` 是封闭执行阶段：`build`、`conformance`、
 `startup_claim_guard`、`peer_eligibility`、`runtime_negotiation`、`runtime_admission`。其中：
@@ -855,6 +855,8 @@ MUST NOT：
 `ak.profile.applet_e2ee_join.v1` inherits `ak.profile.applet_service.v1` and MUST 支持独立 E2EE join authorization、MLS roster applet-managed 标注，并在缺少授权时 fail closed with `applet_e2ee_join_unauthorized`。
 
 `ak.profile.applet_widget.v1` inherits `ak.profile.applet_service.v1` and MUST 支持 widget origin isolation、CSP、scoped token、consent 与 host session/device-key non-disclosure。
+
+`ak.profile.applet_commands.v1` inherits `ak.profile.applet_service.v1` and MUST 支持有界静态 `command_catalog`（`<= 32768` JCS bytes、按 `command_key` UTF-8 升序及 `registration_epoch` 绑定）、`applet_public_bot_surface` 非枚举同切面精确读与 `runtime`/`widget` 围栏裁剪、无参 `bot_message` 确定性文法／`command_consumption_floor`／防循环门禁，以及 `ak.schema.applet_widget_command_launch.v1` 的消息修订锁定与两阶段零预泄密披露。
 
 Applet bridge SHOULD 支持：
 

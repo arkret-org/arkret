@@ -57,7 +57,7 @@
       "additionalProperties": false
     },
     "hlc": {
-      "$ref": "./sidecar-exchange-projection.schema.json#/$defs/hlc"
+      "$ref": "./time.schema.json#/$defs/hlc"
     }
   },
   "additionalProperties": false

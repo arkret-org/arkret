@@ -75,7 +75,7 @@ EVENT_KIND_TOKEN_RE = re.compile(r"\bak\.[a-z0-9_]+(?:\.[a-z0-9_]+)+\b")
 OPERATION_ID_RE = re.compile(r"^ak\.[a-z0-9_]+(?:\.[a-z0-9_]+)+\.v1$")
 
 # zh/sync/api-conventions.md §2.4: ak.<surface>.<domain...>.<kind>.<action>.
-OPERATION_KINDS = frozenset({"read", "stream", "resource", "command", "upload", "exchange"})
+OPERATION_KINDS = frozenset({"read", "stream", "resource", "command", "exchange"})
 
 OPERATION_BODY_CLASSES = frozenset(
     {"non_streaming_json", "streaming_ndjson", "binary_stream"}
@@ -895,7 +895,7 @@ _SUPPLY_ROW_KEYS_REQUEST = frozenset(
         "json_path_prefix",
         "disposition",
         "rationale",
-        "review_anchor",
+        "spec_anchor",
     }
 )
 
@@ -909,13 +909,13 @@ _SUPPLY_ROW_KEYS_FSM = frozenset(
         "transitions",
         "disposition",
         "rationale",
-        "review_anchor",
+        "spec_anchor",
     }
 )
 
 _SUPPLY_ROW_KINDS = frozenset({"request_input", "fsm_transition"})
 
-_SUPPLY_DISPOSITIONS = frozenset({"external_form", "open_finding", "deferred_supply"})
+_SUPPLY_DISPOSITIONS = frozenset({"external_form"})
 
 
 # Caller-owned material: self-signed proofs and signatures, caller-chosen
@@ -1778,8 +1778,8 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
             lint.fail(path, f"{label}: duplicate exemption_id")
             continue
         seen_ids.add(exemption_id)
-        if row.get("status") not in ("active", "retired"):
-            lint.fail(path, f"{label}.status must be active or retired")
+        if row.get("status") != "active":
+            lint.fail(path, f"{label}.status must be active")
             continue
         disposition = row.get("disposition")
         if disposition not in _SUPPLY_DISPOSITIONS:
@@ -1789,11 +1789,14 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
             )
             continue
         if row_kind == "request_input":
-            if not isinstance(row.get("operation"), str) or not isinstance(
-                row.get("json_path_prefix"), str
+            if (
+                not isinstance(row.get("operation"), str)
+                or not row["operation"].strip()
+                or not isinstance(row.get("json_path_prefix"), str)
+                or not row["json_path_prefix"].strip()
             ):
                 lint.fail(
-                    path, f"{label}: operation_id and json_path_prefix must be strings"
+                    path, f"{label}: operation and json_path_prefix must be non-empty strings"
                 )
                 continue
         else:
@@ -1801,50 +1804,53 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
             states = row.get("states")
             if (
                 not isinstance(row.get("fsm_family"), str)
+                or not row["fsm_family"].strip()
                 or not isinstance(states, list)
-                or not all(isinstance(state, str) for state in states)
+                or not all(isinstance(state, str) and state for state in states)
                 or not isinstance(transitions, list)
                 or not all(
                     isinstance(pair, list)
                     and len(pair) == 2
-                    and all(isinstance(state, str) for state in pair)
+                    and all(isinstance(state, str) and state for state in pair)
                     for pair in transitions
                 )
+                or (not states and not transitions)
             ):
                 lint.fail(
                     path,
-                    f"{label}: fsm_transition rows need fsm_family, states[] and transitions[][2]",
+                    f"{label}: fsm_transition rows need non-empty fsm_family and states[]/transitions[][2]",
                 )
                 continue
         rationale = row.get("rationale")
-        if not isinstance(rationale, str) or len(rationale) < 40:
+        if not isinstance(rationale, str) or len(rationale.strip()) < 40:
             lint.fail(
                 path,
                 f"{label}.rationale must explain the exemption (>= 40 chars)",
             )
             continue
-        anchor = row.get("review_anchor")
-        if disposition in ("open_finding", "deferred_supply"):
-            if (
-                not isinstance(anchor, dict)
-                or not isinstance(anchor.get("file"), str)
-                or not isinstance(anchor.get("heading"), str)
-            ):
-                lint.fail(
-                    path,
-                    f"{label}: {disposition} rows must carry review_anchor.file and .heading",
-                )
-                continue
-            anchor_path = (ROOT / anchor["file"]).resolve()
-            if (not anchor_path.is_relative_to(ROOT.resolve()) or not anchor_path.is_file()
-                    or anchor["heading"] not in anchor_path.read_text(encoding="utf-8")):
-                lint.fail(path, f"{label}: review_anchor must resolve within this specification checkout")
-                continue
-        elif anchor is not None:
-            lint.fail(path, f"{label}: external_form rows must set review_anchor null")
+        anchor = row.get("spec_anchor")
+        if not isinstance(anchor, str) or not anchor.strip():
+            lint.fail(path, f"{label}.spec_anchor must be a non-empty string")
             continue
-        if row.get("status") == "active":
-            valid_rows.append(row)
+        file_part, _, heading = anchor.partition("#")
+        anchor_path = (ROOT / file_part).resolve()
+        if (
+            not file_part.startswith("spec/v1/zh/")
+            or not anchor_path.is_relative_to(ROOT.resolve())
+            or not anchor_path.is_file()
+        ):
+            lint.fail(
+                path,
+                f"{label}.spec_anchor must point at an existing spec/v1/zh prose file",
+            )
+            continue
+        if heading and markdown_section_body(read_text(anchor_path), heading) is None:
+            lint.fail(
+                path,
+                f"{label}.spec_anchor heading #{heading} does not exist in {file_part}",
+            )
+            continue
+        valid_rows.append(row)
     return valid_rows
 
 

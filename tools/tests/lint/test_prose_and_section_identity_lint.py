@@ -333,7 +333,7 @@ from unittest import mock
 TEST_DECISION_POINT_CASE_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_DECISION_POINT_CASE_GATE_ROOT))
 
-from tools.artifact_lint import decision_point_cases as gate
+from tools.artifact_lint import decision_point_cases as _decision_point_gate
 from tools.artifact_lint.core import Lint
 
 CLAUSE = "AK-SDK-777"
@@ -475,8 +475,8 @@ class DecisionPointCaseGateTest(unittest.TestCase):
                 dump(artifacts / "fixtures" / name, body)
 
             lint = Lint()
-            with mock.patch.object(gate, "ARTIFACTS", artifacts):
-                gate.check_sdk_decision_point_cases(lint)
+            with mock.patch.object(_decision_point_gate, "ARTIFACTS", artifacts):
+                _decision_point_gate.check_sdk_decision_point_cases(lint)
             return lint.errors
 
     def assertRedWith(self, errors: list[str], needle: str) -> None:
@@ -489,7 +489,7 @@ class DecisionPointCaseGateTest(unittest.TestCase):
 
     def test_the_committed_spec_passes(self) -> None:
         lint = Lint()
-        gate.check_sdk_decision_point_cases(lint)
+        _decision_point_gate.check_sdk_decision_point_cases(lint)
         self.assertEqual(lint.errors, [])
 
     # ------------------------------------------------------------- a case is missing
@@ -981,7 +981,12 @@ class ProseFieldTableLintTest(unittest.TestCase):
             "notes": "The audit_record_id names a separately retained audit object.",
         }
         exemptions = {
-            "operations": {"ak.test.command.run.v1": ["audit_record_id"]}
+            "operations": {
+                "ak.test.command.run.v1": {
+                    "fields": ["audit_record_id"],
+                    "rationale": "Operation notes reference the separately retained audit object identifier.",
+                }
+            }
         }
         self.assertEqual(
             operation_note_field_drift([operation], documents, exemptions), []
@@ -990,6 +995,19 @@ class ProseFieldTableLintTest(unittest.TestCase):
         errors = operation_note_field_drift([operation], documents, exemptions)
         self.assertEqual(len(errors), 1)
         self.assertIn("make no such cross-object mention", errors[0])
+        empty_errors = operation_note_field_drift(
+            [operation],
+            documents,
+            {
+                "operations": {
+                    "ak.test.command.run.v1": {
+                        "fields": [],
+                        "rationale": "Empty field lists are forbidden in operation note exemptions.",
+                    }
+                }
+            },
+        )
+        self.assertTrue(any("non-empty string array" in e for e in empty_errors), empty_errors)
 
 
 # --- Suite section: test_prose_selector_list_gate ---
@@ -1014,37 +1032,37 @@ from pathlib import Path
 TEST_PROSE_SELECTOR_LIST_GATE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_PROSE_SELECTOR_LIST_GATE_ROOT))
 
-from tools.artifact_lint import proof_context_schemas as gate
+from tools.artifact_lint import proof_context_schemas as _selector_list_gate
 
 
 def errors_for(prose: str | None = None, families: list[str] | None = None) -> list[str]:
     """Run the gate against substituted prose and/or a substituted registry."""
-    lint = gate.Lint()
+    lint = _selector_list_gate.Lint()
     original_read = Path.read_text
     original_is_file = Path.is_file
-    original_families = gate._registered_state_families
+    original_families = _selector_list_gate._registered_state_families
 
     if prose is not None:
         def read_text(self, *args, **kwargs):  # type: ignore[no-untyped-def]
-            if self == gate.CURRENT_RESULTS_PROSE:
+            if self == _selector_list_gate.CURRENT_RESULTS_PROSE:
                 return prose
             return original_read(self, *args, **kwargs)
 
         def is_file(self):  # type: ignore[no-untyped-def]
-            if self == gate.CURRENT_RESULTS_PROSE:
+            if self == _selector_list_gate.CURRENT_RESULTS_PROSE:
                 return True
             return original_is_file(self)
 
         Path.read_text = read_text  # type: ignore[method-assign]
         Path.is_file = is_file  # type: ignore[method-assign]
     if families is not None:
-        gate._registered_state_families = lambda _lint: set(families)  # type: ignore[assignment]
+        _selector_list_gate._registered_state_families = lambda _lint: set(families)  # type: ignore[assignment]
     try:
-        gate.check_registered_families_are_listed_in_prose(lint)
+        _selector_list_gate.check_registered_families_are_listed_in_prose(lint)
     finally:
         Path.read_text = original_read  # type: ignore[method-assign]
         Path.is_file = original_is_file  # type: ignore[method-assign]
-        gate._registered_state_families = original_families  # type: ignore[assignment]
+        _selector_list_gate._registered_state_families = original_families  # type: ignore[assignment]
     return lint.errors
 
 
@@ -1063,9 +1081,9 @@ class ProseSelectorListTest(unittest.TestCase):
             row["state_kind"]
             for row in registry["current_state_registry"]["state_kinds"]
         }
-        text = gate.CURRENT_RESULTS_PROSE.read_text(encoding="utf-8")
-        section = text.split(gate.CURRENT_RESULTS_PROSE_HEADING)[1].split("\n## ")[0]
-        listed = set(gate._PROSE_FAMILY_TOKEN_RE.findall(section))
+        text = _selector_list_gate.CURRENT_RESULTS_PROSE.read_text(encoding="utf-8")
+        section = text.split(_selector_list_gate.CURRENT_RESULTS_PROSE_HEADING)[1].split("\n## ")[0]
+        listed = set(_selector_list_gate._PROSE_FAMILY_TOKEN_RE.findall(section))
         self.assertEqual(sorted(registered - listed), [])
 
     def test_a_registered_family_missing_from_the_list_is_reported(self) -> None:
@@ -1086,7 +1104,7 @@ class ProseSelectorListTest(unittest.TestCase):
         the list an implementer reads as closed."""
         prose = (
             "# current results\n\n`lonely_family` appears here.\n\n"
-            + gate.CURRENT_RESULTS_PROSE_HEADING
+            + _selector_list_gate.CURRENT_RESULTS_PROSE_HEADING
             + "\n\n- nothing registered is named here;\n\n## 3. 其它\n\n`lonely_family` again.\n"
         )
         reported = errors_for(prose=prose, families=["lonely_family"])
@@ -1095,7 +1113,7 @@ class ProseSelectorListTest(unittest.TestCase):
 
     def test_a_name_inside_the_section_counts(self) -> None:
         prose = (
-            gate.CURRENT_RESULTS_PROSE_HEADING
+            _selector_list_gate.CURRENT_RESULTS_PROSE_HEADING
             + "\n\n- `listed_family`：something;\n\n## 3. 其它\n"
         )
         self.assertEqual(errors_for(prose=prose, families=["listed_family"]), [])
@@ -1110,9 +1128,9 @@ class ProseSelectorListTest(unittest.TestCase):
 
     def test_a_duplicated_anchor_heading_is_reported(self) -> None:
         prose = (
-            gate.CURRENT_RESULTS_PROSE_HEADING
+            _selector_list_gate.CURRENT_RESULTS_PROSE_HEADING
             + "\n\n- `listed_family`：a;\n\n"
-            + gate.CURRENT_RESULTS_PROSE_HEADING
+            + _selector_list_gate.CURRENT_RESULTS_PROSE_HEADING
             + "\n\n- `listed_family`：b;\n"
         )
         reported = errors_for(prose=prose, families=["listed_family"])
@@ -1123,7 +1141,7 @@ class ProseSelectorListTest(unittest.TestCase):
         """The list is machine-readable only because every family is code-spanned;
         a plain-text mention is not a registered spelling."""
         prose = (
-            gate.CURRENT_RESULTS_PROSE_HEADING
+            _selector_list_gate.CURRENT_RESULTS_PROSE_HEADING
             + "\n\n- listed_family：mentioned without backticks;\n"
         )
         reported = errors_for(prose=prose, families=["listed_family"])

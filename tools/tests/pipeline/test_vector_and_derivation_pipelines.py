@@ -296,7 +296,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import tools.checks.check_event_kind_vector_gaps as gate
+import tools.checks.check_event_kind_vector_gaps as _vec_gap_gate
 
 KIND = "ak.moderation.decision"
 OTHER_KIND = "ak.strand.create"
@@ -352,13 +352,13 @@ class EventKindVectorGapTest(unittest.TestCase):
             root, artifacts = self._setup(tmp, fixture, **kwargs)
             buf = io.StringIO()
             with (
-                patch.object(gate, "ROOT", root),
-                patch.object(gate, "ARTIFACTS", artifacts),
-                patch.object(gate, "REGISTRY", artifacts / "registry/event-kind-vector-gap-registry.json"),
+                patch.object(_vec_gap_gate, "ROOT", root),
+                patch.object(_vec_gap_gate, "ARTIFACTS", artifacts),
+                patch.object(_vec_gap_gate, "REGISTRY", artifacts / "registry/event-kind-vector-gap-registry.json"),
                 contextlib.redirect_stdout(buf),
                 contextlib.redirect_stderr(buf),
             ):
-                rc = gate.main()
+                rc = _vec_gap_gate.main()
             return rc, buf.getvalue()
 
     def test_positive_locatable_case_covers_event_kind(self):
@@ -547,11 +547,9 @@ from tools.generators.regenerate_sdk_conformance_claim import (
     CLAIM_DOMAIN,
     CLAIM_FIXTURE,
     CONTRACT,
-    CONTRACT_PATH,
     KEY_FIXTURE,
     _b64u_decode,
     _did_key_public_bytes,
-    contract_source_matches,
     main,
     rebuild,
     verify_claim_semantics,
@@ -560,20 +558,6 @@ from tools.generators.regenerate_sdk_conformance_claim import (
 
 def test_regenerate_sdk_conformance_claim_load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def commit_contract(repo: Path, document: dict) -> str:
-    tracked_path = repo / CONTRACT_PATH
-    tracked_path.parent.mkdir(parents=True, exist_ok=True)
-    tracked_path.write_text(json.dumps(document), encoding="utf-8")
-    git = ["git", "-C", str(repo)]
-    subprocess.run([*git, "add", CONTRACT_PATH], check=True, capture_output=True)
-    subprocess.run(
-        [*git, "-c", "user.name=Fixture Test", "-c", "user.email=fixture@example.invalid",
-         "-c", "commit.gpgSign=false", "commit", "-m", "Fixture SDK contract"],
-        check=True, capture_output=True,
-    )
-    return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
 
 
 class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
@@ -655,19 +639,13 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
     def test_check_and_write_use_temporary_files_and_lf(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
-            repo = temp / "source"
-            subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
-            old = commit_contract(repo, self.contract)
+            old = "1" * 40
+            new = "2" * 40
             contract_path = temp / "conformance-profiles.json"
             fixture_path = temp / "sdk-conformance-claim-fixture.json"
             key_path = temp / "sdk-conformance-signing-key-fixture.json"
             contract = copy.deepcopy(self.contract)
             contract["sdk_conformance_contract"]["regenerator_probe"] = "changed"
-            new = commit_contract(repo, contract)
-            for revision, expected in ((new, True), (old, False)):
-                self.assertEqual(contract_source_matches(
-                    repo, revision, contract["sdk_conformance_contract"], packaged_check=False,
-                ), expected)
             claim = copy.deepcopy(self.claim)
             for case in claim["schema_validation_cases"]:
                 if case.get("semantic_outcome") == "reject_specification_revision":
@@ -690,11 +668,10 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
                 str(fixture_path),
                 "--key-fixture",
                 str(key_path),
-                "--source-repo",
-                str(repo),
             ]
 
             stale = fixture_path.read_bytes()
+            self.assertEqual(main(["--specification-revision", "not-a-hex-sha", *args]), 1)
             self.assertEqual(main(["--specification-revision", old, *args]), 1)
             self.assertEqual(fixture_path.read_bytes(), stale)
             self.assertEqual(main(["--check", "--specification-revision", new, *args]), 1)
@@ -709,18 +686,6 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
                          if case.get("semantic_outcome") == "reject_specification_revision")
             self.assertEqual(wrong["instance"]["specification_revision"], old)
             self.assertEqual(wrong["instance"]["contract_digest"], positive["contract_digest"])
-
-            shallow = temp / "shallow"
-            subprocess.run(["git", "clone", "--depth=1", repo.as_uri(), str(shallow)],
-                           check=True, capture_output=True)
-            for packaged in (shallow, temp):
-                self.assertIsNone(contract_source_matches(
-                    packaged, old, contract["sdk_conformance_contract"], packaged_check=True,
-                ))
-                with self.assertRaisesRegex(ValueError, "missing SDK contract commit"):
-                    contract_source_matches(
-                        packaged, old, contract["sdk_conformance_contract"], packaged_check=False,
-                    )
 
     def test_uncommitted_contract_generates_identical_fixture_without_git_history(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -821,7 +786,7 @@ from unittest import mock
 TEST_RESOLUTION_COMMITMENT_COVERAGE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_RESOLUTION_COMMITMENT_COVERAGE_ROOT))
 
-from tools.artifact_lint import fixtures as gate
+from tools.artifact_lint import fixtures as _res_commit_gate
 from tools.artifact_lint.core import Lint
 
 TEST_RESOLUTION_COMMITMENT_COVERAGE_ARTIFACTS = TEST_RESOLUTION_COMMITMENT_COVERAGE_ROOT / "spec/v1/artifacts"
@@ -840,7 +805,7 @@ class ResolutionCommitmentCoverageTest(unittest.TestCase):
         self.overrides: dict[Path, object] = {}
 
     def run_gate(self) -> list[str]:
-        original = gate.load_json
+        original = _res_commit_gate.load_json
 
         def fake(lint: Lint, path: Path):
             resolved = Path(path).resolve()
@@ -853,8 +818,8 @@ class ResolutionCommitmentCoverageTest(unittest.TestCase):
             return original(lint, path)
 
         lint = Lint()
-        with mock.patch.object(gate, "load_json", side_effect=fake):
-            gate.check_resolution_commitment_coverage(lint)
+        with mock.patch.object(_res_commit_gate, "load_json", side_effect=fake):
+            _res_commit_gate.check_resolution_commitment_coverage(lint)
         return lint.errors
 
     def test_baseline_is_green(self) -> None:

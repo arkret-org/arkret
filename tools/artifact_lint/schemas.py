@@ -878,18 +878,71 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
         return
 
     declared_profiles: set[str] = set()
-    for key in (
-        "implementation_profiles",
-        "identity_extension_profiles",
-        "deployment_profiles",
-        "hardening_profiles",
-    ):
-        values = data.get(key, [])
-        if isinstance(values, list):
-            declared_profiles.update(item for item in values if isinstance(item, str) and item.startswith("ak.profile."))
+    for key, values in data.items():
+        if key.endswith("_profiles") and key != "candidate_profiles" and isinstance(values, list):
+            declared_profiles.update(
+                item for item in values if isinstance(item, str) and item.startswith("ak.profile.")
+            )
+
+    candidate_raw = data.get("candidate_profiles", [])
+    candidate_profiles = {
+        item
+        for item in (candidate_raw if isinstance(candidate_raw, list) else [])
+        if isinstance(item, str)
+    }
+    if declared_profiles & candidate_profiles:
+        lint.fail(
+            path,
+            f"active *_profiles overlaps candidate_profiles: {sorted(declared_profiles & candidate_profiles)}",
+        )
+
+    roles = data.get("profile_roles")
+    allowed_profile_roles = {"admin", "client", "directory", "gateway", "interop", "server"}
+    if not isinstance(roles, dict):
+        lint.fail(path, "missing profile_roles map")
+    else:
+        if set(roles) != declared_profiles:
+            lint.fail(
+                path,
+                "profile_roles key set must equal active declared *_profiles "
+                f"(missing={sorted(declared_profiles - set(roles))}, extra={sorted(set(roles) - declared_profiles)})",
+            )
+        if candidate_profiles & set(roles):
+            lint.fail(
+                path,
+                f"candidate_profiles must not appear in profile_roles: {sorted(candidate_profiles & set(roles))}",
+            )
+        for pid, role_val in roles.items():
+            if not isinstance(role_val, str) or role_val not in allowed_profile_roles:
+                lint.fail(path, f"profile_roles[{pid}] must be one of {sorted(allowed_profile_roles)}, got {role_val!r}")
+
+    if candidate_profiles & set(requirements):
+        lint.fail(
+            path,
+            f"candidate_profiles must not appear in profile_requirements: {sorted(candidate_profiles & set(requirements))}",
+        )
+    profile_sets = data.get("profile_sets", {})
+    if isinstance(profile_sets, dict):
+        for set_name, members in profile_sets.items():
+            if isinstance(members, list):
+                leaked = sorted(candidate_profiles & {m for m in members if isinstance(m, str)})
+                if leaked:
+                    lint.fail(path, f"profile_sets.{set_name} must not include candidate_profiles: {leaked}")
+    cert_tiers = (data.get("certification_tiers") or {}).get("tiers", {})
+    if isinstance(cert_tiers, dict):
+        for tier_name, tier_obj in cert_tiers.items():
+            if isinstance(tier_obj, dict) and isinstance(tier_obj.get("profiles"), list):
+                leaked = sorted(candidate_profiles & {m for m in tier_obj["profiles"] if isinstance(m, str)})
+                if leaked:
+                    lint.fail(
+                        path,
+                        f"certification_tiers.tiers.{tier_name}.profiles must not include candidate_profiles: {leaked}",
+                    )
 
     for profile_id in sorted(declared_profiles - set(requirements.keys())):
         lint.fail(path, f"profile_requirements missing declared profile: {profile_id}")
+    for extra_profile_id in sorted(set(requirements.keys()) - declared_profiles):
+        lint.fail(path, f"profile_requirements key is not an active declared profile: {extra_profile_id}")
 
     fixture_files = {fixture.name for fixture in (ARTIFACTS / "fixtures").glob("*.json")}
     fixture_documents = {
@@ -927,19 +980,21 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
     }
 
     for profile_id, requirement in requirements.items():
-        if profile_id not in known["profiles"]:
-            lint.fail(path, f"profile_requirements key is not a declared profile id: {profile_id}")
+        if profile_id not in declared_profiles:
+            lint.fail(path, f"profile_requirements key is not a declared active profile id: {profile_id}")
         if not isinstance(requirement, dict):
             lint.fail(path, f"{profile_id} requirement must be an object")
             continue
+        if "role" in requirement:
+            lint.fail(path, f"{profile_id} duplicates role inside profile_requirements; profile_roles is sole source")
         if "summary" in requirement:
             lint.fail(path, f"{profile_id} uses summary for profile metadata; use description")
         for missing_key in sorted(required_keys - set(requirement.keys())):
             lint.fail(path, f"{profile_id} missing {missing_key}")
 
         for inherited in requirement.get("inherits", []):
-            if inherited not in known["profiles"]:
-                lint.fail(path, f"{profile_id} inherits unknown profile: {inherited}")
+            if inherited not in declared_profiles:
+                lint.fail(path, f"{profile_id} inherits unknown or candidate profile: {inherited}")
 
         phases = requirement.get("enforcement_phases")
         allowed_phases = {
@@ -2576,6 +2631,120 @@ def check_read_scope_schema_closure(lint: Lint) -> None:
         if "strand_id" in properties or "track" in properties:
             lint.fail(receipt_path, "read receipt must not reintroduce top-level strand_id/track aliases")
 
+
+
+CLASSIFIED_OPEN_OBJECT_SLOTS: dict[tuple[str, str], str] = {
+    # External standards with method- or RFC-defined extension surfaces.
+    ("http-problem-details.schema.json", "#"): "external_standard",
+    ("service-operation-dtos.schema.json", "/$defs/DidOperationSubmitRequestBody/properties/operation"): "external_standard",
+    ("event-payload.schema.json", "/$defs/applet_bridge_error_payload/properties/external_ref"): "external_standard",
+    # Explicitly governed dynamic extension slots.
+    ("event-payload.schema.json", "/$defs/schema_define_state_payload/properties/value"): "registered_extension_slot",
+    ("realm.schema.json", "/properties/fields"): "registered_extension_slot",
+    # Open constraint and policy parameter dictionaries.
+    ("event-payload.schema.json", "/$defs/consent_permission/properties/constraints/items"): "constraint_parameter_map",
+    ("grant-constraint.schema.json", "/properties/required_claims/items/properties/value_constraints"): "constraint_parameter_map",
+    ("policy.schema.json", "/$defs/policy_rule/properties/conditions"): "constraint_parameter_map",
+    ("policy.schema.json", "/$defs/policy_rule/properties/parameters"): "constraint_parameter_map",
+    # Typed map containers with schema-constrained map values.
+    ("account-preferences.schema.json", "/$defs/realm_tags/properties/tag_map"): "typed_map",
+    ("account-preferences.schema.json", "/$defs/read_receipt_preferences/properties/realm_policies"): "typed_map",
+    ("account-preferences.schema.json", "/$defs/read_receipt_preferences/properties/strand_policies"): "typed_map",
+    ("applet-edge-operations.schema.json", "/$defs/applet_protocol_metadata/properties/field_definitions"): "typed_map",
+    ("current-state.schema.json", "/$defs/strand_state_value/oneOf/1/properties/tracks"): "typed_map",
+    ("keys-operations.schema.json", "/$defs/query_device_keys"): "typed_map",
+    ("keys-operations.schema.json", "/$defs/peer_query_device_keys"): "typed_map",
+    ("mimi-operations.schema.json", "/$defs/mimi_proxy_download_response_body/properties/download_request_headers"): "typed_map",
+    ("patch.schema.json", "#"): "typed_map",
+    ("service-describe.schema.json", "/properties/profile_bindings"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendResponseBody/properties/delivered"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendResponseBody/properties/delivered/additionalProperties"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendResponseBody/properties/unknown_devices"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendResponseBody/properties/unknown_devices/additionalProperties"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendRequestBody/properties/messages"): "typed_map",
+    ("service-operation-dtos.schema.json", "/$defs/DeviceMessagesSendRequestBody/properties/messages/additionalProperties"): "typed_map",
+    ("strand.schema.json", "/properties/tracks"): "typed_map",
+    ("strand.schema.json", "/oneOf/1/properties/tracks"): "typed_map",
+}
+
+_OPEN_BOOLEAN_SLOT_CLASSES = frozenset(
+    {"external_standard", "registered_extension_slot", "constraint_parameter_map"}
+)
+
+
+def check_open_object_classification(lint: Lint) -> None:
+    """Every open or typed-map additionalProperties schema node must be explicitly classified."""
+
+    def walk_schema_node(path: Path, file_name: str, node: Any, pointer: str = "") -> None:
+        if not isinstance(node, dict):
+            return
+        loc = pointer or "#"
+        ap = node.get("additionalProperties", None)
+        if ap is True:
+            slot_class = CLASSIFIED_OPEN_OBJECT_SLOTS.get((file_name, loc))
+            if slot_class not in _OPEN_BOOLEAN_SLOT_CLASSES:
+                lint.fail(
+                    path,
+                    f"{loc} declares unclassified open object additionalProperties=true; "
+                    "close the object with additionalProperties=false or register a classified extension slot",
+                )
+        elif isinstance(ap, dict):
+            slot_class = CLASSIFIED_OPEN_OBJECT_SLOTS.get((file_name, loc))
+            if slot_class != "typed_map":
+                lint.fail(
+                    path,
+                    f"{loc} declares unclassified map additionalProperties={sorted(ap.keys())}; "
+                    "register it as a typed_map slot or close with additionalProperties=false",
+                )
+            elif not ap:
+                lint.fail(path, f"{loc} typed_map additionalProperties must constrain value schema")
+
+        for defs_key in ("$defs", "definitions"):
+            defs = node.get(defs_key)
+            if isinstance(defs, dict):
+                for key, sub in defs.items():
+                    esc = str(key).replace("~", "~0").replace("/", "~1")
+                    walk_schema_node(path, file_name, sub, f"{pointer}/{defs_key}/{esc}")
+        for map_key in ("properties", "patternProperties", "dependentSchemas"):
+            mapping = node.get(map_key)
+            if isinstance(mapping, dict):
+                for key, sub in mapping.items():
+                    esc = str(key).replace("~", "~0").replace("/", "~1")
+                    walk_schema_node(path, file_name, sub, f"{pointer}/{map_key}/{esc}")
+        for single_key in (
+            "items",
+            "additionalProperties",
+            "unevaluatedProperties",
+            "propertyNames",
+            "if",
+            "then",
+            "else",
+            "not",
+            "contains",
+        ):
+            sub = node.get(single_key)
+            if isinstance(sub, dict):
+                walk_schema_node(path, file_name, sub, f"{pointer}/{single_key}")
+        for list_key in ("allOf", "anyOf", "oneOf", "prefixItems"):
+            items = node.get(list_key)
+            if isinstance(items, list):
+                for idx, sub in enumerate(items):
+                    walk_schema_node(path, file_name, sub, f"{pointer}/{list_key}/{idx}")
+
+    for schema_path in sorted((ARTIFACTS / "schemas").glob("*.schema.json")):
+        document = load_json(lint, schema_path)
+        if not isinstance(document, dict):
+            continue
+        walk_schema_node(schema_path, schema_path.name, document)
+        if schema_path.name == "space.schema.json":
+            fields_node = (document.get("properties") or {}).get("fields")
+            if isinstance(fields_node, dict):
+                delegates = any(k in fields_node for k in ("$ref", "oneOf", "allOf"))
+                if fields_node.get("additionalProperties") is not False and not delegates:
+                    lint.fail(
+                        schema_path,
+                        "/properties/fields must close Space kind-specific fields with additionalProperties=false",
+                    )
 
 
 def check_signed_object_closure(lint: Lint) -> None:

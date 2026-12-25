@@ -2411,9 +2411,83 @@ def check_vector_registry(lint: Lint) -> None:
     profiles_data = load_json(lint, profiles_path)
     if not isinstance(profiles_data, dict):
         return
-    known_profiles = set(PROFILE_ID_TOKEN_RE.findall(json.dumps(profiles_data, ensure_ascii=False)))
+    declared = {
+        name
+        for key, names in profiles_data.items()
+        if key.endswith("_profiles") and key != "candidate_profiles" and isinstance(names, list)
+        for name in names
+        if isinstance(name, str)
+    }
+    candidate_raw = profiles_data.get("candidate_profiles", [])
+    candidate_profiles = {
+        name
+        for name in (candidate_raw if isinstance(candidate_raw, list) else [])
+        if isinstance(name, str)
+    }
+    known_profiles = set(declared)
     known_vector_groups = set(profiles_data.get("vector_groups") or [])
     known_fixtures = {fixture.name for fixture in (ARTIFACTS / "fixtures").glob("*.json")}
+
+    overlap_active_candidate = sorted(declared & candidate_profiles)
+    if overlap_active_candidate:
+        lint.fail(
+            profiles_path,
+            f"active *_profiles overlaps candidate_profiles: {overlap_active_candidate}",
+        )
+
+    requirements = profiles_data.get("profile_requirements", {})
+    roles = profiles_data.get("profile_roles", {})
+    if isinstance(roles, dict) and isinstance(requirements, dict):
+        if set(roles) != declared:
+            lint.fail(
+                profiles_path,
+                "profile_roles key set must equal active declared *_profiles "
+                f"(missing={sorted(declared - set(roles))}, extra={sorted(set(roles) - declared)})",
+            )
+        if set(requirements) != declared:
+            lint.fail(
+                profiles_path,
+                "profile_requirements key set must equal active declared *_profiles "
+                f"(missing={sorted(declared - set(requirements))}, extra={sorted(set(requirements) - declared)})",
+            )
+        if candidate_profiles & set(roles):
+            lint.fail(
+                profiles_path,
+                f"candidate_profiles must not appear in profile_roles: {sorted(candidate_profiles & set(roles))}",
+            )
+        if candidate_profiles & set(requirements):
+            lint.fail(
+                profiles_path,
+                f"candidate_profiles must not appear in profile_requirements: {sorted(candidate_profiles & set(requirements))}",
+            )
+        for pid, req_block in requirements.items():
+            if isinstance(req_block, dict) and "role" in req_block:
+                lint.fail(
+                    profiles_path,
+                    f"profile_requirements[{pid}] must not duplicate role; profile_roles is the sole role source",
+                )
+    profile_sets = profiles_data.get("profile_sets", {})
+    if isinstance(profile_sets, dict):
+        for set_name, set_members in profile_sets.items():
+            if isinstance(set_members, list):
+                leaked = sorted(candidate_profiles & {m for m in set_members if isinstance(m, str)})
+                if leaked:
+                    lint.fail(
+                        profiles_path,
+                        f"profile_sets.{set_name} must not include candidate_profiles: {leaked}",
+                    )
+    cert_tiers = (profiles_data.get("certification_tiers") or {}).get("tiers", {})
+    if isinstance(cert_tiers, dict):
+        for tier_name, tier_block in cert_tiers.items():
+            if isinstance(tier_block, dict) and isinstance(tier_block.get("profiles"), list):
+                leaked = sorted(
+                    candidate_profiles & {m for m in tier_block["profiles"] if isinstance(m, str)}
+                )
+                if leaked:
+                    lint.fail(
+                        profiles_path,
+                        f"certification_tiers.tiers.{tier_name}.profiles must not include candidate_profiles: {leaked}",
+                    )
 
     rows = data.get("vectors")
     if not isinstance(rows, list) or not rows:
@@ -2464,7 +2538,12 @@ def check_vector_registry(lint: Lint) -> None:
                 lint.fail(path, f"{label}.{selector} must not contain duplicates")
             elif selector == "applies_to_profiles":
                 for profile_id in values:
-                    if profile_id not in known_profiles:
+                    if profile_id in candidate_profiles:
+                        lint.fail(
+                            path,
+                            f"{label}.{selector} references candidate profile (active profile required): {profile_id}",
+                        )
+                    elif profile_id not in known_profiles:
                         lint.fail(path, f"{label}.{selector} references unknown profile: {profile_id}")
             elif selector == "applies_to_vector_groups":
                 for group_id in values:
@@ -2514,11 +2593,6 @@ def check_vector_registry(lint: Lint) -> None:
                 lint.fail(path, f"{label}.applies_to_fixtures entry lacks matching source_ref: {fixture}")
 
     # Conformance suite §2: trace actual claim inputs, never incidental prose references.
-    requirements = profiles_data.get("profile_requirements", {})
-    declared = {name for key, names in profiles_data.items()
-                if key.endswith("_profiles") and isinstance(names, list)
-                for name in names if isinstance(name, str)}
-    roles = profiles_data.get("profile_roles", {})
     groups = profiles_data.get("vector_group_requirements", {})
     selected = set()
 
@@ -9104,8 +9178,15 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
 # 3. claim contract binding
 
 
+def _claim_schema_path() -> Path:
+    return ROOT / "tools" / "data" / "sdk-conformance-claim.schema.json"
+
+
+_CLAIM_REVISION_RE = re.compile(r"^(?!0{40}$)[0-9a-f]{40}$")
+
+
 def check_sdk_claim_contract_binding(lint: Lint) -> None:
-    """Every claim case binds current contract except one explicit wrong-binding case."""
+    """Validate SDK conformance claim cases against current working-tree contract digest and lexical revision."""
     contract_document = load_json(lint, _contract_path())
     fixture = load_json(lint, _claim_fixture_path())
     if not isinstance(contract_document, dict) or not isinstance(fixture, dict):
@@ -9125,6 +9206,37 @@ def check_sdk_claim_contract_binding(lint: Lint) -> None:
     except (ValueError, TypeError) as error:
         lint.fail(_contract_path(), f"SDK contract is outside the reference JSON subset: {error}")
         return
+
+    runner = fixture.get("runner")
+    runner_revision: str | None = None
+    revision_contracts: dict[str, Any] = {}
+    if isinstance(runner, dict):
+        runner_revision = runner.get("specification_revision")
+        if not isinstance(runner_revision, str) or not _CLAIM_REVISION_RE.fullmatch(runner_revision):
+            lint.fail(
+                _claim_fixture_path(),
+                "runner.specification_revision must be a non-zero 40-lowercase-hex SHA string",
+            )
+        if runner.get("contract_digest") != expected_digest:
+            lint.fail(
+                _claim_fixture_path(),
+                f"runner.contract_digest binds a stale contract_digest: carries "
+                f"{runner.get('contract_digest')!r}, contract recomputes to {expected_digest!r}",
+            )
+        revisions_block = (runner.get("test_revision_contracts") or {}).get("revisions")
+        if isinstance(revisions_block, dict):
+            revision_contracts = revisions_block
+
+    claim_validator = None
+    if _claim_schema_path().is_file():
+        from .core import Draft202012Validator, schema_validator
+
+        if Draft202012Validator is not None:
+            claim_validator = schema_validator(
+                _claim_schema_path().resolve(),
+                "#",
+                shared_registry=lint.schema_registry,
+            )
 
     cases = fixture.get("schema_validation_cases")
     if not isinstance(cases, list) or not cases:
@@ -9166,6 +9278,47 @@ def check_sdk_claim_contract_binding(lint: Lint) -> None:
         if not isinstance(instance, dict):
             lint.fail(_claim_fixture_path(), f"{name}.instance must be an object")
             continue
+        expect_valid = case.get("expect_valid")
+        if claim_validator is not None and isinstance(expect_valid, bool):
+            schema_errors = sorted(
+                claim_validator.iter_errors(instance),
+                key=lambda err: ([str(p) for p in err.absolute_path], err.message),
+            )
+            if expect_valid and schema_errors:
+                lint.fail(
+                    _claim_fixture_path(),
+                    f"{name}: expected schema-valid claim instance, got {schema_errors[0].message}",
+                )
+            elif not expect_valid and not schema_errors:
+                lint.fail(
+                    _claim_fixture_path(),
+                    f"{name}: expected schema-invalid claim instance, but Draft 2020-12 validation passed",
+                )
+            elif not expect_valid and isinstance(case.get("first_expected_error"), str):
+                expected_err_msg = case["first_expected_error"].split(": ", 1)[-1]
+                if not any(expected_err_msg in err.message for err in schema_errors):
+                    lint.fail(
+                        _claim_fixture_path(),
+                        f"{name}: schema failure did not match declared reason {expected_err_msg!r}",
+                    )
+        if expect_valid is True:
+            rev = instance.get("specification_revision")
+            if not isinstance(rev, str) or not _CLAIM_REVISION_RE.fullmatch(rev):
+                lint.fail(
+                    _claim_fixture_path(),
+                    f"{name}.instance.specification_revision must be a non-zero 40-lowercase-hex SHA",
+                )
+            if case.get("semantic_outcome") == "reject_specification_revision":
+                if runner_revision is not None and rev == runner_revision:
+                    lint.fail(
+                        _claim_fixture_path(),
+                        f"{name}: reject_specification_revision case must use a distinct 40-hex revision",
+                    )
+                if revision_contracts and revision_contracts.get(rev) == expected_digest:
+                    lint.fail(
+                        _claim_fixture_path(),
+                        f"{name}: reject_specification_revision case maps to the current contract_digest",
+                    )
         binding_expected = case.get("contract_binding_expect_valid", True)
         if binding_expected not in (True, False):
             lint.fail(

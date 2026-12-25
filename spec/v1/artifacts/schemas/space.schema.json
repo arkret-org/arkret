@@ -85,6 +85,21 @@
           "active_strand_count_enforcement"
         ]
       },
+      "maxProperties": 64,
+      "x-arkret-max-canonical-bytes": 65536,
+      "patternProperties": {
+        "^(?!encrypted_|ak_|x_crit_|rank$|max_active_strand_count$|active_strand_count_enforcement$)[a-z][a-z0-9_]{0,63}$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
       "not": {
         "required": [
           "rank"
@@ -208,6 +223,21 @@
         },
         "fields": {
           "type": "object",
+          "maxProperties": 64,
+          "x-arkret-max-canonical-bytes": 65536,
+          "patternProperties": {
+            "^(?!encrypted_|ak_|x_crit_|rank$|max_active_strand_count$|active_strand_count_enforcement$)[a-z][a-z0-9_]{0,63}$": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "object",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
           "not": {
             "anyOf": [
               {

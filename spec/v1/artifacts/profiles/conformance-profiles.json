@@ -1274,6 +1274,7 @@
     "ak.profile.applet_delegated.v1",
     "ak.profile.applet_e2ee_join.v1",
     "ak.profile.applet_widget.v1",
+    "ak.profile.applet_commands.v1",
     "ak.profile.agent_runtime.v1",
     "ak.profile.agent_provisioning.v1",
     "ak.profile.agent_auth.v1",
@@ -1295,7 +1296,8 @@
     "ak.profile.pinned_items.v1",
     "ak.profile.search.client_index.v1",
     "ak.profile.search.authorized_plaintext.v1",
-    "ak.profile.synthesis_realtime_collab.v1"
+    "ak.profile.synthesis_realtime_collab.v1",
+    "ak.profile.binding.websocket.v1"
   ],
   "profile_sets": {
     "v1_profile_catalog": [
@@ -1331,6 +1333,7 @@
       "ak.profile.applet_delegated.v1",
       "ak.profile.applet_e2ee_join.v1",
       "ak.profile.applet_widget.v1",
+      "ak.profile.applet_commands.v1",
       "ak.profile.agent_runtime.v1",
       "ak.profile.mimi_interop.v1",
       "ak.profile.personal_productivity.v1",
@@ -1343,7 +1346,8 @@
       "ak.profile.pinned_items.v1",
       "ak.profile.search.client_index.v1",
       "ak.profile.search.authorized_plaintext.v1",
-      "ak.profile.synthesis_realtime_collab.v1"
+      "ak.profile.synthesis_realtime_collab.v1",
+      "ak.profile.binding.websocket.v1"
     ],
     "test_build_stance_rule": "Test/conformance builds are marked solely by the canonical development_only=true flag on the ServiceDescribe (see zh/sync/service-http-binding.md §2.1.2 and zh/sync/service-surface.md §3.0), which gates the test-only /_arkret/_conformance/* debug namespace and forces verified_profiles=[]. There is no separate ak.profile.* test-build profile: a test build is a deployment stance, not a negotiated interop capability.",
     "profile_set_rules": {
@@ -1405,6 +1409,7 @@
           "ak.profile.applet_delegated.v1",
           "ak.profile.applet_e2ee_join.v1",
           "ak.profile.applet_widget.v1",
+          "ak.profile.applet_commands.v1",
           "ak.profile.agent_runtime.v1",
           "ak.profile.agent_provisioning.v1",
           "ak.profile.agent_auth.v1",
@@ -1429,7 +1434,8 @@
           "ak.profile.small_team.v1",
           "ak.profile.organization.v1",
           "ak.profile.traffic_metadata_hardened.v1",
-          "ak.profile.key_backup.memory_hard.v1"
+          "ak.profile.key_backup.memory_hard.v1",
+          "ak.profile.binding.websocket.v1"
         ]
       },
       "tier_2_bridge_and_sovereign": {
@@ -1487,12 +1493,11 @@
     "ak.profile.mls_ciphersuite.pq_auth.v1"
   ],
   "candidate_profiles": [
-    "ak.profile.binding.websocket.v1",
     "ak.profile.search.blind_index.v1",
     "ak.profile.search.forward_private.v1"
   ],
-  "candidate_profiles_tier_rule": "Profiles pairing unregistered candidate workflow concept/action names / capabilities with an explicit fail-closed gate. Receivers MUST treat any capability action whose `profile` points to a candidate profile as unknown (risk_tier=high default) unless they implement the profile. Candidate profiles are NOT part of v1 active conformance and SHOULD be promoted (with paired wire Event.kind values registered under `ak.*`) once their underlying surface is formally registered.",
-  "profile_roles_rule": "Every profile id MUST be annotated with exactly one role from the enum {client, server, gateway, directory, admin, interop}. Roles partition the profile namespace so that an implementation MUST NOT mistake e.g. a gateway profile (push_gateway, blob_node) for a client profile, or a deployment / hardening / vector profile (admin role) for a wire-conformance client / server profile. SDK manifests, client-side feature negotiation, and conformance harness loaders MUST consult `profile_roles` before claiming a profile as locally implemented. Roles in spec layer metadata; the per-profile object in `profile_requirements` MAY ALSO carry a `role` field for convenience, but `profile_roles` is the canonical source.",
+  "candidate_profiles_tier_rule": "Profiles pairing unregistered candidate workflow concept/action names / capabilities with an explicit fail-closed gate. Receivers MUST treat any capability action whose `profile` points to a candidate profile as unknown (risk_tier=high default) unless they implement the profile. Candidate profiles are NOT part of v1 active conformance, MUST NOT be advertised, negotiated, or written into active policies, and are strictly disjoint from active profiles, `profile_roles`, and `profile_requirements`.",
+  "profile_roles_rule": "Every active (non-candidate) profile id MUST be annotated in `profile_roles` with exactly one role from the enum {client, server, gateway, directory, admin, interop}; candidate placeholder profiles in `candidate_profiles` MUST NOT appear in `profile_roles` or `profile_requirements`. Roles partition the active profile namespace so that an implementation MUST NOT mistake e.g. a gateway profile (push_gateway, blob_node) for a client profile, or a deployment / hardening / vector profile (admin role) for a wire-conformance client / server profile. SDK manifests, client-side feature negotiation, and conformance harness loaders MUST consult `profile_roles` before claiming a profile as locally implemented. `profile_roles` is the sole authority for profile roles; per-profile objects in `profile_requirements` MUST NOT duplicate a `role` field.",
   "profile_roles": {
     "ak.profile.core_event_store.v1": "server",
     "ak.profile.chat_mvp.v1": "client",
@@ -1526,6 +1531,7 @@
     "ak.profile.applet_delegated.v1": "server",
     "ak.profile.applet_e2ee_join.v1": "server",
     "ak.profile.applet_widget.v1": "server",
+    "ak.profile.applet_commands.v1": "server",
     "ak.profile.agent_runtime.v1": "server",
     "ak.profile.agent_provisioning.v1": "server",
     "ak.profile.agent_auth.v1": "server",
@@ -1776,7 +1782,6 @@
   },
   "profile_requirements": {
     "ak.profile.direct_conversation_realm.v1": {
-      "role": "admin",
       "description": "Fail-closed Realm role profile for one stable two-principal Direct Conversation. The role comes solely from accepted genesis purpose=direct_conversation (projected verbatim to read-only top-level Realm.purpose); initial schema_refs contains only ak.schema.realm.v1 and MUST NOT carry profile IDs or banned fields.collaboration_role / fields.purpose.",
       "enforcement_phases": [
         "build",
@@ -2095,7 +2100,6 @@
       "governance_station_policy_ref": "registry/contract-registry.json#/event_kind_registry/direct_conversation_binding_contract/governance_station_policy"
     },
     "ak.profile.principal_control_realm.v1": {
-      "role": "admin",
       "description": "Realm profile for a principal-scoped durable control stream. A human PCR genesis is one create-once atomic unit: identity-root-signed ak.realm.create plus founding-device-signed ak.device.authorize. A user-managed Agent has one controller-executed agent_control create and no Human founding device; it retains its native Agent key/runtime rules and never acquires Human Device capabilities. Realm Bot/Ghost have no independent PCR. After genesis, identity resolution, device state and recovery policy live in the PCR; the DID is only the identity-root key log and re-anchor fence.",
       "enforcement_phases": [
         "build",
@@ -2178,7 +2182,6 @@
         "ak.schema.realm.v1",
         "ak.schema.event.v1",
         "ak.schema.event_payload.v1",
-        "ak.schema.device_reanchor.v1",
         "ak.schema.capability.v1",
         "ak.schema.key_backup.v1",
         "ak.schema.recovery_policy.v1"
@@ -3736,6 +3739,7 @@
         "managed-governance-fixture.json",
         "applet-management-source-fixture.json",
         "applet-revoke-atomic-fixture.json",
+        "applet-command-discovery-fixture.json",
         "realm-actor-signature-kat-fixture.json",
         "auth-session-proof-fixture.json",
         "service-protocol-version-bootstrap-fixture.json",
@@ -4119,7 +4123,6 @@
       ]
     },
     "ak.profile.signal_message_stream.v1": {
-      "role": "client",
       "description": "Optional client payload profile for authenticated transient Message generation previews carried inside the encrypted Signal Extension.",
       "enforcement_phases": [
         "build",
@@ -4174,7 +4177,6 @@
       }
     },
     "ak.profile.signal_peer_relay.v1": {
-      "role": "server",
       "description": "Optional symmetric Station profile for the encrypted Signal Extension single-hop peer relay. It does not imply durable Event federation and does not advertise any product signal kind.",
       "enforcement_phases": [
         "conformance",
@@ -4457,7 +4459,6 @@
       }
     },
     "ak.profile.push_gateway.v1": {
-      "role": "gateway",
       "description": "Push gateway delivery profile. Provides notify, not Account device registration. Registration and unregistration belong to the Account Station role. All implementations claiming this profile MUST also implement ak.profile.push_gateway.blind_wakeup.v1 and read an authoritative durable registration within the supported deployment boundary. A shared-authority deployment may read that state directly; an independent public Gateway must separately advertise ak.operation_bundle.push_gateway.registration_handoff.v1 and satisfy the source-Station tenant isolation and signed durable receipt contract in zh/discovery/push-notifications.md sections 3.3-3.4. Visible notification remains an explicit opt-in profile.",
       "enforcement_phases": [
         "conformance",
@@ -4503,7 +4504,6 @@
       }
     },
     "ak.profile.push_gateway.blind_wakeup.v1": {
-      "role": "gateway",
       "description": "Default push gateway privacy baseline. Every implementation claiming ak.profile.push_gateway.v1 MUST also claim this profile. Provider-facing payloads MUST NOT carry stable identifying fields (principal DID, sender DID, Realm id / name / avatar, Strand id / name, Message id, event id, device verification-method DID URL, reaction value, or any cross-Realm stable correlation key). Payloads MUST be restricted to per-(recipient_id, principal, device, push_route) pairwise pseudonym push_target_id + closed-enum wakeup hint fields (wakeup_kind, badge_count, unread_increment_count, l10n_key). See zh/discovery/push-notifications.md §2.2 / §4.5 / §5.1 and zh/crypto-media/device-lifecycle.md §5.6.",
       "enforcement_phases": [
         "conformance",
@@ -4541,7 +4541,6 @@
       }
     },
     "ak.profile.push_gateway.visible_notification.v1": {
-      "role": "gateway",
       "description": "Opt-in push gateway profile for deployments that require visible notification fields (e.g. titles, sender labels) in provider payloads. Claiming this profile is permitted ONLY when (1) Realm policy explicitly lists the gateway in plaintext_visible_services AND declares visible_notification allowance, (2) per-device opt-in is recorded in ak.device authorization state, and (3) the client UI clearly surfaces that visible-notification mode is active. Even when claimed, payloads MUST stay minimised: no message body, no DID URL, no cross-Realm stable correlation key, no IP / geolocation, no free-form text outside the profile-declared field set. See zh/discovery/push-notifications.md §5.1.",
       "enforcement_phases": [
         "conformance",
@@ -4857,6 +4856,38 @@
           "widget_csp",
           "widget_scoped_token",
           "widget_consent"
+        ],
+        "unsupported_optional": "return unsupported_feature"
+      }
+    },
+    "ak.profile.applet_commands.v1": {
+      "enforcement_phases": [
+        "conformance",
+        "startup_claim_guard"
+      ],
+      "operation_requirements": [],
+      "inherits": [
+        "ak.profile.applet_service.v1"
+      ],
+      "required_event_kinds": [
+        "ak.applet.registration"
+      ],
+      "rejected_event_kinds": [],
+      "required_schemas": [
+        "ak.schema.applet_package.v1",
+        "ak.schema.applet_registration_epoch_transcript.v1",
+        "ak.schema.applet_widget_command_launch.v1"
+      ],
+      "required_fixtures": [
+        "applet-command-discovery-fixture.json"
+      ],
+      "optional_extensions": [],
+      "feature_discovery": {
+        "required": [
+          "static_command_catalog_epoch_binding",
+          "public_bot_surface_exact_read",
+          "bot_message_canonical_grammar_and_floor",
+          "widget_command_launch_two_stage_disclosure"
         ],
         "unsupported_optional": "return unsupported_feature"
       }
@@ -5650,7 +5681,6 @@
       }
     },
     "ak.profile.media_service_binding.v1": {
-      "role": "server",
       "description": "Transport-agnostic media backend binding framework. Requires settings.media_service to declare a multi-focus list with backend type discriminator; defines normative token exchange, session focus selection, participant binding, E2EE key injection via MLS-Exporter label ak.rtc.frame_key.v1, and recording artifact pipeline. Specific backends (livekit / arkret_native) declare an additional sub-profile. See zh/crypto-media/media-service-binding.md §2 / §3 / §5–§8 and zh/crypto-media/call-state.md §4. A Station may fulfill the media credential issuer role under its actual station DID endpoint, without a new service identity or relabeling. The accepted Realm assignment, verified current method state and Describe media binding profile, selected backend sub-profile and registered token HTTP operation bundle must all agree; assertion-capable signing keys come from that same current DID Document. This role does not require media traffic to traverse the Station process. Token issuer endpoints provide the self and peer exchange legs. Station routing consumes the peer leg and provides its authenticated current media-binding resolve surface; caller and issuer roles must not be conflated.",
       "enforcement_phases": [
         "conformance",
@@ -5730,7 +5760,6 @@
       }
     },
     "ak.profile.media_service_binding.livekit.v1": {
-      "role": "server",
       "description": "LiveKit backend binding sub-profile. Maps Arkret token_exchange to LiveKit JWT claims, SFrame-based E2EE via inject_frame_key, capability mapping to video.canPublishSources, and Egress-based recording through Arkret blob pipeline. Declaring this sub-profile requires declaring ak.profile.media_service_binding.v1. Optional in v1 cycle; not part of v1 mandatory conformance set. See zh/crypto-media/bindings/livekit.md.",
       "enforcement_phases": [
         "conformance",
@@ -5777,7 +5806,6 @@
       }
     },
     "ak.profile.media_service_binding.arkret_native.v1": {
-      "role": "server",
       "description": "Arkret-native SFU reference binding sub-profile. Provides a backend-SDK-free reference implementation of the Arkret-native SFU wire format for protocol self-consistency and conformance testing. Reference / conformance binding only: it MUST NOT be claimed as a production media backend, and production deployments MUST use a production-grade media_service_binding sub-profile such as ak.profile.media_service_binding.livekit.v1. Declaring this sub-profile requires declaring ak.profile.media_service_binding.v1. See zh/crypto-media/bindings/arkret-native.md.",
       "enforcement_phases": [
         "conformance",
@@ -6205,7 +6233,6 @@
       }
     },
     "ak.profile.traffic_metadata_hardened.v1": {
-      "role": "admin",
       "description": "Service/deployment hardening profile for high-privacy traffic metadata. A declaring service exposes support through ServiceDescribe.supported_profiles and applies the profile to deployment-configured routes; federation fanout timing, batch size, Welcome size, push wakeups, and retry cadence MUST satisfy the declared observable bounds. Arkret v1 defines no Realm activation carrier for this profile.",
       "enforcement_phases": [
         "build",
@@ -6342,7 +6369,6 @@
         }
       ],
       "inherits": [],
-      "status": "candidate",
       "required_event_kinds": [],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -6382,7 +6408,7 @@
         ],
         "unsupported_optional": "omit the websocket binding and use canonical HTTP/JSON"
       },
-      "profile_set": "candidate"
+      "profile_set": "extension_profile_implementation"
     },
     "ak.profile.key_backup.memory_hard.v1": {
       "description": "Hardening profile for passphrase-protected key backups. Requires memory-hard Argon2id defaults, explicit PBKDF2 downgrade, domain-separated backup classes, deterministic AEAD nonce recomputation, series-chain freshness (series_id / series_sequence / supersedes / supersedes_digest), and server-side rate limiting / fresh device proof on backup access. The backup/recovery coordinator consumes the Account Authority Gate completion and policy approvals; this profile does not make the storage service their credential issuer.",
@@ -7063,8 +7089,7 @@
       }
     },
     "ak.profile.search.authorized_plaintext.v1": {
-      "role": "server",
-      "description": "Optional Station server-side read-only search profile for plaintext Realms and Realms that explicitly authorize the executing Station in committed realm_settings.plaintext_visible_services.",
+      "description": "Optional Station server-side read-only search profile for non-MLS plaintext Collaboration Realms and active-MLS Realms that explicitly authorize the executing Station in committed realm_settings.search_policy and one matching unexpired station entry in realm_settings.plaintext_visible_services.",
       "enforcement_phases": [
         "conformance",
         "startup_claim_guard",
@@ -7108,13 +7133,12 @@
         "unsupported_optional": "omit ak.operation_bundle.station.authorized_plaintext_search.v1 and ak.profile.search.authorized_plaintext.v1 from ServiceDescribe; clients fall back to local encrypted index or local history scan"
       },
       "additional_requirements": {
-        "encrypted_scope_zero_leakage_must": "Execution is permitted ONLY when the target Realm is plaintext or the executing Station service DID is currently committed, unexpired, and authorized for search purpose and plaintext data category in realm_settings.plaintext_visible_services. Unauthorized E2EE Realms, Direct Conversations, and Sidecars MUST perform zero plaintext indexing and fail closed with HTTP 403 capability_denied and reason_code=encrypted_scope_server_search_forbidden.",
+        "encrypted_scope_zero_leakage_must": "In non-MLS plaintext Collaboration Realms, base search requires search_policy.enabled_profile_refs containing ak.profile.search.authorized_plaintext.v1 and returning non-empty matches[].snippet requires search_policy.data_classes containing search_snippet (without requiring plaintext_visible_services). In active-MLS encrypted scopes, base search requires search_policy.enabled_profile_refs containing ak.profile.search.authorized_plaintext.v1, search_policy.allowed_service_ids containing current_station_service_id, and one and the same unexpired station entry in realm_settings.plaintext_visible_services whose data_classes covers full_text_index and all queried object content classes; returning non-empty matches[].snippet requires both search_policy.data_classes and that same unexpired plaintext_visible_services entry's data_classes to explicitly contain search_snippet (never substituting plaintext/reversible_summary/purposes and never splicing across multiple entries). Missing snippet permission omits snippet; failing the base gate in encrypted scopes performs zero plaintext indexing and fails closed with HTTP 403 capability_denied and reason_code=encrypted_scope_server_search_forbidden.",
         "per_page_live_disclosure_must": "Both the initial query and every cursor continuation page MUST re-evaluate caller current membership, readable Space/Strand scope, join-floor history_access (since_join), moderation_state read blocks, and object_redaction at delivery time.",
         "one_rtt_verifiable_original_must": "When include_committed_events=true, each SearchMatchView MUST inline-carry the exact signed committed_event (Event + StreamCommit) within the 8 MiB non_streaming_json budget so light clients independently re-verify producer and Commit signatures; unverified snippets MUST NOT be treated as authorization or audit truth."
       }
     },
     "ak.profile.synthesis_realtime_collab.v1": {
-      "role": "client",
       "description": "Optional end-to-end encrypted real-time Synthesis collaborative cursor presence and Yjs v2 incremental update profile over SignalEnvelope (signal_class=session), anchored to authoritative ak.strand.update expected_synthesis_commit_id checkpoints.",
       "enforcement_phases": [
         "build",

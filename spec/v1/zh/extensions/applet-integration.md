@@ -11,9 +11,9 @@ updated: 2026-11-12
 > 实现可以完全不接 Applet，仅通过 capability + actor 模型表达 bot / bridge / agent。
 > `ak.profile.applet_service.v1` 视为可选 extension（见 `artifacts/profiles/conformance-profiles.json`
 > 的 `profile_sets.extension_profile_implementation`）。Applet v1 家族用继承关系分层:
-> base bot-only 使用 `ak.profile.applet_service.v1`，bridge / delegated / E2EE join / widget
+> base bot-only 使用 `ak.profile.applet_service.v1`，bridge / delegated / E2EE join / widget / commands
 > 分别通过 `ak.profile.applet_bridge.v1`、`ak.profile.applet_delegated.v1`、
-> `ak.profile.applet_e2ee_join.v1`、`ak.profile.applet_widget.v1` 叠加。
+> `ak.profile.applet_e2ee_join.v1`、`ak.profile.applet_widget.v1`、`ak.profile.applet_commands.v1` 叠加。
 
 ## 0. 规范语言
 
@@ -1005,6 +1005,8 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 
 `ak.profile.applet_widget.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试 widget origin isolation、CSP、宿主代理授权、consent 以及 host session / device-key 不披露。
 
+`ak.profile.applet_commands.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试有界静态 `command_catalog`（`≤ 32 KiB` JCS、`command_key` 严格升序与 `registration_epoch` 绑定）、`applet_public_bot_surface` 非枚举同切面精确披露与 `runtime`/`widget` 双围栏裁剪、无参 `bot_message` 确定性文法／`command_consumption_floor`／防循环门禁，以及 `ak.schema.applet_widget_command_launch.v1` 的消息修订锁定（防 TOCTOU）与同意前零明文入沙箱。
+
 ## 16. v1 互操作要求
 
 - `applet_registration` 的字段集由 [`applet-package.schema.json`](../../artifacts/schemas/applet-package.schema.json) 与 [`event-payload.schema.json#/$defs/applet_registration_payload`](../../artifacts/schemas/event-payload.schema.json) 固定（closed，`additionalProperties:false`），至少包含 service DID、`base_url`、namespace、protocol、`requested_scopes` 与 `webhook_signature_policy` signing policy。它**不携带** capability refs 与 expiry：实际授权由独立的 `ak.capability.grant` 承载并有自己的 `temporal` 约束，registration 的时效由 `registration_epoch` 与 controller 的 revoke 表达。
@@ -1073,3 +1075,27 @@ accepted 配置结果必须带真实创建 Commit；candidate、pending、unknow
 `ak.vector.capability.applet_bridge_ghost_creation_authority.v1` 验证轻量 Ghost 创建权限。Service 业务 parent 和 terminal child 仍须各自通过真实能力链校验。
 
 Applet 故障恢复与端点替换按 [Realm 主体 §10](./realm-actors.md#10-换钥与故障隔离) 执行。
+
+## 20. Applet 命令目录、受管 Bot 公开表面与双路径交互（normative）
+
+认证向量 `ak.vector.applet.command_discovery.v1`（[`applet-command-discovery-fixture.json`](../../artifacts/fixtures/applet-command-discovery-fixture.json)）覆盖本节。Applet 命令能力仅适用于**普通协作 `Realm` 及其所属 `Strand`（`discussion` 轨道）**，**MUST NOT** 在 `DirectConversation`、个人 `Sidecar`、`Principal Control Realm` 或 `realm_control` 流中暴露或执行；轻量 `Ghost`（`ActorId.ghost`）与个人 `Agent`（`ActorId.account`）不承载本目录。
+
+### 20.1 静态有界目录与 `registration_epoch` 绑定
+
+- 当且仅当 `claimed_profiles` 包含 `ak.profile.applet_commands.v1` 时，`AppletPackage`、派生 `ak.applet.registration.payload.manifest`、`planned_registration_projection.manifest` 与 `AppletRegistrationEpochTranscript.security_policy` **MUST** 携带非空闭合 `command_catalog`（[`applet-package.schema.json#/$defs/command_catalog`](../../artifacts/schemas/applet-package.schema.json)）；未声明该 profile 时 **MUST** 省略 `command_catalog`。禁止安装后从外部 URL 动态拉取可变命令定义。
+- `command_catalog` 的 RFC 8785 JCS 编码总长 **MUST** `<= 32768` 字节，含 `1..32` 条按 `command_key` UTF-8 字节严格升序且无重复的 `command_definition`。每条命令的 `contexts` 为 `["composer", "message", "strand"]` 的非空严格升序子集；可选 `parameters`（`1..16` 项，空时省略）内 `parameter_key` 唯一，`enum` 的 `options`（`1..32` 项）按 `option_key` UTF-8 字节严格升序唯一。任何命令语义变化均改变 `registration_epoch`，强制重新经过 §4b `InstallPlan` 预览与管理员原签确认。
+- 若任一命令的 `binding.kind == "widget"`，包与注册 **MUST** 同时声明 `ak.profile.applet_widget.v1` 并携带合法 `widget` 声明。目录与公开表面仅描述交互入口，不授予历史读取、MLS 旁路、调用者越权代写或外部导出许可。
+
+### 20.2 受管 Bot 公开表面精确读
+
+普通成员客户端从协作群快照已知公开 `applet_registration`（含 `manifest.command_catalog`）及当前 `member_state == "join"` 的受管 Bot `ActorId.realm`，并按 [Realm 主体 §8.3](./realm-actors.md#83-受管-bot-公开表面按次披露normative) 与 [当前结果 §2.3](../sync/current-state.md#23-本次加入来源normative) 调用 `ak.{self,peer}.current_state.read.exact.v1`（`selector={kind:"applet_public_bot_surface",actor_id}`）取得治理站同切面核验的最小公开表面（含 `profile: {display_name, avatar_blob_ref?}`、注册绑定、`widget_commands_allowed` 与 `allowed_command_keys`）。多个 Bot 提供同名 `command_key` 或 `title` 时客户端 **MUST** 展示完整提供者身份消歧；宿主内置客户端命令优先且不得被覆盖；提交前若本地最新 `(actor_id, applet_id, service_id, registration_event_id, registration_epoch)` 已变化，客户端 **MUST** 本地拒绝并提示刷新，不得改投同名新 Bot。
+
+### 20.3 `bot_message` 确定性文法、消费水位与 E2EE 门禁
+
+1. **客户端构造**：`binding.kind == "bot_message"` 仅允许无用户输入参数（仅当 `contexts == ["message"]` 时可声明单个 `context_message_ref` 并映射为 `ak.message.create.payload.reply_to_id`）。客户端生成标准 `ak.message.create`：`content.kind == "ak.content.text"`（禁止 `long_text` 与 `composite`），`audience_mentions` 缺省，`content.mentions` 恰含 1 项且 `subject_actor_id` 逐字节等于目标受管 Bot 的完整 `ActorId.realm`，`content.body` 为单行 `<@non_whitespace_label> /<command_key>`。已激活 MLS 的协作群中，若目标 Bot 未满足 §12 `ak.profile.applet_e2ee_join.v1` 或不在当前有效 MLS 成员名册内，客户端 **MUST** 禁用其 `bot_message` 命令。
+2. **受限 Device 消费与防重放／防循环**：Bot 的受限 Device 消费者在启用完成时 **MUST** 将所属协作群 `Realm` 流当前 `effective_stream_head.stream_position` 耐久保存为 `command_consumption_floor`（重装或新安装实例重新取新水位）。仅当原件同时满足 `kind == "ak.message.create"`、无 `external_ref`、`actor_id` 为人类 `Account`（拒绝任何 Bot 或 Ghost 发送者以防循环触发）、`covering_commit.stream_position > command_consumption_floor`、`mentions` 唯一命中自身、`audience_mentions` 为空，且 `body` 去首段 `^@\S+[ \t]+` 后精确匹配当前 `allowed_command_keys` 中 `bot_message` 命令的 `/<command_key>` 时才可分发，并以 `(bot_actor_id, source_event_id, command_key)` 原子耐久去重。
+
+### 20.4 `widget` 两阶段披露与闭合启动握手
+
+1. **上下文修订锁定（防 TOCTOU）**：从 `"message"` 上下文触发时，宿主立即冻结 `frozen_message_context = {strand_id, message_id, carrier_event_id, revision_commit_id}`（从 `"strand"`/`"composer"` 触发可冻结 `frozen_strand_context = {strand_id, expected_commit_id}`）。确认放行前若目标消息发生 `ak.message.revise`（最新 `carrier_event_id` 漂移）、被 `object_redaction` 撤回或失去读取资格，宿主 **MUST** 立即本地终止，零加载、零外发。
+2. **两阶段确认与隔离通道传参**：当 `binding.external_disclosure_required == true`、携带 `frozen_message_context` 或 `widget.consent_required == true` 时，宿主 **MUST** 先在原生受控界面展示目标 Bot、`widget.widget_origin`、锁定修订预览与 `token_scope`；未获确认或立起 `runtime`/`widget` 围栏时零网络加载、零明文入沙箱。确认后宿主仅加载裸 `widget.widget_origin`（**MUST NOT** 将正文、引用或参数拼入 iframe URL 的 path、query 或 fragment），经精确绑定 `targetOrigin = widget.widget_origin`（禁止 `"*"`）的隔离宿主通道投递符合 `ak.schema.applet_widget_command_launch.v1`（[`applet-widget-command-launch.schema.json`](../../artifacts/schemas/applet-widget-command-launch.schema.json)）的闭合启动上下文。

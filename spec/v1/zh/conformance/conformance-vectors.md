@@ -260,16 +260,14 @@ MUST NOT 降级为“签名可疑但内容看起来合理”的接受路径。
 MUST 逐字保留：重试 MUST NOT 剥除授权引用、MUST NOT 把陈旧 CAS 改写成当前值、也 MUST NOT 因为“已经试过一次”而跳过
 当前授权重判。陈旧 CAS 的重试仍 MUST 以确定性失败被拒，不产生 Commit。
 
-### 3.5 Consent 与 identity link
+### 3.5 Consent 与历史已接纳身份验证
 
 `ak.vector.consent.cache_invalidation.v1` MUST 证明：holder 撤销 Consent 后，仍登记的 invite、通话、presence 与
 MIMI 消费者在实际准入边界重判同一 typed current，不能用陈旧缓存或在途 preflight 授权；已接受 empty 替换必须失效该 peer 全部 concrete scope cache；移除单项保留其它显式未变条目，没有 any／独立 record 兜底。较旧的读取结果或 exact Event 重放不得回退 current
 revision 或重新激活许可。invite delivery 对 requester 保持 opaque `deferred`，撤销与从未授权不得可区分。
 未登记 private-contact discovery／PSI 入口必须不可调用、不可广告且零索引变化；不存在正向查询或轮转义务。
 
-v1 不登记通用 identity-link 当前查询或披露操作，因此原四层 directory／sync／invite／本地 profile 的当前 lookup 与统一失效向量不适用。客户端为验证已接受历史 MLS 消息而保存的 IdentityLink 仍按消息对应的历史 Event、Commit、MLS epoch 与 leaf 验签；成员离开、ban 或 policy 收紧不追溯清除该历史认证证据。任何已登记操作若在当前 cut 披露身份，仍须按该操作自己的 current authorization、membership 和 visibility gate 重验，不能把历史 IdentityLink 当作当前披露许可。
-
-当前协议不再签发或接纳新的 IdentityLink。历史重放必须依据消息接纳时已锁定的协议版本、原始规范字节和授权密钥验证，不将旧域重新登记为当前签名域。缺少历史版本、原件或可验证来源时，该历史身份关联不可用；不得改用最新密钥、自报标识或当前目录结果补全。
+v1 不登记通用身份关联当前查询或披露操作。已接纳 v1 历史消息唯一依据其接纳时已锁定的原签 Event、覆盖它的 `StreamCommit`、对应 MLS epoch／leaf 与当时有效授权证据验签；成员离开、ban 或后续 policy 收紧不追溯清除该历史认证证据。缺少原件或可验证授权来源时，历史身份归因不可补造，**MUST NOT** 改用最新密钥、自报标识或当前目录结果拼补；任何历史验签证据均**不能**授予当前切面的身份披露权，任何已登记操作在当前切面披露身份仍须独立通过其 current authorization、membership 与 visibility 门禁。未登记的旧版 `IdentityLink` 输入或独立签名域一律以 `schema_violation` / 未注册输入拒绝。
 
 ### 3.6 Contact 与 Direct Conversation
 
@@ -312,7 +310,7 @@ founding unit——首个有效 unit 胜出，失败方得到 `direct_conversati
 `ak.vector.direct_conversation.send_blocker_authority.v1` MUST 证明：Direct Conversation 解析器只报告
 服务端可验证的发送阻塞原因。`personal_blocked` 不在封闭 wire 枚举中——
 holder blocklist 状态加密给 holder 设备——因此携带它的响应判 `schema_violation`；
-它只由封闭的客户端本地阻塞集合承载，永不出现在任何 wire 面，也不把解析器状态变成 suspended。缺少现行 MLS 发送状态时客户端另行 fail closed，不恢复旧 history-key 专用 blocker。
+它只由封闭的客户端本地阻塞集合承载，永不出现在任何 wire 面，也不把解析器状态变成 suspended。缺少现行 MLS 发送状态时客户端另行 fail closed。
 `presence_offline` 与 `keypackage_empty` 仍可由服务端验证，但只返回给既有的 exact pair 参与者；
 非参与者探测得到与不存在的 pair 完全相同的不透明失败。
 

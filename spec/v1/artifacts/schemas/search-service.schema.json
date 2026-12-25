@@ -36,8 +36,7 @@
           "minItems": 1
         },
         "updated_hlc": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "./time.schema.json#/$defs/hlc"
         }
       },
       "additionalProperties": false
@@ -108,7 +107,8 @@
             "enum": [
               "encrypted_index",
               "plaintext",
-              "reversible_summary"
+              "reversible_summary",
+              "search_snippet"
             ]
           },
           "uniqueItems": true

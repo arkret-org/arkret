@@ -50,6 +50,32 @@ def _pin_stdio_to_utf8() -> None:
             reconfigure(encoding="utf-8", errors="replace")
 
 
+def cleanup_orphan_pyc(tools_root: Path | None = None) -> int:
+    """Delete orphan bytecode files under tools/**/__pycache__/ with no matching .py source."""
+    target_root = (ROOT / "tools") if tools_root is None else tools_root
+    if not target_root.is_dir():
+        return 0
+    removed = 0
+    for pyc in sorted(target_root.rglob("*.pyc")):
+        if pyc.parent.name != "__pycache__":
+            continue
+        stem = pyc.name.split(".", 1)[0]
+        source = pyc.parent.parent / f"{stem}.py"
+        if not source.is_file():
+            try:
+                pyc.unlink()
+                removed += 1
+            except OSError:
+                pass
+    for cache_dir in sorted(target_root.rglob("__pycache__"), reverse=True):
+        if cache_dir.is_dir() and not any(cache_dir.iterdir()):
+            try:
+                cache_dir.rmdir()
+            except OSError:
+                pass
+    return removed
+
+
 EXPECTED_CORE_BEHAVIORAL_SUITES = frozenset(
     {"core_event_store", "sync", "state", "capability", "security_negative"}
 )
@@ -438,6 +464,7 @@ def check_stable_promotion_evidence(
 
 def main(argv: list[str]) -> int:
     _pin_stdio_to_utf8()
+    cleanup_orphan_pyc()
     strict = "--strict" in argv
     tier = "all"
     for arg in argv:
@@ -448,6 +475,7 @@ def main(argv: list[str]) -> int:
         return 1
     command_builders = {
         "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
+        "formal_models": lambda: [sys.executable, "-B", "-m", "tools.checks.check_formal_models"],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
         "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools/tests", "-t", ".", "-p", "test_*.py"],
     }

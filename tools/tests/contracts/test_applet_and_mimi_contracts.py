@@ -111,6 +111,7 @@ from referencing import Registry,Resource
 from tools.generators.regenerate_applet_management_source_fixture import build,canonical,digest
 CHECK_APPLET_MANAGEMENT_SOURCE_ROOT=Path(__file__).resolve().parents[3]
 CHECK_APPLET_MANAGEMENT_SOURCE_ART=CHECK_APPLET_MANAGEMENT_SOURCE_ROOT/'spec/v1/artifacts'
+ART = CHECK_APPLET_MANAGEMENT_SOURCE_ART
 STRIPPED={'approval_signatures'}
 def projection(request):return {k:v for k,v in request.items() if k not in STRIPPED}
 def decode(s):return base64.urlsafe_b64decode(s+'='*(-len(s)%4))
@@ -665,7 +666,7 @@ from tools.generators.lib.native_proof import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.generators.generate_mimi_key_material_fixture import ART, OP, OUT, OUTCOME, REQUEST, build, digest, jcs
+import tools.generators.generate_mimi_key_material_fixture as _mimi_claim_gen
 from tools.generators.lib.mls_scope import verify_claim_scope
 
 
@@ -694,22 +695,22 @@ def adapter_accepts(request, world):
 class MimiKeyMaterialClaimContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.fixture = json.loads(OUT.read_text(encoding='utf-8'))
-        docs = [json.loads(p.read_text(encoding='utf-8')) for p in (ART / 'schemas').glob('*.json')]
+        cls.fixture = json.loads(_mimi_claim_gen.OUT.read_text(encoding='utf-8'))
+        docs = [json.loads(p.read_text(encoding='utf-8')) for p in (_mimi_claim_gen.ART / 'schemas').glob('*.json')]
         cls.registry = Registry().with_resources((d['$id'], Resource.from_contents(d)) for d in docs)
-        cls.catalog = json.loads((ART / 'registry/contract-registry.json').read_text(encoding='utf-8'))
+        cls.catalog = json.loads((_mimi_claim_gen.ART / 'registry/contract-registry.json').read_text(encoding='utf-8'))
 
     def test_fixture_is_deterministic(self):
-        self.assertEqual(self.fixture, build())
+        self.assertEqual(self.fixture, _mimi_claim_gen.build())
 
     def test_operation_uses_native_carriers_and_recovery(self):
-        op = next(x for x in self.catalog['operation_registry']['operations'] if x['operation'] == OP)
-        self.assertEqual(op['request_schema_ref'], REQUEST)
-        self.assertEqual(op['response_schema_ref'], OUTCOME)
+        op = next(x for x in self.catalog['operation_registry']['operations'] if x['operation'] == _mimi_claim_gen.OP)
+        self.assertEqual(op['request_schema_ref'], _mimi_claim_gen.REQUEST)
+        self.assertEqual(op['response_schema_ref'], _mimi_claim_gen.OUTCOME)
         self.assertEqual(op['idempotency_mechanism'], 'idempotency_key')
         self.assertTrue(op['retry_safe'])
         self.assertEqual(op['uncertain_outcome']['strategy'], 'replay_same_operation')
-        self.assertEqual(op['uncertain_outcome']['operation'], OP)
+        self.assertEqual(op['uncertain_outcome']['operation'], _mimi_claim_gen.OP)
         self.assertEqual(op['outward_disclosure_policy_id'], 'ak.outward_disclosure.target_private_claim.v1')
 
     def test_all_positive_and_negative_schema_cases(self):
@@ -739,26 +740,26 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
         key = Ed25519PublicKey.from_public_bytes(unb64(self.fixture['participant_public_key']))
         signature = unb64(auth['signature']['signature'])
         prefix = b'ak.keypackage.peer_claim_authorization.v1\n'
-        key.verify(signature, prefix + jcs(transcript))
+        key.verify(signature, prefix + _mimi_claim_gen.jcs(transcript))
         for branch in transcript:
             for field in transcript[branch]:
                 with self.subTest(branch=branch, field=field):
                     changed = deepcopy(transcript)
                     del changed[branch][field]
                     with self.assertRaises(InvalidSignature):
-                        key.verify(signature, prefix + jcs(changed))
+                        key.verify(signature, prefix + _mimi_claim_gen.jcs(changed))
 
     def test_receipt_covers_original_claim_and_request(self):
         outcome = self.fixture['outcome']['claim_outcome']
         receipt = outcome['claim_receipt']
-        self.assertEqual(receipt['request_digest'], digest(self.fixture['request']))
-        self.assertEqual(receipt['claims_digest'], digest(outcome['claims']))
+        self.assertEqual(receipt['request_digest'], _mimi_claim_gen.digest(self.fixture['request']))
+        self.assertEqual(receipt['claims_digest'], _mimi_claim_gen.digest(outcome['claims']))
         self.assertNotIn('claim_request_token', outcome)
         self.assertEqual(self.fixture['request']['claim_request_token'], receipt['claim_request_token'])
         for claim in outcome['claims']:
             for key in ('claim_request_token', 'request_digest'):
                 self.assertEqual(claim['claim_attestation'][key], receipt[key])
-        kat = json.loads((ART / 'fixtures/mls-keypackage-endpoint-kat-fixture.json').read_text(encoding='utf-8'))['cases'][0]
+        kat = json.loads((_mimi_claim_gen.ART / 'fixtures/mls-keypackage-endpoint-kat-fixture.json').read_text(encoding='utf-8'))['cases'][0]
         publication = json.loads(kat['upload_entry_jcs'])
         self.assertEqual(outcome['claims'][0]['capabilities'], publication['capabilities'])
         self.assertLessEqual(publication['created_at'], receipt['claimed_at'])
@@ -767,26 +768,26 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
         body = {k: v for k, v in receipt.items() if k != 'signature'}
         signature = unb64(receipt['signature']['signature'])
         prefix = b'ak.keypackage.peer_claim_receipt.v1\n'
-        key.verify(signature, prefix + jcs(body))
+        key.verify(signature, prefix + _mimi_claim_gen.jcs(body))
         for field in body:
             changed = deepcopy(body)
             del changed[field]
             with self.subTest(field=field), self.assertRaises(InvalidSignature):
-                key.verify(signature, prefix + jcs(changed))
+                key.verify(signature, prefix + _mimi_claim_gen.jcs(changed))
         for field in outcome['claims'][0]:
             changed = deepcopy(outcome['claims'])
             del changed[0][field]
-            self.assertNotEqual(digest(changed), receipt['claims_digest'])
+            self.assertNotEqual(_mimi_claim_gen.digest(changed), receipt['claims_digest'])
 
     def test_transport_covers_idempotency_and_cross_domain_binding(self):
         scenario = next(x for x in self.catalog['http_signature_contract_registry']['scenarios'] if x['scenario_id'] == 'ak.http_signature.scenario.service_to_service.v1')
         conditions = {x['component']: x['condition'] for x in scenario['conditional_covered_components']}
         for field in ('idempotency-key', 'source-trust-domain', 'destination-trust-domain'):
-            self.assertIn(OP, conditions[field])
+            self.assertIn(_mimi_claim_gen.OP, conditions[field])
 
     def test_native_lifecycle_obligations_keep_their_original_cases(self):
         for reference in self.fixture['native_lifecycle_cases']:
-            fixture = json.loads((ART / 'fixtures' / reference['fixture']).read_text(encoding='utf-8'))
+            fixture = json.loads((_mimi_claim_gen.ART / 'fixtures' / reference['fixture']).read_text(encoding='utf-8'))
             case = next(x for x in fixture['cases'] if x['case_id'] == reference['case'])
             self.assertTrue(case['expected'])
             self.assertTrue(case.get('negative_mutations') or case.get('negative_cases') or case.get('assertions'))

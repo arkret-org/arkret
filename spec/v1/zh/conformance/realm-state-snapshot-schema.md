@@ -21,8 +21,8 @@ Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的
 StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、全部状态页的有序摘要、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
 Realm 快照才有的 `realm_id`、`governance_generation`、`visible_stream_heads[]`、`total_entry_count`、`page_digests[]`、
-`retention_and_history_floor`、`created_at` 与 `signature`。v1 没有额外的 sections、chunk/chunk digest、
-state root 或 Blob 引用层；不得把旧 replay 容器作为此 schema 的兼容分支。
+`retention_and_history_floor`、`created_at` 与 `signature`。Snapshot 不包含额外的 sections、chunk／chunk digest、
+state root 或 Blob 引用层；不符合上述闭合成员集合的输入一律按 `schema_violation` 拒绝。
 
 同 cut 基线用于 join、新设备、缓存修复、跨站副本 bootstrap 及 planned
 handoff。受限成员不必下载 floor 之前的治理历史；分别读取多项 current 与 heads 不能替代这个

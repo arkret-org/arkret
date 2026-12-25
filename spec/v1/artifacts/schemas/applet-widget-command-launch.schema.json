@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/applet-widget-command-launch.schema.json",
+  "title": "Arkret Applet Widget Command Launch Context",
+  "description": "Closed host-to-widget postMessage launch payload delivered exclusively to targetOrigin == widget.widget_origin after two-stage user disclosure confirmation. Never serialized into iframe URL path, query, or fragment.",
+  "type": "object",
+  "required": [
+    "schema",
+    "realm_id",
+    "effective_scope",
+    "applet_id",
+    "service_id",
+    "registration_event_id",
+    "registration_epoch",
+    "bot_actor_id",
+    "command_key",
+    "arguments"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ak.schema.applet_widget_command_launch.v1"
+    },
+    "realm_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "effective_scope": {
+      "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
+    },
+    "applet_id": {
+      "$ref": "./common-ids.schema.json#/$defs/applet_id"
+    },
+    "service_id": {
+      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+    },
+    "registration_event_id": {
+      "$ref": "./common-ids.schema.json#/$defs/event_id"
+    },
+    "registration_epoch": {
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+    },
+    "bot_actor_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+    },
+    "command_key": {
+      "$ref": "./applet-package.schema.json#/$defs/command_key"
+    },
+    "frozen_strand_context": {
+      "$ref": "#/$defs/frozen_strand_context"
+    },
+    "frozen_message_context": {
+      "$ref": "#/$defs/frozen_message_context"
+    },
+    "arguments": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/command_argument_entry"
+      },
+      "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order of parameter_key."
+    }
+  },
+  "$defs": {
+    "frozen_strand_context": {
+      "type": "object",
+      "description": "Exact Strand revision coordinate frozen when the user opens a command from a Strand or composer context.",
+      "required": [
+        "strand_id",
+        "expected_commit_id"
+      ],
+      "properties": {
+        "strand_id": {
+          "$ref": "./common-ids.schema.json#/$defs/strand_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "frozen_message_context": {
+      "type": "object",
+      "description": "Exact Message revision coordinate frozen when the user opens a command from a Message context. Any subsequent ak.message.revise or object_redaction invalidates this launch before disclosure.",
+      "required": [
+        "strand_id",
+        "message_id",
+        "carrier_event_id",
+        "revision_commit_id"
+      ],
+      "properties": {
+        "strand_id": {
+          "$ref": "./common-ids.schema.json#/$defs/strand_id"
+        },
+        "message_id": {
+          "$ref": "./common-ids.schema.json#/$defs/message_id"
+        },
+        "carrier_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "revision_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "command_argument_entry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "string_value"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "string"
+            },
+            "string_value": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "integer_value"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "integer"
+            },
+            "integer_value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "quantity_operand"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "boolean_value"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "boolean"
+            },
+            "boolean_value": {
+              "type": "boolean",
+              "x-arkret-member-role": "boolean_fact"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "option_key"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "enum"
+            },
+            "option_key": {
+              "$ref": "./applet-package.schema.json#/$defs/option_key"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "string_values"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "string_list"
+            },
+            "string_values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "maxLength": 256
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "actor_id"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "actor_ref"
+            },
+            "actor_id": {
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "argument_kind",
+            "strand_id"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "./applet-package.schema.json#/$defs/parameter_key"
+            },
+            "argument_kind": {
+              "const": "strand_ref"
+            },
+            "strand_id": {
+              "$ref": "./common-ids.schema.json#/$defs/strand_id"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

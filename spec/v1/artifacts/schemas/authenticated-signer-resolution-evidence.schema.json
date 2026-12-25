@@ -22,8 +22,51 @@
     },
     "public_key_jwk": {
       "type": "object",
-      "minProperties": 2,
-      "additionalProperties": true
+      "required": [
+        "kty",
+        "crv",
+        "x"
+      ],
+      "properties": {
+        "kty": {
+          "const": "OKP",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
+          }
+        },
+        "crv": {
+          "const": "Ed25519",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-3.1"
+          }
+        },
+        "x": {
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
+        },
+        "use": {
+          "const": "sig",
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc7517.html#section-4.2"
+          }
+        },
+        "key_ops": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "const": "verify",
+            "x-arkret-value-ownership": {
+              "class": "external_literal",
+              "authority": "https://www.rfc-editor.org/rfc/rfc7517.html#section-4.3"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "base": {
       "type": "object",

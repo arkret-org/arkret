@@ -257,6 +257,17 @@
       }
     },
     {
+      "schema": "ak.schema.applet_widget_command_launch.v1",
+      "file": "schemas/applet-widget-command-launch.schema.json",
+      "status": "active",
+      "description": "Closed host-to-widget postMessage launch context binding the verified Realm, installation epoch, Managed Bot identity, command key, frozen context revision coordinates, and validated arguments.",
+      "consumer_binding": {
+        "kind": "standalone_schema_alias",
+        "selector": "schemas/applet-widget-command-launch.schema.json",
+        "normative_ref": "zh/extensions/applet-integration.md#20-applet-命令目录受管-bot-公开表面与双路径交互normative"
+      }
+    },
+    {
       "schema": "ak.schema.applet_widget_declaration.v1",
       "file": "schemas/applet-widget-declaration.schema.json",
       "status": "active",
@@ -518,17 +529,6 @@
       "file": "schemas/device-pairing.schema.json",
       "status": "active",
       "description": "Closed request/response DTO bundle for the server-mediated device-pairing short-link handoff (authenticated creation, resolve, code claim, approval and status). See device-lifecycle.md §2.1.1."
-    },
-    {
-      "schema": "ak.schema.device_reanchor.v1",
-      "file": "schemas/device-reanchor.schema.json",
-      "status": "active",
-      "description": "Closed PCR-policy recovery payload binding one account-local lineage, accepted policy/session, monotonic PCR generation CAS, complete pre-fence StreamCommit checkpoint and replacement authorization digest.",
-      "consumer_binding": {
-        "kind": "dynamic_schema_ref",
-        "selector": "event kind ak.device.reanchor payload",
-        "normative_ref": "zh/identity/key-management.md#503-pcr-policy-re-anchor-unitnormative"
-      }
     },
     {
       "schema": "ak.schema.device_revocation_state.v1",
@@ -1082,7 +1082,7 @@
       "schema": "ak.schema.public_key.v1",
       "file": "schemas/public-key.schema.json",
       "status": "active",
-      "description": "Defs-only canonical PublicKey DTO (kty/kid/algorithm/key, optional key_digest). Owned by its own document so device, agent, account and to-device surfaces reference one shared definition instead of reverse-referencing each other's bundles. The {kid, alg, public_key} spelling is not canonical wire and MUST be rejected."
+      "description": "Defs-only canonical PublicKey DTO (kty/kid/algorithm/key). Owned by its own document so device, agent, account and to-device surfaces reference one shared definition instead of reverse-referencing each other's bundles. The {kid, alg, public_key} spelling is not canonical wire and MUST be rejected."
     },
     {
       "schema": "ak.schema.push_operations.v1",

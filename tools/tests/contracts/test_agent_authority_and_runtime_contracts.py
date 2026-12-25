@@ -1100,18 +1100,18 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from tools.artifact_lint import fixtures as gate
+from tools.artifact_lint import fixtures as _interaction_gate
 
 
 class AgentInteractionContractTest(unittest.TestCase):
     def run_gate(self, mutate=None):
-        path = gate.ARTIFACTS / 'fixtures/agent-participation-fixture.json'
-        document = copy.deepcopy(gate.load_json(gate.Lint(), path))
+        path = _interaction_gate.ARTIFACTS / 'fixtures/agent-participation-fixture.json'
+        document = copy.deepcopy(_interaction_gate.load_json(_interaction_gate.Lint(), path))
         if mutate:
             mutate(document)
-        lint = gate.Lint()
-        with patch.object(gate, 'load_json', return_value=document):
-            gate.check_agent_interaction_contract(lint)
+        lint = _interaction_gate.Lint()
+        with patch.object(_interaction_gate, 'load_json', return_value=document):
+            _interaction_gate.check_agent_interaction_contract(lint)
         return lint.errors
 
     def test_published_matrix(self):

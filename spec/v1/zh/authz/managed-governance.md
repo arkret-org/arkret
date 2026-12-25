@@ -57,7 +57,7 @@ Realm public 不表示跨 Realm、匿名或全网可调用。publish 被禁止�
 Applet 操作是 `install/create_bot/map_ghost/join/authorize/execute/read/deliver/publish/serve/invoke`。
 install 保留 `ak.realm.admin` 门；普通成员没有隐式安装权。create_bot/map_ghost 分别要求真实创建 grant，
 accepted installation、当前治理及所要求审批；禁止新创建不自动停用既有主体。具体主体的持续操作仍按本节相应门判定。
-Applet 的 public 意图由受管主体原签 Profile 的 reserved applet_interaction 成员确定；请求接纳须 public、serve／invoke管理门、
+Applet 的 public 意图由受管主体在私有 `realm_control` 中的 Profile（`realm_actor_state.value.profile.applet_interaction` 或保留 `profile_fields.applet_interaction`）确定；请求接纳须 public、serve／invoke管理门、
 实际调用人动作／资源权、Service 业务 parent、终端主体权限及 Device／membership 全部成立。public 展示不授予任何调用能力。
 invoke 按完整 caller 和实际动作／资源匹配；调用人无权时不能借 Applet 强权限执行。代表人执行额外重验本人的 current 权限。
 
@@ -79,7 +79,7 @@ Agent join 与 publish 用完整已 producer 签署的 `ak.member.state`／`ak.a
 通过原 Event admission 的 `approval_signatures` 消费批准。两个治理 action 标签 `ak.agent.join`、`ak.agent.publish`
 只选择该审批门，不把 subject-only join 或 controller-only 模式改变成持 grant 即可代写。
 Bot 或获准的受管网关本人加入 Realm 使用其 Device 原签的 `ak.member.state`。管理操作为 join，治理 action 为 `ak.applet.join`。机器动作映射的 `applet_managed_self_join` 上下文检查只适用于受管主体本人加入。Station 还须独立验证 Realm 加入规则、安装和 Device 授权。不得要求被代表的 Ghost 签署加入或为其分配设备、MLS 叶。
-Applet 服务发布使用受管主体在 realm_control 的控制方法原签 `ak.actor_profile.create`／`ak.actor_profile.update`，以 `profile_fields.applet_interaction={effective_scope,interaction_visibility:"public"|"private"}` 表达本 scope 意图；
+Applet 服务发布在 `realm_control` 流中以闭合 `applet_interaction={effective_scope,interaction_visibility:"public"|"private"}`（承载于 `ak.realm.actor.create`／`ak.realm.actor.update` 的 `profile.applet_interaction` 或保留 `profile_fields.applet_interaction`）表达本 scope 意图；
 对应管理发布 action `ak.applet.publish`。该 reserved profile 成员必须通过闭合类型核验，不能由普通展示字段或缺值推断 public。
 private 或未写入不开放公开服务；private 切换不要求 publish 审批，serve 仍是持续上界。Service 可为自己的 accepted 受管主体申请审批，不能代主体控制方法签 Profile，不能代 Device 签 join Event。
 Bot／Ghost 创建动作自身的 grant／Realm-governance 批准资格按 [constraint-schema §9.1](./constraint-schema.md)

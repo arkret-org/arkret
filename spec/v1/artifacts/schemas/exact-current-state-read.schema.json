@@ -48,6 +48,9 @@
           "$ref": "#/$defs/member_cleanup_basis_selector"
         },
         {
+          "$ref": "#/$defs/applet_public_bot_surface_selector"
+        },
+        {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
         },
         {
@@ -136,6 +139,22 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "$ref": "#/$defs/applet_public_bot_surface_selector"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stream_ref": {
+                "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+              }
+            }
+          }
         }
       ]
     },
@@ -207,6 +226,9 @@
         },
         {
           "$ref": "#/$defs/member_cleanup_basis"
+        },
+        {
+          "$ref": "#/$defs/applet_public_bot_surface"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -953,6 +975,125 @@
         },
         "scope_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_public_bot_surface_selector": {
+      "type": "object",
+      "required": [
+        "kind",
+        "actor_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "applet_public_bot_surface"
+        },
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_public_bot_surface_profile": {
+      "type": "object",
+      "required": [
+        "display_name"
+      ],
+      "properties": {
+        "display_name": {
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_public_bot_surface_value": {
+      "type": "object",
+      "required": [
+        "applet_id",
+        "service_id",
+        "registration_event_id",
+        "registration_epoch",
+        "profile",
+        "widget_commands_allowed",
+        "allowed_command_keys"
+      ],
+      "properties": {
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "registration_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "registration_epoch": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "profile": {
+          "$ref": "#/$defs/applet_public_bot_surface_profile"
+        },
+        "widget_commands_allowed": {
+          "type": "boolean",
+          "x-arkret-member-role": "permission"
+        },
+        "allowed_command_keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./applet-package.schema.json#/$defs/command_key"
+          },
+          "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order."
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_public_bot_surface": {
+      "type": "object",
+      "description": "Authorized same-cut public interaction surface for one joined Managed Bot in a Collaboration Realm. Never discloses active_endpoint_keys, control_generation, paused/private subjects, or realm_control stream heads.",
+      "required": [
+        "status",
+        "realm_id",
+        "selector",
+        "governance_generation",
+        "effective_stream_head",
+        "surface"
+      ],
+      "properties": {
+        "status": {
+          "const": "applet_public_bot_surface"
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "selector": {
+          "$ref": "#/$defs/applet_public_bot_surface_selector"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "effective_stream_head": {
+          "allOf": [
+            {
+              "$ref": "./stream-commit.schema.json#/$defs/stream_head"
+            },
+            {
+              "properties": {
+                "stream_ref": {
+                  "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+                }
+              }
+            }
+          ]
+        },
+        "surface": {
+          "$ref": "#/$defs/applet_public_bot_surface_value"
         }
       },
       "additionalProperties": false

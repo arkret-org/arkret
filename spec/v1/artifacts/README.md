@@ -3,7 +3,7 @@ title: Artifacts
 status: candidate
 normative: true
 stability: v1
-updated: 2026-05-25
+updated: 2026-12-25
 ---
 
 `artifacts/` 存放 Arkret 的机器可读协议契约（machine-readable contract）。
@@ -15,16 +15,13 @@ updated: 2026-05-25
 - `artifacts/registry/contract-registry.json`
   - 事件 kind、schema、typed-ID 与 operation 的源定义。
 - `artifacts/registry/error-code-registry.json`
-  - 错误码体系。
-  - Realm fixed reducer semantics、共识语义范围、支持的 authority-ordered projection、conformance vector group 与显式 upgrade edge。
+  - 顶层标准错误码（`error_code`）与细粒度机器原因码（`reason_code`）词表及 HTTP 状态投影规则。
 - `artifacts/registry/registry-manifest.json`
   - `artifacts/registry/` 下所有机器注册表索引。
 - `artifacts/profiles/conformance-profiles.json`
   - 实现 / 部署 / 向量 / hardening profile 矩阵。
 - `artifacts/schemas/*.schema.json`
   - 核心对象、Event Envelope payload、sync、blob/media、push、identity、moderation、MIMI interop 的 JSON Schema。
-- `artifacts/openapi/arkret-service-api.openapi.yaml`
-  - HTTP/JSON binding shape；与 operation registry 对齐，不构成第二套 operation namespace。
 - `artifacts/fixtures/*.json`
   - 一致性测试向量（encoding、crypto signature、Event Envelope 负向、authority-commit/authority-ordered projection、capability、sync、privacy/security、federation、MIMI 等）。
 - `artifacts/deployment-probes.json`
@@ -32,7 +29,7 @@ updated: 2026-05-25
 
 ### 1.2 生成视图（Generated）
 
-所有生成视图的完整清单、归属角色与派生来源以 `artifacts/registry/registry-manifest.json`（`source_role="generated"`、`generated_from`、`generated_by`）和 `contract-registry.json#derived_registry_views` 为唯一机器真源，**不得直接手工编辑**（含由 `contract-registry.json` 直接派生的注册表视图，以及由 `artifact_pipeline.py` 派生的报告视图）。任何 drift 会在 `python tools/artifact_pipeline.py check` 中阻塞发布门禁。
+所有生成视图的完整清单、归属角色与派生来源以 `artifacts/registry/registry-manifest.json`（`source_role="generated"`、`generated_from`、`generated_by`）和 `contract-registry.json#derived_registry_views` 为唯一机器真源，**不得直接手工编辑**（含由 `contract-registry.json` 直接派生的注册表视图、`100%` 从 `contract-registry.json` 与 `schemas/*.schema.json` 投影生成的 `artifacts/openapi/arkret-service-api.openapi.yaml`，以及由 `artifact_pipeline.py` 同步的 Markdown 操作表／报告视图）。`artifacts/openapi/arkret-service-api.openapi.yaml` 不构成第二套 operation namespace；任何手工编辑或 drift 均会在 `python tools/artifact_pipeline.py check` 中阻塞发布门禁。
 
 ### 1.3 同源生成 / 手工同步矩阵（normative）
 
@@ -89,8 +86,7 @@ JSON Schema 只验证 wire object 的结构层。一个标准 Event 只有在同
 
 ### 3.1 下游同步约定（normative）
 
-下游仓库（SDK、coland、cotest 等）从本仓 artifact 同步时，MUST 保持与 §1.3 同源真源一致的 payload shape 与 current state state metadata：
+下游仓库从本仓 artifact 同步时，MUST 保持与 §1.3 同源真源一致的 payload shape 与 current state metadata：
 
-- 同步的真源是 `artifacts/` 下的 canonical schemas + `contract-registry.json` 及其派生 registry view；下游不得引入自己的第二套 event kind / schema namespace。
-- **禁止生成 `round*.rs` 一类“轮次文件”**：下游不得把每一次 spec 同步落成 `round1.rs` / `round2.rs` / `round_*.rs` 之类按导入轮次累加的文件。同步必须收敛为按对象 / 模块组织的稳定生成产物（每个 schema 或 registry 对应一个稳定命名的生成单元），使重复同步是幂等替换而非追加。
-- current state state metadata（`event-kind-registry.json` 的 `execution`、`domain reducer`、`value_shape`、`state_family`、`state_selector`）是 reducer 行为的真源；下游 reducer 必须从该 registry 读取，不得在代码里另行硬编码与 registry 漂移的取值。
+- 同步的真源是 `artifacts/` 下的 canonical schemas + `contract-registry.json` 及其派生 registry view；下游不得引入自己的第二套 event kind / schema namespace，生成产物应按稳定协议领域／Schema 单元幂等替换。
+- current state metadata（`event-kind-registry.json` 的 `execution`、`domain reducer`、`value_shape`、`state_family`、`state_selector`）是 reducer 行为的真源；下游 reducer 必须从该 registry 读取，不得在代码里另行硬编码与 registry 漂移的取值。

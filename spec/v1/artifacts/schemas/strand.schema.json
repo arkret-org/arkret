@@ -431,7 +431,7 @@
           }
         }
       },
-      "additionalProperties": true,
+      "unevaluatedProperties": false,
       "not": {
         "$comment": "Reject discriminator field `type`, composite child array name `blocks`, and byte-count field `size`; canonical content blocks use `kind`, composite children use `parts`, and byte counts use `size_bytes`.",
         "anyOf": [
@@ -466,9 +466,14 @@
             ]
           },
           "then": {
-            "required": [
-              "parts"
-            ]
+            "$ref": "#/$defs/content_block_composite"
+          },
+          "else": {
+            "not": {
+              "required": [
+                "parts"
+              ]
+            }
           }
         },
         {
@@ -498,15 +503,149 @@
             ]
           },
           "then": {
+            "$ref": "#/$defs/content_block_text"
+          }
+        },
+        {
+          "if": {
             "properties": {
-              "body": {
-                "maxLength": 262144,
-                "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
+              "kind": {
+                "const": "ak.content.code"
               }
-            }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_code"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_extension"
           }
         }
       ]
+    },
+    "content_block_text": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.text"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144,
+          "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
+        },
+        "format": {
+          "$ref": "#/$defs/content_block/properties/format"
+        },
+        "formatted_body": {
+          "$ref": "#/$defs/content_block/properties/formatted_body"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_code": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.code"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_composite": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body",
+        "parts"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.composite"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "parts": {
+          "$ref": "#/$defs/content_block/properties/parts",
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_extension": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "maxProperties": 64,
+      "x-arkret-max-canonical-bytes": 65536,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$",
+          "maxLength": 128
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "format": {
+          "$ref": "#/$defs/content_block/properties/format"
+        },
+        "formatted_body": {
+          "$ref": "#/$defs/content_block/properties/formatted_body"
+        }
+      },
+      "patternProperties": {
+        "^(?!encrypted_|x_crit_)(?:x_[a-z][a-z0-9_]{0,61}|[a-z][a-z0-9-]{0,31}(?:\\.[a-z0-9_-]{1,63})+)$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "strand_metadata": {
       "type": "object",
@@ -612,7 +751,21 @@
           }
         ]
       },
-      "additionalProperties": true
+      "maxProperties": 32,
+      "x-arkret-max-canonical-bytes": 65536,
+      "patternProperties": {
+        "^x_(?!crit_)[a-z][a-z0-9_]{0,61}$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "metadata_fields": {
       "type": "object",
@@ -771,7 +924,21 @@
           "description": "Calendar event schedule subtree activated by ak.schema.calendar_event.v1 in Strand.schema_refs. See zh/models/calendar-event.md."
         }
       },
-      "additionalProperties": true
+      "maxProperties": 64,
+      "x-arkret-max-canonical-bytes": 65536,
+      "patternProperties": {
+        "^(?!encrypted_|ak_|x_crit_)(?:[a-z][a-z0-9_]{0,63}|[a-z][a-z0-9-]{0,31}(?:\\.[a-z0-9_-]{1,63})+)$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "track_name": {
       "type": "string",
@@ -803,6 +970,8 @@
         "metadata": {
           "type": "object",
           "description": "Track-local UI metadata only. The reducer NEVER interprets its keys; it does not create membership, history visibility, access, or E2EE scope. Access-like keys are rejected at the wire layer to prevent a pseudo-access surface (tracks have no independent access — see models/strand-and-message.md §4.4).",
+          "maxProperties": 64,
+          "x-arkret-max-canonical-bytes": 16384,
           "not": {
             "$comment": "Forbid access-like keys so strand_track.metadata cannot smuggle a pseudo-access surface; track access is always derived from the Strand effective scope, never from track metadata.",
             "anyOf": [
@@ -828,7 +997,19 @@
               }
             ]
           },
-          "additionalProperties": true
+          "patternProperties": {
+            "^(?!encrypted_|ak_|x_crit_)[a-z][a-z0-9_]{0,63}$": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "object",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
         },
         "content": {
           "$ref": "#/$defs/content_block",
@@ -880,7 +1061,22 @@
       "additionalProperties": false
     },
     "content_kind": {
-      "$ref": "./event-payload.schema.json#/$defs/content_kind"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ak.content.text",
+            "ak.content.code",
+            "ak.content.composite",
+            "ak.content.long_text"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$",
+          "maxLength": 128
+        }
+      ]
     },
     "content_block_long_text": {
       "$ref": "./event-payload.schema.json#/$defs/content_block_long_text"

@@ -142,7 +142,7 @@
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
-      "description": "Complete identity of the principal whose Realm/current state state the Event mutates and to whom the durable fact is attributed. Account variants carry their Station namespace inside actor_id; a service variant carries the directly authoring service identity. When executed_by is absent, the proof signer maps to actor_id. When executed_by is present, actor_id remains the principal of record while the actual executor and proof signer map to executed_by."
+      "description": "Complete identity of the principal whose Realm/current state the Event mutates and to whom the durable fact is attributed. Account variants carry their Station namespace inside actor_id; a service variant carries the directly authoring service identity. When executed_by is absent, the proof signer maps to actor_id. When executed_by is present, actor_id remains the principal of record while the actual executor and proof signer map to executed_by."
     },
     "executed_by": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
@@ -3608,26 +3608,30 @@
     },
     "external_ref": {
       "type": "object",
-      "description": "Signed external provenance. Portal Strand creation uses exactly protocol, instance_id and location_id. Other profiles define their exact fields; preserve every signed field in canonical bytes.",
+      "description": "Signed external provenance closed to registered provenance members. Portal Strand creation requires protocol, external_instance_id and external_location_id. Other profiles constrain their exact declared subset; arbitrary namespaced keys are forbidden and every signed field is preserved in canonical bytes.",
       "minProperties": 1,
       "properties": {
         "schema": {
           "type": "string",
+          "maxLength": 256,
           "pattern": "^(ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+|[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*(?:\\.[a-z0-9_.-]+)*\\.v[0-9]+)$"
         },
         "protocol": {
-          "$ref": "./applet-package.schema.json#/$defs/external_protocol"
+          "$ref": "./applet-package.schema.json#/$defs/external_protocol",
+          "maxLength": 256
         },
         "external_instance_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
+          "maxLength": 256,
           "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_location_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
+          "maxLength": 256,
           "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_event_id": {
@@ -3635,6 +3639,7 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
+          "maxLength": 256,
           "x-arkret-preimage-commitment": "fixed_event",
           "x-arkret-identifier-category": "external_system_identifier"
         },
@@ -3642,14 +3647,16 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
+          "maxLength": 256,
           "x-arkret-identifier-category": "external_system_identifier"
         },
         "uri": {
           "type": "string",
-          "format": "uri"
+          "format": "uri",
+          "maxLength": 2048
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"

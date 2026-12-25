@@ -551,7 +551,7 @@
       "clause_id": "AK-NC-073",
       "status": "active",
       "category": "privacy",
-      "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#35-consent-与-identity-link",
+      "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#35-consent-与历史已接纳身份验证",
       "requirement": "Complete exact-peer permission replacements invalidate affected current admission decisions for invite, call, presence and MIMI; empty closes all concrete scopes without any or independent-record fallback, revision never rolls back, excluded discovery/PSI stay unavailable and requester outcomes remain opaque.",
       "testability_grade": "vector",
       "evidence_event_ids": [

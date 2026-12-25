@@ -1,13 +1,13 @@
 {
-  "description": "Ledger of operation-id-shaped tokens that canonical artifacts name while operation-registry.json does not list them. An artifact that names an operation id is telling a runner which entry point to exercise; when the id is unregistered the case cannot be run at all, and a deleted wire surface leaves no other trace. check_artifact_operation_id_references consults this ledger. Two kinds are admissible and they are not the same thing: negative_token is a fixture deliberately naming an unregistered token so a runner can assert the rejection -- that is the case working as intended and it is permanent; owned_gap is a reference that should resolve and does not, which is a protocol gap owned by a named spec report.",
-  "reference_rule": "Each exception must identify a token present in its artifact and absent from the operation registry. A negative token must name the rejecting fixture case.",
+  "description": "Closed ledger of deliberate unregistered operation-id-shaped negative tokens in canonical conformance fixtures. Every entry must be kind=negative_token, provide a non-empty rationale, and name an existing fixture case that carries the unregistered token to assert rejection.",
+  "reference_rule": "Each exception must identify a token present in its artifact and absent from operation-registry.json, provide a non-empty rationale, and name an existing fixture case containing that token.",
   "references": [
     {
       "token": "ak.self.events.command.submit_with_approval.v1",
       "artifact": "spec/v1/artifacts/fixtures/approval-signature-kat-fixture.json",
       "kind": "negative_token",
       "case": "reject_unregistered_operation_token",
-      "reason": "The case exists to show that a token satisfying the member's syntactic pattern is still refused because the registry does not list it. Registering this id would destroy the case."
+      "rationale": "The negative case exists to prove that an operation token matching the lexical pattern is still rejected when absent from operation-registry.json."
     }
   ]
 }

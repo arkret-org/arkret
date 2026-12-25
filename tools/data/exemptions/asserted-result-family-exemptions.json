@@ -1,5 +1,0 @@
-{
-  "description": "Typed current result families that an artifacts/** description asserts as registered while current-state-registry.json carries no state_kinds[] row for them. The gate tools/artifact_lint:asserted_state_families_are_registered refuses any such name that is not listed here, so this file is the visible ledger of assertions that outran the registry. Entries must identify the live specification report that owns closure and the exact missing contract; a listed family that becomes registered or loses every assertion is itself an error.",
-  "current_review": "All active schema definition writes resolve to the registered schema_definition result family. No unregistered-family exception remains.",
-  "unregistered_families": []
-}

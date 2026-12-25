@@ -256,6 +256,7 @@ from .schemas import (
     check_fsm_state_reachability,
     check_integer_safe_bounds,
     check_keypackage_claim_unsigned_projection,
+    check_open_object_classification,
     check_operation_clause_registry,
     check_preimage_event_identity_commitments,
     check_profile_requirements,
@@ -555,6 +556,7 @@ def main(argv: list[str] | None = None) -> int:
             ("fsm_reachability", lambda: check_fsm_state_reachability(lint)),
             ("read_scope", lambda: check_read_scope_schema_closure(lint)),
             ("signed_objects", lambda: check_signed_object_closure(lint)),
+            ("open_object_classification", lambda: check_open_object_classification(lint)),
             (
                 "derived_signature_projections",
                 lambda: check_derived_signature_projection_closure(lint),

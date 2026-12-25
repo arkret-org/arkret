@@ -116,17 +116,24 @@ from pathlib import Path
 TEST_ACCOUNT_REVISION_STALE_LINT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_ACCOUNT_REVISION_STALE_LINT_ROOT))
 
-from tools.artifact_lint.identity_and_authz import CASE, ACCOUNT_REVISION_STALE_FIXTURE as FIXTURE, MAPPING, ACCOUNT_REVISION_STALE_SCHEMA as SCHEMA, check_account_revision_stale, contract_errors
+from tools.artifact_lint import identity_and_authz as _stale_gate
 from tools.artifact_lint.core import Lint
 
 
 class AccountRevisionStaleTests(unittest.TestCase):
     def setUp(self):
-        self.schema, self.mapping, self.fixture = [json.loads(path.read_text(encoding="utf-8")) for path in (SCHEMA, MAPPING, FIXTURE)]
+        self.schema, self.mapping, self.fixture = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in (
+                _stale_gate.ACCOUNT_REVISION_STALE_SCHEMA,
+                _stale_gate.MAPPING,
+                _stale_gate.ACCOUNT_REVISION_STALE_FIXTURE,
+            )
+        ]
 
     def test_current_contract(self):
         lint = Lint()
-        check_account_revision_stale(lint)
+        _stale_gate.check_account_revision_stale(lint)
         self.assertEqual(lint.errors, [])
 
     def test_case_mutations_fail(self):
@@ -141,20 +148,20 @@ class AccountRevisionStaleTests(unittest.TestCase):
         ]:
             with self.subTest(field=field):
                 fixture = copy.deepcopy(self.fixture)
-                case = next(row for row in fixture["reconnect"] if row["name"] == CASE)
+                case = next(row for row in fixture["reconnect"] if row["name"] == _stale_gate.CASE)
                 case[field] = value
-                self.assertTrue(contract_errors(self.schema, self.mapping, fixture))
+                self.assertTrue(_stale_gate.contract_errors(self.schema, self.mapping, fixture))
 
     def test_replaced_continuation_fails(self):
-        case = next(row for row in self.fixture["reconnect"] if row["name"] == CASE)
+        case = next(row for row in self.fixture["reconnect"] if row["name"] == _stale_gate.CASE)
         case["response_problem"]["continuation_cursor"] = "ak:cursor:replaced"
-        self.assertTrue(contract_errors(self.schema, self.mapping, self.fixture))
+        self.assertTrue(_stale_gate.contract_errors(self.schema, self.mapping, self.fixture))
 
     def test_missing_case_or_required_carrier_fails(self):
-        self.fixture["reconnect"] = [row for row in self.fixture["reconnect"] if row["name"] != CASE]
-        self.assertTrue(contract_errors(self.schema, self.mapping, self.fixture))
+        self.fixture["reconnect"] = [row for row in self.fixture["reconnect"] if row["name"] != _stale_gate.CASE]
+        self.assertTrue(_stale_gate.contract_errors(self.schema, self.mapping, self.fixture))
         self.schema["$defs"]["account_revision_stale_problem"]["allOf"][1]["required"] = []
-        self.assertIn("carrier must require continuation_cursor", contract_errors(self.schema, self.mapping, self.fixture))
+        self.assertIn("carrier must require continuation_cursor", _stale_gate.contract_errors(self.schema, self.mapping, self.fixture))
 
 
 # --- Suite section: test_account_status_issuer_genesis_lint ---

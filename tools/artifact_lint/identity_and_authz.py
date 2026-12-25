@@ -1392,7 +1392,7 @@ def check_agent_session_content(lint: Lint) -> None:
             or welcome.get('ordinary_agent_policy_advances_key_access_revision') is not False
             or welcome.get('policy_delivery_denial') != 'deferred_recheck_on_restore'
             or welcome.get('ack_coverage') != 'frozen_exact_output_identities_on_continuation_chain'
-            or welcome.get('recovery_position') != 'after_issued_frontiers_in_original_realm_order'
+            or welcome.get('recovery_position') != 'after_issued_continuations_in_original_realm_order'
             or welcome.get('capacity_states') != ['queued', 'deferred']
             or welcome.get('terminal_states') != ['delivered', 'invalidated']
             or welcome.get('ack_and_consume_return_new_welcome') is not False):

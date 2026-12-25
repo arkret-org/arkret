@@ -286,7 +286,6 @@ def _build_compliant_virtual_extension_schema() -> dict:
             },
             "probe_verification_evidence": {
                 "type": "object",
-                "x-arkret-name-role": "domain_value",
                 "x-arkret-evidence": {
                     "kind": "polymorphic_container",
                     "material_families": ["proof", "attestation"],
@@ -305,7 +304,6 @@ def _build_compliant_virtual_extension_schema() -> dict:
             },
             "rfc_external_carrier": {
                 "type": "object",
-                "x-arkret-name-role": "domain_value",
                 "x-arkret-external-literal-object": {
                     "specification": "RFC 9449",
                     "anchor": "https://www.rfc-editor.org/rfc/rfc9449#section-4.2",

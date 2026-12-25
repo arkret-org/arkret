@@ -53,7 +53,7 @@
     },
     "contact_accept_request_body": {
       "type": "object",
-      "description": "Single-shot original-signed Contact ak.contact.accepted submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "description": "Single-shot original-signed Contact ak.contact.accepted submission.",
       "required": [
         "signed_event"
       ],
@@ -739,7 +739,7 @@
     },
     "contact_request_request_body": {
       "type": "object",
-      "description": "Single-shot original-signed Contact ak.contact.requested submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "description": "Single-shot original-signed Contact ak.contact.requested submission.",
       "required": [
         "signed_event"
       ],
@@ -835,7 +835,7 @@
     },
     "contact_reject_request_body": {
       "type": "object",
-      "description": "Single-shot original-signed Contact ak.contact.rejected submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "description": "Single-shot original-signed Contact ak.contact.rejected submission.",
       "required": [
         "signed_event"
       ],
@@ -1001,7 +1001,7 @@
     },
     "contact_scope_update_request_body": {
       "type": "object",
-      "description": "Single-shot original-signed Contact ak.contact.scope.update submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "description": "Single-shot original-signed Contact ak.contact.scope.update submission.",
       "required": [
         "signed_event"
       ],
@@ -1075,7 +1075,7 @@
     },
     "contact_tombstone_request_body": {
       "type": "object",
-      "description": "Single-shot original-signed Contact ak.contact.tombstone submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
+      "description": "Single-shot original-signed Contact ak.contact.tombstone submission.",
       "required": [
         "signed_event"
       ],

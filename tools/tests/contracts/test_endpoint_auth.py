@@ -516,7 +516,7 @@ from unittest import mock
 TEST_ARTIFACT_OPERATION_ID_REFERENCES_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_ARTIFACT_OPERATION_ID_REFERENCES_ROOT))
 
-from tools.artifact_lint import bindings as gate
+from tools.artifact_lint import bindings as _op_ref_gate
 from tools.artifact_lint import core
 from tools.artifact_lint.core import Lint
 
@@ -527,7 +527,7 @@ REGISTRY = {
     ],
 }
 
-FIXTURE = {
+OP_REF_PROBE_FIXTURE = {
     "suite": "probe",
     "cases": [{"operation": "ak.self.events.command.submit.v1"}],
 }
@@ -539,15 +539,7 @@ NEGATIVE_ROW = {
     "artifact": "spec/v1/artifacts/fixtures/probe-fixture.json",
     "kind": "negative_token",
     "case": "reject_unregistered_operation_token",
-    "reason": "the case asserts the refusal",
-}
-
-OWNED_ROW = {
-    "token": "ak.self.committed_event.delivery_status.resource.get.v1",
-    "artifact": "spec/v1/artifacts/fixtures/probe-fixture.json",
-    "kind": "owned_gap",
-    "owner_report": "probe-operation-reference",
-    "reason": "the read surface was deleted with its prose",
+    "rationale": "the case asserts that an unregistered operation token is refused",
 }
 
 
@@ -562,7 +554,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         ledger: dict | None = None,
     ) -> list[str]:
         registry = REGISTRY if registry is None else registry
-        fixtures = {"fixtures/probe-fixture.json": FIXTURE} if fixtures is None else fixtures
+        fixtures = {"fixtures/probe-fixture.json": OP_REF_PROBE_FIXTURE} if fixtures is None else fixtures
         ledger = EMPTY_LEDGER if ledger is None else ledger
 
         with tempfile.TemporaryDirectory() as raw:
@@ -593,10 +585,10 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
                 )
 
             lint = Lint()
-            with mock.patch.object(gate, "ARTIFACTS", artifacts_root), mock.patch.object(
-                gate, "OPERATION_ID_REFERENCE_LEDGER_PATH", ledger_path
-            ), mock.patch.object(core, "ROOT", root), mock.patch.object(gate, "ROOT", root):
-                gate.check_artifact_operation_id_references(lint)
+            with mock.patch.object(_op_ref_gate, "ARTIFACTS", artifacts_root), mock.patch.object(
+                _op_ref_gate, "OPERATION_ID_REFERENCE_LEDGER_PATH", ledger_path
+            ), mock.patch.object(core, "ROOT", root), mock.patch.object(_op_ref_gate, "ROOT", root):
+                _op_ref_gate.check_artifact_operation_id_references(lint)
             return lint.errors
 
     # ---- baselines -------------------------------------------------------
@@ -608,23 +600,21 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_the_committed_spec_is_green(self) -> None:
         """The real tree passes, so the rule still matches real artifacts."""
         lint = Lint()
-        gate.check_artifact_operation_id_references(lint)
+        _op_ref_gate.check_artifact_operation_id_references(lint)
         self.assertEqual([], lint.errors)
 
     def test_the_committed_ledger_carries_only_documented_kinds(self) -> None:
         """Every real row parses, so no row is silently ignored at runtime."""
         document = json.loads(
-            gate.OPERATION_ID_REFERENCE_LEDGER_PATH.read_text(encoding="utf-8")
+            _op_ref_gate.OPERATION_ID_REFERENCE_LEDGER_PATH.read_text(encoding="utf-8")
         )
         rows = document["references"]
         self.assertTrue(rows, "an empty ledger would make the gate untested in practice")
         for row in rows:
-            self.assertIn(row["kind"], {"negative_token", "owned_gap"})
-            if row["kind"] == "owned_gap":
-                self.assertIsInstance(row["owner_report"], str)
-                self.assertTrue(row["owner_report"].strip())
-            else:
-                self.assertNotIn("owner_report", row)
+            self.assertEqual(row["kind"], "negative_token")
+            self.assertNotIn("owner_report", row)
+            self.assertIsInstance(row.get("rationale"), str)
+            self.assertTrue(row["rationale"].strip())
 
     # ---- the main rule ---------------------------------------------------
 
@@ -671,13 +661,18 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_a_ledger_row_licenses_exactly_its_own_artifact(self) -> None:
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         self.assertEqual(
             [],
             self.run_gate(
                 fixtures={"fixtures/probe-fixture.json": fixture},
-                ledger={"references": [OWNED_ROW]},
+                ledger={"references": [NEGATIVE_ROW]},
             ),
         )
 
@@ -685,38 +680,53 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         """An exemption is per artifact, so it cannot shield a second reference."""
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={
                 "fixtures/probe-fixture.json": fixture,
                 "fixtures/other-fixture.json": fixture,
             },
-            ledger={"references": [OWNED_ROW]},
+            ledger={"references": [NEGATIVE_ROW]},
         )
         self.assertEqual(1, len(errors), errors)
         self.assertIn("other-fixture.json", errors[0])
 
-    def test_an_owned_gap_without_an_owner_is_rejected(self) -> None:
-        row = dict(OWNED_ROW)
-        row.pop("owner_report")
+    def test_retired_owned_gap_is_rejected(self) -> None:
+        row = dict(NEGATIVE_ROW)
+        row["kind"] = "owned_gap"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
             ledger={"references": [row]},
         )
         self.assertEqual(2, len(errors), errors)
-        self.assertIn("owner_report", errors[0])
+        self.assertIn("kind must be negative_token", errors[0])
 
     def test_a_negative_token_must_name_its_case(self) -> None:
         row = dict(NEGATIVE_ROW)
         row.pop("case")
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.events.command.unregistered.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -725,57 +735,91 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         self.assertEqual(2, len(errors), errors)
         self.assertIn("asserts the rejection", errors[0])
 
+    def test_a_negative_token_whose_case_is_absent_from_fixture_is_rejected(self) -> None:
+        row = dict(NEGATIVE_ROW)
+        row["case"] = "nonexistent_case_id"
+        fixture = {
+            "suite": "probe",
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
+        }
+        errors = self.run_gate(
+            fixtures={"fixtures/probe-fixture.json": fixture},
+            ledger={"references": [row]},
+        )
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn("does not exist or does not carry", errors[0])
+
     def test_a_negative_token_may_not_claim_an_owner(self) -> None:
         """A deliberate refusal case is not a gap waiting to be closed."""
         row = dict(NEGATIVE_ROW)
         row["owner_report"] = "probe-operation-reference"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.events.command.unregistered.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
             ledger={"references": [row]},
         )
         self.assertEqual(2, len(errors), errors)
-        self.assertIn("no owner_report", errors[0])
+        self.assertIn("unexpected member", errors[0])
 
     def test_an_unknown_kind_is_rejected(self) -> None:
-        row = dict(OWNED_ROW)
+        row = dict(NEGATIVE_ROW)
         row["kind"] = "historical"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
             ledger={"references": [row]},
         )
         self.assertEqual(2, len(errors), errors)
-        self.assertIn("kind must be", errors[0])
+        self.assertIn("kind must be negative_token", errors[0])
 
-    def test_a_row_without_a_reason_is_rejected(self) -> None:
-        row = dict(OWNED_ROW)
-        row["reason"] = "   "
+    def test_a_row_without_a_rationale_is_rejected(self) -> None:
+        row = dict(NEGATIVE_ROW)
+        row["rationale"] = "   "
         fixture = {
             "suite": "probe",
-            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [
+                {
+                    "case_id": "reject_unregistered_operation_token",
+                    "operation": "ak.self.events.command.unregistered.v1",
+                }
+            ],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
             ledger={"references": [row]},
         )
         self.assertEqual(2, len(errors), errors)
-        self.assertIn("no reason", errors[0])
+        self.assertIn("no rationale", errors[0])
 
     # ---- exception validation ----------------------------------------
 
     def test_a_row_whose_token_became_registered_turns_the_gate_red(self) -> None:
-        row = dict(OWNED_ROW)
+        row = dict(NEGATIVE_ROW)
         row["token"] = "ak.self.events.command.submit.v1"
         errors = self.run_gate(ledger={"references": [row]})
         self.assertEqual(1, len(errors), errors)
-        self.assertIn("registered now", errors[0])
+        self.assertIn("contradicts", errors[0])
 
     def test_a_registered_negative_token_says_the_case_is_contradicted(self) -> None:
         row = dict(NEGATIVE_ROW)
@@ -785,7 +829,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         self.assertIn("contradicts", errors[0])
 
     def test_a_row_no_artifact_carries_any_more_turns_the_gate_red(self) -> None:
-        errors = self.run_gate(ledger={"references": [OWNED_ROW]})
+        errors = self.run_gate(ledger={"references": [NEGATIVE_ROW]})
         self.assertEqual(1, len(errors), errors)
         self.assertIn("does not name the token", errors[0])
 
@@ -2417,7 +2461,7 @@ from unittest import mock
 TEST_HTTP_SIGNATURE_CONTRACT_CLOSURE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_HTTP_SIGNATURE_CONTRACT_CLOSURE_ROOT))
 
-from tools.artifact_lint import bindings as gate
+from tools.artifact_lint import bindings as _http_sig_gate
 from tools.artifact_lint.core import Lint
 
 SCENARIO = "ak.probe.scenario.v1"
@@ -2542,11 +2586,11 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
             )
             lint = Lint()
             with (
-                mock.patch.object(gate, "SPEC_ROOT", spec_root),
-                mock.patch.object(gate, "ARTIFACTS", artifacts),
-                mock.patch.object(gate, "CONTRACT_REGISTRY", registry_path),
+                mock.patch.object(_http_sig_gate, "SPEC_ROOT", spec_root),
+                mock.patch.object(_http_sig_gate, "ARTIFACTS", artifacts),
+                mock.patch.object(_http_sig_gate, "HTTP_SIGNATURE_CONTRACT_REGISTRY", registry_path),
             ):
-                gate.check_http_signature_contract_closure(lint)
+                _http_sig_gate.check_http_signature_contract_closure(lint)
             return lint.errors
 
     def assertRedWith(self, errors: list[str], needle: str) -> None:
@@ -2559,7 +2603,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
 
     def test_the_committed_spec_passes(self) -> None:
         lint = Lint()
-        gate.check_http_signature_contract_closure(lint)
+        _http_sig_gate.check_http_signature_contract_closure(lint)
         self.assertEqual(lint.errors, [])
 
     # ---------------------------------------------------------------- prose blocks

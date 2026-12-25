@@ -109,6 +109,9 @@
     "widget": {
       "$ref": "#/$defs/widget"
     },
+    "command_catalog": {
+      "$ref": "#/$defs/command_catalog"
+    },
     "package_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
       "description": "SHA-256 over JCS of the package excluding proof, package_digest and registration_epoch. Compute before the epoch, then sign the entire package except proof."
@@ -438,7 +441,624 @@
       "minItems": 1,
       "uniqueItems": true,
       "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order. Reject signed inputs in any other order."
+    },
+    "command_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9_]{0,31}(\\.[a-z][a-z0-9_]{0,31}){0,3}$",
+      "x-arkret-identifier-category": "local_correlation_handle",
+      "description": "Catalog-local Applet command selector key, provably disjoint from ak: typed object identifiers."
+    },
+    "parameter_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+      "x-arkret-identifier-category": "local_correlation_handle",
+      "description": "Command-local parameter selector key."
+    },
+    "option_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+      "x-arkret-identifier-category": "local_correlation_handle",
+      "description": "Parameter-local enum option key."
+    },
+    "command_context": {
+      "type": "string",
+      "enum": [
+        "composer",
+        "message",
+        "strand"
+      ]
+    },
+    "command_context_set": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/command_context"
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order. Reject signed inputs in any other order."
+    },
+    "command_binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "bot_message"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "external_disclosure_required"
+          ],
+          "properties": {
+            "kind": {
+              "const": "widget"
+            },
+            "external_disclosure_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "command_enum_option": {
+      "type": "object",
+      "required": [
+        "option_key",
+        "title"
+      ],
+      "properties": {
+        "option_key": {
+          "$ref": "#/$defs/option_key"
+        },
+        "title": {
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+        }
+      },
+      "additionalProperties": false
+    },
+    "command_parameter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required",
+            "max_code_point_count"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "string"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            },
+            "max_code_point_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024,
+              "x-arkret-member-role": "count"
+            },
+            "default_value": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required",
+            "min_value",
+            "max_value"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "integer"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            },
+            "min_value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "quantity_operand"
+            },
+            "max_value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "quantity_operand"
+            },
+            "default_value": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "quantity_operand"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "boolean"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            },
+            "default_value": {
+              "type": "boolean",
+              "x-arkret-member-role": "boolean_fact"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required",
+            "options"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "enum"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/command_enum_option"
+              },
+              "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order of option_key. Reject signed inputs in any other order."
+            },
+            "default_value": {
+              "$ref": "#/$defs/option_key"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required",
+            "max_item_count",
+            "max_code_point_count"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "string_list"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            },
+            "max_item_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "x-arkret-member-role": "count"
+            },
+            "max_code_point_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "x-arkret-member-role": "count"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "actor_ref"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "strand_ref"
+            },
+            "parameter_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "context_strand_ref"
+            },
+            "parameter_required": {
+              "const": true,
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "parameter_key",
+            "title",
+            "parameter_kind",
+            "parameter_required"
+          ],
+          "properties": {
+            "parameter_key": {
+              "$ref": "#/$defs/parameter_key"
+            },
+            "title": {
+              "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+            },
+            "description": {
+              "$ref": "./string-profiles.schema.json#/$defs/short_text",
+              "maxLength": 256
+            },
+            "parameter_kind": {
+              "const": "context_message_ref"
+            },
+            "parameter_required": {
+              "const": true,
+              "x-arkret-member-role": "obligation"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "command_definition": {
+      "type": "object",
+      "required": [
+        "command_key",
+        "title",
+        "contexts",
+        "binding"
+      ],
+      "properties": {
+        "command_key": {
+          "$ref": "#/$defs/command_key"
+        },
+        "title": {
+          "$ref": "./string-profiles.schema.json#/$defs/display_text_128"
+        },
+        "description": {
+          "$ref": "./string-profiles.schema.json#/$defs/short_text",
+          "maxLength": 256
+        },
+        "contexts": {
+          "$ref": "#/$defs/command_context_set"
+        },
+        "binding": {
+          "$ref": "#/$defs/command_binding"
+        },
+        "parameters": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/command_parameter"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "parameters"
+            ],
+            "properties": {
+              "parameters": {
+                "contains": {
+                  "required": [
+                    "parameter_kind"
+                  ],
+                  "properties": {
+                    "parameter_kind": {
+                      "const": "context_message_ref"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contexts": {
+                "maxItems": 1,
+                "contains": {
+                  "const": "message"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "bot_message"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "maxItems": 1,
+                "items": {
+                  "required": [
+                    "parameter_kind"
+                  ],
+                  "properties": {
+                    "parameter_kind": {
+                      "const": "context_message_ref"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "command_catalog": {
+      "type": "object",
+      "description": "Bounded static Applet command catalog (<= 32768 JCS bytes, <= 32 commands sorted strictly by command_key UTF-8 bytes). Declares visible entrypoints only and grants zero execution, history, or external-disclosure authority.",
+      "required": [
+        "commands"
+      ],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/command_definition"
+          },
+          "x-arkret-canonical-order": "Strictly increasing UTF-8 byte order of command_key. Reject signed inputs in any other order."
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-max-canonical-bytes": 32768
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claimed_profiles": {
+            "contains": {
+              "const": "ak.profile.applet_commands.v1"
+            }
+          }
+        },
+        "required": [
+          "claimed_profiles"
+        ]
+      },
+      "then": {
+        "required": [
+          "command_catalog"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "command_catalog"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "command_catalog"
+        ],
+        "properties": {
+          "command_catalog": {
+            "required": [
+              "commands"
+            ],
+            "properties": {
+              "commands": {
+                "contains": {
+                  "required": [
+                    "binding"
+                  ],
+                  "properties": {
+                    "binding": {
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "widget"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "widget"
+        ],
+        "properties": {
+          "claimed_profiles": {
+            "contains": {
+              "const": "ak.profile.applet_widget.v1"
+            }
+          }
+        }
+      }
+    }
+  ],
   "additionalProperties": false
 }

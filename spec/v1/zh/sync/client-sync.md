@@ -52,7 +52,7 @@ Client Sync 是 own Account Station 向客户端提供的受信账号聚合流�
 聚合流不是新的 Realm 总链。客户端不得把不同 scope 的 position 排成全局序，也不从 timeline 重放治理。
 
 客户端 MUST NOT
-把 SealBasis、actor-only Event aggregate frontier 或跨 Realm 聚合位置当作 StreamCommit stream head、
+把按 actor 聚合的 Event 计数或跨 Realm 聚合位置当作独立 stream 的 StreamCommit stream head、
 readable floor、authoring authority 或同步完成证据。获准 stream 的发现使用
 `ak.self.realm_stream.read.list.v1`，snapshot manifest head 使用
 `ak.self.realm_state_snapshot.head.read.resolve.v1`；committed Event 读取按独立 stream 使用
@@ -474,7 +474,7 @@ MLS Genesis 在某 scope首次 authority commit 后不可逆激活；此前内�
 
 `ak.mls.commit` 与所有新增 recipient 的 `MlsWelcomeDelivery` 在 authority submission 中原子持久化；跨站 recipient 的 Welcome 随该 Commit 的 committed-replication item 在其 Account Station 同一 replica 事务入队。Commit accepted 后发送方立即安装 staged post-state，不等待 Welcome ACK。Welcome 重试按 `welcome_id` 幂等。接收端解密前以 `ak.self.keys.keypackage_claim.read.resolve.v1` 读取并验证 `keypackage_claim_id` 所指 claim。
 
-旧 Seal closure 形式的 MLS accepted-artifact 与 Welcome-ref 独立读取端点不属于 v1，服务 MUST NOT 将其作为 Commit 接纳证明或 recipient delivery 的第二读取源。Commit 的公开接纳事实由已登记的 committed Event／StreamCommit 读取面取得；`MlsWelcomeDelivery` 仍必须留在同一事务写入的 recipient-private queue，作为 §10 的 `delivery_kind="mls_welcome"` 原样交付：human device 经 account delta 或同队列补拉，Agent runtime 经自身 endpoint 的同队列补拉，均在 durable processing 后显式 ACK。移除旧端点不得删除 Welcome ciphertext、重试队列、outbox 或扩大其它客户端的可读范围。
+服务 MUST NOT 暴露独立的 MLS accepted-artifact 或按 Welcome 引用直接读取的第二端点作为 Commit 接纳证明或 recipient delivery 的读取源。Commit 的公开接纳事实由已登记的 committed Event／StreamCommit 读取面取得；`MlsWelcomeDelivery` 仍必须留在同一事务写入的 recipient-private queue，作为 §10 的 `delivery_kind="mls_welcome"` 原样交付：human device 经 account delta 或同队列补拉，Agent runtime 经自身 endpoint 的同队列补拉，均在 durable processing 后显式 ACK。移除旧端点不得删除 Welcome ciphertext、重试队列、outbox 或扩大其它客户端的可读范围。
 
 每个 MLS scope维护单调 `key_access_revision`。Encrypted application Event只有在 epoch、group state ref、covered revision都等于 current public state时才能 commit；只有使成员失去当前密钥资格且须排除旧密钥的 membership 变化才推进 revision 并阻塞 stale epoch 新消息。纯新增不暂停原成员；本群已确认的端点排除和个人恢复分别按加密发送门与内容历史规则处理，已撤销设备或 Agent runtime 自身的发送由 send gate 同 cut 拒绝。
 

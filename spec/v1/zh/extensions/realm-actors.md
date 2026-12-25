@@ -90,7 +90,7 @@ Policy。缺少或无效的材料按既有审批失败规则拒绝。原 Applet 
 
 ## 4. Current、CAS 与派生
 
-控制流仅归约一条 `realm_actor_state`，selector 为完整 ActorId。创建写入安装标识、服务与登记原件、profile、active_endpoint_keys、control_generation="0"，治理与所有者状态均 active。后续按同一行最新 StreamCommitId 严格比较 expected_commit_id，缺证、失配或溢出拒绝。未指定字段从前态保留。接纳、状态更新、旧凭据失效、排除屏障与投递入队在同一存储事务完成。
+控制流仅归约一条 `realm_actor_state`，selector 为完整 ActorId。创建写入安装标识、服务与登记原件、profile（含 `display_name`、可选 `avatar_blob_ref` 及可选 `applet_interaction`）、active_endpoint_keys、control_generation="0"，治理与所有者状态均 active。`profile.applet_interaction` 缺省等价于 `"private"`；携带时 `effective_scope` MUST 精确等于 `{kind:"realm",realm_id}`，从缺省或 `"private"` 设为 `"public"` 时治理站在同一接纳锁内核验所属协作群当前 Applet 管理 Policy 的 `publish` 门。后续按同一行最新 StreamCommitId 严格比较 expected_commit_id，缺证、失配或溢出拒绝。未指定字段从前态保留。接纳、状态更新、旧凭据失效、排除屏障与投递入队在同一存储事务完成。
 
 `ak.realm.actor.status.set` 的 governance 门仅由获授权管理员写，owner 门仅由现任 Service 原签写。两门均为 active 方有业务权，任一 paused 立即停权，任一 retired 为不可逆终态。停权、卸载、移除持钥端点或管理权变更立即撤销受影响会话、派生授权、排队交付及租约，并推进涉及旧活跃叶的每个作用域 key_access_revision，获胜 Remove 追平前禁止新应用密文。
 
@@ -172,6 +172,10 @@ Realm 的 `realm_control` 和控制流 head 上界。创建后的 Ghost 缺当�
 Applet transaction 成功或部分成功回执以 `committed_event_refs` 指向本次实际接纳的
 `realm_control` 原件。该回执归受认证的提交方，只证明本次交易的接纳结果。
 当前状态、创建原文和历史签名事实须通过上述 Station 授权读取。保留 §8–8.1 的 Bot 分支和撤权边界。
+
+### 8.3 受管 Bot 公开表面按次披露（normative）
+
+认证向量 `ak.vector.applet.command_discovery.v1` 覆盖本节。普通协作群成员通过既有 `ak.{self,peer}.current_state.read.exact.v1`（`stream_ref={kind:"realm",realm_id}`，`selector={kind:"applet_public_bot_surface",actor_id}`，定义见 [`exact-current-state-read.schema.json`](../../artifacts/schemas/exact-current-state-read.schema.json)）按已知完整 `ActorId.realm` 读取受管 Bot 的最小公开交互表面。治理站在同一只读权威切面核验：调用方为本协作群当前有效 `join` 的账号读者（拒绝 `DirectConversation`/PCR/Sidecar）；目标 Bot 当前 `member_state == "join"`；`realm_actor_state` 的 `owner_status` 与 `governance_status` 均为 `"active"` 且 `profile.applet_interaction` 对本群为 `"public"`；绑定的 `(applet_id, service_id, registration_ref)` 属于当前活跃安装实例（存在有效安装 parent Grant、未立起 `runtime` 围栏、声明 `ak.profile.applet_commands.v1` 且携带 `manifest.command_catalog`）；适用 Applet 管理 Policy 对 `serve` 未判定 `deny`；按是否未立起 `widget` 围栏且携带 `manifest.widget` 计算 `widget_commands_allowed`，过滤后的 `allowed_command_keys` 非空。全部成立时返回 `status="applet_public_bot_surface"` 闭合视图（`surface.profile` 仅承载 `display_name` 与可选 `avatar_blob_ref`）；任一条件不成立统一返回 `404 not_found`（严禁返回 `never_written` 或披露 `active_endpoint_keys`、`control_generation`、未公开／暂停主体与 `realm_control` 流头）。跨站成员由账号站 H 经 peer 精确读向当前 G 请求并核验当前治理权威、任期、流头及本地会话有效后交付。
 
 ## 9. 治理交接与验收
 

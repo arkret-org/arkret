@@ -419,7 +419,6 @@
               "context_encoding",
               "output_bytes",
               "applies_to_profiles",
-              "grandfathered",
               "empty_context_forbidden",
               "empty_context_error",
               "forbid_reuse_with"
@@ -464,9 +463,6 @@
                   "type": "string",
                   "minLength": 1
                 }
-              },
-              "grandfathered": {
-                "type": "boolean"
               },
               "empty_context_forbidden": {
                 "type": "boolean"

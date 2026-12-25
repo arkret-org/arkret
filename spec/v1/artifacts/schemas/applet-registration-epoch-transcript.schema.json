@@ -268,8 +268,39 @@
         },
         "widget": {
           "$ref": "./applet-widget-declaration.schema.json"
+        },
+        "command_catalog": {
+          "$ref": "./applet-package.schema.json#/$defs/command_catalog"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claimed_profiles": {
+                "contains": {
+                  "const": "ak.profile.applet_commands.v1"
+                }
+              }
+            },
+            "required": [
+              "claimed_profiles"
+            ]
+          },
+          "then": {
+            "required": [
+              "command_catalog"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "command_catalog"
+              ]
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     }
   }

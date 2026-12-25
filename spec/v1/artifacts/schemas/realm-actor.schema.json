@@ -99,6 +99,9 @@
         },
         "avatar_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "applet_interaction": {
+          "$ref": "./actor-profile.schema.json#/$defs/applet_interaction"
         }
       },
       "additionalProperties": false

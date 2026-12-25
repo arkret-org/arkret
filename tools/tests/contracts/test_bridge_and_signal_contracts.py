@@ -649,7 +649,7 @@ class SignalEndpointContractTest(unittest.TestCase):
                 fixture["signal_endpoint_contract"]["domains"].pop()
             else:
                 fixture["signal_endpoint_contract"]["same_actor_equal_nonce_aead"]["first_ciphertext_hex"] = "00" * 48
-            with self.subTest(mutation=mutation), patch("tools.artifact_lint.signal_endpoint.load_json", side_effect=lambda _lint, path: registry if path.name == "exporter-label-registry.json" else fixture):
+            with self.subTest(mutation=mutation), patch("tools.artifact_lint.bindings.load_json", side_effect=lambda _lint, path: registry if path.name == "exporter-label-registry.json" else fixture):
                 lint = Lint()
                 check_signal_endpoint_contract(lint)
                 self.assertTrue(lint.errors)

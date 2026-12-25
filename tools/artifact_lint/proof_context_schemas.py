@@ -3731,7 +3731,6 @@ def check_every_state_family_has_a_writer(lint: Lint) -> None:
 
 
 
-ASSERTED_FAMILY_EXEMPTIONS = TOOLS_ROOT / "data" / "exemptions" / "asserted-result-family-exemptions.json"
 EVENT_PAYLOAD_SCHEMA = ARTIFACTS / "schemas" / "event-payload.schema.json"
 _ASSERTED_FAMILY_RE = re.compile(
     r"\b([a-z][a-z0-9]*(?:_[a-z0-9]+)+) current state\b"
@@ -3793,64 +3792,16 @@ def _asserted_state_family_sources() -> list[Path]:
 
 
 def check_asserted_state_families_are_registered(lint: Lint) -> None:
-    """A description that names a current state family must name a registered one.
+    """Every current state family asserted in an artifact description must be registered.
 
     ``artifacts/**`` descriptions are a normative surface, not commentary: they
     are the text ``zh`` prose defers to for closed field sets, subjects and write
-    contracts, and implementers read them as binding. So a payload description
-    saying "rule_id is the stable policy_rule current state subject" is a
-    registration claim. Nothing checked it. ``check_result_write_contracts`` and
-    ``check_every_state_family_has_a_writer`` both start from the registry, so
-    neither can see a family that was only ever asserted in prose -- and seven of
-    them accumulated exactly that way, including one
-    (``mimi_room_binding_payload``) whose description told the reader to consult a
-    ``state_selector`` in ``event-kind-registry.json`` that the registry does not
-    contain.
-
-    The scanner covers every JSON file under ``artifacts/**`` rather than two
-    hand-picked files.  Snake-case assertions retain their broad historical
-    grammar.  A single-word family is recognized only in the stronger assignment
-    grammar ``<stable/registered/canonical/...> NAME current state
-    <family/subject/target/write>``; a syntactically negated clause is not an
-    assertion.  This is still an auxiliary prose audit, not a general natural
-    language parser.  Correctness continues to come from the registered writer,
-    selector, schema and maintenance gates.
-
-    An exemption must refer to an asserted family that is currently unregistered.
+    contracts, and implementers read them as binding. Unregistered asserted
+    families fail unconditionally without an exemption ledger.
     """
     registered = _registered_state_families(lint)
     if registered is None:
         return
-
-    exemptions: dict[str, str] = {}
-    if ASSERTED_FAMILY_EXEMPTIONS.is_file():
-        document = load_json(lint, ASSERTED_FAMILY_EXEMPTIONS)
-        entries = (
-            document.get("unregistered_families") if isinstance(document, dict) else None
-        )
-        if not isinstance(entries, list):
-            lint.fail(
-                ASSERTED_FAMILY_EXEMPTIONS, "unregistered_families[] must be an array"
-            )
-            entries = []
-        for entry in entries:
-            if not isinstance(entry, dict):
-                lint.fail(
-                    ASSERTED_FAMILY_EXEMPTIONS,
-                    "unregistered_families[] entries must be objects",
-                )
-                continue
-            family = entry.get("state_family")
-            reason = entry.get("reason")
-            if not isinstance(family, str) or not family:
-                lint.fail(
-                    ASSERTED_FAMILY_EXEMPTIONS, "every entry must name a state_family"
-                )
-                continue
-            if not isinstance(reason, str) or not reason:
-                lint.fail(ASSERTED_FAMILY_EXEMPTIONS, f"{family} must state a reason")
-                continue
-            exemptions[family] = reason
 
     asserted: dict[str, Path] = {}
     for path in _asserted_state_family_sources():
@@ -3861,31 +3812,16 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
 
     for family, path in sorted(asserted.items()):
         if family in registered:
-            if family in exemptions:
-                lint.fail(
-                    ASSERTED_FAMILY_EXEMPTIONS,
-                    f"{family} is exempted but is now registered; remove the exemption",
-                )
-            continue
-        if family in exemptions:
             continue
         lint.fail(
             path,
             f"a description asserts the {family!r} current state, but "
             "current-state-registry.json registers no such family. An artifact "
-            "description is normative, so this either registers the family (a "
+            "description is normative, so either register the family (a "
             "state_kinds[] row, a current-state.schema.json $defs entry, a "
             "state_writes[] row on its writer and a line in the "
-            "zh/sync/current-state.md section 2 list) or rewrites the sentence to "
-            "stop asserting one. Record a deliberate lag in "
-            "tools/data/exemptions/asserted-result-family-exemptions.json with a reason",
-        )
-
-    for family in sorted(set(exemptions) - set(asserted)):
-        lint.fail(
-            ASSERTED_FAMILY_EXEMPTIONS,
-            f"{family} is exempted but no description asserts it any more; "
-            "remove the exemption",
+            "zh/sync/current-state.md section 2 list) or rewrite the sentence to "
+            "stop asserting an unregistered family",
         )
 
 

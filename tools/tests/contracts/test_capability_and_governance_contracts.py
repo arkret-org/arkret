@@ -240,16 +240,16 @@ from pathlib import Path
 TEST_APPROVAL_REQUIREMENT_ELIGIBILITY_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TEST_APPROVAL_REQUIREMENT_ELIGIBILITY_ROOT))
 
-from tools.artifact_lint import identity_and_authz as gate
+from tools.artifact_lint import identity_and_authz as _approval_gate
 
 
 class ApprovalRequirementEligibilityTest(unittest.TestCase):
     def _run(self, mutate=None) -> list[str]:
-        original = gate.load_json
+        original = _approval_gate.load_json
         originals = {
-            gate.ACTION_REGISTRY.resolve(): copy.deepcopy(original(gate.Lint(), gate.ACTION_REGISTRY)),
-            gate.OPERATION_REGISTRY.resolve(): copy.deepcopy(original(gate.Lint(), gate.OPERATION_REGISTRY)),
-            gate.APPROVAL_SCHEMA.resolve(): copy.deepcopy(original(gate.Lint(), gate.APPROVAL_SCHEMA)),
+            _approval_gate.ACTION_REGISTRY.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.ACTION_REGISTRY)),
+            _approval_gate.OPERATION_REGISTRY.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.OPERATION_REGISTRY)),
+            _approval_gate.APPROVAL_SCHEMA.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.APPROVAL_SCHEMA)),
         }
         if mutate is not None:
             mutate(originals)
@@ -260,26 +260,26 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
                 return originals[resolved]
             return original(lint, path)
 
-        gate.load_json = load_json
+        _approval_gate.load_json = load_json
         try:
-            lint = gate.Lint()
-            gate.check_approval_requirement_eligibility(lint)
+            lint = _approval_gate.Lint()
+            _approval_gate.check_approval_requirement_eligibility(lint)
             return lint.errors
         finally:
-            gate.load_json = original
+            _approval_gate.load_json = original
 
     def _new_errors(self, mutate) -> list[str]:
         return sorted(set(self._run(mutate)) - set(self._run()))
 
     @staticmethod
     def _block(documents: dict[Path, dict]) -> dict:
-        return documents[gate.ACTION_REGISTRY.resolve()]["approval_requirement_eligibility"]
+        return documents[_approval_gate.ACTION_REGISTRY.resolve()]["approval_requirement_eligibility"]
 
     def test_live_registry_is_closed(self) -> None:
         self.assertEqual(self._run(), [])
 
     def test_every_action_resolves_and_non_event_requires_registered_override(self) -> None:
-        registry = gate.load_json(gate.Lint(), gate.ACTION_REGISTRY)
+        registry = _approval_gate.load_json(_approval_gate.Lint(), _approval_gate.ACTION_REGISTRY)
         block = registry["approval_requirement_eligibility"]
         overrides = {row["action"] for row in block["action_overrides"]}
         non_event = [
@@ -400,7 +400,7 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
 
     def test_operation_target_projection_cannot_admit_unregistered_carrier(self) -> None:
         def mutate(documents: dict[Path, dict]) -> None:
-            schema = documents[gate.APPROVAL_SCHEMA.resolve()]
+            schema = documents[_approval_gate.APPROVAL_SCHEMA.resolve()]
             schema["x-arkret-operation-target-carrier-operations"].append(
                 "ak.self.agent.command.renew_pairing.v1"
             )
@@ -410,7 +410,7 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
 
     def test_operation_target_schema_enum_cannot_drop_true_carrier(self) -> None:
         def mutate(documents: dict[Path, dict]) -> None:
-            schema = documents[gate.APPROVAL_SCHEMA.resolve()]
+            schema = documents[_approval_gate.APPROVAL_SCHEMA.resolve()]
             schema["$defs"]["approval_signature_input"]["allOf"][0]["then"]["properties"]["operation"]["enum"] = []
 
         errors = self._new_errors(mutate)

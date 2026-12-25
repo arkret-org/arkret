@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
-"""Unified artifact maintenance pipeline for Arkret spec.
+"""Unified artifact synchronization and verification pipeline for the Arkret v1 specification.
 
-Layout (post-restructure):
+Repository layout:
 
-  spec/v1/zh/                          normative Chinese prose
-  spec/v1/en/                          English informative entry (non-normative; no English specification is promised)
-  spec/v1/artifacts/registry/          canonical + generated registry views
-  spec/v1/artifacts/profiles/          conformance profiles
-  spec/v1/artifacts/schemas/           JSON Schemas
-  spec/v1/artifacts/openapi/           OpenAPI document(s)
-  spec/v1/artifacts/fixtures/          conformance fixtures
+  spec/v1/zh/                          normative Chinese prose and synchronized tables
+  spec/v1/en/                          non-normative English entry page
+  spec/v1/artifacts/registry/          canonical contract-registry.json and derived registry views
+  spec/v1/artifacts/profiles/          conformance profile matrix and SDK contract
+  spec/v1/artifacts/schemas/           JSON Schema Draft 2020-12 definitions
+  spec/v1/artifacts/openapi/           projected OpenAPI 3.1 service specification
+  spec/v1/artifacts/fixtures/          deterministic conformance and cryptographic KAT fixtures
 
-This pipeline owns three responsibilities:
+Subcommands:
 
-  generate   regenerate registry views and the HTTP operation index from contract-registry.json
-  snapshot   generate the version-pinned site asset from the canonical registry
-  check      verify derived views, fixture digests, source ownership,
-             then run lints
-
-The "sync canonical files into zh/ mirrors" and "rewrite generated
-markdown tables inside zh/sync/service-api-schema.{md,mdx}" responsibilities
-are gone. The site renders machine artifacts directly via MDX components
-(<EventKindTable/>, <OperationTable/>, <SchemaViewer/>, ...), so duplicating
-them inside Markdown or under zh/ is no longer needed.
+  generate   execute the 8 synchronization steps from canonical sources, then rebuild
+             deterministic fixtures and verify mixed-document derivations:
+             (1) common-object field matrix, (2) Event admission contract,
+             (3) rule-derived capability actions and CapabilityGrant enum,
+             (4) ID kind wire-form derivations, (5) OpenAPI 3.1 projection and
+             operation closures, (6) derived registry views, (7) device
+             authorization, service HTTP operation table, and release-readiness
+             counts, (8) deterministic fixture and SDK claim generation plus
+             mixed-derivation verification.
+  check      verify all 8 pre-lint synchronization and classification invariants
+             without writing files (mixed derivations, capability action
+             derivations, Event admission, device authorization and HTTP
+             operation table, ID wire forms, OpenAPI projection, derived
+             registry views, untracked site snapshot guard, and classification
+             discipline), then run the closed check inventory in
+             tools/data/release-tool-manifest.json#pipelines.artifact_check.
+  snapshot   generate the version-pinned public site catalog under site/public/v1.
 """
 
 from __future__ import annotations
@@ -58,7 +65,6 @@ PROFILE_REGISTRY_PATH = ARTIFACTS / "profiles" / "conformance-profiles.json"
 LINT_MODULE = "tools.artifact_lint"
 PROSE_LINT_SCRIPT = ROOT / "tools/artifact_lint/prose_lint.py"
 FIXTURE_DIGEST_SCRIPT = ROOT / "tools/checks/check_fixture_digests.py"
-SDK_CONFORMANCE_CLAIM_SCRIPT = ROOT / "tools/generators/regenerate_sdk_conformance_claim.py"
 CRYPTOGRAPHIC_KATS_SCRIPT = ROOT / "tools/checks/check_contact_round_kat.py"
 CONTENT_BOUND_EVENT_ID_SCRIPT = ROOT / "tools/generators/generate_content_bound_event_id_fixture.py"
 KEY_BACKUP_HARDENING_KAT_SCRIPT = ROOT / "tools/generators/regenerate_key_backup_hardening_kat.mjs"
@@ -1002,12 +1008,6 @@ def run_fixture_digest_check() -> int:
     return subprocess.run([sys.executable, str(FIXTURE_DIGEST_SCRIPT)], cwd=ROOT).returncode
 
 
-def run_sdk_conformance_claim_check() -> int:
-    return subprocess.run(
-        [sys.executable, str(SDK_CONFORMANCE_CLAIM_SCRIPT), "--check"], cwd=ROOT
-    ).returncode
-
-
 def run_cryptographic_kats_check() -> int:
     return subprocess.run([sys.executable, str(CRYPTOGRAPHIC_KATS_SCRIPT)], cwd=ROOT).returncode
 
@@ -1163,12 +1163,17 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_capability_action_derivations()
     write_id_wire_form_derivations()
     write_openapi_projection()
-    closure_status = run_operation_closures()
     write_derived_registry_views()
+    closure_status = run_operation_closures()
     synchronize_device_authorization(ROOT, check=False)
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
     generate_fixtures()
+    subprocess.run(
+        [sys.executable, "-B", "-m", "tools.generators.regenerate_sdk_conformance_claim"],
+        cwd=ROOT,
+        check=True,
+    )
     check_mixed_derivations()
     print_contract_status()
     return verdict("generate", ["operation closures"] if closure_status else [])
@@ -1224,7 +1229,6 @@ def cmd_check(args: argparse.Namespace) -> int:
         "operation_closures": run_operation_closures,
         "payload_validator_profile": run_payload_validator_profile_check,
         "event_kind_vector_gap": run_event_kind_vector_gap_check,
-        "sdk_conformance_claim": run_sdk_conformance_claim_check,
         "fixture_digests": run_fixture_digest_check,
         "vector_registry_traceability": run_vector_registry_traceability_check,
         "content_bound_event_id_kat": run_content_bound_event_id_check,

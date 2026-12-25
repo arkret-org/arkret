@@ -321,6 +321,8 @@ value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 
 - **提交时重验。** G 在同一接纳事务锁定群、完整目标、成员版本、处置和当前权限。重验全部资格，读后出现有效管理员即关闭兜底。直写和读取均先过披露门，越权、不可见、错群、未知、仅暂停或无待清理事项统一 not_found，不以目标账号错误泄密。获准后权威或必要材料缺损为 revision_unavailable。仅当前仍为同一 join 且非空 J 精确相等才可提交。已有可披露的待清理对象但 J 失配为 failed_precondition。其余失败沿用原错误合同。失败零写入，不能清 ban、换 J 自动重签或降级普通 leave。可逆冻结仅适用必要减员，交接封写、分叉及墓碑不豁免。
 - **一次效果。** 同一 J 仅一个真实 join → leave 与一笔结果，实际写者随原件可核。无合格人或缺目标坐标则保持失权和原行。共享证据仅揭示这是永久失效清理，不附账号状态原件、摘要或具体原因。副站按原治理提交核顺序与投影，不能只凭 J 自行批准。密钥排除独立即时生效，按实际剩余风险裁定 key_access_revision，不重复计算已排除叶。重入须新加入，旧条件永不命中新 J。
 
+**受管 Bot 公开表面精确读（normative，`ak.vector.applet.command_discovery.v1`）。** 仅普通协作 Realm 允许有效 `join` 的账号读者以 `stream_ref={kind:"realm",realm_id}` 与 `selector={kind:"applet_public_bot_surface",actor_id}`（`actor_id` 为同群完整 `ActorId.realm`）调用 self／peer 精确读。G 在同一只读切面核验读者与目标当前有效 `join`、`realm_actor_state` 双门 `active`、`profile.applet_interaction` 对本群为 `"public"`、绑定安装实例有效且无 `runtime` 围栏、声明 `ak.profile.applet_commands.v1` 与 `manifest.command_catalog`、适用 Policy 未拒绝 `serve`，并按 `widget` 围栏与 `manifest.widget` 计算 `widget_commands_allowed` 及非空 `allowed_command_keys`（参见 [Applet §20](../extensions/applet-integration.md#20-applet-命令目录受管-bot-公开表面与双路径交互normative) 与 [Realm 主体 §8.3](../extensions/realm-actors.md#83-受管-bot-公开表面按次披露normative)）。满足时返回专属闭合 `{status:"applet_public_bot_surface",realm_id,selector,governance_generation,effective_stream_head,surface}`，它不是 current 行，绝不返回 `present` 或 `never_written`；任一门不满足、未知目标或跨作用域统一返回 `404 not_found`，不披露私有 `realm_control` 流头、端点密钥或非公开主体。H 沿用上文跨站认证、当前权威与任期核验及交付前原会话复核规则。
+
 ## 3. 当前结果响应
 
 `AccountStateView.current` 是 closed：

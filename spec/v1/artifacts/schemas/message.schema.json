@@ -335,7 +335,7 @@
           }
         }
       },
-      "additionalProperties": true,
+      "unevaluatedProperties": false,
       "not": {
         "$comment": "The same closed ContentBlock contract applies to Event payloads and materialized messages.",
         "anyOf": [
@@ -370,9 +370,7 @@
             ]
           },
           "then": {
-            "required": [
-              "parts"
-            ]
+            "$ref": "#/$defs/content_block_composite"
           },
           "else": {
             "not": {
@@ -409,12 +407,53 @@
             ]
           },
           "then": {
+            "$ref": "#/$defs/content_block_text"
+          }
+        },
+        {
+          "if": {
             "properties": {
-              "body": {
-                "maxLength": 262144,
-                "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
+              "kind": {
+                "const": "ak.content.code"
               }
-            }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_code"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.location"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_location"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_extension"
           }
         },
         {
@@ -539,6 +578,221 @@
         }
       ]
     },
+    "content_block_text": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.text"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144,
+          "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
+        },
+        "format": {
+          "$ref": "#/$defs/content_block/properties/format"
+        },
+        "formatted_body": {
+          "$ref": "#/$defs/content_block/properties/formatted_body"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "attachments": {
+          "$ref": "#/$defs/content_block/properties/attachments"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_code": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.code"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_location": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body",
+        "latitude",
+        "longitude"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.location"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "latitude": {
+          "type": "integer",
+          "minimum": -90000000,
+          "maximum": 90000000,
+          "x-arkret-member-role": "position",
+          "description": "Signed integer latitude coordinate (e.g. WGS84 microdegrees in [-90000000, 90000000]) avoiding floating-point canonicalization drift."
+        },
+        "longitude": {
+          "type": "integer",
+          "minimum": -180000000,
+          "maximum": 180000000,
+          "x-arkret-member-role": "position",
+          "description": "Signed integer longitude coordinate (e.g. WGS84 microdegrees in [-180000000, 180000000]) avoiding floating-point canonicalization drift."
+        },
+        "accuracy_meters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "x-arkret-member-role": "quantity_operand"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "geo_uri": {
+          "type": "string",
+          "pattern": "^geo:",
+          "maxLength": 512
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_composite": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body",
+        "parts"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.composite"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "parts": {
+          "$ref": "#/$defs/content_block/properties/parts",
+          "minItems": 1
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "attachments": {
+          "$ref": "#/$defs/content_block/properties/attachments"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_extension": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "maxProperties": 64,
+      "x-arkret-max-canonical-bytes": 65536,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^(?!ak\\.)[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*$",
+          "maxLength": 128
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "format": {
+          "$ref": "#/$defs/content_block/properties/format"
+        },
+        "formatted_body": {
+          "$ref": "#/$defs/content_block/properties/formatted_body"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "attachments": {
+          "$ref": "#/$defs/content_block/properties/attachments"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        }
+      },
+      "patternProperties": {
+        "^(?!encrypted_|x_crit_)(?:x_[a-z][a-z0-9_]{0,61}|[a-z][a-z0-9-]{0,31}(?:\\.[a-z0-9_-]{1,63})+)$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "content_block_long_text": {
       "$ref": "./event-payload.schema.json#/$defs/content_block_long_text"
     },
@@ -662,7 +916,21 @@
           }
         ]
       },
-      "additionalProperties": true,
+      "maxProperties": 32,
+      "x-arkret-max-canonical-bytes": 65536,
+      "patternProperties": {
+        "^x_(?!crit_)[a-z][a-z0-9_]{0,61}$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
       "allOf": [
         {
           "not": {
@@ -677,6 +945,8 @@
     "metadata_fields": {
       "type": "object",
       "description": "Profile-defined Message metadata fields. Reducer-owned lifecycle and revision fields are forbidden here to avoid dual sources of truth.",
+      "maxProperties": 64,
+      "x-arkret-max-canonical-bytes": 65536,
       "not": {
         "anyOf": [
           {
@@ -726,7 +996,19 @@
           }
         ]
       },
-      "additionalProperties": true
+      "patternProperties": {
+        "^(?!encrypted_|ak_|x_crit_)(?:x_[a-z][a-z0-9_]{0,61}|[a-z][a-z0-9-]{0,31}(?:\\.[a-z0-9_-]{1,63})+)$": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -1362,7 +1644,16 @@
     }
   },
   "patternProperties": {
-    "^x_[a-z][a-z0-9_]{0,63}$": true
+    "^x_(?!crit_)[a-z][a-z0-9_]{0,61}$": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "array",
+        "object",
+        "null"
+      ]
+    }
   },
   "$comment": "Top-level uses unevaluatedProperties (not additionalProperties) because the top-level oneOf branches contribute evaluated properties; additionalProperties at the top level would not see those and could wrongly reject legitimate oneOf-branch fields (JSON Schema additionalProperties/oneOf pitfall).",
   "unevaluatedProperties": false,
