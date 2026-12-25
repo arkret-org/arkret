@@ -115,7 +115,7 @@ file_transfer_key_aad = {
 info = aad = RFC8785_JCS(file_transfer_key_aad)
 ```
 
-envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical value：sender branch 是 `sender_account_id` + `sender_device_id`，或完整 `sender_agent_*` 三元组，缺席的 key 整体省略、不写 `null`；`expires_at` 逐字取 envelope 已验证的 `.sssZ` string；`transfer_handle` 取 message content。该集合满足 [`../crypto-media/device-lifecycle.md` §7](../crypto-media/device-lifecycle.md) 的通用 AAD 最小集，且不含队列服务物化的 `sent_at`。Receiver 从已认证 envelope 与 content 确定性重建同一 bytes 后执行 `Open`；AAD 由该投影重算、不上 wire，`key_envelope` MUST NOT 携带 `aad_digest`、算法名或任何 record 字段回声（[`../conformance/encoding.md` §10](../conformance/encoding.md)），AAD 错误只表现为 HPKE open 失败并按上一段拒绝。
+envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical value：sender branch 是 `sender_account_id` + `sender_device_id`，或完整 `sender_agent_*` 三元组，缺席的 key 整体省略、不写 `null`；`expires_at` 逐字取 envelope 已验证的 `.sssZ` string；`transfer_handle` 取 message content。该集合满足 [`../crypto-media/device-trust-and-recovery.md` §1](../crypto-media/device-trust-and-recovery.md#1-to-device-messages) 的通用 AAD 最小集，且不含队列服务物化的 `sent_at`。Receiver 从已认证 envelope 与 content 确定性重建同一 bytes 后执行 `Open`；AAD 由该投影重算、不上 wire，`key_envelope` MUST NOT 携带 `aad_digest`、算法名或任何 record 字段回声（[`../conformance/encoding.md` §10](../conformance/encoding.md)），AAD 错误只表现为 HPKE open 失败并按上一段拒绝。
 
 未列入 `recipient_device_ids` 的设备即使收到了 account-data record，也 MUST 把该 transfer 视为不可解密，不得尝试从其它本地缓存或历史消息中恢复 key。
 

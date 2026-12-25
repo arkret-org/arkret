@@ -4528,7 +4528,7 @@
     {
       "operation": "ak.peer.keys.read.lookup.v1",
       "http": "POST /_arkret/peer/keys/lookup",
-      "notes": "Station-to-Station device directory and published prekey-bundle read, the only registered carrier for a cross-Station keys/query target. The Account requester branch binds requester_account_id.station_id to the authenticated Source-Service-ID and every target account_id.station_id equals the Destination-Service-ID; no client SessionGrant, DPoP or local bearer is ever forwarded and clients never call this surface. The destination completes transport authentication before any target read, then re-derives the declared relationship from its own accepted state: realm_membership requires both parties to be current effective joined members of that exact Realm, while contact reads only the target's own current outbound Contact scope and never requires a shared Realm. Purpose is authorized independently. Absent, invisible, unrelated, revoked, fenced and policy-denied targets collapse into an omitted row or device_result_unavailable, rate limited per requester and per target. Rows carry the origin's own attestation and signer evidence ref; the destination adds no response signature. Request <=64 KiB with 1..16 accounts and 32 devices each; complete response <=512 KiB, no continuation. Cross-Station single-use material remains the MLS KeyPackage claim contract. Request and response carry exactly one of requester_account_id or requester_actor_id, rejecting null, absent and mixed branches. The Realm Actor requester branch is limited to mls_group_admission and realm_membership in its own Realm. The destination verifies the authenticated source against the complete fresh current governance chain and both accepted joined memberships. The source verifies the actual Realm Device and existing scope, installation, grant and lifecycle gates; the final delivery rechecks these gates and material expiry. Existing ak.mls.commit, membership and policy apply equally to ordinary clients and Realm actors; no Bot-specific permission or approval is added. Targets remain ordinary Account devices only; Realm device directories and control streams are never disclosed. The requester identity is echoed exactly and is included with the source in rate-limit keys. The finite realm_owner_transfer_acceptance purpose uses the existing peer query and independent successor origin evidence, never a new path: original Account author Station is Source-Service-ID, intent/acceptance and exact successor Device are checked by origin before its <=30s current observation; see capabilities.md section 3.2 and device-lifecycle.md section 8.2.1.",
+      "notes": "Station-to-Station device directory and published prekey-bundle read, the only registered carrier for a cross-Station keys/query target. The Account requester branch binds requester_account_id.station_id to the authenticated Source-Service-ID and every target account_id.station_id equals the Destination-Service-ID; no client SessionGrant, DPoP or local bearer is ever forwarded and clients never call this surface. The destination completes transport authentication before any target read, then re-derives the declared relationship from its own accepted state: realm_membership requires both parties to be current effective joined members of that exact Realm, while contact reads only the target's own current outbound Contact scope and never requires a shared Realm. Purpose is authorized independently. Absent, invisible, unrelated, revoked, fenced and policy-denied targets collapse into an omitted row or device_result_unavailable, rate limited per requester and per target. Rows carry the origin's own attestation and signer evidence ref; the destination adds no response signature. Request <=64 KiB with 1..16 accounts and 32 devices each; complete response <=512 KiB, no continuation. Cross-Station single-use material remains the MLS KeyPackage claim contract. Request and response carry exactly one of requester_account_id or requester_actor_id, rejecting null, absent and mixed branches. The Realm Actor requester branch is limited to mls_group_admission and realm_membership in its own Realm. The destination verifies the authenticated source against the complete fresh current governance chain and both accepted joined memberships. The source verifies the actual Realm Device and existing scope, installation, grant and lifecycle gates; the final delivery rechecks these gates and material expiry. Existing ak.mls.commit, membership and policy apply equally to ordinary clients and Realm actors; no Bot-specific permission or approval is added. Targets remain ordinary Account devices only; Realm device directories and control streams are never disclosed. The requester identity is echoed exactly and is included with the source in rate-limit keys. The finite realm_owner_transfer_acceptance purpose uses the existing peer query and independent successor origin evidence, never a new path: original Account author Station is Source-Service-ID, intent/acceptance and exact successor Device are checked by origin before its <=30s current observation; see capabilities.md section 3.2 and device-key-directory.md section 1.2.1.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 65536,
       "max_items": 16,
@@ -4584,7 +4584,7 @@
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
       "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
-      "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
       "idempotency_mechanism": "canonical_hash",
       "retry_safe": true,
       "canonical_hash_input": "full_body",
@@ -4604,7 +4604,7 @@
           }
         ],
         "summary": "Reconcile one private first-leaf consent.",
-        "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -9626,7 +9626,7 @@
     {
       "operation": "ak.self.keys.backup.delete_challenge.command.issue.v1",
       "http": "POST /_arkret/self/keys/backups/{backup_id}/delete-challenges",
-      "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-management.md section 7.8.1.",
+      "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-backup.md section 1.8.1.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -9900,7 +9900,7 @@
           "public_metadata": false,
           "proof_in_body": true,
           "proof_field": "proof",
-          "notes": "The authenticated session and an independently verified high-risk proof are required. The body MUST carry a ak.schema.high_risk_authority_proof.v1 branch signing the canonical delete-intent transcript bound to a valid unconsumed server-issued challenge; the server verifies challenge freshness, path/audience binding and the branch-specific authority before deleting, and consumes the challenge in the same transaction (key-management.md §7.8/§7.8.1)."
+          "notes": "The authenticated session and an independently verified high-risk proof are required. The body MUST carry a ak.schema.high_risk_authority_proof.v1 branch signing the canonical delete-intent transcript bound to a valid unconsumed server-issued challenge; the server verifies challenge freshness, path/audience binding and the branch-specific authority before deleting, and consumes the challenge in the same transaction (key-backup.md §1.8/§1.8.1)."
         },
         "requestBody": {
           "required": true,
@@ -10488,7 +10488,7 @@
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
       "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
-      "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
       "idempotency_mechanism": "canonical_hash",
       "retry_safe": true,
       "canonical_hash_input": "full_body",
@@ -10508,7 +10508,7 @@
           }
         ],
         "summary": "Reconcile one private first-leaf consent.",
-        "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -13836,7 +13836,7 @@
       "operation_bundle_id": "ak.operation_bundle.station.keypackage_claim_read.v1",
       "service_kind": "station",
       "deployment_evidence": [
-        "normative:zh/crypto-media/device-lifecycle.md#9-mls-keypackage-claim-api"
+        "normative:zh/crypto-media/mls-keypackage-claim.md#1-mls-keypackage-claim-api"
       ],
       "members": [
         {

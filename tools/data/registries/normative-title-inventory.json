@@ -342,24 +342,39 @@
       "fragment": "9-恢复名册的唯一收集排序合同normative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "10.1 Verification checkpoint（normative）",
-      "fragment": "101-verification-checkpointnormative"
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "1.2 设备验签公钥目录（normative）",
+      "fragment": "12-设备验签公钥目录normative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "10.2 新设备 MLS 建立（normative）",
-      "fragment": "102-新设备-mls-建立normative"
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "1.2.1 跨站 peer 设备目录查询（normative）",
+      "fragment": "121-跨站-peer-设备目录查询normative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "16.1 原签 scope／action 配对（normative）",
-      "fragment": "161-原签-scopeaction-配对normative"
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "1.2.2 真实 Account Device producer 解析（normative）",
+      "fragment": "122-真实-account-device-producer-解析normative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "16.2 已登记 operation 的配对消费（normative）",
-      "fragment": "162-已登记-operation-的配对消费normative"
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "1.2.2.1 Realm actor 业务来源（normative）",
+      "fragment": "1221-realm-actor-业务来源normative"
+    },
+    {
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "1.3 客户端设备信任（normative）",
+      "fragment": "13-客户端设备信任normative"
+    },
+    {
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "3.1 原签 scope／action 配对（normative）",
+      "fragment": "31-原签-scopeaction-配对normative"
+    },
+    {
+      "page": "crypto-media/device-key-directory.md",
+      "heading": "3.2 已登记 operation 的配对消费（normative）",
+      "fragment": "32-已登记-operation-的配对消费normative"
     },
     {
       "page": "crypto-media/device-lifecycle.md",
@@ -437,54 +452,14 @@
       "fragment": "554-generation-result-与-genesis-同批登记normative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.2 设备验签公钥目录（normative）",
-      "fragment": "82-设备验签公钥目录normative"
+      "page": "crypto-media/device-trust-and-recovery.md",
+      "heading": "2.1 Verification checkpoint（normative）",
+      "fragment": "21-verification-checkpointnormative"
     },
     {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.2.1 跨站 peer 设备目录查询（normative）",
-      "fragment": "821-跨站-peer-设备目录查询normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.2.2 真实 Account Device producer 解析（normative）",
-      "fragment": "822-真实-account-device-producer-解析normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.2.2.1 Realm actor 业务来源（normative）",
-      "fragment": "8221-realm-actor-业务来源normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "8.3 客户端设备信任（normative）",
-      "fragment": "83-客户端设备信任normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "9.0 KeyPackage 写路径签名 transcript（normative）",
-      "fragment": "90-keypackage-写路径签名-transcriptnormative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "9.0.1 统一 claim requester authorization 与重放闭包（normative）",
-      "fragment": "901-统一-claim-requester-authorization-与重放闭包normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "9.1 KeyPackage 状态机（normative）",
-      "fragment": "91-keypackage-状态机normative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "9.2 跨 Station 原子 claim（normative）",
-      "fragment": "92-跨-station-原子-claimnormative"
-    },
-    {
-      "page": "crypto-media/device-lifecycle.md",
-      "heading": "9.3 普通 MLS join admission 与首叶许可接替（normative）",
-      "fragment": "93-普通-mls-join-admission-与首叶许可接替normative"
+      "page": "crypto-media/device-trust-and-recovery.md",
+      "heading": "2.2 新设备 MLS 建立（normative）",
+      "fragment": "22-新设备-mls-建立normative"
     },
     {
       "page": "crypto-media/encryption-and-audit.md",
@@ -580,6 +555,31 @@
       "page": "crypto-media/media-service-binding.md",
       "heading": "8.2 治理绑定（normative）",
       "fragment": "82-治理绑定normative"
+    },
+    {
+      "page": "crypto-media/mls-keypackage-claim.md",
+      "heading": "1.0 KeyPackage 写路径签名 transcript（normative）",
+      "fragment": "10-keypackage-写路径签名-transcriptnormative"
+    },
+    {
+      "page": "crypto-media/mls-keypackage-claim.md",
+      "heading": "1.0.1 统一 claim requester authorization 与重放闭包（normative）",
+      "fragment": "101-统一-claim-requester-authorization-与重放闭包normative"
+    },
+    {
+      "page": "crypto-media/mls-keypackage-claim.md",
+      "heading": "1.1 KeyPackage 状态机（normative）",
+      "fragment": "11-keypackage-状态机normative"
+    },
+    {
+      "page": "crypto-media/mls-keypackage-claim.md",
+      "heading": "1.2 跨 Station 原子 claim（normative）",
+      "fragment": "12-跨-station-原子-claimnormative"
+    },
+    {
+      "page": "crypto-media/mls-keypackage-claim.md",
+      "heading": "1.3 普通 MLS join admission 与首叶许可接替（normative）",
+      "fragment": "13-普通-mls-join-admission-与首叶许可接替normative"
     },
     {
       "page": "crypto-media/webrtc-signaling.md",
@@ -757,6 +757,31 @@
       "fragment": "81-用户自助擦除入口normative"
     },
     {
+      "page": "identity/agent-key-lifecycle.md",
+      "heading": "1.1 Agent runtime 授权与 session（normative）",
+      "fragment": "11-agent-runtime-授权与-sessionnormative"
+    },
+    {
+      "page": "identity/agent-key-lifecycle.md",
+      "heading": "1.2 Runtime key claim 与直签接纳（normative）",
+      "fragment": "12-runtime-key-claim-与直签接纳normative"
+    },
+    {
+      "page": "identity/agent-key-lifecycle.md",
+      "heading": "1.3 Agent PCR genesis 的构造顺序（normative）",
+      "fragment": "13-agent-pcr-genesis-的构造顺序normative"
+    },
+    {
+      "page": "identity/agent-key-lifecycle.md",
+      "heading": "Agent signing-key binding 与 portable signer evidence（normative）",
+      "fragment": "agent-signing-key-binding-与-portable-signer-evidencenormative"
+    },
+    {
+      "page": "identity/agent-key-lifecycle.md",
+      "heading": "Agent 初次 session proof、holder 出示与重试（normative）",
+      "fragment": "agent-初次-session-proofholder-出示与重试normative"
+    },
+    {
       "page": "identity/consent-model.md",
       "heading": "6.3.2 交接后的私有接受与 hosting 代理（normative）",
       "fragment": "632-交接后的私有接受与-hosting-代理normative"
@@ -892,19 +917,39 @@
       "fragment": "382-渲染规则normative"
     },
     {
-      "page": "identity/key-management.md",
-      "heading": "3.6.1 Agent runtime 授权与 session（normative）",
-      "fragment": "361-agent-runtime-授权与-sessionnormative"
+      "page": "identity/key-backup.md",
+      "heading": "1.11 加密 Realm 创建 / 加入前的 Recovery 前置门（normative）",
+      "fragment": "111-加密-realm-创建--加入前的-recovery-前置门normative"
     },
     {
-      "page": "identity/key-management.md",
-      "heading": "3.6.2 Runtime key claim 与直签接纳（normative）",
-      "fragment": "362-runtime-key-claim-与直签接纳normative"
+      "page": "identity/key-backup.md",
+      "heading": "1.3.1 Account MLS root 与 durable recovery unit（normative）",
+      "fragment": "131-account-mls-root-与-durable-recovery-unitnormative"
     },
     {
-      "page": "identity/key-management.md",
-      "heading": "3.6.3 Agent PCR genesis 的构造顺序（normative）",
-      "fragment": "363-agent-pcr-genesis-的构造顺序normative"
+      "page": "identity/key-backup.md",
+      "heading": "1.4.1 备份签名的设备信任根锚定（normative）",
+      "fragment": "141-备份签名的设备信任根锚定normative"
+    },
+    {
+      "page": "identity/key-backup.md",
+      "heading": "1.5.0 `backup_kind` 与 recipient method（normative）",
+      "fragment": "150-backup_kind-与-recipient-methodnormative"
+    },
+    {
+      "page": "identity/key-backup.md",
+      "heading": "1.7 Recovery UI Requirements（normative）",
+      "fragment": "17-recovery-ui-requirementsnormative"
+    },
+    {
+      "page": "identity/key-backup.md",
+      "heading": "1.7.1 Backup Unlock Proof 与 Plaintext Keybag（normative）",
+      "fragment": "171-backup-unlock-proof-与-plaintext-keybagnormative"
+    },
+    {
+      "page": "identity/key-backup.md",
+      "heading": "2. 备份子系统泄露的组合恢复流程（normative）",
+      "fragment": "2-备份子系统泄露的组合恢复流程normative"
     },
     {
       "page": "identity/key-management.md",
@@ -947,54 +992,9 @@
       "fragment": "64-客户端-event-signer-边界normative"
     },
     {
-      "page": "identity/key-management.md",
-      "heading": "7.11 加密 Realm 创建 / 加入前的 Recovery 前置门（normative）",
-      "fragment": "711-加密-realm-创建--加入前的-recovery-前置门normative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "7.3.1 Account MLS root 与 durable recovery unit（normative）",
-      "fragment": "731-account-mls-root-与-durable-recovery-unitnormative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "7.4.1 备份签名的设备信任根锚定（normative）",
-      "fragment": "741-备份签名的设备信任根锚定normative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "7.5.0 `backup_kind` 与 recipient method（normative）",
-      "fragment": "750-backup_kind-与-recipient-methodnormative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "7.7 Recovery UI Requirements（normative）",
-      "fragment": "77-recovery-ui-requirementsnormative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "7.7.1 Backup Unlock Proof 与 Plaintext Keybag（normative）",
-      "fragment": "771-backup-unlock-proof-与-plaintext-keybagnormative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "8.2 恢复授权方与精确授权（normative）",
-      "fragment": "82-恢复授权方与精确授权normative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "9.1 备份子系统泄露的组合恢复流程（normative）",
-      "fragment": "91-备份子系统泄露的组合恢复流程normative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "Agent signing-key binding 与 portable signer evidence（normative）",
-      "fragment": "agent-signing-key-binding-与-portable-signer-evidencenormative"
-    },
-    {
-      "page": "identity/key-management.md",
-      "heading": "Agent 初次 session proof、holder 出示与重试（normative）",
-      "fragment": "agent-初次-session-proofholder-出示与重试normative"
+      "page": "identity/recovery-policy.md",
+      "heading": "1.2 恢复授权方与精确授权（normative）",
+      "fragment": "12-恢复授权方与精确授权normative"
     },
     {
       "page": "models/account-data.md",

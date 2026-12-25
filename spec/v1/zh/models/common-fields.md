@@ -137,7 +137,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   - **通用 `ak.object.<verb>`**（如 `ak.object.read` / `ak.object.archive` / `ak.object.restore` / `ak.object.stage.set`) 只允许在 Realm-wide admin 或跨实体审计 grant 中使用 (选择器不限定单一实体 ID); 对单一实体的常规授权 MUST 使用专属 `ak.<entity>.<verb>` (例如 `ak.strand.archive`)。这是为了让 grant author 在最小作用域内表达意图, 同时保留 admin 路径使用通用 action 的能力。
   - **后缀 `.own` / `.others`**: 不带后缀的 action 默认作用域不限定 "creator = grantee"; 加 `.own` 表示 "仅 actor 自己创建的对象" (例如 `ak.message.revise.own`, `ak.message.redact.own`); 加 `.others` 表示 "允许操作他人创建的对象", 通常 action_risk_tier=high。三种形态 MUST 在 capability-action-registry 中分别登记, 不得当作通配等价。
 
-**Endpoint（normative）。** 端点统一取 common-ids 的 endpoint 闭合联合，并与完整 ActorId 一起比较。设备是 `{kind:"device",device_id}`，自有 Agent 运行端是 `{kind:"agent_runtime",verification_method}`，不得互换、据设备名推导或给运行端合成 DeviceId。每个承载面仍限其既有主体范围。当前设备须核真实有效的 ak.device.authorize，Agent 须核[运行端授权](../identity/key-management.md)及生命周期。端点本身不携授权事件，不证明有权收件、调用或持钥。历史原签按原时点冻结的实例验证，当前动作另验当下实例。
+**Endpoint（normative）。** 端点统一取 common-ids 的 endpoint 闭合联合，并与完整 ActorId 一起比较。设备是 `{kind:"device",device_id}`，自有 Agent 运行端是 `{kind:"agent_runtime",verification_method}`，不得互换、据设备名推导或给运行端合成 DeviceId。每个承载面仍限其既有主体范围。当前设备须核真实有效的 ak.device.authorize，Agent 须核[运行端授权](../identity/agent-key-lifecycle.md)及生命周期。端点本身不携授权事件，不证明有权收件、调用或持钥。历史原签按原时点冻结的实例验证，当前动作另验当下实例。
 
 Welcome、KeyPackage、名册、加密内容及跨站提交逐字复用此联合。仅准设备的分支仍只取 device。内容的完整端点证据另含 Actor、签名公钥和授权 Event，不能缩减成 Endpoint。相同端点续权仍须重核本次允许的动作与范围，不得把旧签名或旧授权实例重写为新授权。
 
@@ -257,13 +257,13 @@ Realm Actor current 材料中，present 项携带 `current_state` 与匹配同�
 | `registry_catalog_symbol` <!-- identifier_category: registry_catalog_symbol --> | 命名某个 registry 目录条目的符号，canonical 形态为 `ak.<symbol-path>`（不含连字符 `-`）；schema 以 anchored `^ak\.` pattern、`const` 或闭合枚举声明 | 使用裸目录名词或语义前缀 + 名词（如 `operation`、`mapped_operation`、`profile`、`schema`、`authority_set`、`freshness_profile`、`feature`、`vector`、`construction`），**MUST NOT** 使用 `_id` / `_ids` 后缀 | 否。它命名目录条目而不是对象实例，MUST NOT 作为授权主体或对象主键使用 |
 | `cryptographic_digest` <!-- identifier_category: cryptographic_digest --> | 自描述摘要 `<suite>:<64-lowercase-hex>`（`suite` 已登记于 [`digest-suite-registry.json`](../../artifacts/registry/digest-suite-registry.json)） | 使用 `*_digest(s)`、`*_root`、`*_commitment`、`commitment` 或已登记的精确承诺字段（`*_head`、`*_epoch`、`*_subject`、`*_key`），**MUST NOT** 使用 `id` 或 `_id` / `_ids` 后缀 | 否。它承诺字节或 transcript 输出，本身不命名可授权对象主键 |
 | `local_correlation_handle` <!-- identifier_category: local_correlation_handle --> | 封闭 owner 或单次传输作用域内的有界局部句柄、单次随机数、文档内局部键或传输层幂等键；schema MUST 以 `pattern` / 闭合 `enum` 显式排除 `ak:` 命名空间 | 使用 `*_handle(s)`、`*_nonce`、`*_token`、`*_key`、`*_name` 或 `idempotency_key`（仅 §2 `NC-SIGNER-001` 协议密钥选择器保留 `key_id` / `agent_key_id`），**MUST NOT** 使用通用 `_id` / `_ids` 后缀 | 否。离开外层已验证 owner / 传输作用域即无独立意义，MUST NOT 单独决定授权、身份归属或 envelope 去重 |
-| `external_system_identifier` <!-- identifier_category: external_system_identifier --> | 词法空间由外部标准或外部系统拥有并逐字保留的标识符（如 RFC 9420 `mls_group_id`、`did:webvh` `version_id`、OAuth/OIDC `client_id`、`external_event_id` / `external_instance_id` / `external_location_id`、MIMI 与媒体后端句柄）；值 MUST NOT 以 `ak:` 开头 | 仅在逐路径登记到 `tools/data/naming/identifier-classification-registry.json` 的前提下保留外部 `_id` 后缀；MUST NOT 改写为 `ak:` typed-ID 形态 | 否。只在该外部绑定内部有效，Arkret MUST NOT 把它解析成 typed ID 或授权主体 |
+| `external_system_identifier` <!-- identifier_category: external_system_identifier --> | 词法空间由外部标准或外部系统拥有并逐字保留的标识符（如 RFC 9420 `mls_group_id`、`did:webvh` `version_id`、OAuth/OIDC `client_id`、`external_event_id` / `external_instance_id` / `external_location_id`、MIMI 与媒体后端句柄）；值 MUST NOT 以 `ak:` 开头 | 仅在所属 schema 定义或字段节点内联声明 `"x-arkret-identifier-category": "external_system_identifier"` 的前提下保留外部 `_id` 后缀；MUST NOT 改写为 `ak:` typed-ID 形态 | 否。只在该外部绑定内部有效，Arkret MUST NOT 把它解析成 typed ID 或授权主体 |
 
-新增或修改 identifier 字段时：类别 MUST 能由 schema terminal 约束唯一判定；只有类型无法唯一判定的 `_id` / `_ids` 路径才逐条登记到 `tools/data/naming/identifier-classification-registry.json`，MUST NOT 为已由 `$ref` 明确的字段再复制一份人工登记。本规范不存在任何“待收敛”过渡类别；canonical wire 每个语义只允许一个字段名与一个 schema terminal。
+新增或修改 identifier 字段时：类别 MUST 能由 schema terminal 约束唯一判定，或对无法仅凭正则区分的外部标识符／协议密钥选择器在所属 JSON Schema 节点上显式声明内联 `x-arkret-identifier-category`（可沿 `$ref` 继承自权威 `$defs`），禁止依赖场外 JSON Pointer 计数白名单；`tools/data/naming/identifier-classification-registry.json` 只定义六类值域判据元规则，不重复登记已由 schema 自描述的字段路径。本规范不存在任何“待收敛”过渡类别；canonical wire 每个语义只允许一个字段名与一个 schema terminal。
 
 有界 opaque handle MAY 在其已声明的 scope 与 proof 约束下选择操作记录，例如控制者私有 pending intent 或一次 confirmation；这不赋予 handle 独立身份或授权语义。调用方 MUST 同时满足 owning profile 的主体、作用域、签名与当前状态检查，MUST NOT 以裸 handle 替代 principal identity、授权凭据或 Event content identity／去重。局部符号同样按逻辑 owner 解析，而不是按携带它的某一个 Event envelope 另起命名域。各 scope 的精确合同以 [`string-profiles.schema.json`](../../artifacts/schemas/string-profiles.schema.json) 中的 owning profile 与领域正文为准。
 
-`ak:` 词法空间由 `typed_object_id` 与 `responsibility_identity_material` 两类独占，这是本表"互斥"成立的前提：其余任何类别的 identifier 字段，其 schema terminal 约束 MUST 使值不可能以 `ak:` 开头——只声明了 `pattern` 却允许 `ak:<任意kind>:<载荷>` 的字段等于同时满足两行判据。`description` 散文与 `tools/data/naming/identifier-classification-registry.json` 的 `reason` MUST NOT 用来替代该 pattern 约束，实现也 MUST NOT 依赖它们判断值的种类。反向亦然：`ak:<kind>:` 前缀只有在 kind 已登记于 `id-kind-registry.json` 时才合法，MUST NOT 引入"kind 已注册即可在非 typed-ID 字段上复用该前缀"这类条件式例外。
+`ak:` 词法空间由 `typed_object_id` 与 `responsibility_identity_material` 两类独占，这是本表"互斥"成立的前提：其余任何类别的 identifier 字段，其 schema terminal 约束 MUST 使值不可能以 `ak:` 开头——只声明了 `pattern` 却允许 `ak:<任意kind>:<载荷>` 的字段等于同时满足两行判据。`description` 散文与内联分类元标注 MUST NOT 用来替代该 pattern 约束，实现也 MUST NOT 依赖它们判断值的种类。反向亦然：`ak:<kind>:` 前缀只有在 kind 已登记于 `id-kind-registry.json` 时才合法，MUST NOT 引入"kind 已注册即可在非 typed-ID 字段上复用该前缀"这类条件式例外。
 
 **DID representation profile 表（normative，与上表正交）**：
 
@@ -364,9 +364,9 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 
 <!-- rule_id: NC-COLLECTION-001 --> **上下文内最短明确集合名（normative）**：Arkret-owned 对象集合 MUST 使用其 lexical context 内最短且无歧义的复数语义角色；被引用的 item `$ref` 类型名不得机械决定 property 名。`Entry`、`Row`、`View`、`Preview`、`Projection`、`Descriptor` 都是普通语义词，不是类似 `_id` / `_uri` 的 representation suffix：只有元素在协议语义上确实是条目、实际表格行、视图、预览、投影或描述符，并且省略该词会造成真实歧义时，字段才使用 `entries`、`rows`、`views`、`previews`、`projections`、`descriptors`；否则使用领域复数，例如 `actors`、`contacts`、`signers`。
 
-非复数 collective / mass noun（例如 `evidence`、`cursor_presence`）、不规则复数和数组型 grammar operator 必须按精确 schema path 登记在 `tools/data/naming/collection-naming-registry.json`，且登记必须说明该名称为何比普通复数更准确。不得通过复制 item 类型名来替代这项语义审查。
+非复数 collective / mass noun、有序路径和数组型 grammar operator 必须在所属 JSON Schema 属性节点内联声明 `x-arkret-collection-role`（封闭取值为 `ordered_path`、`collective_relationship`、`grammar_operator`），不规则复数与以 `s` 结尾的单数名词词表由 `tools/data/naming/collection-naming-registry.json` 统一维护。不得通过复制 item 类型名来替代这项语义审查。
 
-集合与 `limited`、`next_cursor`、`has_more` 等分页 companion 的关联 SHOULD 优先通过有名的嵌套分页对象表达，并在该 owner 内使用最短明确名称；`account-subscribe-frame` 的 `member_roster: { members, next_cursor?, has_more }` 是该形态的规范实例。无法嵌套时，MUST 由 `tools/data/naming/collection-naming-registry.json` 的精确 owner row 明确关联 `collection_field` 与 `companion_fields`；不得依赖或强制 companion 字符串复制完整 collection property 前缀。
+集合与 `limited`、`next_cursor`、`has_more` 等分页 companion 的关联 SHOULD 优先通过有名的嵌套分页对象表达，并在该 owner 内使用最短明确名称；`account-subscribe-frame` 的 `member_roster: { members, next_cursor?, has_more }` 是该形态的规范实例。任何同时持有集合数组与分页 companion 的 JSON Schema 对象节点 MUST 在自身节点内联声明 `x-arkret-pagination`（明确绑定 `collection_field`、`companion_fields` 以及 `pagination_mode`、`handle_purpose`、`frozen_scope`、`ack_mechanism`、`failure_recovery_action` 五项分页契约属性）；不得依赖场外路径白名单或强制 companion 字符串复制完整 collection property 前缀。
 
 ## 3. Common Object Fields
 

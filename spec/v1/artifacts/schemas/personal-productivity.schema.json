@@ -175,7 +175,8 @@
           "$ref": "#/$defs/hlc"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-name-role": "domain_value"
     }
   }
 }

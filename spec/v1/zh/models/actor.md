@@ -153,7 +153,7 @@ Bot 和受管网关的管理来源由私有控制流的 identity／manager curre
 `identity_accountability` 承载的是**同一条**问责记录，
 它有两个已登记写入方——独立的 `ak.identity.accountability_grant`，
 以及 `ak.agent.provision` 在 controller PCR 内的原子问责投影
-（[`../identity/key-management.md` §3.6](../identity/key-management.md)：
+（[`../identity/agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key)：
 provision 原子投影问责事实，**后续独立变更仍使用通用 accountability Event**）。
 
 - **current state 身份**是 `(Realm, issuer principal, subject principal, 归一化 exact scope set)`。
@@ -205,7 +205,7 @@ provision 原子投影问责事实，**后续独立变更仍使用通用 account
 | `subject_id` | DidCoreId | 被担保的 actor principal(actor profile 的 `principal_id`) |
 | `accountability_scope` | string \| array | 非空、无重复、无顺序语义的闭合集合（`employment` / `contracted_service` / `agent_operator`）；string 是 singleton set 的 wire 写法；仅供 UI 与 governance 展示，不参与授权 |
 | `not_before` | timestamp | 担保起始时间 |
-| `expires_at` | timestamp（可选） | 担保到期；过期后视作 unverified。缺省表示不设时间过期，由 `grant_status` 撤销与 controller lifecycle 级联治理;Agent 的 controller 自担保 SHOULD 缺省不声明 `expires_at`,避免静默失效悬崖（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)） |
+| `expires_at` | timestamp（可选） | 担保到期；过期后视作 unverified。缺省表示不设时间过期，由 `grant_status` 撤销与 controller lifecycle 级联治理;Agent 的 controller 自担保 SHOULD 缺省不声明 `expires_at`,避免静默失效悬崖（见 [`../identity/agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)） |
 | `grant_status` | enum(active, revoked) | issuer 主动 revoke 改为 `revoked` |
 | `proof` | object | 普通 issuer 由 PCR 同 cut active 设备 key 签发；Applet closed creation 使用 exact registration epoch service key；均与 producer proof 同一 verification method |
 

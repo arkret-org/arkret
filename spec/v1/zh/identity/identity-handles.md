@@ -906,9 +906,9 @@ context, payload_digest, agent_id, controller_principal_id, verifier_id,
 audience, challenge, verification_method, created_at
 ```
 
-Verifier MUST 确认挑战由自己发出且尚未消费，逐字匹配 `verifier_id`、`audience`、`request_id`、`challenge`、Agent 及其当前主人，并核实签署方法属于该主人或其当前获准设备，未撤销且有权签署。客户端按 `ak.time_tolerance.server_challenge.v1` 核挑战签发时刻。Verifier 按 `ak.time_tolerance.challenge_proof.v1` 核回传证明的 `created_at`，以自身时钟核挑战 `当前时刻 < expires_at` 且 `0 < expires_at - issued_at ≤ 300 秒`，不得按异机墙钟要求证明签发时刻落在挑战窗口内。验签并比对已核准的原账号站出生绑定 `requested_scope_digest` 后，原子消费 `(verifier_id, request_id, challenge)` 并冻结成功依据。验证失败不占用挑战，并发重放至多一次成功。配对完成时只读同一已验记录，核对原命令、证明及当前控制状态；状态变化时重新验证，失权拒绝。加密私有留存不得作为可重放证明。披露不授予业务权限（见 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)）。
+Verifier MUST 确认挑战由自己发出且尚未消费，逐字匹配 `verifier_id`、`audience`、`request_id`、`challenge`、Agent 及其当前主人，并核实签署方法属于该主人或其当前获准设备，未撤销且有权签署。客户端按 `ak.time_tolerance.server_challenge.v1` 核挑战签发时刻。Verifier 按 `ak.time_tolerance.challenge_proof.v1` 核回传证明的 `created_at`，以自身时钟核挑战 `当前时刻 < expires_at` 且 `0 < expires_at - issued_at ≤ 300 秒`，不得按异机墙钟要求证明签发时刻落在挑战窗口内。验签并比对已核准的原账号站出生绑定 `requested_scope_digest` 后，原子消费 `(verifier_id, request_id, challenge)` 并冻结成功依据。验证失败不占用挑战，并发重放至多一次成功。配对完成时只读同一已验记录，核对原命令、证明及当前控制状态；状态变化时重新验证，失权拒绝。加密私有留存不得作为可重放证明。披露不授予业务权限（见 [`agent-key-lifecycle.md` §1.1](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)）。
 
-只有本节的已认证私有披露响应使用该 schema selector。Agent SessionGrant 签发使用 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 的原账号站验证结果，签发请求不携带此 wallet 响应。
+只有本节的已认证私有披露响应使用该 schema selector。Agent SessionGrant 签发使用 [`agent-key-lifecycle.md` §1.1](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative) 的原账号站验证结果，签发请求不携带此 wallet 响应。
 
 Wallet MUST 采用最小披露，MUST NOT 在该响应中附带无关 handle、credential identifier、其他组织身份或全局 subject identifier。
 

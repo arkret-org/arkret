@@ -124,7 +124,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "app_version": {
           "$ref": "#/$defs/non_empty_string"

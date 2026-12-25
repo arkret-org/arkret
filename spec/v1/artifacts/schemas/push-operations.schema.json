@@ -352,7 +352,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "visible_notification_opted_in": {
           "type": "boolean",
@@ -469,7 +470,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "visible_notification_opted_in": {
           "type": "boolean",

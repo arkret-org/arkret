@@ -183,7 +183,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "relationships",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     }
   }
 }

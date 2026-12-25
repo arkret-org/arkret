@@ -42,7 +42,7 @@ from .core import (
     load_json,
     re,
 )
-from .evidence_sets import check_closed_evidence_set
+from .security_evidence import check_closed_evidence_set
 
 CASE_REF_RE = re.compile(r"^(AK-SDK-\d{3})/([a-z0-9_]+)$")
 SUITE_ENTRYPOINT_RE = re.compile(r"^ak\.suite\.[a-z0-9_.-]+\.v1$")

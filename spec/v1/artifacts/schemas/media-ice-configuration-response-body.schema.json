@@ -100,9 +100,10 @@
         "external_properties": [
           "urls",
           "username",
-          "credential"
+          "credential",
+          "credential_type"
         ],
-        "reason": "W3C WebRTC RTCIceServer dictionary literals urls/username/credential are external; credential_type remains snake_case Arkret-owned."
+        "reason": "W3C WebRTC RTCIceServer dictionary members urls, username, credential, and credential_type mirror the external WebRTC ICE configuration contract."
       },
       "required": [
         "urls"

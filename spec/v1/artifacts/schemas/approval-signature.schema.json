@@ -68,7 +68,8 @@
         },
         "approver_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "The approver that issues this approval. The verification method in proof MUST resolve through this DID, and it MUST have been unrevoked at approved_at."
+          "description": "The approver that issues this approval. The verification method in proof MUST resolve through this DID, and it MUST have been unrevoked at approved_at.",
+          "x-arkret-did-boundary": "did_method_log_or_evidence"
         },
         "approved_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",

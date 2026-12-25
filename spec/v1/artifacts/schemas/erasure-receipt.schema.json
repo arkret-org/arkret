@@ -36,7 +36,8 @@
     },
     "scope": {
       "description": "Boundary in which deletion was attempted. This MUST be narrow enough for an auditor to tell which service/storage class made the claim.",
-      "$ref": "#/$defs/scope"
+      "$ref": "#/$defs/scope",
+      "x-arkret-member-role": "own_boundary_scope"
     },
     "outcome": {
       "type": "string",

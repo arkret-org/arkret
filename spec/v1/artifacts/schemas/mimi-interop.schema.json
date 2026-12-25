@@ -112,7 +112,8 @@
               "pattern": "^https://"
             },
             "provider_id": {
-              "$ref": "#/$defs/mimi_uri"
+              "$ref": "#/$defs/mimi_uri",
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "endpoints": {
               "type": "array",
@@ -292,7 +293,8 @@
         },
         "mimi_message_id": {
           "type": "string",
-          "pattern": "^(?!ak:)"
+          "pattern": "^(?!ak:)",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "mapped_event_id": {
           "type": "string",

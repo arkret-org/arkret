@@ -53,7 +53,8 @@
     },
     "mls_group_id": {
       "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
-      "description": "RFC 9420 group_id as base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), so exactly 43 characters. Omitted from requests/short responses where a verified effective_scope (or intended_scope/parent Sidecar binding) uniquely derives it; retained on standalone uploads without same-level scope, native MLS bytes, and independent signed evidence (receipts, manifests, reservations). The v1 formula is the only one: the earlier reversible base64url of the scope key bytes MUST NOT be accepted alongside it. See zh/models/realm-and-space.md section 2.2."
+      "description": "RFC 9420 group_id as base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), so exactly 43 characters. Omitted from requests/short responses where a verified effective_scope (or intended_scope/parent Sidecar binding) uniquely derives it; retained on standalone uploads without same-level scope, native MLS bytes, and independent signed evidence (receipts, manifests, reservations). The v1 formula is the only one: the earlier reversible base64url of the scope key bytes MUST NOT be accepted alongside it. See zh/models/realm-and-space.md section 2.2.",
+      "x-arkret-identifier-category": "external_system_identifier"
     },
     "device_id": {
       "type": "string",
@@ -236,7 +237,7 @@
       "type": "string",
       "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
       "maxLength": 2048,
-      "description": "Canonical bare self-certifying did:key birth anchor of an owned Agent principal (zh/identity/key-management.md §3.6.3). Offline self-verifying without did:webvh hosting or witness logs."
+      "description": "Canonical bare self-certifying did:key birth anchor of an owned Agent principal (zh/identity/agent-key-lifecycle.md §1.3). Offline self-verifying without did:webvh hosting or witness logs."
     },
     "applet_id": {
       "type": "string",

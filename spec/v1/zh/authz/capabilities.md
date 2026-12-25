@@ -189,7 +189,7 @@ owned Agent 的普通行为仍须与主人当前行动权求 AND；转根后 `Ro
 
 normal first-admission 必须独立解析 patch 指定 successor 的真实 current accepted Account Device 身份 key；它不是外层作者 Device。Human `ak.device.authorize.scopes` 省略时沿原无显式 ceiling；若声明 string-list，此有限 acceptance 用途必须逐字包含已有 `ak.realm.owner.transfer`。未知 token、空列表或 wildcard 不授本用途，显式 null 原 payload 非法（possession transcript 的省略归一化 null 不改变 payload 合同）。这只是 Device-key 用途 ceiling，不要求 prospective 在成为 controller 前已经拥有不可 grant 的 root action。当前作者自己的 root_control_only、approval／quota 和所有原 current 门独立保持。
 
-跨站 successor 当前来源仅走 [`device-lifecycle.md` §8.2.1](../crypto-media/device-lifecycle.md#821-跨站-peer-设备目录查询normative) 的有限 owner-transfer peer 用途与独立 `successor_device_evidence`，不能用媒体／MLS目录目的冒取材料。原作者自己的 Station 正当查询 successor Station；治理方不创建代理账号，不直读 foreign PCR。C 的原签绑定本 intent，≤30s 观察在最终接纳锁后仍须有效；这不承诺跨站即时原子或租约。首次接受的原 C 完整证据／自己的 ref／B proof 与原 Event／Commit 在同事务保留，后来的 exact replay／handoff 不重取当前 key 改释历史。
+跨站 successor 当前来源仅走 [`device-key-directory.md` §1.2.1](../crypto-media/device-key-directory.md#121-跨站-peer-设备目录查询normative) 的有限 owner-transfer peer 用途与独立 `successor_device_evidence`，不能用媒体／MLS目录目的冒取材料。原作者自己的 Station 正当查询 successor Station；治理方不创建代理账号，不直读 foreign PCR。C 的原签绑定本 intent，≤30s 观察在最终接纳锁后仍须有效；这不承诺跨站即时原子或租约。首次接受的原 C 完整证据／自己的 ref／B proof 与原 Event／Commit 在同事务保留，后来的 exact replay／handoff 不重取当前 key 改释历史。
 
 实际治理 Station 必须在原 root CAS 的同一接纳 cut 重核双方身份／资格、successor 原方法／key 撤销与代次、expected root digest 及签名；来源不可得时沿既有不可用合同拒绝，不能伪造 verified flag、用外层签名代替第二主体，或跨服务读其它业务库。任一首次门失败不得写 root、Commit 或消费 approval／quota。exact 已 accepted 完整 Event 则沿原件路返回同一个原 Commit，不按后来 successor 换 key／生命周期或当前 controller 重做一次转移。未 accepted 的签名不等于已接受事实；stale digest、A→B→A 不同 epoch、overflow 和并发仍由原 CAS／checked_add 拒绝。
 
@@ -413,9 +413,9 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.schema.define`
 - `ak.capability.grant`
 - `ak.capability.revoke`
-- `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须签入精确 `expected_control_commit_id` 绑定全部活跃授权；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）
+- `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须签入精确 `expected_control_commit_id` 绑定全部活跃授权；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)）
 - `ak.agent.key.revoke`（high risk；撤销 agent key，target=`ak.agent.key.revoke`）
-- `ak.agent.provision_identity`（aggregate admin action，target=`ak.agent.provision`，经 `ak.self.agent.command.provision.v1` 发起）。主人设备按 [key-management §3.6.3](../identity/key-management.md#363-agent-pcr-genesis-的构造顺序normative) 提供 did:key 出生锚。已接受的 provision 声明后续独立接纳的 genesis；完成以 genesis 接纳为准。Provisioning 不创建 Realm grants 或 runtime key 授权。
+- `ak.agent.provision_identity`（aggregate admin action，target=`ak.agent.provision`，经 `ak.self.agent.command.provision.v1` 发起）。主人设备按 [`agent-key-lifecycle.md` §1.3](../identity/agent-key-lifecycle.md#13-agent-pcr-genesis-的构造顺序normative) 提供 did:key 出生锚。已接受的 provision 声明后续独立接纳的 genesis；完成以 genesis 接纳为准。Provisioning 不创建 Realm grants 或 runtime key 授权。
 - `ak.agent.pause`(controller-only;target=`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
 - `ak.agent.resume`(controller-only;target=`ak.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `paused -> active`)
 - `ak.agent.deactivate`(controller-only,terminal;target=`ak.agent.deactivate`；经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交恰好一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
@@ -565,7 +565,7 @@ Capability 必须支持“有直接身份但需要责任主体/监护主体/控�
 - 含 `action_risk_tier=high` action 的 grant 对所有主体适用同一套规则，`action_risk_tier=high` 本身不按 subject 的主体类型附加约束：action registry `required_constraints`、具体 operation 或 profile 明列的约束对所有主体适用，reducer 在接纳该 grant 的同一 authority cut 校验，缺失时以现有 `failed_precondition` 失败关闭；行使时也 MUST 重验 current grant 及其有效期。
 - 对需要更高保证的 high-risk action，profile MAY 要求显式 approval workflow、默认不可转授（无 `authority_control` 约束，等价 `max_authority_depth=0`）、更短 child grant TTL、不可扩大 scope 和 approver DID 记录；该要求 MUST NOT 通过 registry 未定义的第四级风险字符串表达。
 - grant 接纳不按 subject 的主体类型（human／Agent／service／Bot／Ghost／integration）分支：resource selector、`expires_at` 与其它约束的要求只来自 action registry `required_constraints`、具体 operation 或 profile 明列的约束，对所有主体相同。治理 Station 接纳 grant 时 MUST NOT 读取 Actor Profile `actor_kind` 或其它主体类型分类来附加或豁免约束。§9.1 的 Agent current key ceiling 子集判定是该 Agent 当前运行钥的授权上界，以确切已接纳且仍有效的主人原签 `ak.agent.key.authorize` 为唯一上界来源（出生 `requested_scope` 承诺及其私有披露仅核对出生绑定，不构成后续 key 的父 ceiling），不属于主体类型分支。
-- `expires_at` 要求：registry `required_constraints` 列出 `expires_at` 的 actionMUST 有有限 `effective_expires_at`（§6.1），缺失时 reducer MUST `failed_precondition`。其余 action **无论风险级别**，grant MAY 不设时间过期（longevity-safe）：失效控制由撤销链承担；Agent 另由 pause / deactivate kill switch 与 controller lifecycle / membership 级联兜底（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）。agent 的常驻工作面（read / draft / reply_as_agent / organizer）全部落在该层，因此配对完成后的持续在线不依赖任何 grant 定时器。
+- `expires_at` 要求：registry `required_constraints` 列出 `expires_at` 的 actionMUST 有有限 `effective_expires_at`（§6.1），缺失时 reducer MUST `failed_precondition`。其余 action **无论风险级别**，grant MAY 不设时间过期（longevity-safe）：失效控制由撤销链承担；Agent 另由 pause / deactivate kill switch 与 controller lifecycle / membership 级联兜底（见 [`../identity/agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)）。agent 的常驻工作面（read / draft / reply_as_agent / organizer）全部落在该层，因此配对完成后的持续在线不依赖任何 grant 定时器。
 
 ### 8.1 高风险操作的审批顺序（normative）
 

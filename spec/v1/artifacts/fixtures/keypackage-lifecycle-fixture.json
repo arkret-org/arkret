@@ -1392,7 +1392,7 @@
         "operation": "ak.peer.keys.read.lookup.v1",
         "purpose": "mls_group_admission",
         "row_type": "peer_device_key_view",
-        "verification": "device-lifecycle.md section 8.2 four rules",
+        "verification": "device-key-directory.md section 1.2 four rules",
         "attestation_device_authorize_event_id_equals_claim_record": true,
         "attestation_device_signing_key_did_verifies_keypackage_and_leaf_node_signature": true,
         "agent_branch": "unchanged Agent signer evidence rule"

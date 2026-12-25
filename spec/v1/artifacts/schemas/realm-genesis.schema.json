@@ -141,7 +141,8 @@
           "initial_resolution": {
             "properties": {
               "did": {
-                "$ref": "./common-ids.schema.json#/$defs/human_principal_did"
+                "$ref": "./common-ids.schema.json#/$defs/human_principal_did",
+                "x-arkret-did-boundary": "resolution_or_did_document"
               }
             }
           }

@@ -176,7 +176,18 @@
         "entries"
       ],
       "additionalProperties": false,
-      "description": "One greedy page of the authenticated manifest. next_cursor is mandatory exactly on nonfinal pages."
+      "description": "One greedy page of the authenticated manifest. next_cursor is mandatory exactly on nonfinal pages.",
+      "x-arkret-pagination": {
+        "collection_field": "entries",
+        "companion_fields": [
+          "next_cursor"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Read the next page committed by the exact issued manifest.",
+        "frozen_scope": "Caller, session, stream, generation, snapshot_id, disclosure cut and next index.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "self_snapshot_first_response_body": {
       "type": "object",

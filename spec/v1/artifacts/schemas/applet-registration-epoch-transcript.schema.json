@@ -135,7 +135,8 @@
       "properties": {
         "did": {
           "$ref": "#/$defs/did",
-          "description": "Complete service DID whose adapter projection MUST equal derived_registration.service_id."
+          "description": "Complete service DID whose adapter projection MUST equal derived_registration.service_id.",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "document_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -165,7 +166,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "version_created_at": {
           "$ref": "#/$defs/timestamp",

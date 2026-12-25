@@ -58,7 +58,7 @@ updated: 2026-05-25
 
 ```bash
 python tools/artifact_pipeline.py generate   # 重新生成派生 registry view
-python tools/regenerate_fixture_digests.py   # 从 canonical input 单向重算 SHA-256 KAT
+python tools/checks/check_fixture_digests.py # 从 canonical input 单向重算并核验 SHA-256 KAT
 python -m tools.artifact_lint                # 单独运行跨构件 lint
 python tools/artifact_pipeline.py check      # 对照 catalog 检查派生视图 + 调用 artifact_lint
 ```

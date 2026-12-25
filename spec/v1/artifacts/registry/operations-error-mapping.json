@@ -2507,7 +2507,7 @@
         "failed_precondition",
         "duplicate_conflict"
       ],
-      "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
       "codes": []
     },
     {
@@ -2535,7 +2535,7 @@
         "failed_precondition",
         "duplicate_conflict"
       ],
-      "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
       "codes": []
     },
     {

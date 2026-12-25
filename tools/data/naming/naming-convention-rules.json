@@ -2,10 +2,9 @@
   "narrative_source": "spec/v1/zh/models/common-fields.md#2-类型记法",
   "classification_registry": "tools/data/naming/classification-field-registry.json",
   "canonical_lexeme_registry": "tools/data/naming/canonical-lexeme-registry.json",
-  "evidence_material_audit": "tools/data/registries/evidence-material-audit.json",
   "coverage_matrix": "tools/data/naming/naming-rule-coverage-matrix.json",
   "identifier_classification_registry": "tools/data/naming/identifier-classification-registry.json",
-  "scope_note": "This file registers only the mechanically decidable predicates. It is not the inventory of the naming contract; every normative naming clause, including the ones enforced by registry closure, schema type or human review, is enumerated in coverage_matrix.",
+  "scope_note": "This file registers only the mechanically decidable predicates. It is not the inventory of the naming contract; every normative naming clause, including the ones enforced by registry closure, schema type or inline self-describing annotations, is enumerated in coverage_matrix.",
   "rules": [
     {
       "rule_id": "NC-BOOL-001",
@@ -13,13 +12,13 @@
       "applies_to": [
         "wire_property"
       ],
-      "predicate": "permission booleans end _allowed; obligation booleans end _required; reject allow_/require_/requires_/deny_/force_",
+      "predicate": "permission booleans end _allowed; obligation booleans end _required; reject imperative/modal/negative prefixes and action-permission -able adjectives",
       "narrative_section": "R1",
       "exceptions": [
         {
           "id": "registration-evidence-presence-summary",
           "basis": "internal_semantics",
-          "reason": "The account_registration_evidence_summary records presence without echoing secret material, so `*_present` is the registered form here.",
+          "reason": "The account_registration_evidence_summary records presence without echoing secret material, declared inline via x-arkret-member-role=presence_audit_flag.",
           "anchor": "spec/v1/artifacts/schemas/account-operations.schema.json"
         }
       ],
@@ -58,7 +57,7 @@
         }
       ],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "All schema enum/const occurrences have exact-owner classification and literal grammar checks through semantic_naming; deciding that a semantic class and authority are appropriate remains an explicit human review boundary.",
+      "enforcement_scope": "All schema enum/const occurrences have exact-owner classification and literal grammar checks through naming_contracts; deciding that a semantic class and authority are appropriate remains an explicit human review boundary.",
       "exact_path_exceptions": []
     },
     {
@@ -69,7 +68,7 @@
         "openapi_schema_component",
         "conceptual_type_name"
       ],
-      "predicate": "Public roles use one canonical semantic owner; reject generic Row and Result type/member roles, require settled Outcome scope and required Snapshot cut/coverage members; equivalent object assertions require canonical reuse or an exact reviewed distinct signing or operation purpose.",
+      "predicate": "Public roles use one canonical semantic owner; reject generic Row and Result type/member roles, require settled Outcome scope and required Snapshot cut/coverage members; domain nouns whose English tail matches Response/Item declare x-arkret-name-role=domain_value inline.",
       "narrative_section": "R4",
       "exceptions": [
         {
@@ -80,45 +79,8 @@
         }
       ],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "Role and lexical checks enforce declared names, closed annotation vocabulary and canonical reuse. Ownership, identity, independent purpose and primary role are selected in the order of common-fields 2.0.2; semantic selection is not inferred from a suffix or from matching fields.",
-      "exact_path_exceptions": [
-        {
-          "id": "rsvp-response-domain-subject",
-          "file": "event-payload.schema.json",
-          "pointer": "/$defs/rsvp_response",
-          "name": "rsvp_response",
-          "basis": "domain_subject",
-          "reason": "`response` is the calendar RSVP domain noun (the invitee's answer), not a transport response.",
-          "anchor": "spec/v1/zh/models/calendar-event.md"
-        },
-        {
-          "id": "rsvp-encrypted-response-domain-subject",
-          "file": "event-payload.schema.json",
-          "pointer": "/$defs/rsvp_encrypted_response",
-          "name": "rsvp_encrypted_response",
-          "basis": "domain_subject",
-          "reason": "Encrypted carrier of the same RSVP domain noun.",
-          "anchor": "spec/v1/zh/models/calendar-event.md"
-        },
-        {
-          "id": "secret-storage-item-domain-subject",
-          "file": "key-backup-plaintext.schema.json",
-          "pointer": "/$defs/secret_storage_item",
-          "name": "secret_storage_item",
-          "basis": "domain_subject",
-          "reason": "A secret storage item is the domain noun for one stored secret; the object carries its own `item_kind` discriminator, so `item` is the subject rather than a row wrapper.",
-          "anchor": "spec/v1/artifacts/schemas/key-backup-plaintext.schema.json"
-        },
-        {
-          "id": "saved-item-domain-subject",
-          "file": "personal-productivity.schema.json",
-          "pointer": "/$defs/saved_item",
-          "name": "saved_item",
-          "basis": "domain_subject",
-          "reason": "A saved item is the user-facing domain object of the save/collection feature and carries its own `kind` discriminator; it is not a row inside some enclosing list type.",
-          "anchor": "spec/v1/zh/models/personal-productivity.md"
-        }
-      ]
+      "enforcement_scope": "Role and lexical checks enforce declared names, closed annotation vocabulary and canonical reuse without off-schema path exceptions.",
+      "exact_path_exceptions": []
     },
     {
       "rule_id": "NC-CODE-001",
@@ -157,7 +119,7 @@
         }
       ],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "The registry closes every adjudicated ordinary-word alias and the predicate sweeps schema properties, type names, enum values, registry symbols, fixtures and normative JSON examples. Introducing a new compact token requires classifying it under one of the registry's abbreviation authorities; ordinary word length alone never authorises shortening.",
+      "enforcement_scope": "The registry closes every adjudicated ordinary-word alias and the predicate sweeps schema properties, type names, enum values, registry symbols, fixtures and normative JSON examples.",
       "exact_path_exceptions": []
     },
     {
@@ -167,11 +129,11 @@
         "wire_property",
         "type_name"
       ],
-      "predicate": "evidence is reserved for a polymorphic container spanning at least two material families",
+      "predicate": "evidence is reserved for a polymorphic container spanning at least two material families declared inline via x-arkret-evidence",
       "narrative_section": "R6",
       "exceptions": [],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "The predicate rejects single-material `*_evidence` stems; per-occurrence adjudication stays in evidence-material-audit.json because it needs the material inventory.",
+      "enforcement_scope": "The predicate rejects single-material `*_evidence` stems; inline x-arkret-evidence annotations verify at least two distinct material families on polymorphic evidence definitions.",
       "exact_path_exceptions": []
     },
     {
@@ -194,7 +156,7 @@
         "wire_property",
         "fixture_wire_specimen"
       ],
-      "predicate": "allowlist/denylist arrays use allowed_/denied_; scope differences use role prefixes",
+      "predicate": "allowlist/denylist arrays use allowed_/denied_ with plural nouns; scope differences use role prefixes",
       "narrative_section": "R8",
       "exceptions": [],
       "enforcement": "predicate",
@@ -214,24 +176,14 @@
         {
           "id": "did-webvh-next-key-hashes",
           "basis": "external_literal",
-          "reason": "ServiceWebvhInceptionParameters mirrors the did:webvh method parameter object byte-for-byte because the field is part of the externally defined DID log hash chain.",
+          "reason": "ServiceWebvhInceptionParameters mirrors the did:webvh method parameter object byte-for-byte via x-arkret-external-literal-object.",
           "anchor": "spec/v1/artifacts/schemas/service-operation-dtos.schema.json",
           "external_anchor": "did:webvh v1.0 DID method parameters nextKeyHashes"
         }
       ],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "The predicate decides the token; every retained occurrence must carry an exact-path exception or a debt entry.",
-      "exact_path_exceptions": [
-        {
-          "id": "did-webvh-next-key-hashes",
-          "file": "service-operation-dtos.schema.json",
-          "pointer": "/$defs/ServiceWebvhInceptionParameters/properties/nextKeyHashes",
-          "name": "nextKeyHashes",
-          "basis": "external_literal",
-          "reason": "did:webvh method parameter retained verbatim inside the annotated external-literal parameter object.",
-          "external_anchor": "did:webvh v1.0 DID method parameters nextKeyHashes"
-        }
-      ]
+      "enforcement_scope": "The predicate decides the token; external literals are exempted strictly on their owning x-arkret-external-literal-object node.",
+      "exact_path_exceptions": []
     },
     {
       "rule_id": "NC-CLASSIFICATION-001",
@@ -240,11 +192,11 @@
         "wire_property",
         "registry_semantic_field"
       ],
-      "predicate": "delegate to classification-field-registry.json",
+      "predicate": "declarative closed-enum, media-type, strict-order tier, and external-literal checks across kind/type/class/tier/mode/role",
       "narrative_section": "four-axis-classification",
       "exceptions": [],
       "enforcement": "registry",
-      "enforcement_scope": "No token-level predicate exists; classification-field-registry.json is the only enforcement surface. The predicate only rejects double-axis suffixes.",
+      "enforcement_scope": "check_classification_discipline_declarative enforces closed finite enum/const values on class/mode/role, ordered_tier_fields on tier, and x-arkret-external-literal-object or IANA media-type terminals on type.",
       "exact_path_exceptions": []
     },
     {
@@ -255,11 +207,11 @@
         "registry_semantic_field",
         "prose_json_example"
       ],
-      "predicate": "resolved identifier terminals require semantic role plus _id, _did, _uri, or _kid; subject-class qualifiers such as service remain orthogonal",
+      "predicate": "resolved identifier terminals require semantic role plus _id, _did, _uri, _url, or _kid; subject-class qualifiers such as service remain orthogonal",
       "narrative_section": "identifier-role-suffix",
       "exceptions": [],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "naming_contracts.py resolves every schema property terminal and combines generic grammars with exact-path external-literal and closed-union exceptions from identifier-role-suffix-registry.json.",
+      "enforcement_scope": "naming_contracts.py resolves every schema property terminal and combines generic grammars with inline x-arkret-identifier-role and x-arkret-external-literal-object annotations.",
       "exact_path_exceptions": []
     },
     {
@@ -270,11 +222,11 @@
         "object_collection",
         "pagination_object"
       ],
-      "predicate": "resolved object arrays use the shortest unambiguous plural semantic role; collective nouns and pagination object shapes require exact registry rows",
+      "predicate": "resolved object arrays use the shortest unambiguous plural semantic role; collective roles and pagination object shapes declare inline x-arkret-collection-role and x-arkret-pagination",
       "narrative_section": "collection-naming",
       "exceptions": [],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "naming_contracts.py resolves object-array terminals independently of identifier representations; collection-naming-registry.json closes collective/mass nouns, grammar operators, irregular plurals, and named pagination object structure by exact path.",
+      "enforcement_scope": "naming_contracts.py resolves object-array terminals independently of identifier representations using collection-naming-registry.json lexical tables plus inline x-arkret-collection-role and x-arkret-pagination.",
       "exact_path_exceptions": []
     },
     {
@@ -289,13 +241,13 @@
         {
           "id": "external-literal-objects",
           "basis": "external_literal",
-          "reason": "An external literal owner declares specification, anchor and an exact external_properties list on its own schema node. Only those directly declared members retain the external spelling; every unlisted member remains Arkret-owned, including newly added extensions. Ownership never follows a $ref, shared type name, nested object or same-named field.",
+          "reason": "An external literal owner declares specification, anchor and an exact external_properties list on its own schema node. Only those directly declared members retain the external spelling; every unlisted member remains Arkret-owned, including newly added extensions.",
           "anchor": "spec/v1/artifacts/schemas/service-operation-dtos.schema.json",
           "external_anchor": "The external specification named by the annotation's specification member, pinned by its https anchor fragment"
         }
       ],
       "enforcement": "predicate+registry",
-      "enforcement_scope": "The predicate decides the property spelling; required exact external_properties metadata determines which individual properties are external. Missing, empty, duplicate and stale lists fail closed. Identifier-role and collection checks use the same per-property ownership. The truth of an external-standard claim still requires semantic review; RFC 9457 instance stays external while Arkret problem extensions do not.",
+      "enforcement_scope": "The predicate decides the property spelling; required exact external_properties metadata determines which individual properties are external.",
       "exact_path_exceptions": []
     }
   ],
@@ -323,6 +275,11 @@
     {
       "rule_id": "NC-BOOL-001",
       "candidate": "requires_fresh_authentication",
+      "expected": "reject"
+    },
+    {
+      "rule_id": "NC-BOOL-001",
+      "candidate": "exportable",
       "expected": "reject"
     },
     {

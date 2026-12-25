@@ -1,69 +1,10 @@
+from __future__ import annotations
+
 """Artifact lint phase 5: prose."""
 
-from __future__ import annotations
 from .core import registry_source_role
 
-from .core import (
-    ARTIFACTS,
-    Any,
-    CANONICAL_LEXEME_REGISTRY_PATH,
-    COMMON_OBJECT_FIELD_MATRIX_PATH,
-    C_BET_04_REQUIRED_FRONTMATTER,
-    ENVELOPE_SUBJECT_FORBIDDEN,
-    ENVELOPE_SUBJECT_SOURCES,
-    EVENT_AUTHORING_DURABLE_EFFECT_KINDS,
-    EVENT_LOG_OPERATIONS_WITHOUT_A_SIGNED_REQUEST,
-    EVIDENCE_MATERIAL_AUDIT_PATH,
-    FULL_MARKDOWN_EXAMPLE_SCHEMAS,
-    HEADING_RE,
-    JSON_FENCE_EXPECT_ATTR_RE,
-    JSON_FENCE_FIRST_ERROR_ATTR_RE,
-    JSON_FENCE_RE,
-    JSON_FENCE_SCHEMA_ATTR_RE,
-    LEGACY_ANNOUNCE_ID_RE,
-    LEGACY_DID_METHOD_REGEX_RE,
-    Lint,
-    MARKDOWN_LINK_RE,
-    NAMING_RULES_PATH,
-    NON_NORMATIVE_KEYWORD_WAIVERS,
-    OPERATION_COUNT_RE,
-    PROFILE_ID_TOKEN_RE,
-    Path,
-    ROOT,
-    SCHEMA_ID_TOKEN_RE,
-    SIGNED_EVENT_REQUEST_MARKERS,
-    SPEC_ROOT,
-    STABLE_SECTION_PLACEHOLDER_RE,
-    STAGE_VALUES,
-    TEXT_ARTIFACT_REF_RE,
-    TRUST_DOMAIN_JSON_DID_RE,
-    TYPED_ID_PREFIX_TOKEN_RE,
-    TYPED_ID_TOKEN_RE,
-    UNFOLDED_PASCAL_ACRONYM_RE,
-    WIRE_GUARD_FILES,
-    _FRONTMATTER_BLOCK_RE,
-    _NORMATIVE_HEADING_RE,
-    _NORMATIVE_KEYWORD_RE,
-    all_json_files,
-    check_event_envelope_candidates,
-    check_event_ref_invariants_in_value,
-    check_json_instance_against_schema,
-    check_typed_id_token,
-    json,
-    load_contract_json as load_json,
-    load_schema_document,
-    load_yaml,
-    markdown_files,
-    markdown_heading_slug,
-    parse_json_text,
-    raw_artifact_files,
-    re,
-    read_text,
-    resolve_json_pointer,
-    split_ref,
-    walk_json,
-    yaml,
-)
+from .core import ARTIFACTS, Any, CANONICAL_LEXEME_REGISTRY_PATH, COMMON_OBJECT_FIELD_MATRIX_PATH, C_BET_04_REQUIRED_FRONTMATTER, ENVELOPE_SUBJECT_FORBIDDEN, ENVELOPE_SUBJECT_SOURCES, EVENT_AUTHORING_DURABLE_EFFECT_KINDS, EVENT_LOG_OPERATIONS_WITHOUT_A_SIGNED_REQUEST, EVIDENCE_MATERIAL_AUDIT_PATH, FULL_MARKDOWN_EXAMPLE_SCHEMAS, HEADING_RE, JSON_FENCE_EXPECT_ATTR_RE, JSON_FENCE_FIRST_ERROR_ATTR_RE, JSON_FENCE_RE, JSON_FENCE_SCHEMA_ATTR_RE, LEGACY_ANNOUNCE_ID_RE, LEGACY_DID_METHOD_REGEX_RE, Lint, MARKDOWN_LINK_RE, NAMING_RULES_PATH, NON_NORMATIVE_KEYWORD_WAIVERS, OPERATION_COUNT_RE, PROFILE_ID_TOKEN_RE, Path, ROOT, SCHEMA_ID_TOKEN_RE, SIGNED_EVENT_REQUEST_MARKERS, SPEC_ROOT, STABLE_SECTION_PLACEHOLDER_RE, STAGE_VALUES, TEXT_ARTIFACT_REF_RE, TRUST_DOMAIN_JSON_DID_RE, TYPED_ID_PREFIX_TOKEN_RE, TYPED_ID_TOKEN_RE, UNFOLDED_PASCAL_ACRONYM_RE, WIRE_GUARD_FILES, _FRONTMATTER_BLOCK_RE, _NORMATIVE_HEADING_RE, _NORMATIVE_KEYWORD_RE, all_json_files, check_event_envelope_candidates, check_event_ref_invariants_in_value, check_json_instance_against_schema, check_typed_id_token, json, load_contract_json as load_json, load_schema_document, load_yaml, markdown_files, markdown_heading_slug, parse_json_text, raw_artifact_files, re, read_text, resolve_json_pointer, split_ref, walk_json, yaml
 from .naming import (
     DEFAULT_REJECTED_WRAPPER_WORDS,
     CURRENT_STATE_SCHEMA,
@@ -98,768 +39,6 @@ from .naming import (
 
 def is_wire_guard_file(path: Path) -> bool:
     return path.name in WIRE_GUARD_FILES
-
-
-
-def check_naming_predicates(lint: Lint) -> None:
-    """Enforce the mechanically decidable rules of common-fields §2."""
-    rules_data = load_json(lint, NAMING_RULES_PATH)
-    if not isinstance(rules_data, dict):
-        return
-    if rules_data.get("evidence_material_audit") != "tools/data/registries/evidence-material-audit.json":
-        lint.fail(NAMING_RULES_PATH, "NC-EVIDENCE-001 must point to the exact-path evidence audit")
-    if rules_data.get("canonical_lexeme_registry") != (
-        "tools/data/naming/canonical-lexeme-registry.json"
-    ):
-        lint.fail(NAMING_RULES_PATH, "NC-LEXEME-001 must point to the canonical lexeme registry")
-    rules = rules_data.get("rules")
-    if not isinstance(rules, list):
-        lint.fail(NAMING_RULES_PATH, "rules must be an array")
-        return
-    rule_ids = [row.get("rule_id") for row in rules if isinstance(row, dict)]
-    if len(rule_ids) != len(set(rule_ids)) or any(not isinstance(item, str) for item in rule_ids):
-        lint.fail(NAMING_RULES_PATH, "rule_id values must be unique non-empty strings")
-    for row in rules:
-        if not isinstance(row, dict):
-            lint.fail(NAMING_RULES_PATH, "every naming rule must be an object")
-            continue
-        for exception in row.get("exceptions", []):
-            if not isinstance(exception, dict) or not all(
-                exception.get(field) for field in ("id", "basis", "reason", "anchor")
-            ):
-                lint.fail(NAMING_RULES_PATH, f"{row.get('rule_id')} has an incomplete exception")
-                continue
-            if exception.get("basis") == "external_literal" and not exception.get("external_anchor"):
-                lint.fail(
-                    NAMING_RULES_PATH,
-                    f"{row.get('rule_id')} external_literal exception lacks external_anchor",
-                )
-            # An exception whose anchor no longer resolves has stopped describing
-            # anything; it silently widens the rule instead of narrowing it.
-            anchor = exception.get("anchor")
-            if isinstance(anchor, str) and not (ROOT / anchor).exists():
-                lint.fail(
-                    NAMING_RULES_PATH,
-                    f"{row.get('rule_id')} exception `{exception.get('id')}` anchors a path "
-                    f"that no longer exists: {anchor}",
-                )
-
-    lexeme_registry = load_json(lint, CANONICAL_LEXEME_REGISTRY_PATH)
-    forbidden_lexemes: set[str] = set()
-    lexeme_qualified_external_forms: set[str] = set()
-    lexeme_non_contract_exceptions: set[tuple[str, str, str]] = set()
-    matched_lexeme_non_contract_exceptions: set[tuple[str, str, str]] = set()
-    if isinstance(lexeme_registry, dict):
-        structural = lexeme_registry.get("registered_structural_vocabulary")
-        if not isinstance(structural, list) or not structural:
-            lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, "registered_structural_vocabulary must be a non-empty array")
-        else:
-            structural_tokens: set[str] = set()
-            structural_roles = {
-                "identifier_carrier_word", "reference_carrier_word",
-                "numeric_lower_bound_word", "numeric_upper_bound_word",
-                "character_count_suffix", "integer_duration_unit_suffix",
-                "integer_memory_unit_suffix", "exact_property", "exact_scalar",
-            }
-            for index, row in enumerate(structural):
-                where = f"registered_structural_vocabulary[{index}]"
-                if not isinstance(row, dict) or set(row) != {"token", "meaning", "grammar_role", "anchor"}:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} must declare only token, meaning, grammar_role and anchor")
-                    continue
-                token, role, anchor = row["token"], row["grammar_role"], row["anchor"]
-                if not all(isinstance(row[key], str) and row[key] for key in row):
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} members must be non-empty strings")
-                    continue
-                if token in structural_tokens or role not in structural_roles:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} duplicates a token or uses an unknown grammar role")
-                structural_tokens.add(token)
-                target_file, separator, fragment = anchor.partition("#")
-                target_path = ROOT / target_file
-                if not separator or not fragment or not target_file.startswith("spec/v1/") or not target_path.is_file():
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} needs an exact, existing v1 contract anchor")
-                    continue
-                if target_path.suffix == ".json":
-                    target = load_json(lint, target_path)
-                    try:
-                        resolved = resolve_json_pointer(target, "#" + fragment)
-                        if role == "exact_scalar" and resolved != token:
-                            raise ValueError("literal differs from registered token")
-                        if role == "exact_property" and (
-                            fragment.rsplit("/", 1)[-1].replace("~1", "/").replace("~0", "~") != token
-                            or not isinstance(resolved, dict)
-                        ):
-                            raise ValueError("property differs from registered token")
-                    except (KeyError, IndexError, TypeError, ValueError) as error:
-                        lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} has a stale or mismatched authority: {error}")
-                elif target_path.suffix == ".md":
-                    headings = {
-                        markdown_heading_slug(match.group(2))
-                        for line in target_path.read_text(encoding="utf-8").splitlines()
-                        if (match := HEADING_RE.match(line))
-                    }
-                    if fragment not in headings or role in {"exact_scalar", "exact_property"}:
-                        lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} has a stale heading or requires an exact JSON authority")
-                else:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} authority must be a normative Markdown section or canonical JSON node")
-        terms = lexeme_registry.get("canonical_terms")
-        if not isinstance(terms, list) or not terms:
-            lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, "canonical_terms must be a non-empty array")
-        else:
-            canonical_words: set[str] = set()
-            for index, term in enumerate(terms):
-                where = f"canonical_terms[{index}]"
-                if not isinstance(term, dict):
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} must be an object")
-                    continue
-                canonical = term.get("canonical")
-                aliases = term.get("forbidden_aliases")
-                if not isinstance(canonical, str) or not SNAKE_CASE_RE.fullmatch(canonical):
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where}.canonical must be snake_case")
-                    continue
-                if canonical in canonical_words:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} duplicates `{canonical}`")
-                canonical_words.add(canonical)
-                if not isinstance(aliases, list) or not aliases:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where}.forbidden_aliases must be non-empty")
-                    continue
-                for alias in aliases:
-                    if not isinstance(alias, str) or not SNAKE_CASE_RE.fullmatch(alias):
-                        lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} has invalid alias `{alias}`")
-                        continue
-                    if alias == canonical or alias in forbidden_lexemes:
-                        lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} duplicates alias `{alias}`")
-                    forbidden_lexemes.add(alias)
-                qualified_forms = term.get("qualified_external_forms", [])
-                if not isinstance(qualified_forms, list):
-                    lint.fail(
-                        CANONICAL_LEXEME_REGISTRY_PATH,
-                        f"{where}.qualified_external_forms must be an array",
-                    )
-                else:
-                    for form_index, form in enumerate(qualified_forms):
-                        if not isinstance(form, dict) or not all(
-                            isinstance(form.get(field), str) and form.get(field)
-                            for field in ("name", "boundary", "reason", "external_anchor")
-                        ):
-                            lint.fail(
-                                CANONICAL_LEXEME_REGISTRY_PATH,
-                                f"{where}.qualified_external_forms[{form_index}] is incomplete",
-                            )
-                            continue
-                        lexeme_qualified_external_forms.add(form["name"])
-        exception_rows = lexeme_registry.get("exact_non_contract_exceptions")
-        if not isinstance(exception_rows, list):
-            lint.fail(
-                CANONICAL_LEXEME_REGISTRY_PATH,
-                "exact_non_contract_exceptions must be an array",
-            )
-        else:
-            for index, exception in enumerate(exception_rows):
-                where = f"exact_non_contract_exceptions[{index}]"
-                if not isinstance(exception, dict) or not all(
-                    isinstance(exception.get(field), str) and exception.get(field)
-                    for field in ("file", "json_path", "name", "basis", "reason", "external_anchor")
-                ):
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} is incomplete")
-                    continue
-                file_name = exception["file"]
-                if not (ROOT / file_name).exists():
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} names a missing file")
-                key = (file_name, exception["json_path"], exception["name"])
-                if key in lexeme_non_contract_exceptions:
-                    lint.fail(CANONICAL_LEXEME_REGISTRY_PATH, f"{where} duplicates an exception")
-                lexeme_non_contract_exceptions.add(key)
-    if forbidden_lexemes != set(DEFAULT_FORBIDDEN_LEXEMES):
-        lint.fail(
-            CANONICAL_LEXEME_REGISTRY_PATH,
-            "canonical forbidden aliases disagree with the executable predicate table: "
-            f"registry={sorted(forbidden_lexemes)}, predicate={sorted(DEFAULT_FORBIDDEN_LEXEMES)}",
-        )
-
-    # RFC 9457 `type` is an absolute URI in an externally defined dispatch
-    # slot. The exact Arkret problem URI set is closed by the error registry,
-    # so these are qualified external forms rather than Arkret-owned field or
-    # enum aliases.
-    error_registry = load_json(lint, ARTIFACTS / "registry" / "error-code-registry.json")
-    if isinstance(error_registry, dict):
-        lexeme_qualified_external_forms.update(
-            row["type_uri"]
-            for row in error_registry.get("codes", [])
-            if isinstance(row, dict) and isinstance(row.get("type_uri"), str)
-        )
-
-    dto_schema_path = ARTIFACTS / "schemas" / "service-operation-dtos.schema.json"
-    dto_schema = load_json(lint, dto_schema_path)
-    if isinstance(dto_schema, dict):
-        dto_defs = dto_schema.get("$defs")
-        if isinstance(dto_defs, dict):
-            for type_name in dto_defs:
-                if UNFOLDED_PASCAL_ACRONYM_RE.search(type_name):
-                    lint.fail(
-                        dto_schema_path,
-                        f"NC-TYPE-001 type name must fold acronym segments as ordinary "
-                        f"PascalCase words: {type_name}",
-                    )
-
-    openapi_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
-    openapi = load_yaml(lint, openapi_path)
-    if isinstance(openapi, dict):
-        components = openapi.get("components")
-        schemas = components.get("schemas") if isinstance(components, dict) else None
-        if isinstance(schemas, dict):
-            for type_name in schemas:
-                if UNFOLDED_PASCAL_ACRONYM_RE.search(type_name):
-                    lint.fail(
-                        openapi_path,
-                        f"NC-TYPE-001 component name must fold acronym segments as ordinary "
-                        f"PascalCase words: {type_name}",
-                    )
-
-    evidence_audit = load_json(lint, EVIDENCE_MATERIAL_AUDIT_PATH)
-    if isinstance(evidence_audit, dict):
-        registrations = evidence_audit.get("registrations")
-        expected_evidence_keys: dict[tuple[str, str], int] = {}
-        if not isinstance(registrations, list):
-            lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, "registrations must be an array")
-            registrations = []
-        allowed_dispositions = {
-            "polymorphic_container",
-            "derived_summary",
-            "qualifier",
-            "registry_contract",
-        }
-        material_family_names = {
-            "proof",
-            "attestation",
-            "receipt",
-            "commitment",
-            "transcript",
-        }
-        for index, registration in enumerate(registrations):
-            where = f"registrations[{index}]"
-            if not isinstance(registration, dict):
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where} must be an object")
-                continue
-            file_name = registration.get("file")
-            key = registration.get("key")
-            occurrences = registration.get("occurrences")
-            disposition = registration.get("disposition")
-            reason = registration.get("reason")
-            if not isinstance(file_name, str) or not isinstance(key, str) or "evidence" not in key:
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where} has an invalid file/key")
-                continue
-            pair = (file_name, key)
-            if pair in expected_evidence_keys:
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where} duplicates {file_name}:{key}")
-            if not isinstance(occurrences, int) or occurrences < 1:
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where}.occurrences must be positive")
-                continue
-            expected_evidence_keys[pair] = occurrences
-            if disposition not in allowed_dispositions:
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where} has an unknown disposition")
-            if not isinstance(reason, str) or not reason.strip():
-                lint.fail(EVIDENCE_MATERIAL_AUDIT_PATH, f"{where} must explain the adjudication")
-            families = registration.get("material_families", [])
-            if disposition == "polymorphic_container":
-                if (
-                    not isinstance(families, list)
-                    or len(set(families)) < 2
-                    or any(family not in material_family_names for family in families)
-                ):
-                    lint.fail(
-                        EVIDENCE_MATERIAL_AUDIT_PATH,
-                        f"{where} must register at least two distinct material families",
-                    )
-            elif families:
-                lint.fail(
-                    EVIDENCE_MATERIAL_AUDIT_PATH,
-                    f"{where} may declare material_families only for a polymorphic container",
-                )
-
-        actual_evidence_keys: dict[tuple[str, str], int] = {}
-
-        def count_evidence_keys(file_name: str, node: Any) -> None:
-            if isinstance(node, dict):
-                for key, value in node.items():
-                    if "evidence" in key:
-                        pair = (file_name, key)
-                        actual_evidence_keys[pair] = actual_evidence_keys.get(pair, 0) + 1
-                    count_evidence_keys(file_name, value)
-            elif isinstance(node, list):
-                for value in node:
-                    count_evidence_keys(file_name, value)
-
-        evidence_scope = [
-            *(ARTIFACTS / "schemas").glob("*.json"),
-            *(ARTIFACTS / "registry").glob("*.json"),
-        ]
-        for evidence_path in sorted(evidence_scope):
-            evidence_data = load_json(lint, evidence_path)
-            if evidence_data is not None:
-                count_evidence_keys(evidence_path.name, evidence_data)
-        if actual_evidence_keys != expected_evidence_keys:
-            missing = sorted(set(actual_evidence_keys) - set(expected_evidence_keys))
-            stale = sorted(set(expected_evidence_keys) - set(actual_evidence_keys))
-            count_drift = sorted(
-                (pair, expected_evidence_keys[pair], actual_evidence_keys[pair])
-                for pair in set(expected_evidence_keys) & set(actual_evidence_keys)
-                if expected_evidence_keys[pair] != actual_evidence_keys[pair]
-            )
-            lint.fail(
-                EVIDENCE_MATERIAL_AUDIT_PATH,
-                f"evidence adjudication drift: unregistered={missing}, stale={stale}, "
-                f"count_drift={count_drift}",
-            )
-    # ------------------------------------------------------------------
-    # Exact-path exception index. A naming exception is only meaningful for
-    # the schema location its external anchor actually covers; a name-only
-    # allowlist silently exports that grant to every other schema.
-    # ------------------------------------------------------------------
-    def index_exact_paths(source_path: Path, rows: Any, where: str) -> dict[tuple[str, str, str], dict]:
-        index: dict[tuple[str, str, str], dict] = {}
-        if not isinstance(rows, list):
-            if rows is not None:
-                lint.fail(source_path, f"{where} must be an array")
-            return index
-        for row in rows:
-            if not isinstance(row, dict):
-                lint.fail(source_path, f"{where} entries must be objects")
-                continue
-            file_name = row.get("file")
-            pointer = row.get("pointer")
-            name = row.get("name")
-            if not isinstance(file_name, str) or not isinstance(pointer, str) or not isinstance(name, str):
-                lint.fail(source_path, f"{where} entry needs string file/pointer/name")
-                continue
-            if not pointer.startswith("/"):
-                lint.fail(source_path, f"{where} pointer `{pointer}` must be an RFC 6901 pointer")
-                continue
-            if "anchor" in row:
-                anchor = row["anchor"]
-                root = ARTIFACTS.parents[2]
-                target = (root / anchor).resolve() if isinstance(anchor, str) else root
-                if not target.is_relative_to(root.resolve()) or not target.is_file():
-                    lint.fail(source_path, f"{where} has missing or invalid anchor {anchor!r}")
-            key = (file_name, pointer, name)
-            if key in index:
-                lint.fail(source_path, f"{where} duplicates {file_name}#{pointer}")
-                continue
-            index[key] = row
-        return index
-
-    rejected_wrapper_words = tuple(rules_data.get("rejected_wrapper_words", ()))
-    if not rejected_wrapper_words:
-        lint.fail(NAMING_RULES_PATH, "NC-TYPE-001 needs a registered rejected_wrapper_words list")
-    elif tuple(DEFAULT_REJECTED_WRAPPER_WORDS) != rejected_wrapper_words:
-        lint.fail(
-            NAMING_RULES_PATH,
-            "rejected_wrapper_words must match the predicate table used by the registered cases",
-        )
-
-    exact_exceptions: dict[str, dict[tuple[str, str, str], dict]] = {}
-    for row in rules:
-        if not isinstance(row, dict):
-            continue
-        rule_id = row.get("rule_id")
-        if not isinstance(rule_id, str):
-            continue
-        exact_exceptions[rule_id] = index_exact_paths(
-            NAMING_RULES_PATH, row.get("exact_path_exceptions", []), f"{rule_id}.exact_path_exceptions"
-        )
-
-    matched_exceptions: set[tuple[str, str, str, str]] = set()
-
-    def adjudicate(path: Path, rule_id: str, file_name: str, pointer: str, name: str) -> None:
-        """Report a violation unless a registered exact-path exception covers it."""
-
-        key = (file_name, pointer, name)
-        if key in exact_exceptions.get(rule_id, {}):
-            matched_exceptions.add((rule_id, *key))
-            return
-        lint.fail(path, f"{pointer} violates {rule_id} (`{name}`)")
-
-    # ------------------------------------------------------------------
-    # Schema surface. One walker feeds both the checks and the coverage proof.
-    # ------------------------------------------------------------------
-    schema_paths = sorted((ARTIFACTS / "schemas").glob("*.json"))
-    schema_documents = {
-        schema_path.name: schema_data
-        for schema_path in schema_paths
-        if (schema_data := load_json(lint, schema_path)) is not None
-    }
-
-    def resolve_shape_ref(current_file: str, ref: str) -> tuple[str, Any] | None:
-        target, separator, fragment = ref.partition("#")
-        target_file = current_file if not target else Path(target).name
-        target_document = schema_documents.get(target_file)
-        if target_document is None:
-            return None
-        pointer = f"#{fragment}" if separator else ""
-        try:
-            return target_file, resolve_json_pointer(target_document, pointer)
-        except (KeyError, TypeError, ValueError):
-            return None
-
-    reached_names: set[str] = set()
-    reached_paths: set[tuple[str, str, str]] = set()
-    expected_names: set[str] = set()
-    expected_paths: set[tuple[str, str, str]] = set()
-
-    for schema_path in schema_paths:
-        schema_data = schema_documents.get(schema_path.name)
-        if schema_data is None:
-            continue
-        file_name = schema_path.name
-        expected_names |= naive_property_population(schema_data)
-        expected_paths |= {
-            (file_name, pointer, name)
-            for pointer, name in naive_property_occurrences(schema_data)
-        }
-        is_dto_mirror = file_name == "service-operation-dtos.schema.json"
-
-        for occurrence in enumerate_schema_properties(file_name, schema_data):
-            name = occurrence.name
-            pointer = occurrence.pointer
-            shape = occurrence.shape
-            reached_names.add(name)
-            reached_paths.add((file_name, pointer, name))
-
-            if signer_key_alias(name):
-                from .schema_members import walk_pointer
-                owner = walk_pointer(schema_data, pointer.rsplit("/properties/", 1)[0])
-                if isinstance(owner, dict) and name not in external_literal_property_names(owner):
-                    lint.fail(schema_path, f"NC-SIGNER-001 {pointer}: use verification_method for the signing key")
-            shape_is = shape if isinstance(shape, dict) else {}
-            if schema_shape_has_type(file_name, shape, "boolean", resolve_shape_ref) and nc_bool_001(
-                name
-            ):
-                adjudicate(schema_path, "NC-BOOL-001", file_name, pointer, name)
-            if nc_hash_001(name):
-                adjudicate(schema_path, "NC-HASH-001", file_name, pointer, name)
-            if nc_count_001(name):
-                adjudicate(schema_path, "NC-COUNT-001", file_name, pointer, name)
-            if nc_code_001(name):
-                adjudicate(schema_path, "NC-CODE-001", file_name, pointer, name)
-            if schema_shape_has_type(file_name, shape, "array", resolve_shape_ref) and nc_set_001(
-                name
-            ):
-                adjudicate(schema_path, "NC-SET-001", file_name, pointer, name)
-            if nc_evidence_001(name):
-                adjudicate(schema_path, "NC-EVIDENCE-001", file_name, pointer, name)
-            if nc_lexeme_001(name):
-                adjudicate(schema_path, "NC-LEXEME-001", file_name, pointer, name)
-            if name == "stage" and isinstance(shape_is.get("enum"), list):
-                if set(shape_is["enum"]) != STAGE_VALUES:
-                    lint.fail(schema_path, f"{pointer} reuses reserved stage outside the 8-value axis")
-
-        for type_name in enumerate_schema_type_names(file_name, schema_data):
-            if is_dto_mirror:
-                # The DTO file mirrors OpenAPI PascalCase components. It is exempt
-                # from snake_case, not from the wrapper-word and acronym rules.
-                violates = (
-                    not PASCAL_CASE_RE.fullmatch(type_name.name)
-                    or stacked_wrapper_words(type_name.name) is not None
-                    or unregistered_wrapper_word(type_name.name, rejected_wrapper_words) is not None
-                )
-            else:
-                # A `$defs` key carries the same wrapper role as its PascalCase
-                # mirror, just spelled in snake_case, so R4's rejected-role list
-                # has to reach it too. `current-state.schema.json` is the
-                # one schema whose `_result` tail is registry-derived rather than
-                # invented, and `check_current_state_naming` proves that.
-                violates = not SNAKE_CASE_RE.fullmatch(type_name.name) or (
-                    unregistered_snake_wrapper_word(type_name.name, rejected_wrapper_words)
-                    is not None
-                )
-            if violates:
-                adjudicate(
-                    schema_path, "NC-TYPE-001", file_name, type_name.pointer, type_name.name
-                )
-            # NC-HASH-001 covers Arkret-owned type names as well as wire fields:
-            # the type carrying a self-describing digest must not be the one place
-            # the forbidden vocabulary survives.
-            if nc_hash_001(type_name.name):
-                adjudicate(
-                    schema_path, "NC-HASH-001", file_name, type_name.pointer, type_name.name
-                )
-            if nc_lexeme_001(type_name.name):
-                adjudicate(
-                    schema_path, "NC-LEXEME-001", file_name, type_name.pointer, type_name.name
-                )
-
-        for enum_occurrence in enumerate_schema_enums(file_name, schema_data):
-            for value in enum_occurrence.values:
-                if isinstance(value, str) and value in FORBIDDEN_SYMBOLIC_LITERALS:
-                    lint.fail(
-                        schema_path,
-                        f"{enum_occurrence.pointer} contains non-snake Arkret symbol `{value}`",
-                    )
-                if isinstance(value, str) and nc_lexeme_001(value):
-                    adjudicate(
-                        schema_path,
-                        "NC-LEXEME-001",
-                        file_name,
-                        enum_occurrence.pointer,
-                        value,
-                    )
-
-    # Coverage proof. Both figures must be total: a walker that stops descending
-    # would otherwise shrink the enforced surface without failing anything.
-    missing_names = sorted(expected_names - reached_names)
-    if missing_names:
-        lint.fail(
-            NAMING_RULES_PATH,
-            f"naming walker missed {len(missing_names)} distinct property names, e.g. "
-            f"{missing_names[:5]}",
-        )
-    missing_paths = sorted(expected_paths - reached_paths)
-    unexpected_paths = sorted(reached_paths - expected_paths)
-    if missing_paths or unexpected_paths:
-        lint.fail(
-            NAMING_RULES_PATH,
-            "naming walker occurrence paths disagree with the independent walk: "
-            f"missing={missing_paths[:5]}, unexpected={unexpected_paths[:5]}",
-        )
-
-    # Filename grammar applies to every artifact format, including reports and
-    # opaque bytes, rather than only formats parsed by the JSON/YAML readers.
-    filename_surface = set(raw_artifact_files())
-    filename_surface.update(path for path in ARTIFACTS.rglob("*") if path.is_file())
-    for artifact_path in sorted(filename_surface):
-        # The one documentation landing page is not a machine artifact name.
-        if artifact_path == ARTIFACTS / "README.md":
-            continue
-        if nc_artifact_001(artifact_path.name):
-            lint.fail(artifact_path, "artifact filename violates NC-ARTIFACT-001 kebab-case rule")
-
-    openapi_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
-    openapi_components = load_yaml(lint, openapi_path)
-    component_schemas = {}
-    if isinstance(openapi_components, dict):
-        components_node = openapi_components.get("components")
-        if isinstance(components_node, dict) and isinstance(components_node.get("schemas"), dict):
-            component_schemas = components_node["schemas"]
-    for component in component_schemas:
-        if not isinstance(component, str):
-            continue
-        if nc_hash_001(component):
-            adjudicate(
-                openapi_path, "NC-HASH-001", openapi_path.name,
-                f"/components/schemas/{component}", component,
-            )
-        if (
-            stacked_wrapper_words(component) is not None
-            or unregistered_wrapper_word(component, rejected_wrapper_words) is not None
-        ):
-            adjudicate(
-                openapi_path,
-                "NC-TYPE-001",
-                openapi_path.name,
-                f"/components/schemas/{component}",
-                component,
-            )
-        if nc_lexeme_001(component):
-            adjudicate(
-                openapi_path,
-                "NC-LEXEME-001",
-                openapi_path.name,
-                f"/components/schemas/{component}",
-                component,
-            )
-
-    # Request-body roles are known at operation roots, unlike arbitrary domain names.
-    for route, methods in openapi_components.get("paths", {}).items():
-        if not isinstance(methods, dict):
-            continue
-        for method, operation in methods.items():
-            if not isinstance(operation, dict):
-                continue
-            body = operation.get("requestBody", {})
-            for media, content in body.get("content", {}).items():
-                reference = content.get("schema", {}).get("$ref", "")
-                candidate = reference.rsplit("/", 1)[-1]
-                shape = component_schemas.get(candidate, {}) if reference.startswith("#/components/schemas/") else {"$ref": reference}
-                current_file = openapi_path.name
-                visited = set()
-                while isinstance(shape, dict) and "$ref" in shape:
-                    edge = (current_file, shape["$ref"])
-                    if edge in visited:
-                        break
-                    visited.add(edge)
-                    resolved = resolve_shape_ref(*edge)
-                    if resolved is None:
-                        break
-                    current_file, shape = resolved
-                domain_object = isinstance(shape, dict) and shape.get("x-arkret-domain-object") is True
-                if request_wrapper_violation(candidate, domain_object=domain_object):
-                    lint.fail(openapi_path, f"{method.upper()} {route} {media} request type `{candidate}` violates NC-TYPE-001: HTTP wrapper must end in RequestBody")
-
-    # Staleness is judged only after every surface has been adjudicated, so an
-    # entry is reported stale because the violation is gone, not because its
-    # surface had not been visited yet.
-    stale_exceptions = [
-        f"{rule_id}:{key[0]}#{key[1]}"
-        for rule_id, rows_for_rule in exact_exceptions.items()
-        for key in rows_for_rule
-        if (rule_id, *key) not in matched_exceptions
-    ]
-    if stale_exceptions:
-        lint.fail(
-            NAMING_RULES_PATH,
-            f"exact-path naming exceptions no longer match a violation: {sorted(stale_exceptions)}",
-        )
-
-    # Registered cases are executed, not merely counted. A rule cannot claim
-    # coverage unless its predicate actually decides its own candidates.
-    case_rule_ids: set[str] = set()
-    for case_field, expected_reject in (("negative_cases", True), ("positive_cases", False)):
-        cases = rules_data.get(case_field, [])
-        if not isinstance(cases, list):
-            lint.fail(NAMING_RULES_PATH, f"{case_field} must be an array")
-            continue
-        for case in cases:
-            if not isinstance(case, dict):
-                lint.fail(NAMING_RULES_PATH, f"{case_field} entries must be objects")
-                continue
-            rule_id = case.get("rule_id")
-            candidate = case.get("candidate")
-            expected = case.get("expected")
-            predicate = PREDICATES.get(rule_id) if isinstance(rule_id, str) else None
-            if predicate is None:
-                lint.fail(NAMING_RULES_PATH, f"{case_field} references unknown rule `{rule_id}`")
-                continue
-            if not isinstance(candidate, str) or expected not in {"reject", "accept"}:
-                lint.fail(NAMING_RULES_PATH, f"{rule_id} {case_field} entry is malformed")
-                continue
-            if (expected == "reject") is not expected_reject:
-                lint.fail(
-                    NAMING_RULES_PATH,
-                    f"{rule_id} case `{candidate}` is filed under {case_field} but expects {expected}",
-                )
-                continue
-            if predicate(candidate) is not (expected == "reject"):
-                lint.fail(
-                    NAMING_RULES_PATH,
-                    f"{rule_id} predicate disagrees with registered case `{candidate}` "
-                    f"(expected {expected})",
-                )
-            case_rule_ids.add(rule_id)
-
-    required_case_ids = set(PREDICATES)
-    if case_rule_ids != required_case_ids:
-        lint.fail(
-            NAMING_RULES_PATH,
-            f"every predicate needs executed cases: missing="
-            f"{sorted(required_case_ids - case_rule_ids)}, "
-            f"unknown={sorted(case_rule_ids - required_case_ids)}",
-        )
-
-    for row in rules:
-        if not isinstance(row, dict):
-            continue
-        rule_id = row.get("rule_id")
-        enforcement = row.get("enforcement")
-        if enforcement not in {"predicate", "registry", "predicate+registry"}:
-            lint.fail(
-                NAMING_RULES_PATH,
-                f"{rule_id} must declare enforcement as predicate, registry or predicate+registry",
-            )
-
-    def check_key(path: Path, relative_path: str, where: str, key: str | None) -> None:
-        if not key:
-            return
-        exception_key = (relative_path, where, key)
-        if exception_key in lexeme_non_contract_exceptions:
-            matched_lexeme_non_contract_exceptions.add(exception_key)
-            return
-        if re.fullmatch(r"(?!ak\.)[a-z0-9]+(?:\.[a-z0-9]+){2,}", key):
-            # Reverse-DNS extension keys are externally owned namespaces, not
-            # Arkret contract lexemes (for example org.example.work).
-            return
-        replacement = None
-        if key.endswith("_valid_until"):
-            replacement = key.removesuffix("_valid_until") + "_expires_at"
-        elif key.endswith("_not_after"):
-            replacement = key.removesuffix("_not_after") + "_expires_at"
-        elif key.endswith("_valid_from"):
-            replacement = key.removesuffix("_valid_from") + "_not_before"
-        if replacement:
-            lint.fail(path, f"{where} violates the time naming convention for `{key}`; use `{replacement}`")
-            return
-        if nc_lexeme_001(key):
-            lint.fail(path, f"{where} violates NC-LEXEME-001 (`{key}`)")
-            return
-        if key != "station_did" and (key == "service_did" or "_service_did" in key):
-            lint.fail(
-                path,
-                f"{where} uses an invalid service identity field `{key}`; "
-                f"use `{key.replace('service_did', 'service_id')}`",
-            )
-
-    name_value_fields = {
-        "actor_kind",
-        "claim_kind",
-        "event_kind",
-        "kind",
-        "operation",
-        "profile",
-        "schema",
-        "type",
-    }
-
-    def check_json_value(path: Path, data: Any, where: str = "$") -> None:
-        relative_path = path.resolve().relative_to(ROOT.resolve()).as_posix()
-        for json_path, value, key in walk_json(data, where):
-            check_key(path, relative_path, json_path, key)
-            if not isinstance(value, str):
-                continue
-            if value in lexeme_qualified_external_forms:
-                continue
-            if (
-                path == CANONICAL_LEXEME_REGISTRY_PATH
-                and ".forbidden_aliases[" in json_path
-            ):
-                # This registry is the executable negative vocabulary. Its
-                # rejected spellings are rule input, not live contract values.
-                continue
-            is_contract_name = (
-                key in name_value_fields
-                or value.startswith("ak.")
-                or value.startswith("arkret_")
-            )
-            if is_contract_name and nc_lexeme_001(value):
-                lint.fail(path, f"{json_path} violates NC-LEXEME-001 (`{value}`)")
-
-    json_paths = [p for p in all_json_files() if not is_wire_guard_file(p)]
-    for path in json_paths:
-        data = load_json(lint, path)
-        if data is not None:
-            if path.parent == ARTIFACTS / "registry":
-                for error in registry_metadata_key_errors(path.name, data):
-                    lint.fail(path, f"NC-METADATA-001 {error}")
-            check_json_value(path, data)
-
-    # Prose may discuss historical spellings. Only machine objects and declared
-    # JSON examples are naming-contract inputs; raw-word blacklists create false
-    # positives when protocol rationale names a rejected spelling.
-    for path in markdown_files():
-        text = read_text(path)
-        for match in JSON_FENCE_RE.finditer(text):
-            try:
-                data = parse_json_text(match.group("body"))
-            except Exception:
-                continue
-            line_no = text.count("\n", 0, match.start()) + 1
-            check_json_value(path, data, f"json block line {line_no}")
-
-    stale_lexeme_exceptions = sorted(
-        lexeme_non_contract_exceptions - matched_lexeme_non_contract_exceptions
-    )
-    if stale_lexeme_exceptions:
-        lint.fail(
-            CANONICAL_LEXEME_REGISTRY_PATH,
-            f"exact_non_contract_exceptions no longer match a violation: {stale_lexeme_exceptions}",
-        )
 
 
 
@@ -2201,7 +1380,7 @@ def check_prose_plain_text_section_refs(lint: Lint) -> None:
 
     LK001 reads markdown links only, and check_artifact_prose_section_refs reads
     canonical artifacts only. Between them sits the shape the conformance-profiles
-    SDK table used for its whole "真相源" column: a plain-text citation of a
+    SDK table used for its whole source-of-truth column: a plain-text citation of a
     sibling page's section, checked by nothing. Markdown links are stripped first
     so a broken link is one finding from LK001, not two.
     """
@@ -2570,3 +1749,865 @@ def check_resolver_policy_matches_did_method_adapter_registry(lint: Lint) -> Non
 
     if checked_methods == 0:
         lint.fail(path, "section 4.1 carries no resolver-policy method_policy example to check")
+
+
+# --- Consolidated from prose_field_tables.py ---
+"""Normative prose field tables must name exactly what the schema object declares.
+
+A normative field table in `spec/v1/zh` and the schema object it documents are
+two spellings of one contract, and nothing compared them. The failure mode is
+not hypothetical: `member_roster_entry` was renamed in
+`account-subscribe-frame.schema.json` while `sync/client-sync.md` kept the old
+row, so one implementation read the prose name and one read the schema name and
+both passed their own tests. The schema descriptions of the same object kept the
+old name too, which is why the drift stayed invisible for a month.
+
+This gate closes both halves for every registered binding:
+
+* the table rows and the schema properties MUST carry the same names in the same
+  order, so a rename, an addition or a removal on either side is a lint error;
+* every field name mentioned inside that object's own descriptions MUST either be
+  declared by the object or be listed in `external_field_mentions`, and an
+  allowlist entry nothing mentions fails too, because a stale allowlist is how a
+  whitelist stops describing what it guards.
+
+Field order follows the schema: `check_field_order` already gates the schema side
+against `models/common-fields.md` §3, so the schema object is the ordered form
+the prose table has to mirror.
+"""
+
+
+from .core import ARTIFACTS, Any, Lint, Path, ROOT, SPEC_ROOT, TOOLS_ROOT, load_contract_json as load_json, re
+from .schema_members import explicit_properties, locate
+
+REGISTRY_PATH = ROOT / "tools/data/registries/prose-field-table-registry.json"
+OPERATION_NOTE_EXEMPTIONS_PATH = ROOT / "tools/data/exemptions/operation-note-field-exemptions.json"
+OPERATION_REGISTRY_PATH = ARTIFACTS / "registry" / "operation-registry.json"
+
+SCHEMAS = ARTIFACTS / "schemas"
+
+TABLE_ROW = re.compile(r"^\|(?P<body>.+)\|\s*$")
+
+TABLE_DIVIDER = re.compile(r"^\|[\s:|-]+\|\s*$")
+
+FIELD_CELL = re.compile(r"^`(?P<name>[a-z][a-z0-9_]*)(?:\[\])?`$")
+
+FIELD_TOKEN = re.compile(
+    r"(?<![A-Za-z0-9_.])([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?![A-Za-z0-9_]|\.[a-z])"
+)
+
+MIN_TABLE_ROWS = 2
+
+
+def _resolve_pointer(document: Any, fragment: str) -> Any:
+    node = document
+    for raw in fragment.lstrip("#").split("/"):
+        if not raw:
+            continue
+        segment = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict) and segment in node:
+            node = node[segment]
+        elif isinstance(node, list) and segment.isdigit() and int(segment) < len(node):
+            node = node[int(segment)]
+        else:
+            return None
+    return node
+
+
+def field_tables(text: str, *, minimum: int = MIN_TABLE_ROWS) -> list[tuple[int, list[str]]]:
+    """Every markdown table whose first column is only backticked field names."""
+    tables: list[tuple[int, list[str]]] = []
+    lines = text.split("\n")
+    index = 0
+    while index < len(lines):
+        header = TABLE_ROW.match(lines[index])
+        if header and index + 1 < len(lines) and TABLE_DIVIDER.match(lines[index + 1]):
+            cursor = index + 2
+            names: list[str] = []
+            complete = True
+            while cursor < len(lines) and TABLE_ROW.match(lines[cursor]):
+                cell = lines[cursor].split("|")[1].strip()
+                match = FIELD_CELL.match(cell)
+                if match is None:
+                    complete = False
+                names.append(match.group("name") if match else "")
+                cursor += 1
+            if complete and len(names) >= minimum:
+                tables.append((index + 1, names))
+            index = cursor
+        else:
+            index += 1
+    return tables
+
+
+def locate_tables(
+    text: str, wanted: list[list[str]]
+) -> list[tuple[int, list[str]] | None]:
+    """Assign one table per requested property list, exact matches first.
+
+    A document often carries several field tables whose property sets nest
+    (request body, outcome, unregister body). Overlap alone then hands two
+    bindings the same table, so the exact sets are claimed first and only the
+    drifted binding falls back to best overlap among what is left.
+    """
+    tables = field_tables(text, minimum=1 if any(len(row) == 1 for row in wanted) else MIN_TABLE_ROWS)
+    claimed: set[int] = set()
+    located: list[tuple[int, list[str]] | None] = [None] * len(wanted)
+    for position, declared in enumerate(wanted):
+        for index, (line_no, names) in enumerate(tables):
+            if index not in claimed and names == declared:
+                located[position] = (line_no, names)
+                claimed.add(index)
+                break
+    for position, declared in enumerate(wanted):
+        if located[position] is not None:
+            continue
+        target = set(declared)
+        best_index = None
+        best_score = 0
+        for index, (_line_no, names) in enumerate(tables):
+            if index in claimed:
+                continue
+            score = len(target & set(names))
+            if score > best_score:
+                best_index, best_score = index, score
+        if best_index is None or best_score * 2 < len(target):
+            continue
+        claimed.add(best_index)
+        located[position] = tables[best_index]
+    return located
+
+
+def _described_names(node: dict[str, Any]) -> set[str]:
+    texts: list[str] = []
+    if isinstance(node.get("description"), str):
+        texts.append(node["description"])
+    for subschema in (node.get("properties") or {}).values():
+        if isinstance(subschema, dict) and isinstance(subschema.get("description"), str):
+            texts.append(subschema["description"])
+    found: set[str] = set()
+    for text in texts:
+        found.update(FIELD_TOKEN.findall(text))
+    return found
+
+
+def _property_vocabulary(documents: dict[str, Any]) -> set[str]:
+    vocabulary: set[str] = set()
+
+    def visit(node: Any) -> None:
+        if isinstance(node, dict):
+            properties = node.get("properties")
+            if isinstance(properties, dict):
+                vocabulary.update(name for name in properties if isinstance(name, str))
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+
+    for document in documents.values():
+        visit(document)
+    return vocabulary
+
+
+def operation_note_field_drift(
+    operations: list[Any],
+    documents: dict[str, Any],
+    exemptions: dict[str, Any],
+) -> list[str]:
+    """Return closed-schema drift found in operation ``notes``.
+
+    A field token that exists somewhere in the schema vocabulary must either
+    belong to this operation's request/response schema closure or be declared
+    as an intentional cross-object mention. Requiring the exemption inventory
+    to match exactly makes stale exemptions fail as well.
+    """
+    vocabulary = _property_vocabulary(documents)
+    operation_exemptions = exemptions.get("operations")
+    if not isinstance(operation_exemptions, dict):
+        return ["operation note field exemptions must declare an operations object"]
+
+    errors: list[str] = []
+    seen: set[str] = set()
+    for operation in operations:
+        if not isinstance(operation, dict) or not isinstance(operation.get("operation"), str):
+            continue
+        operation_id = operation["operation"]
+        seen.add(operation_id)
+        notes = operation.get("notes")
+        if not isinstance(notes, str):
+            notes = ""
+        mentioned = set(FIELD_TOKEN.findall(notes)) & vocabulary
+        declared: set[str] = set()
+        for key in ("request_schema_ref", "response_schema_ref"):
+            schema_ref = operation.get(key)
+            if not isinstance(schema_ref, str):
+                continue
+            file_name, _fragment, node = locate(documents, schema_ref)
+            pending = [(file_name, node)]
+            visited: set[tuple[str, int]] = set()
+            while pending:
+                owner_file, current = pending.pop()
+                marker = (owner_file, id(current))
+                if marker in visited or not isinstance(current, dict):
+                    continue
+                visited.add(marker)
+                properties = explicit_properties(documents, owner_file, current)
+                declared.update(properties)
+                pending.extend(properties.values())
+                items = current.get("items")
+                if isinstance(items, dict):
+                    pending.append((owner_file, items))
+        external = mentioned - declared
+        allowed = operation_exemptions.get(operation_id, [])
+        if not isinstance(allowed, list) or any(not isinstance(name, str) for name in allowed):
+            errors.append(f"{operation_id} exemptions must be a string array")
+            continue
+        if allowed != sorted(set(allowed)):
+            errors.append(f"{operation_id} exemptions must be sorted and unique")
+            continue
+        for name in sorted(external - set(allowed)):
+            errors.append(
+                f"{operation_id} notes name `{name}`, which its request/response schemas do not declare"
+            )
+        for name in sorted(set(allowed) - external):
+            errors.append(
+                f"{operation_id} exempts `{name}`, but the notes make no such cross-object mention"
+            )
+    for operation_id in sorted(set(operation_exemptions) - seen):
+        errors.append(f"operation note exemptions name unknown operation {operation_id}")
+    return errors
+
+
+def check_prose_field_tables(lint: Lint) -> None:
+    registry = load_json(lint, REGISTRY_PATH)
+    if not isinstance(registry, dict):
+        return
+    bindings = registry.get("bindings")
+    if not isinstance(bindings, list):
+        lint.fail(REGISTRY_PATH, "prose field table registry must declare a bindings array")
+        return
+
+    documents = {
+        path.name: load_json(lint, path) for path in sorted(SCHEMAS.glob("*.schema.json"))
+    }
+    vocabulary = _property_vocabulary(documents)
+
+    operation_registry = load_json(lint, OPERATION_REGISTRY_PATH)
+    exemptions = load_json(lint, OPERATION_NOTE_EXEMPTIONS_PATH)
+    operations = operation_registry.get("operations") if isinstance(operation_registry, dict) else None
+    if not isinstance(operations, list):
+        lint.fail(OPERATION_REGISTRY_PATH, "operation registry must declare an operations array")
+    elif isinstance(exemptions, dict):
+        if set(exemptions) != {"description", "operations"}:
+            lint.fail(
+                OPERATION_NOTE_EXEMPTIONS_PATH,
+                "operation note field exemptions must contain only description and operations",
+            )
+        for error in operation_note_field_drift(operations, documents, exemptions):
+            lint.fail(OPERATION_NOTE_EXEMPTIONS_PATH, error)
+
+    seen: set[tuple[str, str]] = set()
+    resolved: list[tuple[dict[str, Any], str, str, list[str]]] = []
+    for binding in bindings:
+        if not isinstance(binding, dict):
+            lint.fail(REGISTRY_PATH, "each prose field table binding must be an object")
+            continue
+        document_name = binding.get("document")
+        schema_ref = binding.get("schema_ref")
+        if not isinstance(document_name, str) or not isinstance(schema_ref, str):
+            lint.fail(REGISTRY_PATH, "each binding must declare document and schema_ref strings")
+            continue
+        key = (document_name, schema_ref)
+        if key in seen:
+            lint.fail(REGISTRY_PATH, f"duplicate prose field table binding {schema_ref}")
+            continue
+        seen.add(key)
+
+        file_name, _, fragment = schema_ref.partition("#")
+        schema_document = documents.get(file_name)
+        if schema_document is None:
+            lint.fail(REGISTRY_PATH, f"binding names unknown schema document {file_name}")
+            continue
+        node = _resolve_pointer(schema_document, fragment)
+        if not isinstance(node, dict) or not isinstance(node.get("properties"), dict):
+            lint.fail(REGISTRY_PATH, f"binding {schema_ref} does not resolve to a schema object")
+            continue
+        declared = [name for name in node["properties"] if isinstance(name, str)]
+        resolved.append((binding, document_name, schema_ref, declared))
+
+        allowed = binding.get("external_field_mentions") or []
+        if not isinstance(allowed, list):
+            lint.fail(REGISTRY_PATH, f"{schema_ref} external_field_mentions must be an array")
+            continue
+        mentioned = _described_names(node)
+        external = {name for name in mentioned if name in vocabulary and name not in declared}
+        schema_path = SCHEMAS / file_name
+        for name in sorted(external - set(allowed)):
+            lint.fail(
+                schema_path,
+                f"{schema_ref} descriptions name `{name}`, which the object does not declare; "
+                "register it as a cross-object mention or fix the stale field name",
+            )
+        for name in sorted(set(allowed) - external):
+            lint.fail(
+                REGISTRY_PATH,
+                f"{schema_ref} allows external mention `{name}` that no description makes; "
+                "an allowlist entry nothing exercises stops describing what it guards",
+            )
+
+    by_document: dict[str, list[tuple[str, list[str]]]] = {}
+    for _binding, document_name, schema_ref, declared in resolved:
+        by_document.setdefault(document_name, []).append((schema_ref, declared))
+
+    claimed = set()
+    requirements = {}
+    for binding, document_name, schema_ref, _ in resolved:
+        filename, fragment = schema_ref.split("#")
+        node = _resolve_pointer(documents[filename], fragment)
+        required = set(node.get("required", []))
+        if binding.get("materialized_id"):
+            required.add("id")
+        if "required_branch" in binding:
+            branch = _resolve_pointer(node, binding["required_branch"])
+            if not isinstance(branch, dict) or not branch.get("required"):
+                lint.fail(REGISTRY_PATH, f"missing required branch for {schema_ref}")
+            else:
+                required.update(branch["required"])
+        requirements[document_name, schema_ref] = required
+
+    for document_name, entries in sorted(by_document.items()):
+        markdown_path = SPEC_ROOT.parent.parent / document_name
+        if not markdown_path.is_file():
+            markdown_path = Path(document_name)
+        if not markdown_path.is_file():
+            lint.fail(REGISTRY_PATH, f"binding names missing document {document_name}")
+            continue
+        text = markdown_path.read_text(encoding="utf-8")
+        located = locate_tables(text, [declared for _ref, declared in entries])
+        for (schema_ref, declared), table in zip(entries, located):
+            if table is None:
+                lint.fail(
+                    markdown_path,
+                    f"no field table here documents {schema_ref}; the binding is registered but "
+                    "the table was renamed, split or removed",
+                )
+                continue
+            line_no, names = table
+            claimed.add((document_name, line_no))
+            if names == declared:
+                lines = text.splitlines()
+                for column, title in enumerate(lines[line_no - 1].split("|")):
+                    if title.strip() not in ("\u5fc5\u586b", "\u5fc5\u9700", "required"):
+                        continue
+                    for offset, name in enumerate(names):
+                        cells = lines[line_no + 1 + offset].split("|")
+                        label = cells[column].strip(" *") if column < len(cells) else ""
+                        mandatory = label in ("yes", "required", "MUST", "materialized", "\u662f")
+                        if not label or mandatory != (name in requirements[document_name, schema_ref]):
+                            lint.fail(markdown_path, f"{schema_ref}: requiredness mismatch for {name}")
+                continue
+            for name in sorted(set(names) - set(declared)):
+                lint.fail(
+                    markdown_path,
+                    f"line {line_no}: field table row `{name}` is not a property of {schema_ref}",
+                )
+            for name in sorted(set(declared) - set(names)):
+                lint.fail(
+                    markdown_path,
+                    f"line {line_no}: {schema_ref} declares `{name}` but the field table omits it",
+                )
+            if set(names) == set(declared):
+                lint.fail(
+                    markdown_path,
+                    f"line {line_no}: field table order {names} does not match the "
+                    f"{schema_ref} property order {declared}",
+                )
+
+    concepts = list(registry.get("concept_tables", []))
+    for path in sorted((SPEC_ROOT / "zh").rglob("*.md")):
+        document = path.relative_to(SPEC_ROOT.parent.parent).as_posix()
+        text = path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        for number, terms in field_tables(text, minimum=1):
+            if (document, number) in claimed:
+                continue
+            heading = next((s for s in reversed(lines[:number]) if s.startswith("#")), "")
+            match = next((item for item in concepts if item.get("document") == document
+                          and item.get("heading") == heading and item.get("terms") == terms
+                          and item.get("purpose")), None)
+            if match is None:
+                lint.fail(path, f"line {number}: unregistered field table {terms}")
+            else:
+                concepts.remove(match)
+    for stale in concepts:
+        lint.fail(REGISTRY_PATH, f"stale conceptual table: {stale}")
+
+
+# --- Consolidated from section_identity.py ---
+"""Section identity: numbered headings, slugs, fragments and pointer aliases.
+
+A section number is an address other pages cite. Three things were never
+checked, and all three were broken at once in `sync/service-http-binding.md`:
+
+* the same number named two different sections (2.1, 2.2, 2.4, 2.4.1), so a
+  bare section citation had two candidate targets and no reader or tool could
+  tell which one carried the obligation;
+* `#fragment` links were only checked as far as the *file* -- `check_markdown_links`
+  drops the fragment -- so a link could point at a heading that does not exist,
+  and several did;
+* three pages ended in a "stable reference anchor" layer whose sections claimed
+  to be mere signposts while actually carrying the only statement of live
+  obligations. Citing such a layer as a normative source is citing a signpost.
+
+These checks close all three. They deliberately do not judge whether a section
+is "substantial enough" to be normative: the obligation is decided by what the
+text says, not by its length. What is checked is that every number resolves to
+exactly one section, every fragment resolves to a heading that exists, and a
+section that declares itself a pure pointer really does nothing but point, at a
+single reachable target that is not itself a pointer.
+"""
+
+
+import json
+import re
+from pathlib import Path
+
+from .core import ARTIFACTS, Lint, ROOT, SPEC_ROOT, markdown_files, markdown_heading_slug, read_text
+
+_LINE_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+NUMBER_RE = re.compile(r"^(\d+(?:\.\d+)*)\.?\s")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+
+HTML_ANCHOR_RE = re.compile(
+    r"<a\s[^>]*?\b(?:id|name)\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE
+)
+
+POINTER_MARKER = "引用别名（normative pointer）"
+
+NORMATIVE_TITLE_INVENTORY_PATH = (
+    ROOT / "tools" / "data/registries/normative-title-inventory.json"
+)
+
+
+def _headings(text: str) -> list[tuple[int, str]]:
+    """Return (level, heading text) pairs, skipping fenced code blocks."""
+    out: list[tuple[int, str]] = []
+    fence: str | None = None
+    for line in text.split("\n"):
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            token = fence_match.group(1)
+            if fence is None:
+                fence = token
+            elif line.strip().startswith(fence):
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        match = _LINE_HEADING_RE.match(line)
+        if match:
+            out.append((len(match.group(1)), match.group(2)))
+    return out
+
+
+def _anchor_ids(text: str) -> set[str]:
+    """Explicit HTML anchor ids, the third convention the spec really uses.
+
+    A clause table cannot carry an ATX heading per row, so the SDK clause table
+    gives each row an `<a id="...">`. Those fragments resolve in every renderer,
+    so a check that only reads headings would call every one of them broken and
+    no repair could ever clear it. Anchors inside fenced code blocks are samples,
+    not targets, and are skipped like headings are.
+    """
+    out: set[str] = set()
+    fence: str | None = None
+    for line in text.split("\n"):
+        fence_match = FENCE_RE.match(line)
+        if fence_match:
+            token = fence_match.group(1)
+            if fence is None:
+                fence = token
+            elif line.strip().startswith(fence):
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        out.update(HTML_ANCHOR_RE.findall(line))
+    return out
+
+
+def _slugs(text: str) -> set[str]:
+    """Every fragment the page really offers: heading slugs and HTML anchors."""
+    return {
+        markdown_heading_slug(heading) for _, heading in _headings(text)
+    } | _anchor_ids(text)
+
+
+def check_numbered_heading_identity(lint: Lint) -> None:
+    """One number, one section; one slug, one section -- per page.
+
+    A duplicate number makes every bare section citation of that page
+    ambiguous, and a duplicate slug makes the second heading unaddressable by
+    fragment because renderers resolve the first.
+    """
+    for path in markdown_files():
+        numbers: dict[str, str] = {}
+        slugs: dict[str, str] = {}
+        for _, heading in _headings(read_text(path)):
+            match = NUMBER_RE.match(heading)
+            if match:
+                number = match.group(1)
+                if number in numbers:
+                    lint.fail(
+                        path,
+                        f"section number {number} names two sections: "
+                        f"{numbers[number]!r} and {heading!r}; a bare {number} "
+                        "citation cannot resolve to one identity",
+                    )
+                else:
+                    numbers[number] = heading
+            slug = markdown_heading_slug(heading)
+            if slug in slugs:
+                lint.fail(
+                    path,
+                    f"heading slug #{slug} is produced by two headings: "
+                    f"{slugs[slug]!r} and {heading!r}; the second is unreachable "
+                    "by fragment",
+                )
+            else:
+                slugs[slug] = heading
+
+
+def _resolve_fragment(
+    lint: Lint,
+    source: Path,
+    target: str,
+    where: str,
+    slug_cache: dict[Path, set[str]],
+    report_path: Path | None = None,
+) -> bool:
+    """Resolve `target`'s fragment relative to `source`; report under `report_path`.
+
+    Returns False when the fragment could not be resolved to a heading. The
+    reporting path is separate because artifact rows name a
+    prose anchor from somewhere else in the tree.
+    """
+    if SCHEME_RE.match(target) or "#" not in target:
+        return True
+    file_part, fragment = target.split("#", 1)
+    if not fragment:
+        return True
+    resolved = (source.parent / file_part).resolve() if file_part else source.resolve()
+    if resolved.suffix != ".md":
+        return True
+    if not resolved.is_file():
+        lint.fail(
+            report_path or source,
+            f"{where} names {target!r}, whose file does not exist",
+        )
+        return False
+    try:
+        resolved.relative_to(ROOT.resolve())
+    except ValueError:
+        return True
+    if resolved not in slug_cache:
+        slug_cache[resolved] = _slugs(resolved.read_text(encoding="utf-8"))
+    if fragment not in slug_cache[resolved]:
+        rel = resolved.relative_to(ROOT.resolve()).as_posix()
+        lint.fail(
+            report_path or source,
+            f"{where} points at #{fragment} in {rel}, which has no such heading; "
+            "a section number existing is not proof its fragment resolves",
+        )
+        return False
+    return True
+
+
+def check_markdown_fragment_targets(lint: Lint) -> None:
+    """Every `#fragment` in a prose link must be a heading that exists.
+
+    `check_markdown_links` stops at the file, so a link could name a heading
+    that was renumbered or deleted and stay green forever.
+    """
+    slug_cache: dict[Path, set[str]] = {}
+    for path in markdown_files():
+        for target in LINK_RE.findall(read_text(path)):
+            _resolve_fragment(lint, path, target, "markdown link", slug_cache)
+
+
+LINKED_PAGE_SECTION_RE = re.compile(
+    r"\[`(?P<label>[^`]+\.md)`\]\((?P<href>[^)\s]+)\)\s*§(?P<section>\d+(?:\.\d+)*)"
+)
+
+LABELLED_SECTION_RE = re.compile(
+    r"\[`(?P<label>[^`]+\.md)`\s*§(?P<section>\d+(?:\.\d+)*)\]\((?P<href>[^)\s]+)\)"
+)
+
+
+def check_linked_page_section_refs(lint: Lint) -> None:
+    """`[`page.md`](page.md) §N` must name a section that page really has.
+
+    `check_prose_plain_text_section_refs` strips markdown links before it looks
+    for citations, so in this very common shape the page name disappears with
+    the link and the section number that follows is attributed to nothing. Fifty
+    citations across the spec use it and none of them were ever resolved.
+
+    The same disappearance happens when the number sits *inside* the label --
+    ``[`page.md` §6.1.1](page.md)`` -- which is the shape 842 citations use.
+    Both forms are resolved here. A bare `§N` further down the sentence, with
+    no page of its own, still cannot be attributed to anything and is not
+    claimed to be checked.
+    """
+    number_cache: dict[Path, set[str]] = {}
+    for path in markdown_files():
+        text = read_text(path)
+        for pattern in (LINKED_PAGE_SECTION_RE, LABELLED_SECTION_RE):
+            for match in pattern.finditer(text):
+                href = match.group("href").split("#", 1)[0]
+                if SCHEME_RE.match(href):
+                    continue
+                target = (path.parent / href).resolve()
+                if target.suffix != ".md" or not target.is_file():
+                    continue
+                if target not in number_cache:
+                    number_cache[target] = _numbers(
+                        target.read_text(encoding="utf-8")
+                    )
+                section = match.group("section")
+                if section not in number_cache[target]:
+                    lint.fail(
+                        path,
+                        f"cites {match.group('label')} section {section}, which "
+                        "that page does not have",
+                    )
+
+
+ARTIFACT_ANCHOR_RE = re.compile(r"zh/[^\s\"'`),]*?\.md#[^\s\"'`),]+")
+BARE_NUMBER_RE = re.compile(r"^\d+(?:\.\d+)*\.?$")
+
+def _numbers(text: str) -> set[str]:
+    out: set[str] = set()
+    for _, heading in _headings(text):
+        match = NUMBER_RE.match(heading)
+        if match:
+            out.add(match.group(1))
+    return out
+
+
+def check_artifact_fragment_targets(lint: Lint) -> None:
+    """The same rule for prose anchors carried inside canonical artifacts.
+
+    Registry rows pin obligations to prose anchors (`source_anchor`, the
+    `normative:` refs on operations, schemas and contracts). Those were never
+    resolved against real headings, so a row could name a section that no
+    longer exists -- or never did.
+
+    Artifact anchors carry exactly one convention: a markdown fragment that a
+    renderer can resolve -- a heading slug or an explicit `<a id>`. The bare
+    dotted number form (`...md#4.1`) is retired: it named a section *number*,
+    which no renderer resolves, so such an anchor was never a working link and
+    could not be clicked through to the obligation it claimed to cite. Anchors
+    written that way are reported here rather than silently resolved against the
+    numbering table.
+    """
+    slug_cache: dict[Path, set[str]] = {}
+    probe = SPEC_ROOT / "artifacts" / "_probe_"
+    for path in sorted(ARTIFACTS.rglob("*.json")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except Exception as exc:  # pragma: no cover - unreadable artifact
+            lint.fail(path, f"unable to read artifact: {exc}")
+            continue
+        for raw in sorted(set(ARTIFACT_ANCHOR_RE.findall(text))):
+            anchor = raw.split("zh/", 1)[1]
+            fragment = anchor.split("#", 1)[1]
+            if BARE_NUMBER_RE.match(fragment):
+                lint.fail(
+                    path,
+                    f"artifact anchor {raw!r} uses the retired section-number "
+                    "form; write the heading fragment the page really offers "
+                    "so the citation resolves in a renderer",
+                )
+                continue
+            _resolve_fragment(
+                lint,
+                probe,
+                "../zh/" + anchor,
+                f"artifact anchor {raw!r}",
+                slug_cache,
+                report_path=path,
+            )
+
+
+def _own_body(text: str, heading: str) -> str:
+    """The section's own lines, stopping at the next heading of any level.
+
+    A pointer block belongs to the section that declares it, not to its
+    ancestors: `_section_body` includes subsections, so every parent of a
+    pointer section would otherwise look like a pointer that "carries prose".
+    """
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        match = _LINE_HEADING_RE.match(line)
+        if match and match.group(2) == heading:
+            body: list[str] = []
+            for rest in lines[index + 1:]:
+                if HEADING_RE.match(rest):
+                    break
+                body.append(rest)
+            return "\n".join(body).strip()
+    return ""
+
+
+def _section_body(text: str, heading: str) -> str:
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        match = _LINE_HEADING_RE.match(line)
+        if match and match.group(2) == heading:
+            level = len(match.group(1))
+            body: list[str] = []
+            for rest in lines[index + 1:]:
+                nxt = HEADING_RE.match(rest)
+                if nxt and len(nxt.group(1)) <= level:
+                    break
+                body.append(rest)
+            return "\n".join(body).strip()
+    return ""
+
+
+def check_normative_pointer_aliases(lint: Lint) -> None:
+    """A section that declares itself a pure pointer must only point.
+
+    The shape is constrained on purpose. A pointer section that also carries a
+    free-standing clause is exactly the "signpost with a rule nailed to it" that
+    made the old anchor layers citable as normative sources: readers cite the
+    number, the obligation lives half here and half there, and neither copy is
+    authoritative.
+    """
+    slug_cache: dict[Path, set[str]] = {}
+    for path in markdown_files():
+        text = read_text(path)
+        for _, heading in _headings(text):
+            body = _own_body(text, heading)
+            if POINTER_MARKER not in body:
+                continue
+            stray = [
+                line
+                for line in body.split("\n")
+                if line.strip() and not line.lstrip().startswith(">")
+            ]
+            if stray:
+                lint.fail(
+                    path,
+                    f"section {heading!r} declares itself a normative pointer but "
+                    f"also carries prose outside the pointer block: {stray[0].strip()!r}",
+                )
+                continue
+            links = LINK_RE.findall(body)
+            if len(links) != 1:
+                lint.fail(
+                    path,
+                    f"section {heading!r} is a normative pointer with {len(links)} "
+                    "link targets; it MUST name exactly one",
+                )
+                continue
+            target = links[0]
+            if "#" not in target:
+                lint.fail(
+                    path,
+                    f"section {heading!r} points at {target!r} without a section "
+                    "fragment; a pointer MUST name the exact section that carries "
+                    "the obligation",
+                )
+                continue
+            if not _resolve_fragment(
+                lint, path, target, f"pointer {heading!r}", slug_cache
+            ):
+                continue
+            file_part, fragment = target.split("#", 1)
+            resolved = (
+                (path.parent / file_part).resolve() if file_part else path.resolve()
+            )
+            target_text = resolved.read_text(encoding="utf-8")
+            for _, target_heading in _headings(target_text):
+                if markdown_heading_slug(target_heading) != fragment:
+                    continue
+                if POINTER_MARKER in _own_body(target_text, target_heading):
+                    lint.fail(
+                        path,
+                        f"section {heading!r} points at {target_heading!r}, which "
+                        "is itself a pointer; a pointer chain has no authoritative end",
+                    )
+                break
+
+
+def collect_normative_title_inventory() -> list[dict[str, str]]:
+    """Return the closed set of headings that explicitly mark themselves normative."""
+    rows: list[dict[str, str]] = []
+    zh_root = SPEC_ROOT / "zh"
+    for path in sorted(markdown_files()):
+        try:
+            relative = path.relative_to(zh_root).as_posix()
+        except ValueError:
+            continue
+        for _, heading in _headings(read_text(path)):
+            if "（normative）" not in heading:
+                continue
+            rows.append(
+                {
+                    "page": relative,
+                    "heading": heading,
+                    "fragment": markdown_heading_slug(heading),
+                }
+            )
+    return sorted(rows, key=lambda row: (row["page"], row["heading"]))
+
+
+def check_normative_title_inventory(lint: Lint) -> None:
+    """A normative heading cannot disappear or change identity without updating its ledger."""
+    path = NORMATIVE_TITLE_INVENTORY_PATH
+    if not path.is_file():
+        lint.fail(path, "normative title inventory is missing")
+        return
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        lint.fail(path, f"unable to parse normative title inventory: {exc}")
+        return
+    rows = document.get("titles")
+    if not isinstance(rows, list) or not rows:
+        lint.fail(path, "normative title inventory carries no titles")
+        return
+    expected_keys = {"page", "heading", "fragment"}
+    normalized: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for index, row in enumerate(rows):
+        label = f"titles[{index}]"
+        if not isinstance(row, dict) or set(row) != expected_keys:
+            lint.fail(path, f"{label} must contain exactly page/heading/fragment")
+            continue
+        if not all(isinstance(row[key], str) and row[key] for key in expected_keys):
+            lint.fail(path, f"{label} values must be non-empty strings")
+            continue
+        key = (row["page"], row["heading"])
+        if key in seen:
+            lint.fail(path, f"duplicate normative title {row['page']} {row['heading']!r}")
+            continue
+        seen.add(key)
+        if row["fragment"] != markdown_heading_slug(row["heading"]):
+            lint.fail(path, f"{label}.fragment does not match its heading")
+            continue
+        normalized.append(row)
+    current = collect_normative_title_inventory()
+    if normalized != current:
+        expected = {(row["page"], row["heading"]) for row in normalized}
+        actual = {(row["page"], row["heading"]) for row in current}
+        for page, heading in sorted(expected - actual):
+            lint.fail(path, f"registered normative title disappeared: {page} {heading!r}")
+        for page, heading in sorted(actual - expected):
+            lint.fail(path, f"unregistered normative title appeared: {page} {heading!r}")
+        if expected == actual:
+            lint.fail(path, "normative title inventory order or fragments are not canonical")

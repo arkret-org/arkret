@@ -70,7 +70,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "to_method_history_head": {
           "type": "string",
@@ -81,7 +82,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
@@ -126,7 +128,15 @@
           "description": "Native records unique by versionId, in log order as a sparse subsequence of log_entries. Reject surplus versions and records on entries without an active policy. Verify each distinct authorized signer against its original versionId. The inception declaration applies immediately. Later declarations take effect on the next entry, omission inherits and {} disables. For each required entry count distinct signers from its effective roster across that entry and all later entries through the cutoff. A record need not meet the threshold alone. The cutoff is the last entry carried. No external repair is permitted. Empty exactly when no policy applied."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "did_web_method_history_evidence": {
       "type": "object",
@@ -148,7 +158,14 @@
           "description": "Closed canonical document-bound evidence receipt. method MUST be web and method_proofs MUST be empty; document_digest and boundary synthetic head are cross-checked by the public evidence evaluator."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "commitment"
+        ]
+      }
     },
     "did_key_method_history_evidence": {
       "type": "object",
@@ -170,7 +187,14 @@
           "description": "Closed canonical local-expansion evidence receipt. method MUST be key and method_proofs MUST be empty; the public evidence evaluator recomputes document_digest and the synthetic boundary directly from did."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "commitment"
+        ]
+      }
     },
     "method_history_evidence": {
       "description": "Adapter-routed evidence. evidence_kind is the single-source discriminator: the receiver resolves it through contract-registry.json#/did_method_adapter_registry method_evidence_kind, which is unique across active adapters, to exactly one active adapter for this versioned schema. The evidence carries no adapter_version; an adapter change requires a new schema/operation version rather than a registry drift under the same wire shape. Unknown evidence kinds fail closed.",
@@ -184,7 +208,15 @@
         {
           "$ref": "#/$defs/did_key_method_history_evidence"
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "resolution_commitment": {
       "type": "object",
@@ -205,7 +237,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "method_history_head": {
           "type": "string",
@@ -216,7 +249,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
@@ -232,7 +266,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "method_history_head": {
           "type": "string",
@@ -243,7 +278,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "resolution_event_ref": {
           "$ref": "./event-envelope.schema.json#/$defs/event_id"
@@ -581,7 +617,27 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "predecessor_resolution_events",
+        "companion_fields": [
+          "next_audit_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "immutable_lineage_backward",
+        "handle_purpose": "Walk immutable accepted PCR predecessor resolution Events backward from the verified head.",
+        "frozen_scope": "Single Account Principal Control Realm immutable commit lineage.",
+        "ack_mechanism": "none_read_only_immutable_log",
+        "failure_recovery_action": "restart_from_current_verified_resolution_head"
+      },
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "route_mirror_hint": {
       "type": "object",
@@ -677,7 +733,8 @@
           "description": "Expected role selected from the DID Document; the value space is registry/service-kind-registry.json filtered to the context of the consuming result."
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "method_history_head": {
           "type": "string",
@@ -688,7 +745,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 512,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "resolution_event_ref": {
           "type": "string",

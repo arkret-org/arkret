@@ -1,50 +1,13 @@
+from __future__ import annotations
+
 """Artifact lint phase 1: foundation."""
 
-from __future__ import annotations
 
 import base64
 import binascii
 import hashlib
 
-from .core import (
-    ARTIFACTS,
-    NEGATIVE_TOKEN_PATH_SEGMENTS,
-    Any,
-    CELL_FAMILY_RE,
-    CELL_SUBJECT_COMPONENT_ONLY_KINDS,
-    CELL_SUBJECT_KINDS,
-    CELL_WRITE_DERIVATIONS,
-    TOOLS_ROOT,
-    Counter,
-    EFFECT_PROJECTION_ENVELOPE_FIELDS,
-    ENVELOPE_SUBJECT_SOURCES,
-    FIELD_PATH_RE,
-    FORBIDDEN_OPERATION_ACTIONS,
-    Lint,
-    is_write_operation,
-    OPERATION_BODY_CLASSES,
-    OPERATION_ID_RE,
-    OPERATION_KINDS,
-    PROFILE_ID_RE,
-    Path,
-    REGISTRY_PLANES,
-    ROOT,
-    SCHEMA_ID_RE,
-    SPEC_ROOT,
-    VALUE_PROJECTION_DIGEST_INPUTS,
-    NORMALIZED_STRING_SET_CONTEXTS,
-    VALUE_PROJECTION_DERIVATIONS,
-    VALUE_PROJECTION_IDENTITY_SUBJECTS,
-    json,
-    load_contract_json as load_json,
-    load_yaml,
-    markdown_files,
-    raw_artifact_files,
-    re,
-    read_text,
-    resolve_json_pointer,
-    walk_json,
-)
+from .core import ARTIFACTS, NEGATIVE_TOKEN_PATH_SEGMENTS, Any, CELL_FAMILY_RE, CELL_SUBJECT_COMPONENT_ONLY_KINDS, CELL_SUBJECT_KINDS, CELL_WRITE_DERIVATIONS, TOOLS_ROOT, Counter, EFFECT_PROJECTION_ENVELOPE_FIELDS, ENVELOPE_SUBJECT_SOURCES, FIELD_PATH_RE, FORBIDDEN_OPERATION_ACTIONS, Lint, is_write_operation, OPERATION_BODY_CLASSES, OPERATION_ID_RE, OPERATION_KINDS, PROFILE_ID_RE, Path, REGISTRY_PLANES, ROOT, SCHEMA_ID_RE, SPEC_ROOT, VALUE_PROJECTION_DIGEST_INPUTS, NORMALIZED_STRING_SET_CONTEXTS, VALUE_PROJECTION_DERIVATIONS, VALUE_PROJECTION_IDENTITY_SUBJECTS, json, load_contract_json as load_json, load_yaml, markdown_files, raw_artifact_files, re, read_text, resolve_json_pointer, walk_json
 
 
 # encoding.md 4.1 closed subject dispatch table. A
@@ -1438,59 +1401,12 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             lint.fail(operation_path, f"{operation_id} missing http binding")
         else:
             operation_http_map[operation_id] = http
-        body_class = row.get("body_class")
-        if body_class not in OPERATION_BODY_CLASSES:
-            lint.fail(
-                operation_path,
-                f"{operation_id} must declare body_class in {sorted(OPERATION_BODY_CLASSES)} "
-                f"(got {body_class!r})",
-            )
-        idempotency_mechanism = row.get("idempotency_mechanism")
-        retry_safe = row.get("retry_safe")
-        allowed_mechanisms = {
-            "idempotency_key",
-            "object_id",
-            "request_id",
-            "canonical_hash",
-            "protocol_sequence",
-            "nonce",
-            "none",
-        }
+        from tools.pipeline.operation_http_contract import operation_row_http_contract_errors
+
+        for err in operation_row_http_contract_errors(row):
+            lint.fail(operation_path, err)
         if is_write_operation(operation_id):
-            if idempotency_mechanism not in allowed_mechanisms:
-                lint.fail(
-                    operation_path,
-                    f"{operation_id} is a write operation and must declare idempotency_mechanism "
-                    f"as one of {sorted(allowed_mechanisms)} (got {idempotency_mechanism!r})",
-                )
-            if not isinstance(retry_safe, bool):
-                lint.fail(
-                    operation_path,
-                    f"{operation_id} is a write operation and must declare retry_safe as a boolean",
-                )
-            if idempotency_mechanism == "none" and retry_safe is True:
-                lint.fail(
-                    operation_path,
-                    f"{operation_id} is a write operation and must not combine "
-                    "idempotency_mechanism='none' with retry_safe=true",
-                )
-            canonical_hash_input = row.get("canonical_hash_input")
-            if idempotency_mechanism == "canonical_hash":
-                if not isinstance(canonical_hash_input, str) or not canonical_hash_input:
-                    lint.fail(
-                        operation_path,
-                        f"{operation_id} uses canonical_hash and must declare canonical_hash_input",
-                    )
-                elif canonical_hash_input != "full_body" and not canonical_hash_input.startswith("/"):
-                    lint.fail(
-                        operation_path,
-                        f"{operation_id} canonical_hash_input must be full_body or an RFC 6901 JSON Pointer",
-                    )
-            elif canonical_hash_input is not None:
-                lint.fail(
-                    operation_path,
-                    f"{operation_id} may declare canonical_hash_input only with idempotency_mechanism=canonical_hash",
-                )
+            retry_safe = row.get("retry_safe")
             uncertain_outcome = row.get("uncertain_outcome")
             verification = uncertain_outcome.get("verification_operations") if isinstance(uncertain_outcome, dict) else None
             if verification is not None:
@@ -1572,12 +1488,6 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                         operation_path,
                         f"{operation_id} retry-safe uncertain_outcome must use replay_same_operation with the same stable request identity and canonical intent",
                     )
-        else:
-            if "idempotency_mechanism" in row or "retry_safe" in row:
-                lint.fail(
-                    operation_path,
-                    f"{operation_id} is read-only and must not declare idempotency_mechanism / retry_safe",
-                )
 
     surface_classes = operation_registry.get("surface_classes")
     surface_groups = operation_registry.get("surface_groups")
@@ -2399,7 +2309,9 @@ DEFAULT_RECOVERY_CLASSES = frozenset(
 
 
 def operation_http_contract_errors(rows: Any) -> list[str]:
-    """Validate closed body_class and write-idempotency invariants on operation rows."""
+    """Validate closed body_class, media-type, and read/write idempotency invariants on operation rows."""
+    from tools.pipeline.operation_http_contract import operation_row_http_contract_errors
+
     if not isinstance(rows, list):
         return ["operations must be a list"]
     errors: list[str] = []
@@ -2407,23 +2319,7 @@ def operation_http_contract_errors(rows: Any) -> list[str]:
         if not isinstance(row, dict):
             errors.append(f"operations[{index}] must be an object")
             continue
-        operation_id = row.get("operation", f"operations[{index}]")
-        body_class = row.get("body_class")
-        if body_class not in OPERATION_BODY_CLASSES:
-            errors.append(
-                f"{operation_id} must declare body_class in {sorted(OPERATION_BODY_CLASSES)} "
-                f"(got {body_class!r})"
-            )
-        if (
-            isinstance(operation_id, str)
-            and is_write_operation(operation_id)
-            and row.get("idempotency_mechanism") == "none"
-            and row.get("retry_safe") is True
-        ):
-            errors.append(
-                f"{operation_id} is a write operation and must not combine "
-                "idempotency_mechanism='none' with retry_safe=true"
-            )
+        errors.extend(operation_row_http_contract_errors(row))
     return errors
 
 
@@ -4963,7 +4859,7 @@ def check_proof_context_registry(lint: Lint) -> None:
 
     documents = _proof_schema_documents(lint)
     operation_registry = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
-    from . import authentication_branches
+    import sys as _sys; authentication_branches = _sys.modules[__name__]
     authentication_branches.check(lint, (operation_registry or {}).get("operations", []),
                                   data.get("domain_separations", []))
     known_operations = {
@@ -5509,7 +5405,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
     if missing_keypackage_policy:
         lint.fail(disclosure_path, f"KeyPackage operations without outward disclosure policy: {missing_keypackage_policy}")
     mappings = load_json(lint, ARTIFACTS / "registry" / "operations-error-mapping.json") or {}
-    from .error_outcomes import compile_outcomes
+    pass
 
     try:
         compile_outcomes(mappings, load_json(lint, ARTIFACTS / "registry/error-code-registry.json"))
@@ -5838,3 +5734,1366 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
                     f"registered for {owner}",
                 )
                 break
+
+
+# --- Consolidated from metadata.py ---
+"""Expose the canonical artifact metadata contract to direct lint invocations."""
+
+from tools.checks.check_artifact_metadata import check as _check_artifact_metadata_tree
+
+from .core import Lint, ROOT
+
+
+def check_artifact_metadata(lint: Lint) -> None:
+    for error in _check_artifact_metadata_tree(ROOT):
+        lint.fail(ROOT, error)
+
+
+# --- Consolidated from authentication_branches.py ---
+"""Audit every HTTP transport alternative and the signed device-authorization fields."""
+from collections import Counter
+import json
+from .core import ARTIFACTS, TOOLS_ROOT
+
+
+def authentication_errors(operations, schemes, domains, payload, cert, inventory):
+    expected = Counter((op, tuple(group["security_schemes"]))
+                       for group in inventory["transport"] for op in group["operations"])
+    actual = Counter()
+    for operation in operations:
+        name = operation["operation"]
+        for branch in operation["http_binding"]["security"] or [{}]:
+            key = name, tuple(sorted(branch))
+            actual[key] += 1
+            if actual[key] != 1 or not set(branch) <= set(schemes):
+                yield f"duplicate or unknown authentication branch {key}"
+    if expected != actual:
+        yield f"authentication drift: missing {expected-actual}, unexpected {actual-expected}"
+
+    source = "./endpoint_capability_certificate/candidate_pop_signature"
+    device = "./device_signature"
+    branches = inventory["device_authorize_payload"]
+    conditions = {c["if"]["properties"]["authorization_binding_kind"]["const"]: c["then"]
+                  for c in payload["allOf"]}
+    if set(conditions) != set(branches) or len(conditions) != len(payload["allOf"]):
+        yield "device proof branches differ from authorization conditions"
+    descriptors = {d["domain"]: d["transcript_descriptor"] for d in domains
+                   if d["primitive"] == "detached_signature"}
+    for kind, fields in branches.items():
+        required = set(payload["required"]) | set(conditions.get(kind, {}).get("required", []))
+        targets = {device} if kind == "accepted_device" else set()
+        if "account_generation_certificate" in required:
+            targets.add("./account_generation_certificate/anchor_device_pop_signature")
+        if "endpoint_capability_certificate" in required and "candidate_pop_signature" in cert["required"]:
+            targets.add(source)
+        forbidden = conditions.get(kind, {}).get("not", {}).get("anyOf", [])
+        if (set(fields) != targets or ("device_signature" in required) != (device in targets)
+                or ({"required": ["device_signature"]} in forbidden) != (device not in targets)):
+            yield f"{kind}: incomplete proof sources"
+        for path, entry in fields.items():
+            domain = entry.get("transcript_descriptor_id")
+            descriptor = descriptors.get(domain, {})
+            if (set(entry) != {"transcript_descriptor_id"}
+                    or not descriptor.get("positive_negative_vector_refs")
+                    or path != device and descriptor.get("proof_field_path") != "/" + path.split("/")[-1]):
+                yield f"{kind}: unresolved descriptor {domain}"
+        if kind == "accepted_device" and fields.get(device) != {
+            "transcript_descriptor_id": "ak.device_authorize_accepted_device_possession_proof.v1"
+        }:
+            yield "pairing requires an independent target proof"
+
+
+def check(lint, operations, domains):
+    path = TOOLS_ROOT / "data/registries/authentication-branches.json"
+
+    def load(name):
+        return json.loads((ARTIFACTS / name).read_text(encoding="utf-8"))
+
+    try:
+        schemes = load("registry/contract-registry.json")["http_openapi"]["document"]["components"]["securitySchemes"]
+        payload = load("schemas/event-payload.schema.json")["$defs"]["device_authorize_payload"]
+        cert = load("schemas/endpoint-auth-bundle.schema.json")["$defs"]["endpoint_capability_certificate"]
+        for error in authentication_errors(operations, schemes, domains, payload, cert,
+                                           json.loads(path.read_text(encoding="utf-8"))):
+            lint.fail(path, error)
+    except (OSError, TypeError, KeyError, ValueError, AttributeError) as exc:
+        lint.fail(path, f"authentication inventory unavailable: {exc}")
+
+
+# --- Consolidated from error_outcomes.py ---
+"""Compile and project client-observable recovery rules from operations-error-mapping.json."""
+
+
+import json
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+
+from .core import ARTIFACTS
+
+ALLOWED_DISCRIMINATORS = frozenset({"request.kind", "response.current_entry.present"})
+
+
+def _resolve_schema_node(artifacts_root: Path, ref: str, cache: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    file_part, _, pointer = ref.partition("#")
+    rel = file_part.removeprefix("../")
+    schema_path = artifacts_root / rel
+    if not schema_path.is_file():
+        raise ValueError(f"missing schema file for {ref}")
+    key = str(schema_path.resolve())
+    doc = cache.get(key)
+    if doc is None:
+        doc = json.loads(schema_path.read_text(encoding="utf-8"))
+        cache[key] = doc
+    node: Any = doc
+    if pointer:
+        if not pointer.startswith("/"):
+            raise ValueError(f"invalid JSON pointer in {ref}")
+        for raw_token in pointer.lstrip("/").split("/"):
+            token = raw_token.replace("~1", "/").replace("~0", "~")
+            if isinstance(node, dict) and token in node:
+                node = node[token]
+            elif isinstance(node, list) and token.isdigit() and int(token) < len(node):
+                node = node[int(token)]
+            else:
+                raise ValueError(f"unresolved schema pointer {ref}")
+    if not isinstance(node, dict):
+        raise ValueError(f"schema target is not an object: {ref}")
+    return node
+
+
+def _collect_schema_properties_and_required(
+    artifacts_root: Path,
+    node: dict[str, Any],
+    current_file: str,
+    cache: dict[str, dict[str, Any]],
+    visited: set[tuple[str, int]] | None = None,
+) -> tuple[set[str], set[str]]:
+    if visited is None:
+        visited = set()
+    marker = (current_file, id(node))
+    if marker in visited:
+        return set(), set()
+    visited = visited | {marker}
+    props: set[str] = set((node.get("properties") or {}).keys())
+    req: set[str] = set(node.get("required") or [])
+    if "$ref" in node:
+        ref = node["$ref"]
+        if ref.startswith("#"):
+            resolved_ref = f"{current_file}{ref}"
+            next_file = current_file
+        elif ref.startswith("./"):
+            next_file = f"schemas/{ref[2:].partition('#')[0]}"
+            _, sep, frag = ref.partition("#")
+            resolved_ref = f"{next_file}{sep}{frag}"
+        else:
+            resolved_ref = ref
+            next_file = ref.partition("#")[0]
+        target = _resolve_schema_node(artifacts_root, resolved_ref, cache)
+        sub_props, sub_req = _collect_schema_properties_and_required(
+            artifacts_root, target, next_file, cache, visited
+        )
+        props |= sub_props
+        req |= sub_req
+    for kw in ("allOf",):
+        for branch in node.get(kw, []):
+            if isinstance(branch, dict):
+                sub_props, sub_req = _collect_schema_properties_and_required(
+                    artifacts_root, branch, current_file, cache, visited
+                )
+                props |= sub_props
+                req |= sub_req
+    for kw in ("oneOf", "anyOf"):
+        branches = [b for b in node.get(kw, []) if isinstance(b, dict)]
+        if branches:
+            branch_reqs: list[set[str]] = []
+            for branch in branches:
+                sub_props, sub_req = _collect_schema_properties_and_required(
+                    artifacts_root, branch, current_file, cache, visited
+                )
+                props |= sub_props
+                branch_reqs.append(sub_req)
+            if branch_reqs:
+                req |= set.intersection(*branch_reqs)
+    for kw in ("then", "else"):
+        branch = node.get(kw)
+        if isinstance(branch, dict):
+            sub_props, _ = _collect_schema_properties_and_required(
+                artifacts_root, branch, current_file, cache, visited
+            )
+            props |= sub_props
+    return props, req
+
+
+def _derive_http_status(code_row: dict[str, Any], status_context: Any) -> int:
+    if not isinstance(status_context, str) or not status_context:
+        raise ValueError("missing or invalid status_context")
+    by_context = code_row.get("http_status_by_context")
+    if isinstance(by_context, dict) and by_context:
+        if status_context not in by_context:
+            raise ValueError(
+                f"status_context {status_context!r} invalid for {code_row['code']}; "
+                f"expected one of {sorted(by_context)}"
+            )
+        return int(by_context[status_context])
+    if status_context != "default":
+        raise ValueError(
+            f"unexpected status_context {status_context!r} for {code_row['code']}; expected 'default'"
+        )
+    return int(code_row["http_status"])
+
+
+def compile_outcomes(
+    mapping: dict[str, Any],
+    registry: dict[str, Any],
+    *,
+    artifacts_root: Path | None = ARTIFACTS,
+) -> list[dict[str, Any]]:
+    code_rows = {
+        r["code"]: r
+        for r in registry.get("codes", [])
+        if isinstance(r, dict) and "http_status" in r and r.get("status") == "active"
+    }
+    reasons = {r["code"]: r for r in registry["reason_codes"]}
+    reason_set = {
+        r["code"]
+        for r in registry.get("reason_codes", [])
+        if isinstance(r, dict) and r.get("status") == "active"
+    }
+    allowed: dict[str, set[str]] = {}
+    universal_codes: set[str] = set()
+    for bucket in (mapping.get("http_projection") or {}).values():
+        if isinstance(bucket, list):
+            universal_codes.update(x for x in bucket if isinstance(x, str))
+    for r in mapping.get("operations", []):
+        allowed[r["operation"]] = set(r.get("operation_specific", [])) | universal_codes
+
+    op_catalog: dict[str, dict[str, Any]] = {}
+    schema_cache: dict[str, dict[str, Any]] = {}
+    if artifacts_root is not None and (artifacts_root / "registry/contract-registry.json").is_file():
+        contract = json.loads((artifacts_root / "registry/contract-registry.json").read_text(encoding="utf-8"))
+        for op in contract.get("operation_registry", {}).get("operations", []):
+            op_catalog[op["operation"]] = op
+
+    source_compiled: list[dict[str, Any]] = []
+    seen_source_signatures: set[tuple[Any, ...]] = set()
+    for row in mapping.get("error_outcomes", []):
+        if "http_status" in row:
+            raise ValueError("unregistered error or authored HTTP status")
+        if "recovery_action" in row:
+            raise ValueError("legacy recovery_action key is forbidden; use recovery_class")
+        action = row.get("recovery_class")
+        if not isinstance(action, str) or not action.strip():
+            raise ValueError("missing recovery_class")
+        response_schema_ref = row.get("response_schema_ref")
+        if not isinstance(response_schema_ref, str) or not response_schema_ref.startswith("schemas/"):
+            raise ValueError(f"missing or invalid response_schema_ref for {row.get('operation')}")
+
+        op_id = row["operation"]
+        code = row["error_code"]
+        reason = row.get("reason_code")
+        detail = reasons.get(reason, {})
+        if op_id not in allowed or code not in code_rows or not any(
+            name == code or reasons.get(name, {}).get("problem_code") == code for name in allowed[op_id]
+        ):
+            raise ValueError(f"unregistered error or authored HTTP status: {op_id} -> {code}")
+        if reason is not None:
+            if not isinstance(reason, str) or reason not in reason_set:
+                raise ValueError(f"unregistered reason_code {reason!r} on {op_id}")
+        base = code_rows[code]
+        if detail.get("problem_code", code) != code:
+            raise ValueError("reason and problem type disagree")
+        if action != detail.get("default_recovery_class", base["default_recovery_class"]):
+            raise ValueError("unregistered recovery_class")
+        status_row = dict(detail, http_status=detail["response_status"]) if "response_status" in detail else base
+        http_status = _derive_http_status(status_row, row.get("status_context"))
+
+        if row.get("max_automatic_resubmissions") not in (0, 1):
+            raise ValueError("automatic resubmission budget exceeded")
+        required = set(row["response_required"])
+        request = set(row["request_inputs"])
+        selector = row["visible_discriminator_fields"]
+        if not set(selector) <= ALLOWED_DISCRIMINATORS:
+            raise ValueError("unknown or invisible discriminator")
+        if "request.kind" in selector and "kind" not in request:
+            raise ValueError("missing request kind")
+        if "response.current_entry.present" in selector:
+            if selector["response.current_entry.present"] != ("current_entry" in required):
+                raise ValueError("current_entry presence contradicts recovery inputs")
+        if code == "cas_conflict" and "current_revision" not in required:
+            raise ValueError("missing current revision")
+        if op_id.endswith(".command.unregister.v1") and "push_registration_handle" not in request:
+            raise ValueError("revocation lost original registration_id")
+
+        if artifacts_root is not None and op_catalog:
+            resp_file = response_schema_ref.partition("#")[0]
+            resp_node = _resolve_schema_node(artifacts_root, response_schema_ref, schema_cache)
+            resp_props, resp_req = _collect_schema_properties_and_required(
+                artifacts_root, resp_node, resp_file, schema_cache
+            )
+            for field in required:
+                if field == "current_entry" and selector.get("response.current_entry.present") is True:
+                    if field not in resp_props:
+                        raise ValueError(f"discriminated optional field {field} missing from {response_schema_ref}")
+                elif field not in resp_req and field not in resp_props:
+                    raise ValueError(f"response_required field {field} missing from {response_schema_ref}")
+            op_meta = op_catalog.get(op_id, {})
+            req_schema_ref = op_meta.get("request_schema_ref")
+            param_names = {
+                p.get("name")
+                for p in (op_meta.get("http_binding", {}).get("parameters") or [])
+                if isinstance(p, dict) and isinstance(p.get("name"), str)
+            }
+            for segment in op_meta.get("http", "").split("/"):
+                if segment.startswith("{") and segment.endswith("}"):
+                    param_names.add(segment[1:-1])
+            req_props: set[str] = set(param_names)
+            if isinstance(req_schema_ref, str):
+                req_file = req_schema_ref.partition("#")[0]
+                req_node = _resolve_schema_node(artifacts_root, req_schema_ref, schema_cache)
+                body_props, _ = _collect_schema_properties_and_required(
+                    artifacts_root, req_node, req_file, schema_cache
+                )
+                req_props |= body_props
+            missing_req = request - req_props
+            if missing_req:
+                raise ValueError(f"request_inputs {sorted(missing_req)} not found in {op_id} request contract")
+
+        source_sig = (
+            op_id,
+            row.get("auth_branch"),
+            row.get("internal_condition", ""),
+            row["client_selected_auth_mode"],
+            row.get("status_context"),
+            code,
+            reason,
+            tuple(sorted(selector.items())),
+        )
+        if source_sig in seen_source_signatures:
+            raise ValueError(f"overlapping duplicate source row for {op_id}")
+        seen_source_signatures.add(source_sig)
+        source_compiled.append(dict(row, http_status=http_status))
+
+    keys = ("operation", "client_selected_auth_mode", "http_status", "error_code", "reason_code")
+    for left, right in combinations(source_compiled, 2):
+        if any(left[k] != right[k] for k in keys):
+            continue
+        a, b = (r["visible_discriminator_fields"] for r in (left, right))
+        if all(a[k] == b[k] for k in a.keys() & b.keys()):
+            same_projection = (
+                a == b
+                and left["recovery_class"] == right["recovery_class"]
+                and left["max_automatic_resubmissions"] == right["max_automatic_resubmissions"]
+                and left["request_inputs"] == right["request_inputs"]
+                and left["response_required"] == right["response_required"]
+            )
+            if not same_projection:
+                raise ValueError(f"overlapping client-visible recovery rules for {left['operation']}")
+
+    projected: list[dict[str, Any]] = []
+    seen_projected: set[tuple[Any, ...]] = set()
+    for row in source_compiled:
+        proj_key = (
+            row["operation"],
+            row["client_selected_auth_mode"],
+            row["http_status"],
+            row["error_code"],
+            row["reason_code"],
+            tuple(sorted(row["visible_discriminator_fields"].items())),
+        )
+        if proj_key in seen_projected:
+            continue
+        seen_projected.add(proj_key)
+        projected.append(row)
+    cas_operations = {
+        "ak.edge.push.device_registration.command.register.v1",
+        "ak.edge.push.device_registration.command.unregister.v1",
+        "ak.self.account_data.entry.command.dismiss.v1",
+        "ak.self.actor_private_events.command.submit.v1",
+    }
+    declared = {op for op, codes in allowed.items() if "cas_conflict" in codes}
+    if declared != cas_operations:
+        raise ValueError("private CAS operation scope mismatch")
+    expected = {
+        (op, "service_signature" if op.startswith("ak.peer.") else "session_grant", kind, present)
+        for op in cas_operations
+        for kind, present in (
+            [("ak.account_data.set", True), ("ak.account_data.set", False),
+             ("ak.agent.participation.set", None)]
+            if ".actor_private_events." in op else [(None, None)]
+        )
+    }
+    actual = {
+        (row["operation"], row["auth_branch"], row["visible_discriminator_fields"].get("request.kind"),
+         row["visible_discriminator_fields"].get("response.current_entry.present"))
+        for row in projected if row["error_code"] == "cas_conflict"
+    }
+    if actual != expected:
+        raise ValueError("private CAS outcome coverage mismatch")
+    return projected
+
+
+def select_recovery(
+    rows: list[dict[str, Any]],
+    operation: str,
+    mode: str,
+    status: int,
+    code: str,
+    reason: str | None,
+    request: dict[str, Any],
+    response: dict[str, Any],
+    attempts: int,
+) -> str | None:
+    """Missing evidence, explicit null reason_code, unknown branch, or exhausted budget stops writes."""
+    if "reason_code" in response and response["reason_code"] is None:
+        return None
+    if "reason_code" in response and response["reason_code"] != reason:
+        return None
+    facts = {
+        "request.kind": request.get("kind"),
+        "response.current_entry.present": "current_entry" in response,
+    }
+    for row in rows:
+        if (operation, mode, status, code, reason) != (
+            row["operation"],
+            row["client_selected_auth_mode"],
+            row["http_status"],
+            row["error_code"],
+            row["reason_code"],
+        ):
+            continue
+        if not all(facts[k] == v for k, v in row["visible_discriminator_fields"].items()):
+            continue
+        if attempts != 0:
+            return None
+        if any(
+            obj.get(key) is None
+            for obj, keys in ((request, row["request_inputs"]), (response, row["response_required"]))
+            for key in keys
+        ):
+            return None
+        return row["recovery_class"]
+    return None
+
+
+# --- Consolidated from forbidden_wire.py ---
+"""Validate the forbidden-wire vocabulary and executable matchers."""
+
+import json
+import re
+from pathlib import Path
+
+from .core import ARTIFACTS, Lint
+
+
+def instance_pointer_resolves(schemas: Path, file: str, schema, pointer: str, seen=None) -> bool:
+    """Resolve an instance domain through properties, references and union branches."""
+    if not pointer:
+        return True
+    if not isinstance(schema, dict):
+        return False
+    seen = set() if seen is None else seen
+    marker = (file, json.dumps(schema, sort_keys=True), pointer)
+    if marker in seen:
+        return False
+    seen = seen | {marker}
+    ref = schema.get('$ref')
+    if ref:
+        ref_file, _, fragment = ref.partition('#')
+        ref_file = ref_file or file
+        target = json.loads((schemas / ref_file).read_text(encoding='utf-8'))
+        for token in fragment.lstrip('/').split('/') if fragment else []:
+            token = token.replace('~1', '/').replace('~0', '~')
+            target = target[int(token)] if isinstance(target, list) else target[token]
+        if instance_pointer_resolves(schemas, ref_file, target, pointer, seen):
+            return True
+    for keyword in ('allOf', 'oneOf', 'anyOf'):
+        if any(instance_pointer_resolves(schemas, file, branch, pointer, seen)
+               for branch in schema.get(keyword, [])):
+            return True
+    token, _, tail = pointer[1:].partition('/')
+    token = token.replace('~1', '/').replace('~0', '~')
+    rest = '/' + tail if tail else ''
+    candidates = []
+    properties = schema.get('properties', {})
+    if token == '*':
+        candidates.extend(properties.values())
+        candidates.extend(schema.get('patternProperties', {}).values())
+        if isinstance(schema.get('additionalProperties'), dict):
+            candidates.append(schema['additionalProperties'])
+        if 'items' in schema:
+            candidates.append(schema['items'])
+    elif token in properties:
+        candidates.append(properties[token])
+    elif token.isdecimal() and 'items' in schema:
+        candidates.append(schema['items'])
+    return any(instance_pointer_resolves(schemas, file, child, rest, seen) for child in candidates)
+
+
+def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
+    errors = []
+    definitions = registry.get('context_definitions', {})
+    kinds = registry.get('context_matching', {}).get('document_kinds', [])
+    if not isinstance(kinds, list) or not kinds or any(not isinstance(kind, str) or not re.fullmatch(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*', kind) for kind in kinds):
+        errors.append('document kinds must be a nonempty array of strict snake_case names')
+        kinds = []
+    elif len(kinds) != len(set(kinds)):
+        errors.append('document kind names must not be duplicated')
+    used = {entry.get('context') for entry in registry.get('entries', [])}
+    if set(definitions) != used:
+        errors.append(f'context vocabulary mismatch: {set(definitions) ^ used}')
+    for name, definition in definitions.items():
+        if not re.fullmatch(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)*', name):
+            errors.append(f'{name}: context names must use dotted snake_case segments')
+        selectors = definition.get('selectors')
+        if not isinstance(selectors, list) or not selectors:
+            errors.append(f'{name}: nonempty selectors required')
+            continue
+        for selector in selectors:
+            if set(selector) - {'except_instance_pointer'} != {'document_kind', 'schema_ref', 'instance_pointer', 'match_kind'}:
+                errors.append(f'{name}: selector must use the closed selector shape')
+            if selector.get('document_kind') not in kinds:
+                errors.append(f'{name}: unknown document kind')
+            if selector.get('match_kind') not in ('root', 'descendants', 'patch'):
+                errors.append(f'{name}: unknown match scope')
+            pointer = selector.get('instance_pointer', '')
+            if not isinstance(pointer, str) or (pointer and not pointer.startswith('/')) or re.search(r'~(?![01])', pointer):
+                errors.append(f'{name}: invalid instance pointer')
+            ref = selector.get('schema_ref', '')
+            if ref == '*':
+                if selector.get('document_kind') == 'schema_instance':
+                    errors.append(f'{name}: schema_instance must name its owning schema')
+                continue
+            file, _, fragment = ref.partition('#')
+            try:
+                target = (schemas / file).resolve()
+                if target.parent != schemas.resolve():
+                    raise ValueError('schema reference escapes schema directory')
+                value = json.loads(target.read_text(encoding='utf-8'))
+                for token in fragment.lstrip('/').split('/') if fragment else []:
+                    token = token.replace('~1', '/').replace('~0', '~')
+                    value = value[int(token)] if isinstance(value, list) else value[token]
+                if not instance_pointer_resolves(schemas, file, value, pointer):
+                    errors.append(f'{name}: instance_pointer {pointer} has no declared domain in {ref}')
+                if 'except_instance_pointer' in selector:
+                    exception = selector['except_instance_pointer']
+                    if (selector.get('match_kind') != 'descendants' or not isinstance(exception, str)
+                            or not exception.startswith(pointer + '/') or '*' in exception
+                            or not instance_pointer_resolves(schemas, file, value, exception)):
+                        errors.append(f'{name}: invalid except_instance_pointer in {ref}')
+                if selector.get('match_kind') == 'patch' and not instance_pointer_resolves(schemas, file, value, pointer + '/patch'):
+                    errors.append(f'{name}: patch scope requires a declared canonical patch member')
+            except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+                errors.append(f'{name}: unresolved schema_ref {ref}: {error}')
+    for entry in registry.get('entries', []):
+        matcher = entry.get('match', {})
+        if matcher.get('kind') not in ('field', 'path'):
+            errors.append(f'{entry.get("id")}: invalid matcher kind')
+        values = matcher.get('values')
+        if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v for v in values):
+            errors.append(f'{entry.get("id")}: nonempty literal matcher values required')
+        if set(matcher) - {'kind', 'values'}:
+            errors.append(f'{entry.get("id")}: unknown matcher property')
+        if entry.get('context') not in definitions:
+            errors.append(f'{entry.get("id")}: undefined context')
+    return errors
+
+
+def check_forbidden_wire_contexts(lint: Lint) -> None:
+    path = ARTIFACTS / 'registry/forbidden-wire-fields.json'
+    registry = json.loads(path.read_text(encoding='utf-8'))
+    for error in vocabulary_errors(registry, ARTIFACTS / 'schemas'):
+        lint.fail(path, error)
+
+
+# --- Consolidated from time_tolerances.py ---
+"""Close protocol clock-tolerance scenarios over prose, schemas and boundary KATs."""
+
+
+from typing import Any
+
+from tools.generators.protocol_time import BEGIN, END, PAGE, render, window_cases
+
+from .core import ARTIFACTS, SPEC_ROOT, Lint, load_contract_json as load_json, read_text, resolve_json_pointer
+
+CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
+REGISTRY_KEY = "protocol_time_tolerance_registry"
+ALLOWED_DIRECTIONS = {"not_after_cut", "not_applicable", "past_only", "symmetric_timestamp", "future_only"}
+ALLOWED_BOUNDARIES = {"past", "future"}
+EXPECTED_TOLERANCE_NAMES = {
+    "ak.time_tolerance.single_use_proof.v1": "single_use_proof_ms",
+    "ak.time_tolerance.authorization_start.v1": "authorization_start_ms",
+    "ak.time_tolerance.stream_monotonic.v1": "stream_monotonic_ms",
+}
+EXPECTED_CLOCK_TIERS = frozenset(
+    {
+        "exact_monotonic_cut",
+        "subsecond_handshake_burst",
+        "short_liveness_attestation",
+        "interactive_assertion_lease",
+        "standard_single_use_proof",
+        "extended_exchange_session",
+        "bounded_future_skew_open_expiry",
+    }
+)
+CLOCK_TIER_ENTRY_KEYS = frozenset(
+    {
+        "description",
+        "allowed_tolerance_ids",
+        "allowed_directions",
+        "max_future_skew_ms",
+        "min_window_ms",
+        "max_window_ms",
+    }
+)
+EXPECTED_SCENARIOS = {}
+DIRECTION_EDGES = {
+    "not_after_cut": ("future",),
+    "future_only": ("future",),
+    "symmetric_timestamp": ("future", "past"),
+    "not_applicable": (),
+}
+for magnitude, direction, step, slugs in [
+    ("authorization_start", "future_only", 1, (
+        "approval_approved_at temporal_constraint blob_presign_ttl candidate_issue "
+        "certificate_signing endpoint_attestation erasure_recover candidate_exchange "
+        "realm_current_assertion realm_actor_material realm_ghost_material project_head_freshness "
+        "contact_current contact_operation contact_source_signature content_recovery "
+        "content_cleanup content_delivery content_retirement content_fact "
+        "delivery_source consent_signed_read call_invitation_admission consent_human_read "
+        "consent_proxy_write consent_publish consent_admission_cut approval_commit "
+        "owner_transfer private_current_device agent_runtime_claim join_gate "
+        "join_gate_event history_request contact_verification generation_cert "
+        "endpoint_cert device_window user_did_genesis recovery_key "
+        "service_did_genesis method_history_head actor_new_service mls_claim "
+        "peer_claim mls_leaf mls_claim_commit mls_claim_replay "
+        "mls_join_grant session_grant device_revoke agent_authority "
+        "controller_gate agent_resolved agent_signed agent_committed "
+        "agent_authorization agent_accepted agent_liveness realm_snapshot "
+        "handle_status handle_claim principal_locator locator_proof "
+        "principal_projection did_observed service_observed signal_sent "
+        "signal_commit presence_sent call_voluntary ice_config "
+        "call_media_lease media_token capture_start capture_dek "
+        "capture_event cursor_issue hlc_warning hlc_hard_limit "
+        "content_recovery_commit content_recovery_replay content_cleanup_commit content_cleanup_replay "
+        "content_delivery_commit content_delivery_replay "
+    )),
+    ("single_use_proof", "future_only", 1, (
+        "reconfirmation policy_republication account_proof challenge_proof "
+        "media_interaction mimi_proof "
+    )),
+    ("single_use_proof", "future_only", 1, (
+        "claim_request applet_authoring agent_session_proof accepted_device_possession "
+        "server_challenge target_proof inline_recovery "
+    )),
+    ("single_use_proof", "future_only", 1000, (
+        "http_signature dpop "
+    )),
+    ("authorization_start", "not_applicable", 1, (
+        "endpoint_history websocket_challenge "
+        "session_budget agent_issuance_budget media_token_remaining "
+        "idempotent_replay "
+    )),
+    ("authorization_start", "not_after_cut", 1, "approval_timeout did_rotation mls_key_package scheduled_authorization authority_term"),
+    ("stream_monotonic", "not_applicable", 1, (
+        "stream_order "
+    )),
+]:
+    for slug in slugs.split():
+        EXPECTED_SCENARIOS[f"ak.time_tolerance.{slug}.v1"] = (
+            f"ak.time_tolerance.{magnitude}.v1", direction,
+            {(edge, diff, diff <= 0) for edge in DIRECTION_EDGES[direction] for diff in (-step, 0, step)},
+        )
+
+
+def _validate_window(lint, row, tolerance):
+    sid = row["scenario_id"]
+    w = row.get("window")
+    required = {
+        "clock", "subject", "phase", "precision_ms", "expiry", "min_delta_ms",
+        "min_inclusive", "max_lifetime_ms", "elapsed", "max_elapsed_ms", "rule",
+    }
+    if not isinstance(w, dict) or not required.issubset(w):
+        lint.fail(CONTRACT, f"{sid}: missing time window fields")
+        return False
+    if not all(isinstance(w[k], str) and w[k] for k in ("phase", "subject", "clock", "rule")):
+        lint.fail(CONTRACT, f"{sid}: invalid phase, subject, clock or rule")
+    if row["tolerance_id"] == "ak.time_tolerance.single_use_proof.v1" and (
+        w["expiry"] != "strict" or not isinstance(w["max_lifetime_ms"], int)
+        or not 0 < w["max_lifetime_ms"] <= 300000
+    ):
+        lint.fail(CONTRACT, f"{sid}: single use proof lifetime")
+    if w["expiry"] not in ("strict", "none"):
+        lint.fail(CONTRACT, f"{sid}: invalid expiry")
+    if type(w["precision_ms"]) is not int or w["precision_ms"] not in (1, 1000) or type(w["min_inclusive"]) is not bool:
+        lint.fail(CONTRACT, f"{sid}: invalid wire precision or minimum")
+        return False
+    if w["elapsed"] not in ("request", "challenge", "none", "unknown") or (
+        (w["elapsed"] in ("request", "challenge")) != (w["max_elapsed_ms"] is not None)
+    ):
+        lint.fail(CONTRACT, f"{sid}: invalid elapsed budget")
+    for field in ("max_lifetime_ms", "max_elapsed_ms", "max_remaining_ms", "min_delta_ms"):
+        v = w.get(field)
+        if v is not None and (type(v) is not int or (v >= 0 if field == "min_delta_ms" else v <= 0)):
+            lint.fail(CONTRACT, f"{sid}: invalid {field}")
+            return False
+    if row.get("direction") == "symmetric_timestamp" and (
+        w["min_delta_ms"] != -tolerance["value"] or not w["min_inclusive"]
+    ):
+        lint.fail(CONTRACT, f"{sid}: asymmetric bounds")
+    if not _non_empty_strings(row.get("prose_bindings")) or len(row["prose_bindings"]) < 2 or PAGE not in row["prose_bindings"] or not row.get("failure"):
+        lint.fail(CONTRACT, f"{sid}: missing domain reference, table or failure")
+    return True
+
+
+def _scenario_window_span(row: dict[str, Any]) -> tuple[int | None, bool]:
+    """Return (primary_span_ms, uses_remaining_ceiling) for a scenario window."""
+    window = row.get("window")
+    if not isinstance(window, dict):
+        return None, False
+    direction = row.get("direction")
+    if direction == "not_after_cut":
+        return None, False
+    if direction == "not_applicable":
+        max_elapsed = window.get("max_elapsed_ms")
+        if type(max_elapsed) is int:
+            return max_elapsed, False
+        max_remaining = window.get("max_remaining_ms")
+        if type(max_remaining) is int:
+            return max_remaining, True
+        return None, False
+    max_lifetime = window.get("max_lifetime_ms")
+    if type(max_lifetime) is int:
+        return max_lifetime, False
+    min_delta = window.get("min_delta_ms")
+    if type(min_delta) is int:
+        return -min_delta, False
+    return None, False
+
+
+def clock_tier_errors(
+    registry: dict[str, Any], tolerances: dict[str, dict[str, Any]]
+) -> list[str]:
+    """Validate the closed clock_tiers dictionary and every scenario's clock_tier binding."""
+    errors: list[str] = []
+    tiers = registry.get("clock_tiers")
+    if not isinstance(tiers, dict):
+        return [f"{REGISTRY_KEY}.clock_tiers must be an object"]
+    if set(tiers) != EXPECTED_CLOCK_TIERS:
+        missing = sorted(EXPECTED_CLOCK_TIERS - set(tiers))
+        extra = sorted(set(tiers) - EXPECTED_CLOCK_TIERS)
+        errors.append(
+            f"{REGISTRY_KEY}.clock_tiers must match the closed tier set "
+            f"(missing={missing}, extra={extra})"
+        )
+
+    valid_tiers: dict[str, dict[str, Any]] = {}
+    for tier_name, tier in tiers.items():
+        label = f"{REGISTRY_KEY}.clock_tiers.{tier_name}"
+        if not isinstance(tier, dict) or set(tier) != CLOCK_TIER_ENTRY_KEYS:
+            errors.append(
+                f"{label} must declare exact keys {sorted(CLOCK_TIER_ENTRY_KEYS)}"
+            )
+            continue
+        if not isinstance(tier.get("description"), str) or not tier["description"].strip():
+            errors.append(f"{label}.description must be a non-empty string")
+        allowed_tols = tier.get("allowed_tolerance_ids")
+        if (
+            not _non_empty_strings(allowed_tols)
+            or len(allowed_tols) != len(set(allowed_tols))
+            or any(tol not in tolerances for tol in allowed_tols)
+        ):
+            errors.append(
+                f"{label}.allowed_tolerance_ids must be a non-empty unique list of registered tolerance_ids"
+            )
+        allowed_dirs = tier.get("allowed_directions")
+        if (
+            not _non_empty_strings(allowed_dirs)
+            or len(allowed_dirs) != len(set(allowed_dirs))
+            or any(direction not in ALLOWED_DIRECTIONS for direction in allowed_dirs)
+        ):
+            errors.append(
+                f"{label}.allowed_directions must be a non-empty unique subset of {sorted(ALLOWED_DIRECTIONS)}"
+            )
+        max_skew = tier.get("max_future_skew_ms")
+        if type(max_skew) is not int or max_skew < 0:
+            errors.append(f"{label}.max_future_skew_ms must be a non-negative integer")
+        min_win = tier.get("min_window_ms")
+        max_win = tier.get("max_window_ms")
+        if (min_win is None) != (max_win is None):
+            errors.append(f"{label}.min_window_ms and max_window_ms must both be null or both be integers")
+        elif min_win is not None and (
+            type(min_win) is not int
+            or type(max_win) is not int
+            or min_win <= 0
+            or max_win < min_win
+        ):
+            errors.append(f"{label} must satisfy 0 < min_window_ms <= max_window_ms")
+        else:
+            valid_tiers[tier_name] = tier
+
+    scenario_rows = registry.get("scenarios")
+    if not isinstance(scenario_rows, list):
+        return errors
+    for index, row in enumerate(scenario_rows):
+        if not isinstance(row, dict):
+            continue
+        sid = row.get("scenario_id", f"scenarios[{index}]")
+        tier_name = row.get("clock_tier")
+        if not isinstance(tier_name, str) or tier_name not in valid_tiers:
+            errors.append(f"{sid}: missing or unregistered clock_tier {tier_name!r}")
+            continue
+        tier = valid_tiers[tier_name]
+        tol_id = row.get("tolerance_id")
+        direction = row.get("direction")
+        if tol_id not in tier["allowed_tolerance_ids"]:
+            errors.append(f"{sid}: tolerance_id {tol_id!r} not permitted by clock_tier {tier_name!r}")
+        if direction not in tier["allowed_directions"]:
+            errors.append(f"{sid}: direction {direction!r} not permitted by clock_tier {tier_name!r}")
+        tol_row = tolerances.get(tol_id) if isinstance(tol_id, str) else None
+        effective_future_skew = (
+            0
+            if direction in {"not_after_cut", "not_applicable"}
+            else int(tol_row["value"]) if isinstance(tol_row, dict) and type(tol_row.get("value")) is int else 0
+        )
+        if effective_future_skew > tier["max_future_skew_ms"]:
+            errors.append(
+                f"{sid}: effective future skew {effective_future_skew}ms exceeds "
+                f"{tier_name}.max_future_skew_ms ({tier['max_future_skew_ms']}ms)"
+            )
+        span, is_remaining_ceiling = _scenario_window_span(row)
+        min_win = tier["min_window_ms"]
+        max_win = tier["max_window_ms"]
+        if min_win is None:
+            if span is not None:
+                errors.append(
+                    f"{sid}: declares finite window span {span}ms under unbounded clock_tier {tier_name!r}"
+                )
+        else:
+            upper = max_win + (tier["max_future_skew_ms"] if is_remaining_ceiling else 0)
+            if span is None or not (min_win <= span <= upper):
+                errors.append(
+                    f"{sid}: window span {span!r}ms falls outside clock_tier {tier_name!r} "
+                    f"bounds [{min_win}, {upper}]"
+                )
+    return errors
+
+
+def _non_empty_strings(value: Any) -> bool:
+    return isinstance(value, list) and bool(value) and all(
+        isinstance(item, str) and item.strip() for item in value
+    )
+
+
+def check_protocol_time_tolerance_closure(lint: Lint) -> None:
+    document = load_json(lint, CONTRACT)
+    if not isinstance(document, dict):
+        return
+    registry = document.get(REGISTRY_KEY)
+    if not isinstance(registry, dict):
+        lint.fail(CONTRACT, f"missing {REGISTRY_KEY}")
+        return
+
+    tolerance_rows = registry.get("tolerances")
+    if not isinstance(tolerance_rows, list) or not tolerance_rows:
+        lint.fail(CONTRACT, f"{REGISTRY_KEY}.tolerances must be a non-empty list")
+        return
+    tolerances: dict[str, dict[str, Any]] = {}
+    names: set[str] = set()
+    for index, row in enumerate(tolerance_rows):
+        label = f"{REGISTRY_KEY}.tolerances[{index}]"
+        if not isinstance(row, dict) or set(row) != {
+            "tolerance_id", "name", "value", "unit"
+        }:
+            lint.fail(CONTRACT, f"{label} must have exactly tolerance_id/name/value/unit")
+            continue
+        tolerance_id = row.get("tolerance_id")
+        name = row.get("name")
+        value = row.get("value")
+        if not isinstance(tolerance_id, str) or not tolerance_id.startswith("ak.time_tolerance."):
+            lint.fail(CONTRACT, f"{label}.tolerance_id is invalid")
+            continue
+        if tolerance_id in tolerances:
+            lint.fail(CONTRACT, f"duplicate tolerance_id {tolerance_id}")
+        if not isinstance(name, str) or not name.endswith("_ms") or name in names:
+            lint.fail(CONTRACT, f"{label}.name must be a unique *_ms name")
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0 or ("ak.time_tolerance.stream_monotonic.v1" in EXPECTED_TOLERANCE_NAMES and value != (0 if name == "stream_monotonic_ms" else 30000)):
+            lint.fail(CONTRACT, f"{label}.value must use zero only for exact or inapplicable clocks")
+        if row.get("unit") != "milliseconds":
+            lint.fail(CONTRACT, f"{label}.unit must be milliseconds")
+        tolerances[tolerance_id] = row
+        if isinstance(name, str):
+            names.add(name)
+    if set(tolerances) != set(EXPECTED_TOLERANCE_NAMES):
+        lint.fail(CONTRACT, f"{REGISTRY_KEY}.tolerances must be the closed protocol set")
+    for tolerance_id, expected_name in EXPECTED_TOLERANCE_NAMES.items():
+        row = tolerances.get(tolerance_id)
+        if isinstance(row, dict) and row.get("name") != expected_name:
+            lint.fail(CONTRACT, f"{tolerance_id}.name must be {expected_name}")
+
+    windows = "ak.time_tolerance.stream_monotonic.v1" in EXPECTED_TOLERANCE_NAMES
+    valid_windows = True
+    scenario_rows = registry.get("scenarios")
+    if not isinstance(scenario_rows, list) or not scenario_rows:
+        lint.fail(CONTRACT, f"{REGISTRY_KEY}.scenarios must be a non-empty list")
+        return
+    scenarios: dict[str, dict[str, Any]] = {}
+    declared_cases: dict[str, tuple[str, str, int, bool]] = {}
+    for index, row in enumerate(scenario_rows):
+        label = f"{REGISTRY_KEY}.scenarios[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(CONTRACT, f"{label} must be an object")
+            continue
+        scenario_id = row.get("scenario_id")
+        if not isinstance(scenario_id, str) or not scenario_id.startswith("ak.time_tolerance."):
+            lint.fail(CONTRACT, f"{label}.scenario_id is invalid")
+            continue
+        if scenario_id in scenarios:
+            lint.fail(CONTRACT, f"duplicate scenario_id {scenario_id}")
+        scenarios[scenario_id] = row
+        tolerance_id = row.get("tolerance_id")
+        tolerance = tolerances.get(tolerance_id) if isinstance(tolerance_id, str) else None
+        if tolerance is None:
+            lint.fail(CONTRACT, f"{label}.tolerance_id does not resolve")
+            continue
+        direction = row.get("direction")
+        if direction not in ALLOWED_DIRECTIONS:
+            lint.fail(CONTRACT, f"{label}.direction is not a closed value")
+        if not isinstance(row.get("comparison"), str) or not row["comparison"].strip():
+            lint.fail(CONTRACT, f"{label}.comparison must be non-empty")
+        prose_bindings = row.get("prose_bindings")
+        if not _non_empty_strings(prose_bindings):
+            lint.fail(CONTRACT, f"{label}.prose_bindings must be non-empty")
+        else:
+            for binding in prose_bindings:
+                page = SPEC_ROOT / binding.split("#", 1)[0]
+                if not page.is_file() or scenario_id not in read_text(page):
+                    lint.fail(CONTRACT, f"{label} prose binding does not cite {scenario_id}: {binding}")
+        machine_bindings = row.get("machine_bindings")
+        if not isinstance(machine_bindings, list):
+            lint.fail(CONTRACT, f"{label}.machine_bindings must be a list")
+        else:
+            for binding in machine_bindings:
+                if not isinstance(binding, str) or "#" not in binding:
+                    lint.fail(CONTRACT, f"{label}.machine_bindings contains an invalid reference")
+                    continue
+                relative, fragment = binding.split("#", 1)
+                target_path = ARTIFACTS / relative
+                target_document = load_json(lint, target_path)
+                try:
+                    target = (
+                        resolve_json_pointer(target_document, f"#{fragment}")
+                        if target_document is not None
+                        else None
+                    )
+                except (KeyError, IndexError, TypeError, ValueError):
+                    target = None
+                if not isinstance(target, dict) or scenario_id not in str(target.get("description", "")):
+                    lint.fail(CONTRACT, f"{label} machine binding does not cite {scenario_id}: {binding}")
+
+        if windows:
+            valid_windows &= _validate_window(lint, row, tolerance)
+        step = (row["window"]["precision_ms"] if windows and valid_windows else 1)
+        boundary_rows = row.get("boundary_cases")
+        if not isinstance(boundary_rows, list) or (not boundary_rows and direction != "not_applicable"):
+            lint.fail(CONTRACT, f"{label}.boundary_cases must be non-empty")
+            continue
+        for case_index, case in enumerate(boundary_rows):
+            case_label = f"{label}.boundary_cases[{case_index}]"
+            if not isinstance(case, dict) or set(case) != {
+                "case_id", "boundary", "beyond_limit_ms", "accepted"
+            }:
+                lint.fail(CONTRACT, f"{case_label} has the wrong closed shape")
+                continue
+            case_id = case.get("case_id")
+            boundary = case.get("boundary")
+            beyond = case.get("beyond_limit_ms")
+            accepted = case.get("accepted")
+            if not isinstance(case_id, str) or not case_id:
+                lint.fail(CONTRACT, f"{case_label}.case_id must be non-empty")
+                continue
+            if case_id in declared_cases:
+                lint.fail(CONTRACT, f"duplicate boundary case {case_id}")
+            if boundary not in ALLOWED_BOUNDARIES:
+                lint.fail(CONTRACT, f"{case_label}.boundary is not closed")
+            if not isinstance(beyond, int) or isinstance(beyond, bool) or beyond not in {-step, 0, step}:
+                lint.fail(CONTRACT, f"{case_label}.beyond_limit_ms must be within one wire unit")
+            if not isinstance(accepted, bool) or accepted is not (isinstance(beyond, int) and beyond <= 0):
+                lint.fail(CONTRACT, f"{case_label}.accepted must be true at the limit and false beyond it")
+            if direction == "future_only" and boundary != "future":
+                lint.fail(CONTRACT, f"{case_label}: future_only admits only the future boundary")
+            declared_cases[case_id] = (scenario_id, str(boundary), (0 if direction == "not_after_cut" else int(tolerance["value"])) + (beyond if isinstance(beyond, int) else 0), bool(accepted))
+
+        expected_scenario = EXPECTED_SCENARIOS.get(scenario_id)
+        if expected_scenario is not None:
+            expected_tolerance, expected_direction, expected_boundaries = expected_scenario
+            if tolerance_id != expected_tolerance or direction != expected_direction:
+                lint.fail(CONTRACT, f"{label} changes the canonical tolerance or direction")
+            actual_boundaries = {
+                (case.get("boundary"), case.get("beyond_limit_ms"), case.get("accepted"))
+                for case in boundary_rows
+                if isinstance(case, dict)
+            }
+            if actual_boundaries != expected_boundaries or len(boundary_rows) != len(expected_boundaries):
+                lint.fail(CONTRACT, f"{label}.boundary_cases do not close the canonical edges")
+
+    if set(scenarios) != set(EXPECTED_SCENARIOS):
+        lint.fail(CONTRACT, f"{REGISTRY_KEY}.scenarios must be the closed protocol set")
+
+    for error in clock_tier_errors(registry, tolerances):
+        lint.fail(CONTRACT, error)
+
+    fixture_ref = registry.get("fixture")
+    if not isinstance(fixture_ref, str):
+        lint.fail(CONTRACT, f"{REGISTRY_KEY}.fixture must be a path")
+        return
+    fixture_path = ARTIFACTS / fixture_ref
+    fixture = load_json(lint, fixture_path)
+    if not isinstance(fixture, dict):
+        return
+    if fixture.get("source_registry") != f"registry/contract-registry.json#{REGISTRY_KEY}":
+        lint.fail(fixture_path, "source_registry does not name the canonical time-tolerance block")
+    runner = fixture.get("runner")
+    if not isinstance(runner, dict) or runner.get("entrypoint") != "ak.suite.protocol.time_tolerance.v1":
+        lint.fail(fixture_path, "time-tolerance boundary cases have no registered runner")
+    if windows and valid_windows and not lint.errors:
+        table = read_text(SPEC_ROOT / PAGE)
+        if table.count(BEGIN) != 1 or table.count(END) != 1 or render(registry) not in table:
+            lint.fail(SPEC_ROOT / PAGE, "clock table drift: run python -m tools.generators.protocol_time")
+        if fixture.get("window_cases") != window_cases(registry):
+            lint.fail(fixture_path, "clock window boundaries do not match the registry")
+    cases = fixture.get("cases")
+    if not isinstance(cases, list):
+        lint.fail(fixture_path, "cases must be a list")
+        return
+    seen_cases: set[str] = set()
+    for index, case in enumerate(cases):
+        label = f"cases[{index}]"
+        if not isinstance(case, dict):
+            lint.fail(fixture_path, f"{label} must be an object")
+            continue
+        case_id = case.get("case_id")
+        if not isinstance(case_id, str) or case_id not in declared_cases:
+            lint.fail(fixture_path, f"{label}.case_id is not declared by the registry")
+            continue
+        if case_id in seen_cases:
+            lint.fail(fixture_path, f"duplicate case_id {case_id}")
+        seen_cases.add(case_id)
+        scenario_id, boundary, limit, accepted = declared_cases[case_id]
+        expected_offset = limit
+        if boundary == "past":
+            expected_offset = -expected_offset
+        if case.get("scenario_id") != scenario_id or case.get("boundary") != boundary:
+            lint.fail(fixture_path, f"{label} does not project its declared scenario/boundary")
+        if case.get("offset_ms") != expected_offset:
+            lint.fail(fixture_path, f"{label}.offset_ms does not project the registered limit")
+        expected = case.get("expected")
+        if expected != {"accepted": accepted}:
+            lint.fail(fixture_path, f"{label}.expected does not project the boundary verdict")
+    missing = set(declared_cases) - seen_cases
+    if missing:
+        lint.fail(fixture_path, f"missing conjunctive boundary cases: {sorted(missing)}")
+
+
+__all__ = ["check_protocol_time_tolerance_closure", "clock_tier_errors"]
+
+
+# --- Consolidated from typed_current_key_derivations.py ---
+"""Close family-specific typed-current composite-key derivations.
+
+The selector contract keeps ``state_selector.kind = composite`` as a closed, ordered
+family descriptor while forbidding the old generic ``composite_subject`` API.
+This gate pins the registered active families, their generated API metadata,
+their selector sources and their domain-separated KATs.  The digest is only a
+row locator; it has no authority semantics.
+"""
+
+
+import base64
+import hashlib
+import json
+from typing import Any
+
+from tools.generators.lib.reference_json import jcs_text as _jcs
+
+from .core import ARTIFACTS, Lint, load_contract_json as load_json
+from .proof_context_schemas import EVENT_KIND_REGISTRY
+
+
+_ALGORITHM_PROFILE = {
+    "id": "ak.typed_current_key.sha256_domain_lf_jcs_array.v1",
+    "preimage": "UTF8(domain) || 0x0A || RFC8785_JCS(normalized_components)",
+    "output": "base64url_nopad(SHA-256(preimage))",
+    "role": "opaque_current_row_locator",
+    "public_generic_api": False,
+    "authority_semantics": "none",
+}
+
+_ROW_KEYS = {
+    "derivation_id",
+    "state_family",
+    "api_name",
+    "parameters",
+    "domain",
+    "components",
+    "kat",
+}
+_KAT_KEYS = {
+    "arguments",
+    "normalized_components",
+    "preimage_utf8",
+    "expected_output",
+    "negative_cases",
+}
+
+
+def _derive(domain: str, components: list[Any]) -> tuple[str, str]:
+    preimage = f"{domain}\n{_jcs(components)}"
+    digest = hashlib.sha256(preimage.encode("utf-8")).digest()
+    return preimage, base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+
+def _selector_component(component: Any) -> tuple[str | None, str | None]:
+    if isinstance(component, str):
+        return "wire_scalar", component
+    if isinstance(component, dict) and component.get("kind") == "canonical_json":
+        field = component.get("field")
+        return "rfc8785_jcs_value", field if isinstance(field, str) else None
+    return None, None
+
+
+def _fail(lint: Lint, message: str) -> None:
+    lint.fail(EVENT_KIND_REGISTRY, f"typed_current_key_derivations {message}")
+
+
+def _registered_families(lint: Lint) -> tuple[dict[str, Any], Any]:
+    """Read API metadata from its canonical contract, independently of codegen."""
+    document = load_json(lint, ARTIFACTS / "registry/contract-registry.json")
+    try:
+        contract = document["event_kind_registry"]["typed_current_key_derivations"]
+        families = {}
+        for row in contract["families"]:
+            family = row["state_family"]
+            if family in families:
+                raise ValueError("duplicate family")
+            families[family] = {
+                "state_family": family,
+                "derivation_id": row["derivation_id"],
+                "api_name": row["api_name"],
+                "parameters": [(p["name"], p["value_shape"]) for p in row["parameters"]],
+                "components": [
+                    (c["parameter"], c["normalization"], set(c["registry_sources"]))
+                    for c in row["components"]
+                ],
+            }
+        return families, contract["coverage_audit"]
+    except (KeyError, TypeError, ValueError):
+        _fail(lint, "canonical family metadata is malformed")
+        return {}, None
+
+
+def _check_family_row(lint: Lint, row: Any, expected: dict[str, Any]) -> None:
+    family = expected["state_family"]
+    if not isinstance(row, dict):
+        _fail(lint, f"family {family!r} must be an object")
+        return
+    if set(row) != _ROW_KEYS:
+        _fail(lint, f"family {family!r} members must be exactly {sorted(_ROW_KEYS)}")
+
+    for member in ("derivation_id", "api_name"):
+        if row.get(member) != expected[member]:
+            _fail(lint, f"family {family!r}.{member} must be {expected[member]!r}")
+    if row.get("domain") != expected["derivation_id"]:
+        _fail(lint, f"family {family!r}.domain must equal its derivation_id")
+    api_name = row.get("api_name")
+    if not isinstance(api_name, str) or "composite_subject" in api_name:
+        _fail(lint, f"family {family!r} must expose only its family-specific typed API")
+
+    expected_parameters = [
+        {"name": name, "value_shape": parameter_type}
+        for name, parameter_type in expected["parameters"]
+    ]
+    if row.get("parameters") != expected_parameters:
+        _fail(lint, f"family {family!r}.parameters drifted from the closed typed signature")
+
+    components = row.get("components")
+    if not isinstance(components, list) or len(components) != len(expected["components"]):
+        _fail(lint, f"family {family!r}.components has the wrong arity")
+    else:
+        for index, (component, (parameter, normalization, sources)) in enumerate(
+            zip(components, expected["components"])
+        ):
+            wanted = {
+                "parameter": parameter,
+                "normalization": normalization,
+                "registry_sources": sorted(sources),
+            }
+            if component != wanted:
+                _fail(lint, f"family {family!r}.components[{index}] drifted from {wanted!r}")
+
+    kat = row.get("kat")
+    if not isinstance(kat, dict):
+        _fail(lint, f"family {family!r}.kat must be an object")
+        return
+    if set(kat) != _KAT_KEYS:
+        _fail(lint, f"family {family!r}.kat members must be exactly {sorted(_KAT_KEYS)}")
+    arguments = kat.get("arguments")
+    if not isinstance(arguments, dict):
+        _fail(lint, f"family {family!r}.kat.arguments must be an object")
+        return
+    parameter_names = [name for name, _ in expected["parameters"]]
+    if list(arguments) != parameter_names:
+        _fail(lint, f"family {family!r}.kat.arguments must follow the typed parameter order")
+        return
+    values = [arguments[name] for name in parameter_names]
+    for value, (_, parameter_type) in zip(values, expected["parameters"]):
+        if parameter_type in {"ActorId", "AccountId", "RealmActorId", "ScopeRef"} and not isinstance(value, dict):
+            _fail(lint, f"family {family!r} {parameter_type} KAT argument must be an object")
+        elif parameter_type not in {"ActorId", "AccountId", "RealmActorId", "ScopeRef"} and not isinstance(value, str):
+            _fail(lint, f"family {family!r} {parameter_type} KAT argument must be a string")
+    if kat.get("normalized_components") != values:
+        _fail(lint, f"family {family!r}.kat normalized components must preserve typed arguments")
+
+    domain = row.get("domain")
+    if not isinstance(domain, str):
+        return
+    try:
+        preimage, output = _derive(domain, values)
+    except (ValueError, TypeError) as error:
+        _fail(lint, f"family {family!r}.kat input is outside the reference JSON subset: {error}")
+        return
+    if kat.get("preimage_utf8") != preimage:
+        _fail(lint, f"family {family!r}.kat.preimage_utf8 does not recompute")
+    if kat.get("expected_output") != output:
+        _fail(lint, f"family {family!r}.kat.expected_output does not recompute")
+
+    negatives = kat.get("negative_cases")
+    required_negatives = {"reordered_components", "wrong_family_domain", "extra_component", "type_mismatch"}
+    if not isinstance(negatives, dict) or set(negatives) != required_negatives:
+        _fail(lint, f"family {family!r}.kat.negative_cases is not the closed mutation set")
+        return
+    if negatives.get("extra_component") != {"disposition": "reject_before_hash"}:
+        _fail(lint, f"family {family!r} must reject an extra component before hashing")
+    if negatives.get("type_mismatch") != {"disposition": "reject_before_hash"}:
+        _fail(lint, f"family {family!r} must reject a typed-parameter mismatch before hashing")
+
+    reordered = negatives.get("reordered_components")
+    if len(values) == 1:
+        if reordered != {"disposition": "not_applicable_single_component"}:
+            _fail(lint, f"family {family!r} must mark reorder inapplicable at arity one")
+    else:
+        _, reordered_output = _derive(domain, list(reversed(values)))
+        if reordered != {"expected_output": reordered_output} or reordered_output == output:
+            _fail(lint, f"family {family!r} reordered-component KAT does not diverge")
+
+    wrong_domain = negatives.get("wrong_family_domain")
+    if not isinstance(wrong_domain, dict) or set(wrong_domain) != {"domain", "expected_output"}:
+        _fail(lint, f"family {family!r} wrong-family-domain KAT must be closed")
+    else:
+        mutation_domain = wrong_domain.get("domain")
+        if not isinstance(mutation_domain, str) or mutation_domain == domain:
+            _fail(lint, f"family {family!r} wrong-family-domain mutation must change domain")
+        else:
+            try:
+                _, mutation_output = _derive(mutation_domain, values)
+            except (ValueError, TypeError) as error:
+                _fail(lint, f"family {family!r} wrong-family-domain input is invalid: {error}")
+                return
+            if wrong_domain.get("expected_output") != mutation_output or mutation_output == output:
+                _fail(lint, f"family {family!r} wrong-family-domain KAT does not diverge")
+
+
+def _check_selector_alignment(
+    lint: Lint, registry: dict[str, Any], rows_by_family: dict[str, Any], families: dict[str, Any]
+) -> None:
+    seen: dict[str, list[set[str]]] = {
+        family: [set() for _ in expected["components"]]
+        for family, expected in families.items()
+    }
+    live_count = {family: 0 for family in families}
+
+    for event in registry.get("event_kinds") or ():
+        if not isinstance(event, dict):
+            continue
+        for write in event.get("state_writes") or ():
+            if not isinstance(write, dict):
+                continue
+            family = write.get("state_family")
+            selector = write.get("state_selector")
+            if family not in families:
+                continue
+            live_count[family] += 1
+            components = selector.get("components") if isinstance(selector, dict) else None
+            if not isinstance(selector, dict) or selector.get("kind") != "composite":
+                _fail(lint, f"active family {family!r} must use its registered composite descriptor")
+                continue
+            expected_components = families[family]["components"]
+            if not isinstance(components, list) or len(components) != len(expected_components):
+                _fail(lint, f"active family {family!r} selector arity disagrees with its derivation")
+                continue
+            for index, (component, (_, normalization, allowed_sources)) in enumerate(
+                zip(components, expected_components)
+            ):
+                actual_normalization, source = _selector_component(component)
+                if actual_normalization != normalization or source not in allowed_sources:
+                    _fail(
+                        lint,
+                        f"active family {family!r} selector component {index} is not registered",
+                    )
+                elif source is not None:
+                    seen[family][index].add(source)
+
+    for family, expected in families.items():
+        if live_count[family] == 0:
+            _fail(lint, f"registered family {family!r} has no active selector")
+        for index, (_, _, sources) in enumerate(expected["components"]):
+            if seen[family][index] != sources:
+                _fail(lint, f"family {family!r} component {index} source coverage drifted")
+        if family not in rows_by_family:
+            _fail(lint, f"active family {family!r} has no typed derivation row")
+
+
+def _check_typed_current_key_derivations(lint: Lint, registry: Any) -> None:
+    if not isinstance(registry, dict):
+        _fail(lint, "registry must be an object")
+        return
+    contract = registry.get("typed_current_key_derivations")
+    if not isinstance(contract, dict) or set(contract) != {
+        "algorithm_profile",
+        "coverage_audit",
+        "families",
+    }:
+        _fail(lint, "must contain exactly algorithm_profile, coverage_audit, and families")
+        return
+    if contract.get("algorithm_profile") != _ALGORITHM_PROFILE:
+        _fail(lint, "algorithm_profile drifted from the locator-only domain-separated profile")
+
+    families, expected_audit = _registered_families(lint)
+    if contract.get("coverage_audit") != expected_audit:
+        _fail(lint, "coverage_audit must match the canonical contract")
+
+    rows = contract.get("families")
+    if not isinstance(rows, list):
+        _fail(lint, "families must be an array")
+        return
+    rows_by_family: dict[str, Any] = {}
+    for row in rows:
+        family = row.get("state_family") if isinstance(row, dict) else None
+        if not isinstance(family, str) or family not in families or family in rows_by_family:
+            _fail(lint, f"families contains unknown or duplicate state_family {family!r}")
+            continue
+        rows_by_family[family] = row
+        expected = dict(families[family])
+        expected["state_family"] = family
+        _check_family_row(lint, row, expected)
+    if set(rows_by_family) != set(families):
+        _fail(lint, f"families must be exactly {sorted(families)}")
+    if "composite_subject" in json.dumps(contract, ensure_ascii=False):
+        _fail(lint, "must not publish the retired generic composite_subject name")
+    _check_selector_alignment(lint, registry, rows_by_family, families)
+
+
+def check_typed_current_key_derivations(lint: Lint) -> None:
+    """Validate generated event-kind metadata, KATs and live selector alignment."""
+
+    _check_typed_current_key_derivations(lint, load_json(lint, EVENT_KIND_REGISTRY))

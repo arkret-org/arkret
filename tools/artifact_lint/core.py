@@ -1026,7 +1026,7 @@ def markdown_heading_slug(heading: str) -> str:
     Strips markdown decoration (bold, code, links), keeps visible text, drops
     punctuation except hyphen/underscore, and replaces each whitespace char with
     a hyphen without collapsing runs. This mirrors Astro Starlight's default
-    renderer; collapsing would break anchors like "查询 / 回填" where " / "
+    renderer; collapsing would break anchors like "query / backfill" where " / "
     becomes "--".
     """
     text = heading
@@ -1106,15 +1106,31 @@ def load_json(lint: Lint, path: Path) -> Any:
         return None
 
 
-def schema_assertions(node: Any) -> Any:
-    """View schema assertions independently of separately checked naming metadata.
+NAMING_SCHEMA_ANNOTATIONS = frozenset(
+    {
+        "x-arkret-name-role",
+        "x-arkret-member-role",
+        "x-arkret-value-ownership",
+        "x-arkret-value-source",
+        "x-arkret-slug-entity",
+        "x-arkret-collection-role",
+        "x-arkret-pagination",
+        "x-arkret-identifier-category",
+        "x-arkret-identifier-role",
+        "x-arkret-evidence",
+        "x-arkret-did-boundary",
+    }
+)
 
-    Only the three naming-audit annotations are omitted. Every validation,
-    canonicalization, signature, presence and other extension keyword remains.
-    """
-    annotations = {"x-arkret-name-role", "x-arkret-member-role", "x-arkret-value-ownership", "x-arkret-value-source"}
+
+def schema_assertions(node: Any) -> Any:
+    """View schema assertions independently of separately checked naming metadata."""
     if isinstance(node, dict):
-        return {key:schema_assertions(value) for key,value in node.items() if key not in annotations}
+        return {
+            key: schema_assertions(value)
+            for key, value in node.items()
+            if key not in NAMING_SCHEMA_ANNOTATIONS
+        }
     if isinstance(node, list):
         return [schema_assertions(value) for value in node]
     return node

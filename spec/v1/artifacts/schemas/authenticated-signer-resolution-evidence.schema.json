@@ -73,7 +73,14 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "service_signer_evidence": {
       "allOf": [
@@ -87,7 +94,14 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "agent_signer_evidence": {
       "allOf": [
@@ -101,7 +115,21 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     }
+  },
+  "x-arkret-evidence": {
+    "kind": "polymorphic_container",
+    "material_families": [
+      "proof",
+      "attestation"
+    ]
   }
 }

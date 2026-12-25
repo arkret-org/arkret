@@ -44,7 +44,7 @@
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "schemas/account-device-signer-evidence.schema.json",
-        "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+        "normative_ref": "zh/crypto-media/device-key-directory.md#12-设备验签公钥目录normative"
       }
     },
     {
@@ -610,7 +610,7 @@
       "consumer_binding": {
         "kind": "standalone_schema_alias",
         "selector": "schemas/endpoint-auth-bundle.schema.json",
-        "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+        "normative_ref": "zh/crypto-media/device-key-directory.md#12-设备验签公钥目录normative"
       }
     },
     {
@@ -680,7 +680,7 @@
       "schema": "ak.schema.high_risk_authority_proof.v1",
       "file": "schemas/high-risk-authority-proof.schema.json",
       "status": "active",
-      "description": "Shared high-risk authority proof family (recovery_unlock / device_quorum / trusted_recovery_service) over an operation's canonical transcript, each branch reusing the common detached-JWS leaf. First consumer: active-series key backup tail deletion (key-management.md §7.8)."
+      "description": "Shared high-risk authority proof family (recovery_unlock / device_quorum / trusted_recovery_service) over an operation's canonical transcript, each branch reusing the common detached-JWS leaf. First consumer: active-series key backup tail deletion (key-backup.md §1.8)."
     },
     {
       "schema": "ak.schema.holder_quarantine.v1",
@@ -806,7 +806,7 @@
       "consumer_binding": {
         "kind": "dynamic_schema_ref",
         "selector": "decrypted ak.schema.key_backup.v1 plaintext schema",
-        "normative_ref": "zh/identity/key-management.md"
+        "normative_ref": "zh/identity/key-backup.md"
       }
     },
     {
@@ -1377,7 +1377,7 @@
       "schema": "ak.schema.recovery_receipt.v1",
       "file": "schemas/recovery-receipt.schema.json",
       "status": "active",
-      "description": "Signed completion receipt for a principal recovery strand. Bound to recovery_session_id used by every proof, backup unlock, and MLS Welcome replay during the recovery. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14."
+      "description": "Signed completion receipt for a principal recovery strand. Bound to recovery_session_id used by every proof, backup unlock, and MLS Welcome replay during the recovery. See identity/security-transactions.md §2 and crypto-media/device-trust-and-recovery.md §5."
     },
     {
       "schema": "ak.schema.recovery_scope_cleanup_request_body.v1",
@@ -1411,7 +1411,7 @@
       "schema": "ak.schema.recovery_session.v1",
       "file": "schemas/recovery-session.schema.json",
       "status": "active",
-      "description": "Wire contract for the device recovery session state machine, including create/get session shape, proof submit request and response helpers, the closed publication-authority snapshot, and did_root plus generic recovery proof transcripts. Session completion is owned exclusively by the bound RecoveryTransaction terminal commit. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14."
+      "description": "Wire contract for the device recovery session state machine, including create/get session shape, proof submit request and response helpers, the closed publication-authority snapshot, and did_root plus generic recovery proof transcripts. Session completion is owned exclusively by the bound RecoveryTransaction terminal commit. See identity/security-transactions.md §2 and crypto-media/device-trust-and-recovery.md §5."
     },
     {
       "schema": "ak.schema.registration_did_evidence.v1",

@@ -347,7 +347,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "locators",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "keyset",
+        "handle_purpose": "Continue strictly after the last expires_at and locator_id with current eligibility checks.",
+        "frozen_scope": "Exact AccountId, device, issuing session, operation, filter and exclusive sort boundary. No frozen result set.",
+        "ack_mechanism": "none",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     }
   }
 }

@@ -429,7 +429,7 @@ self 的 `target` 与 peer 的顶层来源一致。无邀请、定向邀请、�
 `preview.realm_id` 都等于请求的 `target.realm_id` 后才展示；MUST NOT 直连来源 Station、MUST NOT 选择转发候选，
 也 MUST NOT 把预览当作 membership 或加入承诺。prepare 成功只返回 `request_id`、`authority_bundle` 与 `mls_activated`。仅当同账号、同目标、同治理任期的有效 self preview 足以确定全部签前条件且确认语义未变时可跳过 prepare，例如首次直接加入、首次敲门或非 knock_restricted 下首次接受邀请。若须确认 knock_restricted 下的敲门仍然有效，应调用 prepare。即使 MLS 已激活，敲门也不触发入群恢复门。仅 self/events 的 member join、knock、定向接受与链接接受可附 authority_locator_hints；H 只用它寻址，转发与复制前必须剥离。
 
-普通已激活 MLS 的直接入群先过[恢复前置门](../identity/key-management.md)，本人一次确认，先签完整成员 Event 再签绑定原件摘要及当前端点的单次 mls_join_keypackage_grant，一并提交。knock 不得带许可。误带格式合法的许可时，传输层仍能解析以便执行下述准入判定，绝不分配领包槽。H 耐久绑定原件与幂等身份，跨站转发保留 `event_submission.mls_join_keypackage_grant`。获胜复制仅给本人归属站另携 `join_grant`。无论是否预检，G 在最终流写锁内先重核可见性、来源凭据、成员前态、自动 gate、授权与额度，再核当前加密状态及许可，之后才可对缺许可返回 409 failed_precondition / mls_join_grant_required，对未激活或敲门误带许可返回 mls_join_grant_not_applicable，均零写、零扣额。明升密后须重过恢复门、显式确认并另签。有效许可与 J、使用索引及复制意图同交。正式加入 Event 经 self Event submit
+普通已激活 MLS 的直接入群先过[恢复前置门](../identity/key-backup.md#111-加密-realm-创建--加入前的-recovery-前置门normative)，本人一次确认，先签完整成员 Event 再签绑定原件摘要及当前端点的单次 mls_join_keypackage_grant，一并提交。knock 不得带许可。误带格式合法的许可时，传输层仍能解析以便执行下述准入判定，绝不分配领包槽。H 耐久绑定原件与幂等身份，跨站转发保留 `event_submission.mls_join_keypackage_grant`。获胜复制仅给本人归属站另携 `join_grant`。无论是否预检，G 在最终流写锁内先重核可见性、来源凭据、成员前态、自动 gate、授权与额度，再核当前加密状态及许可，之后才可对缺许可返回 409 failed_precondition / mls_join_grant_required，对未激活或敲门误带许可返回 mls_join_grant_not_applicable，均零写、零扣额。明升密后须重过恢复门、显式确认并另签。有效许可与 J、使用索引及复制意图同交。正式加入 Event 经 self Event submit
 按 [`authority-commit-log.md` §4](./authority-commit-log.md) 同步取得治理结果；结果不确定时以相同 Event bytes 精确重试，
 协议不另设加入申请状态读取面。
 邀请本身不保证存在名称或头像；`display_name` 等只是策略许可后的展示信息。

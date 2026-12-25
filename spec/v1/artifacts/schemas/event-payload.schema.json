@@ -46,7 +46,8 @@
           "$ref": "./account-data-encrypted-value.schema.json"
         },
         "tombstone": {
-          "const": true
+          "const": true,
+          "x-arkret-member-role": "boolean_fact"
         },
         "expected_server_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
@@ -398,7 +399,7 @@
         },
         "expected_status": {
           "type": "string",
-          "description": "Controller lifecycle intent at deactivation time. Generic Agent status has only lifecycle, readiness and presence; pairing-poll runtime_state is operation-local and never appears here (key-management.md §3.6.1).",
+          "description": "Controller lifecycle intent at deactivation time. Generic Agent status has only lifecycle, readiness and presence; pairing-poll runtime_state is operation-local and never appears here (agent-key-lifecycle.md §1.1).",
           "enum": [
             "active",
             "paused"
@@ -477,7 +478,9 @@
         {
           "pattern": "^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\s\\S])"
         }
-      ]
+      ],
+      "x-arkret-identifier-category": "local_correlation_handle",
+      "x-arkret-identifier-role": "key_selector"
     },
     "agent_key_revoke_payload": {
       "type": "object",
@@ -590,7 +593,8 @@
                     "$ref": "./common-ids.schema.json#/$defs/actor_id"
                   }
                 ],
-                "description": "An exact target within this ceiling. The actor kind uses the complete structured ActorId; other resource kinds retain their own object-reference rules."
+                "description": "An exact target within this ceiling. The actor kind uses the complete structured ActorId; other resource kinds retain their own object-reference rules.",
+                "x-arkret-identifier-role": "polymorphic_reference"
               },
               "schema_ref": {
                 "$ref": "#/$defs/non_empty_string"
@@ -1318,7 +1322,8 @@
         "recording_id": {
           "type": "string",
           "pattern": "^[A-Za-z0-9._-]{1,128}$",
-          "description": "Stable opaque recording / transcript lifecycle handle. Canonical byte-for-byte; receivers MUST NOT normalize (case-fold, NFC/NFKC, trim, re-encode) because it is a cross-implementation key-derivation input."
+          "description": "Stable opaque recording / transcript lifecycle handle. Canonical byte-for-byte; receivers MUST NOT normalize (case-fold, NFC/NFKC, trim, re-encode) because it is a cross-implementation key-derivation input.",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "capture_producer": {
           "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer"
@@ -1340,7 +1345,8 @@
         },
         "visible_notice": {
           "const": true,
-          "description": "Asserts the initiating client will display the capture-in-progress notice to all participants."
+          "description": "Asserts the initiating client will display the capture-in-progress notice to all participants.",
+          "x-arkret-member-role": "boolean_fact"
         },
         "capture_metadata": {
           "type": "object",
@@ -1612,7 +1618,8 @@
           "properties": {
             "recording_id": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+              "pattern": "^[A-Za-z0-9._-]{1,128}$",
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "from": {
               "type": "string",
@@ -1806,7 +1813,8 @@
           "properties": {
             "recording_id": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9._-]{1,128}$"
+              "pattern": "^[A-Za-z0-9._-]{1,128}$",
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "from": {
               "type": "string",
@@ -2035,7 +2043,8 @@
                   "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
                 },
                 "end_if_empty": {
-                  "const": true
+                  "const": true,
+                  "x-arkret-member-role": "boolean_fact"
                 }
               },
               "additionalProperties": false
@@ -2166,7 +2175,8 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 128,
-                  "pattern": "^(?!ak:)[A-Za-z0-9._~-]{1,128}$"
+                  "pattern": "^(?!ak:)[A-Za-z0-9._~-]{1,128}$",
+                  "x-arkret-identifier-category": "external_system_identifier"
                 },
                 "media": {
                   "enum": [
@@ -3468,7 +3478,8 @@
           "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "revoked_by": {
-          "$ref": "#/$defs/device_or_principal_ref"
+          "$ref": "#/$defs/device_or_principal_ref",
+          "x-arkret-identifier-role": "polymorphic_reference"
         },
         "revoked_at": {
           "$ref": "#/$defs/timestamp"
@@ -4002,7 +4013,8 @@
                   "const": "challenge_response"
                 },
                 "provider_did": {
-                  "$ref": "./common-ids.schema.json#/$defs/did"
+                  "$ref": "./common-ids.schema.json#/$defs/did",
+                  "x-arkret-did-boundary": "resolution_or_did_document"
                 },
                 "challenge_kinds": {
                   "type": "array",
@@ -5837,7 +5849,8 @@
       ],
       "properties": {
         "tombstone": {
-          "const": true
+          "const": true,
+          "x-arkret-member-role": "boolean_fact"
         }
       },
       "additionalProperties": false
@@ -6559,7 +6572,8 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-name-role": "domain_value"
     },
     "rsvp_entry": {
       "type": "object",
@@ -6632,7 +6646,8 @@
           "description": "Optional responder comment. An empty response is expressed by omitting the field, never by an empty string."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-name-role": "domain_value"
     },
     "rsvp_set_payload": {
       "type": "object",
@@ -8027,7 +8042,7 @@
     },
     "applet_managed_device_scope": {
       "type": "object",
-      "description": "One exact scope/action pair of a managed Device authorization. Only Realm is supported; no ancestor, Sidecar, wildcard or cross-entry action inheritance. Actions MUST be registered CapabilityActionId values, sorted in UTF-8 byte order and unique. See device-lifecycle section 16.1.",
+      "description": "One exact scope/action pair of a managed Device authorization. Only Realm is supported; no ancestor, Sidecar, wildcard or cross-entry action inheritance. Actions MUST be registered CapabilityActionId values, sorted in UTF-8 byte order and unique. See device-key-directory section 3.1.",
       "required": [
         "effective_scope",
         "actions"

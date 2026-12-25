@@ -24,7 +24,33 @@ import string
 from urllib.parse import unquote, urlsplit, urljoin, urldefrag
 from typing import Any, Callable, Iterator, NamedTuple
 
-FORBIDDEN_BOOLEAN_PREFIXES = ("allow_", "require_", "requires_", "deny_", "force_")
+FORBIDDEN_BOOLEAN_PREFIXES = (
+    "allow_",
+    "require_",
+    "requires_",
+    "deny_",
+    "force_",
+    "no_",
+    "disallow_",
+    "can_",
+    "must_",
+    "should_",
+    "enable_",
+    "disable_",
+)
+FORBIDDEN_BOOLEAN_ADJECTIVES = frozenset(
+    {
+        "exportable",
+        "deletable",
+        "shareable",
+        "modifiable",
+        "updatable",
+        "creatable",
+        "removable",
+        "assignable",
+        "invitable",
+    }
+)
 FORBIDDEN_SET_PREFIXES = ("permitted_", "forbidden_", "blocked_", "banned_")
 FORBIDDEN_REASON_CODE_NAMES = frozenset({"failure_code", "rejection_code"})
 FORBIDDEN_SYMBOLIC_LITERALS = frozenset(
@@ -491,9 +517,11 @@ def schema_shape_has_type(
 def nc_bool_001(candidate: str) -> bool:
     """R1: permission booleans end _allowed, obligation booleans end _required."""
 
-    if candidate in {"required", "allowed"} or candidate.startswith(FORBIDDEN_BOOLEAN_PREFIXES):
-        return True
-    return bool(re.match(r"(?:no|disallow)_", candidate))
+    return (
+        candidate in {"required", "allowed"}
+        or candidate in FORBIDDEN_BOOLEAN_ADJECTIVES
+        or candidate.startswith(FORBIDDEN_BOOLEAN_PREFIXES)
+    )
 
 
 def nc_count_001(candidate: str) -> bool:
@@ -627,9 +655,8 @@ def nc_evidence_001(candidate: str) -> bool:
     """R6: `evidence` names a polymorphic container over >= 2 material families.
 
     Singular-material names such as ``single_signature_evidence`` are rejected
-    here; the per-occurrence adjudication itself lives in
-    ``evidence-material-audit.json`` because it needs the material inventory,
-    not just the token.
+    here; per-definition material family adjudication uses inline
+    ``x-arkret-evidence`` metadata on the owning JSON Schema nodes.
     """
 
     if not candidate.endswith(("_evidence", "evidence")):

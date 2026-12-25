@@ -58,11 +58,11 @@ PCR history（不调用 peer 设备目录、不要求 `producer_device_evidence`
    `producer_signer_fact_digest` 与原 Event Ed；仅治理签名和 proof 自身一致不能替代该检查。旧原件缺原
    digest／fact 时保持 Unavailable，不从当前目录、snapshot 或新签名补材。
 
-producer 设备的授权由接纳它的治理 Station 负责（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)），
+producer 设备的授权由接纳它的治理 Station 负责（[`../crypto-media/device-key-directory.md` §1.2.2](../crypto-media/device-key-directory.md#122-真实-account-device-producer-解析normative)），
 其 `StreamCommit` 即是对这次授权判定与所选原 fact 的签名承诺。producer 恰为本站托管账号时，接收方也 MUST
 使用原不可变历史事实，不能以今天的 PCR `device_authorization`／`device_generation` 改写它；
 native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 的 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 在归属站私有冻结设备事实，不进入普通协作 Realm 的站际 signer fact 披露。
-排序信任边界见 `ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`。对人类和自有 Agent，authority_forward 和 committed_replication 必须按[端点授权](../crypto-media/device-lifecycle.md)交付原件。G 在准入前、非治理站在写入前和客户端在消费前必须独立复算原 fact 摘要、验用户授权链并使用导出公钥验证原 Event.producer_proof。对 G 的信任仅覆盖提交和排序。原 H 转发材料不外发不免除此义务。任何缺证或公钥不一致均不得安装、提交或推进游标。
+排序信任边界见 `ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`。对人类和自有 Agent，authority_forward 和 committed_replication 必须按[端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)交付原件。G 在准入前、非治理站在写入前和客户端在消费前必须独立复算原 fact 摘要、验用户授权链并使用导出公钥验证原 Event.producer_proof。对 G 的信任仅覆盖提交和排序。原 H 转发材料不外发不免除此义务。任何缺证或公钥不一致均不得安装、提交或推进游标。
 
 消费 Station 可以投影和缓存 current state，但不能用本地重放产生另一种 accepted 判决。
 
@@ -127,7 +127,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `authority_forward` 是首次准入到治理 Station 的路径：若原 `EventAdmissionSubmission` 带
 `approval_signatures[]`，转发时 MUST 保留该证据供治理 Station 验证；成员站的
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
-普通 Collaboration Realm 已激活 MLS 时，Human 直接加入须由本人先签成员 Event，再绑定原签摘要、端点与有效期签一次分配的 `mls_join_keypackage_grant`。H 耐久绑定原件与幂等身份后向 G 转发，原 `event_submission.mls_join_keypackage_grant` 纳入 `forward_body_digest`。敲门不携许可。`authority_locator_hints` 仅用于 self 寻址，转发及复制均禁带。G 锁内复核后同事务接纳 J、冻结许可、使用索引与复制意图。仅目标 H 的复制项另携获胜 `join_grant`。H 核对原许可并持久保存 J 后才开放单次槽，提交者凭已验 J 与精确目标领包，无需本人私件。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
+普通 Collaboration Realm 已激活 MLS 时，Human 直接加入须由本人先签成员 Event，再绑定原签摘要、端点与有效期签一次分配的 `mls_join_keypackage_grant`。H 耐久绑定原件与幂等身份后向 G 转发，原 `event_submission.mls_join_keypackage_grant` 纳入 `forward_body_digest`。敲门不携许可。`authority_locator_hints` 仅用于 self 寻址，转发及复制均禁带。G 锁内复核后同事务接纳 J、冻结许可、使用索引与复制意图。仅目标 H 的复制项另携获胜 `join_grant`。H 核对原许可并持久保存 J 后才开放单次槽，提交者凭已验 J 与精确目标领包，无需本人私件。H 收到已获胜 Add 的复制按 mls-keypackage-claim §1.2.5 核准入时刻与原绑定，端点离线不阻止入队。
 
 
 转发`ak.mls.genesis`的event_submission或`ak.mls.commit`的mls_submission时，`authority_forward`另必携
@@ -145,12 +145,12 @@ MUST NOT 携带；同站接纳读取本地 PCR，不携带证据。forwarding St
 治理 Station 在首次写入前核对已认证 `Source-Service-ID` 与实际 producer 的账号站一致，从本请求的 `producer_service_resolution` 验证原站历史及活性签名，独立验证用户授权链、原授权窗口、活性时限、撤权与世代围栏，核对事件授权坐标、目标、转发摘要及 producer／proof fragment／签名 key 的逐字
 绑定；任一失败零写入。exact 重复的 Event 先返回原 outcome 再检查证据时效；完整 evidence 与 ref 在接纳事务内
 持久化，仅供审计，历史 replay 以 `StreamCommit` 与治理权威链为准。origin 逐原签 pair 验每个实际 scope／action；governor 独立核真实 managed provenance 与当前业务门，不能从 Applet 标签或裸 fact 推导授权。一般目录／current-query 与最小历史 fact 的披露合同不扩大。完整规则与错误码见
-[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)，正负例由
+[`../crypto-media/device-key-directory.md` §1.2.2](../crypto-media/device-key-directory.md#122-真实-account-device-producer-解析normative)，正负例由
 [`ak.vector.federation.authority_forward_producer_device_evidence.v1`](../../artifacts/registry/vector-registry.json) 固定。
 
 **通话超时边界**：通话自动超时仅以当前治理 Station 的原生接纳路径签署与落账；authority_forward 不为指派媒体服务承载这类首次接纳。peer 只按既有规则复制获准的原件、Commit 与历史签名事实。当前媒体指派、HTTP 签名或历史查询结果不能授予该写入权。
 
-Owner-transfer 的独立 successor 不借 primary producer 来源：仅该 kind 的 authority_forward 单 Event 另必携 `successor_device_evidence`。原作者 OwnStation 通过既有 peer keys lookup 的有限 `realm_owner_transfer_acceptance` purpose 取得 C 原签 intent-bound 当前观察，G 按 [device-lifecycle §8.2.1](../crypto-media/device-lifecycle.md#821-跨站-peer-设备目录查询normative) 独立核完整来源与最后接纳 deadline。fresh sibling 排除稳定业务 digest，HTTP 完整 body 仍全部认证；原 B proof／A Event 不变、accepted 原件／私有 C 证据不可覆盖。C 不是外层作者，现 actual-producer historical fact/query 不被扩充为 B key 查询。
+Owner-transfer 的独立 successor 不借 primary producer 来源：仅该 kind 的 authority_forward 单 Event 另必携 `successor_device_evidence`。原作者 OwnStation 通过既有 peer keys lookup 的有限 `realm_owner_transfer_acceptance` purpose 取得 C 原签 intent-bound 当前观察，G 按 [`device-key-directory.md` §1.2.1](../crypto-media/device-key-directory.md#121-跨站-peer-设备目录查询normative) 独立核完整来源与最后接纳 deadline。fresh sibling 排除稳定业务 digest，HTTP 完整 body 仍全部认证；原 B proof／A Event 不变、accepted 原件／私有 C 证据不可覆盖。C 不是外层作者，现 actual-producer historical fact/query 不被扩充为 B key 查询。
 
 Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
 

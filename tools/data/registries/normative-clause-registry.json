@@ -354,7 +354,7 @@
       "source_anchor": "spec/v1/zh/sync/service-surface.md#30-describe-response-claim-levels",
       "requirement": "supported_profiles is the sole complete-profile self-declaration. verified_profiles ids are unique and contained in supported_profiles, with independently verified evidence. Both calendar profiles require nonempty executable registered TZDB releases. Operation reachability is the advertised bundle member union plus the implicit HTTP/JSON root Describe bootstrap. Same-role overlap requires explicit, acyclic inclusion of registered current-v1 bundles with non-empty strict exact-pair member subsets; advertising an included bundle never advertises its parent, other members or complete lifecycle.",
       "testability_grade": "api_shape",
-      "test_plan": "Run tools.test_residual_simplification and full schema fixtures for both calendar profiles, supported/verified advertisements, missing/empty/unknown TZDB, forbidden claimed_profiles and verified subset violations. This is schema and reference semantic evidence, not a live profile activation or calendar execution test. Run tools.test_operation_residual_closure for declared strict and transitive inclusion, undeclared/partial/equal overlap, missing/non-v1 IDs, cross-role inclusion, empty/duplicate/unsorted inclusion lists, binding mismatch, cycles and frozen closure digest changes. These registry checks do not establish provider lifecycle availability."
+      "test_plan": "Run tools.tests.lint.test_collaboration_and_mls_lint and full schema fixtures for both calendar profiles, supported/verified advertisements, missing/empty/unknown TZDB, forbidden claimed_profiles and verified subset violations. This is schema and reference semantic evidence, not a live profile activation or calendar execution test. Run tools.tests.contracts.test_http_operations_and_error_outcomes for declared strict and transitive inclusion, undeclared/partial/equal overlap, missing/non-v1 IDs, cross-role inclusion, empty/duplicate/unsorted inclusion lists, binding mismatch, cycles and frozen closure digest changes. These registry checks do not establish provider lifecycle availability."
     },
     {
       "clause_id": "AK-NC-050",
@@ -363,7 +363,7 @@
       "source_anchor": "spec/v1/zh/sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥",
       "requirement": "Self signer keys omit actor/method mirrors, retain complete selector association and invocation context, require historical committed_event_ref plus an independent committed authorization_ref/current revision/governance generation, and leave Signal standalone identity and peer portable evidence intact. Ordinary human current state contain only public_key_base64url after own-Station exact-device directory verification; PCR coordinates remain private and key-only cannot cross into Agent/history.",
       "testability_grade": "api_shape",
-      "test_plan": "Run tools.test_self_signer_result_schema and tools.test_residual_simplification for closed query keys, mandatory authorization, historical separation, reordered/unavailable results, duplicate/missing selectors, different methods/Events and invocation mismatch. Runtime authorization, producer signatures and Signal gates remain required and tracked by the existing owner. Run current-signer-contact-endpoint-fixture.json schema cases and Cotest signer_keys_query_live against rebuilt two-Station binaries."
+      "test_plan": "Run tools.test_self_signer_result_schema and tools.tests.lint.test_collaboration_and_mls_lint for closed query keys, mandatory authorization, historical separation, reordered/unavailable results, duplicate/missing selectors, different methods/Events and invocation mismatch. Runtime authorization, producer signatures and Signal gates remain required and tracked by the existing owner. Run current-signer-contact-endpoint-fixture.json schema cases and Cotest signer_keys_query_live against rebuilt two-Station binaries."
     },
     {
       "clause_id": "AK-NC-051",
@@ -372,7 +372,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#262-keypackage-使用边界",
       "requirement": "Last-resort expiry bounds new distribution only, not historical Welcome decryption with the matching compromised key. Future confidentiality recovery requires effective unknown secret updates and the MLS threat conditions; old plaintext is not made confidential again.",
       "testability_grade": "audit",
-      "test_plan": "Run tools.test_residual_simplification with keypackage-lifecycle-fixture expiry_security_case for deterministic HPKE GroupSecrets decryption after expiry and failure under an independent fresh key. Synthetic encrypted_group_info context means this is not a full MLS/Station test. The lifecycle vector separately requires product-runner rejection of new expired claims and real group self-updates without retrospective secrecy claims."
+      "test_plan": "Run tools.tests.lint.test_collaboration_and_mls_lint with keypackage-lifecycle-fixture expiry_security_case for deterministic HPKE GroupSecrets decryption after expiry and failure under an independent fresh key. Synthetic encrypted_group_info context means this is not a full MLS/Station test. The lifecycle vector separately requires product-runner rejection of new expired claims and real group self-updates without retrospective secrecy claims."
     },
     {
       "clause_id": "AK-NC-052",
@@ -471,7 +471,7 @@
       "clause_id": "AK-NC-065",
       "status": "active",
       "category": "security",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript",
+      "source_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#121-双重授权与签名-transcript",
       "requirement": "Every peer KeyPackage claim binds the accepted authorization Event id of its closed branch and a destination-signed claim_receipt over the exact claim bytes. On the device branch the requester Station verifies the target device's signed peer directory attestation obtained through ak.peer.keys.read.lookup.v1 with purpose mls_group_admission, requiring its device_authorize_event_id to equal the claim record's and its device_signing_key_did to verify the KeyPackage and LeafNode signatures; the Agent branch keeps its Agent signer evidence rule. The requester completes that check, the claim receipt, the KeyPackage signature and every selector before installing a KeyPackage or authoring a Welcome. The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history. The requester is the original authorized Account/RealmActor role, not a permission granted to every governor or every Agent; governance and scope fences do not expand lookup ACLs. Remote recipient claim freshness remains the recipient Station replica-delivery responsibility, not an all-recipient native-current prerequisite for governance admission. Both the selected record and its signed per-claim authorization refer to the target endpoint. The source persists the verified claim and issuer history before authoring the Welcome.",
       "testability_grade": "vector",
       "evidence_event_ids": [
@@ -482,7 +482,7 @@
       "clause_id": "AK-NC-066",
       "status": "active",
       "category": "security",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#924-welcomeconsume-与已接受的-founding-unit",
+      "source_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#124-welcomeconsume-与已接受的-founding-unit",
       "requirement": "Before decrypting a producer-signed MlsWelcomeDelivery, the recipient resolves its typed keypackage_claim_id to the exact durable claim outcome through ak.self.keys.keypackage_claim.read.resolve.v1 at its own Account Station, verifies the destination receipt, recomputes the KeyPackage digest and signed LeafNode capabilities, verifies current endpoint authorization and the accepted winning Add Commit on the same Genesis lineage, and compares requester, recipient, KeyPackage, group and epoch bindings. A Welcome Event payload, duplicate claim_ref digest, claim_envelope or embedded claim_receipt MUST NOT be accepted. The original claim is consumed only after new group state is durably stored.",
       "testability_grade": "vector",
       "evidence_event_ids": [
@@ -493,7 +493,7 @@
       "clause_id": "AK-NC-067",
       "status": "active",
       "category": "authorization",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#15-applet-device-delegation",
+      "source_anchor": "spec/v1/zh/crypto-media/device-key-directory.md#2-applet-device-delegation",
       "requirement": "Devices of managed Bots and authorized bridge gateways use realm_managed_delegation in their owning realm_control stream, complete Realm ActorId and per-scope active installation, grants, generation and revocation fences. They have no Account or PCR. Historical accepted Events remain verifiable after withdrawal.",
       "testability_grade": "audit",
       "test_plan": "Realm actor schema/signature/reference tests and managed governance scope tests cover structural and reference decisions. Production KeyPackage, Welcome, durable receipt, withdrawal races and actual handoff remain implementation acceptance; no production pass is claimed."
@@ -711,7 +711,7 @@
       "clause_id": "AK-NC-093",
       "status": "active",
       "category": "security",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#foreign-account-device-event-authorization-source-normative",
+      "source_anchor": "spec/v1/zh/crypto-media/device-key-directory.md#foreign-account-device-event-authorization-source-normative",
       "requirement": "Foreign Account Device event authorization source (Normative)",
       "testability_grade": "audit",
       "test_plan": "Executed in the isolated candidate: independent canonical preimage/content-ID recomputation and real public conformance Ed25519 bytes for Human Event, sole Origin wrapper (including a second authentic same-key/different-revision source), GovCommit fact digest and dual-signed handoff transcript; 17 schema cases and 208 signed-leaf mutations, including validly re-signed incomplete handoff inventory and source replacement, passed. Official spec generation, closure, version, full check, determinism, all 169 mandatory CI self-test modules, Naming require-full and Node cross-reference gates passed. These conformance transcripts do not prove real original PCR admission lineage, historical Service/DID authority chains, PostgreSQL atomic freeze/retain/archive, complete Direct4 or MLS business admission, live peer bootstrap/coldscan/backfill, fenced handoff transfer or native/full/S3 behavior. Those audit obligations remain pending; no fabricated accepted outcome, current-key backfill or implementation conformance claim is licensed. Shared live Account Device applicability is additionally guarded by peer-submit native-source/pair/business semantic cases and requirement mutations. Real managed origin/governor acceptance and cold peer delivery remain implementation obligations; static normative validation does not discharge them. The 2026-11-15 owner-transfer supplement preserves the original actual-producer source and adds only the registered finite successor source. Its distinct C proof, stable-business/full-HTTP preimages, own wrapper references and immutable W1 retention contract were re-reviewed; byte/reference KATs are not native PCR/peer/PG/handoff evidence. Native execution requires separate implementation testing."
@@ -834,7 +834,7 @@
       "clause_id": "AK-NC-134",
       "status": "active",
       "category": "security",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#925-已获胜-welcome-的履行领取终局与单次私钥销毁",
+      "source_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#125-已获胜-welcome-的履行领取终局与单次私钥销毁",
       "requirement": "Only the current governor with complete history may certify non-admission beyond its durable admission floor. A timely winner survives expiry until the original authorized endpoint installs and consumes or the binding terminates. An endpoint disposes an uninstalled single-use key only on a verified package-specific terminal basis. Exact delivery, consume and batch outcome retention have independent completion conditions.",
       "testability_grade": "vector",
       "evidence_event_ids": [
@@ -847,7 +847,7 @@
       "clause_id": "AK-NC-135",
       "status": "active",
       "category": "security",
-      "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与首叶许可接替normative",
+      "source_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#13-普通-mls-join-admission-与首叶许可接替normative",
       "requirement": "First and renewed grants share one serialized slot for the current J and authorized device. Expiration does not alter membership. Reallocation requires verified non-allocation or an irreversible whole-batch negative.",
       "testability_grade": "vector",
       "evidence_event_ids": [

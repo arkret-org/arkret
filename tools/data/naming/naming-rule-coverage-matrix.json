@@ -29,12 +29,11 @@
           "NC-BOOL-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "tools/data/naming/naming-convention-rules.json",
-          "tools/data/naming/semantic-vocabulary.json"
+          "tools/data/naming/naming-convention-rules.json"
         ]
       },
       "entry_points": [
@@ -42,8 +41,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -66,12 +64,11 @@
           "NC-COUNT-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "tools/data/naming/naming-convention-rules.json",
-          "tools/data/naming/semantic-vocabulary.json"
+          "tools/data/naming/naming-convention-rules.json"
         ]
       },
       "entry_points": [
@@ -79,8 +76,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -101,10 +97,10 @@
           "NC-ENUM-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "semantic_naming.py:check_semantic_naming",
-          "forbidden_wire.py:vocabulary_errors",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_semantic_naming",
+          "foundation.py:check_forbidden_wire_contexts",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json"
@@ -117,10 +113,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/checks/check_semantic_naming.py",
-        "tools/checks/check_forbidden_wire_contexts.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_registry_and_foundation_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -143,9 +137,9 @@
           "NC-TYPE-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "semantic_naming.py:check_semantic_naming",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_semantic_naming",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json"
@@ -157,10 +151,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/checks/check_semantic_naming.py",
-        "tools/checks/check_public_type_duplicates_suite.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -181,8 +172,8 @@
           "NC-CODE-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json"
@@ -193,8 +184,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -222,8 +212,8 @@
           "NC-LEXEME-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/canonical-lexeme-registry.json",
@@ -235,8 +225,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -258,20 +247,21 @@
           "NC-EVIDENCE-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_evidence_material_annotations",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "tools/data/registries/evidence-material-audit.json"
+          "tools/data/naming/naming-convention-rules.json"
         ]
       },
       "entry_points": [
         "naming_predicates",
+        "evidence_material_annotations",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -293,9 +283,9 @@
           "NC-ARTIFACT-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "metadata.py:check_artifact_metadata",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "foundation.py:check_artifact_metadata",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json",
@@ -308,9 +298,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/pipeline/test_artifact_metadata.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/pipeline/test_artifact_pipeline_and_release_gate.py"
       ],
       "coverage_level": "full"
     },
@@ -332,12 +321,11 @@
           "NC-SET-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "tools/data/naming/naming-convention-rules.json",
-          "tools/data/naming/semantic-vocabulary.json"
+          "tools/data/naming/naming-convention-rules.json"
         ]
       },
       "entry_points": [
@@ -345,8 +333,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -369,8 +356,8 @@
           "NC-HASH-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json"
@@ -381,8 +368,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -404,9 +390,10 @@
           "NC-CLASSIFICATION-001"
         ],
         "functions": [
-          "prose.py:check_naming_predicates",
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_classification_discipline_declarative",
           "schemas.py:check_classification_context_paths",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/classification-field-registry.json"
@@ -418,8 +405,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -438,8 +424,8 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -448,8 +434,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -470,8 +455,8 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -480,8 +465,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -501,8 +485,8 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -511,8 +495,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -532,8 +515,8 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -542,8 +525,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -567,7 +549,7 @@
         ],
         "functions": [
           "naming_contracts.py:check_identifier_role_suffix_contracts",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/identifier-role-suffix-registry.json"
@@ -578,9 +560,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/contracts/test_external_property_ownership.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -597,14 +577,14 @@
         "object_collection",
         "pagination_object"
       ],
-      "enforcement_kind": "registry_closure",
+      "enforcement_kind": "predicate",
       "enforced_by": {
         "predicates": [
           "NC-COLLECTION-001"
         ],
         "functions": [
           "naming_contracts.py:check_collection_field_contracts",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/collection-naming-registry.json"
@@ -615,8 +595,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -640,7 +619,7 @@
         "functions": [
           "foundation.py:check_id_form_wire_schema_alignment",
           "prose.py:check_typed_id_prose_consistency",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/id-kind-registry.json"
@@ -652,8 +631,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_registry_and_foundation_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -674,7 +653,7 @@
         "predicates": [],
         "functions": [
           "foundation.py:check_id_form_wire_schema_alignment",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/id-kind-registry.json"
@@ -685,8 +664,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_registry_and_foundation_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -707,22 +686,21 @@
         "predicates": [],
         "functions": [
           "schemas.py:check_stable_identity_fields_use_core_id",
-          "schemas.py:check_did_boundary_allowlist",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_did_boundary_annotations",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "tools/data/exemptions/did-boundary-allowlist.json",
           "spec/v1/artifacts/registry/id-kind-registry.json"
         ]
       },
       "entry_points": [
         "stable_identity_ids",
-        "did_boundary_allowlist",
+        "did_boundary_annotations",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_schema_and_wire_closure_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -743,7 +721,7 @@
         "functions": [
           "naming_contracts.py:check_identifier_value_categories",
           "naming_contracts.py:check_typed_id_namespace_disjointness",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/identifier-classification-registry.json",
@@ -755,9 +733,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_wire_lexical_closure_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -776,9 +752,9 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "object_target_naming.py:check_object_target_naming",
-          "object_target_naming.py:object_target_name_errors",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_object_target_naming",
+          "naming_contracts.py:object_target_name_errors",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/contract-registry.json"
@@ -789,8 +765,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_object_target_naming.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -809,9 +784,9 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "object_target_naming.py:check_object_target_naming",
-          "object_target_naming.py:object_target_name_errors",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_object_target_naming",
+          "naming_contracts.py:object_target_name_errors",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/contract-registry.json"
@@ -822,8 +797,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_object_target_naming.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -842,8 +816,8 @@
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "schemas.py:check_wire_schema_no_bare_scope",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_wire_schema_no_bare_scope",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -852,8 +826,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -869,24 +842,21 @@
         "wire_property",
         "state_enum"
       ],
-      "enforcement_kind": "registry_closure",
+      "enforcement_kind": "predicate",
       "enforced_by": {
         "predicates": [],
         "functions": [
-          "prose.py:check_naming_predicates",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_naming_predicates",
+          "naming_contracts.py:check_cross_domain_naming"
         ],
-        "registries": [
-          "tools/data/naming/semantic-vocabulary.json"
-        ]
+        "registries": []
       },
       "entry_points": [
         "naming_predicates",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -907,7 +877,7 @@
         "predicates": [],
         "functions": [
           "bindings.py:check_capability_action_event_mapping",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/capability-action-registry.json"
@@ -918,8 +888,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_http_and_operation_binding_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -940,7 +910,7 @@
         "predicates": [],
         "functions": [
           "safety.py:check_field_order",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "tools/data/naming/field-order-rules.json"
@@ -951,8 +921,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_schema_and_wire_closure_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -973,7 +943,7 @@
         "predicates": [],
         "functions": [
           "safety.py:check_exporter_label_registry",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/exporter-label-registry.json",
@@ -985,8 +955,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_lint_artifacts_runtime.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_registry_and_foundation_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -1001,24 +971,21 @@
       "applies_to": [
         "wire_property"
       ],
-      "enforcement_kind": "registry_closure",
+      "enforcement_kind": "schema_type",
       "enforced_by": {
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_wire_field_roles",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
-        "registries": [
-          "tools/data/naming/wire-field-roles.json"
-        ]
+        "registries": []
       },
       "entry_points": [
         "wire_field_roles",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_semantic_coverage.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1038,7 +1005,7 @@
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_audit_field_contracts",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -1047,8 +1014,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_semantic_coverage.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1064,24 +1030,21 @@
         "wire_property",
         "signed_transcript_field"
       ],
-      "enforcement_kind": "registry_closure",
+      "enforcement_kind": "schema_type",
       "enforced_by": {
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_wire_field_roles",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
-        "registries": [
-          "tools/data/naming/wire-field-roles.json"
-        ]
+        "registries": []
       },
       "entry_points": [
         "wire_field_roles",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_semantic_coverage.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1101,7 +1064,7 @@
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_policy_field_contracts",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -1110,8 +1073,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_semantic_coverage.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1131,11 +1093,10 @@
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_facet_set_event_evidence",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "spec/v1/artifacts/registry/event-kind-registry.json",
-          "tools/data/naming/semantic-vocabulary.json"
+          "spec/v1/artifacts/registry/event-kind-registry.json"
         ]
       },
       "entry_points": [
@@ -1143,8 +1104,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_semantic_coverage.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1165,11 +1125,10 @@
         "predicates": [],
         "functions": [
           "foundation.py:check_event_kind_verb_form_registration",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
-          "spec/v1/artifacts/registry/contract-registry.json",
-          "tools/data/naming/semantic-vocabulary.json"
+          "spec/v1/artifacts/registry/contract-registry.json"
         ]
       },
       "entry_points": [
@@ -1177,8 +1136,8 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_event_kind_verb_form_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_registry_and_foundation_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -1211,11 +1170,8 @@
         "openapi_property_case"
       ],
       "tests": [
-        "tools/tests/contracts/test_openapi_property_case.py",
-        "tools/tests/lint/test_schema_position_boundaries.py",
-        "tools/tests/lint/test_wire_lexical_closure_lint.py",
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/contracts/test_external_property_ownership.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py",
+        "tools/tests/lint/test_schema_and_wire_closure_lint.py"
       ],
       "coverage_level": "full"
     },
@@ -1242,7 +1198,7 @@
         "duration_field_units"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1257,24 +1213,21 @@
       "applies_to": [
         "wire_property"
       ],
-      "enforcement_kind": "registry_closure",
+      "enforcement_kind": "schema_type",
       "enforced_by": {
         "predicates": [],
         "functions": [
           "naming_contracts.py:check_slug_field_closure",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
-        "registries": [
-          "tools/data/naming/slug-field-registry.json"
-        ]
+        "registries": []
       },
       "entry_points": [
         "slug_field_closure",
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_naming_gate_lint.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1298,7 +1251,7 @@
         "predicates": [],
         "functions": [
           "http_naming.py:check_http_naming",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": [
           "spec/v1/artifacts/registry/operation-registry.json"
@@ -1309,8 +1262,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/lint/test_http_naming.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     },
@@ -1332,7 +1284,7 @@
         "functions": [
           "naming.py:registry_metadata_key_errors",
           "http_naming.py:http_naming_errors",
-          "cross_domain_naming.py:check_cross_domain_naming"
+          "naming_contracts.py:check_cross_domain_naming"
         ],
         "registries": []
       },
@@ -1342,9 +1294,7 @@
         "cross_domain_naming"
       ],
       "tests": [
-        "tools/tests/contracts/test_structural_vocabulary.py",
-        "tools/tests/lint/test_http_naming.py",
-        "tools/tests/lint/test_cross_domain_naming.py"
+        "tools/tests/lint/test_naming_and_lexical_contracts.py"
       ],
       "coverage_level": "full"
     }

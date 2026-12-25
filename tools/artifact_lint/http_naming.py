@@ -272,13 +272,17 @@ def _compound_parameter_identifier_errors(document: dict[str, Any], parameter: d
     if matched is None:
         return
     carrier, repeated = matched
-    from .semantic_naming import ALIAS_ANNOTATIONS
+    from .naming_contracts import ALIAS_ANNOTATIONS
 
     def local_schema(schema: Any) -> Any:
         seen = set()
         while isinstance(schema, dict) and isinstance(schema.get("$ref"), str):
             reference = schema["$ref"]
-            siblings = set(schema) - {"$ref"} - ALIAS_ANNOTATIONS
+            siblings = {
+                key
+                for key in (set(schema) - {"$ref"} - ALIAS_ANNOTATIONS)
+                if not (isinstance(key, str) and key.startswith("x-arkret-"))
+            }
             if siblings:
                 errors.append(f"{where}: compound identity schema references must be transparent aliases; "
                               f"unsupported sibling keywords: {sorted(map(str, siblings))}")

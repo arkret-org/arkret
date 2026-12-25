@@ -33,7 +33,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/webvh_did"
+          "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "adapter_version": {
           "const": "did:webvh:1.0"
@@ -45,7 +46,8 @@
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "type": "string",
@@ -58,7 +60,15 @@
           "$ref": "./principal-operations.schema.json#/$defs/signature"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "registration_did_evidence": {
       "type": "object",
@@ -79,7 +89,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/webvh_did"
+          "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "adapter_version": {
           "const": "did:webvh:1.0"
@@ -94,7 +105,8 @@
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "type": "string",
@@ -108,7 +120,15 @@
           "description": "Registration control signature verified independently by the owning Station during private genesis admission."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "published_registration_did_evidence": {
       "type": "object",
@@ -129,7 +149,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/webvh_did"
+          "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "adapter_version": {
           "const": "did:webvh:1.0"
@@ -144,7 +165,8 @@
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "type": "string",
@@ -158,7 +180,23 @@
           "description": "Registration control signature verified independently by the owning Station during private genesis admission."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     }
+  },
+  "x-arkret-evidence": {
+    "kind": "polymorphic_container",
+    "material_families": [
+      "proof",
+      "attestation",
+      "commitment"
+    ]
   }
 }

@@ -13,10 +13,13 @@ from tools.generators.lib.native_proof import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.checks.check_mls_claim_finality_contract import ART, fixture
 from tools.checks.check_payload_validator_profiles import validate_schema_definition
-from tools.generators.generate_mimi_key_material_fixture import digest, jcs
+from tools.generators.generate_mimi_key_material_fixture import ART, digest, jcs
 from tools.generators.lib.content_history import unb64
+
+
+def fixture(name: str):
+    return json.loads((ART / "fixtures" / f"{name}-fixture.json").read_text(encoding="utf-8"))
 
 
 def accepted(**observed):

@@ -157,7 +157,7 @@
             "reconfirmation",
             "recovery"
           ],
-          "description": "Closed provenance of the verification checkpoint behind verification_state, per device-lifecycle.md section 10.1. genesis is the PCR genesis first device, pairing_code an accepted-device pairing or re-verification ceremony, reconfirmation an accepted dual-signed survivor authorization after generation change, and recovery an accepted recovery unit replacement device. Login factors, SSO sessions, ordinary session grants and bare server projections MUST NOT mint a checkpoint. Required when verification_state is verified, retained when a previously verified checkpoint went stale, and absent when verification_state is unresolved."
+          "description": "Closed provenance of the verification checkpoint behind verification_state, per device-trust-and-recovery.md section 2.1. genesis is the PCR genesis first device, pairing_code an accepted-device pairing or re-verification ceremony, reconfirmation an accepted dual-signed survivor authorization after generation change, and recovery an accepted recovery unit replacement device. Login factors, SSO sessions, ordinary session grants and bare server projections MUST NOT mint a checkpoint. Required when verification_state is verified, retained when a previously verified checkpoint went stale, and absent when verification_state is unresolved."
         },
         "authorized_event_id": {
           "$ref": "#/$defs/event_id"
@@ -351,7 +351,8 @@
         },
         "did": {
           "$ref": "#/$defs/did",
-          "description": "Complete DID resolved by the Account Authority and signed by the holder; it MUST equal the register request did byte-for-byte."
+          "description": "Complete DID resolved by the Account Authority and signed by the holder; it MUST equal the register request did byte-for-byte.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "did_version_id": {
           "allOf": [
@@ -362,7 +363,8 @@
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
           ],
-          "description": "Adapter-defined versionId of the entry whose current active update key signed this proof."
+          "description": "Adapter-defined versionId of the entry whose current active update key signed this proof.",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -454,7 +456,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "registration_anchor_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -565,7 +568,8 @@
               "$ref": "./common-ids.schema.json#/$defs/did_core_id"
             },
             "did": {
-              "$ref": "./common-ids.schema.json#/$defs/did"
+              "$ref": "./common-ids.schema.json#/$defs/did",
+              "x-arkret-did-boundary": "registration_or_binding"
             },
             "principal_control_realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -617,7 +621,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "redirect_uri": {
           "type": "string",
@@ -826,7 +831,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "#/$defs/did"
+          "$ref": "#/$defs/did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "registration_anchor_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -835,7 +841,8 @@
         "did_version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -921,7 +928,8 @@
           "maximum": 9007199254740991
         },
         "did": {
-          "$ref": "#/$defs/did"
+          "$ref": "#/$defs/did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "principal_registration_anchor": {
           "$ref": "./principal-registration-anchor.schema.json"
@@ -1025,7 +1033,8 @@
         },
         "did": {
           "$ref": "#/$defs/did",
-          "description": "Verified DID whose registered adapter projects to principal_id."
+          "description": "Verified DID whose registered adapter projects to principal_id.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "did_version_id": {
           "allOf": [
@@ -1036,7 +1045,8 @@
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
           ],
-          "description": "Adapter-defined version identifier pinned when the account binding was accepted."
+          "description": "Adapter-defined version identifier pinned when the account binding was accepted.",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -1106,7 +1116,14 @@
           "$ref": "#/$defs/non_empty_string"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "account_registration_audit_outcome": {
       "type": "string",
@@ -1129,17 +1146,22 @@
       "properties": {
         "verification_code_present": {
           "type": "boolean",
-          "default": false
+          "default": false,
+          "x-arkret-member-role": "presence_audit_flag"
         },
         "invitation_token_present": {
           "type": "boolean",
-          "default": false
+          "default": false,
+          "x-arkret-member-role": "presence_audit_flag"
         },
         "organization": {
           "$ref": "#/$defs/non_empty_string"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "derived_summary"
+      }
     },
     "account_registration_audit": {
       "type": "object",
@@ -1237,7 +1259,8 @@
         },
         "did": {
           "$ref": "#/$defs/did",
-          "description": "Required for both externally created and account-first identities. The server verifies the method evidence and project(did)=principal_id before persisting the PCR resolution state."
+          "description": "Required for both externally created and account-first identities. The server verifies the method evidence and project(did)=principal_id before persisting the PCR resolution state.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "display_name": {
           "$ref": "#/$defs/display_name"
@@ -1644,7 +1667,18 @@
         }
       ],
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "x-arkret-pagination": {
+        "collection_field": "records",
+        "companion_fields": [
+          "has_more"
+        ],
+        "pagination_mode": "inline_bounded_window",
+        "handle_purpose": "Report inline truncation of an embedded projection slice without issuing a standalone continuation token.",
+        "frozen_scope": "Enclosing parent sync frame or batch resolution response cut.",
+        "ack_mechanism": "none_stateless_projection_window",
+        "failure_recovery_action": "fetch_dedicated_paginated_endpoint_or_narrow_filter"
+      }
     },
     "account_status_publication_response_body": {
       "type": "object",
@@ -1828,7 +1862,8 @@
           "$ref": "#/$defs/device_id"
         },
         "all_sessions": {
-          "const": true
+          "const": true,
+          "x-arkret-member-role": "boolean_fact"
         },
         "request_id": {
           "$ref": "#/$defs/request_id",
@@ -1919,7 +1954,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
@@ -1961,7 +1997,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "abandoned_at": {
           "$ref": "#/$defs/timestamp"
@@ -2022,7 +2059,8 @@
           "maximum": 9007199254740991
         },
         "did": {
-          "$ref": "#/$defs/did"
+          "$ref": "#/$defs/did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "principal_registration_anchor": {
           "$ref": "./principal-registration-anchor.schema.json"

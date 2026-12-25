@@ -188,7 +188,7 @@ Applet transaction 成功或部分成功回执以 `committed_event_refs` 指向�
 交接必须在同一切面迁移所有未到期 token（含已全页终结）的原序映射、原始期限、授权实例、去重账本、终态与未结容量预留。新治理站确认导入完整后方可激活，缺账不得接管。旧页下标的解释和按项释放语义不变。
 
 本节只补充 Bot 与受管网关的 Device 分支。普通 Account／Agent 的账号所属 Station、领取／入群证明
-与 consume 规则保持原合同。本节是 device-lifecycle §9、encryption-and-audit §2.2 中固定账号 Station
+与 consume 规则保持原合同。本节是 mls-keypackage-claim §1、encryption-and-audit §2.2 中固定账号 Station
 规则的明确 Realm actor 分支；不能把“固定账号站”检查直接应用到 Realm actor，也不能全局删除该检查。
 
 ### 11.1 完整领取身份与原生授权
@@ -207,7 +207,7 @@ DirectConversation、Sidecar 和 realm_control。原 requester 签名与服务�
 Device key、授权实例、generation、双 gate、manager、当前安装／grant、成员／邀请条件与 Policy。
 同 Realm 并不自动授予读取、领取或加入权限。
 
-Realm requester 核验外站普通 Account Device 时，使用 device-lifecycle §8.2.1 的
+Realm requester 核验外站普通 Account Device 时，使用 device-key-directory §1.2.1 的
 `ak.peer.keys.read.lookup.v1` Realm requester 分支，由当前治理站签服务请求；只允许同 Realm 的
 `mls_group_admission` 用途，目标仍为普通 Account Device。此扩展只闭合既有领取后的来源设备核验，
 不新增 Bot 专用 MLS 权限或人工审批。普通成员客户端与 Realm Device 均沿用既有
@@ -274,7 +274,7 @@ HTTP 场景认证；不得为了适配新路由改写已经签署的 payload、�
 Account／Agent 的 recipient_id 仍按原固定 Station 合同。
 
 新治理方在同一接受事务核实际导入的原 claim、Welcome digest／binding、Device、当前 generation／撤销、
-Realm scope、授权、原获胜 Add 严格早于 claim 期限及未终结状态。获胜后首次迟到 consume 按 device-lifecycle §9.2.5 履行，交接不延长首次 Add 的期限；
+Realm scope、授权、原获胜 Add 严格早于 claim 期限及未终结状态。获胜后首次迟到 consume 按 mls-keypackage-claim §1.2.5 履行，交接不延长首次 Add 的期限；
 已接受 exact consume 重试先核当前认证和披露权，再返回原首次 consume receipt 字节，不再次消费、
 不重签原结果、不从当前投影补造过去成功。响应丢失不等于未执行，不能换 claim 或换请求来猜测结果。
 新签发 consume receipt 由实际当前治理方签署，历史 recipient_id 仍指原 claim issuer。

@@ -3,7 +3,7 @@ title: Spec Map
 status: candidate
 normative: false
 stability: v1
-updated: 2026-12-19
+updated: 2026-12-25
 see_also:
   - index.md
   - conformance/normative-language.md
@@ -52,7 +52,7 @@ see_also:
 2. `overview/glossary.md`：确认术语含义，尤其是 Principal / Actor / Organization / Realm / Event / Station。
 3. `overview/current-model.md`：理解 v1 统一对象模型的关键设计决定（Strand 统一、Board/List 容器化、track 模型、E2EE 边界、agent 落点）。
 4. `models/overview.md` 起步，按需进入 `models/realm-and-space.md`、`models/strand-and-message.md` 等专项文件，理解协作图和标准对象。
-5. `identity/identity-did.md`、`identity/identity-handles.md`、`identity/key-management.md`、`identity/security-transactions.md`、`identity/consent-model.md`、`identity/contact-and-direct-conversation.md`：理解身份、handle、设备/备份密钥、安全事务、consent gate、联系人关系和 1:1 私聊入口。
+5. `identity/identity-did.md`、`identity/identity-handles.md`、`identity/key-management.md`、`identity/agent-key-lifecycle.md`、`identity/key-backup.md`、`identity/recovery-policy.md`、`identity/security-transactions.md`、`identity/consent-model.md`、`identity/contact-and-direct-conversation.md`：理解身份、handle、设备/Agent/备份密钥、恢复策略、安全事务、consent gate、联系人关系和 1:1 私聊入口。
 6. `authz/capabilities.md`、`authz/event-auth-state-resolution.md`：理解权限与 Realm typed state。
 7. `sync/authority-commit-log.md`、`sync/client-sync.md`、`sync/signal.md`、`sync/service-surface.md`、`sync/service-http-binding.md`：理解逐 scope 权威 stream、同步、加密实时 rail 和服务面。
 8. `governance/history-visibility.md`：理解历史可见性、preview / peek、public plaintext Realm，以及 MLS endpoint 从有效 Add/Welcome 起可读的边界。
@@ -137,7 +137,10 @@ see_also:
 | `identity/identity-handles.md` | Handle 解析、connection identifier、双向绑定、claim / attestation 与 exact AccountId disclosure。 |
 | `identity/consent-model.md` | 用户同意、披露边界、撤回语义和跨服务 consent proof。 |
 | `identity/contact-and-direct-conversation.md` | 联系人请求 / 接受 / 拒绝 / tombstone、双方方向性 Contact authority、direct conversation resolver、DM Realm 与 DM 主 Strand 形态。 |
-| `identity/key-management.md` | 密钥、恢复、Accountable Actor。 |
+| `identity/key-management.md` | 密钥类型、Device Record、PCR 设备授权流程、Session Grant、Accountable Actor 与历史业务验签边界。 |
+| `identity/agent-key-lifecycle.md` | Agent key 授权、runtime session 控制、runtime key claim 直签接纳与 Agent PCR genesis 构造顺序。 |
+| `identity/key-backup.md` | 端到端加密密钥备份 envelope / series、recipient method profiles、服务端加固与备份子系统泄露组合恢复。 |
+| `identity/recovery-policy.md` | Recovery policy 生命周期、恢复授权方与精确授权、密钥泄露响应与强制完整 PCR 内容恢复。 |
 | `identity/security-transactions.md` | RecoveryTransaction 的幂等、恢复与终态合同。 |
 | `identity/account-lifecycle.md` | 账号停用、锁定、擦除、session revocation。 |
 
@@ -226,7 +229,10 @@ see_also:
 
 | 文档 | 内容 |
 | --- | --- |
-| `crypto-media/device-lifecycle.md` | 设备身份、登录与授权边界、SSO/OIDC gateway、多设备配对、to-device 消息、PCR 设备授权、secret storage、key backup。 |
+| `crypto-media/device-lifecycle.md` | 设备身份、登录与授权边界、多设备配对、企业 SSO/OIDC gateway、PCR 设备授权链、隐私推送与设备列表同步。 |
+| `crypto-media/device-key-directory.md` | 设备公钥与信任状态目录（`keys/query`）、UAA 端点授权、跨站 peer 目录查询、Account Device producer 解析、Applet 受限设备委托与无 session 认证。 |
+| `crypto-media/mls-keypackage-claim.md` | MLS KeyPackage 写路径签名 transcript、状态机、跨站原子 claim 与普通 MLS join 首叶许可接替。 |
+| `crypto-media/device-trust-and-recovery.md` | To-device 消息、设备信任 verification checkpoint、本地 secret storage 缓存、key backup 接口与 PCR-policy 设备恢复。 |
 | `crypto-media/encryption-and-audit.md` | MLS E2EE、MLS key-access revision binding（`governance_binding.key_access_revision` + current winning group-state projection）、KeyPackage lifecycle 与 master-agent control 边界（核心机制）。 |
 | `crypto-media/content-history.md` | 注册消息格式／备份策略、原件历史交付、PCR24词全恢复与旧端隔离。 |
 | `crypto-media/media-and-blob.md` | Blob metadata、thumbnail、authenticated media、asset privacy policy。 |

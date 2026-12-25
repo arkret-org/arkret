@@ -127,7 +127,16 @@
           }
         }
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "RFC 7519 JSON Web Token (JWT) Section 4.1",
+        "anchor": "https://www.rfc-editor.org/rfc/rfc7519#section-4.1",
+        "external_properties": [
+          "aud",
+          "exp"
+        ],
+        "reason": "JWT registered claim names aud and exp are retained verbatim per RFC 7519; Arkret-owned claims remain snake_case."
+      }
     }
   }
 }

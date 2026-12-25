@@ -8,7 +8,7 @@ updated: 2026-11-11
 
 # Signal Extension
 
-实时 SignalEnvelope 消费前必须按[用户锚定端点授权](../crypto-media/device-lifecycle.md)从当前已验目录或 MLS 叶绑定的证明包导出端点钥，核对发送者、接收范围、用途、时间窗、活性、世代、已知撤权及防重放，再验证 SignalEnvelope.proof。缺少原件暂停，不得只验 Station 投影。
+实时 SignalEnvelope 消费前必须按[用户锚定端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)从当前已验目录或 MLS 叶绑定的证明包导出端点钥，核对发送者、接收范围、用途、时间窗、活性、世代、已知撤权及防重放，再验证 SignalEnvelope.proof。缺少原件暂停，不得只验 Station 投影。
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
@@ -258,9 +258,9 @@ source 和 recipient 的设备授权使用 **current** 状态，`authority_commi
 不选择设备授权历史。source 使用自己托管的 exact AccountId 的 accepted device projection。
 source 每次准入与出站 fresh 检查 MUST 同时满足原 accepted 设备授权的 `now >= not_before`，
 以及非空 `expires_at` 的 `now < expires_at`；缓存 `active` 标记和 Signal TTL 不延长该有效期。
-跨账号投递由 recipient 自己的 Station 使用 [`device-lifecycle.md` §8.2/§8.3](../crypto-media/device-lifecycle.md)
+跨账号投递由 recipient 自己的 Station 使用 [`device-key-directory.md` §1.2/§1.3](../crypto-media/device-key-directory.md#12-设备验签公钥目录normative)
 的 origin Station 已签 `endpoint_liveness_attestation` 完成公共授权验证。cold foreign human sender 由该 Station
-按 [`device-lifecycle.md` §8.2.1](../crypto-media/device-lifecycle.md) 经既有 `ak.peer.keys.read.lookup.v1` 取材，
+按 [`device-key-directory.md` §1.2.1](../crypto-media/device-key-directory.md#121-跨站-peer-设备目录查询normative) 经既有 `ak.peer.keys.read.lookup.v1` 取材，
 使用既有 `purpose=e2ee_message_encryption`（Signal 是 E2EE 消息场景，不另设 purpose），每批最多 16 个 exact AccountId；不得转发用户 SessionGrant、请求私有 device gate、用 KeyPackage claim 代替
 current projection，或透传未验证证据。
 

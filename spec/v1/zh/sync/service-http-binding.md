@@ -22,7 +22,7 @@ see_also:
 
 ## 1. Surface 分层
 
-响应绑定按调用身份分流。主人设备和 Agent Runtime 使用 SessionGrant 与 DPoP；发行方分支使用已登记的 owning Account Authority HTTP Message Signature、Source-Service-ID 与 Destination-Service-ID，签名覆盖调用方法与目标，由接收方按唯一 HTTP 绑定确定精确操作。目标 Agent 本身不提供发行方权限。三个成功投影的结构和当前授权验证见 [Agent key management §3.6](../identity/key-management.md#36-agent-key)。
+响应绑定按调用身份分流。主人设备和 Agent Runtime 使用 SessionGrant 与 DPoP；发行方分支使用已登记的 owning Account Authority HTTP Message Signature、Source-Service-ID 与 Destination-Service-ID，签名覆盖调用方法与目标，由接收方按唯一 HTTP 绑定确定精确操作。目标 Agent 本身不提供发行方权限。三个成功投影的结构和当前授权验证见 [`agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key)。
 
 - `/_arkret/gate/*` 是无 Realm 会话前置流程；它不能接纳 Realm Event。
 - `/_arkret/self/*` 由已认证主体调用其登记的 own Station：Account 使用自己的 Account Station；Realm Actor 仅在明确登记的原生角色中直达所属 Realm 当前治理方，不伪造账号或授予一般 Service self 权。
@@ -58,7 +58,7 @@ Station-to-Station 请求必须绑定 exact source/destination service identity�
 
 公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。独立部署的 Account Authority 与 Station 通过内部认证通道双向验证服务签名，不共享私钥或直接读取对方账本。
 
-`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与首叶许可接替normative)验证。
+`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[`mls-keypackage-claim.md` §1.3](../crypto-media/mls-keypackage-claim.md#13-普通-mls-join-admission-与首叶许可接替normative)验证。
 
 同一 Station TCB 内部的函数、RPC、标准认证 provider API、journal 与 outbox 都是实现细节，不登记 canonical
 operation，也不得借用 peer operation 假装成跨服务互操作。实现 MAY 为拆进程或拆库选择私有认证与恢复机制，
@@ -177,7 +177,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   forwarding Station 调用 exact current governance Station；仅后者执行首次 admission 并签发新
   `StreamCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`forward_account_device_signer_evidence`，内含闭合 6+1 字段 `endpoint_liveness_attestation`），其有无由
   Event 决定：实际签名方是 Account 且 proof fragment 为 `ak:device:` 时必带，其它情况禁带，MLS 以 Commit Event
-  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_ref, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
+  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_ref, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-key-directory.md` §1.2.2](../crypto-media/device-key-directory.md#122-真实-account-device-producer-解析normative)）；
   其它两支不得携带它。`event_submission`的Event是`ak.mls.genesis`时及每份Commit `mls_submission`均必带
   `mls_group_state_material`（原签Event所引两个Blob的原始字节），其它Event／atomic／replication禁带；
   治理Station核对内容寻址、RFC GroupInfo签名／external_pub及exact post-context／tree后在接纳事务内保存
@@ -191,7 +191,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   同携 Device 与 Agent 两类 producer evidence 或缺 required evidence 为 `schema_violation` 且零写入。实际 producer 以
   `executed_by`（存在时）否则 `actor_id` 为准，MLS 以 Commit Event 为准。其完整 AccountId、
   ASRE ref/key、完整 PCR 闭包、独立 controller gate 与历史服务方法按
-  [`key-management.md` §3.6.1](../identity/key-management.md) 验证并在首接纳事务原子保留；
+  [`agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative) 验证并在首接纳事务原子保留；
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
   - Direct 创世转发的请求字典和摘要遵循[双人会话 §5.6](../identity/contact-and-direct-conversation.md#56-联邦例外)。设备分支的单份 `producer_device_evidence` 以索引 0 引用唯一一项服务解析。验证引用时展开，但计算 `forward_body_digest` 时保留冻结的请求级字典，只移除嵌套的单份设备证明。Agent 分支禁止该解析表。两分支的 HTTP 签名、Content-Digest 和幂等输入仍覆盖完整紧凑请求。
@@ -453,7 +453,7 @@ Applet transaction push 见 [`../extensions/applet-integration.md` §7.3.1](../e
 客户端会话 PoP 见 [`api-conventions.md` §3.2](./api-conventions.md)，
 MIMI provider-to-provider 见 [`../extensions/mimi-interop.md` §5](../extensions/mimi-interop.md)。
 跨部署 KeyPackage claim 的外层服务签名是本场景的一个实例，见
-[`../crypto-media/device-lifecycle.md` §9.2.1](../crypto-media/device-lifecycle.md)。
+[`../crypto-media/mls-keypackage-claim.md` §1.2.1](../crypto-media/mls-keypackage-claim.md#121-双重授权与签名-transcript)。
 
 五个场景的时效窗口是同一份，见 §8.3；canonical 合同**不提供**逐 operation 收紧机制。
 新的窗口 MUST 登记为自己的场景，MUST NOT 只写在某一页正文里。

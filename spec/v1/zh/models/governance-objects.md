@@ -131,7 +131,7 @@ Schema id: `ak.schema.policy.v1`
 `ak.schema.recovery_policy.v1` 使用 [`recovery-policy.schema.json`](../../artifacts/schemas/recovery-policy.schema.json)
 root。恢复分支的整个 payload 还必须满足 `recovery_policy_set_payload`。接纳端以已接受链判定首版和后继，
 首版必须省略 `payload.recovery_policy_certificate`，同代后继必须携带与紧邻前驱及本次策略匹配的证书，
-按[设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md)验链。证书随完整 payload 进入 Event ID 与签名，
+按[`device-key-directory.md` §1.2.0](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)验链。证书随完整 payload 进入 Event ID 与签名，
 不进入 `value`，也不能代替 self 提交的 `recovery_policy_approval`。显式 null 和治理策略携证均禁止。
 v1 没有第三个 policy family，也不通过随机 `policy_id` 查询外部分派。unknown `value.schema`、body
 与所选 family 不匹配或 value 未知字段均 `schema_violation`。semantic admission 还 MUST 要求外层
@@ -390,7 +390,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 - `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 expected_state 均必填。
 - `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 StreamCommit。
 
-普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)在直接入群时依次签署接受 Event 与 mls_join_keypackage_grant，一次提交，由治理站原子接纳。敲门不携许可。精确重试恢复该 Event 的原始 Commit。
+普通加密 Realm 的接受者按[`mls-keypackage-claim.md` §1.3](../crypto-media/mls-keypackage-claim.md#13-普通-mls-join-admission-与首叶许可接替normative)在直接入群时依次签署接受 Event 与 mls_join_keypackage_grant，一次提交，由治理站原子接纳。敲门不携许可。精确重试恢复该 Event 的原始 Commit。
 
 三个 typed-current family 在同一个 Realm 事务内工作：
 

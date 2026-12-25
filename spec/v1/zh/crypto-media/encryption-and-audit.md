@@ -8,11 +8,11 @@ sidebar:
   label: Encryption & MLS
 ---
 
-**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_bundle_ref 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
+**MLS 端点授权（规范性）。** [用户锚定端点授权](./device-key-directory.md#120-用户锚定的端点授权uaanormative)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_bundle_ref 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
 
 **名册历史接纳时点（规范性）。** 治理站必须将 Genesis 和每条 Add 的原始已接纳 covering StreamCommit.committed_at 逐字写入对应 roster_genesis_record.committed_at 或 roster_add_record.committed_at，并由 roster_manifest.records_digest 和签名完整覆盖。摘录也必须覆盖这些原值。Recovery 直接使用 covering_commit.committed_at。此投影不授权 later joiner 读取 since_join 之前的 Genesis Event。
 
-客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（按 [设备生命周期](./device-lifecycle.md) 在 committed_at 区分签发即生效与排期，严格早于 expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并按 `ak.time_tolerance.mls_claim_replay.v1` 核对领取时刻相对原提交时间的未来上界及严格截止。缺少接纳时点、超出允许窗口、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
+客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（按 [`device-key-directory.md` §1.2.0](./device-key-directory.md#120-用户锚定的端点授权uaanormative) 在 committed_at 区分签发即生效与排期，严格早于 expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并按 `ak.time_tolerance.mls_claim_replay.v1` 核对领取时刻相对原提交时间的未来上界及严格截止。缺少接纳时点、超出允许窗口、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
 
 
 同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群许可、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
@@ -98,7 +98,7 @@ recipient actor 与 endpoint、`keypackage_claim_id`、canonical ciphertext 和 
 2. 验证每条 delivery 的 recipient、Commit、scope、epoch、ciphertext 与 producer proof；recipient 由本 Station 托管时
    另按本地 claim ledger 验证 claim；
 3. append Commit 的 StreamCommit并更新 public group result；
-4. 为本 Station 托管的 recipient durable enqueue Welcome 并在其 claim ledger 记录写入 Welcome 绑定（[`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），建立 replication outbox；跨站 recipient 的 Welcome
+4. 为本 Station 托管的 recipient durable enqueue Welcome 并在其 claim ledger 记录写入 Welcome 绑定（[`mls-keypackage-claim.md` §1.2.3](./mls-keypackage-claim.md#123-原子幂等-ledger-与不确定结果)），建立 replication outbox；跨站 recipient 的 Welcome
    写入指向其 routing service 的那条 outbox intent（见下文「跨站 recipient」）。
 
 G 在上述事务的同一接纳时点核对审批并消费实际使用的 nonce，将原票及 accepted-at 依据写入私有审计，
@@ -127,7 +127,7 @@ cut 从该 effective scope、`mls_group_id` 的已接受 Genesis provenance 冻�
 该 service 托管的 recipient 的全部 delivery，按 submission 中的顺序；
 目标集中没有该 service 时整个 submission 以不带 reason 的 `failed_precondition` 零写入。成员 Station 是这些 claim 的
 destination，它在保存该 item 的同一 replica 事务内，按
-[`device-lifecycle.md` §9.2.3](./device-lifecycle.md) 及 §9.2.5 以签名 committed_at 判首次接纳期限，以本地 ledger 复核每条 delivery 的
+[`mls-keypackage-claim.md` §1.2.3](./mls-keypackage-claim.md#123-原子幂等-ledger-与不确定结果) 及 §1.2.5 以签名 committed_at 判首次接纳期限，以本地 ledger 复核每条 delivery 的
 claim、destination receipt、`target_membership_commit_id`（存在时）与当前端点授权，并把通过复核的 Welcome 写入各自 recipient endpoint 的本地 queue、在本地 claim ledger 记录写入同一 Welcome 绑定；Commit replica 与这些
 Welcome 同时 durable，不存在只见 Commit、有效 Welcome 仍待另行投递的窗口。原签或 claim 绑定不能通过复制准入复核的 delivery 永不入队、只进受限 audit。对已有可验证历史绑定且已证明其成员世代或确切端点授权终止的 Welcome，按 federation §4.1.1 保存终态去重依据。复制准入已通过而当前输出门缺本地证明时按 client-sync §10.0 暂缓。这些处理均不阻止 Commit replica 保存，也不影响已原子冻结在治理 Station 的历史名册完整性。
 首次收到该复制项前若 bootstrap 或 scan 已安装相同原件，同事务补齐尚未入队的有效 Welcome 并记 `duplicate`。保留期内该项重放按[联邦 §4.1.1](../sync/federation.md)恢复首次成功终局，首次 `stored` 保持不变。已确认或永久失效的 Welcome 不得复活。复制写入的 Welcome 与本地 Welcome 共用队列和显式确认规则；queued／deferred 项计入该
@@ -179,7 +179,7 @@ v1 没有任何例外：不存在只用 `(realm_id, principal_id)` 匹配 leaf �
    `(完整 ActorId, credential, signature key, leaf 位置)` 元组与被移除的 leaf 逐字相同，它也是
    **一条新的 provenance**。实现 MUST NOT 以元组相等为由复用、合并或省略前一条 provenance
    记录；新的active成员状态须独立验证，已获权历史按content-history.md的原Actor floor和key交付判断。
-   普通设备首叶与同端点换叶的分配依 device-lifecycle §9.2.2；G 在同一接纳事务核原叶来源与新 Add。H 签入 leaf_allocation_digest 时，三站转发的对应单条来源须附私有原件供 G 重算摘要，历史名册仅保留原证明。已有原生恢复的 External Commit 依 content-history §9 从其已验 base、实际 Remove 集及恢复库存绑定确切旧叶，未使用 KeyPackage 的路径不引入 claim、普通 Add 或目标设备代签。
+   普通设备首叶与同端点换叶的分配依 mls-keypackage-claim §1.2.2；G 在同一接纳事务核原叶来源与新 Add。H 签入 leaf_allocation_digest 时，三站转发的对应单条来源须附私有原件供 G 重算摘要，历史名册仅保留原证明。已有原生恢复的 External Commit 依 content-history §9 从其已验 base、实际 Remove 集及恢复库存绑定确切旧叶，未使用 KeyPackage 的路径不引入 claim、普通 Add 或目标设备代签。
 5. **application 与 Welcome 的保护不变**：握手面公开不改变应用内容与 Welcome 的保护形态。
    应用内容按 §2.3 与content-history.md的应用AEAD信封发送，Welcome 仍是 §2.2 的加密 recipient
    object。实现 MUST NOT 以「握手已公开」为由降低这两者中任何一者的保护。
@@ -205,7 +205,7 @@ Event／StreamCommit／public group current 在同一接纳事务完成；拒绝
 **接纳时冻结的完整 leaf authority 取证（normative）**：接收方不得用 RFC `BasicCredential.identity`、leaf
 位置或自己的 KeyPackage claim 推断其它已占用 leaf 的 endpoint 授权。为消除“远端 Add 已接纳后收件站永久离线或竞态撤权导致全群名册永久 `revision_unavailable`”的故障耦合，并使治理 Station 在三站分离拓扑下也能在接纳前独立核验重新入群的领取原件，v1 不采用接纳后异步回传证明（不登记接纳后 Add 证明操作）：
 
-1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_token`、`request_digest`、`claim_id`、`intended_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_id`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
+1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`mls-keypackage-claim.md` §1.2.3](./mls-keypackage-claim.md#123-原子幂等-ledger-与不确定结果)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_token`、`request_digest`、`claim_id`、`intended_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_id`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
 2. **提交时按拓扑供给证据**：
    - 同站收件人（`H == G`）：治理 Station 直接从本地 claim ledger 与自身在 `claimed_at` 的 `AuthenticatedServiceResolution` 读取并核验原 `claim_attestation`，不依赖请求附带证据。
    - 提交者站即治理站（`C == G` 且 `H != G`）：治理 Station 作为原 claim `source_id`，直接复用自己在领取响应时已验证并耐久保存的该条 `claim_attestation` 与 `claim_issuer_resolution`。同一 Realm Device 请求者经合法治理交接后，由后继 G 按 realm-actors §11.3 复用实际导入的原领取，保留历史 source。
@@ -215,7 +215,7 @@ Event／StreamCommit／public group current 在同一接纳事务完成；拒绝
    - Account／Agent 的 `issuer_station_id` 逐字等于 `actor_id` 的权威路由站 H；Realm actor 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_authority_ref`、同 Realm 连续交接链与已导入私有 claim ledger；外站转发时 `source_station_id` MUST 等于已认证 `Source-Service-ID`；
    - `intended_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_id`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
    - 普通 Human Device 入群领取的 Add，或 `claim_attestation` 携带 `target_membership_commit_id`，或该 `actor_id` 在本 scope 的 `mls_membership_departures` 存在任何前序离群／剔除记录（重新入群），则 `target_membership_commit_id` MUST 存在且逐字等于治理 Station 锁定事务切面下该成员当前的有效 join `StreamCommitId`（且严格晚于最近一次离群）；不得用跨站时间戳比较代替该因果绑定；除明确适用专用非 Human 首加预领取合同的初次 join 外，若成员资格在 KeyPackage 领取请求与 Commit 接纳之间发生改变（例如已离群、或离群后再次重入使当前有效 join `StreamCommitId` 推进），治理 Station MUST 在该锁内事务以 `failed_precondition` 零写入拒绝整笔 Commit（Event／StreamCommit／group state／roster／Welcome 均不落盘），调用方 MUST 以新的 `claim_request_token` 重新发起绑定新 `target_membership_commit_id` 的 KeyPackage 领取，并用新的 `event_id` 与 `welcome_id` 提交新 Commit，不得复用旧 `claim_id` 或旧 `claim_attestation`；
-   - 治理 Station 在最终接纳锁内按 device-lifecycle §9.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort_only=true` 每次独立分配 `claim_id`）；
+   - 治理 Station 在最终接纳锁内按 mls-keypackage-claim §1.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort_only=true` 每次独立分配 `claim_id`）；
    - 预检完整 `roster_add_record`（含 `proposal_wire_base64url`、`claim_attestation`、`claim_issuer_resolution_digest`）与对应 peer 页原件及 `roster_manifest`／`self_roster_read_response_body` 公钥投影是否可装入 peer 4 MiB、self 2 MiB 各自上限，超限直接零写入拒绝。
    - 全部通过后，治理 Station 在**同一 Commit 接纳事务**内原子持久化 consumed Proposal provenance、已用 `claim_id` 唯一槽位、`claim_attestation` 与完整冻结 `claim_issuer_resolution`。已接纳 Commit 不再因收件站事后离线、丢包或撤销竞态而缺少名册原件；缺证据、错世代或混用原件只拒绝包含该成员 Add 的那笔提交，不影响其他成员收发、首次合法加入、不含该成员的 Add 或纯 Remove 换钥。
 
@@ -349,7 +349,7 @@ Account／Agent 再核 `claim_attestation.issuer_station_id` 等于目标收件�
 已接纳 Add 的历史验包 MUST 使用该证据对应的可信时间。
 治理站落盘时执行 `ak.time_tolerance.mls_claim_commit.v1`，各端回放时执行 `ak.time_tolerance.mls_claim_replay.v1`。
 两者在同一个原始 `committed_at` 上验证 `claimed_at` 的单侧未来上界及 `committed_at < claim_attestation.expires_at`；
-不得用读取时钟替代或据此放宽 RFC 叶的有效期。G 首次接纳及按原 Commit 复核时，在获胜 Add 的 `committed_at` 核对 RFC KeyPackage 叶有效期，并要求该时刻严格早于领取证明到期时间。读取已签名册时，读取方在 H 原签的 `claimed_at` 核对同一包的叶有效期，仍须核对原叶签名、包签名、完整包摘要、Actor、端点绑定及治理签名。读取或迟到安装当天的时间不能使原获胜结果过期。迟到安装仍按 device-lifecycle §9.2.5 核对当前成员世代和端点授权。历史验证不得用于批准新的 Add。
+不得用读取时钟替代或据此放宽 RFC 叶的有效期。G 首次接纳及按原 Commit 复核时，在获胜 Add 的 `committed_at` 核对 RFC KeyPackage 叶有效期，并要求该时刻严格早于领取证明到期时间。读取已签名册时，读取方在 H 原签的 `claimed_at` 核对同一包的叶有效期，仍须核对原叶签名、包签名、完整包摘要、Actor、端点绑定及治理签名。读取或迟到安装当天的时间不能使原获胜结果过期。迟到安装仍按 mls-keypackage-claim §1.2.5 核对当前成员世代和端点授权。历史验证不得用于批准新的 Add。
 
 客户端 MUST 只从持久接纳的自己 Station 认证会话取得该 self 结果，并核对完整 AccountId／
 ActorId 与本次请求的 Realm、scope、group、Genesis、target Commit／epoch、页与 cursor。该
@@ -530,7 +530,7 @@ Station MUST 判定 membership／policy／key-access checkpoint 是否已被 win
 
 **发送 endpoint 同 cut 授权（normative）**：实际签名方由本治理 Station 托管时，send gate MUST 在读取 current
 `mls_group` result 的同一耐久 cut 判定该发送 endpoint（即其 MLS 发送 leaf 所属 endpoint）的 current authorization，
-不等待 Remove Commit：human 设备按 [`device-lifecycle.md` §8.2.2](./device-lifecycle.md) 同站规则读取本地 PCR，
+不等待 Remove Commit：human 设备按 [`device-key-directory.md` §1.2.2](./device-key-directory.md#122-真实-account-device-producer-解析normative) 同站规则读取本地 PCR，
 已撤销、generation 被 fence 或未授权时分别以 `device_revoked`、
 `device_generation_fenced`、`device_unauthorized` 零写入拒绝；Agent runtime 读取本地 current `agent_key`，其
 `ak.agent.key.authorize` 已撤销、被替换或过期时以 `capability_denied` 零写入拒绝。跨站实际签名方的撤销由其 account
@@ -580,7 +580,7 @@ Welcome delivery 重建 projection、digest、prefix 与完整签名输入，不
 producer proof覆盖 delivery中除 proof 自身外的完整 canonical object，并绑定 exact Commit EventId、recipient endpoint、
 claim ref与ciphertext digest。Station在 Commit transaction中验签；recipient在解密前再次验签和核对，并以
 `ak.self.keys.keypackage_claim.read.resolve.v1` 从自己 Account Station 读取 `keypackage_claim_id` 所指的 exact claim outcome
-独立验证 claim 与 receipt（[`device-lifecycle.md` §9](./device-lifecycle.md)）。
+独立验证 claim 与 receipt（[`mls-keypackage-claim.md` §1](./mls-keypackage-claim.md#1-mls-keypackage-claim-api)）。
 
 #### 2.6.2 KeyPackage 使用边界
 

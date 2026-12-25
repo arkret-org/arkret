@@ -22,7 +22,7 @@
         "basis_ref": "accepted_recovery_policy.acceptance_basis_commit_id",
         "authorization_rules": "one rule per allowed proof kind; did_root/recovery_unlock/trusted service use min_signature_count 1, device_quorum uses device_quorum.min_device_count"
       },
-      "defined_in": "zh/crypto-media/device-lifecycle.md#14-pcr-policy-device-recovery"
+      "defined_in": "zh/crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery"
     },
     {
       "authority_set": "ak.authority_set.realm_admission.v1",

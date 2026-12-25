@@ -64,7 +64,7 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) 的 `POST /_arkret/self/contacts/request`
 行）。共用 chokepoint 只共享反滥用计数，不引入任何 consent 授权语义。
 
-本机发言来源核对按[设备生命周期 §10.1](../crypto-media/device-lifecycle.md)绑定完整双方账号、当前 contact_round_digest 和确切 Direct。控制内容不写联系链，不恢复已失效轮次，不能用 initial_contact_round_digest 代替本轮或为其他读者端建立信任。
+本机发言来源核对按[`device-trust-and-recovery.md` §2.1](../crypto-media/device-trust-and-recovery.md#21-verification-checkpointnormative)绑定完整双方账号、当前 contact_round_digest 和确切 Direct。控制内容不写联系链，不恢复已失效轮次，不能用 initial_contact_round_digest 代替本轮或为其他读者端建立信任。
 
 ## 2. Contact 写链、回执与 Contact round
 
@@ -312,7 +312,7 @@ pair 不恰为两人、原签请求方或接受方与 pair 不符时，founder �
 | `direct_conversation_contact_round` | `direct_conversation_genesis` | human↔human、Agent↔第三方 |
 | `direct_conversation_agent_provision` | `direct_conversation_agent_genesis` | controller↔自己的 owned Agent |
 
-两个 role **MUST** exact XOR。Agent PCR genesis 只按 `payload.object.purpose="agent_control"` 选择 `delegated_pcr_genesis`，并在准入时反查 accepted `ak.agent.provision` 的前向声明（见 [`./key-management.md` §3.6.3](./key-management.md)）；它没有 ref role 判别，因此这里的两个 DM role **MUST NOT** 与之混用。DM variants、PCR variants 与 ordinary Realm 的 `when` 条件 **MUST** 结构互斥；零命中或多命中 **MUST** `schema_violation`，**MUST NOT** 按 registry 顺序取第一条。
+两个 role **MUST** exact XOR。Agent PCR genesis 只按 `payload.object.purpose="agent_control"` 选择 `delegated_pcr_genesis`，并在准入时反查 accepted `ak.agent.provision` 的前向声明（见 [`./agent-key-lifecycle.md` §1.3](./agent-key-lifecycle.md#13-agent-pcr-genesis-的构造顺序normative)）；它没有 ref role 判别，因此这里的两个 DM role **MUST NOT** 与之混用。DM variants、PCR variants 与 ordinary Realm 的 `when` 条件 **MUST** 结构互斥；零命中或多命中 **MUST** `schema_violation`，**MUST NOT** 按 registry 顺序取第一条。
 
 `direct_conversation_genesis` **MUST** 逐项验证，任一不符整组零写入：
 
@@ -830,7 +830,7 @@ Conformance **MUST** 覆盖：
 - 同对象 token 不同 Genesis 继续走 `object_identity_conflict`，**MUST NOT** 与 pair materialization conflict 合并为一个 selector；
 - 终态：任意 `tombstone` 拒绝；合法 archive/freeze 及其反向操作沿普通路径生效且坐标不变；违规 terminal 后 slot 保持关闭且 resolver `suspended`；
 - binding：一次原签／Commit、同 Event retry、不同 Event 并发零写入与 resolver 原 ref 恢复、冷启动／迟到原件保持、治理交接零效果拒绝、Contact 撤回／leaf replacement 不重绑、离线 founder 发送和当前 source gates；不再验证等价背书集合或其摘要；
-- owned Agent：controller↔own-Agent 只携 `direct_conversation_agent_provision` 时命中 DM variant；改用 `purpose="agent_control"`（那是 PCR genesis 分支，见 [`./key-management.md` §3.6.3](./key-management.md)）、同时携两个 DM roles 或 DM/PCR variants 多命中均零写入拒绝；Agent↔第三方分别覆盖 founder=Agent 与 founder=other；
+- owned Agent：controller↔own-Agent 只携 `direct_conversation_agent_provision` 时命中 DM variant；改用 `purpose="agent_control"`（那是 PCR genesis 分支，见 [`./agent-key-lifecycle.md` §1.3](./agent-key-lifecycle.md#13-agent-pcr-genesis-的构造顺序normative)）、同时携两个 DM roles 或 DM/PCR variants 多命中均零写入拒绝；Agent↔第三方分别覆盖 founder=Agent 与 founder=other；
 - 隐私：非 participant 对任意阶段的 pair 查询与不存在逐字相同。
 
 synthetic requester accepted Event、跨双方 CAS、server next-action、successor Realm/Strand、timeout takeover、minimum-token 归一、server-allocated founding ID、reserved/materializing draft、min-service-DID coordinator 与 view-dependent effect digest **MUST** 由负例拒绝。

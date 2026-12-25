@@ -38,7 +38,7 @@ ak.profile.<name>.v<major>
 - `ak.profile.station.v1`
 - `ak.profile.full_client.v1`
 - `ak.profile.e2ee_client.v1`
-- `ak.profile.contact_device_verification.v1`（可选。按[设备生命周期](../crypto-media/device-lifecycle.md)分别验证独立核对与一次直接确认，按[消息修订](../models/strand-and-message.md)逐版展示。未选配的 full_client 和 e2ee_client 仍必须通过无证据不得标记的负例。）
+- `ak.profile.contact_device_verification.v1`（可选。按 [`device-trust-and-recovery.md` §2.1](../crypto-media/device-trust-and-recovery.md#21-verification-checkpointnormative) 分别验证独立核对与一次直接确认，按[消息修订](../models/strand-and-message.md)逐版展示。未选配的 full_client 和 e2ee_client 仍必须通过无证据不得标记的负例。）
 - `ak.profile.federation_minimal.v1`
 - `ak.profile.mimi_interop.v1`
 
@@ -675,7 +675,7 @@ SHOULD 支持：
 `ak.profile.agent_provisioning.v1` 注册 controller-面的 Agent management surface,扩展 `ak.profile.agent_runtime.v1`。
 
 MUST 支持:
-- `POST /_arkret/self/agents` 按 [key-management §3.6](../identity/key-management.md#36-agent-key) 接受两次独立提交的 did:key provision 与 genesis。genesis 接纳才完成主体出生。
+- `POST /_arkret/self/agents` 按 [`agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key) 接受两次独立提交的 did:key provision 与 genesis。genesis 接纳才完成主体出生。
 - 主人向 `ak.self.events.command.submit.v1` 直交带控制前态的原签 `ak.agent.key.authorize`。首次、重绑及换 raw key 使用外层 target-bound PoP；当前同钥续权省略 Claim。暂停期间可换钥，恢复后才可重新签发。
 - Agent GET 按已认证角色提供 `controller`、`issuer` 或 `runtime_self` 封闭投影。通用 Agent 视图分离 lifecycle、readiness、presence，主体级 readiness 的缺钥原因仅为 `runtime_key_missing`。
 - Pause/resume/deactivate 各写一个 lifecycle Event；terminal parent gate 使子授权失效。Grant attach/detach 仍分别提交资源作用域的 capability grant/revoke Event。
@@ -705,7 +705,7 @@ MUST 支持:
 - 复用 `POST /_arkret/gate/account/session-grants` 通过 `proof.proof_kind="agent_key_proof"` 分支
 - 独立 schema branch、独立 proof validator、独立 returned scope：按 owned-agent-authority §2 求交当前原签 key scope、本次 requested session scope、资源 policy 与动作的完整合法授权来源。出生摘要保持身份绑定，不作为终身授权上界。
 - `agent_scope_request` overlay 与issuer 账本 `SessionGrantMetadata` 内的 closed `scope_details`（凭据为随机 32 字节、43 字符规范无填充 Base64URL 不透明秘密；不含可解析 claims）；HTTP outcome 不复制该授权材料
-- key proof 绑定 `challenge` / `audience_id` / `request_canonical_digest` / agent principal（由 `principal_id` + `proof.verification_method` 一致性 enforced）/ `issued_at` / `expires_at`。Wire 不引入独立 `nonce`；challenge 是唯一随机请求标识。首次验证的 300 秒时窗、签名 transcript、冻结 body 与新鲜 HTTP DPoP 分离，遵循 key-management §3.6.1。相同 challenge 不得重复签发，但符合 §6.2 的 completed exact retry 必须返回原凭证；不同 intent 或 holder 的重放必须拒绝。
+- key proof 绑定 `challenge` / `audience_id` / `request_canonical_digest` / agent principal（由 `principal_id` + `proof.verification_method` 一致性 enforced）/ `issued_at` / `expires_at`。Wire 不引入独立 `nonce`；challenge 是唯一随机请求标识。首次验证的 300 秒时窗、签名 transcript、冻结 body 与新鲜 HTTP DPoP 分离，遵循 agent-key-lifecycle §1.1。相同 challenge 不得重复签发，但符合 §6.2 的 completed exact retry 必须返回原凭证；不同 intent 或 holder 的重放必须拒绝。
 - Replay table 覆盖 proof `expires_at` 后的 grace window
 - Session TTL 默认 ≤ 15 分钟,profile 可声明更长但 ≤ 60 分钟
 - capability floor 按 agent-runtime-scope-registry 从本次主人原签的 authorizing key actions 选择，session 继承同一 key 的选择集；初始 provision 单独校验自己的 floor。同一 DID／PCR 可经新 key authorization 明确扩权，旧 key／session 不自动扩权，refresh 只继承或收窄。内容来源及当前 Realm／主人／participation gate 仍独立执行。

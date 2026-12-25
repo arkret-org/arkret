@@ -6,7 +6,7 @@ import re
 
 
 def owned_projection(node, file_name: str, pointer: str):
-    from tools.artifact_lint.semantic_naming import infer_owned_value_class
+    from tools.artifact_lint.naming_contracts import infer_owned_value_class
     result = json.loads(json.dumps(node))
 
     def walk(value, here):

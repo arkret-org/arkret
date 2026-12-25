@@ -56,27 +56,16 @@ REGISTRY = ARTIFACTS / "registry"
 CONTRACT_REGISTRY_PATH = REGISTRY / "contract-registry.json"
 PROFILE_REGISTRY_PATH = ARTIFACTS / "profiles" / "conformance-profiles.json"
 LINT_MODULE = "tools.artifact_lint"
-PROSE_LINT_SCRIPT = (ROOT / "tools/artifact_lint/prose_lint.py")
-FIXTURE_DIGEST_SCRIPT = (ROOT / "tools/checks/check_fixture_digests.py")
-SESSION_GRANT_KAT_SCRIPT = (ROOT / "tools/checks/check_session_grant_kat.py")
-SDK_CONFORMANCE_CLAIM_SCRIPT = (ROOT / "tools/generators/regenerate_sdk_conformance_claim.py")
-CONTACT_ROUND_KAT_SCRIPT = (ROOT / "tools/checks/check_contact_round_kat.py")
-HANDLE_CLAIM_KAT_SCRIPT = (ROOT / "tools/checks/check_handle_claim_kat.py")
-CONTENT_BOUND_EVENT_ID_SCRIPT = (ROOT / "tools/generators/generate_content_bound_event_id_fixture.py")
-APPLET_DELIVERY_AUTH_KAT_SCRIPT = (ROOT / "tools/checks/check_applet_delivery_authentication_kat.py")
-APPROVAL_SIGNATURE_KAT_SCRIPT = (ROOT / "tools/checks/check_approval_signature_kat.py")
-KEY_BACKUP_HARDENING_KAT_SCRIPT = (ROOT / "tools/generators/regenerate_key_backup_hardening_kat.mjs")
-CURSOR_NEGATIVE_FIXTURE_SCRIPT = (ROOT / "tools/checks/check_cursor_negative_fixture.py")
-VECTOR_REGISTRY_TRACEABILITY_SCRIPT = (ROOT / "tools/checks/check_vector_registry_traceability.py")
-COMPLETENESS_REPORT_SCRIPT = (ROOT / "tools/checks/check_operation_completeness.py")
-PAYLOAD_VALIDATOR_PROFILE_SCRIPT = (ROOT / "tools/checks/check_payload_validator_profiles.py")
-EVENT_KIND_VECTOR_GAP_SCRIPT = (ROOT / "tools/checks/check_event_kind_vector_gaps.py")
-PRESENCE_MANIFEST_SCRIPT = (ROOT / "tools/checks/check_property_presence.py")
-SCHEMA_COVERAGE_SCRIPT = (ROOT / "tools/checks/check_schema_consumer_coverage.py")
-OPERATION_STRING_CLASSIFICATION_SCRIPT = (ROOT / "tools/checks/check_operation_string_classification.py")
-OPERATION_STRING_CLASSIFICATION_TEST = (ROOT / "tools/checks/check_operation_string_field_classification.py")
-OPERATION_CLOSURE_SCRIPT = (ROOT / "tools/checks/check_operation_closures.py")
-CLASSIFICATION_FIELD_REGISTRY_PATH = ROOT / "tools/data/naming/classification-field-registry.json"
+PROSE_LINT_SCRIPT = ROOT / "tools/artifact_lint/prose_lint.py"
+FIXTURE_DIGEST_SCRIPT = ROOT / "tools/checks/check_fixture_digests.py"
+SDK_CONFORMANCE_CLAIM_SCRIPT = ROOT / "tools/generators/regenerate_sdk_conformance_claim.py"
+CRYPTOGRAPHIC_KATS_SCRIPT = ROOT / "tools/checks/check_contact_round_kat.py"
+CONTENT_BOUND_EVENT_ID_SCRIPT = ROOT / "tools/generators/generate_content_bound_event_id_fixture.py"
+KEY_BACKUP_HARDENING_KAT_SCRIPT = ROOT / "tools/generators/regenerate_key_backup_hardening_kat.mjs"
+VECTOR_REGISTRY_TRACEABILITY_SCRIPT = ROOT / "tools/checks/check_vector_registry_traceability.py"
+PAYLOAD_VALIDATOR_PROFILE_SCRIPT = ROOT / "tools/checks/check_payload_validator_profiles.py"
+EVENT_KIND_VECTOR_GAP_SCRIPT = ROOT / "tools/checks/check_event_kind_vector_gaps.py"
+OPERATION_CLOSURE_SCRIPT = ROOT / "tools/checks/check_operation_closures.py"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
 
 
@@ -758,74 +747,9 @@ def classification_bindings(documents):
 
 
 def check_classification_discipline() -> list[str]:
-    registry = load_json(CLASSIFICATION_FIELD_REGISTRY_PATH)
-    schema_documents = {
-        f"schemas/{path.name}": load_json(path)
-        for path in sorted((ARTIFACTS / "schemas").glob("*.json"))
-    }
-    catalog = load_contract_registry()
-    executable = {
-        "registry/contract-registry.json#event_kind_registry": catalog.get(
-            "event_kind_registry", {}
-        )
-    }
-    import yaml
-    schema_documents[OPENAPI_PATH.relative_to(ARTIFACTS).as_posix()] = yaml.load(
-        OPENAPI_PATH.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-    errors = classification_discipline_errors(schema_documents, executable, registry)
-    observed = classification_bindings(schema_documents)
-    expected = registry.get("mode_role_fields", {})
-    for path in sorted(set(expected) | set(observed)):
-        if observed.get(path) != expected.get(path):
-            errors.append(f"{path}: mode/role field or its exact closed values changed")
+    from tools.artifact_lint.naming_contracts import check_classification_discipline_declarative
 
-    # Four fail-closed negative probes keep each criterion executable rather
-    # than relying only on the current positive corpus.
-    probes = [
-        (
-            {"schemas/probe.schema.json": {"properties": {}}},
-            {"probe": {"kind": "select", "selector": "payload.share_class"}},
-            registry,
-            "selector must end",
-        ),
-        (
-            {
-                "schemas/probe.schema.json": {
-                    "properties": {"output_class": {"type": "string"}}
-                }
-            },
-            {},
-            registry,
-            "finite closed value set",
-        ),
-        (
-            {
-                "schemas/probe.schema.json": {
-                    "properties": {"policy_type": {"enum": ["a", "b"]}}
-                }
-            },
-            {},
-            registry,
-            "exact external-standard entry",
-        ),
-        (
-            {
-                "schemas/probe.schema.json": {
-                    "properties": {"priority_tier": {"enum": ["low", "high"]}}
-                }
-            },
-            {},
-            registry,
-            "strict-order metadata",
-        ),
-    ]
-    for probe_schemas, probe_executable, probe_registry, expected in probes:
-        probe_errors = classification_discipline_errors(
-            probe_schemas, probe_executable, probe_registry
-        )
-        if not any(expected in error for error in probe_errors):
-            errors.append(f"classification scanner negative probe did not reject {expected!r}")
-    return errors
+    return list(check_classification_discipline_declarative())
 
 
 def _absolute_artifact_schema_ref(schema_path: Path, ref: str) -> tuple[Path, str, str]:
@@ -844,9 +768,11 @@ def _schema_summary_node(
     display_ref: str,
     seen: set[tuple[str, str]],
 ) -> dict[str, Any]:
+    from tools.artifact_lint.core import NAMING_SCHEMA_ANNOTATIONS
+
     if not isinstance(schema, dict):
         schema = {}
-    if isinstance(schema.get("$ref"), str) and set(schema.keys()) == {"$ref"}:
+    if isinstance(schema.get("$ref"), str) and (set(schema.keys()) - NAMING_SCHEMA_ANNOTATIONS) == {"$ref"}:
         ref = schema["$ref"]
         target_path, ref_fragment, target_ref = _absolute_artifact_schema_ref(schema_path, ref)
         key = (target_path.as_posix(), ref_fragment)
@@ -1073,155 +999,51 @@ def run_prose_lint(strict: bool = False) -> int:
 
 
 def run_fixture_digest_check() -> int:
-    result = subprocess.run([sys.executable, str(FIXTURE_DIGEST_SCRIPT)], cwd=ROOT)
-    return result.returncode
-
-
-def run_session_grant_kat_check() -> int:
-    result = subprocess.run([sys.executable, str(SESSION_GRANT_KAT_SCRIPT)], cwd=ROOT)
-    return result.returncode
+    return subprocess.run([sys.executable, str(FIXTURE_DIGEST_SCRIPT)], cwd=ROOT).returncode
 
 
 def run_sdk_conformance_claim_check() -> int:
-    result = subprocess.run(
+    return subprocess.run(
         [sys.executable, str(SDK_CONFORMANCE_CLAIM_SCRIPT), "--check"], cwd=ROOT
-    )
-    return result.returncode
+    ).returncode
 
 
-def run_contact_current_contract_check() -> int:
-    return subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_contact_current_contract"], cwd=ROOT).returncode
-
-
-def run_contact_round_kat_check() -> int:
-    result = subprocess.run([sys.executable, str(CONTACT_ROUND_KAT_SCRIPT)], cwd=ROOT)
-    return result.returncode
-
-
-def run_handle_claim_kat_check() -> int:
-    result = subprocess.run([sys.executable, str(HANDLE_CLAIM_KAT_SCRIPT)], cwd=ROOT)
-    return result.returncode
+def run_cryptographic_kats_check() -> int:
+    return subprocess.run([sys.executable, str(CRYPTOGRAPHIC_KATS_SCRIPT)], cwd=ROOT).returncode
 
 
 def run_content_bound_event_id_check() -> int:
-    result = subprocess.run([sys.executable, str(CONTENT_BOUND_EVENT_ID_SCRIPT)], cwd=ROOT)
-    return result.returncode
-
-
-def run_applet_delivery_authentication_kat_check() -> int:
-    result = subprocess.run(
-        [sys.executable, str(APPLET_DELIVERY_AUTH_KAT_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_approval_signature_kat_check() -> int:
-    result = subprocess.run([sys.executable, str(APPROVAL_SIGNATURE_KAT_SCRIPT)], cwd=ROOT)
-    return result.returncode
+    return subprocess.run([sys.executable, str(CONTENT_BOUND_EVENT_ID_SCRIPT)], cwd=ROOT).returncode
 
 
 def run_key_backup_hardening_kat_check() -> int:
-    independent = subprocess.run([sys.executable, str(ROOT / "tools/generators/generate_key_backup_passphrase_kat.py"), "--check"], cwd=ROOT)
+    independent = subprocess.run(
+        [sys.executable, str(ROOT / "tools/generators/generate_key_backup_passphrase_kat.py"), "--check"],
+        cwd=ROOT,
+    )
     if independent.returncode:
         return independent.returncode
-    result = subprocess.run(["node", str(KEY_BACKUP_HARDENING_KAT_SCRIPT), "--check"], cwd=ROOT)
-    return result.returncode
-
-
-
-
-def run_operation_completeness_report() -> int:
-    result = subprocess.run(
-        [sys.executable, str(COMPLETENESS_REPORT_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
+    return subprocess.run(["node", str(KEY_BACKUP_HARDENING_KAT_SCRIPT), "--check"], cwd=ROOT).returncode
 
 
 def run_payload_validator_profile_check() -> int:
-    result = subprocess.run(
+    return subprocess.run(
         [sys.executable, str(PAYLOAD_VALIDATOR_PROFILE_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
+    ).returncode
 
 
 def run_event_kind_vector_gap_check() -> int:
-    result = subprocess.run([sys.executable, str(EVENT_KIND_VECTOR_GAP_SCRIPT)], cwd=ROOT)
-    return result.returncode
-
-
-def run_property_presence_manifest() -> int:
-    result = subprocess.run(
-        [sys.executable, str(PRESENCE_MANIFEST_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_schema_consumer_coverage() -> int:
-    result = subprocess.run(
-        [sys.executable, str(SCHEMA_COVERAGE_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_operation_string_classification() -> int:
-    result = subprocess.run(
-        [sys.executable, str(OPERATION_STRING_CLASSIFICATION_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_operation_string_classification_test() -> int:
-    result = subprocess.run(
-        [sys.executable, str(OPERATION_STRING_CLASSIFICATION_TEST)], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_long_text_schema_test() -> int:
-    result = subprocess.run(
-        [sys.executable, "-m", "unittest", "tools.checks.check_long_text_schema",
-         "tools.checks.check_private_transfer_schema",
-         "tools.checks.check_encrypted_envelope_schema",
-         "tools.checks.check_agent_direct_authorization_schema"], cwd=ROOT
-    )
-    return result.returncode
-
-
-def run_schema_constructability_test() -> int:
-    result = subprocess.run(
-        [sys.executable, "-m", "unittest", "tools.checks.check_schema_constructability_lint",
-         "tools.checks.check_forbidden_wire_contexts", "tools.checks.check_agent_runtime_contract"],
-        cwd=ROOT,
-    )
-    return result.returncode
-
-
-def run_mls_creator_bootstrap_transaction_test() -> int:
-    result = subprocess.run(
-        [sys.executable, "-m", "unittest",
-         "tools.checks.check_mls_creator_bootstrap_transaction_lint"],
-        cwd=ROOT,
-    )
-    return result.returncode
+    return subprocess.run([sys.executable, str(EVENT_KIND_VECTOR_GAP_SCRIPT)], cwd=ROOT).returncode
 
 
 def run_operation_closures() -> int:
     return subprocess.run([sys.executable, str(OPERATION_CLOSURE_SCRIPT)], cwd=ROOT).returncode
-    return result.returncode
-
-
-def run_cursor_negative_fixture_check() -> int:
-    result = subprocess.run(
-        [sys.executable, str(CURSOR_NEGATIVE_FIXTURE_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
 
 
 def run_vector_registry_traceability_check() -> int:
-    result = subprocess.run(
+    return subprocess.run(
         [sys.executable, str(VECTOR_REGISTRY_TRACEABILITY_SCRIPT)], cwd=ROOT
-    )
-    return result.returncode
+    ).returncode
 
 
 def synchronize_release_readiness_counts(root: Path) -> None:
@@ -1395,60 +1217,19 @@ def cmd_check(args: argparse.Namespace) -> int:
         return verdict("check", ["pre-lint pipeline"])
     print_contract_status()
     runners = {
-        "public_type_semantics": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.checks.check_semantic_naming", "tools.checks.check_public_type_duplicates_suite"], cwd=ROOT).returncode,
         "realm_actor_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_realm_actor_contract"], cwd=ROOT).returncode,
-        "applet_management_source_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_applet_management_source"], cwd=ROOT).returncode,
-        "applet_device_scope_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_applet_device_scope_contract"], cwd=ROOT).returncode,
         "managed_governance_contract": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_managed_governance_contract"], cwd=ROOT).returncode,
         "authority_commit_protocol": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_authority_commit_protocol"], cwd=ROOT).returncode,
-        "state_family_writer_gate": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.checks.check_state_family_writer_gate"], cwd=ROOT).returncode,
-        "current_principal_schema": lambda: subprocess.run([sys.executable, str(ROOT / "tools/checks/check_current_principal_schema.py")], cwd=ROOT).returncode,
+        "content_history_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_content_history_contract"], cwd=ROOT).returncode,
         "operation_closures": run_operation_closures,
-        "operation_completeness_report": lambda: run_operation_completeness_report(),
         "payload_validator_profile": run_payload_validator_profile_check,
         "event_kind_vector_gap": run_event_kind_vector_gap_check,
-        "property_presence_manifest": lambda: run_property_presence_manifest(),
-        "schema_consumer_coverage": lambda: run_schema_consumer_coverage(),
-        "operation_string_classification": lambda: run_operation_string_classification(),
-        "operation_string_classification_test": run_operation_string_classification_test,
-        "long_text_schema_test": run_long_text_schema_test,
-        "schema_constructability_test": run_schema_constructability_test,
-        "creator_bootstrap_transaction_test": run_mls_creator_bootstrap_transaction_test,
+        "sdk_conformance_claim": run_sdk_conformance_claim_check,
         "fixture_digests": run_fixture_digest_check,
         "vector_registry_traceability": run_vector_registry_traceability_check,
-        "session_grant_kat": run_session_grant_kat_check,
-        "content_history_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_content_history_contract"], cwd=ROOT).returncode,
-        "recovery_scope_followup": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_recovery_scope_followup"], cwd=ROOT).returncode,
-        "realm_invite_link_contract": lambda: subprocess.run([sys.executable, "-B", "tools/checks/check_realm_invite_link_contract.py"],cwd=ROOT).returncode,
-        "sdk_conformance_claim": run_sdk_conformance_claim_check,
-        "contact_round_kat": run_contact_round_kat_check,
-        "contact_current_contract": run_contact_current_contract_check,
-        "commit_artifact_challenge_contract": lambda: subprocess.run(
-            [sys.executable, "-B", "-m", "unittest", "tools.checks.check_commit_artifact_challenge_contract"],
-            cwd=ROOT,
-        ).returncode,
-        "mimi_key_material_claim_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mimi_key_material_claim_contract"], cwd=ROOT).returncode,
-        "mimi_submit_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mimi_submit_contract"], cwd=ROOT).returncode,
-        "contract_rejection_regressions": lambda: subprocess.run(
-            [sys.executable, "-B", "-m", "unittest",
-             "tools.checks.check_collection_verb_grammar",
-             "tools.checks.check_identifier_classification_examples",
-             "tools.checks.check_http_contract_projection",
-             "tools.checks.check_message_authoring_content_binding",
-             "tools.checks.check_mls_first_join_claim",
-             "tools.checks.check_poll_close_contract",
-             "tools.checks.check_release_blocking_event_behavior",
-             "tools.checks.check_object_member_source_gates",
-             "tools.checks.check_scoped_identifier_handles"], cwd=ROOT,
-        ).returncode,
-        "mls_claim_finality_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mls_claim_finality_contract"], cwd=ROOT).returncode,
-        "published_did_registration_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_published_did_registration_contract"], cwd=ROOT).returncode,
-        "handle_claim_kat": run_handle_claim_kat_check,
         "content_bound_event_id_kat": run_content_bound_event_id_check,
-        "applet_delivery_authentication_kat": run_applet_delivery_authentication_kat_check,
-        "approval_signature_kat": run_approval_signature_kat_check,
         "key_backup_hardening_kat": run_key_backup_hardening_kat_check,
-        "cursor_negative_fixture": run_cursor_negative_fixture_check,
+        "cryptographic_kats": run_cryptographic_kats_check,
         "artifact_lint": run_lint,
         "prose_lint": lambda: run_prose_lint(getattr(args, "strict", False)),
     }

@@ -123,7 +123,7 @@ MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/�
 
 本人敲门只确认这一笔已获接纳；普通本人 leave 只有在 H 已确认该账号没有须安装本次终止的已锚定成员区间时，才可作同样的单笔确认。仅为该确认，H 不需要取得前一条群记录、bootstrap 或扫描历史。客户端以本次冻结自签原件、原设备签名公钥及响应核对 producer proof 和本次绑定；密钥材料缺失时不能确认，不为未安装的该位置触发历史 signer 查询。这一用途不产生 current、head、floor、写权、历史读取或 MLS 资格，亦不能仅由 leave 推断操作前是 knock 还是 join。对于 H 已锚定的本人有效 join 区间，H 必须按 federation §4.1.1 追平并原子安装终止 leave、失效旧世代 Welcome、关闭已无其它托管成员的复制流，再按既有本人退群合同返回或重放原结果。已安装同一终止记录的重试仍核原成员区间、原签事实和完整冻结请求；不能因当前已非 join 而降级。本人的入群开流尚待锚定时，按 federation §4.1.1 核实并原子封口后方可确认；本人提交响应不能代替站间收存。无法确定本地依据时按原不可用合同处理。
 
-原 H 已保存获胜结果时，重验并交付同一原 Commit。尚未收到 G 的确定结果时冻结同一业务提交与原签 Event，按 device-lifecycle §8.2.2 区分同一 transport 请求的原样重放和新转发尝试；旧证据已到期且仍未知时，新尝试必须重核本地实时设备门、现签并保存新证据。G 在当前 peer 认证及原业务绑定成立后先恢复已接纳 Event 的原结果，仅首次接纳才要求本次设备证据仍在有效期。连接失败或某次证据过期不能断言先前尝试未获接纳。普通群治理交接后仍核原任期的签名；不得重签原 Event 或创建第二个 Commit。
+原 H 已保存获胜结果时，重验并交付同一原 Commit。尚未收到 G 的确定结果时冻结同一业务提交与原签 Event，按 device-key-directory §1.2.2 区分同一 transport 请求的原样重放和新转发尝试；旧证据已到期且仍未知时，新尝试必须重核本地实时设备门、现签并保存新证据。G 在当前 peer 认证及原业务绑定成立后先恢复已接纳 Event 的原结果，仅首次接纳才要求本次设备证据仍在有效期。连接失败或某次证据过期不能断言先前尝试未获接纳。普通群治理交接后仍核原任期的签名；不得重签原 Event 或创建第二个 Commit。
 
 客户端 MUST 独立核对：
 
@@ -225,7 +225,7 @@ MLS public state 由 accepted Genesis/Commit Event 及其 StreamCommit 投影。
 
 ### 5.6 按次 current 与精确历史签名公钥
 
-对用户端点，所有 current、历史和 self 投影均受[用户锚定端点授权](../crypto-media/device-lifecycle.md)约束。单取、扫描与 signer 查询携带所引用的未缓存原件，客户端以原提交绑定的身份、证书和导出钥独立验原签。历史有效期按原 StreamCommit.committed_at，不接受 Event.created_at 替代。同流提交时间不得下降，已知该流生效围栏之后禁止旧授权。不得跨流比较位置。单调性不能证明真实形成时间，治理站仍可在未观察区间内回填；无独立依据时不得声称已证明消息早于吊销。事后吊销不追溯否定此前合法历史。
+对用户端点，所有 current、历史和 self 投影均受[用户锚定端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)约束。单取、扫描与 signer 查询携带所引用的未缓存原件，客户端以原提交绑定的身份、证书和导出钥独立验原签。历史有效期按原 StreamCommit.committed_at，不接受 Event.created_at 替代。同流提交时间不得下降，已知该流生效围栏之后禁止旧授权。不得跨流比较位置。单调性不能证明真实形成时间，治理站仍可在未观察区间内回填；无独立依据时不得声称已证明消息早于吊销。事后吊销不追溯否定此前合法历史。
 
 授权结果绑定 exact selector、authority generation、current revision 与 caller audience。机读合同是
 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json)。

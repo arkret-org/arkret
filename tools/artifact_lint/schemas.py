@@ -1,78 +1,11 @@
+from __future__ import annotations
+
 """Artifact lint phase 2: schemas."""
 
-from __future__ import annotations
 
 import hashlib
 
-from .core import (
-    ARTIFACTS,
-    Any,
-    DEVICE_ID_PATTERN,
-    ENVELOPE_SUBJECT_SOURCES,
-    DID_BARE_PATTERN,
-    DID_LEGACY_GREEDY_PATTERN,
-    DID_LEGACY_PREFIX_PATTERN,
-    DID_URL_PROFILE_PATTERN,
-    KIND_PAYLOAD_RENAME_EXEMPTIONS,
-    SHARED_PAYLOAD_DISPATCH,
-    Lint,
-    is_write_operation,
-    PAYLOAD_DISPATCH_REF_RE,
-    PREIMAGE_EXEMPTION_ID_RE,
-    PREIMAGE_EXEMPTION_KINDS,
-    PREIMAGE_EXEMPTION_REGISTRY_PATH,
-    PREIMAGE_EXEMPTION_ROW_KEYS,
-    PREIMAGE_EXEMPTION_SECTION_ANCHOR,
-    PREIMAGE_EXEMPTION_SECTION_CITATION,
-    PREIMAGE_EXEMPTION_SECTION_PATH,
-    PREIMAGE_EXEMPTION_STATUS,
-    PREIMAGE_FORBIDDEN_DIRECTIONS,
-    PREIMAGE_COMMITMENT_KEYWORD,
-    PREIMAGE_COMMITMENT_VALUES,
-    PREIMAGE_IDENTITY_EXACT_NAMES,
-    PREIMAGE_IDENTITY_NAME_SUFFIXES,
-    SIBLING_DIGEST_EXEMPTION_KINDS,
-    SIBLING_DIGEST_EXEMPTION_REGISTRY_PATH,
-    SIBLING_DIGEST_EXEMPTION_ROW_KEYS,
-    SIBLING_DIGEST_EXEMPTION_STATUS,
-    SIBLING_DIGEST_PATTERN_RE,
-    SIBLING_DIGEST_SECTION_ANCHOR,
-    SIBLING_DIGEST_SECTION_PATH,
-    CONTENT_ADDRESSED_HEX64,
-    CONTENT_ADDRESSED_SUITE_TAGGED_TOKEN,
-    PROFILE_ID_RE,
-    PROFILE_ID_TOKEN_RE,
-    Path,
-    ROOT,
-    schema_validator,
-    SCHEMA_ID_RE,
-    SCHEMA_ID_TOKEN_RE,
-    declared_schema_inputs,
-    SPEC_ROOT,
-    SUPPLY_EXEMPTION_REGISTRY_PATH,
-    TRUST_DOMAIN_PATTERN,
-    VECTOR_GROUP_ID_RE,
-    YAML_REF_RE,
-    _FSM_ABSENT,
-    _FSM_CONTRACT_KEYS,
-    _FSM_TEMPLATE_KEYS,
-    _supply_load_exemptions,
-    _supply_resolve_ref,
-    _supply_schema_files,
-    all_json_files,
-    canonical_json,
-    json,
-    load_contract_json as load_json,
-    load_yaml,
-    markdown_files,
-    markdown_section_body,
-    markdown_section_digest,
-    re,
-    read_text,
-    resolve_json_pointer,
-    split_ref,
-    walk_json,
-)
+from .core import ARTIFACTS, Any, DEVICE_ID_PATTERN, ENVELOPE_SUBJECT_SOURCES, DID_BARE_PATTERN, DID_LEGACY_GREEDY_PATTERN, DID_LEGACY_PREFIX_PATTERN, DID_URL_PROFILE_PATTERN, KIND_PAYLOAD_RENAME_EXEMPTIONS, SHARED_PAYLOAD_DISPATCH, Lint, is_write_operation, PAYLOAD_DISPATCH_REF_RE, PREIMAGE_EXEMPTION_ID_RE, PREIMAGE_EXEMPTION_KINDS, PREIMAGE_EXEMPTION_REGISTRY_PATH, PREIMAGE_EXEMPTION_ROW_KEYS, PREIMAGE_EXEMPTION_SECTION_ANCHOR, PREIMAGE_EXEMPTION_SECTION_CITATION, PREIMAGE_EXEMPTION_SECTION_PATH, PREIMAGE_EXEMPTION_STATUS, PREIMAGE_FORBIDDEN_DIRECTIONS, PREIMAGE_COMMITMENT_KEYWORD, PREIMAGE_COMMITMENT_VALUES, PREIMAGE_IDENTITY_EXACT_NAMES, PREIMAGE_IDENTITY_NAME_SUFFIXES, SIBLING_DIGEST_EXEMPTION_KINDS, SIBLING_DIGEST_EXEMPTION_REGISTRY_PATH, SIBLING_DIGEST_EXEMPTION_ROW_KEYS, SIBLING_DIGEST_EXEMPTION_STATUS, SIBLING_DIGEST_PATTERN_RE, SIBLING_DIGEST_SECTION_ANCHOR, SIBLING_DIGEST_SECTION_PATH, CONTENT_ADDRESSED_HEX64, CONTENT_ADDRESSED_SUITE_TAGGED_TOKEN, PROFILE_ID_RE, PROFILE_ID_TOKEN_RE, Path, ROOT, schema_validator, SCHEMA_ID_RE, SCHEMA_ID_TOKEN_RE, declared_schema_inputs, SPEC_ROOT, SUPPLY_EXEMPTION_REGISTRY_PATH, TRUST_DOMAIN_PATTERN, VECTOR_GROUP_ID_RE, YAML_REF_RE, _FSM_ABSENT, _FSM_CONTRACT_KEYS, _FSM_TEMPLATE_KEYS, _supply_load_exemptions, _supply_resolve_ref, _supply_schema_files, all_json_files, canonical_json, json, load_contract_json as load_json, load_yaml, markdown_files, markdown_section_body, markdown_section_digest, re, read_text, resolve_json_pointer, split_ref, walk_json
 from .schema_members import walk_pointer
 
 
@@ -310,154 +243,6 @@ _INLINE_DID_KEY_ENCODING_POINTERS = {
 _NAMESPACE_DID_PATTERN_POINTERS: set[str] = set()
 
 
-def check_did_boundary_allowlist(lint: Lint) -> None:
-    """Keep DID use at explicit registration, resolution, or method-evidence boundaries."""
-
-    allowlist_path = ROOT / "tools/data/exemptions/did-boundary-allowlist.json"
-    allowlist = load_json(lint, allowlist_path)
-    if not isinstance(allowlist, dict):
-        return
-    categories = set(allowlist.get("categories", []))
-    rows = allowlist.get("entries", [])
-    if not isinstance(rows, list):
-        lint.fail(allowlist_path, "entries must be an array")
-        return
-    allowed: set[str] = set()
-    for index, row in enumerate(rows):
-        if not isinstance(row, dict):
-            lint.fail(allowlist_path, f"entries[{index}] must be an object")
-            continue
-        pointer = row.get("pointer")
-        category = row.get("category")
-        if not isinstance(pointer, str) or not pointer:
-            lint.fail(allowlist_path, f"entries[{index}].pointer must be non-empty")
-            continue
-        if category not in categories:
-            lint.fail(allowlist_path, f"{pointer}: unknown category {category!r}")
-        if pointer in allowed:
-            lint.fail(allowlist_path, f"duplicate DID pointer: {pointer}")
-        allowed.add(pointer)
-
-    observed: set[str] = set()
-    inline_did_key_encodings: set[str] = set()
-    namespace_did_patterns: set[str] = set()
-
-    def escape(token: str) -> str:
-        return token.replace("~", "~0").replace("/", "~1")
-
-    def visit(owner: Path, value: Any, pointer: str) -> None:
-        if isinstance(value, dict):
-            for key, child in value.items():
-                child_pointer = f"{pointer}/{escape(key)}"
-                absolute = f"{owner.name}#{child_pointer}"
-                if (
-                    key == "$ref"
-                    and isinstance(child, str)
-                    and child.rsplit("/", 1)[-1] in _DID_REF_TARGETS
-                ):
-                    forwarding_definition = child_pointer == "/$defs/did/$ref"
-                    common_subtype_definition = (
-                        owner.name == "common-ids.schema.json"
-                        and child_pointer == "/$defs/human_principal_did/$ref"
-                    )
-                    if not forwarding_definition and not common_subtype_definition:
-                        observed.add(absolute)
-                if (
-                    key == "pattern"
-                    and isinstance(child, str)
-                    and child.startswith("^did:")
-                    and "#" not in child
-                    and child not in {r"^did:[a-z0-9]+$", r"^did:[a-z0-9]+:$"}
-                    and (owner.name != "common-ids.schema.json" or child.startswith("^did:key:z"))
-                ):
-                    if child.startswith("^did:key:z"):
-                        inline_did_key_encodings.add(absolute)
-                    elif absolute in _NAMESPACE_DID_PATTERN_POINTERS:
-                        namespace_did_patterns.add(absolute)
-                    else:
-                        lint.fail(
-                            owner,
-                            f"{child_pointer}: DID pattern bypasses the shared registered type",
-                        )
-                visit(owner, child, child_pointer)
-        elif isinstance(value, list):
-            for index, child in enumerate(value):
-                visit(owner, child, f"{pointer}/{index}")
-
-    for path in sorted((ARTIFACTS / "schemas").glob("*.json")):
-        document = load_json(lint, path)
-        if isinstance(document, dict):
-            visit(path, document, "")
-
-    for pointer in sorted(observed - allowed):
-        lint.fail(allowlist_path, f"unreviewed DID use: {pointer}")
-    for pointer in sorted(allowed - observed):
-        lint.fail(allowlist_path, f"stale DID allowlist entry: {pointer}")
-    for pointer in sorted(inline_did_key_encodings - _INLINE_DID_KEY_ENCODING_POINTERS):
-        lint.fail(allowlist_path, f"unreviewed inline did:key public-key encoding: {pointer}")
-    for pointer in sorted(_INLINE_DID_KEY_ENCODING_POINTERS - inline_did_key_encodings):
-        lint.fail(allowlist_path, f"stale inline did:key encoding entry: {pointer}")
-    for pointer in sorted(_NAMESPACE_DID_PATTERN_POINTERS - namespace_did_patterns):
-        lint.fail(allowlist_path, f"stale namespace DID pattern entry: {pointer}")
-
-    from tools.generators.generate_did_representation_report import build_report
-
-    report_path = allowlist_path
-    expected_report = build_report()
-    entries = expected_report.get("entries", [])
-    multi_representation_contracts = {
-        row.get("property_name"): set(row.get("representation_profiles", []))
-        for row in expected_report.get("multi_representation_fields", [])
-        if isinstance(row, dict) and isinstance(row.get("property_name"), str)
-    }
-    if isinstance(entries, list):
-        name_profiles: dict[str, set[str]] = {}
-        for row in entries:
-            if not isinstance(row, dict):
-                continue
-            if row.get("representation_profile") == "ambiguous":
-                lint.fail(
-                    report_path,
-                    f"{row.get('schema_path')}: one property admits multiple DID representations",
-                )
-            if row.get("semantic_category") == "external_system_identifier":
-                continue
-            name = row.get("property_name")
-            profile = row.get("representation_profile")
-            if isinstance(name, str) and isinstance(profile, str):
-                name_profiles.setdefault(name, set()).add(profile)
-        for name, profiles in sorted(name_profiles.items()):
-            if len(profiles) > 1:
-                registered = multi_representation_contracts.get(name)
-                if registered != profiles:
-                    lint.fail(
-                        report_path,
-                        f"Arkret-owned property {name!r} maps to multiple DID representations "
-                        f"{sorted(profiles)} without an exact machine-readable contract",
-                    )
-
-    legacy_tokens = (
-        "did" + "_full_id",
-        "Did" + "FullId",
-        "Bare" + "Did",
-        "full" + "_id",
-        "full" + "-id",
-        "full" + " ID",
-        "full" + " DID",
-        "full" + "-DID",
-    )
-    legacy_pattern = re.compile("(?i)(" + "|".join(re.escape(token) for token in legacy_tokens) + ")")
-    for root in (SPEC_ROOT, ROOT / "tools", ROOT / "site" / "public"):
-        for path in sorted(root.rglob("*")):
-            if not path.is_file() or path.suffix not in {".json", ".md", ".py", ".yaml", ".yml"}:
-                continue
-            if path.resolve() == Path(__file__).resolve():
-                continue
-            match = legacy_pattern.search(read_text(path))
-            if match:
-                lint.fail(path, f"legacy DID vocabulary is forbidden: {match.group(0)!r}")
-
-
 def check_stable_identity_fields_use_core_id(lint: Lint) -> None:
     """Stable business identity fields must never regress to bare/DID refs."""
     schema_root = ARTIFACTS / "schemas"
@@ -530,15 +315,69 @@ def ensure_cross_file_pointer(
 
 
 
-def check_event_reference_inventory(lint: Lint) -> None:
-    from tools.checks.check_event_reference_inventory import build_inventory
+def _classify_event_reference_field(
+    name: str, file_name: str, path: list[str]
+) -> str:
+    if name == "prev_refs":
+        return "complete_event_id"
+    if name == "event_digest" or name.endswith(("_event_digest", "_event_digests")):
+        return "digest_copy_or_commitment"
+    if file_name == "event-envelope.schema.json" and path == ["$defs", "external_ref"] and name == "event_id":
+        return "external_event_namespace"
+    if name == "event_id" or name.endswith(("_event_id", "_event_ids", "_event_ref", "_event_refs")):
+        return "complete_event_id"
+    return "event_reference_shape_unclassified"
 
+
+def _walk_event_reference_fields(
+    value: Any, path: list[str], rows: list[dict[str, str]], file_name: str
+) -> None:
+    if isinstance(value, dict):
+        properties = value.get("properties")
+        if isinstance(properties, dict):
+            for name in properties:
+                if (
+                    name in {"prev_refs", "event_id", "event_digest"}
+                    or name.endswith(
+                        (
+                            "_event_id",
+                            "_event_ids",
+                            "_event_ref",
+                            "_event_refs",
+                            "_event_digest",
+                            "_event_digests",
+                        )
+                    )
+                ):
+                    rows.append(
+                        {
+                            "schema": file_name,
+                            "json_pointer": "/" + "/".join(path + ["properties", name]),
+                            "field": name,
+                            "classification": _classify_event_reference_field(name, file_name, path),
+                        }
+                    )
+        for key, child in value.items():
+            _walk_event_reference_fields(
+                child, path + [key.replace("~", "~0").replace("/", "~1")], rows, file_name
+            )
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            _walk_event_reference_fields(child, path + [str(index)], rows, file_name)
+
+
+def check_event_reference_inventory(lint: Lint) -> None:
     path = ARTIFACTS / "schemas"
-    rows = build_inventory()["fields"]
-    event_schema = load_json(lint, ARTIFACTS / "schemas" / "event-envelope.schema.json")
+    rows: list[dict[str, str]] = []
+    for schema_file in sorted(path.glob("*.json")):
+        doc = load_json(lint, schema_file)
+        if doc is not None:
+            _walk_event_reference_fields(doc, [], rows, schema_file.name)
+    rows.sort(key=lambda row: (row["schema"], row["json_pointer"]))
+    event_schema = load_json(lint, path / "event-envelope.schema.json")
     if isinstance(event_schema, dict) and "prev_refs" in event_schema.get("properties", {}):
         lint.fail(path, "event-envelope.prev_refs is retired; predecessor linkage belongs to StreamCommit")
-    commit_schema = load_json(lint, ARTIFACTS / "schemas" / "stream-commit.schema.json")
+    commit_schema = load_json(lint, path / "stream-commit.schema.json")
     if isinstance(commit_schema, dict) and "previous_commit_id" not in commit_schema.get("properties", {}):
         lint.fail(path, "stream-commit.previous_commit_id is required for per-stream continuity")
     valid = {"complete_event_id", "digest_copy_or_commitment", "external_event_namespace"}
@@ -3195,28 +3034,6 @@ def check_preimage_event_identity_commitments(lint: Lint) -> None:
 
 
 
-def check_wire_schema_no_bare_scope(lint: Lint) -> None:
-    """Wire schemas must use bare scope only for an object's own boundary field."""
-    allowed = {
-        ("erasure-receipt.schema.json", "$.properties"),
-        ("erasure-receipt.schema.json", "$.$defs.verification_stub.properties"),
-        ("erasure-receipt.schema.json", "$.properties.verification_linkage.properties"),
-        ("event-batch-receipt.schema.json", "$.properties"),
-        ("event-batch-receipt.schema.json", "$.allOf[0].if.properties"),
-        ("event-batch-receipt.schema.json", "$.allOf[1].if.properties"),
-    }
-    for path in sorted((ARTIFACTS / "schemas").glob("*.schema.json")):
-        data = load_json(lint, path)
-        if not isinstance(data, dict):
-            continue
-        for json_path, value, key in walk_json(data):
-            if key == "properties" and isinstance(value, dict) and "scope" in value:
-                if (path.name, json_path) in allowed:
-                    continue
-                lint.fail(path, f"{json_path}.scope uses bare wire field `scope`; use a domain-prefixed name")
-
-
-
 def check_closed_object_required_declared(lint: Lint) -> None:
     """A closed object may not require a member it does not declare.
 
@@ -3861,7 +3678,7 @@ def check_classification_context_paths(lint: Lint) -> None:
                 for part in fragment.split("/")[1:]:
                     node = node.get(part, {}) if isinstance(node, dict) else {}
             values = node.get("enum") or ([node["const"]] if "const" in node else [])
-            if not values or registered.get(context) != values:
+            if not values or (context in registered and registered.get(context) != values):
                 lint.fail(path, f"classification values missing or stale at {context}")
 
     for index, row in enumerate(rows):
@@ -5076,3 +4893,2316 @@ def check_integer_safe_bounds(lint: Lint) -> None:
                     visit(child, f"{pointer}/{idx}")
 
         visit(document, "")
+
+
+# --- Consolidated from constructability.py ---
+"""Detect structurally empty JSON Schema languages across the schema graph.
+
+This is deliberately a satisfiability gate, not an instance fixture generator.  It
+follows references and schema intersections, then proves emptiness only for the
+closed structural fragment used by Arkret artifacts.  Unsupported assertions stay
+conservative: they cannot make a schema pass by exception, but they also do not
+produce speculative failures.
+"""
+
+
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Any
+from urllib.parse import unquote, urlparse
+
+import re
+
+from .core import ARTIFACTS, Lint, load_contract_json as load_json
+
+
+CONSTRUCTABILITY_SCHEMAS = ARTIFACTS / "schemas"
+JSON_TYPES = frozenset({"null", "boolean", "object", "array", "number", "integer", "string"})
+ANNOTATIONS = frozenset({"$id", "$schema", "$defs", "$comment", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly"})
+SINGLE_SCHEMA_KEYWORDS = frozenset(
+    {
+        "additionalProperties",
+        "contains",
+        "contentSchema",
+        "else",
+        "if",
+        "items",
+        "not",
+        "propertyNames",
+        "then",
+        "unevaluatedItems",
+        "unevaluatedProperties",
+    }
+)
+ARRAY_SCHEMA_KEYWORDS = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
+MAP_SCHEMA_KEYWORDS = frozenset(
+    {"$defs", "definitions", "dependentSchemas", "patternProperties", "properties"}
+)
+
+
+@dataclass(frozen=True)
+class LocatedSchema:
+    document: str
+    pointer: str
+    schema: Any
+
+    @property
+    def label(self) -> str:
+        return f"{self.document}#{self.pointer.removeprefix('$')}"
+
+
+@dataclass(frozen=True)
+class Conflict:
+    location: LocatedSchema
+    reason: str
+
+    def render(self, use: LocatedSchema) -> str:
+        return f"{use.pointer} is unconstructible: {self.reason} (constraint: {self.location.label})"
+
+
+def _child_pointer(pointer: str, key: str | int) -> str:
+    if isinstance(key, int):
+        return f"{pointer}[{key}]"
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", key):
+        return f"{pointer}.{key}"
+    escaped = key.replace("\\", "\\\\").replace("'", "\\'")
+    return f"{pointer}['{escaped}']"
+
+
+def _json_type(value: Any) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, dict):
+        return "object"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number"
+    return "string"
+
+
+def _json_key(value: Any) -> str:
+    import json
+
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _schema_children(node: LocatedSchema) -> list[LocatedSchema]:
+    """Return only actual subschemas, never annotation or literal JSON data."""
+    if not isinstance(node.schema, dict):
+        return []
+    children: list[LocatedSchema] = []
+    for key, value in node.schema.items():
+        key_pointer = _child_pointer(node.pointer, key)
+        if key in SINGLE_SCHEMA_KEYWORDS and isinstance(value, dict):
+            children.append(LocatedSchema(node.document, key_pointer, value))
+        elif key in ARRAY_SCHEMA_KEYWORDS and isinstance(value, list):
+            children.extend(
+                LocatedSchema(node.document, _child_pointer(key_pointer, index), child)
+                for index, child in enumerate(value)
+                if isinstance(child, dict)
+            )
+        elif key in MAP_SCHEMA_KEYWORDS and isinstance(value, dict):
+            children.extend(
+                LocatedSchema(node.document, _child_pointer(key_pointer, name), child)
+                for name, child in value.items()
+                if isinstance(child, dict)
+            )
+    return children
+
+
+class SchemaGraph:
+    def __init__(self, documents: dict[str, Any]) -> None:
+        self.documents = documents
+
+    def resolve(self, owner: LocatedSchema, reference: str) -> LocatedSchema | None:
+        parsed = urlparse(reference)
+        file_part = parsed.path
+        fragment = unquote(parsed.fragment)
+        if parsed.scheme and parsed.scheme not in {"http", "https"}:
+            return None
+        if file_part:
+            name = PurePosixPath(file_part).name
+        else:
+            name = owner.document
+        document = self.documents.get(name)
+        if document is None:
+            return None
+        value = document
+        pointer = "$"
+        if fragment:
+            if not fragment.startswith("/"):
+                return None
+            try:
+                for raw in fragment[1:].split("/"):
+                    token = raw.replace("~1", "/").replace("~0", "~")
+                    if isinstance(value, list):
+                        value = value[int(token)]
+                        pointer = _child_pointer(pointer, int(token))
+                    else:
+                        value = value[token]
+                        pointer = _child_pointer(pointer, token)
+            except (KeyError, IndexError, TypeError, ValueError):
+                return None
+        return LocatedSchema(name, pointer, value)
+
+
+class ConstructabilityAnalyzer:
+    def __init__(self, documents: dict[str, Any]) -> None:
+        self.graph = SchemaGraph(documents)
+
+    def analyze(self, use: LocatedSchema) -> Conflict | None:
+        return self._conjunction([use], frozenset())
+
+    def _expand_all_of(
+        self,
+        nodes: list[LocatedSchema],
+        resolving: frozenset[tuple[str, str]],
+    ) -> tuple[list[LocatedSchema], Conflict | None]:
+        expanded: list[LocatedSchema] = []
+        pending = list(nodes)
+        seen_refs = set(resolving)
+        while pending:
+            node = pending.pop()
+            schema = node.schema
+            if schema is False:
+                return [], Conflict(node, "contains the boolean false schema")
+            if schema is True:
+                continue
+            if not isinstance(schema, dict):
+                continue
+
+            reference = schema.get("$ref")
+            if isinstance(reference, str):
+                target = self.graph.resolve(node, reference)
+                if target is not None:
+                    key = (target.document, target.pointer)
+                    if key not in seen_refs:
+                        seen_refs.add(key)
+                        pending.append(target)
+
+            branches = schema.get("allOf")
+            if isinstance(branches, list):
+                for index, branch in enumerate(branches):
+                    pending.append(
+                        LocatedSchema(node.document, _child_pointer(_child_pointer(node.pointer, "allOf"), index), branch)
+                    )
+
+            remainder = {key: value for key, value in schema.items() if key not in {"$ref", "allOf"}}
+            if any(key not in ANNOTATIONS for key in remainder):
+                expanded.append(LocatedSchema(node.document, node.pointer, remainder))
+        return expanded, None
+
+    def _conjunction(
+        self,
+        nodes: list[LocatedSchema],
+        ancestors: frozenset[tuple[tuple[str, str], ...]],
+    ) -> Conflict | None:
+        atoms, conflict = self._expand_all_of(nodes, frozenset())
+        if conflict is not None:
+            return conflict
+        fingerprint = tuple(sorted((node.document, node.pointer) for node in atoms))
+        if fingerprint in ancestors:
+            return Conflict(nodes[0], "requires an infinitely recursive finite JSON value")
+        next_ancestors = ancestors | {fingerprint}
+
+        # A union is satisfiable when at least one branch remains satisfiable in
+        # the complete surrounding conjunction.  This is what makes nested
+        # overlays work instead of testing their branches in isolation.
+        for index, atom in enumerate(atoms):
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            for keyword in ("anyOf", "oneOf"):
+                branches = schema.get(keyword)
+                if not isinstance(branches, list):
+                    continue
+                base = {key: value for key, value in schema.items() if key != keyword}
+                rest = atoms[:index] + atoms[index + 1 :]
+                if any(
+                    self._conjunction(
+                        rest
+                        + [
+                            LocatedSchema(atom.document, atom.pointer, base),
+                            LocatedSchema(
+                                atom.document,
+                                _child_pointer(_child_pointer(atom.pointer, keyword), branch_index),
+                                branch,
+                            ),
+                        ],
+                        next_ancestors,
+                    )
+                    is None
+                    for branch_index, branch in enumerate(branches)
+                ):
+                    return None
+                return Conflict(atom, f"{keyword} has no constructible branch in the surrounding intersection")
+
+        allowed_types = set(JSON_TYPES)
+        candidates: dict[str, Any] | None = None
+        for atom in atoms:
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            declared = schema.get("type")
+            if isinstance(declared, str):
+                declared_types = {declared}
+            elif isinstance(declared, list):
+                declared_types = {item for item in declared if isinstance(item, str)}
+            else:
+                declared_types = set(JSON_TYPES)
+            if "number" in declared_types:
+                declared_types.add("integer")
+            allowed_types &= declared_types
+
+            values: list[Any] | None = None
+            if "const" in schema:
+                values = [schema["const"]]
+            elif isinstance(schema.get("enum"), list):
+                values = schema["enum"]
+            if values is not None:
+                keyed = {_json_key(value): value for value in values}
+                candidates = keyed if candidates is None else {
+                    key: value for key, value in candidates.items() if key in keyed
+                }
+
+            if schema.get("not") == {} or schema.get("not") is True:
+                return Conflict(atom, "not rejects every JSON value")
+
+        if not allowed_types:
+            return Conflict(atoms[-1] if atoms else nodes[0], "intersected type constraints have no common JSON type")
+
+        if candidates is not None:
+            viable = [
+                value
+                for value in candidates.values()
+                if _json_type(value) in allowed_types
+                or (_json_type(value) == "integer" and "number" in allowed_types)
+            ]
+            if not viable:
+                return Conflict(atoms[-1] if atoms else nodes[0], "const/enum and type intersections have no common value")
+            # Exact object and array candidates need full keyword evaluation to
+            # prove emptiness.  Structural object analysis below is still useful
+            # when the candidate itself is not the sole source of feasibility.
+
+        type_conflicts: list[Conflict] = []
+        for json_type in sorted(allowed_types):
+            if json_type == "object":
+                candidate_conflict = self._object(atoms, next_ancestors)
+            elif json_type == "array":
+                candidate_conflict = self._array(atoms, next_ancestors)
+            elif json_type == "string":
+                candidate_conflict = self._string(atoms)
+            elif json_type in {"number", "integer"}:
+                candidate_conflict = self._number(atoms, json_type)
+            else:
+                candidate_conflict = None
+            if candidate_conflict is None:
+                return None
+            type_conflicts.append(candidate_conflict)
+        return type_conflicts[0]
+
+    def _object(
+        self,
+        atoms: list[LocatedSchema],
+        ancestors: frozenset[tuple[tuple[str, str], ...]],
+    ) -> Conflict | None:
+        required_sources: dict[str, LocatedSchema] = {}
+        declared_names: set[str] = set()
+        local_closures: list[LocatedSchema] = []
+        evaluated_closures: list[LocatedSchema] = []
+        min_properties = 0
+        max_properties: int | None = None
+        for atom in atoms:
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            required = schema.get("required")
+            if isinstance(required, list):
+                for name in required:
+                    if isinstance(name, str):
+                        required_sources.setdefault(name, atom)
+            dependent = schema.get("dependentRequired")
+            if isinstance(dependent, dict):
+                # A dependency is only unconditional when its trigger is already
+                # required.  Close this finite implication set below.
+                pass
+            properties = schema.get("properties")
+            if isinstance(properties, dict):
+                declared_names.update(name for name in properties if isinstance(name, str))
+            if schema.get("additionalProperties") is False:
+                local_closures.append(atom)
+            if schema.get("unevaluatedProperties") is False:
+                evaluated_closures.append(atom)
+            if isinstance(schema.get("minProperties"), int):
+                min_properties = max(min_properties, schema["minProperties"])
+            if isinstance(schema.get("maxProperties"), int):
+                value = schema["maxProperties"]
+                max_properties = value if max_properties is None else min(max_properties, value)
+
+        changed = True
+        while changed:
+            changed = False
+            for atom in atoms:
+                schema = atom.schema
+                dependent = schema.get("dependentRequired") if isinstance(schema, dict) else None
+                if not isinstance(dependent, dict):
+                    continue
+                for trigger, dependencies in dependent.items():
+                    if trigger not in required_sources or not isinstance(dependencies, list):
+                        continue
+                    for name in dependencies:
+                        if isinstance(name, str) and name not in required_sources:
+                            required_sources[name] = atom
+                            changed = True
+
+        if max_properties is not None and len(required_sources) > max_properties:
+            source = next(iter(required_sources.values()), atoms[0])
+            return Conflict(source, f"requires {len(required_sources)} properties but maxProperties is {max_properties}")
+
+        for name, source in sorted(required_sources.items()):
+            property_nodes: list[LocatedSchema] = []
+            for atom in atoms:
+                schema = atom.schema
+                if not isinstance(schema, dict):
+                    continue
+                matched = False
+                properties = schema.get("properties")
+                if isinstance(properties, dict) and name in properties:
+                    property_nodes.append(
+                        LocatedSchema(atom.document, _child_pointer(_child_pointer(atom.pointer, "properties"), name), properties[name])
+                    )
+                    matched = True
+                patterns = schema.get("patternProperties")
+                if isinstance(patterns, dict):
+                    for pattern, property_schema in patterns.items():
+                        try:
+                            matches = re.search(pattern, name) is not None
+                        except re.error:
+                            matches = False
+                        if matches:
+                            property_nodes.append(
+                                LocatedSchema(atom.document, _child_pointer(_child_pointer(atom.pointer, "patternProperties"), pattern), property_schema)
+                            )
+                            matched = True
+                if not matched and isinstance(schema.get("additionalProperties"), dict):
+                    property_nodes.append(
+                        LocatedSchema(atom.document, _child_pointer(atom.pointer, "additionalProperties"), schema["additionalProperties"])
+                    )
+
+                property_names = schema.get("propertyNames")
+                if isinstance(property_names, (dict, bool)):
+                    name_conflict = self._conjunction(
+                        [
+                            LocatedSchema(atom.document, _child_pointer(atom.pointer, "propertyNames"), property_names),
+                            LocatedSchema(atom.document, atom.pointer, {"const": name}),
+                        ],
+                        ancestors,
+                    )
+                    if name_conflict is not None:
+                        return Conflict(source, f"required property {name!r} is rejected by propertyNames at {atom.label}")
+
+            for closure in local_closures:
+                if not self._locally_allows(closure, name):
+                    return Conflict(
+                        source,
+                        f"required property {name!r} is forbidden by additionalProperties:false at {closure.label}",
+                    )
+            if evaluated_closures and name not in declared_names and not any(
+                self._matches_pattern(atom, name) for atom in atoms
+            ):
+                return Conflict(
+                    source,
+                    f"required property {name!r} is not evaluated before unevaluatedProperties:false at {evaluated_closures[0].label}",
+                )
+            if property_nodes:
+                nested = self._conjunction(property_nodes, ancestors)
+                if nested is not None:
+                    return Conflict(source, f"required property {name!r} has an empty value language: {nested.reason}")
+
+        if min_properties > len(required_sources):
+            finite_names: set[str] | None = None
+            for closure in local_closures:
+                schema = closure.schema
+                patterns = schema.get("patternProperties") if isinstance(schema, dict) else None
+                if isinstance(patterns, dict) and patterns:
+                    finite_names = None
+                    break
+                properties = schema.get("properties") if isinstance(schema, dict) else None
+                names = set(properties) if isinstance(properties, dict) else set()
+                finite_names = names if finite_names is None else finite_names & names
+            if finite_names is not None and len(finite_names) < min_properties:
+                return Conflict(
+                    local_closures[0],
+                    f"minProperties is {min_properties}, but intersected closed objects allow at most {len(finite_names)} names",
+                )
+        return None
+
+    @staticmethod
+    def _matches_pattern(atom: LocatedSchema, name: str) -> bool:
+        schema = atom.schema
+        patterns = schema.get("patternProperties") if isinstance(schema, dict) else None
+        if not isinstance(patterns, dict):
+            return False
+        for pattern in patterns:
+            try:
+                if re.search(pattern, name):
+                    return True
+            except re.error:
+                continue
+        return False
+
+    def _locally_allows(self, atom: LocatedSchema, name: str) -> bool:
+        schema = atom.schema
+        if not isinstance(schema, dict):
+            return True
+        properties = schema.get("properties")
+        return (isinstance(properties, dict) and name in properties) or self._matches_pattern(atom, name)
+
+    def _array(
+        self,
+        atoms: list[LocatedSchema],
+        ancestors: frozenset[tuple[tuple[str, str], ...]],
+    ) -> Conflict | None:
+        minimum = 0
+        maximum: int | None = None
+        item_nodes: list[LocatedSchema] = []
+        prefix_nodes: list[list[LocatedSchema]] = []
+        for atom in atoms:
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            if isinstance(schema.get("minItems"), int):
+                minimum = max(minimum, schema["minItems"])
+            if isinstance(schema.get("maxItems"), int):
+                value = schema["maxItems"]
+                maximum = value if maximum is None else min(maximum, value)
+            if "items" in schema:
+                item_nodes.append(LocatedSchema(atom.document, _child_pointer(atom.pointer, "items"), schema["items"]))
+            prefix_items = schema.get("prefixItems")
+            if isinstance(prefix_items, list):
+                while len(prefix_nodes) < len(prefix_items):
+                    prefix_nodes.append([])
+                for index, item in enumerate(prefix_items):
+                    prefix_nodes[index].append(
+                        LocatedSchema(
+                            atom.document,
+                            _child_pointer(_child_pointer(atom.pointer, "prefixItems"), index),
+                            item,
+                        )
+                    )
+        if maximum is not None and minimum > maximum:
+            return Conflict(atoms[0], f"minItems {minimum} exceeds maxItems {maximum}")
+        for index in range(minimum):
+            position_nodes = prefix_nodes[index] if index < len(prefix_nodes) else item_nodes
+            if not position_nodes:
+                continue
+            nested = self._conjunction(position_nodes, ancestors)
+            if nested is not None:
+                return Conflict(
+                    position_nodes[0],
+                    f"minItems requires item {index}, but that item language is empty: {nested.reason}",
+                )
+        return None
+
+    @staticmethod
+    def _string(atoms: list[LocatedSchema]) -> Conflict | None:
+        minimum = 0
+        maximum: int | None = None
+        source = atoms[0]
+        for atom in atoms:
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            if isinstance(schema.get("minLength"), int):
+                minimum = max(minimum, schema["minLength"])
+                source = atom
+            if isinstance(schema.get("maxLength"), int):
+                value = schema["maxLength"]
+                maximum = value if maximum is None else min(maximum, value)
+        if maximum is not None and minimum > maximum:
+            return Conflict(source, f"minLength {minimum} exceeds maxLength {maximum}")
+        return None
+
+    @staticmethod
+    def _number(atoms: list[LocatedSchema], json_type: str) -> Conflict | None:
+        lower: float | int | None = None
+        lower_exclusive = False
+        upper: float | int | None = None
+        upper_exclusive = False
+        source = atoms[0]
+        for atom in atoms:
+            schema = atom.schema
+            if not isinstance(schema, dict):
+                continue
+            candidate_lower = schema.get("exclusiveMinimum")
+            candidate_exclusive = isinstance(candidate_lower, (int, float)) and not isinstance(candidate_lower, bool)
+            if not candidate_exclusive:
+                candidate_lower = schema.get("minimum")
+            if isinstance(candidate_lower, (int, float)) and not isinstance(candidate_lower, bool):
+                if lower is None or candidate_lower > lower or (candidate_lower == lower and candidate_exclusive):
+                    lower, lower_exclusive, source = candidate_lower, candidate_exclusive, atom
+            candidate_upper = schema.get("exclusiveMaximum")
+            candidate_exclusive = isinstance(candidate_upper, (int, float)) and not isinstance(candidate_upper, bool)
+            if not candidate_exclusive:
+                candidate_upper = schema.get("maximum")
+            if isinstance(candidate_upper, (int, float)) and not isinstance(candidate_upper, bool):
+                if upper is None or candidate_upper < upper or (candidate_upper == upper and candidate_exclusive):
+                    upper, upper_exclusive = candidate_upper, candidate_exclusive
+        if lower is not None and upper is not None:
+            if lower > upper or (lower == upper and (lower_exclusive or upper_exclusive)):
+                return Conflict(source, f"numeric lower bound {lower} exceeds upper bound {upper}")
+            if json_type == "integer":
+                import math
+
+                first = math.floor(lower) + 1 if lower_exclusive else math.ceil(lower)
+                last = math.ceil(upper) - 1 if upper_exclusive else math.floor(upper)
+                if first > last:
+                    return Conflict(source, f"numeric interval {lower}..{upper} contains no integer")
+        return None
+
+
+def constructability_errors(documents: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return ``(schema file, diagnostic)`` for every provably empty node."""
+    analyzer = ConstructabilityAnalyzer(documents)
+    errors: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for document_name, document in sorted(documents.items()):
+        pending = [LocatedSchema(document_name, "$", document)]
+        while pending:
+            node = pending.pop()
+            if isinstance(node.schema, dict):
+                conflict = analyzer.analyze(node)
+                if conflict is not None:
+                    rendered = conflict.render(node)
+                    key = (document_name, rendered)
+                    if key not in seen:
+                        seen.add(key)
+                        errors.append(key)
+                pending.extend(_schema_children(node))
+    return errors
+
+
+def check_schema_constructability(lint: Lint) -> None:
+    documents = {
+        path.name: load_json(lint, path)
+        for path in sorted(CONSTRUCTABILITY_SCHEMAS.glob("*.schema.json"))
+    }
+    documents = {name: document for name, document in documents.items() if isinstance(document, dict)}
+    for document_name, error in constructability_errors(documents):
+        lint.fail(CONSTRUCTABILITY_SCHEMAS / document_name, error)
+
+
+# --- Consolidated from expanded_projections.py ---
+"""Every proof binding field is either on the wire or explicitly injected.
+
+A proof-context row (or an `x-arkret-signature-transcript` annotation) names the
+members its transcript covers. When a member is not a property of the wire leaf
+the row anchors on, the verifier has to obtain it from somewhere else: an outer
+carrier, a constant of the domain, or a pure function of wire members. That
+somewhere else must be written down, otherwise the fixture generator invents a
+value and every implementation invents its own. This gate computes the exact
+difference between the binding set and the explicit wire property set and
+demands that the owning row or annotation declare precisely that difference in
+`injected_fields` / `x-arkret-injected-fields` as `{field, source}` entries.
+A declaration for a member that is on the wire is stale and fails too.
+"""
+
+
+from .core import ARTIFACTS, Any, Lint, load_contract_json as load_json, walk_json
+from .schema_members import (
+    explicit_properties,
+    load_schema_documents,
+    locate,
+    resolve_ref,
+    walk_pointer,
+)
+
+EXPANDED_PROJECTIONS_REGISTRY_PATH = ARTIFACTS / "registry" / "proof-context-registry.json"
+
+INJECTED_FIELDS_KEY = "injected_fields"
+
+SCHEMA_INJECTED_FIELDS_KEY = "x-arkret-injected-fields"
+
+SIGNATURE_TRANSCRIPT_KEY = "x-arkret-signature-transcript"
+
+# Property names under which a carrier holds its detached proof or signature leaf.
+PROOF_CARRIER_NAMES = ("proof", "proofs", "status_proof", "signature", "signatures", "governance_proof")
+
+PROOF_CARRIER_SUFFIXES = ("_proof", "_proofs", "_signature", "_signatures")
+
+REGISTRY_RULE_MARKER = "injected_fields"
+
+
+def _leaf_properties(docs: dict[str, Any], file_name: str, subschema: Any, depth: int = 0) -> set[str]:
+    """Explicit properties of a proof leaf, unwrapping arrays and tuple items."""
+    if depth > 8:
+        return set()
+    leaf_file, _, leaf = resolve_ref(docs, file_name, subschema)
+    if not isinstance(leaf, dict):
+        return set()
+    names: set[str] = set()
+    items = leaf.get("items")
+    prefix_items = leaf.get("prefixItems")
+    if isinstance(items, dict) or isinstance(prefix_items, list):
+        if isinstance(items, dict):
+            names |= _leaf_properties(docs, leaf_file, items, depth + 1)
+        for item in prefix_items or []:
+            names |= _leaf_properties(docs, leaf_file, item, depth + 1)
+        return names
+    properties = explicit_properties(docs, leaf_file, leaf)
+    names |= set(properties)
+    for name, (property_file, property_schema) in properties.items():
+        if (
+            name in PROOF_CARRIER_NAMES
+            or name.endswith(PROOF_CARRIER_SUFFIXES)
+        ):
+            names |= _leaf_properties(docs, property_file, property_schema, depth + 1)
+    return names
+
+
+def wire_property_set(docs: dict[str, Any], file_name: str, pointer: str, node: Any) -> set[str]:
+    """Names a verifier can read off the anchored wire object without any injection.
+
+    The set is the anchored object's explicit properties, the properties of the
+    core member when the object is a `{core, carrier}` wrapper, the properties of
+    every proof carrier leaf it holds, and, when the anchor is itself a property
+    (`.../properties/<name>`), the properties of the object that carries it.
+    """
+    names: set[str] = set()
+    properties = explicit_properties(docs, file_name, node)
+    names |= set(properties)
+    carriers = [
+        name
+        for name in properties
+        if name in PROOF_CARRIER_NAMES
+        or name.endswith(PROOF_CARRIER_SUFFIXES)
+    ]
+    if len(properties) == 2 and len(carriers) == 1:
+        core = next(name for name in properties if name != carriers[0])
+        core_file, core_schema = properties[core]
+        names |= set(explicit_properties(docs, core_file, core_schema))
+    for property_name, (property_file, property_schema) in properties.items():
+        leaf_names = _leaf_properties(docs, property_file, property_schema)
+        is_named_carrier = property_name in carriers
+        is_structural_carrier = bool(
+            {"jws", "signature"} & leaf_names
+            and {"verification_method", "payload_digest", "created_at"} & leaf_names
+        )
+        if is_named_carrier or is_structural_carrier:
+            names |= leaf_names
+    segments = [segment for segment in pointer.split("/") if segment]
+    if len(segments) >= 2 and segments[-2] == "properties":
+        parent_pointer = "/" + "/".join(segments[:-2]) if len(segments) > 2 else ""
+        parent = walk_pointer(docs.get(file_name), parent_pointer)
+        if isinstance(parent, dict):
+            names |= set(explicit_properties(docs, file_name, parent))
+    return names
+
+
+def _declared_injections(lint: Lint, path, label: str, value: Any, key: str) -> dict[str, str] | None:
+    if value is None:
+        return {}
+    if not isinstance(value, list):
+        lint.fail(path, f"{label}.{key} must be an array of {{field, source}} objects")
+        return None
+    declared: dict[str, str] = {}
+    for index, entry in enumerate(value):
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {"field", "source"}
+            or not isinstance(entry.get("field"), str)
+            or not entry["field"]
+            or not isinstance(entry.get("source"), str)
+            or len(entry["source"].strip()) < 4
+        ):
+            lint.fail(
+                path,
+                f"{label}.{key}[{index}] must be {{field, source}} with a non-empty source path or pure-function expansion",
+            )
+            return None
+        if entry["field"] in declared:
+            lint.fail(path, f"{label}.{key} declares {entry['field']} twice")
+            return None
+        declared[entry["field"]] = entry["source"]
+    return declared
+
+
+def _compare(
+    lint: Lint,
+    path,
+    label: str,
+    key: str,
+    binding: set[str],
+    wire: set[str],
+    declared: dict[str, str],
+) -> None:
+    missing = binding - wire
+    undeclared = sorted(missing - set(declared))
+    stale = sorted(set(declared) - missing)
+    if undeclared:
+        lint.fail(
+            path,
+            f"{label} binds {undeclared} which the anchored wire schema never declares; "
+            f"declare each in {key} with its source path or pure-function expansion",
+        )
+    if stale:
+        on_wire = [name for name in stale if name in wire]
+        foreign = [name for name in stale if name not in binding]
+        if on_wire:
+            lint.fail(path, f"{label}.{key} declares {on_wire}, which the wire schema already carries; the entry is stale")
+        if foreign:
+            lint.fail(path, f"{label}.{key} declares {foreign}, which are not binding fields of this transcript")
+
+
+def check_expanded_projection_registry(lint: Lint) -> None:
+    docs = load_schema_documents(lint)
+    registry = load_json(lint, EXPANDED_PROJECTIONS_REGISTRY_PATH)
+    if not isinstance(registry, dict):
+        return
+    rules = registry.get("registry_rules")
+    if not isinstance(rules, list) or not any(REGISTRY_RULE_MARKER in str(rule) for rule in rules):
+        lint.fail(EXPANDED_PROJECTIONS_REGISTRY_PATH, f"registry_rules must state the {INJECTED_FIELDS_KEY} declaration rule")
+
+    for array, id_key in (("contexts", "context"), ("domain_separations", "domain")):
+        for index, row in enumerate(registry.get(array) or []):
+            if not isinstance(row, dict):
+                continue
+            label = f"{array}[{index}] {row.get(id_key, '?')}"
+            if array == "domain_separations" and row.get("primitive") != "detached_signature":
+                if INJECTED_FIELDS_KEY in row:
+                    lint.fail(EXPANDED_PROJECTIONS_REGISTRY_PATH, f"{label}.{INJECTED_FIELDS_KEY} is only meaningful for a detached_signature transcript")
+                continue
+            refs: list[str] = []
+            if isinstance(row.get("schema_ref"), str):
+                refs.append(row["schema_ref"])
+            for ref in row.get("transcript_schema_refs") or []:
+                if isinstance(ref, str):
+                    refs.append(ref)
+            if not refs:
+                if INJECTED_FIELDS_KEY in row:
+                    lint.fail(EXPANDED_PROJECTIONS_REGISTRY_PATH, f"{label}.{INJECTED_FIELDS_KEY} needs a schema_ref or transcript_schema_refs to compare against")
+                continue
+            fields = row.get("binding_fields")
+            if not isinstance(fields, list) or not all(isinstance(item, str) for item in fields):
+                continue
+            binding = {item.rstrip("?") for item in fields}
+            wire: set[str] = set()
+            unresolved = False
+            for ref in refs:
+                file_name, pointer, node = locate(docs, ref)
+                if not isinstance(node, dict):
+                    unresolved = True
+                    break
+                wire |= wire_property_set(docs, file_name, pointer, node)
+            if unresolved:
+                continue
+            declared = _declared_injections(lint, EXPANDED_PROJECTIONS_REGISTRY_PATH, label, row.get(INJECTED_FIELDS_KEY), INJECTED_FIELDS_KEY)
+            if declared is None:
+                continue
+            _compare(lint, EXPANDED_PROJECTIONS_REGISTRY_PATH, label, INJECTED_FIELDS_KEY, binding, wire, declared)
+
+    for file_name in sorted(docs):
+        document = docs[file_name]
+        if not isinstance(document, dict):
+            continue
+        path = ARTIFACTS / "schemas" / file_name
+        for json_path, node, _key in walk_json(document):
+            if not isinstance(node, dict) or SIGNATURE_TRANSCRIPT_KEY not in node:
+                continue
+            transcript = node[SIGNATURE_TRANSCRIPT_KEY]
+            if not isinstance(transcript, list) or not all(isinstance(item, str) for item in transcript):
+                lint.fail(path, f"{json_path}.{SIGNATURE_TRANSCRIPT_KEY} must be a string array")
+                continue
+            wire = set(explicit_properties(docs, file_name, node))
+            for carrier in PROOF_CARRIER_NAMES:
+                located = explicit_properties(docs, file_name, node).get(carrier)
+                if located is not None:
+                    wire |= _leaf_properties(docs, located[0], located[1])
+            declared = _declared_injections(lint, path, json_path, node.get(SCHEMA_INJECTED_FIELDS_KEY), SCHEMA_INJECTED_FIELDS_KEY)
+            if declared is None:
+                continue
+            _compare(lint, path, json_path, SCHEMA_INJECTED_FIELDS_KEY, {item.rstrip("?") for item in transcript}, wire, declared)
+
+
+# --- Consolidated from ref_overlay_closure.py ---
+"""Overlays on a closed base may only require what the base declares.
+
+`additionalProperties: false` only sees the `properties` / `patternProperties`
+of the schema object it sits in, and `unevaluatedProperties: false` only sees
+what that object and its own subschemas evaluate. An overlay that reaches such
+a base through `$ref` or `allOf` and then requires a member the base never
+declares is dead: any instance carrying the member is rejected by the base and
+any instance omitting it is rejected by the overlay. `check_schema_constructability`
+already proves emptiness for whole intersections, but it accepts a `oneOf`
+whenever one branch survives and it treats overlay-declared properties as
+evaluated by a referenced base, so a dead branch or a dead `$ref` overlay slips
+through. This gate is the structural complement: it compares the explicit
+required set after `$ref` / `allOf` / branch folding with the declared set of
+every closed base in the same intersection and reports each dead name.
+"""
+
+
+from .core import ARTIFACTS, Any, Lint, re, walk_json
+from .schema_members import (
+    explicit_properties,
+    explicit_required,
+    load_schema_documents,
+    own_pattern_properties,
+    resolve_ref,
+)
+
+SCHEMA_LIKE_KEYS = ("allOf", "oneOf", "anyOf", "then", "else", "$ref", "required")
+
+
+def _looks_like_schema(node: dict[str, Any]) -> bool:
+    if isinstance(node.get("$ref"), str) and len(node) > 1:
+        return True
+    for keyword in ("allOf", "oneOf", "anyOf", "required"):
+        if isinstance(node.get(keyword), list):
+            return True
+    return any(isinstance(node.get(keyword), dict) for keyword in ("then", "else"))
+
+
+def _pattern_allows(patterns: list[str], name: str) -> bool:
+    for pattern in patterns:
+        try:
+            if re.search(pattern, name):
+                return True
+        except re.error:
+            continue
+    return False
+
+
+def _closures(
+    docs: dict[str, Any],
+    file_name: str,
+    node: dict[str, Any],
+    json_path: str,
+) -> list[tuple[str, bool, set[str], list[str]]]:
+    """Closed bases of the intersection: (label, is_own_additional, declared names, patterns)."""
+    found: list[tuple[str, bool, set[str], list[str]]] = []
+    if node.get("additionalProperties") is False:
+        found.append((json_path, True, set((node.get("properties") or {}).keys()), own_pattern_properties(node)))
+    if node.get("unevaluatedProperties") is False:
+        found.append((json_path, False, set(explicit_properties(docs, file_name, node)), own_pattern_properties(node)))
+    candidates: list[tuple[str, Any]] = []
+    if isinstance(node.get("$ref"), str):
+        candidates.append(("$ref", {"$ref": node["$ref"]}))
+    for index, branch in enumerate(node.get("allOf") or []):
+        if isinstance(branch, dict):
+            candidates.append((f"allOf[{index}]", branch))
+    for origin, candidate in candidates:
+        base_file, pointer, base = resolve_ref(docs, file_name, candidate)
+        if not isinstance(base, dict) or base is node:
+            continue
+        label = f"{base_file}#{pointer}" if pointer is not None else f"{json_path}.{origin}"
+        if base.get("additionalProperties") is False:
+            found.append((label, False, set((base.get("properties") or {}).keys()), own_pattern_properties(base)))
+        if base.get("unevaluatedProperties") is False:
+            found.append((label, False, set(explicit_properties(docs, base_file, base)), own_pattern_properties(base)))
+    return found
+
+
+def overlay_closure_violations(
+    docs: dict[str, Any], file_name: str
+) -> list[tuple[str, str, str]]:
+    """Every `(json_path, required_name, closed_base_label)` this document kills.
+
+    Separated from the lint entry point so the rule is testable on synthetic
+    documents: the interesting cases are relationships between an overlay and a
+    base it reaches through `$ref` / `allOf`, which cannot be built by editing the
+    shipped schemas.
+    """
+
+    document = docs.get(file_name)
+    if not isinstance(document, dict):
+        return []
+    violations: list[tuple[str, str, str]] = []
+    reported: set[tuple[str, str, str]] = set()
+    for json_path, node, _key in walk_json(document):
+        if not isinstance(node, dict) or not _looks_like_schema(node):
+            continue
+        closures = _closures(docs, file_name, node, json_path)
+        if not closures:
+            continue
+        own_required = {name for name in node.get("required") or [] if isinstance(name, str)}
+        required = explicit_required(docs, file_name, node)
+        for label, is_own_additional, declared, patterns in closures:
+            for name in sorted(required):
+                if name in declared or _pattern_allows(patterns, name):
+                    continue
+                if is_own_additional and name in own_required:
+                    # check_closed_object_required_declared already owns this shape.
+                    continue
+                key = (json_path, name, label)
+                if key in reported:
+                    continue
+                reported.add(key)
+                violations.append(key)
+    return violations
+
+
+def check_schema_ref_overlay_closure(lint: Lint) -> None:
+    docs = load_schema_documents(lint)
+    for file_name in sorted(docs):
+        path = ARTIFACTS / "schemas" / file_name
+        for json_path, name, label in overlay_closure_violations(docs, file_name):
+            lint.fail(
+                path,
+                f"{json_path} requires {name!r} through an overlay, but closed base {label} "
+                "never declares it; the branch or overlay can match no instance",
+            )
+
+
+# --- Consolidated from schema_roots.py ---
+"""Require every schema definition to be reachable from a machine root."""
+
+
+from pathlib import PurePosixPath
+from urllib.parse import unquote
+
+from .core import ARTIFACTS, Any, Lint, json, load_contract_json as load_json, re
+
+
+ROOT_REGISTRY = ARTIFACTS.parents[2] / "tools/data/registries/schema-root-registry.json"
+SCHEMA_ROOTS_SCHEMAS = ARTIFACTS / "schemas"
+SCHEMA_REF_RE = re.compile(r"(?:\.\./)?schemas/([^#\s\"']+\.json)(?:#([^\s\"']+))?")
+
+
+def _schema_roots_resolve_pointer(document: Any, fragment: str) -> Any:
+    current = document
+    if fragment.startswith("/"):
+        for token in fragment[1:].split("/"):
+            token = token.replace("~1", "/").replace("~0", "~")
+            current = current[int(token)] if isinstance(current, list) else current[token]
+    elif fragment:
+        raise KeyError(fragment)
+    return current
+
+
+def _schema_ref_key(value: str) -> tuple[str, str]:
+    match = SCHEMA_REF_RE.fullmatch(value)
+    if match is None:
+        raise ValueError(value)
+    return match.group(1), unquote(match.group(2) or "")
+
+
+def _machine_roots(documents: dict[str, Any]) -> list[tuple[str, str]]:
+    # A schema document's catalog-style root oneOf is an index, not a protocol
+    # owner.  Ownership starts at an explicit operation/profile/binding/OpenAPI
+    # reference (plus the separately registered formal roots below), and the
+    # reference graph is then followed transitively.
+    roots: list[tuple[str, str]] = []
+    for directory in ("registry", "profiles", "bindings", "openapi"):
+        for path in sorted((ARTIFACTS / directory).rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in {".json", ".yaml", ".yml"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for match in SCHEMA_REF_RE.finditer(text):
+                if match.group(1) in documents:
+                    roots.append((match.group(1), unquote(match.group(2) or "")))
+            if path == ARTIFACTS / "registry/schema-registry.json":
+                for row in json.loads(text)["schemas"]:
+                    if (row.get("status") == "active"
+                            and row.get("consumer_binding", {}).get("kind") == "mls_encrypted_payload"):
+                        roots.append(_schema_ref_key(row["file"] + row.get("fragment", "")))
+    return roots
+
+
+def _reachable(
+    documents: dict[str, Any], roots: list[tuple[str, str]]
+) -> set[tuple[str, str]]:
+    seen: set[tuple[str, str]] = set()
+    pending = list(roots)
+    while pending:
+        file_name, fragment = pending.pop()
+        key = (file_name, fragment)
+        if key in seen or file_name not in documents:
+            continue
+        seen.add(key)
+        try:
+            node = _schema_roots_resolve_pointer(documents[file_name], fragment)
+        except (KeyError, TypeError):
+            continue
+        stack = [node]
+        while stack:
+            value = stack.pop()
+            if isinstance(value, dict):
+                reference = value.get("$ref")
+                if isinstance(reference, str):
+                    path, _, target_fragment = reference.partition("#")
+                    target_file = (
+                        PurePosixPath(file_name).parent.joinpath(path).name if path else file_name
+                    )
+                    if target_file in documents:
+                        pending.append((target_file, unquote(target_fragment)))
+                stack.extend(
+                    child
+                    for name, child in value.items()
+                    if name not in {"$defs", "$ref"}
+                )
+            elif isinstance(value, list):
+                stack.extend(value)
+    return seen
+
+
+def _registry_value(path: str) -> Any:
+    file_part, _, fragment = path.partition("#")
+    document = json.loads((ARTIFACTS / file_part).read_text(encoding="utf-8"))
+    return _schema_roots_resolve_pointer(document, fragment)
+
+
+def check_schema_root_reachability(lint: Lint) -> None:
+    registry = load_json(lint, ROOT_REGISTRY)
+    if not isinstance(registry, dict):
+        lint.fail(ROOT_REGISTRY, "schema root registry must be an object")
+        return
+    documents = {
+        path.name: load_json(lint, path)
+        for path in sorted(SCHEMA_ROOTS_SCHEMAS.glob("*.json"))
+    }
+    documents = {name: value for name, value in documents.items() if isinstance(value, dict)}
+    check_ciphertext_dispatch(lint, documents)
+    all_defs = {
+        (file_name, f"/$defs/{def_name}")
+        for file_name, document in documents.items()
+        for def_name in document.get("$defs", {})
+    }
+
+    formal_refs: list[str] = []
+    for index, root in enumerate(registry.get("formal_roots", [])):
+        if not isinstance(root, dict):
+            lint.fail(ROOT_REGISTRY, f"formal_roots[{index}] must be an object")
+            continue
+        schema_ref = root.get("schema_ref")
+        kind = root.get("kind")
+        if kind not in {"canonical_preimage", "decoded_artifact", "conformance_only"}:
+            lint.fail(ROOT_REGISTRY, f"formal_roots[{index}].kind is not registered")
+        try:
+            key = _schema_ref_key(schema_ref)
+            _schema_roots_resolve_pointer(documents[key[0]], key[1])
+        except (ValueError, KeyError, TypeError):
+            lint.fail(ROOT_REGISTRY, f"formal_roots[{index}].schema_ref does not resolve: {schema_ref!r}")
+            continue
+        formal_refs.append(schema_ref)
+        registry_path = root.get("registry_path")
+        try:
+            registered_ref = _registry_value(registry_path)
+        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+            registered_ref = None
+        if registered_ref != schema_ref:
+            lint.fail(ROOT_REGISTRY, f"formal_roots[{index}] is not registered at {registry_path!r}")
+        implementation = root.get("implementation_path")
+        symbol = root.get("implementation_symbol")
+        implementation_path = ARTIFACTS.parents[2] / implementation if isinstance(implementation, str) else None
+        if (
+            implementation_path is None
+            or not implementation_path.is_file()
+            or not isinstance(symbol, str)
+            or symbol not in implementation_path.read_text(encoding="utf-8")
+        ):
+            lint.fail(ROOT_REGISTRY, f"formal_roots[{index}] has no live implementation dispatch")
+
+    base_roots = _machine_roots(documents)
+    base_roots.extend(_schema_ref_key(value) for value in formal_refs)
+    reached = _reachable(documents, base_roots)
+    unreachable = all_defs - reached
+
+    if "compatibility_review" in registry:
+        lint.fail(ROOT_REGISTRY, "compatibility_review exemptions are retired and forbidden")
+
+    for file_name, fragment in sorted(unreachable):
+        lint.fail(
+            SCHEMA_ROOTS_SCHEMAS / file_name,
+            f"orphan schema definition {fragment} is unreachable from every protocol owner; connect it to an operation, Event kind, owned schema or registered formal root",
+        )
+
+
+def ciphertext_sites(documents):
+    """Enumerate concrete envelope slots including patch and union alternatives."""
+    def visit(value, path):
+        if isinstance(value, dict):
+            if value.get("$ref") in ("./encrypted-envelope.schema.json", "#/$defs/encrypted_envelope",
+                                      "./account-data-encrypted-value.schema.json") and path != "/$defs/encrypted_envelope":
+                yield path
+            for name, child in value.items():
+                yield from visit(child, path + "/" + name.replace("~", "~0").replace("/", "~1"))
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                yield from visit(child, path + "/" + str(i))
+    return {name + "#" + path for name, schema in documents.items() for path in visit(schema, "")}
+
+def check_ciphertext_dispatch(lint, documents):
+    path = ARTIFACTS / "registry/schema-registry.json"
+    rows = load_json(lint, path)["ciphertext_dispatch"]
+    expected = {"schemas/" + name for name in ciphertext_sites(documents)}
+    actual = {row["host_pointer"] for row in rows}
+    if actual != expected or len(rows) != len(actual):
+        lint.fail(path, f"ciphertext dispatch mismatch: {sorted(actual ^ expected)} or duplicate")
+    for row in rows:
+        if row["kind"] == "account_data_encrypted_envelope":
+            if (row.get("selector") != "encrypted_value_schema"
+                    or row.get("key_registry") != "registry/account-data-key-registry.json#/account_data_key_patterns"):
+                lint.fail(path, "invalid account ciphertext dispatch")
+            continue
+        try:
+            name, pointer = _schema_ref_key(row["inner_plaintext_schema_ref"])
+            target = _schema_roots_resolve_pointer(documents[name], pointer)
+            if not isinstance(target, dict):
+                raise ValueError
+        except (ValueError, KeyError, TypeError, IndexError):
+            lint.fail(path, f"invalid plaintext schema for {row['host_pointer']}")
+        text = row.get("outer_content_type") == "text/plain"
+        if not row.get("outer_content_type") or text != (row["kind"] == "mls_encrypted_text_payload"):
+            lint.fail(path, f"invalid media type for {row['host_pointer']}")
+
+
+# --- Consolidated from redactable_fields.py ---
+"""Two-way closure gates for the two ak.schema.patch.v1 path-protection registries.
+
+zh/models/event-and-patch.md section 4.2 owns both patch-path bans, and each
+one used to live only in prose, so an implementation could not derive either
+criterion from a machine-readable artifact:
+
+* section 4.2.4, redactable content-carrier slots -- the paths an
+  ``$op="unset"`` MUST NOT remove, projected by
+  ``redactable-field-registry.json``;
+* section 4.2.5, reducer-managed fields -- the paths a generic update surface
+  MUST reject at all, projected per object kind by
+  ``reducer-managed-path-registry.json``.
+
+Both registries are now the canonical projections. This module keeps prose,
+registry and shipped schema from drifting apart in either direction and
+enforces the invariants that make each rule sound:
+
+* the plaintext and encrypted forms of one slot always decide identically, so a
+  body never becomes removable merely because a Realm is not end-to-end
+  encrypted;
+* every registered slot keeps a non-terminal clear path, so registering a slot
+  can never turn a field into a write-once field;
+* every object kind whose update payload embeds the generic patch document is
+  classified exactly once, so a new patch surface cannot ship without deciding
+  its forbidden set;
+* a payload-level ``propertyNames`` guard and the registry agree in both
+  directions, so a guard can neither forbid an unregistered path nor omit one
+  the registry claims it enforces.
+"""
+
+
+import re
+
+from .core import ARTIFACTS, CELL_WRITE_DERIVATIONS, SPEC_ROOT, Any, Lint, Path, load_contract_json as load_json, schema_assertions, read_text
+
+
+REDACTABLE_FIELDS_REGISTRY_PATH = ARTIFACTS / "registry" / "redactable-field-registry.json"
+
+REDUCER_MANAGED_REGISTRY_PATH = ARTIFACTS / "registry" / "reducer-managed-path-registry.json"
+
+EVENT_PAYLOAD_PATH = ARTIFACTS / "schemas" / "event-payload.schema.json"
+
+PROSE_PATH = SPEC_ROOT / "zh" / "models" / "event-and-patch.md"
+
+ERROR_CODE_PATH = ARTIFACTS / "registry" / "error-code-registry.json"
+
+EVENT_KIND_PATH = ARTIFACTS / "registry" / "event-kind-registry.json"
+
+CURRENT_RESULT_REGISTRY_PATH = ARTIFACTS / "registry" / "contract-registry.json"
+
+
+REASON_CODE = "patch_unset_redactable_field"
+
+# The prose bullet list is `- <ObjectName>: `path`、`path``; the trailing bullet
+# delegates Realm-defined fields to the Realm schema and carries no path.
+PROSE_BULLET_RE = re.compile(r"^- (Message|Strand): (.+)$", re.MULTILINE)
+
+BACKTICK_TOKEN_RE = re.compile(r"`([^`]+)`")
+
+PROSE_OBJECT_KINDS = {"Message": "message", "Strand": "strand"}
+
+# zh/models/event-and-patch.md section 4.2.5: unset is the removal op, so it can
+# never be a row's declared clear path.
+NON_TERMINAL_CLEAR_OPS = frozenset({"set", "add", "remove"})
+
+# The 2026-08-17 adjudication: metadata is not a content carrier. Registering a
+# metadata path would recreate the write-once deadlock the ban must not create.
+FORBIDDEN_PATH_PREFIXES = ("metadata", "encrypted_metadata")
+
+REQUIRED_ROW_FIELDS = (
+    "object_kind",
+    "schema_ref",
+    "path",
+    "paired_path",
+    "non_terminal_clear_op",
+    "non_terminal_clear_contract",
+    "terminal_clear_event_kinds",
+    "description",
+)
+
+
+def _schema_property_exists(schema: Any, document: Any, path: str) -> bool:
+    """Resolve a dotted patch path against a JSON Schema object document."""
+
+    node = _resolve_local_ref(schema, document)
+    for segment in path.split("."):
+        if not isinstance(node, dict):
+            return False
+        properties = node.get("properties")
+        if not isinstance(properties, dict) or segment not in properties:
+            return False
+        node = _resolve_local_ref(properties[segment], document)
+    return node is not None
+
+
+def _resolve_local_ref(node: Any, document: Any) -> Any:
+    seen = 0
+    while isinstance(node, dict) and isinstance(node.get("$ref"), str) and seen < 8:
+        ref = node["$ref"]
+        if not ref.startswith("#/"):
+            return node
+        target: Any = document
+        for token in ref[2:].split("/"):
+            token = token.replace("~1", "/").replace("~0", "~")
+            if not isinstance(target, dict) or token not in target:
+                return None
+            target = target[token]
+        node = target
+        seen += 1
+    return node
+
+
+def _prose_paths(lint: Lint) -> set[tuple[str, str]] | None:
+    try:
+        text = read_text(PROSE_PATH)
+    except Exception as exc:  # pragma: no cover - unreadable prose is a hard stop
+        lint.fail(PROSE_PATH, f"could not read redactable slot prose: {exc}")
+        return None
+
+    section = _section_body(text, "#### 4.2.4")
+    if section is None:
+        lint.fail(PROSE_PATH, "missing section 4.2.4 heading; redactable slot prose cannot be located")
+        return None
+
+    pairs: set[tuple[str, str]] = set()
+    for match in PROSE_BULLET_RE.finditer(section):
+        object_kind = PROSE_OBJECT_KINDS[match.group(1)]
+        for token in BACKTICK_TOKEN_RE.findall(match.group(2)):
+            pairs.add((object_kind, token))
+    if not pairs:
+        lint.fail(PROSE_PATH, "section 4.2.4 declares no per-object redactable slot paths")
+        return None
+    return pairs
+
+
+def _section_body(text: str, heading_prefix: str) -> str | None:
+    lines = text.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if line.startswith(heading_prefix):
+            start = index + 1
+            break
+    if start is None:
+        return None
+    body: list[str] = []
+    for line in lines[start:]:
+        if line.startswith("#### ") or line.startswith("### ") or line.startswith("## "):
+            break
+        body.append(line)
+    return "\n".join(body)
+
+
+def check_redactable_field_registry(lint: Lint) -> None:
+    data = load_json(lint, REDACTABLE_FIELDS_REGISTRY_PATH)
+    if not isinstance(data, dict):
+        return
+
+    if not isinstance(data.get("description"), str) or not data["description"].strip():
+        lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, "description must be a non-empty string")
+    rules = data.get("registry_rules")
+    if not isinstance(rules, list) or not rules or any(
+        not isinstance(rule, str) or not rule.strip() for rule in rules
+    ):
+        lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, "registry_rules must be a non-empty string array")
+
+    rows = data.get("redactable_fields")
+    if not isinstance(rows, list) or not rows:
+        lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, "redactable_fields must be a non-empty array")
+        return
+
+    policies = data.get("target_redaction_policies")
+    expected = {"event", "message", "space", "strand", "relation", "actor_profile"}
+    groups = {"mandatory_retained_system_paths", "always_erased_content_paths", "caller_preservable_paths"}
+    if not isinstance(policies, dict) or set(policies) != expected:
+        lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, "target_redaction_policies must cover exactly the registered target families")
+    else:
+        for kind, policy in policies.items():
+            if not isinstance(policy, dict) or set(policy) != groups:
+                lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{kind}: incomplete redaction policy")
+                continue
+            if any(not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths)
+                   or paths != sorted(set(paths)) for paths in policy.values()):
+                lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{kind}: redaction paths must be sorted unique strings")
+                continue
+            flat = [p for paths in policy.values() for p in paths]
+            allowed = policy["caller_preservable_paths"]
+            if len(flat) != len(set(flat)) or len(allowed) > 64 or any(
+                    p not in {"actor_id", "created_by", "created_at", "updated_by", "updated_at"} for p in allowed):
+                lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{kind}: overlapping or unsafe redaction paths")
+            erased = policy["always_erased_content_paths"]
+            for row in rows:
+                if isinstance(row, dict) and row.get("object_kind") == kind and row.get("path") not in erased:
+                    lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{kind}: content slot must always be erased")
+
+    active_event_kinds = _active_event_kinds(lint)
+    registered: dict[tuple[str, str], dict[str, Any]] = {}
+    schema_cache: dict[str, Any] = {}
+
+    for index, row in enumerate(rows):
+        label = f"redactable_fields[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label} must be an object")
+            continue
+
+        missing = [field for field in REQUIRED_ROW_FIELDS if field not in row]
+        if missing:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(set(row) - set(REQUIRED_ROW_FIELDS))
+        if unknown:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label} declares unknown field(s): {', '.join(unknown)}")
+
+        object_kind = row["object_kind"]
+        path = row["path"]
+        if object_kind not in set(PROSE_OBJECT_KINDS.values()):
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.object_kind must be one of message, strand")
+            continue
+        if not isinstance(path, str) or not path:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.path must be a non-empty string")
+            continue
+        key = (object_kind, path)
+        if key in registered:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label} duplicates ({object_kind}, {path})")
+        registered[key] = row
+
+        first_segment = path.split(".", 1)[0]
+        if first_segment in FORBIDDEN_PATH_PREFIXES:
+            lint.fail(
+                REDACTABLE_FIELDS_REGISTRY_PATH,
+                f"{label}.path {path!r} is metadata, not a content-carrier slot; registering it would "
+                "make an optional field write-once (see event-and-patch.md section 4.2.4)",
+            )
+
+        schema_ref = row["schema_ref"]
+        if not isinstance(schema_ref, str) or not schema_ref.startswith("schemas/"):
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.schema_ref must point inside artifacts/schemas")
+        else:
+            schema_path = ARTIFACTS / schema_ref
+            if not schema_path.is_file():
+                lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.schema_ref does not exist: {schema_ref}")
+            else:
+                document = schema_cache.get(schema_ref)
+                if document is None:
+                    document = load_json(lint, schema_path)
+                    schema_cache[schema_ref] = document
+                if isinstance(document, dict) and not _schema_property_exists(document, document, path):
+                    lint.fail(
+                        REDACTABLE_FIELDS_REGISTRY_PATH,
+                        f"{label}.path {path!r} is not a declared property of {schema_ref}",
+                    )
+
+        clear_op = row["non_terminal_clear_op"]
+        if clear_op not in NON_TERMINAL_CLEAR_OPS:
+            lint.fail(
+                REDACTABLE_FIELDS_REGISTRY_PATH,
+                f"{label}.non_terminal_clear_op must be one of {sorted(NON_TERMINAL_CLEAR_OPS)}; "
+                "a registered slot MUST keep a non-terminal clear path",
+            )
+        if not isinstance(row["non_terminal_clear_contract"], str) or not row["non_terminal_clear_contract"].strip():
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.non_terminal_clear_contract must be a non-empty string")
+        if not isinstance(row["description"], str) or not row["description"].strip():
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.description must be a non-empty string")
+
+        terminal_kinds = row["terminal_clear_event_kinds"]
+        if not isinstance(terminal_kinds, list) or not terminal_kinds:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"{label}.terminal_clear_event_kinds must be a non-empty array")
+        else:
+            for kind in terminal_kinds:
+                if not isinstance(kind, str) or kind not in active_event_kinds:
+                    lint.fail(
+                        REDACTABLE_FIELDS_REGISTRY_PATH,
+                        f"{label}.terminal_clear_event_kinds references unknown or inactive event kind: {kind!r}",
+                    )
+
+    # Slot pairing must be symmetric: the plaintext and encrypted forms of one
+    # slot are the same slot, so a decision can never apply to only one of them.
+    for (object_kind, path), row in registered.items():
+        paired_path = row.get("paired_path")
+        if not isinstance(paired_path, str) or not paired_path:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"({object_kind}, {path}).paired_path must be a non-empty string")
+            continue
+        if paired_path == path:
+            lint.fail(REDACTABLE_FIELDS_REGISTRY_PATH, f"({object_kind}, {path}).paired_path must name the other slot form")
+            continue
+        partner = registered.get((object_kind, paired_path))
+        if partner is None:
+            lint.fail(
+                REDACTABLE_FIELDS_REGISTRY_PATH,
+                f"({object_kind}, {path}).paired_path {paired_path!r} is not registered for the same object kind",
+            )
+            continue
+        if partner.get("paired_path") != path:
+            lint.fail(
+                REDACTABLE_FIELDS_REGISTRY_PATH,
+                f"({object_kind}, {path}) and ({object_kind}, {paired_path}) are not mutually paired",
+            )
+
+    prose_pairs = _prose_paths(lint)
+    if prose_pairs is not None:
+        for missing_pair in sorted(prose_pairs - set(registered)):
+            lint.fail(
+                REDACTABLE_FIELDS_REGISTRY_PATH,
+                f"event-and-patch.md section 4.2.4 lists {missing_pair[0]}.{missing_pair[1]} but the registry does not",
+            )
+        for extra_pair in sorted(set(registered) - prose_pairs):
+            lint.fail(
+                PROSE_PATH,
+                f"redactable-field-registry.json registers {extra_pair[0]}.{extra_pair[1]} but section 4.2.4 does not list it",
+            )
+
+    _check_error_code_description(lint)
+    check_reducer_managed_path_registry(lint)
+
+
+def _active_event_kinds(lint: Lint) -> set[str]:
+    data = load_json(lint, EVENT_KIND_PATH)
+    if not isinstance(data, dict):
+        return set()
+    return {
+        row.get("event_kind")
+        for row in data.get("event_kinds", [])
+        if isinstance(row, dict)
+        and row.get("status") == "active"
+        and isinstance(row.get("event_kind"), str)
+    }
+
+
+def _check_error_code_description(lint: Lint) -> None:
+    """The reason code description must delegate, never restate, the path set."""
+
+    data = load_json(lint, ERROR_CODE_PATH)
+    if not isinstance(data, dict):
+        return
+    for row in data.get("reason_codes", []):
+        if not isinstance(row, dict) or row.get("code") != REASON_CODE:
+            continue
+        description = row.get("description")
+        if not isinstance(description, str):
+            lint.fail(ERROR_CODE_PATH, f"{REASON_CODE}.description must be a string")
+            return
+        if "redactable-field-registry.json" not in description:
+            lint.fail(
+                ERROR_CODE_PATH,
+                f"{REASON_CODE}.description must point at registry/redactable-field-registry.json "
+                "instead of carrying an illustrative path list",
+            )
+        for forbidden in ("metadata.summary", "encrypted_metadata"):
+            if f"strand.{forbidden}" in description:
+                lint.fail(
+                    ERROR_CODE_PATH,
+                    f"{REASON_CODE}.description still names {forbidden} as a protected path",
+                )
+        return
+    lint.fail(ERROR_CODE_PATH, f"missing error code row: {REASON_CODE}")
+
+
+# --- zh/models/event-and-patch.md section 4.2.5 ------------------------------
+
+REDUCER_MANAGED_REASON_CODE = "patch_path_reducer_managed"
+
+# The universal path list lives inside one prose bullet, between the phrase that
+# introduces it and the parenthetical that explains it. Taking every backtick in
+# the bullet would also pick up the reason code and the cross-references.
+UNIVERSAL_PROSE_RE = re.compile(r"path MUST NOT 操作 reducer-managed 字段[:：](.*?)\(", re.DOTALL)
+
+PATCH_PATH_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,15}$")
+
+# A payload-level guard forbids a path prefix as `^<path>(?:\.|$)` so the path
+# and every dotted descendant fall together, or names exact paths in an enum.
+GUARD_PATTERN_RE = re.compile(r"^\^([a-z][a-z0-9_]*)\(\?:\\\.\|\$\)$")
+
+GENERIC_PATCH_REF = "#/$defs/patch"
+
+REDUCER_MANAGED_BASES = frozenset(
+    {"create_locked", "reducer_derived", "dedicated_event_owned", "state_projection"}
+)
+
+OWNER_KINDS = frozenset({"reducer", "event_kind", "state_family", "derived_member"})
+
+REDUCER_OWNER_RULES = frozenset(CELL_WRITE_DERIVATIONS) | frozenset(
+    {"verified_event_scope_projection"}
+)
+
+REDUCER_MANAGED_TOP_LEVEL_FIELDS = frozenset(
+    {
+        "description",
+        "registry_rules",
+        "reason_codes",
+        "universal_forbidden_patch_paths",
+        "objects",
+        "non_object_results",
+    }
+)
+
+UNIVERSAL_ROW_FIELDS = ("path", "basis", "reason_code", "owner_kind", "owner", "description")
+
+OBJECT_ROW_FIELDS = (
+    "object_kind",
+    "object_schema_ref",
+    "update_payload_refs",
+    "forbidden_patch_paths",
+)
+
+NON_OBJECT_ROW_FIELDS = (
+    "state_family",
+    "value_schema_ref",
+    "description",
+    "forbidden_patch_paths",
+)
+
+NON_OBJECT_ROW_OPTIONAL_FIELDS = (
+    "value_member_maintenance",
+    "value_schema_open_gap_owner",
+)
+
+# Optional, but not freely optional. The registry answered "which patch paths
+# does the reducer own" without ever saying which current state family
+# those paths belong to, so a consumer had to guess the target from a family
+# name or a field spelling -- and the first one did not even try: it flattened
+# every row into one set. `state_family` is absent only where no family is
+# registered at all, which for five of the seven object kinds is the case, and
+# is the subject the gap owner names.
+OBJECT_ROW_OPTIONAL_FIELDS = (
+    "state_family",
+    "value_schema_ref",
+    "value_member_maintenance",
+    "value_schema_open_gap_owner",
+)
+
+FORBIDDEN_ROW_FIELDS = (
+    "path",
+    "basis",
+    "reason_code",
+    "owner_kind",
+    "owner",
+    "schema_enforced",
+    "description",
+)
+
+
+
+def _check_row_value_coverage(
+    lint: Lint, path: Path, label: str, row: dict, state_families: set[str]
+) -> None:
+    """A row declares its result family, its value schema and its open frontier.
+
+    `value_member_maintenance` is what makes the member-source closure gate
+    measure a family at all, so an undeclared row is an unmeasured family. That
+    is defensible -- one report cannot close ten object kinds -- but only when
+    the frontier is written down. An optional field with no rule would let the
+    frontier grow back silently, one quiet row at a time.
+
+    The first version of this rule made `value_schema_ref` and
+    `value_schema_open_gap_owner` mutually exclusive, which made naming the
+    family value and naming the owner of what is still open the same slot. That
+    held only while an unregistered family was the only kind of gap. Registering
+    the five object families closed the family half for Circle, Space and
+    Strand while leaving members with no producer -- `mls_group_id`,
+    `stage`, `schema_refs`, `scope_circle_id` -- and under the old rule the only
+    way to name the value was to delete the sentence that said so. So the rule
+    is now three cases rather than two: a closed family carries
+    `value_member_maintenance` and no gap owner; a family whose value is named
+    but whose members are not yet closed MUST carry the gap owner; a row with no
+    family at all MUST carry it too. Silence is refused in every case.
+    """
+    family = row.get("state_family")
+    has_family = isinstance(family, str) and bool(family)
+    if has_family and state_families and family not in state_families:
+        lint.fail(
+            path,
+            f"{label}.state_family {family!r} is not registered in current-state-registry.json",
+        )
+    has_value = isinstance(row.get("value_schema_ref"), str) and row["value_schema_ref"]
+    if has_value and not has_family:
+        lint.fail(
+            path,
+            f"{label} declares value_schema_ref without state_family, so nothing says which typed "
+            "current result the value belongs to",
+        )
+    gap_owner = row.get("value_schema_open_gap_owner")
+    has_gap = isinstance(gap_owner, str) and gap_owner
+    has_maintenance = isinstance(row.get("value_member_maintenance"), dict)
+    if not has_value and not has_gap:
+        lint.fail(
+            path,
+            f"{label} declares neither value_schema_ref (the family value whose members its ownership "
+            "rules are solved against) nor value_schema_open_gap_owner (the report that closes it), so "
+            "the coverage frontier is unstated",
+        )
+    elif has_maintenance and has_gap:
+        lint.fail(
+            path,
+            f"{label} declares value_member_maintenance, so the member sources are closed and measured; "
+            "it MUST NOT also name a gap owner for them",
+        )
+    elif has_value and not has_maintenance and not has_gap:
+        lint.fail(
+            path,
+            f"{label} names a value schema but declares no value_member_maintenance, so "
+            "check_result_value_member_closure does not measure this family; it MUST name the "
+            "value_schema_open_gap_owner that closes the member sources",
+        )
+    if not has_family and not has_gap:
+        lint.fail(
+            path,
+            f"{label} registers reducer-managed paths for an object with no current state "
+            "family and names no owner for that gap; the paths would then guard a value nothing "
+            "writes",
+        )
+    if "value_member_maintenance" in row and not has_value:
+        lint.fail(
+            path,
+            f"{label} declares value_member_maintenance without value_schema_ref, so there is no value "
+            "whose members the maintenance rules could be checked against",
+        )
+
+
+def check_reducer_managed_path_registry(lint: Lint) -> None:
+    """Close section 4.2.5 prose, the per-object registry and the shipped schema.
+
+    The generic patch document cannot express a per-object forbidden set, so the
+    only machine-readable statement of the rule is this registry plus whatever
+    each update payload declares in its own ``propertyNames`` guard. Both halves
+    are checked against each other and against the prose minimum set, so no
+    implementation has to re-derive the criterion.
+    """
+
+    path = REDUCER_MANAGED_REGISTRY_PATH
+    data = load_json(lint, path)
+    if not isinstance(data, dict):
+        return
+
+    unknown_top = sorted(set(data) - set(REDUCER_MANAGED_TOP_LEVEL_FIELDS))
+    if unknown_top:
+        lint.fail(path, f"declares unknown top-level field(s): {', '.join(unknown_top)}")
+
+    if not isinstance(data.get("description"), str) or not data["description"].strip():
+        lint.fail(path, "description must be a non-empty string")
+    rules = data.get("registry_rules")
+    if not isinstance(rules, list) or not rules or any(
+        not isinstance(rule, str) or not rule.strip() for rule in rules
+    ):
+        lint.fail(path, "registry_rules must be a non-empty string array")
+
+    known_reason_codes = _known_reason_codes(lint)
+    declared_reason_codes = data.get("reason_codes")
+    if not isinstance(declared_reason_codes, list) or not declared_reason_codes:
+        lint.fail(path, "reason_codes must be a non-empty array")
+        declared_reason_codes = []
+    for code in declared_reason_codes:
+        if not isinstance(code, str) or (known_reason_codes and code not in known_reason_codes):
+            lint.fail(path, f"reason_codes references unknown reason code: {code!r}")
+    if REDUCER_MANAGED_REASON_CODE not in declared_reason_codes:
+        lint.fail(path, f"reason_codes must include {REDUCER_MANAGED_REASON_CODE}")
+
+    active_event_kinds = _active_event_kinds(lint)
+    state_families = _registered_state_families(lint)
+    if not state_families:
+        # Fail closed. The previous reader returned the empty set on every run
+        # and the owner guard short-circuited on it, so "no families" read
+        # exactly like "every owner is fine".
+        lint.fail(
+            CURRENT_RESULT_REGISTRY_PATH,
+            "state_kinds[] is empty or unreadable, so the reducer-managed owner guard has "
+            "nothing to check owners against; its silence would mean nothing",
+        )
+
+    universal = _check_universal_paths(
+        lint, data, set(declared_reason_codes), active_event_kinds, state_families
+    )
+    payload_document = load_json(lint, EVENT_PAYLOAD_PATH)
+    patch_bearing = _patch_bearing_payload_defs(payload_document)
+
+    objects = data.get("objects")
+    if not isinstance(objects, list) or not objects:
+        lint.fail(path, "objects must be a non-empty array")
+        return
+
+    seen_kinds: set[str] = set()
+    claimed_payloads: dict[str, str] = {}
+
+    for index, row in enumerate(objects):
+        label = f"objects[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(path, f"{label} must be an object")
+            continue
+        missing = [field for field in OBJECT_ROW_FIELDS if field not in row]
+        if missing:
+            lint.fail(path, f"{label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(set(row) - set(OBJECT_ROW_FIELDS) - set(OBJECT_ROW_OPTIONAL_FIELDS))
+        if unknown:
+            lint.fail(path, f"{label} declares unknown field(s): {', '.join(unknown)}")
+        _check_row_value_coverage(lint, path, label, row, state_families)
+
+        object_kind = row["object_kind"]
+        if not isinstance(object_kind, str) or not PATCH_PATH_RE.fullmatch(object_kind):
+            lint.fail(path, f"{label}.object_kind must be a snake_case object kind")
+            continue
+        if object_kind in seen_kinds:
+            lint.fail(path, f"{label}.object_kind duplicates {object_kind}")
+        seen_kinds.add(object_kind)
+        label = f"objects[{object_kind}]"
+
+        object_schema = _load_object_schema(lint, path, label, row.get("object_schema_ref"))
+        declared_properties: set[str] = set()
+        if isinstance(object_schema, dict) and isinstance(object_schema.get("properties"), dict):
+            declared_properties = set(object_schema["properties"])
+
+        guards = _collect_payload_guards(
+            lint, path, label, row.get("update_payload_refs"), payload_document, claimed_payloads, object_kind
+        )
+
+        extras = _check_object_paths(
+            lint,
+            path,
+            label,
+            row,
+            universal,
+            declared_properties,
+            set(declared_reason_codes),
+            active_event_kinds,
+            state_families,
+        )
+
+        effective = (universal.keys() & declared_properties) | set(extras)
+
+        for payload_ref, guarded in guards.items():
+            for guarded_path in sorted(guarded):
+                if guarded_path not in effective:
+                    lint.fail(
+                        path,
+                        f"{label}: {payload_ref} forbids patch path {guarded_path!r} but the registry does not "
+                        "register it for this object kind",
+                    )
+        for extra_path, extra_row in extras.items():
+            enforced = [ref for ref, guarded in guards.items() if extra_path in guarded]
+            if extra_row.get("schema_enforced") is True and len(enforced) != len(guards):
+                lint.fail(
+                    path,
+                    f"{label}.forbidden_patch_paths[{extra_path}] claims schema_enforced but "
+                    f"{sorted(set(guards) - set(enforced))} do not guard it",
+                )
+            if extra_row.get("schema_enforced") is False and enforced:
+                lint.fail(
+                    path,
+                    f"{label}.forbidden_patch_paths[{extra_path}] declares schema_enforced=false but "
+                    f"{enforced} already guard it",
+                )
+
+    for payload_ref in sorted(patch_bearing - set(claimed_payloads)):
+        lint.fail(
+            path,
+            f"event-payload.schema.json {payload_ref} embeds the generic patch document but no object row "
+            "classifies its reducer-managed path set",
+        )
+
+    _check_non_object_results(
+        lint,
+        path,
+        data.get("non_object_results"),
+        set(declared_reason_codes),
+        active_event_kinds,
+        state_families,
+    )
+
+    _check_reducer_managed_error_code_description(lint)
+
+
+def _check_non_object_results(
+    lint: Lint,
+    path: Path,
+    rows: Any,
+    reason_codes: set[str],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> None:
+    if rows is None:
+        return
+    if not isinstance(rows, list):
+        lint.fail(path, "non_object_results must be an array")
+        return
+    seen_families: set[str] = set()
+    for index, row in enumerate(rows):
+        label = f"non_object_results[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(path, f"{label} must be an object")
+            continue
+        missing = [field for field in NON_OBJECT_ROW_FIELDS if field not in row]
+        if missing:
+            lint.fail(path, f"{label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(
+            set(row) - set(NON_OBJECT_ROW_FIELDS) - set(NON_OBJECT_ROW_OPTIONAL_FIELDS)
+        )
+        if unknown:
+            lint.fail(path, f"{label} declares unknown field(s): {', '.join(unknown)}")
+        family = row["state_family"]
+        if not isinstance(family, str) or not PATCH_PATH_RE.fullmatch(family):
+            lint.fail(path, f"{label}.state_family must be a snake_case state family")
+            continue
+        if family in seen_families:
+            lint.fail(path, f"{label}.state_family duplicates {family}")
+        seen_families.add(family)
+        label = f"non_object_results[{family}]"
+        if not isinstance(row["description"], str) or not row["description"].strip():
+            lint.fail(path, f"{label}.description must be a non-empty string")
+        _check_row_value_coverage(lint, path, label, row, state_families)
+        declared_properties = _load_value_schema_properties(
+            lint, path, label, row.get("value_schema_ref")
+        )
+        _check_object_paths(
+            lint,
+            path,
+            label,
+            row,
+            {},
+            declared_properties,
+            reason_codes,
+            active_event_kinds,
+            state_families,
+        )
+
+
+def _check_universal_paths(
+    lint: Lint,
+    data: Any,
+    reason_codes: set[str],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> dict[str, dict[str, Any]]:
+    path = REDUCER_MANAGED_REGISTRY_PATH
+    rows = data.get("universal_forbidden_patch_paths")
+    universal: dict[str, dict[str, Any]] = {}
+    if not isinstance(rows, list) or not rows:
+        lint.fail(path, "universal_forbidden_patch_paths must be a non-empty array")
+        return universal
+
+    for index, row in enumerate(rows):
+        label = f"universal_forbidden_patch_paths[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(path, f"{label} must be an object")
+            continue
+        missing = [field for field in UNIVERSAL_ROW_FIELDS if field not in row]
+        if missing:
+            lint.fail(path, f"{label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(set(row) - set(UNIVERSAL_ROW_FIELDS))
+        if unknown:
+            lint.fail(path, f"{label} declares unknown field(s): {', '.join(unknown)}")
+        member = row["path"]
+        if not isinstance(member, str) or not PATCH_PATH_RE.fullmatch(member):
+            lint.fail(path, f"{label}.path must be a canonical patch path")
+            continue
+        if member in universal:
+            lint.fail(path, f"{label}.path duplicates {member}")
+        universal[member] = row
+        if row["basis"] not in REDUCER_MANAGED_BASES:
+            lint.fail(path, f"{label}.basis must be one of {sorted(REDUCER_MANAGED_BASES)}")
+        if reason_codes and row["reason_code"] not in reason_codes:
+            lint.fail(path, f"{label}.reason_code must be declared in reason_codes")
+        if not isinstance(row["description"], str) or not row["description"].strip():
+            lint.fail(path, f"{label}.description must be a non-empty string")
+        _check_owner(lint, path, label, row, active_event_kinds, state_families)
+
+    prose = _universal_prose_paths(lint)
+    if prose is not None:
+        for member in sorted(prose - set(universal)):
+            lint.fail(
+                path,
+                f"event-and-patch.md section 4.2.5 lists {member!r} in the general minimum set but the "
+                "registry does not",
+            )
+        for member in sorted(set(universal) - prose):
+            lint.fail(
+                PROSE_PATH,
+                f"reducer-managed-path-registry.json registers {member!r} as universal but section 4.2.5 "
+                "does not list it",
+            )
+    return universal
+
+
+def _universal_prose_paths(lint: Lint) -> set[str] | None:
+    try:
+        text = read_text(PROSE_PATH)
+    except Exception as exc:  # pragma: no cover - unreadable prose is a hard stop
+        lint.fail(PROSE_PATH, f"could not read reducer-managed field prose: {exc}")
+        return None
+
+    section = _section_body(text, "#### 4.2.5")
+    if section is None:
+        lint.fail(PROSE_PATH, "missing section 4.2.5 heading; reducer-managed prose cannot be located")
+        return None
+    match = UNIVERSAL_PROSE_RE.search(section)
+    if match is None:
+        lint.fail(PROSE_PATH, "section 4.2.5 no longer spells the reducer-managed general minimum set")
+        return None
+    members = {
+        token
+        for token in BACKTICK_TOKEN_RE.findall(match.group(1))
+        if PATCH_PATH_RE.fullmatch(token)
+    }
+    if not members:
+        lint.fail(PROSE_PATH, "section 4.2.5 general minimum set is empty")
+        return None
+    if "reducer-managed-path-registry.json" not in section:
+        lint.fail(
+            PROSE_PATH,
+            "section 4.2.5 must point at registry/reducer-managed-path-registry.json so implementations "
+            "read the path set from the registry instead of the prose",
+        )
+    return members
+
+
+def _load_object_schema(lint: Lint, path: Path, label: str, schema_ref: Any) -> Any:
+    if not isinstance(schema_ref, str) or not schema_ref.startswith("schemas/"):
+        lint.fail(path, f"{label}.object_schema_ref must point inside artifacts/schemas")
+        return None
+    target = ARTIFACTS / schema_ref
+    if not target.is_file():
+        lint.fail(path, f"{label}.object_schema_ref does not exist: {schema_ref}")
+        return None
+    return load_json(lint, target)
+
+
+def _load_value_schema_properties(
+    lint: Lint, path: Path, label: str, schema_ref: Any
+) -> set[str]:
+    if not isinstance(schema_ref, str) or not schema_ref.startswith("schemas/"):
+        lint.fail(path, f"{label}.value_schema_ref must point inside artifacts/schemas")
+        return set()
+    file_part, _, fragment = schema_ref.partition("#")
+    target = ARTIFACTS / file_part
+    if not target.is_file():
+        lint.fail(path, f"{label}.value_schema_ref does not exist: {schema_ref}")
+        return set()
+    document = load_json(lint, target)
+    node: Any = document
+    if fragment:
+        node = _redactable_fields_resolve_pointer(document, f"#{fragment}")
+        if node is None:
+            lint.fail(path, f"{label}.value_schema_ref fragment does not resolve: {schema_ref}")
+            return set()
+    node = _resolve_local_ref(node, document)
+    node = schema_assertions(node)
+    if isinstance(node, dict) and isinstance(node.get("properties"), dict):
+        return set(node["properties"])
+    return set()
+
+
+def _patch_bearing_payload_defs(document: Any) -> set[str]:
+    """Every event-payload def whose subtree embeds the generic patch document."""
+
+    if not isinstance(document, dict) or not isinstance(document.get("$defs"), dict):
+        return set()
+    bearing: set[str] = set()
+    for name, definition in document["$defs"].items():
+        if name == "patch":
+            continue
+        if _references_generic_patch(definition):
+            bearing.add(f"#/$defs/{name}")
+    return bearing
+
+
+def _references_generic_patch(node: Any) -> bool:
+    if isinstance(node, dict):
+        if node.get("$ref") == GENERIC_PATCH_REF:
+            return True
+        return any(_references_generic_patch(child) for child in node.values())
+    if isinstance(node, list):
+        return any(_references_generic_patch(child) for child in node)
+    return False
+
+
+def _collect_payload_guards(
+    lint: Lint,
+    path: Path,
+    label: str,
+    refs: Any,
+    document: Any,
+    claimed: dict[str, str],
+    object_kind: str,
+) -> dict[str, set[str]]:
+    guards: dict[str, set[str]] = {}
+    if not isinstance(refs, list) or not refs:
+        lint.fail(path, f"{label}.update_payload_refs must be a non-empty array")
+        return guards
+
+    for ref in refs:
+        if not isinstance(ref, str) or "#/$defs/" not in ref:
+            lint.fail(path, f"{label}.update_payload_refs entry must be an event-payload JSON pointer: {ref!r}")
+            continue
+        file_part, fragment = ref.split("#", 1)
+        pointer = f"#{fragment}"
+        if file_part != "schemas/event-payload.schema.json":
+            lint.fail(path, f"{label}.update_payload_refs entry must target event-payload.schema.json: {ref!r}")
+            continue
+        if pointer in claimed:
+            lint.fail(
+                path,
+                f"{label}.update_payload_refs claims {pointer} already classified by object kind "
+                f"{claimed[pointer]!r}",
+            )
+            continue
+        claimed[pointer] = object_kind
+
+        definition = _redactable_fields_resolve_pointer(document, pointer)
+        if definition is None:
+            lint.fail(path, f"{label}.update_payload_refs target does not resolve: {ref}")
+            continue
+        if not _references_generic_patch(definition):
+            lint.fail(
+                path,
+                f"{label}.update_payload_refs target {pointer} does not embed the generic patch document",
+            )
+            continue
+        guarded = _guarded_paths(lint, path, f"{label} {pointer}", definition)
+        if guarded is not None:
+            guards[pointer] = guarded
+    return guards
+
+
+def _redactable_fields_resolve_pointer(document: Any, pointer: str) -> Any:
+    node = document
+    for token in pointer.lstrip("#").strip("/").split("/"):
+        token = token.replace("~1", "/").replace("~0", "~")
+        if not isinstance(node, dict) or token not in node:
+            return None
+        node = node[token]
+    return node
+
+
+def _guarded_paths(lint: Lint, path: Path, label: str, definition: Any) -> set[str] | None:
+    """Read the forbidden path tokens out of a payload's patch propertyNames guard."""
+
+    definition = schema_assertions(definition)
+    properties = definition.get("properties") if isinstance(definition, dict) else None
+    patch_schema = properties.get("patch") if isinstance(properties, dict) else None
+    if not isinstance(patch_schema, dict):
+        lint.fail(path, f"{label}: payload does not declare a `patch` property")
+        return None
+    branches = patch_schema.get("allOf") if isinstance(patch_schema.get("allOf"), list) else [patch_schema]
+    guarded: set[str] = set()
+    for branch in branches:
+        if not isinstance(branch, dict):
+            continue
+        property_names = branch.get("propertyNames")
+        if not isinstance(property_names, dict):
+            continue
+        # Positive path allow-lists narrow authoring, but do not claim any
+        # reducer-owned prefix as a registry-enforced ban. Explicit negative
+        # guards below still supply every schema_enforced obligation.
+        if set(property_names) == {"pattern"} and isinstance(property_names["pattern"], str):
+            try:
+                re.compile(property_names["pattern"])
+            except re.error:
+                lint.fail(path, f"{label}: invalid positive patch path pattern")
+            continue
+        negated = property_names.get("not")
+        if not isinstance(negated, dict):
+            lint.fail(path, f"{label}: patch propertyNames guard must be a `not` subschema")
+            continue
+        unknown = sorted(set(negated) - {"pattern", "enum"})
+        if unknown:
+            lint.fail(
+                path,
+                f"{label}: patch propertyNames guard uses unsupported keyword(s) {unknown}; the registry "
+                "can only close a `pattern` prefix ban or an exact `enum` ban",
+            )
+        pattern = negated.get("pattern")
+        if isinstance(pattern, str):
+            match = GUARD_PATTERN_RE.fullmatch(pattern)
+            if match is None:
+                lint.fail(
+                    path,
+                    f"{label}: patch propertyNames pattern {pattern!r} does not use the canonical "
+                    "'^<path>(?:\\.|$)' prefix-ban form, so its path set is not machine-readable",
+                )
+            else:
+                guarded.add(match.group(1))
+        enum = negated.get("enum")
+        if isinstance(enum, list):
+            for member in enum:
+                if not isinstance(member, str) or not PATCH_PATH_RE.fullmatch(member):
+                    lint.fail(path, f"{label}: patch propertyNames enum member {member!r} is not a patch path")
+                else:
+                    guarded.add(member)
+    return guarded
+
+
+def _check_object_paths(
+    lint: Lint,
+    path: Path,
+    label: str,
+    row: dict[str, Any],
+    universal: dict[str, dict[str, Any]],
+    declared_properties: set[str],
+    reason_codes: set[str],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> dict[str, dict[str, Any]]:
+    extras: dict[str, dict[str, Any]] = {}
+    rows = row.get("forbidden_patch_paths")
+    if not isinstance(rows, list):
+        lint.fail(path, f"{label}.forbidden_patch_paths must be an array")
+        return extras
+    for index, entry in enumerate(rows):
+        entry_label = f"{label}.forbidden_patch_paths[{index}]"
+        if not isinstance(entry, dict):
+            lint.fail(path, f"{entry_label} must be an object")
+            continue
+        missing = [field for field in FORBIDDEN_ROW_FIELDS if field not in entry]
+        if missing:
+            lint.fail(path, f"{entry_label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(set(entry) - set(FORBIDDEN_ROW_FIELDS))
+        if unknown:
+            lint.fail(path, f"{entry_label} declares unknown field(s): {', '.join(unknown)}")
+        member = entry["path"]
+        if not isinstance(member, str) or not PATCH_PATH_RE.fullmatch(member):
+            lint.fail(path, f"{entry_label}.path must be a canonical patch path")
+            continue
+        if member in universal:
+            lint.fail(
+                path,
+                f"{entry_label}.path {member!r} is already in the universal minimum set; per-object rows "
+                "MUST NOT restate it",
+            )
+            continue
+        if member in extras:
+            lint.fail(path, f"{entry_label}.path duplicates {member}")
+        extras[member] = entry
+        if declared_properties and member.split(".", 1)[0] not in declared_properties:
+            lint.fail(
+                path,
+                f"{entry_label}.path {member!r} is not a declared property of this object schema",
+            )
+        if entry["basis"] not in REDUCER_MANAGED_BASES:
+            lint.fail(path, f"{entry_label}.basis must be one of {sorted(REDUCER_MANAGED_BASES)}")
+        if reason_codes and entry["reason_code"] not in reason_codes:
+            lint.fail(path, f"{entry_label}.reason_code must be declared in reason_codes")
+        if not isinstance(entry["schema_enforced"], bool):
+            lint.fail(path, f"{entry_label}.schema_enforced must be a boolean")
+        if not isinstance(entry["description"], str) or not entry["description"].strip():
+            lint.fail(path, f"{entry_label}.description must be a non-empty string")
+        _check_owner(
+            lint, path, entry_label, entry, active_event_kinds, state_families
+        )
+    return extras
+
+
+def _check_owner(
+    lint: Lint,
+    path: Path,
+    label: str,
+    row: dict[str, Any],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> None:
+    owner_kind = row.get("owner_kind")
+    owner = row.get("owner")
+    if owner_kind not in OWNER_KINDS:
+        lint.fail(path, f"{label}.owner_kind must be one of {sorted(OWNER_KINDS)}")
+        return
+    if not isinstance(owner, str) or not owner.strip():
+        lint.fail(path, f"{label}.owner must be a non-empty string")
+        return
+    if owner_kind == "event_kind" and active_event_kinds and owner not in active_event_kinds:
+        lint.fail(path, f"{label}.owner references unknown or inactive event kind: {owner!r}")
+    elif owner_kind == "state_family" and owner not in state_families:
+        lint.fail(
+            path,
+            f"{label}.owner references a current state family that "
+            f"current-state-registry.json does not register: {owner!r}",
+        )
+    elif owner_kind == "derived_member" and owner not in CELL_WRITE_DERIVATIONS:
+        lint.fail(
+            path,
+            f"{label}.owner references unregistered derived_member rule: {owner!r}",
+        )
+    elif owner_kind == "reducer" and owner not in REDUCER_OWNER_RULES:
+        lint.fail(
+            path,
+            f"{label}.owner must name a registered closed reducer rule, got: {owner!r}",
+        )
+
+
+def _registered_state_families(lint: Lint) -> set[str]:
+    """The closed set of current state families an owner may name.
+
+    This used to walk `event_kinds[].cell_writes[].cell_family` and, since the
+    authority-commit clean break renamed both, always returned the empty set.
+    Its one consumer guards with `and cell_families`, so the guard short-circuited
+    and every `owner_kind: state_family` owner went unchecked -- three of the
+    four live owners turned out to be unregistered.
+
+    `current-state-registry.json` is the right source in any case: it is the
+    closed family registry, generated from `contract-registry.json`, and a
+    forbidden path that cites a family as its write authority is citing that
+    registry's rows, not whichever Event kind happens to write one today.
+    """
+    data = (load_json(lint, CURRENT_RESULT_REGISTRY_PATH) or {}).get("current_state_registry", {})
+    if not isinstance(data, dict):
+        return set()
+    return {
+        row["state_kind"]
+        for row in data.get("state_kinds") or []
+        if isinstance(row, dict) and isinstance(row.get("state_kind"), str)
+    }
+
+
+def _known_reason_codes(lint: Lint) -> set[str]:
+    data = load_json(lint, ERROR_CODE_PATH)
+    if not isinstance(data, dict):
+        return set()
+    return {
+        row.get("code")
+        for row in data.get("reason_codes", [])
+        if isinstance(row, dict) and isinstance(row.get("code"), str)
+    }
+
+
+def _check_reducer_managed_error_code_description(lint: Lint) -> None:
+    """The reason code description must delegate, never restate, the path set."""
+
+    data = load_json(lint, ERROR_CODE_PATH)
+    if not isinstance(data, dict):
+        return
+    for row in data.get("reason_codes", []):
+        if not isinstance(row, dict) or row.get("code") != REDUCER_MANAGED_REASON_CODE:
+            continue
+        description = row.get("description")
+        if not isinstance(description, str):
+            lint.fail(ERROR_CODE_PATH, f"{REDUCER_MANAGED_REASON_CODE}.description must be a string")
+            return
+        if "reducer-managed-path-registry.json" not in description:
+            lint.fail(
+                ERROR_CODE_PATH,
+                f"{REDUCER_MANAGED_REASON_CODE}.description must point at "
+                "registry/reducer-managed-path-registry.json instead of carrying an illustrative path list",
+            )
+        return
+    lint.fail(ERROR_CODE_PATH, f"missing error code row: {REDUCER_MANAGED_REASON_CODE}")

@@ -1,34 +1,9 @@
-"""Artifact lint phase 3: bindings."""
-
 from __future__ import annotations
 
-from .core import (
-    ARTIFACTS,
-    Any,
-    GENERIC_OPERATION_REQUEST_REF,
-    GENERIC_OPERATION_RESULT_REF,
-    Lint,
-    OPENAPI_OPERATION_ID_RE,
-    Path,
-    ROOT,
-    SPEC_ROOT,
-    SUPPLY_EXEMPTION_REGISTRY_PATH,
-    _SUPPLY_CALLER_SIGNED_SCHEMAS,
-    _SUPPLY_CAS_ECHO_RE,
-    _SUPPLY_CLIENT_LOCAL_RE,
-    _SUPPLY_EVIDENCE_RE,
-    _SUPPLY_PAYLOAD_SUPPLY_FILES,
-    _SUPPLY_STRUCTURAL_SURFACES,
-    _supply_load_exemptions,
-    _supply_resolve_ref,
-    _supply_schema_files,
-    json,
-    load_json,
-    load_yaml,
-    parse_json_file,
-    re,
-    resolve_json_pointer,
-)
+"""Artifact lint phase 3: bindings."""
+
+
+from .core import ARTIFACTS, Any, GENERIC_OPERATION_REQUEST_REF, GENERIC_OPERATION_RESULT_REF, Lint, OPENAPI_OPERATION_ID_RE, Path, ROOT, SPEC_ROOT, SUPPLY_EXEMPTION_REGISTRY_PATH, _SUPPLY_CALLER_SIGNED_SCHEMAS, _SUPPLY_CAS_ECHO_RE, _SUPPLY_CLIENT_LOCAL_RE, _SUPPLY_EVIDENCE_RE, _SUPPLY_PAYLOAD_SUPPLY_FILES, _SUPPLY_STRUCTURAL_SURFACES, _supply_load_exemptions, _supply_resolve_ref, _supply_schema_files, json, load_contract_json as load_json, load_yaml, parse_json_file, re, resolve_json_pointer
 
 
 def endpoint_id_for_operation(operation_id: str) -> str:
@@ -2504,3 +2479,1360 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
                 f"{key[0]} {key[1]}: this artifact does not name the token any "
                 "more, so its row MUST be removed",
             )
+
+
+# --- Consolidated from cursor_wait_bindings.py ---
+"""Validate the closed operation/binding wait carrier catalog."""
+
+from .core import ARTIFACTS, Lint, load_contract_json as load_json, load_yaml
+
+
+def catalog_errors(registry: dict, openapi: dict) -> list[str]:
+    errors = []
+    operations = {row["operation"]: row for row in registry.get("operations", [])}
+    seen = set()
+    catalog = registry.get("wait_for_bindings")
+    if not isinstance(catalog, list):
+        return ["wait_for_bindings must be an array"]
+    http_waits = set()
+    cursor_ref = {"$ref": "#/components/schemas/Cursor"}
+    canonical_cursor = {"$ref": "../schemas/common-ids.schema.json#/$defs/cursor"}
+    if openapi.get("components", {}).get("schemas", {}).get("Cursor") != canonical_cursor:
+        errors.append("OpenAPI Cursor must use the shared opaque cursor definition")
+    for row in catalog:
+        if not isinstance(row, dict) or set(row) != {"operation", "binding_kind", "carrier", "field"}:
+            errors.append("wait carrier must use the closed four-field shape")
+            continue
+        if not all(isinstance(value, str) and value for value in row.values()):
+            errors.append("wait carrier fields must be non-empty strings")
+            continue
+        identity = (row["operation"], row["binding_kind"])
+        if identity in seen:
+            errors.append(f"duplicate wait carrier: {identity}")
+        seen.add(identity)
+        if identity[0] not in operations:
+            errors.append(f"unknown wait operation: {identity[0]}")
+            continue
+        expected = {"http_json": ("header", "X-Arkret-Wait-For"), "websocket": ("channel_open_parameters", "wait_for")}.get(identity[1])
+        if expected != (row["carrier"], row["field"]):
+            errors.append(f"unregistered wait carrier shape: {identity}")
+        if identity[1] == "http_json":
+            http_waits.add(identity[0])
+    for path, item in openapi.get("paths", {}).items():
+        for method, operation in item.items():
+            if method.upper() not in {"GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"}:
+                continue
+            operation_id = operation.get("operationId", "")
+            parameters = operation.get("parameters", [])
+            waits = [p for p in parameters if p.get("name", "").lower() == "x-arkret-wait-for"]
+            if bool(waits) != (operation_id in http_waits) or len(waits) > 1:
+                errors.append(f"OpenAPI wait carrier differs from catalog: {method} {path}")
+            for parameter in waits:
+                if parameter.get("in") != "header" or parameter.get("schema") != cursor_ref:
+                    errors.append(f"wait header must carry exactly one opaque cursor: {method} {path}")
+    return errors
+
+
+def check_cursor_wait_bindings(lint: Lint) -> None:
+    path = ARTIFACTS / "registry" / "contract-registry.json"
+    registry = load_json(lint, path)
+    openapi = load_yaml(lint, ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml")
+    if isinstance(registry, dict) and isinstance(openapi, dict):
+        for error in catalog_errors(registry.get("operation_registry", {}), openapi):
+            lint.fail(path, error)
+
+
+# --- Consolidated from http_signature.py ---
+"""Closure between the canonical HTTP Message Signature contract and its projections.
+
+``contract-registry.json`` carries ``http_signature_contract_registry``: the single
+owner of every RFC 9421 covered set, trigger condition and freshness numeral in the
+spec. Every projection must match the scenario that owns it.
+
+This module makes each copy a checked projection:
+
+* a prose page states a covered set only inside an explicitly delimited block that
+  names the scenario it projects, and the tokens inside that block must be exactly the
+  scenario's applicable components -- no regex is asked to guess which words in a
+  sentence were meant as components;
+* a page that is not a declared binding may not enumerate a covered set at all;
+* the window numerals appear in one block on one page, and the phrase that defines the
+  window may not appear anywhere else;
+* an operation binds a scenario by id and may not restate the array or the numbers.
+"""
+
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from .core import ARTIFACTS, SPEC_ROOT, Lint, load_contract_json as load_json, read_text
+
+REGISTRY_KEY = "http_signature_contract_registry"
+HTTP_SIGNATURE_CONTRACT_REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
+
+COVERED_SET_BEGIN_RE = re.compile(
+    r"<!--\s*BEGIN ak-http-signature-covered-set\s+(?P<scenario>\S+)\s*-->"
+)
+COVERED_SET_END = "<!-- END ak-http-signature-covered-set -->"
+FRESHNESS_BEGIN_RE = re.compile(
+    r"<!--\s*BEGIN ak-http-signature-freshness\s+(?P<profile>\S+)\s*-->"
+)
+FRESHNESS_END = "<!-- END ak-http-signature-freshness -->"
+
+BACKTICKED_RE = re.compile(r"`([^`]+)`")
+INTEGER_RE = re.compile(r"(?<![\w.])(\d+)(?![\w.])")
+
+# A page that enumerates a covered set outside a declared block is the failure mode
+# this gate exists for, so the detector is deliberately blunt: the two derived
+# components that every scenario shares.
+ENUMERATION_MARKERS = ("@target-uri", "@authority")
+
+# The one phrase that states the window. Only the canonical block may carry it.
+WINDOW_PHRASE_RE = re.compile(r"expires\s*-\s*created|expires-created")
+
+
+def _blocks(text: str, begin_re: re.Pattern[str], end: str) -> list[tuple[str, str, int]]:
+    """Return (name, body, line) for each delimited block, in document order."""
+    found: list[tuple[str, str, int]] = []
+    for match in begin_re.finditer(text):
+        stop = text.find(end, match.end())
+        if stop == -1:
+            continue
+        found.append(
+            (
+                match.group(1),
+                text[match.end():stop],
+                text[: match.start()].count("\n") + 1,
+            )
+        )
+    return found
+
+
+def _unterminated(text: str, begin_re: re.Pattern[str], end: str) -> list[str]:
+    names = []
+    for match in begin_re.finditer(text):
+        if text.find(end, match.end()) == -1:
+            names.append(match.group(1))
+    return names
+
+
+def _prose_pages() -> list[Path]:
+    return sorted((SPEC_ROOT / "zh").rglob("*.md"))
+
+
+def _rel(path: Path) -> str:
+    return f"zh/{path.relative_to(SPEC_ROOT / 'zh').as_posix()}"
+
+
+def _resolve_pointer(data: Any, pointer: str) -> Any:
+    current = data
+    for raw in pointer.split("/"):
+        if raw == "":
+            continue
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, list):
+            if not token.isdigit() or int(token) >= len(current):
+                return None
+            current = current[int(token)]
+        elif isinstance(current, dict):
+            if token not in current:
+                return None
+            current = current[token]
+        else:
+            return None
+    return current
+
+
+_SCENARIO_KEYS = frozenset(
+    {
+        "scenario_id",
+        "label",
+        "applies_to",
+        "extends",
+        "additional_covered_components",
+        "conditional_covered_components",
+        "required_headers",
+        "freshness_profile",
+        "prose_bindings",
+        "machine_projections",
+        "freshness_projections",
+        "operations",
+        "vectors",
+        "error_codes",
+    }
+)
+
+# A profile that no scenario resolves, and that is deliberately so: DPoP is a separate
+# standard with its own carrier, not an RFC 9421 signing scenario.
+_STANDALONE_PROFILES = frozenset({"ak.dpop.freshness.v1"})
+
+
+def check_http_signature_contract_closure(lint: Lint) -> None:
+    catalog = load_json(lint, HTTP_SIGNATURE_CONTRACT_REGISTRY)
+    if not isinstance(catalog, dict):
+        return
+    registry = catalog.get(REGISTRY_KEY)
+    if not isinstance(registry, dict):
+        lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{REGISTRY_KEY} is missing")
+        return
+
+    vocabulary = {
+        row.get("component")
+        for row in registry.get("component_vocabulary", [])
+        if isinstance(row, dict)
+    }
+    common = registry.get("common_contract", {})
+    common_components = list(common.get("covered_components", []))
+    for component in common_components:
+        if component not in vocabulary:
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"common_contract covers unregistered component {component}")
+
+    profiles = {
+        row.get("freshness_profile"): row
+        for row in registry.get("freshness_profiles", [])
+        if isinstance(row, dict)
+    }
+    if None in profiles:
+        lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, "every freshness profile needs a freshness_profile_id")
+        del profiles[None]
+
+    scenarios: dict[str, dict[str, Any]] = {}
+    applicable: dict[str, set[str]] = {}
+    for scenario in registry.get("scenarios", []):
+        if not isinstance(scenario, dict):
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, "every scenario must be an object")
+            continue
+        scenario_id = scenario.get("scenario_id")
+        if not isinstance(scenario_id, str):
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, "every scenario needs a scenario_id")
+            continue
+        if scenario_id in scenarios:
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"duplicate scenario_id {scenario_id}")
+        scenarios[scenario_id] = scenario
+
+        components = set(common_components)
+        for component in scenario.get("additional_covered_components", []):
+            if component not in vocabulary:
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} covers unregistered component {component}")
+            components.add(component)
+        for row in scenario.get("conditional_covered_components", []):
+            if not isinstance(row, dict) or not row.get("condition"):
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id}: a conditional component must state the condition that makes it required",
+                )
+                continue
+            component = row.get("component")
+            if component not in vocabulary:
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} covers unregistered component {component}")
+            components.add(component)
+        applicable[scenario_id] = components
+
+        profile_id = scenario.get("freshness_profile")
+        if profile_id not in profiles:
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} names unregistered freshness profile {profile_id}")
+
+        for key in scenario:
+            if key not in _SCENARIO_KEYS:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id} declares unregistered key {key!r}; a new deviation mechanism "
+                    "is a protocol change, not a key nobody reads",
+                )
+
+        bindings = scenario.get("prose_bindings")
+        if not isinstance(bindings, list) or not bindings:
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} must declare at least one prose binding")
+            continue
+        for binding in bindings:
+            if not isinstance(binding, str) or not binding.startswith("zh/"):
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} prose binding must be a zh/ path: {binding!r}")
+            elif not (SPEC_ROOT / binding).is_file():
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} prose binding does not exist: {binding}")
+
+    if not scenarios:
+        lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, "the registry declares no signing scenario")
+        return
+
+    named_profiles = {scenario.get("freshness_profile") for scenario in scenarios.values()}
+    for profile_id in profiles:
+        if profile_id in named_profiles or profile_id in _STANDALONE_PROFILES:
+            continue
+        lint.fail(
+            HTTP_SIGNATURE_CONTRACT_REGISTRY,
+            f"freshness profile {profile_id} is named by no scenario.",
+        )
+
+    _check_prose(lint, scenarios, applicable, profiles, registry)
+    _check_machine_projections(lint, scenarios, applicable, profiles)
+    _check_operations(lint, catalog, scenarios)
+    _check_boundary_vectors(lint, catalog, scenarios, profiles)
+
+
+def _check_prose(
+    lint: Lint,
+    scenarios: dict[str, dict[str, Any]],
+    applicable: dict[str, set[str]],
+    profiles: dict[str, dict[str, Any]],
+    registry: dict[str, Any],
+) -> None:
+    normative_page = SPEC_ROOT / "zh" / "sync" / "service-http-binding.md"
+    seen: dict[str, set[str]] = {scenario_id: set() for scenario_id in scenarios}
+    freshness_seen: set[str] = set()
+    vocabulary = _all_components(registry)
+
+    for path in _prose_pages():
+        text = read_text(path)
+        rel = _rel(path)
+
+        for name in _unterminated(text, COVERED_SET_BEGIN_RE, COVERED_SET_END):
+            lint.fail(path, f"covered-set block for {name} is never closed")
+        for name in _unterminated(text, FRESHNESS_BEGIN_RE, FRESHNESS_END):
+            lint.fail(path, f"freshness block for {name} is never closed")
+
+        covered_blocks = _blocks(text, COVERED_SET_BEGIN_RE, COVERED_SET_END)
+        for scenario_id, body, line in covered_blocks:
+            if scenario_id not in scenarios:
+                lint.fail(path, f"line {line}: covered-set block names unregistered scenario {scenario_id}")
+                continue
+            seen[scenario_id].add(rel)
+            declared = {
+                token
+                for run in BACKTICKED_RE.findall(body)
+                for token in re.split(r"[、,，/]\s*", run)
+                if token in vocabulary
+            }
+            expected = applicable[scenario_id]
+            missing = sorted(expected - declared)
+            extra = sorted(declared - expected)
+            if missing:
+                lint.fail(
+                    path,
+                    f"line {line}: {scenario_id} block omits {', '.join(missing)}; "
+                    "the canonical contract requires it",
+                )
+            if extra:
+                lint.fail(
+                    path,
+                    f"line {line}: {scenario_id} block adds {', '.join(extra)}, which the canonical "
+                    "contract does not require; register it there first",
+                )
+            if rel not in scenarios[scenario_id].get("prose_bindings", []):
+                lint.fail(
+                    path,
+                    f"line {line}: carries a {scenario_id} block but is not a declared prose binding",
+                )
+
+        # An enumeration outside a block is the regression this gate exists for.
+        stripped = text
+        for match in reversed(list(COVERED_SET_BEGIN_RE.finditer(text))):
+            stop = text.find(COVERED_SET_END, match.end())
+            if stop != -1:
+                stripped = stripped[: match.start()] + stripped[stop + len(COVERED_SET_END):]
+        for number, raw in enumerate(stripped.splitlines(), 1):
+            if all(marker in raw for marker in ENUMERATION_MARKERS):
+                lint.fail(
+                    path,
+                    "enumerates an RFC 9421 covered set outside a declared covered-set block; "
+                    "cite the scenario instead of restating the list",
+                )
+                break
+
+        freshness_blocks = _blocks(text, FRESHNESS_BEGIN_RE, FRESHNESS_END)
+        for profile_id, body, line in freshness_blocks:
+            if path != normative_page:
+                lint.fail(
+                    path,
+                    f"line {line}: the freshness window is stated only in "
+                    "zh/sync/service-http-binding.md",
+                )
+                continue
+            profile = profiles.get(profile_id)
+            if profile is None:
+                lint.fail(path, f"line {line}: unregistered freshness profile {profile_id}")
+                continue
+            freshness_seen.add(profile_id)
+            numerals = {int(value) for value in INTEGER_RE.findall(body)}
+            for key, value in profile.items():
+                if key.endswith("_seconds") and isinstance(value, int) and value not in numerals:
+                    lint.fail(
+                        path,
+                        f"line {line}: {profile_id} block does not state {key}={value}",
+                    )
+
+        # Only the canonical block may define the window.
+        window_body = "".join(body for _, body, _ in freshness_blocks)
+        if len(WINDOW_PHRASE_RE.findall(text)) != len(WINDOW_PHRASE_RE.findall(window_body)):
+            lint.fail(
+                path,
+                "states the signature window outside the canonical freshness block; "
+                "cite zh/sync/service-http-binding.md section 8.3 instead",
+            )
+
+    for scenario_id, pages in seen.items():
+        declared = set(scenarios[scenario_id].get("prose_bindings", []))
+        for missing in sorted(declared - pages):
+            lint.fail(
+                SPEC_ROOT / missing,
+                f"declared as a prose binding for {scenario_id} but carries no covered-set block",
+            )
+
+    for profile_id in sorted(set(profiles) - freshness_seen):
+        lint.fail(
+            SPEC_ROOT / "zh" / "sync" / "service-http-binding.md",
+            f"freshness profile {profile_id} has no block in the prose",
+        )
+
+
+def _all_components(registry: dict[str, Any]) -> set[str]:
+    return {
+        row.get("component")
+        for row in registry.get("component_vocabulary", [])
+        if isinstance(row, dict)
+    }
+
+
+def _check_machine_projections(
+    lint: Lint,
+    scenarios: dict[str, dict[str, Any]],
+    applicable: dict[str, set[str]],
+    profiles: dict[str, dict[str, Any]] | None = None,
+) -> None:
+    cache: dict[Path, Any] = {}
+    for scenario_id, scenario in scenarios.items():
+        for pointer in scenario.get("machine_projections", []):
+            if not isinstance(pointer, str) or "#" not in pointer:
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id}: bad projection pointer {pointer!r}")
+                continue
+            rel, fragment = pointer.split("#", 1)
+            target = ARTIFACTS / rel
+            if not target.is_file():
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id}: projection target missing: {rel}")
+                continue
+            if target not in cache:
+                cache[target] = load_json(lint, target)
+            value = _resolve_pointer(cache[target], fragment)
+            if value is None:
+                lint.fail(target, f"{scenario_id}: projection pointer does not resolve: {fragment}")
+                continue
+            if not isinstance(value, list):
+                lint.fail(target, f"{scenario_id}: projection {fragment} must be an array")
+                continue
+            declared = set(value)
+            expected = applicable[scenario_id]
+            # Applet transaction projections describe a same-domain POST, not
+            # a cross-domain request or a MIMI provider exchange.
+            if scenario_id == "ak.http_signature.scenario.service_to_service.v1" and (
+                "/ak.profile.applet_service.v1/" in fragment
+                or pointer == "fixtures/final-conformance-closure-fixture.json#/cases/0/required_components"
+            ):
+                expected = expected - {
+                    "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri",
+                }
+            if len(value) != len(declared):
+                lint.fail(target, f"{scenario_id}: duplicate component in {fragment}")
+            if declared != expected:
+                missing = sorted(expected - declared)
+                extra = sorted(declared - expected)
+                lint.fail(
+                    target,
+                    f"{scenario_id}: projection {fragment} drifted from the canonical contract"
+                    + (f"; missing {', '.join(missing)}" if missing else "")
+                    + (f"; unexpected {', '.join(extra)}" if extra else ""),
+                )
+
+    _check_freshness_projections(lint, scenarios, profiles or {}, cache)
+
+
+def _check_freshness_projections(
+    lint: Lint,
+    scenarios: dict[str, dict[str, Any]],
+    profiles: dict[str, dict[str, Any]],
+    cache: dict[Path, Any],
+) -> None:
+    """A machine copy of a window numeral is checked against the profile that owns it."""
+    for scenario_id, scenario in scenarios.items():
+        for row in scenario.get("freshness_projections", []):
+            if not isinstance(row, dict) or "#" not in str(row.get("pointer", "")):
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id}: bad freshness projection {row!r}")
+                continue
+            # A projection may name another registered profile: one fixture case
+            # states both the RFC 9421 window and the separate DPoP one.
+            profile_id = row.get("profile") or scenario.get("freshness_profile")
+            if profile_id not in profiles:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id}: freshness projection names unregistered profile {profile_id}",
+                )
+                continue
+            profile = profiles[profile_id]
+            key = row.get("profile_key")
+            if key not in profile:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id}: freshness projection names unknown profile key {key!r}",
+                )
+                continue
+            rel, fragment = str(row["pointer"]).split("#", 1)
+            target = ARTIFACTS / rel
+            if not target.is_file():
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id}: projection target missing: {rel}")
+                continue
+            if target not in cache:
+                cache[target] = load_json(lint, target)
+            value = _resolve_pointer(cache[target], fragment)
+            if value != profile[key]:
+                lint.fail(
+                    target,
+                    f"{scenario_id}: {fragment} is {value!r}, but {key} of "
+                    f"{profile_id} is {profile[key]!r}",
+                )
+
+
+def _check_boundary_vectors(
+    lint: Lint,
+    catalog: dict[str, Any],
+    scenarios: dict[str, dict[str, Any]],
+    profiles: dict[str, dict[str, Any]],
+) -> None:
+    """Boundary evidence is bound to the operations that really resolve the profile.
+
+    The contract excludes two per-operation lifetime tightenings. Testing a profile
+    nobody calls would not have caught either of them, so a profile that declares a
+    boundary vector also names the operations whose requests it decides, and this
+    gate resolves operation -> scenario -> profile to check the claim.
+    """
+    resolved: dict[str, set[str]] = {}
+    for operation in catalog.get("operation_registry", {}).get("operations", []):
+        if not isinstance(operation, dict):
+            continue
+        for key in SIGNATURE_BRANCHES:
+            signature = operation.get("auth_requirements", {}).get(key)
+            if isinstance(signature, dict):
+                scenario = scenarios.get(signature.get("signature_scenario_id"))
+                if isinstance(scenario, dict):
+                    resolved.setdefault(operation.get("operation"), set()).add(
+                        scenario.get("freshness_profile")
+                    )
+
+    for profile_id, profile in profiles.items():
+        binding = profile.get("boundary_vector")
+        if binding is None:
+            continue
+        if not isinstance(binding, dict):
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{profile_id}: boundary_vector must be an object")
+            continue
+        pointer = str(binding.get("fixture_pointer", ""))
+        if "#" not in pointer:
+            lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{profile_id}: boundary_vector needs a fixture pointer")
+        else:
+            rel, fragment = pointer.split("#", 1)
+            target = ARTIFACTS / rel
+            case = _resolve_pointer(load_json(lint, target), fragment) if target.is_file() else None
+            if not isinstance(case, dict):
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{profile_id}: boundary_vector pointer does not resolve: {pointer}",
+                )
+            else:
+                if case.get("vector") != binding.get("vector"):
+                    lint.fail(
+                        target,
+                        f"{profile_id}: {fragment} carries vector {case.get('vector')!r}, "
+                        f"but the profile claims {binding.get('vector')!r}",
+                    )
+                if case.get("freshness_profile") != profile_id:
+                    lint.fail(
+                        target,
+                        f"{profile_id}: {fragment} states profile "
+                        f"{case.get('freshness_profile')!r}",
+                    )
+
+        operations = binding.get("resolved_by_operations")
+        if not isinstance(operations, list) or not operations:
+            lint.fail(
+                HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                f"{profile_id}: boundary_vector must name the operations it decides",
+            )
+            continue
+        for operation_id in operations:
+            if operation_id not in resolved:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{profile_id}: boundary_vector names {operation_id}, which binds no "
+                    "signature scenario, so it resolves no window at all",
+                )
+            elif resolved[operation_id] != {profile_id}:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{profile_id}: boundary_vector claims {operation_id}, but that operation "
+                    f"resolves {', '.join(sorted(resolved[operation_id]))}",
+                )
+
+
+SIGNATURE_BRANCHES = {
+    "service_signature": ("SourceServiceId", "service_to_service"),
+    "managed_device_signature": ("ManagedDeviceMetadata", "applet_managed_device"),
+}
+
+
+def _check_operations(
+    lint: Lint,
+    catalog: dict[str, Any],
+    scenarios: dict[str, dict[str, Any]],
+) -> None:
+    operations = catalog.get("operation_registry", {}).get("operations", [])
+    known = {
+        operation.get("operation")
+        for operation in operations
+        if isinstance(operation, dict)
+    }
+    bound: set[tuple[str, str]] = set()
+    for operation in operations:
+        if not isinstance(operation, dict):
+            continue
+        operation_id = operation.get("operation")
+        security = operation.get("http_binding", {}).get("security", [])
+        signed = [branch for branch in security if "HttpMessageSignature" in branch]
+        for branch in signed:
+            if sum(header in branch for header, _ in SIGNATURE_BRANCHES.values()) != 1:
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{operation_id}: ambiguous signature identity")
+        for key, (header, name) in SIGNATURE_BRANCHES.items():
+            signature = operation.get("auth_requirements", {}).get(key)
+            if "http_binding" in operation:
+                if any(header in branch for branch in signed) != isinstance(signature, dict):
+                    lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{operation_id}: {key} security branch mismatch")
+                if key == "service_signature" and operation_id.startswith("ak.edge.push."):
+                    name = "push_gateway_delivery"
+                expected = f"ak.http_signature.scenario.{name}.v1"
+                if isinstance(signature, dict) and signature.get("signature_scenario_id") != expected:
+                    lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{operation_id}: {key} requires {expected}")
+            if not isinstance(signature, dict):
+                continue
+            scenario_id = signature.get("signature_scenario_id")
+            if scenario_id not in scenarios:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{operation_id}: {key} names unregistered scenario {scenario_id!r}",
+                )
+                continue
+            bound.add((operation_id, scenario_id))
+            for forbidden in ("covered_components", "freshness"):
+                if forbidden in signature:
+                    lint.fail(
+                        HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                        f"{operation_id}: {key} restates {forbidden}; the scenario owns it",
+                    )
+            if operation_id not in scenarios[scenario_id].get("operations", []):
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id} does not list {operation_id}, but that operation binds it",
+                )
+
+    for scenario_id, scenario in scenarios.items():
+        for operation_id in scenario.get("operations", []):
+            if operation_id not in known:
+                lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"{scenario_id} names unknown operation {operation_id}")
+            elif (operation_id, scenario_id) not in bound:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{scenario_id} names {operation_id}, but that operation does not bind the scenario",
+                )
+
+
+# --- Consolidated from event_submit_idempotency.py ---
+"""Close Event-submit request replay identity across the registered endpoint unions."""
+
+
+from typing import Any
+
+from .core import ARTIFACTS, SPEC_ROOT, Lint, load_contract_json as load_json, read_text
+
+
+CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
+PROSE = SPEC_ROOT / "zh" / "sync" / "api-conventions.md"
+
+OPERATIONS = {
+    "ak.self.events.command.submit.v1",
+    "ak.peer.events.command.submit.v1",
+}
+
+
+def _fail(lint: Lint, path: Any, message: str) -> None:
+    lint.fail(path, f"event-submit idempotency: {message}")
+
+
+def _find(rows: Any, key: str, value: str) -> dict[str, Any] | None:
+    if not isinstance(rows, list):
+        return None
+    return next((row for row in rows if isinstance(row, dict) and row.get(key) == value), None)
+
+
+def check_event_submit_idempotency(lint: Lint) -> None:
+    contract = load_json(lint, CONTRACT)
+    if not isinstance(contract, dict):
+        return
+
+    operations = contract.get("operation_registry", {}).get("operations")
+    for operation_id in sorted(OPERATIONS):
+        row = _find(operations, "operation", operation_id)
+        if not isinstance(row, dict):
+            _fail(lint, CONTRACT, f"{operation_id} row is missing")
+            continue
+        if (
+            row.get("idempotency_mechanism") != "canonical_hash"
+            or row.get("canonical_hash_input") != "full_body"
+            or row.get("retry_safe") is not True
+        ):
+            _fail(lint, CONTRACT, f"{operation_id} must remain canonical_hash/full_body/retry_safe=true")
+    prose = read_text(PROSE) if PROSE.is_file() else ""
+    required_markers = (
+        "均登记为 `canonical_hash / full_body / retry_safe=true`",
+        "外层 request replay identity 是完整 `submit_request_body` canonical body 的 SHA-256",
+        "普通 Event 分支即完整 `EventAdmissionSubmission`",
+        "内层 `event_id` 只是不变 Event 内容身份",
+        "`event_id_digest_mismatch` 且零副作用",
+        "`witness_disagreement` reason",
+        "至少 24 小时记录下限",
+        "同 identity 异完整 body 的 `duplicate_conflict`",
+        "具体 request／outcome shape 只由 operation registry 同行的 `request_schema_ref`／`response_schema_ref` 决定",
+        "不存在顶层 `accepted[]`／`duplicate[]`",
+        "`K_item` 与 `item_canonical_hash`",
+        "仅重组未终结且仍有权的原项",
+        "已确认项不得重投",
+        "同一 24 小时保留窗口内",
+        "返回原 branch outcome 或等价幂等结果",
+    )
+    for marker in required_markers:
+        if marker not in prose:
+            _fail(lint, PROSE, f"normative prose omits {marker!r}")
+    forbidden_markers = (
+        "虽登记为 `protocol_sequence`",
+        "以 `event_id` 作为 request identity 的事件提交",
+        "（`Idempotency-Key` / `event_id` /",
+        "按 `accepted[] ∪ duplicate[]` 求差重组的 partial retry",
+        "复用原 `Idempotency-Key`",
+    )
+    for marker in forbidden_markers:
+        if marker in prose:
+            _fail(lint, PROSE, f"normative prose retains obsolete claim {marker!r}")
+
+
+# --- Consolidated from effect_ownership.py ---
+"""Close the persistent Event effect-owner classification.
+
+``state_writes[]`` proves a typed-result writer only after the row exists.  It
+cannot distinguish a deliberate private service effect, a durable audit fact
+with no current projection, and a specification gap.  Every active durable
+Event (shared durable or actor-private) therefore carries one closed
+``effect_ownership`` object in the
+canonical contract registry; this gate checks the classification against the
+writer rows, service contracts and live gap owner it cites.
+"""
+
+
+import re
+from pathlib import Path
+from typing import Any
+
+from .core import ARTIFACTS, SPEC_ROOT, Lint, load_contract_json as load_json, resolve_artifact_schema_ref, resolve_json_pointer
+
+
+EFFECT_OWNERSHIP_CONTRACT_REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
+_EVENT_KIND_RE = re.compile(r"\bak\.[a-z0-9_]+(?:\.[a-z0-9_]+)*\b")
+_OWNERSHIP_KEYS = {
+    "typed_state_writer": frozenset({"kind"}),
+    "private_service_effect": frozenset({"kind", "service_contract_id"}),
+    "durable_fact_no_current_projection": frozenset({"kind", "defined_in"}),
+    "authority_commit_effect": frozenset({"kind", "service_contract_id"}),
+}
+_SERVICE_BRANCH_FIELDS = frozenset(
+    {"branch", "durable_effect", "unique_key", "prior_state_cas", "exact_retry", "rejection"}
+)
+_ACTOR_PRIVATE_EFFECT_KEYS = frozenset(
+    {
+        "state_family",
+        "durable_effect",
+        "storage_owner",
+        "unique_key",
+        "value_projection",
+        "field_maintenance",
+        "concurrency",
+        "exact_retry",
+        "rejection",
+        "shared_realm_effect",
+    }
+)
+_ACTOR_PRIVATE_OWNER_SOURCES = {
+    "ak.account_data.set": "envelope.actor_id",
+    "ak.agent.action_reject": "envelope.actor_id",
+    "ak.agent.action_request": "payload.controller_account_id",
+    "ak.agent.participation.set": "envelope.actor_id",
+    "ak.device.push_route": "payload.account_id",
+    "ak.read_cursor.advance": "envelope.actor_id",
+}
+
+
+def _service_branch_event_kinds(service: dict[str, Any]) -> set[str]:
+    kinds: set[str] = set()
+    for branch in service.get("branches") or []:
+        if not isinstance(branch, dict):
+            continue
+        event_kind = branch.get("event_kind")
+        if isinstance(event_kind, str):
+            kinds.add(event_kind)
+        elif isinstance(branch.get("branch"), str):
+            kinds.update(_EVENT_KIND_RE.findall(branch["branch"]))
+    return kinds
+
+
+def _covering_service_branches(service: dict[str, Any], event_kind: str) -> list[dict[str, Any]]:
+    return [
+        branch
+        for branch in service.get("branches") or []
+        if isinstance(branch, dict)
+        and (
+            branch.get("event_kind") == event_kind
+            or (
+                isinstance(branch.get("branch"), str)
+                and event_kind in _EVENT_KIND_RE.findall(branch["branch"])
+            )
+        )
+    ]
+
+
+def _nonempty_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _validate_actor_private_effect(
+    lint: Lint,
+    document: dict[str, Any],
+    service: dict[str, Any],
+    event_kind: str,
+    branch: dict[str, Any],
+) -> None:
+    where = f"actor_private_contracts.event_writes[{event_kind!r}]"
+    if service.get("wire_scope") != "actor_private_event":
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{service.get('contract_id')} must be scoped to actor_private_event")
+    if set(branch) != {"event_kind", "effect_contract_ref"}:
+        lint.fail(
+            EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+            f"{service.get('contract_id')} structured branch for {event_kind} must have exactly event_kind and effect_contract_ref",
+        )
+    expected_ref = f"#/event_kind_registry/actor_private_contracts/event_writes/{event_kind}"
+    if branch.get("effect_contract_ref") != expected_ref:
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{event_kind} effect_contract_ref must be {expected_ref!r}")
+
+    event_registry = document.get("event_kind_registry")
+    registry = event_registry.get("actor_private_contracts") if isinstance(event_registry, dict) else None
+    writes = registry.get("event_writes") if isinstance(registry, dict) else None
+    families = registry.get("state_families") if isinstance(registry, dict) else None
+    merges = registry.get("merge_definitions") if isinstance(registry, dict) else None
+    if not isinstance(writes, dict) or not isinstance(families, dict) or not isinstance(merges, dict):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, "actor_private_contracts must declare event_writes, state_families and merge_definitions objects")
+        return
+    effect = writes.get(event_kind)
+    if not isinstance(effect, dict):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} does not resolve to a structured effect contract")
+        return
+    expected_effect_keys = _ACTOR_PRIVATE_EFFECT_KEYS
+    if set(effect) != expected_effect_keys:
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} must have exactly {sorted(expected_effect_keys)}")
+
+    family_id = effect.get("state_family")
+    family = families.get(family_id) if isinstance(family_id, str) else None
+    if not isinstance(family, dict):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.state_family is not registered: {family_id!r}")
+
+    owner = effect.get("storage_owner")
+    if not isinstance(owner, dict) or set(owner) != {"kind", "account_id_source", "station_id_source"}:
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.storage_owner must be a closed owner object")
+    else:
+        expected_source = _ACTOR_PRIVATE_OWNER_SOURCES.get(event_kind)
+        if (
+            owner.get("kind") != "account_station_private_store"
+            or owner.get("account_id_source") != expected_source
+            or owner.get("station_id_source") != "selected_account_id.station_id"
+        ):
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.storage_owner names the wrong private account owner")
+
+    unique_key = effect.get("unique_key")
+    components = unique_key.get("components") if isinstance(unique_key, dict) else None
+    if (
+        not isinstance(unique_key, dict)
+        or set(unique_key) != {"components"}
+        or not isinstance(components, list)
+        or not components
+        or not all(_nonempty_string(component) for component in components)
+    ):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.unique_key must be a closed non-empty components[] object")
+
+    projection = effect.get("value_projection")
+    members = projection.get("members") if isinstance(projection, dict) else None
+    if (
+        not isinstance(projection, dict)
+        or set(projection) != {"kind", "schema_ref", "members"}
+        or not _nonempty_string(projection.get("kind"))
+        or not _nonempty_string(projection.get("schema_ref"))
+        or not isinstance(members, list)
+        or not members
+    ):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.value_projection must close kind, schema_ref and members[]")
+    else:
+        for index, member in enumerate(members):
+            if (
+                not isinstance(member, dict)
+                or set(member) != {"target", "source"}
+                or not _nonempty_string(member.get("target"))
+                or not _nonempty_string(member.get("source"))
+            ):
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.value_projection.members[{index}] must close target and source")
+        schema_ref = projection["schema_ref"]
+        schema_path = resolve_artifact_schema_ref(lint, EFFECT_OWNERSHIP_CONTRACT_REGISTRY, schema_ref)
+        if schema_path is not None:
+            fragment = "#" + schema_ref.split("#", 1)[1] if "#" in schema_ref else "#"
+            try:
+                resolved = resolve_json_pointer(load_json(lint, schema_path), fragment)
+                if not isinstance(resolved, dict):
+                    raise TypeError("target is not an object schema")
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.value_projection.schema_ref does not resolve: {exc}")
+
+    maintenance = effect.get("field_maintenance")
+    if not isinstance(maintenance, list) or not maintenance:
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.field_maintenance must be a non-empty array")
+    else:
+        for index, rule in enumerate(maintenance):
+            if (
+                not isinstance(rule, dict)
+                or set(rule) != {"target", "source", "rule"}
+                or not all(_nonempty_string(rule.get(member)) for member in ("target", "source", "rule"))
+            ):
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.field_maintenance[{index}] must close target, source and rule")
+
+    concurrency = effect.get("concurrency")
+    if (
+        not isinstance(concurrency, dict)
+        or set(concurrency) != {"kind", "precondition", "accepted_write", "conflict"}
+        or not all(_nonempty_string(concurrency.get(member)) for member in concurrency)
+    ):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.concurrency must close kind, precondition, accepted_write and conflict")
+    else:
+        merge_kind = concurrency["kind"]
+        if merge_kind not in merges:
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.concurrency.kind is unknown: {merge_kind!r}")
+        if isinstance(family, dict) and family.get("merge") != merge_kind:
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.concurrency.kind disagrees with its result family merge")
+
+    retry = effect.get("exact_retry")
+    if (
+        not isinstance(retry, dict)
+        or set(retry) != {"identity", "same_bytes", "different_bytes"}
+        or not all(_nonempty_string(retry.get(member)) for member in retry)
+    ):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.exact_retry must close identity, same_bytes and different_bytes")
+
+    rejection = effect.get("rejection")
+    conditions = rejection.get("conditions") if isinstance(rejection, dict) else None
+    if (
+        not isinstance(rejection, dict)
+        or set(rejection) != {"conditions", "side_effects"}
+        or not isinstance(conditions, list)
+        or not conditions
+        or not all(_nonempty_string(condition) for condition in conditions)
+        or rejection.get("side_effects") != "zero"
+    ):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.rejection must close non-empty conditions[] and side_effects=zero")
+    if not _nonempty_string(effect.get("durable_effect")):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.durable_effect must be non-empty")
+    if effect.get("shared_realm_effect") != "none":
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.shared_realm_effect must be none")
+
+
+def check_effect_ownership(lint: Lint) -> None:
+    """Every active persistent Event has one non-contradictory effect owner."""
+
+    document = load_json(lint, EFFECT_OWNERSHIP_CONTRACT_REGISTRY)
+    if not isinstance(document, dict):
+        return
+    event_registry = document.get("event_kind_registry")
+    rows = event_registry.get("event_kinds") if isinstance(event_registry, dict) else None
+    if not isinstance(rows, list):
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, "event_kind_registry.event_kinds[] must be an array")
+        return
+
+    services = {
+        row.get("contract_id"): row
+        for row in document.get("service_contracts") or []
+        if isinstance(row, dict) and isinstance(row.get("contract_id"), str)
+    }
+    service_events = {
+        contract_id: _service_branch_event_kinds(service)
+        for contract_id, service in services.items()
+    }
+    private_owners: dict[str, str] = {}
+    active_persistent = 0
+
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        event_kind = row.get("event_kind")
+        ownership = row.get("effect_ownership")
+        in_scope = row.get("status") == "active" and row.get("wire_scope") in {
+            "durable_event",
+            "actor_private_event",
+        }
+        if not in_scope:
+            if ownership is not None:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"{event_kind}.effect_ownership is orphaned: only active persistent Event rows carry it",
+                )
+            continue
+        active_persistent += 1
+        where = f"{event_kind}.effect_ownership"
+        if not isinstance(ownership, dict):
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} must be a closed object")
+            continue
+        classification = ownership.get("kind")
+        expected_keys = _OWNERSHIP_KEYS.get(classification)
+        if expected_keys is None:
+            lint.fail(
+                EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                f"{where}.kind must be one of {sorted(_OWNERSHIP_KEYS)}, not {classification!r}",
+            )
+            continue
+        if set(ownership) != expected_keys:
+            lint.fail(
+                EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                f"{where} for {classification} must have exactly {sorted(expected_keys)}",
+            )
+
+        writes = row.get("state_writes")
+        has_writes = isinstance(writes, list) and bool(writes)
+        reducer_input = row.get("reducer_input")
+        if classification == "typed_state_writer":
+            if row.get("wire_scope") != "durable_event" or not has_writes or reducer_input is not True:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"{where} says typed_state_writer but the row does not have non-empty state_writes[] with reducer_input=true",
+                )
+        elif classification == "private_service_effect":
+            contract_id = ownership.get("service_contract_id")
+            service = services.get(contract_id)
+            if has_writes or reducer_input is not False:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"{where} says private_service_effect but the row writes Realm typed results or has reducer_input!=false",
+                )
+            if not isinstance(service, dict) or service.get("status") != "active":
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.service_contract_id is not an active service contract: {contract_id!r}")
+            elif event_kind not in service_events.get(contract_id, set()):
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"{where} cites {contract_id!r}, but no branch of that service contract covers {event_kind}",
+                )
+            else:
+                covering = _covering_service_branches(service, event_kind)
+                if len(covering) != 1:
+                    lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} must have exactly one covering branch in {contract_id!r}")
+                for branch in covering:
+                    if service.get("contract_kind") == "actor_private_effect_owner":
+                        if row.get("wire_scope") != "actor_private_event":
+                            lint.fail(
+                                EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                                f"{where} mixes a shared durable Event with an actor-private effect contract",
+                            )
+                        _validate_actor_private_effect(lint, document, service, event_kind, branch)
+                    else:
+                        missing = [
+                            member
+                            for member in sorted(_SERVICE_BRANCH_FIELDS)
+                            if not isinstance(branch.get(member), str) or not branch[member].strip()
+                        ]
+                        if missing:
+                            lint.fail(
+                                EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                                f"{where} is covered by an incomplete {contract_id!r} branch; missing {missing}",
+                            )
+            if isinstance(event_kind, str) and isinstance(contract_id, str):
+                private_owners[event_kind] = contract_id
+        elif classification == "durable_fact_no_current_projection":
+            defined_in = ownership.get("defined_in")
+            if has_writes:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"{where} says durable_fact_no_current_projection but the row declares state_writes[]",
+                )
+            if (
+                not isinstance(defined_in, str)
+                or not defined_in.startswith("zh/")
+                or not (SPEC_ROOT / defined_in).is_file()
+            ):
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.defined_in must resolve to normative zh prose")
+        elif classification == "authority_commit_effect":
+            contract_id = ownership.get("service_contract_id")
+            service = services.get(contract_id)
+            if has_writes or reducer_input is not True or row.get("wire_scope") != "durable_event":
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} must be a durable reducer input with no Realm state_writes[]")
+            if not isinstance(service, dict) or service.get("contract_kind") != "authority_commit_effect_owner":
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where}.service_contract_id is not an authority-commit effect owner")
+            else:
+                covering = _covering_service_branches(service, event_kind)
+                if len(covering) != 1:
+                    lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} must have exactly one authority-commit branch")
+                for branch in covering:
+                    required = {
+                        "event_kind", "storage_owner", "unique_key", "precondition",
+                        "accepted_effect", "exact_retry", "rejection", "counter_owner",
+                        "current_state_effect",
+                    }
+                    if set(branch) != required or not all(
+                        _nonempty_string(branch.get(member)) for member in required
+                    ):
+                        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} authority-commit branch is not structurally closed")
+                    if branch.get("counter_owner") != "StreamCommit.governance_generation":
+                        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} names the wrong governance counter owner")
+                    if branch.get("current_state_effect") != "none":
+                        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{where} duplicates governance_generation into a Realm typed result")
+            if isinstance(event_kind, str) and isinstance(contract_id, str):
+                private_owners[event_kind] = contract_id
+
+    if active_persistent == 0:
+        lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, "result effect ownership inspected no active persistent Event row")
+
+    # A service contract branch that names a concrete Event effect must be
+    # selected by that Event row; otherwise the service-side owner is orphaned.
+    for contract_id, event_kinds in service_events.items():
+        for event_kind in sorted(event_kinds):
+            event_row = next(
+                (
+                    row
+                    for row in rows
+                    if isinstance(row, dict)
+                    and row.get("event_kind") == event_kind
+                    and row.get("status") == "active"
+                ),
+                None,
+            )
+            service = services[contract_id]
+            if event_row is None:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"service_contracts[{contract_id!r}] branch names an unknown or inactive Event kind {event_kind}",
+                )
+            elif (
+                service.get("contract_kind") == "actor_private_effect_owner"
+                and event_row.get("wire_scope") != "actor_private_event"
+            ):
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"service_contracts[{contract_id!r}] branch for {event_kind} mixes shared and actor-private scope",
+                )
+            if private_owners.get(event_kind) != contract_id:
+                lint.fail(
+                    EFFECT_OWNERSHIP_CONTRACT_REGISTRY,
+                    f"service_contracts[{contract_id!r}] branch for {event_kind} is an orphan private effect owner",
+                )
+
+    private_registry = event_registry.get("actor_private_contracts") if isinstance(event_registry, dict) else None
+    private_writes = private_registry.get("event_writes") if isinstance(private_registry, dict) else None
+    actor_services = [
+        service
+        for service in services.values()
+        if service.get("contract_kind") == "actor_private_effect_owner"
+    ]
+    if actor_services:
+        referenced = set().union(*(_service_branch_event_kinds(service) for service in actor_services))
+        if not isinstance(private_writes, dict):
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, "actor-private effect owner exists without actor_private_contracts.event_writes")
+        else:
+            for event_kind in sorted(set(private_writes) - referenced):
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"actor_private_contracts.event_writes[{event_kind!r}] is an orphan branch")
+            for event_kind in sorted(referenced - set(private_writes)):
+                lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"actor-private service branch {event_kind} has no structured event_writes contract")
+
+
+def check_event_admission_paths(lint: Lint) -> None:
+    """Join active Event declarations to producer, ingress and durable effect."""
+    contract = load_json(lint, EFFECT_OWNERSHIP_CONTRACT_REGISTRY)
+    registry = contract["event_kind_registry"]
+    operations = {op["operation"]: op for op in contract["operation_registry"]["operations"]}
+    actions = {kind for action in contract["capability_action_registry"]["actions"]
+               for kind in action.get("target_event_kinds", [])}
+    schemas = ARTIFACTS / "schemas"
+    envelope = load_json(lint, schemas / "event-envelope.schema.json")
+    dto = load_json(lint, schemas / "service-operation-dtos.schema.json")["$defs"]
+    ingress = load_json(lint, schemas / "authority-commit-operations.schema.json")["$defs"]
+    submitted = ingress["self_submit_request_body"]["oneOf"]
+    identifiers = load_json(lint, schemas / "common-ids.schema.json")
+    producers = {branch["properties"]["kind"]["const"]
+                 for branch in identifiers["$defs"]["actor_id"]["oneOf"]}
+    signed = {"actor_id", "producer_proof", "scope_ref", "payload"} <= set(envelope["required"])
+    private = dto["ActorPrivateEventSubmitRequestBody"]
+    private_kinds = set(private["properties"]["kind"]["enum"])
+    replies = {kind for branch in dto["ActorPrivateEventSubmitResponseBody"]["oneOf"]
+               for selector in [branch["properties"]["event_kind"]]
+               for kind in selector.get("enum", [selector.get("const")])}
+    scopes = {branch["properties"]["kind"]["const"]
+              for branch in envelope["$defs"]["scope_ref"]["oneOf"]}
+    payloads = {
+        rule["if"]["properties"]["kind"]["const"]: rule["then"]["properties"]["payload"]["$ref"]
+        for rule in envelope["allOf"]
+        if "const" in rule.get("if", {}).get("properties", {}).get("kind", {})
+        and "$ref" in rule.get("then", {}).get("properties", {}).get("payload", {})
+    }
+    private_writes = registry["actor_private_contracts"]["event_writes"]
+    reserved = {row["event_kind"] for row in registry.get("reserved_event_kinds", [])}
+    units = {row["unit_kind"]: row for row in contract["atomic_unit_registry"]["units"]}
+    authority_classes = set(registry["admission_class_definitions"]) - {"deny", "conditional"}
+    for row in registry["event_kinds"]:
+        if row.get("status") != "active":
+            continue
+        kind = row["event_kind"]
+        scope = "realm"
+        producer = "account"
+        operation = "ak.self.events.command.submit.v1"
+        body = "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body"
+        modes = {row.get("admission", "capability_gated")}
+        if "conditional" in modes:
+            modes = {variant.get("admission") for variant in row.get("admission_variants", [])}
+        if "service_attested" in modes:
+            producer = "service"
+        native = (modes & authority_classes) - {"capability_gated"}
+        authorized = bool(native or ("capability_gated" in modes and kind in actions))
+        carrier = (dto["EventAdmissionSubmission"]["properties"]["event"].get("$ref")
+                   == "./event-envelope.schema.json" and any(
+                       any(part.get("$ref") == "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                           for part in branch.get("allOf", [])) for branch in submitted))
+        if row.get("wire_scope") == "actor_private_event":
+            operation = "ak.self.actor_private_events.command.submit.v1"
+            body = "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody"
+            authorized = kind in private_writes
+            scope = None  # holder-private, outside Realm lifecycle
+            carrier = (kind in private_kinds and kind in replies
+                       and private.get("$ref") == "./event-envelope.schema.json")
+        elif kind == "ak.audit.erasure_receipt":
+            authorized = modes == {"service_attested"} and row.get("effect_ownership", {}).get("kind") == "durable_fact_no_current_projection"
+        elif kind == "ak.mls.commit":
+            carrier = any(b.get("$ref") == "#/$defs/client_mls_commit_submission" for b in submitted)
+        elif kind == "ak.realm.create":
+            scope = "realm_genesis" if kind == "ak.realm.create" else "realm"
+            unit = units.get("ordinary_realm_bootstrap" if kind == "ak.realm.create"
+                             else "direct_conversation_founding", {})
+            carrier = (unit.get("self_submit_operation_id") == operation and
+                       any(b.get("$ref") == "#" + unit.get("request_schema_ref", "").partition("#")[2]
+                           for b in submitted))
+        elif kind == "ak.device.reanchor":
+            operation = "ak.self.security_transaction.command.create.v1"
+            body = operations.get(operation, {}).get("request_schema_ref")
+            carrier = bool(body and "pcr_recovery" in native)
+        elif kind.startswith("ak.sidecar."):
+            scope = "realm"
+        elif kind.startswith("ak.realm.actor.") and kind != "ak.realm.actor.create":
+            scope = "realm_control"
+        op = operations.get(operation, {})
+        if not (signed and producer in producers and kind not in reserved
+                and kind in envelope["properties"]["kind"]["enum"]
+                and payloads.get(kind) == "./" + row.get("payload_schema_ref", "").removeprefix("schemas/")
+                and (scope is None or scope in scopes) and authorized and carrier
+                and op.get("http", "").startswith("POST ") and op.get("request_schema_ref") == body
+                and row.get("effect_ownership", {}).get("kind")):
+            lint.fail(EFFECT_OWNERSHIP_CONTRACT_REGISTRY, f"{kind}: no complete active producer, scope, submission and effect path")
+
+
+# --- Consolidated from signal_endpoint.py ---
+"""Check the exact Signal endpoint contract and independently evaluate its KATs."""
+
+import hashlib
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDFExpand
+from jsonschema import ValidationError
+
+from .core import ARTIFACTS, load_contract_json as load_json
+from tools.generators.lib.signal_endpoint import CONTEXT_ENCODING, CONTEXT_SCHEMA, FIELDS, sender_domain
+
+
+def label_info(label, context, length):
+    def vector(size):
+        if size < 64:
+            return bytes([size])
+        if size < 16384:
+            return (0x4000 | size).to_bytes(2, "big")
+        return (0x80000000 | size).to_bytes(4, "big")
+    label_bytes = ("MLS 1.0 " + label).encode("ascii")
+    return length.to_bytes(2, "big") + vector(len(label_bytes)) + label_bytes + vector(len(context)) + context
+
+
+def derive(secret, label, context, length):
+    return HKDFExpand(algorithm=hashes.SHA256(), length=length,
+                      info=label_info(label, context, length)).derive(secret)
+
+
+def verify_fixture(fixture):
+    kat = next(row for row in fixture["cases"] if row["case_id"] == "signal_exporter_key_sha256_aes128gcm")
+    given, expected = kat["input"], kat["expected"]
+    assert given["signal_root_label"] == "ak.signal.root.v1" and given["signal_label"] == "ak.signal.key.v1"
+    assert given["aead_nk"] == 16
+    secret = bytes.fromhex(given["exporter_secret_hex"])
+    root = derive(derive(secret, "ak.signal.root.v1", b"", 32), "exported",
+                  hashlib.sha256(given["realm_id_utf8"].encode()).digest(), 32)
+    domain = sender_domain(given["verified_endpoint"])
+    assert domain.decode() == given["verified_sender_domain_utf8"] and domain.hex() == given["verified_sender_domain_hex"]
+    assert root.hex() == expected["signal_root_hex"]
+    assert label_info("ak.signal.key.v1", domain, 16).hex() == expected["signal_expand_with_label_info_hex"]
+    assert derive(root, "ak.signal.key.v1", domain, 16).hex() == expected["signal_key_hex"]
+    peer = sender_domain(expected["peer_verified_endpoint"])
+    assert peer.decode() == expected["peer_verified_sender_domain_utf8"]
+    assert derive(root, "ak.signal.key.v1", peer, 16).hex() == expected["peer_signal_key_hex"]
+    assert given["verified_endpoint"]["actor_id"] == expected["peer_verified_endpoint"]["actor_id"]
+    assert domain != peer and expected["signal_key_hex"] != expected["peer_signal_key_hex"]
+    contract = fixture["signal_endpoint_contract"]
+    assert contract["context_schema_ref"] == CONTEXT_SCHEMA
+    rows = {row["name"]: row for row in contract["domains"]}
+    assert len(rows) == len(contract["domains"]) == 10
+    assert set(rows) == {"human_phone", "human_laptop", "human_other_actor", "human_other_station",
+                         "human_reauthorized", "human_new_leaf_key", "agent_old", "agent_new_key",
+                         "agent_new_method", "agent_reauthorized"}
+    for row in rows.values():
+        context = sender_domain(row["verified_endpoint"])
+        assert context.decode() == row["sender_domain_utf8"] and context.hex() == row["sender_domain_hex"]
+        assert derive(root, "ak.signal.key.v1", context, 16).hex() == row["signal_key_hex"]
+    assert len({row["signal_key_hex"] for row in rows.values()}) == len(rows)
+    aead = contract["same_actor_equal_nonce_aead"]
+    assert aead["first"] == "human_phone" and aead["second"] == "human_laptop"
+    assert aead["nonce_hex"] == "00" * 12
+    assert rows["human_phone"]["verified_endpoint"] == given["verified_endpoint"]
+    assert rows["human_laptop"]["verified_endpoint"] == expected["peer_verified_endpoint"]
+    plains, ciphertexts = [], []
+    for prefix, name in (("first", aead["first"]), ("second", aead["second"])):
+        key = bytes.fromhex(rows[name]["signal_key_hex"])
+        plaintext = bytes.fromhex(aead[prefix + "_plaintext_hex"])
+        aad = bytes.fromhex(aead[prefix + "_aad_hex"])
+        ciphertext = bytes.fromhex(aead[prefix + "_ciphertext_hex"])
+        assert AESGCM(key).encrypt(bytes(12), plaintext, aad) == ciphertext
+        assert AESGCM(key).decrypt(bytes(12), ciphertext, aad) == plaintext
+        plains.append(plaintext)
+        ciphertexts.append(ciphertext[:-16])
+    assert aead["first_aad_hex"] != aead["second_aad_hex"]
+    assert bytes(a ^ b for a, b in zip(*plains)) != bytes(a ^ b for a, b in zip(*ciphertexts))
+    assert aead["ciphertext_xor_equals_plaintext_xor"] is False
+
+
+def check_signal_endpoint_contract(lint):
+    path = ARTIFACTS / "fixtures/arkret-private-kdf-fixture.json"
+    registry_path = ARTIFACTS / "registry/exporter-label-registry.json"
+    try:
+        registry = load_json(lint, registry_path)
+        entry = next(row for row in registry["labels"] if row["label"] == "ak.signal.key.v1")
+        assert entry["primitive"] == "ExpandWithLabel" and entry["parent_secret"] == "ak.signal.root.v1"
+        assert entry["context_fields"] == FIELDS and entry["context_schema_ref"] == CONTEXT_SCHEMA
+        assert entry["context_encoding"] == CONTEXT_ENCODING and entry["output_bytes"] == "AEAD.Nk"
+        assert entry["empty_context_forbidden"] is True and entry["grandfathered"] is False
+        verify_fixture(load_json(lint, path))
+    except (AssertionError, KeyError, ValueError, TypeError, StopIteration, ValidationError) as error:
+        lint.fail(path, "Signal verified endpoint registry/KDF/AEAD contract drift: " + str(error))

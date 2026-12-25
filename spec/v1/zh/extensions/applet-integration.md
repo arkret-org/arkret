@@ -100,7 +100,7 @@ Applet 保管端点私钥，无须提供 Station 账号服务；没有 Bot Accou
 Applet Service 以 `ActorId.service` 和 registration 证明来源。Profile 分类不授予权限。
 四类身份的生命周期、创建与治理路径不得合并。
 
-Agent（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）与 Applet-managed Bot/Ghost
+Agent（见 [`../identity/agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)）与 Applet-managed Bot/Ghost
 Actor 是不同 actor，生命周期与治理路径完全分离：
 
 | 维度 | Agent | Applet-managed Bot / Ghost Actor |
@@ -893,7 +893,7 @@ producer（有 `executed_by` 时取它，否则取 `actor_id`）为 Account 且�
 
 receiver MUST 以原 covering `commit.committed_at` 作为接受 cut；完整 Service native history 的
 exact历史 assertionMethod、origin Station 与 attestation 原签名 MUST 按原源签名
-`attested_at` 验证，遵循 [`device-lifecycle.md` §8.2](../crypto-media/device-lifecycle.md)，
+`attested_at` 验证，遵循 [`device-key-directory.md` §1.2](../crypto-media/device-key-directory.md#12-设备验签公钥目录normative)，
 不得把接受 cut 或 receiver 当前时钟替换为源签名时刻。随后核对完整 AccountId／DeviceId、原授权
 Event／generation、device raw signing key及 authorization_window 对 Event created_at 与 committed_at
 的覆盖，再用该真实 key 验原 producer Ed25519 签名与内容ID。设备 evidence 的 attested_at 必须不晚于原接受
@@ -925,7 +925,7 @@ Applet 参与 E2EE Realm 时有三种模式：
 - 缺少该独立 E2EE 加入授权时，Arkret 客户端 MUST NOT 把受管成员加入 MLS group，并 MUST 以 `applet_e2ee_join_unauthorized` 拒绝该加入。
 - 成员加入后，客户端在 MLS group 的成员 roster（成员列表 UI 与 audit 视图）中 MUST 显式标注该成员为 **applet-managed**（区别于 native 人类成员），不得让受管成员在 roster 中表现为普通 native 成员。该标注与 §9 的 Ghost Actor 协议层可区分要求一致。
 
-**E2EE endpoint 是 delegated device，不是新分支（normative）**：模式 1、2 中实际持有 MLS leaf 的是 Bot 或桥接网关的**受限 delegated device**，走 [`../crypto-media/device-lifecycle.md` §9.2.1](../crypto-media/device-lifecycle.md) 既有的**普通 device 分支**。Bot 与桥接网关 MUST NOT 借用 Agent 分支（§3.4.1），v1 也 **不**为它们新增第三个 recipient endpoint 分支。
+**E2EE endpoint 是 delegated device，不是新分支（normative）**：模式 1、2 中实际持有 MLS leaf 的是 Bot 或桥接网关的**受限 delegated device**，走 [`../crypto-media/mls-keypackage-claim.md` §1.2.1](../crypto-media/mls-keypackage-claim.md#121-双重授权与签名-transcript) 既有的**普通 device 分支**。Bot 与桥接网关 MUST NOT 借用 Agent 分支（§3.4.1），v1 也 **不**为它们新增第三个 recipient endpoint 分支。
 
 - 端点须列入当前 active_endpoint_keys。创建和更新均须验证独立持钥证明，按 [Realm 主体 §5](./realm-actors.md#5-devicehttp-与业务身份) 验证。
 - 没有这样一条已接受的 authorize 时，客户端 MUST NOT 为该 Bot 或桥接网关发布 KeyPackage、MUST NOT 把它加入 MLS group，也 MUST NOT 接受它签署的 MLS durable receipt。此处 fail closed 的是**设备**条件，与上文独立 E2EE 加入授权（`applet_e2ee_join_unauthorized`）是两道彼此独立的门，任一不成立都拒绝。

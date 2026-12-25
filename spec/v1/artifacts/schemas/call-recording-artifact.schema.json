@@ -113,7 +113,8 @@
     },
     "recording_id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+      "pattern": "^[A-Za-z0-9._-]{1,128}$",
+      "x-arkret-identifier-category": "external_system_identifier"
     },
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
@@ -209,7 +210,8 @@
                   "$ref": "#/$defs/call_id"
                 },
                 "epoch_id": {
-                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+                  "x-arkret-identifier-category": "external_system_identifier"
                 },
                 "recording_id": {
                   "$ref": "#/$defs/recording_id"

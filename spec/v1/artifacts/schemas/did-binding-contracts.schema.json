@@ -52,7 +52,8 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-member-role": "external_label"
         },
         "value": {}
       },
@@ -73,7 +74,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "controller_did": {
-          "$ref": "#/$defs/did"
+          "$ref": "#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "verification_method_suite": {
           "type": "string",
@@ -149,7 +151,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "#/$defs/did"
+          "$ref": "#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "contexts": {
           "type": "array",
@@ -169,7 +172,8 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/did"
+            "$ref": "#/$defs/did",
+            "x-arkret-did-boundary": "resolution_or_did_document"
           }
         },
         "also_known_as": {
@@ -189,7 +193,8 @@
           }
         },
         "authentication": {
-          "$ref": "#/$defs/normalized_did_relationship"
+          "$ref": "#/$defs/normalized_did_relationship",
+          "x-arkret-collection-role": "collective_relationship"
         },
         "assertion_methods": {
           "$ref": "#/$defs/normalized_did_relationship"
@@ -225,7 +230,8 @@
                 "if": {
                   "properties": {
                     "name": {
-                      "const": "arkret_governance"
+                      "const": "arkret_governance",
+                      "x-arkret-member-role": "external_label"
                     }
                   },
                   "required": [
@@ -294,7 +300,15 @@
           "description": "Closed per-method proof rows; empty for proofless methods (did:key, bare did:web). v1 registers exactly one row kind (webvh_log); receiving any unregistered proof kind fails closed. Rows never reuse resolver response order: each row kind registers its own canonical sort and duplicate-rejection rules."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "webvh_log_evidence": {
       "type": "object",
@@ -326,10 +340,12 @@
             ],
             "properties": {
               "witness_did": {
-                "$ref": "#/$defs/did"
+                "$ref": "#/$defs/did",
+                "x-arkret-did-boundary": "did_method_log_or_evidence"
               },
               "controlling_organization_did": {
-                "$ref": "#/$defs/did"
+                "$ref": "#/$defs/did",
+                "x-arkret-did-boundary": "did_method_log_or_evidence"
               }
             },
             "additionalProperties": false
@@ -341,7 +357,14 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "resolver_policy_snapshot": {
       "type": "object",
@@ -443,7 +466,8 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/did"
+            "$ref": "#/$defs/did",
+            "x-arkret-did-boundary": "did_method_log_or_evidence"
           },
           "description": "Sorted, deduplicated; empty for proofless methods."
         },
@@ -451,7 +475,8 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/did"
+            "$ref": "#/$defs/did",
+            "x-arkret-did-boundary": "did_method_log_or_evidence"
           },
           "description": "Sorted, deduplicated; empty for proofless methods."
         },

@@ -160,7 +160,8 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         }
       ],
-      "description": "A typed object-reference string or a structured full ActorId. Equality and deduplication preserve the complete ActorId including Station. This branch represents an actor."
+      "description": "A typed object-reference string or a structured full ActorId. Equality and deduplication preserve the complete ActorId including Station. This branch represents an actor.",
+      "x-arkret-identifier-role": "polymorphic_reference"
     },
     "rank": {
       "$ref": "./event-envelope.schema.json#/$defs/rank"

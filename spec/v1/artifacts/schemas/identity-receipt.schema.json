@@ -30,7 +30,8 @@
     },
     "subject_did": {
       "$ref": "./common-ids.schema.json#/$defs/did",
-      "description": "Method-native bare DID whose exact accepted log entry at seq is committed by accepted_entry_digest. This identifies method history, not an Arkret business principal."
+      "description": "Method-native bare DID whose exact accepted log entry at seq is committed by accepted_entry_digest. This identifies method history, not an Arkret business principal.",
+      "x-arkret-did-boundary": "did_method_log_or_evidence"
     },
     "sequence": {
       "type": "integer",

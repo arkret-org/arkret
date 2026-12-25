@@ -393,7 +393,8 @@
           "items": {
             "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
           },
-          "description": "Minimal historical path at policy.issued_at from the anchor of the earliest generation introducing the exact projection to the original human device signer. Empty only for that anchor. Later generations inherit the projection unchanged."
+          "description": "Minimal historical path at policy.issued_at from the anchor of the earliest generation introducing the exact projection to the original human device signer. Empty only for that anchor. Later generations inherit the projection unchanged.",
+          "x-arkret-collection-role": "ordered_path"
         },
         "publication_authority_context": {
           "$ref": "./recovery-session.schema.json#/$defs/publication_authority_context"

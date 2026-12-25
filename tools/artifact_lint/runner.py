@@ -2,40 +2,52 @@
 
 from __future__ import annotations
 
-from .metadata import check_artifact_metadata
-
-from .cross_domain_naming import check_cross_domain_naming
-from .semantic_naming import check_semantic_naming
-from .primitive_fixtures import check_named_primitive_fixtures
-from .signal_endpoint import check_signal_endpoint_contract
-
-from .direct_conversation_structure import check_direct_conversation_structure
-from .mls_roster_client_roles import check_mls_roster_client_roles
-from .governance_result_consumption_roles import check_governance_result_consumption_roles
-from .agent_runtime_contract import check_agent_runtime_contract
-from .agent_session_content import check_agent_session_content
-from .welcome_delivery_queue import check_welcome_delivery_queue
-from .peer_watch_current import check_peer_watch_current
-from .registered_atomic_units import check_registered_atomic_units
-from .owned_agent_authority import check_owned_agent_authority
-from .account_revision_stale import check_account_revision_stale
-from .cursor_wait_bindings import check_cursor_wait_bindings
-from .call_current import check_call_current
-from .grant_reaction import check_grant_reaction
-from .ice_credentials import check_ice_credentials
-from .push_target_boundary import check_push_target_boundary
-from .constraint_evaluation import check_constraint_evaluation
-from .session_budget import check_session_budget
-from .read_receipt_scope_policy import check_read_receipt_scope_policy
-
-from .forbidden_wire import check_forbidden_wire_contexts
-from .approval_eligibility import check_approval_requirement_eligibility
-
+from .bindings import (
+    check_artifact_operation_id_references,
+    check_binding_completeness_index,
+    check_binding_variant_non_http,
+    check_capability_action_event_mapping,
+    check_cursor_wait_bindings,
+    check_delegated_write_admission_envelope_lock,
+    check_effect_ownership,
+    check_event_admission_coverage,
+    check_event_admission_paths,
+    check_event_submit_idempotency,
+    check_http_signature_contract_closure,
+    check_openapi_auth_semantics,
+    check_openapi_core_selector_constraints,
+    check_openapi_dedicated_operation_schemas,
+    check_openapi_error_enum_alignment,
+    check_openapi_schema_component_order,
+    check_operation_binding_metadata,
+    check_operation_dto_closure,
+    check_operation_durable_effect_contract,
+    check_operation_field_table_schema_refs,
+    check_operation_surfaces,
+    check_request_material_supply_closure,
+    check_service_describe_alignment,
+    check_signal_endpoint_contract,
+)
+from .collaboration_and_mls import (
+    check_call_current,
+    check_direct_conversation_admission_producers,
+    check_direct_conversation_signal_admission,
+    check_direct_conversation_structure,
+    check_governance_result_consumption_roles,
+    check_grant_reaction,
+    check_ice_credentials,
+    check_peer_event_submit_semantic_union,
+    check_profile_wire_contract_refs,
+    check_read_receipt_scope_policy,
+    check_registered_atomic_units,
+    check_welcome_delivery_queue,
+)
 from .core import (
     Any,
     Lint,
-    build_schema_registry,
+    NAMING_RULES_PATH,
     argparse,
+    build_schema_registry,
     load_json_schema_for_uri,
     parse_json_file,
     parse_yaml_file,
@@ -44,164 +56,136 @@ from .core import (
     sys,
     time,
 )
-
-from .foundation import (
-    check_event_id_suite_registry,
-    check_event_kind_verb_form_registration,
-    check_id_form_wire_schema_alignment,
-    check_pcr_exposure_registry,
-    check_proof_context_registry,
-    check_protocol_layer_registry,
-    check_registries,
-    check_registry_manifest,
-    check_text_files_utf8_no_nul,
-    check_timestamp_profile_single_source,
-    check_typed_id_carrier_sweep_closure,
-    check_typed_id_fixture_value_closure,
-    check_typed_id_payload_form_closure,
-    check_typed_id_prefix_registry_closure,
-)
-
-from .schemas import (
-    check_account_identity_carrier_closure,
-    check_agent_runtime_scope_registry,
-    check_canonical_wire_source_closure,
-    check_relation_submission_vectors,
-    check_classification_context_paths,
-    check_blob_identifier_form_closure,
-    check_closed_object_required_declared,
-    check_derived_signature_projection_closure,
-    check_did_and_device_constraints,
-    check_did_boundary_allowlist,
-    check_did_method_adapter_evidence_kind_routing,
-    check_event_reference_inventory,
-    check_content_addressed_ref_mirror_removals,
-    check_content_addressed_ref_sibling_digests,
-    check_event_schema_coverage,
-    check_fsm_state_reachability,
-    check_foundational_schema_dependency_direction,
-    check_integer_safe_bounds,
-    check_keypackage_claim_unsigned_projection,
-    check_operation_clause_registry,
-    check_preimage_event_identity_commitments,
-    check_profile_requirements,
-    check_read_scope_schema_closure,
-    check_reducer_payload_closure,
-    check_schema_refs,
-    check_security_transaction_schema_closure,
-    check_sdk_conformance_contract,
-    check_signed_object_closure,
-    check_stable_identity_fields_use_core_id,
-    check_stated_digest_suite_sources,
-    check_trust_domain_constraints,
-    check_vector_group_requirements,
-    check_wire_schema_no_bare_scope,
-)
-
-from .bindings import (
-    check_binding_completeness_index,
-    check_binding_variant_non_http,
-    check_capability_action_event_mapping,
-    check_delegated_write_admission_envelope_lock,
-    check_event_admission_coverage,
-    check_openapi_auth_semantics,
-    check_openapi_core_selector_constraints,
-    check_openapi_dedicated_operation_schemas,
-    check_openapi_error_enum_alignment,
-    check_openapi_schema_component_order,
-    check_operation_binding_metadata,
-    check_artifact_operation_id_references,
-    check_operation_dto_closure,
-    check_operation_durable_effect_contract,
-    check_operation_field_table_schema_refs,
-    check_operation_surfaces,
-    check_request_material_supply_closure,
-    check_service_describe_alignment,
-)
-
+from .decision_point_cases import check_sdk_decision_point_cases
 from .fixtures import (
     check_account_data_key_registry,
     check_agent_requested_scope_commitment_digest,
     check_applet_revoke_atomic_contract,
     check_canonical_digest_fixtures,
     check_content_bound_event_id_fixture,
-    check_derived_relation_evidence,
-    check_did_core_projection_shape,
-    check_did_webvh_witness_fixture,
     check_crypto_signature_fixture,
     check_cryptographic_suite_kat_bindings,
     check_declared_canonical_json_strings,
     check_declared_schema_fixture_instances,
-    check_fixture_content_addressed_sibling_digests,
-    check_fixture_schema_instance_bindings,
+    check_derived_relation_evidence,
+    check_did_core_projection_shape,
+    check_did_key_artifact_values,
+    check_did_webvh_witness_fixture,
     check_direct_conversation_digest_vectors,
     check_encrypted_envelope_digest_vector,
-    check_mls_governance_binding_closure_vector,
+    check_erasure_verification_contract,
+    check_fixture_content_addressed_sibling_digests,
+    check_fixture_runner_contract,
+    check_fixture_schema_instance_bindings,
+    check_fixtures,
     check_human_pcr_admission_branch_evidence,
     check_human_pcr_registration_anchor_binding,
-    check_erasure_verification_contract,
-    check_fixture_runner_contract,
-    check_fixtures,
     check_keypackage_write_transcript_fixture,
-    check_mls_keypackage_actor_ciphersuite_closure,
-    check_resolution_commitment_coverage,
     check_mls_creator_bootstrap_transaction,
+    check_mls_governance_binding_closure_vector,
+    check_mls_keypackage_actor_ciphersuite_closure,
+    check_named_primitive_fixtures,
     check_normative_clause_registry,
     check_one_of_branch_discriminability,
     check_producer_allocated_identity_vectors,
+    check_resolution_commitment_coverage,
+    check_sdk_claim_contract_binding,
+    check_sdk_clause_vector_evidence,
     check_stated_event_preimage_is_a_valid_event,
     check_stated_preimage_matches_stated_digest,
     check_string_profile_format_vectors,
+    check_test_material_registry,
     check_vector_reference_closure,
     check_vector_registry,
     check_websocket_binding_fixture,
 )
-
+from .foundation import (
+    check_artifact_metadata,
+    check_event_id_suite_registry,
+    check_event_kind_verb_form_registration,
+    check_forbidden_wire_contexts,
+    check_id_form_wire_schema_alignment,
+    check_pcr_exposure_registry,
+    check_proof_context_registry,
+    check_protocol_layer_registry,
+    check_protocol_time_tolerance_closure,
+    check_registries,
+    check_registry_manifest,
+    check_text_files_utf8_no_nul,
+    check_timestamp_profile_single_source,
+    check_typed_current_key_derivations,
+    check_typed_id_carrier_sweep_closure,
+    check_typed_id_fixture_value_closure,
+    check_typed_id_payload_form_closure,
+    check_typed_id_prefix_registry_closure,
+)
+from .http_naming import check_http_naming
+from .identity_and_authz import (
+    check_account_data_revision_name,
+    check_account_revision_stale,
+    check_account_status_issuer_genesis,
+    check_account_status_replica_decision_table,
+    check_agent_runtime_contract,
+    check_agent_session_content,
+    check_approval_requirement_eligibility,
+    check_constraint_evaluation,
+    check_key_backup_active_series_source_anchor,
+    check_key_backup_envelope_source_anchor,
+    check_owned_agent_authority,
+    check_push_target_boundary,
+    check_session_budget,
+    check_signer_key_historical_coordinate,
+)
+from .mls_roster_client_roles import check_mls_roster_client_roles
 from .naming_contracts import (
-    check_openapi_wire_property_name_case,
+    check_audit_field_contracts,
     check_collection_field_contracts,
+    check_cross_domain_naming,
+    check_current_state_naming,
+    check_derived_wire_field_removals,
+    check_did_boundary_annotations,
     check_duration_field_units,
+    check_evidence_material_annotations,
+    check_facet_set_event_evidence,
     check_identifier_role_suffix_contracts,
     check_identifier_value_categories,
+    check_naming_predicates,
     check_naming_rule_coverage_matrix,
-    check_slug_field_closure,
-    check_current_state_naming,
+    check_object_target_naming,
+    check_openapi_wire_property_name_case,
     check_policy_field_contracts,
+    check_semantic_naming,
+    check_slug_field_closure,
     check_wire_field_roles,
-    check_audit_field_contracts,
-    check_facet_set_event_evidence,
+    check_wire_schema_no_bare_scope,
 )
-
-from .http_signature import check_http_signature_contract_closure
-from .object_target_naming import check_object_target_naming
-from .http_naming import check_http_naming
-from .time_tolerances import check_protocol_time_tolerance_closure
-
-from .security_evidence import check_security_evidence_closure
-
-from .test_material import (
-    check_did_key_artifact_values,
-    check_sdk_claim_contract_binding,
-    check_sdk_clause_vector_evidence,
-    check_test_material_registry,
+from .peer_watch_current import check_peer_watch_current
+from .proof_context_schemas import (
+    check_asserted_state_families_are_registered,
+    check_detached_object_signature_registration,
+    check_digest_construction_registration,
+    check_domain_separation_binding_fields_are_carriable,
+    check_every_state_family_has_a_writer,
+    check_local_signature_binding_fields_match_schema,
+    check_partial_update_base_producers,
+    check_pre_state_requirement_closure,
+    check_proof_context_carrier_family_anchors,
+    check_proof_context_object_family_schemas,
+    check_realm_join_candidate_locator_contract,
+    check_realm_join_locator_carriers_and_bounds,
+    check_recovery_transcript_closure,
+    check_registered_context_schema_duplicates,
+    check_registered_families_are_listed_in_prose,
+    check_result_value_member_closure,
+    check_result_write_contracts,
+    check_result_write_coverage_note,
+    check_result_write_target_uniqueness,
+    check_state_family_write_agreement,
 )
-
-from .decision_point_cases import check_sdk_decision_point_cases
-
-from .section_identity import (
-    check_artifact_fragment_targets,
-    check_linked_page_section_refs,
-    check_markdown_fragment_targets,
-    check_normative_pointer_aliases,
-    check_normative_title_inventory,
-    check_numbered_heading_identity,
-)
-
 from .prose import (
     check_account_notification_prose_schema_alignment,
+    check_artifact_fragment_targets,
     check_artifact_prose_section_refs,
-    check_prose_markdown_link_section_refs,
-    check_prose_plain_text_section_refs,
     check_canonical_digest_alias,
     check_common_object_field_matrix,
     check_cross_doc_anchors,
@@ -210,29 +194,37 @@ from .prose import (
     check_envelope_subject_source_whitelist,
     check_event_log_operations_carry_a_signed_event,
     check_event_proof_digest_shape,
-    check_join_policy_gate_id_uniqueness,
-    check_resolver_policy_matches_did_method_adapter_registry,
-    check_keypackage_claim_proof_shape,
     check_full_markdown_example_index_resolves,
+    check_join_policy_gate_id_uniqueness,
     check_json_fence_declarations,
+    check_keypackage_claim_proof_shape,
+    check_linked_page_section_refs,
     check_markdown_examples,
+    check_markdown_fragment_targets,
     check_markdown_links,
-    check_naming_predicates,
     check_non_normative_frontmatter,
+    check_normative_pointer_aliases,
     check_normative_prose_role_names,
+    check_normative_title_inventory,
+    check_numbered_heading_identity,
     check_profile_dependency_graph,
+    check_prose_field_tables,
+    check_prose_markdown_link_section_refs,
+    check_prose_plain_text_section_refs,
     check_release_readiness_counts,
+    check_resolver_policy_matches_did_method_adapter_registry,
     check_text_reference_targets,
     check_typed_id_prose_consistency,
 )
-
+from .reason_code_producers import check_reason_code_producer_paths
+from .registry_meta_schemas import check_registry_meta_schemas
 from .safety import (
     check_action_reference_closure,
     check_alg_registry,
-    check_consent_current_clean_break,
-    check_direct_conversation_local_blocker_clean_break,
     check_applet_install_epoch_evidence_carrier,
+    check_consent_current_clean_break,
     check_device_messages_cursor_binding,
+    check_direct_conversation_local_blocker_clean_break,
     check_error_code_closure,
     check_error_code_registry_uniqueness,
     check_exporter_label_registry,
@@ -245,63 +237,45 @@ from .safety import (
     check_repeated_enum_drift,
     check_service_kind_registry,
 )
-
-from .redactable_fields import (
+from .schemas import (
+    check_account_identity_carrier_closure,
+    check_agent_runtime_scope_registry,
+    check_blob_identifier_form_closure,
+    check_canonical_wire_source_closure,
+    check_classification_context_paths,
+    check_closed_object_required_declared,
+    check_content_addressed_ref_mirror_removals,
+    check_content_addressed_ref_sibling_digests,
+    check_derived_signature_projection_closure,
+    check_did_and_device_constraints,
+    check_did_method_adapter_evidence_kind_routing,
+    check_event_reference_inventory,
+    check_event_schema_coverage,
+    check_expanded_projection_registry,
+    check_foundational_schema_dependency_direction,
+    check_fsm_state_reachability,
+    check_integer_safe_bounds,
+    check_keypackage_claim_unsigned_projection,
+    check_operation_clause_registry,
+    check_preimage_event_identity_commitments,
+    check_profile_requirements,
+    check_read_scope_schema_closure,
     check_redactable_field_registry,
+    check_reducer_payload_closure,
+    check_relation_submission_vectors,
+    check_schema_constructability,
+    check_schema_ref_overlay_closure,
+    check_schema_refs,
+    check_schema_root_reachability,
+    check_sdk_conformance_contract,
+    check_security_transaction_schema_closure,
+    check_signed_object_closure,
+    check_stable_identity_fields_use_core_id,
+    check_stated_digest_suite_sources,
+    check_trust_domain_constraints,
+    check_vector_group_requirements,
 )
-
-from .account_status_replica import (
-    check_account_status_replica_decision_table,
-)
-from .account_status_issuer import check_account_status_issuer_genesis
-
-from .recovery_transcripts import (
-    check_recovery_transcript_closure,
-    check_registered_context_schema_duplicates,
-)
-
-from .schema_roots import check_schema_root_reachability
-
-from .constructability import check_schema_constructability
-from .derived_wire_removals import check_derived_wire_field_removals
-from .expanded_projections import check_expanded_projection_registry
-from .prose_field_tables import check_prose_field_tables
-from .ref_overlay_closure import check_schema_ref_overlay_closure
-
-from .reason_code_producers import check_reason_code_producer_paths
-from .effect_ownership import check_effect_ownership, check_event_admission_paths
-from .event_submit_idempotency import check_event_submit_idempotency
-from .peer_event_submit import (
-    check_peer_event_submit_semantic_union,
-    check_profile_wire_contract_refs,
-)
-from .account_data_revision_name import check_account_data_revision_name
-from .key_backup_active_series_source_anchor import check_key_backup_active_series_source_anchor
-from .key_backup_envelope_source_anchor import check_key_backup_envelope_source_anchor
-from .signer_key_historical_coordinate import check_signer_key_historical_coordinate
-from .direct_conversation_admission import check_direct_conversation_admission_producers, check_direct_conversation_signal_admission
-from .proof_context_schemas import (
-    check_asserted_state_families_are_registered,
-    check_digest_construction_registration,
-    check_detached_object_signature_registration,
-    check_local_signature_binding_fields_match_schema,
-    check_proof_context_object_family_schemas,
-    check_proof_context_carrier_family_anchors,
-    check_domain_separation_binding_fields_are_carriable,
-    check_every_state_family_has_a_writer,
-    check_partial_update_base_producers,
-    check_pre_state_requirement_closure,
-    check_realm_join_candidate_locator_contract,
-    check_realm_join_locator_carriers_and_bounds,
-    check_registered_families_are_listed_in_prose,
-    check_state_family_write_agreement,
-    check_result_value_member_closure,
-    check_result_write_contracts,
-    check_result_write_target_uniqueness,
-    check_result_write_coverage_note,
-)
-from .typed_current_key_derivations import check_typed_current_key_derivations
-
+from .security_evidence import check_security_evidence_closure
 
 
 def run_lint_phase(
@@ -336,11 +310,11 @@ def run_lint_phase(
     return results
 
 
+def check_classification(lint: Lint) -> None:
+    from tools.artifact_pipeline import check_classification_discipline
 
-def check_classification(lint):
-    from tools.artifact_pipeline import check_classification_discipline, CLASSIFICATION_FIELD_REGISTRY_PATH
     for error in check_classification_discipline():
-        lint.fail(CLASSIFICATION_FIELD_REGISTRY_PATH, error)
+        lint.fail(NAMING_RULES_PATH, error)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -368,10 +342,11 @@ def main(argv: list[str] | None = None) -> int:
     foundation = run_lint_phase(
         1,
         phase_count,
-        "基础文件与规范注册表",
+        "Foundational files and canonical registries",
         [
             ("text_encoding", lambda: check_text_files_utf8_no_nul(lint)),
             ("registry_manifest", lambda: check_registry_manifest(lint)),
+            ("registry_meta_schemas", lambda: check_registry_meta_schemas(lint)),
             ("artifact_metadata", lambda: check_artifact_metadata(lint)),
             ("timestamp_profile", lambda: check_timestamp_profile_single_source(lint)),
             ("proof_contexts", lambda: check_proof_context_registry(lint)),
@@ -491,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     run_lint_phase(
         2,
         phase_count,
-        "Schema、profile 与授权闭包",
+        "Schemas, profiles, and authorization closure",
         [
             ("schema_refs", lambda: check_schema_refs(lint, known)),
             ("schema_root_reachability", lambda: check_schema_root_reachability(lint)),
@@ -592,7 +567,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
             ("did_device", lambda: check_did_and_device_constraints(lint)),
             ("trust_domain_constraints", lambda: check_trust_domain_constraints(lint)),
-            ("did_boundary_allowlist", lambda: check_did_boundary_allowlist(lint)),
+            ("did_boundary_annotations", lambda: check_did_boundary_annotations(lint)),
             (
                 "did_method_adapter_evidence_kind_routing",
                 lambda: check_did_method_adapter_evidence_kind_routing(lint),
@@ -610,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
     run_lint_phase(
         3,
         phase_count,
-        "OpenAPI 与 operation 绑定",
+        "OpenAPI and operation bindings",
         [
             ("openapi_component_order", lambda: check_openapi_schema_component_order(lint)),
             ("operation_surfaces", lambda: check_operation_surfaces(lint, known)),
@@ -658,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
     run_lint_phase(
         4,
         phase_count,
-        "Fixtures、样例与向量",
+        "Fixtures, examples, and vectors",
         [
             ("account_data_keys", lambda: check_account_data_key_registry(lint, known)),
             ("crypto_suite_kats", lambda: check_cryptographic_suite_kat_bindings(lint)),
@@ -801,7 +776,7 @@ def main(argv: list[str] | None = None) -> int:
     run_lint_phase(
         5,
         phase_count,
-        "正文引用与结构化命名",
+        "Prose references and structured naming",
         [
             ("text_targets", lambda: check_text_reference_targets(lint)),
             (
@@ -860,6 +835,10 @@ def main(argv: list[str] | None = None) -> int:
                 lambda: check_full_markdown_example_index_resolves(lint),
             ),
             ("naming_predicates", lambda: check_naming_predicates(lint)),
+            (
+                "evidence_material_annotations",
+                lambda: check_evidence_material_annotations(lint),
+            ),
             ("naming_rule_coverage", lambda: check_naming_rule_coverage_matrix(lint)),
             ("identifier_categories", lambda: check_identifier_value_categories(lint)),
             ("openapi_property_case", lambda: check_openapi_wire_property_name_case(lint)),
@@ -911,7 +890,7 @@ def main(argv: list[str] | None = None) -> int:
     run_lint_phase(
         6,
         phase_count,
-        "错误、字段顺序与安全边界",
+        "Error codes, field order, and security boundaries",
         [
             ("error_uniqueness", lambda: check_error_code_registry_uniqueness(lint)),
             ("error_mapping", lambda: check_operations_error_mapping_closure(lint)),

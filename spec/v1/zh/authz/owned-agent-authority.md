@@ -24,7 +24,7 @@ controller 自身 **MUST NOT** 是 canonical provisioning 所证明的 Agent；�
 | `controller_join_event_id` | yes | `EventId` | exact current join generation | 主人 membership binding。 |
 | `agent_join_event_id` | yes | `EventId` | exact current Agent join | subject 的 membership incarnation。 |
 
-治理 Station **MUST** 验证 accepted provisioning/accountability、独立 Agent 身份、当前 ownership、两个 exact join 与 `agent_controller_binding`；Agent join 的 controller 与 generation **MUST** 逐字匹配 ref。未知、terminal、错账号／Station／Realm／scope **MUST** fail closed。此来源不直接引用主人某条 grant，允许在原确认范围内使用主人当前等效合法来源；accepted ownership material 与 current lifecycle 的取材沿用 [Agent runtime evidence](../identity/key-management.md) 已登记的闭包。独立归属站与治理站之间按 §5.1 分工核验，未登记或不可验证时 **MUST NOT** 放行。
+治理 Station **MUST** 验证 accepted provisioning/accountability、独立 Agent 身份、当前 ownership、两个 exact join 与 `agent_controller_binding`；Agent join 的 controller 与 generation **MUST** 逐字匹配 ref。未知、terminal、错账号／Station／Realm／scope **MUST** fail closed。此来源不直接引用主人某条 grant，允许在原确认范围内使用主人当前等效合法来源；accepted ownership material 与 current lifecycle 的取材沿用 [Agent runtime evidence](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative) 已登记的闭包。独立归属站与治理站之间按 §5.1 分工核验，未登记或不可验证时 **MUST NOT** 放行。
 
 ref 是签名覆盖的 immutable 意图，**MUST NOT** 带 producer-selected revision、digest 或 Commit snapshot。grant.id 仍由 Event ID 重类型派生；唯一签名仍为主人 Event envelope proof。reducer 对该来源派生 `authority_depth=1`、`authority_root_ref=该 owned_agent ref`，后者是自有执行根而非 Realm authority-root，**MUST NOT** 被用来取得 root controller 资格。grant **MUST** 显式带普通 `authority_control`，`max_authority_depth=0` 且 `authority_regrant_allowed=false`；任何下游 `kind="grant"` ref 引用它都 **MUST** 拒绝。普通 grant 的不可转授与 root-transfer 语义不变。
 

@@ -31,7 +31,7 @@ updated: 2026-09-20
 
 ## 2. Namespace key 与不透明寻址（normative）
 
-需要从私有对象引用、集合名、搜索索引 shard 或其它敏感输入派生 account-data key 片段时，producer MUST 使用同一 principal 的 `account_data_namespace_key`。该密钥属于 client-local `secret_storage/account_data_namespace/v1` 子域，并按 [`../identity/key-management.md` §7.1 / §7.10](../identity/key-management.md) 进入备份与轮换；server、Directory、Search 与 relay MUST NOT 获得。
+需要从私有对象引用、集合名、搜索索引 shard 或其它敏感输入派生 account-data key 片段时，producer MUST 使用同一 principal 的 `account_data_namespace_key`。该密钥属于 client-local `secret_storage/account_data_namespace/v1` 子域，并按 [`../identity/key-backup.md` §1.1 / §1.10](../identity/key-backup.md#11-备份内容) 进入备份与轮换；server、Directory、Search 与 relay MUST NOT 获得。
 
 标准 primitive：
 

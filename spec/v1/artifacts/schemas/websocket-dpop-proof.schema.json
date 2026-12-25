@@ -128,7 +128,20 @@
           "pattern": "^[A-Za-z0-9_-]{22,128}$"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "RFC 9449 OAuth 2.0 Demonstrating Proof of Possession (DPoP) Section 4.2",
+        "anchor": "https://www.rfc-editor.org/rfc/rfc9449#section-4.2",
+        "external_properties": [
+          "jti",
+          "htm",
+          "htu",
+          "iat",
+          "ath",
+          "nonce"
+        ],
+        "reason": "RFC 9449 DPoP proof JWT claim names are retained verbatim."
+      }
     }
   }
 }

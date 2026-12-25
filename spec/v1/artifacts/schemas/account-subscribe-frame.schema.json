@@ -465,7 +465,8 @@
           "$ref": "#/$defs/event_container"
         },
         "summary": {
-          "$ref": "#/$defs/realm_summary"
+          "$ref": "#/$defs/realm_summary",
+          "x-arkret-member-role": "aggregate_summary"
         },
         "member_roster": {
           "$ref": "#/$defs/member_roster"
@@ -586,7 +587,18 @@
             ]
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "streams",
+        "companion_fields": [
+          "streams_limited"
+        ],
+        "pagination_mode": "inline_bounded_window",
+        "handle_purpose": "Report inline truncation of an embedded projection slice without issuing a standalone continuation token.",
+        "frozen_scope": "Enclosing parent sync frame or batch resolution response cut.",
+        "ack_mechanism": "none_stateless_projection_window",
+        "failure_recovery_action": "fetch_dedicated_paginated_endpoint_or_narrow_filter"
+      }
     },
     "state_at_window_start": {
       "type": "object",
@@ -754,7 +766,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "members",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "member_roster_entry": {
       "type": "object",
@@ -876,7 +900,18 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "handle_claims",
+        "companion_fields": [
+          "handle_claims_limited"
+        ],
+        "pagination_mode": "inline_bounded_window",
+        "handle_purpose": "Report inline truncation of an embedded projection slice without issuing a standalone continuation token.",
+        "frozen_scope": "Enclosing parent sync frame or batch resolution response cut.",
+        "ack_mechanism": "none_stateless_projection_window",
+        "failure_recovery_action": "fetch_dedicated_paginated_endpoint_or_narrow_filter"
+      }
     },
     "data_or_control_payload_present": {
       "anyOf": [
@@ -1110,6 +1145,15 @@
             "reason_code": {
               "const": "revision_stale"
             }
+          },
+          "x-arkret-external-literal-object": {
+            "specification": "RFC 9457 Problem Details for HTTP APIs",
+            "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+            "external_properties": [
+              "type",
+              "status"
+            ],
+            "reason": "RFC 9457 Problem Details type and status members are external; Arkret recovery extension fields retain local ownership."
           }
         }
       ]
@@ -1215,7 +1259,19 @@
           }
         }
       ],
-      "description": "Frozen visible page. has_more is true exactly when next_cursor is present. A nonterminal page must be nonempty."
+      "description": "Frozen visible page. has_more is true exactly when next_cursor is present. A nonterminal page must be nonempty.",
+      "x-arkret-pagination": {
+        "collection_field": "realms",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "realm_list_removal": {
       "type": "object",

@@ -152,7 +152,7 @@ did:webvh:<scid>:<host-and-path>
 | 场景 | 默认 / 推荐 DID method | 说明 |
 | --- | --- | --- |
 | human principal | `did:webvh`（唯一、default/MTI） | 只有 `did:webvh:1.0` 声明 `registration_anchor_kind=webvh_registration`；`did:key` 与 `did:web` 均不进入 human 注册。额外 relocation/history/DID-root 能力按 adapter 属性分别启用。 |
-| 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。运行端签名方法仅以此 DID 为身份基址，片段和公钥按[运行端授权](./key-management.md)核验，不属于出生锚自证方法。 |
+| 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。运行端签名方法仅以此 DID 为身份基址，片段和公钥按[运行端授权](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)核验，不属于出生锚自证方法。 |
 | 组织 DID | `did:webvh` | v1 core MUST-support；治理 / 合规部署强制可验证 history chain。 |
 | Station 服务 DID | 仅 `did:webvh:1.0` | `ak.profile.station.v1` 的注册、接纳及历史授权核验必须满足 `role_requirements.station`，禁止降级为无历史的 `did:web`。服务身份托管方与冻结证据保管方须在各自证据保留期内保存从创世到目标版本的连续 `did.jsonl` 与全部适用的 `did-witness.json`。轮钥后仍按原时点验证；仅有当前文档、历史链断裂或缺必要见证均不得认定历史授权。 |
 | 其他 Service DID（仅限角色合同允许的方法） | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险或外部互通服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
@@ -479,7 +479,7 @@ verification 侧反向执行——「把 log entry 当作字符串，把从 DID 
 - Resolver / Sync / Federation 服务 MAY 在不同 `trust_domain` 之间互联，但跨域 federation transaction MUST 通过 `Source-Trust-Domain` / `Destination-Trust-Domain` header 显式声明 source / destination `trust_domain`，并把两者纳入 HTTP Message Signature transcript；receiver MUST 按本 deployment 的 trust policy 决定是否接受。
 - `trust_domain` 不替代 `service_id`、`realm_id`、`principal_id` 等其它绑定；它只关闭"完全相同的 proof bytes 被搬到另一 deployment 重放"这一面。
 
-详见 [`../crypto-media/device-lifecycle.md` §14.1](../crypto-media/device-lifecycle.md) 的 reset proof transcript 与 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中 `cross_domain_replay_rejected` 条目。
+详见 [`../crypto-media/device-trust-and-recovery.md` §5.1](../crypto-media/device-trust-and-recovery.md#51-device-lifecycle-与-trust-正交状态) 的 reset proof transcript 与 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中 `cross_domain_replay_rejected` 条目。
 
 ### 3.7 服务身份自举（Service Identity Bootstrap）
 

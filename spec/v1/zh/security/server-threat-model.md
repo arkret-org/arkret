@@ -84,7 +84,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 
 19. **加密状态回退与伪造（MLS Epoch Abuse）**
     通过 epoch 回退、非法 commit 顺序、已移除成员持有先前密钥继续参与解密相关流程。
-    **Last-resort KeyPackage 残余暴露**：复用 init/encryption key 会削弱 Welcome 阶段前向保密；私钥在轮换前泄露可解开此前由该包封装的 Welcome。边界与缓解以 [`crypto-media/encryption-and-audit.md` §2.6.2](../crypto-media/encryption-and-audit.md) 为权威：强制轮换、上线后对相关 group self-update、[设备生命周期 §9](../crypto-media/device-lifecycle.md) 限制原始寿命 ≤ 2,592,000 秒，且 high-security / sovereign profile 禁用。
+    **Last-resort KeyPackage 残余暴露**：复用 init/encryption key 会削弱 Welcome 阶段前向保密；私钥在轮换前泄露可解开此前由该包封装的 Welcome。边界与缓解以 [`crypto-media/encryption-and-audit.md` §2.6.2](../crypto-media/encryption-and-audit.md) 为权威：强制轮换、上线后对相关 group self-update、[`mls-keypackage-claim.md` §1](../crypto-media/mls-keypackage-claim.md#1-mls-keypackage-claim-api) 限制原始寿命 ≤ 2,592,000 秒，且 high-security / sovereign profile 禁用。
 
 20. **推送网关与通知元数据滥用（Push/Gateway Abuse）**
     攻击者利用未鉴权的 gateway 注册、metadata 推送接口、超频或伪造事件触发隐私侧信道或 DoS。
@@ -125,7 +125,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 
 ### 2.1a 需 profile 才能缓解的攻击项（base v1 不直接防御）
 
-**用户端点残余风险。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)以预期完整账号可信、客户端与相关私钥未失陷且用户未误批为前提。自主保管 self_custodial 下不接受 H/G 单独或联合造设备、替换公钥、伪造用户签名或 Agent 越权。enterprise_custodial 下预授权企业服务可能重建账号并取得未来发言权，必须显式展示托管与重锚；重锚本身不提供旧历史解密能力。接受拒服及延迟；首次接触、离线期间可能看不到最新撤权、策略或分叉，单站时间无法排除回填。已知冲突冻结，收到可信撤权立即阻断新使用并推进 MLS 移除与换钥，已泄露明文不能追回。仅在没有后续续签时子证书期限才约束该条路径。锚点无 90 天上限，失陷须按旧策略换代。全部恢复条件丧失可能永久失去身份及备份，事先提示，不允许密码重置绕过。
+**用户端点残余风险。** [用户锚定端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)以预期完整账号可信、客户端与相关私钥未失陷且用户未误批为前提。自主保管 self_custodial 下不接受 H/G 单独或联合造设备、替换公钥、伪造用户签名或 Agent 越权。enterprise_custodial 下预授权企业服务可能重建账号并取得未来发言权，必须显式展示托管与重锚；重锚本身不提供旧历史解密能力。接受拒服及延迟；首次接触、离线期间可能看不到最新撤权、策略或分叉，单站时间无法排除回填。已知冲突冻结，收到可信撤权立即阻断新使用并推进 MLS 移除与换钥，已泄露明文不能追回。仅在没有后续续签时子证书期限才约束该条路径。锚点无 90 天上限，失陷须按旧策略换代。全部恢复条件丧失可能永久失去身份及备份，事先提示，不允许密码重置绕过。
 
 §2.1 中以 *conditional* 标注的条目不属于 base v1 可直接防御范围，只有在显式声明对应 hardening profile 时才能缓解。本节是 conditional 项的索引，缓解手段与 normative 约束（含「未声明 profile 时 MUST NOT 把 E2EE 误表述为隐藏 federation traffic metadata」）以被索引条目正文为权威，不在此重述：
 

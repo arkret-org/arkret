@@ -86,7 +86,22 @@
           "$ref": "#/$defs/account_device_event_authorization"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     }
+  },
+  "x-arkret-evidence": {
+    "kind": "polymorphic_container",
+    "material_families": [
+      "proof",
+      "attestation",
+      "transcript"
+    ]
   }
 }

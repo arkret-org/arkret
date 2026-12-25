@@ -712,10 +712,12 @@
             "$ref": "./applet-package.schema.json#/$defs/external_protocol"
           },
           "external_instance_id": {
-            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+            "x-arkret-identifier-category": "external_system_identifier"
           },
           "external_location_id": {
-            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+            "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+            "x-arkret-identifier-category": "external_system_identifier"
           },
           "strand_id": {
             "$ref": "./event-payload.schema.json#/$defs/strand_id"

@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/tools/core-interop-evidence.schema.json",
+  "title": "Arkret Tier 0 Core Interoperability Evidence",
+  "description": "Closed Draft 2020-12 contract for spec/v1/artifacts/reports/core-interop-evidence.json required by release-readiness.md section 5.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "certification_tier",
+    "specification_revision",
+    "contract_digest",
+    "generated_at",
+    "runner",
+    "implementations"
+  ],
+  "dependentRequired": {
+    "issuer": [
+      "proof"
+    ],
+    "proof": [
+      "issuer"
+    ]
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "certification_tier": {
+      "const": "tier_0_core_interop"
+    },
+    "specification_revision": {
+      "type": "string",
+      "pattern": "^(?!0{40}$)[0-9a-f]{40}$"
+    },
+    "contract_digest": {
+      "$ref": "#/$defs/non_zero_sha256_digest"
+    },
+    "generated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "runner_artifact_digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner_artifact_digest": {
+          "$ref": "#/$defs/non_zero_sha256_digest"
+        }
+      }
+    },
+    "implementations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/implementation_interop_report"
+      }
+    },
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "verification_method"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_method": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_method",
+        "signature"
+      ],
+      "properties": {
+        "verification_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "non_zero_sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:(?!0{64}$)[0-9a-f]{64}$"
+    },
+    "tier_0_suite_name": {
+      "type": "string",
+      "enum": [
+        "core_event_store",
+        "sync",
+        "state",
+        "capability",
+        "security_negative"
+      ]
+    },
+    "suite_execution_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "verdict",
+        "executed_cases",
+        "passed_cases",
+        "failed_cases",
+        "transcript_digest"
+      ],
+      "properties": {
+        "suite": {
+          "$ref": "#/$defs/tier_0_suite_name"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "executed_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transcript_digest": {
+          "$ref": "#/$defs/non_zero_sha256_digest"
+        }
+      }
+    },
+    "implementation_interop_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementation_id",
+        "artifact_digest",
+        "client_session_authentication",
+        "runner_result",
+        "passed_suites"
+      ],
+      "properties": {
+        "implementation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/non_zero_sha256_digest"
+        },
+        "service_describe_digest": {
+          "$ref": "#/$defs/non_zero_sha256_digest"
+        },
+        "client_session_authentication": {
+          "const": "rfc9449_dpop"
+        },
+        "claimed_tier_0_profiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^ak\\.profile\\.[a-z0-9][a-z0-9_.-]*\\.v1$"
+          }
+        },
+        "runner_result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "passed_suites": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/tier_0_suite_name"
+          }
+        },
+        "suite_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/suite_execution_report"
+          }
+        }
+      }
+    }
+  }
+}

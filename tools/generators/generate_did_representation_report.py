@@ -131,7 +131,7 @@ def build_report() -> dict[str, Any]:
                             )
                         visit(schema, property_pointer)
                 for key, child in value.items():
-                    if key != "properties":
+                    if key != "properties" and not str(key).startswith("x-arkret-"):
                         visit(child, f"{pointer}/{_escape(key)}")
             elif isinstance(value, list):
                 for index, child in enumerate(value):

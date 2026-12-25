@@ -1,0 +1,880 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/tools/meta-schemas/operations-and-errors-registries.schema.json",
+  "title": "Arkret Operations, Error Codes, and Manifest Meta-Schemas",
+  "description": "Closed Draft 2020-12 meta-schemas for registry manifest, error codes, operation error mappings, and service kinds.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/registry_manifest"
+    },
+    {
+      "$ref": "#/$defs/error_code_registry"
+    },
+    {
+      "$ref": "#/$defs/operations_error_mapping"
+    },
+    {
+      "$ref": "#/$defs/service_kind_registry"
+    }
+  ],
+  "$defs": {
+    "registry_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value_set_evolution_note",
+        "registries"
+      ],
+      "properties": {
+        "value_set_evolution_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "file",
+              "kind",
+              "source_role",
+              "description"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_role": {
+                "type": "string",
+                "enum": [
+                  "canonical",
+                  "generated"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value_set_evolution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "generated_from": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "error_code_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codes",
+        "reason_codes",
+        "vocabulary"
+      ],
+      "properties": {
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "http_status",
+              "scope",
+              "description",
+              "type_uri",
+              "title",
+              "status",
+              "default_recovery_class"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "http_status": {
+                "type": "integer",
+                "minimum": 400,
+                "maximum": 599
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type_uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active"
+                ]
+              },
+              "default_recovery_class": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "applies_to",
+              "description",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "applies_to": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "reserved"
+                ]
+              },
+              "problem_code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "response_status": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "default_recovery_class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "activation_condition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "producer_contract": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "parent_code",
+                  "operation_ids",
+                  "condition",
+                  "disclosure_gate"
+                ],
+                "properties": {
+                  "parent_code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "operation_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "condition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "disclosure_gate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "producer_kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "result": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "http_status_by_context": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "vocabulary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "description",
+            "word_order",
+            "predicates",
+            "forbidden_forms"
+          ],
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "word_order": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "default",
+                "rationale",
+                "registered_prefix_form",
+                "subjectless_generic_codes"
+              ],
+              "properties": {
+                "default": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "registered_prefix_form": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "form",
+                    "rationale"
+                  ],
+                  "properties": {
+                    "form": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rationale": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "subjectless_generic_codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "predicates": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "denied",
+                "unauthorized",
+                "invalid",
+                "missing",
+                "unknown",
+                "stale",
+                "exhausted",
+                "exceeded",
+                "unsupported"
+              ],
+              "properties": {
+                "denied": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unauthorized": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "invalid": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "missing": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unknown": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "exhausted": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "exceeded": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unsupported": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "forbidden_forms": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bad_*",
+                "*_rejected",
+                "*_not_authorized",
+                "*_not_permitted",
+                "invalid_* / missing_* / stale_* / unknown_*"
+              ],
+              "properties": {
+                "bad_*": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "*_rejected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "*_not_authorized": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "*_not_permitted": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "invalid_* / missing_* / stale_* / unknown_*": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations_error_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "rules",
+        "websocket_open_errors",
+        "pre_dispatch_route_errors",
+        "pre_dispatch_body_errors",
+        "operations",
+        "cross_links",
+        "http_projection",
+        "error_outcomes"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "universal_codes",
+            "operation_specific",
+            "endpoint_aliases",
+            "operation_coverage",
+            "problem_projection"
+          ],
+          "properties": {
+            "universal_codes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operation_specific": {
+              "type": "string",
+              "minLength": 1
+            },
+            "endpoint_aliases": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operation_coverage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "problem_projection": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "websocket_open_errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pre_dispatch_route_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "predicate",
+              "producer_stage",
+              "http_status",
+              "code",
+              "problem_content_type",
+              "side_effects"
+            ],
+            "properties": {
+              "predicate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "producer_stage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "http_status": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "problem_content_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side_effects": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allow_header": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "pre_dispatch_body_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "predicate",
+              "producer_stage",
+              "http_status",
+              "code",
+              "problem_content_type",
+              "side_effects"
+            ],
+            "properties": {
+              "predicate": {
+                "type": "string",
+                "minLength": 1
+              },
+              "producer_stage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "http_status": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "problem_content_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side_effects": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operation",
+              "http_alias",
+              "operation_specific"
+            ],
+            "properties": {
+              "operation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "http_alias": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation_specific": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "codes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "cross_links": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service_http_binding",
+            "error_code_registry",
+            "operation_registry"
+          ],
+          "properties": {
+            "service_http_binding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error_code_registry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operation_registry": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "http_projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_bindings",
+            "protected_bindings",
+            "session_grant_bindings",
+            "json_request_body",
+            "account_issuance",
+            "issuance_operations",
+            "query_parameters",
+            "parameterized_bindings",
+            "mutating_bindings",
+            "protocol_negotiation_bindings"
+          ],
+          "properties": {
+            "all_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "protected_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "session_grant_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "json_request_body": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "account_issuance": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "issuance_operations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "query_parameters": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "parameterized_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mutating_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "protocol_negotiation_bindings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "error_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operation",
+              "auth_branch",
+              "client_selected_auth_mode",
+              "status_context",
+              "error_code",
+              "reason_code",
+              "visible_discriminator_fields",
+              "request_inputs",
+              "response_required",
+              "response_schema_ref",
+              "max_automatic_resubmissions",
+              "recovery_class"
+            ],
+            "properties": {
+              "operation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "auth_branch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "client_selected_auth_mode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status_context": {
+                "type": "string",
+                "minLength": 1
+              },
+              "error_code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "visible_discriminator_fields": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "response.current_entry.present": {
+                    "type": "boolean"
+                  },
+                  "request.kind": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "request_inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "response_required": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "response_schema_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "max_automatic_resubmissions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "recovery_class": {
+                "type": "string",
+                "minLength": 1
+              },
+              "internal_condition": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "service_kind_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "registry_rules",
+        "contexts",
+        "service_kinds"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description",
+              "consumers"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "consumers": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "service_kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "canonical_id",
+              "status",
+              "valid_in",
+              "description"
+            ],
+            "properties": {
+              "canonical_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active"
+                ]
+              },
+              "valid_in": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

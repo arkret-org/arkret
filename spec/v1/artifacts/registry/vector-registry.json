@@ -104,7 +104,7 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/account-status-issuer-ledger-fixture.json",
         "spec/v1/zh/identity/account-lifecycle.md",
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/agent-key-lifecycle.md"
       ]
     },
     {
@@ -190,7 +190,7 @@
       ],
       "description": "Historical Agent materialization freezes original state and tagged acceptance: complete agent_authority_state is required in every verification mode, same selector and acceptance replay returns the original root, conflicting acceptance/root never overwrites it, and complete historical method evidence is evaluated at original proof times independent of verifier-now expiry.",
       "source_refs": [
-        "spec/v1/zh/identity/key-management.md",
+        "spec/v1/zh/identity/agent-key-lifecycle.md",
         "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
       ]
     },
@@ -247,7 +247,7 @@
       "description": "Agent MLS KeyPackages bind exclusively to the current accepted ak.agent.key.authorize Event and its runtime signing key, never to a controller delegated-device authorization; stale, mixed, cross-principal, revoked, superseded, expired, or key-mismatched bindings fail closed.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-mls-keypackage-authorization-fixture.json",
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/agent-key-lifecycle.md"
       ]
     },
     {
@@ -384,7 +384,7 @@
       "description": "Target-bound runtime key claim, signed control revision, exact retry, paused replacement, issuer qualification and Runtime-self evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/agent-key-lifecycle.md"
       ]
     },
     {
@@ -433,7 +433,7 @@
       ],
       "description": "Executes portable Agent authority state evidence: genesis lifecycle omits accepted_status_event and reuses top-level pcr_genesis_event, pause/resume/deactivate require accepted_status_event while retaining pcr_genesis_event, witnesses reference commit_id in contiguous commits without embedded commit or commit_lineages, authority_bundle carries only {realm_id, signer_histories}, and tamper/duplicate cases fail closed.",
       "source_refs": [
-        "spec/v1/zh/identity/key-management.md",
+        "spec/v1/zh/identity/agent-key-lifecycle.md",
         "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
       ]
     },
@@ -448,7 +448,7 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json",
         "spec/v1/zh/conformance/conformance-profiles.md",
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/agent-key-lifecycle.md"
       ]
     },
     {
@@ -487,7 +487,7 @@
       "description": "Canonical exact managed Device scope/action pairs reject cross-entry expansion, inherited scopes, unregistered actions, duplicates and noncanonical order.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/applet-device-scope-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -1600,7 +1600,7 @@
       "description": "Independent holder comparison and original-approver introduction over an established encrypted Direct. The four signatures are primitive transcripts with synthetic accepted coordinates, not a live multi-station admission test.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-trust-and-recovery.md"
       ]
     },
     {
@@ -1737,7 +1737,7 @@
       "description": "KeyPackage upload, entry upload, minimal consume command, consume service receipt, and revoke signatures use byte-exact domain-separated typed JCS transcripts. Consume authority and all owner/KeyPackage/Welcome/service coordinates have one carrier in recipient_durable_receipt; wrapper mirrors and non-canonical selectors fail closed.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/keypackage-write-transcript-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/mls-keypackage-claim.md"
       ]
     },
     {
@@ -1774,7 +1774,7 @@
       "description": "A complete account_device evidence object contains the exact signed device projection and full method-native Service resolution, and its signer_evidence_id hashes the complete canonical object. Wrong Station, historical assertion method, device, authorization window, ref or missing accepted authorization Commit blocks a usable row and cannot be accepted as authority_forward producer_device_evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md",
+        "spec/v1/zh/crypto-media/device-key-directory.md",
         "spec/v1/artifacts/schemas/account-device-signer-evidence.schema.json"
       ]
     },
@@ -1788,7 +1788,7 @@
       "description": "A failed or unverifiable cross-Station fetch surfaces as device_directory_unavailable and is never rendered as an omitted row, an empty device list, an expired cache hit or an extended attestation validity window.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -1801,7 +1801,7 @@
       "description": "Cross-Station device directory reads collapse absent, invisible, unrelated, revoked, fenced and policy-denied targets into one indistinguishable outcome, authorize by relationship and purpose rather than by caller assertion, and decide transport authentication before any target read.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -2683,7 +2683,7 @@
       "description": "Policy continuity, method opt-in, revision rollback and quorum. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -2696,7 +2696,7 @@
       "description": "Delegation, parent fence, canonical signature inputs and two-hop limit. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -2776,7 +2776,7 @@
       "description": "A real Account Device producer (Human or accepted Applet-managed) has one resolution rule for every Event kind, with no Control/Data split. A same-Station governance Station resolves the exact AccountId, device, key, authorization instance, generation and status from its local PCR at the acceptance cut and carries no evidence; a cross-Station authority_forward is accepted only with producer_device_evidence freshly signed by the producer's account Station. Revoked, fenced, not-yet-valid or expired authorization, fragment/key mismatch, source Station mismatch, attestation signed by another Station key, expired evidence, Service history lacking the method at attested_at, evidence carried for an Agent or Service producer, and an Account Device producer without evidence are rejected with the registered active codes and zero writes; an exact replay after evidence expiry returns the original outcome. Role comes only from accepted PCR purpose and original native authorization, with managed provision/controller-origin/generation/resolution/window and each original scope/action pair independently checked. Governor business authority remains independent; missing provenance, pair splicing, label/fact fallback or directory disclosure expansion is rejected.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md",
+        "spec/v1/zh/crypto-media/device-key-directory.md",
         "spec/v1/zh/sync/federation.md"
       ]
     },
@@ -2790,7 +2790,7 @@
       "description": "Reject substitution, time regression and known revocation fence. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -3146,7 +3146,7 @@
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Recovery policy separates roles inline: every recovery-proof signing entry carries its own backup_hpke entry with a policy-unique key_agreement_ref, proof verification uses only the signing entry, and dangling or duplicate refs, revoked or expired entries, reused signing/HPKE material, suite mismatch and DID-document-only declarations are all rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/key-backup.md"
       ]
     },
     {
@@ -3340,7 +3340,7 @@
       "description": "Active-series tail deletion accepts exactly the three high-risk authority proof branches (recovery_unlock / device_quorum / trusted_recovery_service) over the canonical delete-intent transcript bound to a server-issued single-use challenge. recovery_unlock MUST bind the exact verified session and its frozen accepted policy; trusted_recovery_service MUST reference an unconsumed session established by recovery_unlock or device_quorum and is never a factor by itself. Ordinary current-device proof on an active tail, non-tail single deletion, deduplicated quorum below policy k, expired or consumed recovery session, replayed or expired challenge, and any tampered transcript field (backup_id / reason / audience / nonce) MUST all be rejected; a byte-identical retry returns the stored terminal outcome without re-admitting the consumed challenge.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/key-backup-hardening-fixture.json",
-        "spec/v1/zh/identity/key-management.md"
+        "spec/v1/zh/identity/key-backup.md"
       ]
     },
     {
@@ -3887,7 +3887,7 @@
       "description": "Bind actor, endpoint kind, bundle and leaf key across five leaf entry points. Executable model in tools/tests/contracts/test_endpoint_auth.py; does not certify a live deployment.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-key-directory.md"
       ]
     },
     {
@@ -5551,7 +5551,7 @@
       "description": "DeviceMessage send: one target with a missing, expired, pre-sent_at or over-TTL expires_at fails the whole mixed batch with top-level param_invalid and enqueues nothing; an exact device_message_id plus canonical intent retry after expiry returns the original result; unknown and revoked recipients yield indistinguishable unknown_devices rows without a reason member.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
-        "spec/v1/zh/crypto-media/device-lifecycle.md"
+        "spec/v1/zh/crypto-media/device-trust-and-recovery.md"
       ]
     },
     {

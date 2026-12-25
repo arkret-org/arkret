@@ -3,12 +3,12 @@
   "$comment": "Bindings between a normative prose field table and the schema object it documents. check_prose_field_tables requires the table rows and the schema properties to carry the same names in the same order, and requires every field name mentioned in the object own descriptions to be either declared by that object or listed in external_field_mentions.",
   "bindings": [
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/mls-keypackage-claim.md",
       "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
       "external_field_mentions": []
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/device-trust-and-recovery.md",
       "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
       "external_field_mentions": []
     },
@@ -280,7 +280,7 @@
       "materialized_id": true
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/device-key-directory.md",
       "schema_ref": "keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "external_field_mentions": [
         "realm_id",
@@ -288,11 +288,11 @@
       ]
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/device-key-directory.md",
       "schema_ref": "keys-operations.schema.json#/$defs/keys_query_request_body"
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/device-trust-and-recovery.md",
       "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesSendResponseBody",
       "external_field_mentions": [
         "expires_at"
@@ -321,11 +321,11 @@
       "schema_ref": "capability-grant.schema.json#/$defs/owned_agent_authority_ref"
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/device-trust-and-recovery.md",
       "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesAcknowledgementResponseBody"
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "document": "spec/v1/zh/crypto-media/mls-keypackage-claim.md",
       "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
       "external_field_mentions": [
         "keypackage_claim_id"
@@ -551,8 +551,8 @@
       "purpose": "Cross-object vocabulary or value comparison: `state` | 语义 | 合法后继 | 终态?"
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
-      "heading": "### 9.1 KeyPackage 状态机（normative）",
+      "document": "spec/v1/zh/crypto-media/mls-keypackage-claim.md",
+      "heading": "### 1.1 KeyPackage 状态机（normative）",
       "terms": [
         "published",
         "claimed",
@@ -562,8 +562,8 @@
       "purpose": "Cross-object vocabulary or value comparison: 状态 | 语义 | 合法后继 | 终态?"
     },
     {
-      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
-      "heading": "### 10.1 Verification checkpoint（normative）",
+      "document": "spec/v1/zh/crypto-media/device-trust-and-recovery.md",
+      "heading": "### 2.1 Verification checkpoint（normative）",
       "terms": [
         "genesis",
         "pairing_code",

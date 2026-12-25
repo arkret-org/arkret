@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/endpoint-auth-bundle.schema.json",
   "title": "User-anchored endpoint authorization",
-  "description": "Portable public authorization only. See device-lifecycle section 8.2 for required dynamic, identity and proof checks.",
+  "description": "Portable public authorization only. See device-key-directory section 1.2 for required dynamic, identity and proof checks.",
   "$ref": "#/$defs/endpoint_auth_bundle",
   "$defs": {
     "human_device": {
@@ -341,7 +341,8 @@
           "items": {
             "$ref": "#/$defs/endpoint_capability_certificate"
           },
-          "maxItems": 2
+          "maxItems": 2,
+          "x-arkret-collection-role": "ordered_path"
         },
         "signature": {
           "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"

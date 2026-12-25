@@ -433,7 +433,16 @@
           "minLength": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "W3C WebRTC 1.0 RTCSessionDescriptionInit",
+        "anchor": "https://www.w3.org/TR/webrtc/#rtcsessiondescription-class",
+        "external_properties": [
+          "type",
+          "sdp"
+        ],
+        "reason": "W3C WebRTC RTCSessionDescriptionInit offer members type and sdp are retained verbatim."
+      }
     },
     "call_signal_answer": {
       "type": "object",
@@ -450,7 +459,16 @@
           "minLength": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "W3C WebRTC 1.0 RTCSessionDescriptionInit",
+        "anchor": "https://www.w3.org/TR/webrtc/#rtcsessiondescription-class",
+        "external_properties": [
+          "type",
+          "sdp"
+        ],
+        "reason": "W3C WebRTC RTCSessionDescriptionInit answer members type and sdp are retained verbatim."
+      }
     },
     "call_signal_media_selection": {
       "type": "object",
@@ -483,7 +501,8 @@
         "source_id": {
           "type": "string",
           "minLength": 1,
-          "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+          "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "audio_enabled": {
           "type": "boolean"

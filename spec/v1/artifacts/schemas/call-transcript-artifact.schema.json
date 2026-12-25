@@ -173,7 +173,8 @@
                   "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
                 },
                 "epoch_id": {
-                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+                  "x-arkret-identifier-category": "external_system_identifier"
                 },
                 "recording_id": {
                   "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"

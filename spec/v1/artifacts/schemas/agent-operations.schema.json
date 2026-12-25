@@ -133,7 +133,7 @@
     },
     "agent_status": {
       "type": "string",
-      "description": "Controller lifecycle intent axis. Closed enum; only the controller's pause / resume / deactivate lifecycle events change it. Pairing and key facts are reflected through the generic readiness axis and open-handle fields, never through a fourth generic state axis (key-management.md Â§3.6.1).",
+      "description": "Controller lifecycle intent axis. Closed enum; only the controller's pause / resume / deactivate lifecycle events change it. Pairing and key facts are reflected through the generic readiness axis and open-handle fields, never through a fourth generic state axis (agent-key-lifecycle.md §1.1).",
       "enum": [
         "active",
         "paused",
@@ -251,7 +251,8 @@
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
         "slug": {
-          "$ref": "#/$defs/agent_slug"
+          "$ref": "#/$defs/agent_slug",
+          "x-arkret-slug-entity": "agent"
         },
         "avatar_blob_ref": {
           "$ref": "#/$defs/blob_ref"
@@ -385,7 +386,14 @@
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/agent_signer_evidence"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "agent_key_authorization_state": {
       "type": "object",
@@ -453,10 +461,11 @@
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Agent PCR realm id the controller derived as retype(event_id) of the Agent PCR ak.realm.create envelope it froze locally, and signed into provision_event. A service MUST NOT choose it; commit MUST reject any value that differs from the provision payload byte for byte. It is distinct from the controller PCR that carries provision_event. This transport field is not inside any digest preimage; the ordering the controller MUST follow is key-management.md 3.6.3 and the named encoding.md Â§3.1 exemption on the payload field."
+          "description": "Agent PCR realm id the controller derived as retype(event_id) of the Agent PCR ak.realm.create envelope it froze locally, and signed into provision_event. A service MUST NOT choose it; commit MUST reject any value that differs from the provision payload byte for byte. It is distinct from the controller PCR that carries provision_event. This transport field is not inside any digest preimage; the ordering the controller MUST follow is agent-key-lifecycle.md 1.3 and the named encoding.md Â§3.1 exemption on the payload field."
         },
         "slug": {
-          "$ref": "#/$defs/agent_slug"
+          "$ref": "#/$defs/agent_slug",
+          "x-arkret-slug-entity": "agent"
         },
         "requested_scope": {
           "$ref": "#/$defs/agent_key_scope",
@@ -585,7 +594,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "agents",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "agent_view": {
       "type": "object",
@@ -758,7 +779,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "sidecars",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "agent_participation": {
       "$ref": "./principal-operations.schema.json#/$defs/participation_bits"
@@ -900,7 +933,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "participation_entries",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Authenticated holder, session chain, agent_id and frozen participation cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "agent_runtime_claim_public_key": {
       "description": "Raw runtime claim public key. The controller assigns the verification method during authorization.",
@@ -1366,7 +1411,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "requests",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Paginate the frozen pending/recent Agent action request snapshot while echoing identical subscribe_after_cursor on every page.",
+        "frozen_scope": "Authenticated controller account private workflow cut frozen on the first page.",
+        "ack_mechanism": "none_read_only_projection_merged_with_account_subscribe_from_subscribe_after_cursor",
+        "failure_recovery_action": "restart_snapshot_and_subscription"
+      }
     },
     "sidecar_current_permission": {
       "type": "object",

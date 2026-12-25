@@ -142,7 +142,7 @@ reconciliation 重算的是服务端 phase、合法目标与所需材料，不�
 
 持有尚未到原始 `expires_at` 且未撤销的 handoff 的客户端 MUST 通过 `ak.gate.account.read.onboarding.v1` 取得封闭的 `AccountOnboardingState`。当 `binding.state == "bound"` 时，响应 MUST 携带空委托世代前缀 `current_endpoint_auth_bundle`（`capability_certificates` 固定为空数组，不含任何既有设备列表，非 `bound` 分支禁止携带），供新配对候选设备从 `principal_id`（SCID）离线验证本账号当前真实 `device_generation` 后一次性构造 `create.v1` 的 `candidate_pop`。这里的只读 reconciliation authority 在成功的 register 已消费 handoff 后仍持续到该 handoff 的原始 expiry：服务端 MUST 只允许同一 bearer、同一 DPoP holder 读取同一 handoff/account 的 durable projection，使 response loss 能观察 `account_bound` / `completed`；除本节规定的已完成 register 精确结果重读外，该 consumed handoff 不再授权任何 command、session issuance 或另一 principal。过期、撤销或未知 handoff 必须拒绝。其 `goal` 恰为 `"complete_identity"`。删除 abandonment challenge 后不存在服务端待确认的放弃子状态；客户端仅在用户显式选择后冻结本次放弃 intent，完成新鲜认证，再发送唯一放弃命令。自动 reconciliation 不得发起该动作。
 
-恢复候选端已经取得的 `current_endpoint_auth_bundle` 是用于比对的历史前缀。交接后发生换代或策略轮换时，必须从受限策略读取得同切面完整世代链及原签最小授权路径，按 [密钥管理 §8.1](./key-management.md) 验证前缀延续。不得为此重开已消费交接或向候选端披露完整设备目录。
+恢复候选端已经取得的 `current_endpoint_auth_bundle` 是用于比对的历史前缀。交接后发生换代或策略轮换时，必须从受限策略读取得同切面完整世代链及原签最小授权路径，按 [`recovery-policy.md` §1.1](./recovery-policy.md#11-policy-生命周期) 验证前缀延续。不得为此重开已消费交接或向候选端披露完整设备目录。
 
 **DID 首次发布的 frozen-reservation barrier（normative）**：Account Authority MUST 在首次向 DID registry 或 method-native log 提交任何 publication 请求之前，于同一原子步骤中验证当前 live `identity_creation_lease`、匹配 `identity_creation_lease_handle`、`fence`、holder、reservation 与根控制证明，并冻结 `principal_id`、`did`、完整 canonical `principal_registration_anchor` bytes 及其 digest。缺少 live lease、lease 已过期、`identity_creation_lease_handle`/`fence` 不匹配或 holder 不一致的 holder-originated command MUST 在任何 registry I/O 之前 fail closed 且零写入；在 registry I/O 完成之后再检查 lease 不构成该前置条件的替代，因为已发生的外部副作用不可撤销。
 
@@ -297,7 +297,7 @@ factor 时，current DID control proof 才可作为附加分支；该分支必�
 
 ## 3. Account Status Values
 
-受权交接 `AccountHandoff` 在 `binding.state="bound"` 时必须闭合返回 `state`、`principal_id`、`did` 与 `principal_control_realm_id`。认证交接与 onboarding 查询均限本账号当前交互持有者及匹配 DPoP。Account Authority 必须从本地已锁定的 `(local_account, audience_id)` 绑定读取 PCR，禁止取自请求或临时回查 Station。同一 PCR 必须写入 `credential_class="recovery_session"` 的 `SessionGrantMetadata`，受签发和内省绑定保护，其他授权不得携带。客户端必须与已有本地固定值及后续恢复切面核对，详见[密钥管理 §8.1](key-management.md)。
+受权交接 `AccountHandoff` 在 `binding.state="bound"` 时必须闭合返回 `state`、`principal_id`、`did` 与 `principal_control_realm_id`。认证交接与 onboarding 查询均限本账号当前交互持有者及匹配 DPoP。Account Authority 必须从本地已锁定的 `(local_account, audience_id)` 绑定读取 PCR，禁止取自请求或临时回查 Station。同一 PCR 必须写入 `credential_class="recovery_session"` 的 `SessionGrantMetadata`，受签发和内省绑定保护，其他授权不得携带。客户端必须与已有本地固定值及后续恢复切面核对，详见[`recovery-policy.md` §1.1](./recovery-policy.md#11-policy-生命周期)。
 
 服务账户 `status` 值（封闭枚举，v1 wire MUST 仅使用以下值）：
 
@@ -463,7 +463,7 @@ POST /_arkret/gate/account/logout
 
 1. **客户端**立即停止同步、业务访问和续期，清除普通登录凭据。远端未确认时只可在受保护存储内保留原 grant 和持钥句柄用于原链 logout 新证明重试。终局后释放。要求立即清除或不能安全保留时销毁并标明远端未确认。
 2. **Account Authority** 核原 issuer、受众、链和持有者，耐久终止认证会话与整个 grant 轮换链。重复请求只恢复原结果，已裁剪记录不得触发新清理。
-3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout MUST 停止旧会话的投递，仅清理关联的临时派发状态并移除该链的旧 push registration。不得据此删除未 ACK 的 DeviceMessage 或推进累计 ACK。原端点重新取件仍须通过当前鉴权，按 device-lifecycle 的队列规则和业务新鲜度分别处理。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。 以退出时的实例或截止位置限定清理，不得删除后续新登录的投递状态。
+3. **Account Authority → Principal-side**：issuer grant ledger 是唯一会话授权/吊销真源。Station 的内省缓存只是受既定 TTL 限制的投影，主动失效 SHOULD 执行；敏感 operation 继续强制旁路缓存。hard logout MUST 停止旧会话的投递，仅清理关联的临时派发状态并移除该链的旧 push registration。不得据此删除未 ACK 的 DeviceMessage 或推进累计 ACK。原端点重新取件仍须通过当前鉴权，按 `device-trust-and-recovery.md` 的队列规则和业务新鲜度分别处理。不得新建或吊销另一份“本地设备会话记录”来代替 grant 状态，也不创建 AccountStatusRecord 或 ak.device.revoke，不擦除设备授权历史。 以退出时的实例或截止位置限定清理，不得删除后续新登录的投递状态。
 
 
 
@@ -624,12 +624,12 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 
 由 Agent provisioning 与 accountability grant 证明、且 Actor Profile 分类为 `actor_kind="agent"` 的 Agent，其 lifecycle 是 controller 账户 lifecycle 的从属体；Profile 分类本身不建立该关系：
 
-- **Provisioning** 由主人设备通过 `ak.self.agent.command.provision.v1` 发起。按 [key-management §3.6.3](./key-management.md#363-agent-pcr-genesis-的构造顺序normative) 构造 did:key 出生锚、一并提交主人 PCR 的 `ak.agent.provision`，以及声明的 Agent PCR genesis。原账号站私下验证并保管出生 scope。
+- **Provisioning** 由主人设备通过 `ak.self.agent.command.provision.v1` 发起。按 [`agent-key-lifecycle.md` §1.3](./agent-key-lifecycle.md#13-agent-pcr-genesis-的构造顺序normative) 构造 did:key 出生锚、一并提交主人 PCR 的 `ak.agent.provision`，以及声明的 Agent PCR genesis。原账号站私下验证并保管出生 scope。
   必填 requested_scope 的摘要与创世四元组作为 immutable 出生身份承诺保留，不物化 Realm grant，也不构成终身授权上界。主人可在同一 Agent DID／PCR 原签新的 key authorization 明示新增范围。旧 key 与旧 session 的签署上界保持原值；新 scope 走 fresh issue，refresh 只继承或收窄。当前主人权限、Realm policy、participation 与动作门继续独立执行。
   两条流必须同站原子提交。失败不留下声明或 Agent，提交前列表、读取、key 授权和会话签发均不可用。
   原子提交后通用视图分离 lifecycle、readiness、presence。readiness 仅以 `runtime_key_missing` 表示缺少有效 runtime key。
 - 三种生命周期 Event 由签名 kind 唯一确定意图，各自具名闭合载荷。暂停与恢复载荷闭合为 `{expected_commit_id, status_changed_at, reason?}`，前态分别固定 `active`、`paused`；停用载荷闭合为 `{expected_commit_id, expected_status, status_changed_at, reason?}`，其中 `expected_status` 取 `active` 或 `paused` 并精确匹配当前状态。三者的 `expected_commit_id` 均必填且非空，精确匹配该 Agent PCR 内当前 `agent_status` 行的 `revision.commit_id`（失配返回 `failed_precondition` 并零写入）。以完整签名 Event 和命中策略所需批准验权、去重，禁止按裸载荷摘要重放或跨 kind 复用签名、批准。
-- **Pause**(`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):保留 agent identity、`accountability_grant`、`agent_key_authorize`、capability grants 的 durable state。Pause Event 是写入 Agent PCR `agent_status` 的 controller-only state-changing Event，接纳事务 MUST 核验目标流为该 Agent PCR、已验证 current controller delegation 写权限及登记的 `agent_status` current 合同（仅允许 `active -> paused`，仅凭通用 submit 调用资格不得放行）；该 lifecycle payload 必带非空 `expected_commit_id` 绑定当前 `agent_status` 行修订，不得在 Event 顶层增加 checkpoint。Auth Server MUST 拒绝新 agent session grant；已签发 session token MUST 在独立于 session TTL、且 MUST ≤ 60 秒的 pause revocation freshness window（见 [`key-management.md` §3.6.1](./key-management.md)）内通过 introspection、status check、revocation list 或等价机制 fail closed。实现 MAY 选择同步 revocation 或每次资源访问强制 status 重查，但 MUST NOT 把该窗口放宽到 session 最大 TTL，也 MUST NOT 仅依赖自然过期继续接受 paused agent token。Pending action requests SHOULD 标 `awaiting_resume`。
+- **Pause**(`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):保留 agent identity、`accountability_grant`、`agent_key_authorize`、capability grants 的 durable state。Pause Event 是写入 Agent PCR `agent_status` 的 controller-only state-changing Event，接纳事务 MUST 核验目标流为该 Agent PCR、已验证 current controller delegation 写权限及登记的 `agent_status` current 合同（仅允许 `active -> paused`，仅凭通用 submit 调用资格不得放行）；该 lifecycle payload 必带非空 `expected_commit_id` 绑定当前 `agent_status` 行修订，不得在 Event 顶层增加 checkpoint。Auth Server MUST 拒绝新 agent session grant；已签发 session token MUST 在独立于 session TTL、且 MUST ≤ 60 秒的 pause revocation freshness window（见 [`agent-key-lifecycle.md` §1.1](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)）内通过 introspection、status check、revocation list 或等价机制 fail closed。实现 MAY 选择同步 revocation 或每次资源访问强制 status 重查，但 MUST NOT 把该窗口放宽到 session 最大 TTL，也 MUST NOT 仅依赖自然过期继续接受 paused agent token。Pending action requests SHOULD 标 `awaiting_resume`。
 - **Resume**(`ak.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):只检查目标流为该 Agent PCR、current controller 写权限、Agent 非 terminal、controller/accountability parent gate 以及该 lifecycle Event 登记的 `agent_status` current 接纳合同及当前 paused 前置；通过即可 `paused -> active`。key、session、capability、target Realm policy/membership、KeyPackage 和 MLS 就绪是实际动作时独立 AND gate，不得因缺少 child authority 拒绝 resume。恢复不重发 grant、不复活 revoked key、leave membership 或旧 session；Sidecar desired/effective 状态从 current facts 重算。
 - **Deactivate**(`ak.agent.deactivate`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):terminal state。controller 在单 Event 分支只提交恰好一个 `ak.agent.deactivate` lifecycle Event（仅允许 `active | paused -> deactivated`，controller-only）；其 accepted StreamCommit 形成 parent lifecycle write barrier，并机械使全部 child runtime key、session、capability grant、KeyPackage、presence 与未来 submission ineffective。客户端不得提交逐 key/grant revocation bundle，服务端也不得把 cleanup 成功当作接受 lifecycle Event 的前置。runtime endpoint、pending action、Sidecar desired access、membership/MLS removal 与 recovery-backup pruning MAY 异步幂等清理，但 terminal authority 不可因此恢复；远端、introspection 与 cache MUST 在 ≤60 秒 freshness 上界内 fail closed。历史 child Event 保留审计，显式 revoke 只用于 parent 非 terminal 时的定点撤销。
 - **Controller lifecycle 传播**:Controller 进入 `deactivated` / `suspended` 时，其 accountable Agents 的 active sessions MUST 通过本节 revocation 链失效，后续 agent session grant MUST fail closed。Accountability grant 失效同样使 agent 进入 ineligible 状态。
@@ -646,7 +646,7 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 | `paused` | ✓（resume，须重校验，见上） | — | ✓（deactivate） |
 | `deactivated` | ✗ | ✗ | —（terminal） |
 
-具体 wire 与 conformance 规则见 [`key-management.md` §3.6.1](./key-management.md)、[`../sync/service-http-binding.md` §2.4](../sync/service-http-binding.md) 与 [`../conformance/conformance-profiles.md` §18.1](../conformance/conformance-profiles.md)。
+具体 wire 与 conformance 规则见 [`agent-key-lifecycle.md` §1.1](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)、[`../sync/service-http-binding.md` §2.4](../sync/service-http-binding.md) 与 [`../conformance/conformance-profiles.md` §18.1](../conformance/conformance-profiles.md)。
 
 ## 10. Admin and Support APIs
 
@@ -670,7 +670,7 @@ introspection 响应不投影 `auth_time` 或认证 proof kind 是有意的闭�
 
 恢复策略发布的高风险认证由 Account Authority 的一次性批准签发操作直接受理。
 Station 只验签、核对批准与原签 Event 的绑定，并在 PCR 接纳事务消费批准。
-见 [恢复策略发布](key-management.md#81-policy-生命周期)。
+见 [恢复策略发布](./recovery-policy.md#11-policy-生命周期)。
 
 **跨时钟判定（normative）** 依[时钟注册表](../../artifacts/registry/contract-registry.json)按场景执行。寿命、重放缓存、传播期限和实际生效窗口独立，偏差不得延长有效期。
 

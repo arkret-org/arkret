@@ -129,7 +129,8 @@
               "enum": [
                 "argon2id",
                 "pbkdf2"
-              ]
+              ],
+              "x-arkret-member-role": "algorithm_label"
             },
             "salt": {
               "$ref": "./string-profiles.schema.json#/$defs/base64url_16_bytes",
@@ -181,7 +182,8 @@
               "if": {
                 "properties": {
                   "name": {
-                    "const": "argon2id"
+                    "const": "argon2id",
+                    "x-arkret-member-role": "algorithm_label"
                   }
                 },
                 "required": [
@@ -234,7 +236,8 @@
               "if": {
                 "properties": {
                   "name": {
-                    "const": "pbkdf2"
+                    "const": "pbkdf2",
+                    "x-arkret-member-role": "algorithm_label"
                   }
                 },
                 "required": [
@@ -303,13 +306,14 @@
                 "xchacha20_poly1305",
                 "aes_256_gcm",
                 "chacha20_poly1305"
-              ]
+              ],
+              "x-arkret-member-role": "algorithm_label"
             },
             "aead_profile": {
               "type": "string",
               "pattern": "^ak\\.aead\\.[a-z0-9_]+\\.v[0-9]+$",
               "description": "Optional AEAD profile id that binds algorithm version, nonce length, tag length, key length, and AAD construction. Receivers that do not support the profile MUST fail closed instead of inferring semantics from name alone.",
-              "$comment": "A receiver that does not recognise the profile (including reserved-but-unpublished ak.aead.hybrid_kem.* rows) MUST fail closed with reason unsupported_aead_profile; inferring parameters from aead.name alone is forbidden. See zh/identity/key-management.md §7.9."
+              "$comment": "A receiver that does not recognise the profile (including reserved-but-unpublished ak.aead.hybrid_kem.* rows) MUST fail closed with reason unsupported_aead_profile; inferring parameters from aead.name alone is forbidden. See zh/identity/key-backup.md §1.9."
             },
             "nonce": {
               "type": "string",
@@ -359,7 +363,8 @@
                 ],
                 "properties": {
                   "name": {
-                    "const": "xchacha20_poly1305"
+                    "const": "xchacha20_poly1305",
+                    "x-arkret-member-role": "algorithm_label"
                   },
                   "nonce": {
                     "pattern": "^[A-Za-z0-9_-]{32}$"
@@ -809,7 +814,8 @@
               "kdf": {
                 "properties": {
                   "name": {
-                    "const": "argon2id"
+                    "const": "argon2id",
+                    "x-arkret-member-role": "algorithm_label"
                   },
                   "parameters": {
                     "required": [
@@ -970,7 +976,8 @@
               "aead": {
                 "properties": {
                   "name": {
-                    "const": "chacha20_poly1305"
+                    "const": "chacha20_poly1305",
+                    "x-arkret-member-role": "algorithm_label"
                   }
                 }
               }

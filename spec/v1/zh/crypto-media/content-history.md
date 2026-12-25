@@ -8,7 +8,7 @@ updated: 2026-11-15
 
 # 可恢复内容加密与历史交付
 
-**恢复叶。** 按[用户锚定端点授权](../crypto-media/device-lifecycle.md)验证 NewMemberCommit 的 UpdatePath，恢复换代必须核对同账号严格更高的世代，按恢复库存精确移除旧代叶。缺证不得安装、交付新秘密或恢复发送；仅有新证书不产生历史读取权。
+**恢复叶。** 按[用户锚定端点授权](./device-key-directory.md#120-用户锚定的端点授权uaanormative)验证 NewMemberCommit 的 UpdatePath，恢复换代必须核对同账号严格更高的世代，按恢复库存精确移除旧代叶。缺证不得安装、交付新秘密或恢复发送；仅有新证书不产生历史读取权。
 
 本章MUST／MUST NOT等关键词依[规范语言](../conformance/normative-language.md)解释。
 
@@ -79,7 +79,7 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 不保管原始exporter_secret、secret tree、已消费消息key、旧leaf signer或可克隆endpoint状态。
 Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_key、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。个人 Sidecar 的 Agent 代存遵循 §3.3。
 
-寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-management §7.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。本人只在核验获胜包后确认该收件人覆盖。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
+寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-backup §1.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。本人只在核验获胜包后确认该收件人覆盖。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
 
 普通人类设备的逻辑覆盖键为 (actor_id, effective_scope, recovery_policy_ref, root_ref)。在个人备份验收截点 T，RequiredRecipients(P_current, T) 为已接纳当前策略 recovery_unlock 中未撤销、按 ak.time_tolerance.recovery_key.v1 有效且可作 backup_hpke 的全部收件人。未启用该方法时集合为空。启用却无有效钥时不得宣称冷备完成。H 按已耐久的 (actor_id, root_context, root_ref) 和当前策略逐把核对收件人、公钥字节及实物，落实 §8.3 逐收件人删除守卫和换端 scope_cleanup.rekeyed 验收。日常设备不得保存恢复私钥或助记词。
 
@@ -107,7 +107,7 @@ Bot 和桥接网关由服务管理端点，不承担个人历史冷备份义务�
 
 个人 Sidecar 首份内容根的准备与 PUT 由 H 依据本次原签、当前获准的业务写动作、确切 Sidecar、Genesis／epoch 与接收端核准。重试和每次交付重核当前授权。该私有备份上下文不得用于站际签发、复制或项目历史恢复。
 * **首次 PUT 的验签依据。** H 须在同一接纳事务核实际 Agent 完整账号、active 生命周期、Agent PCR 当前有效的原签授权及其覆盖提交、实际验签公钥、主人绑定、已激活 MLS 和对应条目写权，随原包不可变保存 `deposit_signer_key={backup_id,agent_account_id,agent_authorization_event_id,agent_authorization_commit_id,verification_method,public_key_base64url}`。授权提交取原 Agent 授权的覆盖提交，绝不取业务消息、当前头或备份序号。精确重放、重启、运行端换钥或退役均不得改绑，原包可领取期间必须可核。
-* **领取未替代的原包。** H 每次重验主人 current_device 及 challenge、unlock 和该包的当前披露权，成功仅交付闭合的 `{backup,deposit_signer_key}`。设备依次核请求、两处 backup_id 和已验主人一致，核原包 signature_proof 的授权 Event 与 verification_method 逐字相等且方法属于完整 agent_account_id，核 H 提供的该授权覆盖提交绑定，再以冻结的 32 字节 Ed25519 公钥按 [KeyBackup 原签规则](../identity/key-management.md)独立验证原封套。依据缺失或矛盾不得解封。授权原件和历史公钥对应关系由 H 核实，领取者不查询 Agent 今日密钥、业务签名查找接口或 Agent PCR。该证明不授权当前写入。
+* **领取未替代的原包。** H 每次重验主人 current_device 及 challenge、unlock 和该包的当前披露权，成功仅交付闭合的 `{backup,deposit_signer_key}`。设备依次核请求、两处 backup_id 和已验主人一致，核原包 signature_proof 的授权 Event 与 verification_method 逐字相等且方法属于完整 agent_account_id，核 H 提供的该授权覆盖提交绑定，再以冻结的 32 字节 Ed25519 公钥按 [KeyBackup 原签规则](../identity/key-backup.md#141-备份签名的设备信任根锚定normative)独立验证原封套。依据缺失或矛盾不得解封。授权原件和历史公钥对应关系由 H 核实，领取者不查询 Agent 今日密钥、业务签名查找接口或 Agent PCR。该证明不授权当前写入。
 * **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 root_ref 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位由 Human Device 重封的独立 content_epoch_root_deposit 替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
 * **恢复与撤权。** 普通 Sidecar 根必须单包单根，解密领取仅在本 Sidecar 主人当前仍具备恢复资格且满足现有 unlock 门时通过。列表、按 ID 领取、challenge、unlock、替代包与轮换均从首次 PUT 的 root_context 分派并重核当前披露资格；Agent PCR 控制权本身不能读取这些业务根。失权立即停止新供给，已存包仍按 §8.3 保留充分的合法恢复覆盖。私钥不下发给运行端。
 
@@ -115,7 +115,7 @@ Bot 和桥接网关由服务管理端点，不承担个人历史冷备份义务�
 
 1. 运行端按原会话调用备份准备接口，仅传 `{realm_id,start_event_id}`。H 从已接纳的原签 Start 解析完整主人、私人流、通话、捕获类型、段号、确切生产者及原获胜通话组。核对请求端点和实际验签公钥、有效会话、当前准入世代及原段相应捕获许可、原授权仍有效、项目新鲜度、结果 pending 和可用恢复接收者。只返回 `sidecar_capture_series_context_response_body`，不披露主人库存、其他段、聊天根或控制链。缺少有效接收者时不允许 Agent 启动该段。
    实时导出、个人备份和获准私人寄存恢复均须在导出或解封后、解密前按[通话 §5.3](./call-state.md)核对同一原签 Ready 的 key_commitment。缺失或不符不得展示、降级或尝试其他钥。此校验仅保证同一原件的密钥一致。
-2. [密钥管理 §7.2](../identity/key-management.md) 定义单段封装。首次 PUT 在同一事务重核上述事实和完整前驱，按本节固定原签依据。只能提交本人原段，不能代交给另一端点。正常停段后在[通话收尾期](./call-state.md#5-录制与转写)内按 Start 的原组状态封存，即使已换代也不改用最新密钥。已失权、换端、重新入会或准入世代变化不能恢复旧段提交权。
+2. [`key-backup.md` §1.2](../identity/key-backup.md#12-backup-envelope) 定义单段封装。首次 PUT 在同一事务重核上述事实和完整前驱，按本节固定原签依据。只能提交本人原段，不能代交给另一端点。正常停段后在[通话收尾期](./call-state.md#5-录制与转写)内按 Start 的原组状态封存，即使已换代也不改用最新密钥。已失权、换端、重新入会或准入世代变化不能恢复旧段提交权。
 3. 精确重试取原结果。前驱冲突只重取该段准备，恢复公钥变化时须对新目标重封或核验同段的有效替代包。H 在接受 ready 前复核选定公钥与该段有效寄存包完全匹配。重试不延长收尾期限。不可恢复的寄存失败只能以 storage_failed 收尾。段包不出现于 `current_epoch_covered_backup` 或聊天换钥证明。
 4. 主人凭当前恢复资格按原包或人类设备替代包分流领取，先验签，再解封并逐项核对索引、Start、Stop、获准读取的 ready 及生产者原签。按原 Start 的通话组状态核实周期和用途标签，再验证 BlobRef 和每段 AEAD。只需原始取材依据和本段 DEK，毋须读取 Agent PCR 或重建通话 MLS 私态。寄存本身不发布产物，不扩大可见范围，不绕过保留或删除。非参会 Agent 无读取权。扩大到聊天或来源项目须由主人核对新增读者后本人新签。
 5. 仅个人 Sidecar 中作为原生产者的受托 Agent 使用此路径。其他参会人类设备将本人 DEK 封存到自己的 KeyBackup 序列。普通群和 Direct 不得套用私人流寄存、借用主人公钥或伪造 Sidecar 坐标。
@@ -158,7 +158,7 @@ recipient先提交原签durable `ak.mls.history_request`，payload为closed hist
 
 原Event signer必须与recipient完整Actor／endpoint及其原生授权实例匹配；
 `recipient.signature_key_base64url`绑定其已验证MLS leaf。Event设备签名key与leaf signer的关系按原生来源分支验证：
-普通Device Add须满足device-lifecycle §9.2.1的KeyPackage／LeafNode与已授权device signing key绑定，不能以本段放宽；
+普通Device Add须满足mls-keypackage-claim §1.2.1的KeyPackage／LeafNode与已授权device signing key绑定，不能以本段放宽；
 仅在既有creator等分支明确允许独立leaf key时，才可由该分支的原生绑定证明为同一exact端点，不能一律直接比等两把key，
 也不能接受调用者自报的leaf归属。新的request及grant交付均核exact当前端点；
 端点授权或leaf绑定失效时须创建新的request。§8的current-device历史根领取不依赖先发history_request，
@@ -413,7 +413,7 @@ H 在接纳替换授权的同一事务以 pcr_cut 冻结本地耐久账本。ent
 
 完整性来自own Station从首次Genesis／Add／External Commit开始的durable admission／claim／consume／
 outgoing-intent与accepted结果账本。origin在转发或发claim前先耐久登记exact目标，governor只接纳有该来源的入群；
-claim原意图按device-lifecycle §9.0.1同时保存原签intended_scope与mls_group_id，
+claim原意图按mls-keypackage-claim §1.0.1同时保存原签intended_scope与mls_group_id，
 两端校验其同一目标绑定。尚无Welcome／consume的意图仍有完整scope定位；定位不证明已激活或已无旧leaf，
 不能从单向group ID反解scope、默认Realm或以claim终态替代原件／winning结果对账。
 结果沿既有committed replication／outcome对账冻结确认。恢复fence和该账本枚举在同一actor锁序下，
@@ -644,7 +644,7 @@ PCR 控制恢复只核同一流从 position 0 到固定可信 cut 的连续原�
 closed plaintext keybag整体作为单次HPKE plaintext，沿既有KeyBackup布局：
 encryption.aead.enc是32-byte KEM enc，ciphertext是HPKE ciphertext || tag[16]，二者各用canonical unpadded base64url；
 不能把grant的enc拼接格式写入KeyBackup ciphertext重复携enc；keybag元数据／索引必须与外层逐项一致。没有另一个未登记的DEK包装层。
-info采用key-management §7.5.2完整metadata JCS，AAD采用§7.2唯一构造，nonce仅为RFC内部seq=0。
+info采用 key-backup §1.5.2 完整metadata JCS，AAD采用 §1.2 唯一构造，nonce仅为RFC内部seq=0。
 fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开含新R的新块；相同当前24词backup key
 只在可信controller／恢复端持有，不向日常端泄露。每个新块重新HPKE seal，禁止复用上下文或ephemeral。
 

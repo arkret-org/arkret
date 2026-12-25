@@ -10,7 +10,7 @@ updated: 2026-11-09
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
-见[设备生命周期 §14](../crypto-media/device-lifecycle.md)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
+见[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
 
 | 当前条件（按顺序） | 结果 |
 | --- | --- |
@@ -20,7 +20,7 @@ updated: 2026-11-09
 | `verified`、`completed` 或 `rejected` 的新摘要 | 返回 409 conflict，不改变状态 |
 | 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
 
-创建重试先认证未过期、未撤销的 RecoverySession grant 与 DPoP，再查 `(account_id, session_grant_ref, session_grant_cnf_jkt, request_id)`。完整请求规范摘要相同则原样重放首次 201 的会话、状态、挑战和摘要，不按后续状态重建，不重新消费 nonce。同键异文或其他请求复用 `(account_id, verification_method, client_nonce)` 均返回 409。内联证明按[设备生命周期 §14](../crypto-media/device-lifecycle.md)仅在零冷却下接纳，原子冻结政策、发布上下文、1:1 备份清单与独立挑战，登记 nonce 并保存 verified 会话及原始证明摘要。该会话拒绝任何异步提交（409），后续备份解锁与 RecoveryTransaction 继续核验原始内联证据和当前围栏。
+创建重试先认证未过期、未撤销的 RecoverySession grant 与 DPoP，再查 `(account_id, session_grant_ref, session_grant_cnf_jkt, request_id)`。完整请求规范摘要相同则原样重放首次 201 的会话、状态、挑战和摘要，不按后续状态重建，不重新消费 nonce。同键异文或其他请求复用 `(account_id, verification_method, client_nonce)` 均返回 409。内联证明按[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)仅在零冷却下接纳，原子冻结政策、发布上下文、1:1 备份清单与独立挑战，登记 nonce 并保存 verified 会话及原始证明摘要。该会话拒绝任何异步提交（409），后续备份解锁与 RecoveryTransaction 继续核验原始内联证据和当前围栏。
 
 ## 1. 恢复资源与接纳边界
 
@@ -82,7 +82,7 @@ H 在同一 PCR 事务锁内先识别精确重试，再核对原签、批文、�
 
 新签 `secret_storage` 的 `previous_series_ids` MUST 精确等于本次提交生效后仍未完成整系擦除的全部已取代系列，按 UTF-8 字节严格升序，最多 64 项。首次激活用 `[]`，同系重锚照签读取切面的 `retained_superseded_series_ids`，换系再并入原活跃系列。已取代 ID 永久保留墓碑，不得重新激活；已擦除 ID 不得重入新清单。保留原签 `expected_commit_id` 供重验，下一次 CAS 必须取外层 `revision.commit_id`。
 
-换系和整系擦除以相同顺序持有账号备份系列锁和 PCR 权威锁。先按 `event_id` 核对规范事件逐字节相等并重放原 Commit（200 duplicate），或按账号、被擦除系列及 `request_id` 重放原 204，即使此后库存变化亦然。请求自身的 `previous_series_ids` 超过 64 项、重复、未按 UTF-8 字节严格升序或包含新活跃系列，返回 422 `schema_violation`，恢复分类为 `fail_terminal_no_retry`。库存冲突统一返回 HTTP 409，顶层 Problem 为 `failed_precondition`。两者的恢复分类均为 `resync_state_and_rebase`。锁内推导的应签集合超过 64 项时 `reason_code` 为 `superseded_series_limit_exceeded`；容量内与当前全集不符或设备代际陈旧时为 `backup_revision_stale`。指针 CAS 失配保留既有版本分叉语义。失败均零写入。客户端从[备份列表](key-management.md)发现库存，逐项整系擦除，满 64 项须先擦除至少一项。并发擦除导致陈旧或指针 CAS 失配时，仍有权的设备只需重读指针并重签一次，无需擦除。两类恢复均复用已上传的新系列，无须重传。
+换系和整系擦除以相同顺序持有账号备份系列锁和 PCR 权威锁。先按 `event_id` 核对规范事件逐字节相等并重放原 Commit（200 duplicate），或按账号、被擦除系列及 `request_id` 重放原 204，即使此后库存变化亦然。请求自身的 `previous_series_ids` 超过 64 项、重复、未按 UTF-8 字节严格升序或包含新活跃系列，返回 422 `schema_violation`，恢复分类为 `fail_terminal_no_retry`。库存冲突统一返回 HTTP 409，顶层 Problem 为 `failed_precondition`。两者的恢复分类均为 `resync_state_and_rebase`。锁内推导的应签集合超过 64 项时 `reason_code` 为 `superseded_series_limit_exceeded`；容量内与当前全集不符或设备代际陈旧时为 `backup_revision_stale`。指针 CAS 失配保留既有版本分叉语义。失败均零写入。客户端从[备份列表](./key-backup.md#161-自己-station-的-active-series-与有界列表)发现库存，逐项整系擦除，满 64 项须先擦除至少一项。并发擦除导致陈旧或指针 CAS 失配时，仍有权的设备只需重读指针并重签一次，无需擦除。两类恢复均复用已上传的新系列，无须重传。
 
 存活设备生成新 secret_storage 系列，PUT 后验证覆盖和实际可恢复性，再以 `ak.key_backup.active_series` 的 `expected_commit_id` 比较并交换。并发失败者重读当前指针，未获胜的候选不构成已取代系列。
 

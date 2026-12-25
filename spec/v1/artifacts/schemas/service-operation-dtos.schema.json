@@ -602,7 +602,19 @@
         }
       ],
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "x-arkret-pagination": {
+        "collection_field": "deliveries",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "cursor_queue_window",
+        "handle_purpose": "Advance visible read progress over retained to-device deliveries without implicitly acknowledging unconfirmed items.",
+        "frozen_scope": "Authenticated recipient device queue scoped to the caller session and ordered delivery sequence.",
+        "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 with acknowledgement_token and acknowledged_indices for the original page only. Read cursors never acknowledge.",
+        "failure_recovery_action": "reset_cursor_to_earliest_unacknowledged_delivery"
+      }
     },
     "DeviceMessagesSendResponseBody": {
       "type": "object",
@@ -691,7 +703,8 @@
           ]
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "did_method_log_or_evidence"
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
@@ -726,7 +739,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "did_method_log_or_evidence"
         },
         "did_method": {
           "type": "string",
@@ -792,7 +806,15 @@
           },
           "additionalProperties": false
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "EventId": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
@@ -1298,7 +1320,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "grants",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Authenticated caller, session chain, realm_id, resolved subject_actor_id, evaluation_at, first evaluated_at and frozen authority cut. Reject on visibility loss.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "IdentityDocumentView": {
       "type": "object",
@@ -1336,7 +1370,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "did_method_log_or_evidence"
         },
         "method": {
           "type": "string",
@@ -1389,7 +1424,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "entries",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "IdentityReceiptListResponseBody": {
       "type": "object",
@@ -1444,7 +1491,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "receipts",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "IdentityResolveResponseBody": {
       "type": "object",
@@ -1481,7 +1540,15 @@
         {
           "$ref": "#/$defs/DidWebvhIdentityMethodEvidence"
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "DidWebvhIdentityMethodEvidence": {
       "type": "object",
@@ -1498,7 +1565,8 @@
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "control_key_digest": {
           "type": "string",
@@ -1515,7 +1583,8 @@
       ],
       "properties": {
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "requested_evidence_kinds": {
           "type": "array",
@@ -1750,7 +1819,8 @@
         },
         "organization_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Current published bare DID for the external organization. The registry MUST independently validate it and require the registered method adapter to project it to organization_id before issuing the challenge."
+          "description": "Current published bare DID for the external organization. The registry MUST independently validate it and require the registered method adapter to project it to organization_id before issuing the challenge.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "purpose": {
           "const": "ak.organization_registration_control_proof.v1",
@@ -1808,7 +1878,8 @@
         },
         "organization_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Current published Organization DID submitted for first registration. The registry MUST independently resolve and validate it and require project(organization_did)=organization_id."
+          "description": "Current published Organization DID submitted for first registration. The registry MUST independently resolve and validate it and require project(organization_did)=organization_id.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "local_admin_subject_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -1844,7 +1915,8 @@
         },
         "organization_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Current published Organization DID whose method history and control proof are pinned by this request. MUST equal the organization_did bound into the referenced challenge and project to organization_id."
+          "description": "Current published Organization DID whose method history and control proof are pinned by this request. MUST equal the organization_did bound into the referenced challenge and project to organization_id.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "challenge_id": {
           "type": "string",
@@ -1854,7 +1926,8 @@
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "description": "The exact resolved DID version the control proof was made against. Pinning the version is what makes the receipt auditable later: without it, a receipt asserts control at an unknown point in the DID's history."
+          "description": "The exact resolved DID version the control proof was made against. Pinning the version is what makes the receipt auditable later: without it, a receipt asserts control at an unknown point in the DID's history.",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "log_head_digest": {
           "type": "string",
@@ -1970,7 +2043,8 @@
         },
         "organization_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Published Organization DID whose pinned version and control proof were accepted for this receipt. Consumers MUST independently validate it and require project(organization_did)=organization_id."
+          "description": "Published Organization DID whose pinned version and control proof were accepted for this receipt. Consumers MUST independently validate it and require project(organization_did)=organization_id.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "registration_generation": {
           "type": "integer",
@@ -1981,7 +2055,8 @@
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "log_head_digest": {
           "type": "string",
@@ -2139,7 +2214,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "spaces",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "SpaceView": {
       "type": "object",
@@ -2275,7 +2362,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "strands",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "StrandView": {
       "type": "object",
@@ -2416,7 +2515,8 @@
           }
         },
         "id": {
-          "$ref": "./common-ids.schema.json#/$defs/webvh_did"
+          "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "alsoKnownAs": {
           "type": "array",
@@ -2532,7 +2632,8 @@
           }
         },
         "controller": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "publicKeyMultibase": {
           "type": "string",
@@ -2558,7 +2659,8 @@
         },
         "did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Complete service DID. It MUST equal inception_operation.state.id and the adapter projection MUST equal the resulting service_id."
+          "description": "Complete service DID. It MUST equal inception_operation.state.id and the adapter projection MUST equal the resulting service_id.",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "inception_operation": {
           "$ref": "#/$defs/ServiceWebvhInceptionOperation"
@@ -2621,12 +2723,14 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "did": {
-          "$ref": "./common-ids.schema.json#/$defs/did"
+          "$ref": "./common-ids.schema.json#/$defs/did",
+          "x-arkret-did-boundary": "registration_or_binding"
         },
         "version_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "log_head_digest": {
           "type": "string",

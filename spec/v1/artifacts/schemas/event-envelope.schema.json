@@ -172,7 +172,8 @@
           "$ref": "#/$defs/owned_agent_birth_anchor_authority_ref"
         }
       ],
-      "description": "Optional. Required when executed_by is present. It identifies an accepted Grant, delegation Event, DID-document delegation, or one of the closed profile-specific authority constants. The current governance Station evaluates the reference against the target stream's committed state."
+      "description": "Optional. Required when executed_by is present. It identifies an accepted Grant, delegation Event, DID-document delegation, or one of the closed profile-specific authority constants. The current governance Station evaluates the reference against the target stream's committed state.",
+      "x-arkret-identifier-role": "polymorphic_reference"
     },
     "applet_id": {
       "$ref": "#/$defs/applet_id",
@@ -3536,10 +3537,12 @@
                 "$ref": "./applet-package.schema.json#/$defs/external_protocol"
               },
               "external_instance_id": {
-                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+                "x-arkret-identifier-category": "external_system_identifier"
               },
               "external_location_id": {
-                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+                "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+                "x-arkret-identifier-category": "external_system_identifier"
               },
               "external_event_id": {
                 "$ref": "#/$defs/external_ref/properties/external_event_id",
@@ -3582,13 +3585,15 @@
                 "type": "string",
                 "pattern": "^(?!ak:)",
                 "minLength": 1,
-                "maxLength": 256
+                "maxLength": 256,
+                "x-arkret-identifier-category": "external_system_identifier"
               },
               "external_location_id": {
                 "type": "string",
                 "pattern": "^(?!ak:)",
                 "minLength": 1,
-                "maxLength": 256
+                "maxLength": 256,
+                "x-arkret-identifier-category": "external_system_identifier"
               }
             },
             "additionalProperties": false
@@ -3616,24 +3621,28 @@
         "external_instance_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_location_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_event_id": {
           "description": "Stable platform-native message ID on creation or native action ID on change. Omit for unnumbered changes. Never a Station deduplication key.",
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,
-          "x-arkret-preimage-commitment": "fixed_event"
+          "x-arkret-preimage-commitment": "fixed_event",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "uri": {
           "type": "string",

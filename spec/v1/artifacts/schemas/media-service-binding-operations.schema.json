@@ -116,7 +116,8 @@
               "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
             },
             "epoch_id": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -153,7 +154,8 @@
               "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
             },
             "epoch_id": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "participant_id": {
               "$ref": "./event-payload.schema.json#/$defs/rtc_participant_id"

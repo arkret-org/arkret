@@ -12,13 +12,23 @@
   ],
   "properties": {
     "did": {
-      "$ref": "./common-ids.schema.json#/$defs/did"
+      "$ref": "./common-ids.schema.json#/$defs/did",
+      "x-arkret-did-boundary": "did_method_log_or_evidence"
     },
     "document_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
     },
     "method_version_evidence": {
-      "$ref": "./applet-registration-epoch-transcript.schema.json#/$defs/did_method_version"
+      "$ref": "./applet-registration-epoch-transcript.schema.json#/$defs/did_method_version",
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment",
+          "transcript"
+        ]
+      }
     },
     "accepted_signing_keys": {
       "type": "array",
@@ -35,7 +45,8 @@
         {
           "properties": {
             "did": {
-              "$ref": "./common-ids.schema.json#/$defs/webvh_did"
+              "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+              "x-arkret-did-boundary": "did_method_log_or_evidence"
             },
             "method_version_evidence": {
               "properties": {
@@ -65,5 +76,14 @@
       ]
     }
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "x-arkret-evidence": {
+    "kind": "polymorphic_container",
+    "material_families": [
+      "proof",
+      "attestation",
+      "commitment",
+      "transcript"
+    ]
+  }
 }

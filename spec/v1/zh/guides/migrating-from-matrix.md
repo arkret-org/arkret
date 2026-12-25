@@ -60,7 +60,7 @@ Matrix 可以通过 bot、appservice 或 bridge 接入 AI，但 AI 不是 Matrix
 
 - agent 可以是 principal、Actor、capability subject。
 - agent 输出可以写入 Message、Strand 或 Relation。
-- agent 权限采用窄范围、短时效、可撤销、可审计（规范见 [`identity/key-management.md`](../identity/key-management.md) §3 agent key）。
+- agent 权限采用窄范围、短时效、可撤销、可审计（规范见 [`identity/agent-key-lifecycle.md`](../identity/agent-key-lifecycle.md) §1 agent key）。
 - agent 间协作场景可以显式升级到外部 agent 协议桥接或企业私有 agent API，并将 session、status、artifact、result 回写 Arkret。
 - Arkret 把协作事实、授权边界、审计摘要和最终结果放入协议账本，不把每个 token 或 tool call 都建模为 durable Event。
 
@@ -300,8 +300,8 @@ Arkret 可以继续吸收 Matrix 的成熟经验：
 
 - [`authz/event-auth-state-resolution.md`](../authz/event-auth-state-resolution.md) — Event、state-changing Event、StreamCommit、state model、ordinary causal conflict、E2EE MLS Event
 - [`crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md) — MLS key-access revision binding：`governance_binding.key_access_revision` 与 current winning group-state projection
-- [`crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md) — device 密钥记录、prekey / fallback / KeyPackage claim、to-device 验证状态机、`push_target_id`、key backup envelope
-- [`identity/key-management.md`](../identity/key-management.md) — inception / principal / recovery / device / session / agent / KeyPackage 密钥层级，`backup_kind` 域隔离，社交恢复
+- [`crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md)、[`crypto-media/device-key-directory.md`](../crypto-media/device-key-directory.md)、[`crypto-media/mls-keypackage-claim.md`](../crypto-media/mls-keypackage-claim.md)、[`crypto-media/device-trust-and-recovery.md`](../crypto-media/device-trust-and-recovery.md) — device 密钥记录、端点授权目录、KeyPackage claim、to-device 与验证 checkpoint、`push_target_id`、key backup 接口
+- [`identity/key-management.md`](../identity/key-management.md)、[`identity/agent-key-lifecycle.md`](../identity/agent-key-lifecycle.md)、[`identity/key-backup.md`](../identity/key-backup.md)、[`identity/recovery-policy.md`](../identity/recovery-policy.md) — inception / principal / recovery / device / session / agent / KeyPackage 密钥层级，`backup_kind` 域隔离，恢复策略
 - [`identity/consent-model.md`](../identity/consent-model.md) — holder-private consent on consent current state（commit-ordered projection 安全集合）
 - [`extensions/mimi-interop.md`](../extensions/mimi-interop.md) — MIMI policy component / consent 互译
 - [`extensions/applet-integration.md`](../extensions/applet-integration.md)

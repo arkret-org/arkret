@@ -685,7 +685,7 @@ class ContentHistoryContractTest(unittest.TestCase):
 
     def test_owner_opens_captured_segments_with_original_producer_key(self):
         from tools.generators.lib.call_recording_codec import open_recording
-        from tools.artifact_lint.call_current import verify_producer
+        from tools.artifact_lint.collaboration_and_mls import verify_producer
 
         private, _ = mnemonic_backup_key(self.fixture["hpke_grant"]["mnemonic"])
         for sample in self.fixture["sidecar_capture_deposits"]:

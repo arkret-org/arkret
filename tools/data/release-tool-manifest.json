@@ -3,47 +3,20 @@
   "pipelines": {
     "artifact_check": [
       "managed_governance_contract",
-      "applet_management_source_contract",
-      "applet_device_scope_contract",
       "realm_actor_contract",
       "authority_commit_protocol",
-      "state_family_writer_gate",
-      "current_principal_schema",
+      "content_history_contract",
       "operation_closures",
-      "operation_completeness_report",
       "payload_validator_profile",
       "event_kind_vector_gap",
-      "property_presence_manifest",
-      "schema_consumer_coverage",
-      "operation_string_classification",
-      "operation_string_classification_test",
-      "long_text_schema_test",
-      "schema_constructability_test",
       "sdk_conformance_claim",
-      "creator_bootstrap_transaction_test",
       "fixture_digests",
       "vector_registry_traceability",
-      "session_grant_kat",
-      "contact_round_kat",
-      "contact_current_contract",
-      "contract_rejection_regressions",
-      "mimi_key_material_claim_contract",
-      "mimi_submit_contract",
-      "mls_claim_finality_contract",
-      "published_did_registration_contract",
-      "handle_claim_kat",
       "content_bound_event_id_kat",
-      "applet_delivery_authentication_kat",
-      "approval_signature_kat",
       "key_backup_hardening_kat",
-      "cursor_negative_fixture",
-      "commit_artifact_challenge_contract",
+      "cryptographic_kats",
       "artifact_lint",
-      "prose_lint",
-      "public_type_semantics",
-      "realm_invite_link_contract",
-      "content_history_contract",
-      "recovery_scope_followup"
+      "prose_lint"
     ],
     "release_default": [
       "artifact_pipeline",
@@ -56,26 +29,6 @@
     ]
   },
   "checks": [
-    {
-      "check_id": "applet_delivery_authentication_kat",
-      "label": "applet delivery authentication KAT",
-      "owner_script": "tools/checks/check_applet_delivery_authentication_kat.py"
-    },
-    {
-      "check_id": "applet_device_scope_contract",
-      "label": "Applet Device paired scope/action contract",
-      "owner_script": "tools/checks/check_applet_device_scope_contract.py"
-    },
-    {
-      "check_id": "applet_management_source_contract",
-      "label": "Applet operation-bound management source, configuration and transcript contract",
-      "owner_script": "tools/checks/check_applet_management_source.py"
-    },
-    {
-      "check_id": "approval_signature_kat",
-      "label": "approval signature KAT",
-      "owner_script": "tools/checks/check_approval_signature_kat.py"
-    },
     {
       "check_id": "artifact_lint",
       "label": "artifact lint",
@@ -92,21 +45,6 @@
       "owner_script": "tools/checks/check_authority_commit_protocol.py"
     },
     {
-      "check_id": "commit_artifact_challenge_contract",
-      "label": "Commit-only CAS, single recording artifact and backup challenge shapes",
-      "owner_script": "tools/checks/check_commit_artifact_challenge_contract.py"
-    },
-    {
-      "check_id": "contact_current_contract",
-      "label": "Contact lifetime current, source signatures and bounded recovery",
-      "owner_script": "tools/checks/check_contact_current_contract.py"
-    },
-    {
-      "check_id": "contact_round_kat",
-      "label": "contact round KAT",
-      "owner_script": "tools/checks/check_contact_round_kat.py"
-    },
-    {
       "check_id": "content_bound_event_id_kat",
       "label": "content-bound Event-ID KAT",
       "owner_script": "tools/generators/generate_content_bound_event_id_fixture.py"
@@ -117,29 +55,14 @@
       "owner_script": "tools/checks/check_content_history_contract.py"
     },
     {
-      "check_id": "contract_rejection_regressions",
-      "label": "Collection, identifier, authoring, MLS and object-member regressions",
-      "owner_script": "tools/checks/check_object_member_source_gates.py"
-    },
-    {
-      "check_id": "creator_bootstrap_transaction_test",
-      "label": "creator bootstrap transaction test",
-      "owner_script": "tools/checks/check_mls_creator_bootstrap_transaction_lint.py"
-    },
-    {
       "check_id": "crossref",
       "label": "crossref",
       "owner_script": "site/scripts/crossref-check.mjs"
     },
     {
-      "check_id": "current_principal_schema",
-      "label": "current principal schema",
-      "owner_script": "tools/checks/check_current_principal_schema.py"
-    },
-    {
-      "check_id": "cursor_negative_fixture",
-      "label": "cursor negative fixture",
-      "owner_script": "tools/checks/check_cursor_negative_fixture.py"
+      "check_id": "cryptographic_kats",
+      "label": "Cryptographic signature, session grant, handle, invite link, and cursor KATs",
+      "owner_script": "tools/checks/check_contact_round_kat.py"
     },
     {
       "check_id": "event_kind_vector_gap",
@@ -152,19 +75,9 @@
       "owner_script": "tools/checks/check_fixture_digests.py"
     },
     {
-      "check_id": "handle_claim_kat",
-      "label": "handle claim KAT",
-      "owner_script": "tools/checks/check_handle_claim_kat.py"
-    },
-    {
       "check_id": "key_backup_hardening_kat",
       "label": "key backup hardening KAT",
       "owner_script": "tools/generators/regenerate_key_backup_hardening_kat.mjs"
-    },
-    {
-      "check_id": "long_text_schema_test",
-      "label": "long text schema test",
-      "owner_script": "tools/checks/check_long_text_schema.py"
     },
     {
       "check_id": "managed_governance_contract",
@@ -172,39 +85,9 @@
       "owner_script": "tools/checks/check_managed_governance_contract.py"
     },
     {
-      "check_id": "mimi_key_material_claim_contract",
-      "label": "MIMI native claim carrier, signatures and adapter boundary",
-      "owner_script": "tools/checks/check_mimi_key_material_claim_contract.py"
-    },
-    {
-      "check_id": "mimi_submit_contract",
-      "label": "MIMI signed source projection and receipt response",
-      "owner_script": "tools/checks/check_mimi_submit_contract.py"
-    },
-    {
-      "check_id": "mls_claim_finality_contract",
-      "label": "MLS signed join admission, winning claim finality and endpoint disposal",
-      "owner_script": "tools/checks/check_mls_claim_finality_contract.py"
-    },
-    {
       "check_id": "operation_closures",
-      "label": "operation closures",
+      "label": "operation, completeness, property-presence, and schema-consumer closures",
       "owner_script": "tools/checks/check_operation_closures.py"
-    },
-    {
-      "check_id": "operation_completeness_report",
-      "label": "operation completeness report",
-      "owner_script": "tools/checks/check_operation_completeness.py"
-    },
-    {
-      "check_id": "operation_string_classification",
-      "label": "operation string classification",
-      "owner_script": "tools/checks/check_operation_string_classification.py"
-    },
-    {
-      "check_id": "operation_string_classification_test",
-      "label": "operation string classification test",
-      "owner_script": "tools/checks/check_operation_string_field_classification.py"
     },
     {
       "check_id": "payload_validator_profile",
@@ -212,24 +95,9 @@
       "owner_script": "tools/checks/check_payload_validator_profiles.py"
     },
     {
-      "check_id": "property_presence_manifest",
-      "label": "property presence manifest",
-      "owner_script": "tools/checks/check_property_presence.py"
-    },
-    {
       "check_id": "prose_lint",
       "label": "prose lint",
       "owner_script": "tools/artifact_lint/prose_lint.py"
-    },
-    {
-      "check_id": "public_type_semantics",
-      "label": "Public type roles, duplicate owners and member-name mutation tests",
-      "owner_script": "tools/checks/check_semantic_naming.py"
-    },
-    {
-      "check_id": "published_did_registration_contract",
-      "label": "Complete published-DID account initialization contract",
-      "owner_script": "tools/checks/check_published_did_registration_contract.py"
     },
     {
       "check_id": "realm_actor_contract",
@@ -237,39 +105,9 @@
       "owner_script": "tools/checks/check_realm_actor_contract.py"
     },
     {
-      "check_id": "realm_invite_link_contract",
-      "label": "Realm invite link proof KAT, secret boundary and IVS withdrawal",
-      "owner_script": "tools/checks/check_realm_invite_link_contract.py"
-    },
-    {
-      "check_id": "recovery_scope_followup",
-      "label": "Recovery-scope failure, handoff and durable convergence contracts",
-      "owner_script": "tools/checks/check_recovery_scope_followup.py"
-    },
-    {
-      "check_id": "schema_constructability_test",
-      "label": "schema constructability test",
-      "owner_script": "tools/checks/check_schema_constructability_lint.py"
-    },
-    {
-      "check_id": "schema_consumer_coverage",
-      "label": "schema consumer coverage",
-      "owner_script": "tools/checks/check_schema_consumer_coverage.py"
-    },
-    {
       "check_id": "sdk_conformance_claim",
       "label": "SDK conformance claim current-contract binding",
       "owner_script": "tools/generators/regenerate_sdk_conformance_claim.py"
-    },
-    {
-      "check_id": "session_grant_kat",
-      "label": "session grant KAT",
-      "owner_script": "tools/checks/check_session_grant_kat.py"
-    },
-    {
-      "check_id": "state_family_writer_gate",
-      "label": "result family writer gate",
-      "owner_script": "tools/checks/check_state_family_writer_gate.py"
     },
     {
       "check_id": "tool_self_tests",
@@ -303,27 +141,27 @@
     "reaction-authority-order-fixture.json": "tools/checks/check_fixture_cases.py",
     "mls-welcome-recipient-delivery-queue-fixture.json": "tools/checks/check_fixture_cases.py",
     "private-client-state-fixture.json": "tools/checks/check_fixture_cases.py",
-    "agent-authority-evidence-fixture.json": "tools/tests/contracts/test_agent_evidence_execution.py",
-    "sidecar-access-fixture.json": "tools/tests/contracts/test_sidecar_access.py",
-    "applet-managed-actor-fixture.json": "tools/checks/check_applet_managed_actor_authority_fixture.py",
-    "applet-management-source-fixture.json": "tools/checks/check_applet_management_source.py",
-    "applet-revoke-atomic-fixture.json": "tools/tests/contracts/test_applet_revoke_execution.py",
-    "blob-ttl-quota-fixture.json": "tools/tests/contracts/test_blob_quota_execution.py",
-    "bridge-lightweight-ghost-fixture.json": "tools/tests/contracts/test_lightweight_ghost_execution.py",
-    "contact-current-state-fixture.json": "tools/checks/check_contact_current_contract.py",
-    "direct-conversation-signal-admission-fixture.json": "tools/tests/contracts/test_direct_signal_execution.py",
-    "direct-conversation-structure-fixture.json": "tools/tests/contracts/test_direct_structure_execution.py",
+    "agent-authority-evidence-fixture.json": "tools/tests/contracts/test_agent_authority_and_runtime_contracts.py",
+    "sidecar-access-fixture.json": "tools/tests/contracts/test_federation_and_replication_contracts.py",
+    "applet-managed-actor-fixture.json": "tools/tests/contracts/test_applet_managed_actor_contracts.py",
+    "applet-management-source-fixture.json": "tools/tests/contracts/test_applet_and_mimi_contracts.py",
+    "applet-revoke-atomic-fixture.json": "tools/tests/contracts/test_capability_and_governance_contracts.py",
+    "blob-ttl-quota-fixture.json": "tools/tests/contracts/test_media_and_blob_contracts.py",
+    "bridge-lightweight-ghost-fixture.json": "tools/tests/contracts/test_bridge_and_signal_contracts.py",
+    "contact-current-state-fixture.json": "tools/tests/contracts/test_direct_conversation_signal_contracts.py",
+    "direct-conversation-signal-admission-fixture.json": "tools/tests/contracts/test_direct_conversation_signal_contracts.py",
+    "direct-conversation-structure-fixture.json": "tools/tests/contracts/test_direct_conversation_contracts.py",
     "event-acceptance-fixture.json": "tools/tests/contracts/test_event_acceptance.py",
-    "ice-credential-lifecycle-fixture.json": "tools/artifact_lint/ice_credentials.py",
-    "keypackage-lifecycle-fixture.json": "tools/tests/lint/test_residual_simplification.py",
-    "lightweight-ghost-admission-audit-fixture.json": "tools/tests/contracts/test_ghost_admission_and_signal_receipts.py",
-    "mimi-key-material-claim-fixture.json": "tools/checks/check_mimi_key_material_claim_contract.py",
-    "published-did-registration-fixture.json": "tools/checks/check_published_did_registration_contract.py",
-    "push-target-boundary-fixture.json": "tools/artifact_lint/push_target_boundary.py",
-    "read-receipt-scope-policy-fixture.json": "tools/artifact_lint/read_receipt_scope_policy.py",
+    "ice-credential-lifecycle-fixture.json": "tools/artifact_lint/collaboration_and_mls.py",
+    "keypackage-lifecycle-fixture.json": "tools/tests/lint/test_mls_and_collaboration_lint.py",
+    "lightweight-ghost-admission-audit-fixture.json": "tools/tests/contracts/test_bridge_and_signal_contracts.py",
+    "mimi-key-material-claim-fixture.json": "tools/tests/contracts/test_applet_and_mimi_contracts.py",
+    "published-did-registration-fixture.json": "tools/tests/contracts/test_identity_and_recovery_contracts.py",
+    "push-target-boundary-fixture.json": "tools/artifact_lint/identity_and_authz.py",
+    "read-receipt-scope-policy-fixture.json": "tools/artifact_lint/collaboration_and_mls.py",
     "realm-actor-signature-kat-fixture.json": "tools/checks/check_realm_actor_contract.py",
-    "registered-atomic-units-fixture.json": "tools/tests/contracts/test_registered_atomic_units.py",
-    "signal-batch-results-fixture.json": "tools/tests/contracts/test_ghost_admission_and_signal_receipts.py",
-    "temporal-session-budget-fixture.json": "tools/artifact_lint/session_budget.py"
+    "registered-atomic-units-fixture.json": "tools/tests/contracts/test_federation_and_replication_contracts.py",
+    "signal-batch-results-fixture.json": "tools/tests/contracts/test_bridge_and_signal_contracts.py",
+    "temporal-session-budget-fixture.json": "tools/artifact_lint/identity_and_authz.py"
   }
 }

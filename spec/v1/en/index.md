@@ -8,7 +8,7 @@ normative: false
 
 > Informative entry page. This is **not** a normative English translation.
 
-[Device lifecycle](../zh/crypto-media/device-lifecycle.md) explains how user-anchored
+[Device key directory](../zh/crypto-media/device-key-directory.md) explains how user-anchored
 endpoint capability certificates bind signing keys to an account generation.
 A login session alone cannot authorize an endpoint to sign.
 

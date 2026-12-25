@@ -150,7 +150,14 @@
         {
           "$ref": "#/$defs/explicit_address_evidence"
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "locator_ref_evidence": {
       "type": "object",
@@ -168,7 +175,10 @@
           "description": "Sensitive reference D = SHA-256 of the entire issued PrincipalLocator JCS, including proofs. Never the token digest."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "consent_grant_evidence": {
       "type": "object",
@@ -185,7 +195,10 @@
           "description": "Original accepted ak.consent.replace Event issued by this exact holder for this exact peer, whose target contains invite. Historical reference only: actual delivery rechecks the current exact-peer invite entry, source and window. Does not disclose full-set value or confer Realm authority."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "shared_realm_evidence": {
       "type": "object",
@@ -209,7 +222,10 @@
           "$ref": "#/$defs/event_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "handle_claim_evidence": {
       "type": "object",
@@ -238,7 +254,10 @@
           "$ref": "#/$defs/timestamp"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "explicit_address_evidence": {
       "type": "object",
@@ -250,7 +269,10 @@
           "const": "explicit_address"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "invite_delivery_response_body": {
       "type": "object",
@@ -302,7 +324,10 @@
           "$ref": "./principal-locator.schema.json"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "branch_alternative"
+      }
     },
     "self_introduction_evidence": {
       "oneOf": [
@@ -321,7 +346,14 @@
         {
           "$ref": "#/$defs/explicit_address_evidence"
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     }
   }
 }

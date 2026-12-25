@@ -1244,7 +1244,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
+            "notes": "Ordered logical write per identity/agent-key-lifecycle.md section 1.1. Materialize only the single final witness or {} for a superseded key."
           },
           {
             "state_family": "agent_key",
@@ -1265,7 +1265,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
+            "notes": "Ordered logical write per identity/agent-key-lifecycle.md section 1.1. Materialize only the single final witness or {} for a superseded key."
           }
         ],
         "id_source": "not_an_object_id",
@@ -1300,7 +1300,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
+            "notes": "Ordered logical write per identity/agent-key-lifecycle.md section 1.1. Materialize only the single final witness or {} for a superseded key."
           },
           {
             "state_family": "agent_key",
@@ -1321,7 +1321,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-            "notes": "Ordered logical write per identity/key-management.md section 3.6.1. Materialize only the single final witness or {} for a superseded key."
+            "notes": "Ordered logical write per identity/agent-key-lifecycle.md section 1.1. Materialize only the single final witness or {} for a superseded key."
           }
         ],
         "id_source": "not_an_object_id",
@@ -1389,7 +1389,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_provisioning_value",
-            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The provisioning fact itself, keyed by the Agent DID alone. It is deliberately NOT keyed by the Agent's full account ActorId: models/actor.md derives that ActorId from payload.agent_id plus this Event's exact controller account and Station and only reconciles it against genesis.actor_id after genesis, and this Event's own envelope actor_id is the CONTROLLER, so an ActorId subject would be unconstructible here. The line in identity/key-management.md section 3.6 that forbids a bare DidCoreId subject governs the LIFECYCLE family, whose reason -- one principal on two Stations is two accounts -- is discharged in this family by the Realm component plus the same-Station rule of section 3.6.3. Every member is a plain signed-payload copy; requested_scope itself stays controller-private and only its digest is projected. A second provision declaring an agent_id an accepted provision already carries MUST be rejected with zero writes (agent_provisioning_already_declared) -- that rejection is admission semantics, not pre_state_requirements[], because every registered predicate is positive over a stored field and \"no row for this subject\" has no spelling."
+            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The provisioning fact itself, keyed by the Agent DID alone. It is deliberately NOT keyed by the Agent's full account ActorId: models/actor.md derives that ActorId from payload.agent_id plus this Event's exact controller account and Station and only reconciles it against genesis.actor_id after genesis, and this Event's own envelope actor_id is the CONTROLLER, so an ActorId subject would be unconstructible here. The line in identity/agent-key-lifecycle.md section 1 that forbids a bare DidCoreId subject governs the LIFECYCLE family, whose reason -- one principal on two Stations is two accounts -- is discharged in this family by the Realm component plus the same-Station rule of section 1.3. Every member is a plain signed-payload copy; requested_scope itself stays controller-private and only its digest is projected. A second provision declaring an agent_id an accepted provision already carries MUST be rejected with zero writes (agent_provisioning_already_declared) -- that rejection is admission semantics, not pre_state_requirements[], because every registered predicate is positive over a stored field and \"no row for this subject\" has no spelling."
           },
           {
             "state_family": "identity_accountability",
@@ -1437,7 +1437,7 @@
               }
             },
             "value_schema_ref": "schemas/accountability-grant.schema.json#/$defs/accountability_projection",
-            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The second registered writer of the record ak.identity.accountability_grant also writes; models/actor.md section 3.3.1 fixes both to one subject and one canonical business value, and a later generic grant that changes this endorsement MUST be written into this same controller PCR. The scope component is digested and the stored member goes through normalized_string_set for the same reason the standalone writer does it: this payload's const is a bare string and the standalone payload MAY carry a one-element array, and both have to reach the same subject and the same stored value. not_before is envelope.created_at, which is safe to read here only because an admission check requires payload.created_at to equal it byte-for-byte -- two signed times MUST NOT disagree. grant_status is the literal active. expires_at is NOT projected: section 3.3.1 makes absence mean non-expiring and forbids both a JSON null and the server's receive time. source_event_id and the inner proof are likewise absent -- the head Event and its acceptance proof carry provenance, and copying an event_id into the value would make two semantically identical endorsements unequal."
+            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The second registered writer of the record ak.identity.accountability_grant also writes; models/actor.md section 3.3.1 fixes both to one subject and one canonical business value, and a later generic grant that changes this endorsement MUST be written into this same controller PCR. The scope component is digested and the stored member goes through normalized_string_set for the same reason the standalone writer does it: this payload's const is a bare string and the standalone payload MAY carry a one-element array, and both have to reach the same subject and the same stored value. not_before is envelope.created_at, which is safe to read here only because an admission check requires payload.created_at to equal it byte-for-byte -- two signed times MUST NOT disagree. grant_status is the literal active. expires_at is NOT projected: section 3.3.1 makes absence mean non-expiring and forbids both a JSON null and the server's receive time. source_event_id and the inner proof are likewise absent -- the head Event and its acceptance proof carry provenance, and copying an event_id into the value would make two semantically identical endorsements unequal."
           },
           {
             "state_family": "agent_selector_claim",
@@ -1469,7 +1469,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_selector_claim_value",
-            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. This is the only registered writer of the family; there is no standalone selector-claim Event kind: models/actor.md section 3.3 keeps the principal-scoped subject (controller principal, agent_slug) with no Station component, and a later provision of the same slug replaces the binding. There is no inner selector proof and no portable signed-claim surface; a service MUST NOT mint one. subject_account_id comes from the registered derivation agent_account_id_from_provision -- principal from the signed payload.agent_id, station from this Event's own envelope.actor_id -- because select picks one field path and nothing in this grammar joins a payload principal to an envelope station; the value is still fully determinate on the wire. audience is projected only when the payload carries selector_audience, which its own schema makes conditional on selector_visibility being restricted. A provision selector binding does not expire on a clock. Until the Agent PCR genesis is accepted the Agent MUST NOT be treated as an active resolvable target, which is a resolution-side gate and not a reason to withhold this write."
+            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. This is the only registered writer of the family; there is no standalone selector-claim Event kind: models/actor.md section 3.3 keeps the principal-scoped subject (controller principal, agent_slug) with no Station component, and a later provision of the same slug replaces the binding. There is no inner selector proof and no portable signed-claim surface; a service MUST NOT mint one. subject_account_id comes from the registered derivation agent_account_id_from_provision -- principal from the signed payload.agent_id, station from this Event's own envelope.actor_id -- because select picks one field path and nothing in this grammar joins a payload principal to an envelope station; the value is still fully determinate on the wire. audience is projected only when the payload carries selector_audience, which its own schema makes conditional on selector_visibility being restricted. A provision selector binding does not expire on a clock. Until the Agent PCR genesis is accepted the Agent MUST NOT be treated as an active resolvable target, which is a resolution-side gate and not a reason to withhold this write."
           },
           {
             "state_family": "agent_pcr_genesis_declaration",
@@ -1492,7 +1492,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_pcr_genesis_declaration_value",
-            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The forward declaration of an Agent PCR that does not exist yet -- the named class C preimage exemption of conformance/encoding.md §3.1. The subject is the declared realm id and the value is the one-member index naming the Agent, because same-Station Agent PCR genesis admission starts from retype(create.event_id) alone without a backward Event ref: it resolves the Agent here and then reads the remaining create-locked members from agent_provisioning keyed by that Agent, so no member of the create-locked four-tuple lives in two families. A second provision declaring a realm id an accepted provision already claims MUST be rejected with zero writes (agent_pcr_genesis_declaration_conflict); this family covers one controller PCR and the Station's local uniqueness index covers the rest. The genesis carries no ref back to its provision, so a missing row MUST fail closed with agent_pcr_genesis_declaration_missing and materialize neither the Realm nor the agent_status transition."
+            "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The forward declaration of an Agent PCR that does not exist yet -- the named class C preimage exemption of conformance/encoding.md §3.1. The subject is the declared realm id and the value is the one-member index naming the Agent, because same-Station Agent PCR genesis admission starts from retype(create.event_id) alone without a backward Event ref: it resolves the Agent here and then reads the remaining create-locked members from agent_provisioning keyed by that Agent, so no member of the create-locked four-tuple lives in two families. A second provision declaring a realm id an accepted provision already claims MUST be rejected with zero writes (agent_pcr_genesis_declaration_conflict); this family covers one controller PCR and the Station's local uniqueness index covers the rest. The genesis carries no ref back to its provision, so a missing row MUST fail closed with agent_pcr_genesis_declaration_missing and materialize neither the Realm nor the agent_status transition."
           }
         ],
         "id_source": "reference",
@@ -2417,7 +2417,7 @@
               }
             },
             "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_authorization_value",
-            "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revoked to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 endpoint_liveness_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_commit_id freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account."
+            "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revoked to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the device-key-directory.md section 1.2 endpoint_liveness_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_commit_id freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account."
           },
           {
             "state_family": "device_generation",
@@ -3020,7 +3020,7 @@
               }
             },
             "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-            "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer."
+            "notes": "identity/key-backup.md sections 1.6 and 1.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer."
           }
         ],
         "admission_variants": [
@@ -5794,7 +5794,7 @@
                 "const": "deactivated"
               }
             },
-            "notes": "identity/account-lifecycle.md section 9.1 allows deactivation from either non-terminal state, so from MUST be read from payload.expected_status, whose enum is exactly [active, paused]; no single const could carry both edges. deactivated is terminal. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+            "notes": "identity/account-lifecycle.md section 9.1 allows deactivation from either non-terminal state, so from MUST be read from payload.expected_status, whose enum is exactly [active, paused]; no single const could carry both edges. deactivated is terminal. The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/agent-key-lifecycle.md section 1.3)."
           }
         ],
         "id_source": "not_an_object_id",
@@ -9769,7 +9769,7 @@
         "consumer_binding": {
           "kind": "standalone_schema_alias",
           "selector": "schemas/account-device-signer-evidence.schema.json",
-          "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+          "normative_ref": "zh/crypto-media/device-key-directory.md#12-设备验签公钥目录normative"
         }
       },
       {
@@ -10335,7 +10335,7 @@
         "consumer_binding": {
           "kind": "standalone_schema_alias",
           "selector": "schemas/endpoint-auth-bundle.schema.json",
-          "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+          "normative_ref": "zh/crypto-media/device-key-directory.md#12-设备验签公钥目录normative"
         }
       },
       {
@@ -10405,7 +10405,7 @@
         "schema": "ak.schema.high_risk_authority_proof.v1",
         "file": "schemas/high-risk-authority-proof.schema.json",
         "status": "active",
-        "description": "Shared high-risk authority proof family (recovery_unlock / device_quorum / trusted_recovery_service) over an operation's canonical transcript, each branch reusing the common detached-JWS leaf. First consumer: active-series key backup tail deletion (key-management.md §7.8)."
+        "description": "Shared high-risk authority proof family (recovery_unlock / device_quorum / trusted_recovery_service) over an operation's canonical transcript, each branch reusing the common detached-JWS leaf. First consumer: active-series key backup tail deletion (key-backup.md §1.8)."
       },
       {
         "schema": "ak.schema.holder_quarantine.v1",
@@ -10531,7 +10531,7 @@
         "consumer_binding": {
           "kind": "dynamic_schema_ref",
           "selector": "decrypted ak.schema.key_backup.v1 plaintext schema",
-          "normative_ref": "zh/identity/key-management.md"
+          "normative_ref": "zh/identity/key-backup.md"
         }
       },
       {
@@ -11102,7 +11102,7 @@
         "schema": "ak.schema.recovery_receipt.v1",
         "file": "schemas/recovery-receipt.schema.json",
         "status": "active",
-        "description": "Signed completion receipt for a principal recovery strand. Bound to recovery_session_id used by every proof, backup unlock, and MLS Welcome replay during the recovery. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14."
+        "description": "Signed completion receipt for a principal recovery strand. Bound to recovery_session_id used by every proof, backup unlock, and MLS Welcome replay during the recovery. See identity/security-transactions.md §2 and crypto-media/device-trust-and-recovery.md §5."
       },
       {
         "schema": "ak.schema.recovery_scope_cleanup_request_body.v1",
@@ -11136,7 +11136,7 @@
         "schema": "ak.schema.recovery_session.v1",
         "file": "schemas/recovery-session.schema.json",
         "status": "active",
-        "description": "Wire contract for the device recovery session state machine, including create/get session shape, proof submit request and response helpers, the closed publication-authority snapshot, and did_root plus generic recovery proof transcripts. Session completion is owned exclusively by the bound RecoveryTransaction terminal commit. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14."
+        "description": "Wire contract for the device recovery session state machine, including create/get session shape, proof submit request and response helpers, the closed publication-authority snapshot, and did_root plus generic recovery proof transcripts. Session completion is owned exclusively by the bound RecoveryTransaction terminal commit. See identity/security-transactions.md §2 and crypto-media/device-trust-and-recovery.md §5."
       },
       {
         "schema": "ak.schema.registration_did_evidence.v1",
@@ -12066,7 +12066,7 @@
         "category": "identity",
         "status": "active",
         "wire_form": "ak:backup_series:<uuidv7>",
-        "description": "Stable identifier for one chain of encrypted backup envelopes belonging to a single (actor_id, backup_kind). A pair MAY have multiple series during rotation or migration; the active series is selected by the signed active-series record, not by server return order. Used by ak.schema.key_backup.v1.series_id and recovery strands to detect rollback. See identity/key-management.md §7.6.",
+        "description": "Stable identifier for one chain of encrypted backup envelopes belonging to a single (actor_id, backup_kind). A pair MAY have multiple series during rotation or migration; the active series is selected by the signed active-series record, not by server return order. Used by ak.schema.key_backup.v1.series_id and recovery strands to detect rollback. See identity/key-backup.md §1.6.",
         "id_form": "producer_allocated",
         "identity_authority": "producer_signature"
       },
@@ -12309,7 +12309,7 @@
         "category": "identity",
         "status": "active",
         "wire_form": "ak:recovery_session:<uuidv7>",
-        "description": "Stable session identifier bound by every proof transcript, backup decrypt proof and MLS Welcome replay during one recovery strand. Referenced by ak.schema.recovery_receipt.v1 and by RecoveryTransaction proofs. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14.",
+        "description": "Stable session identifier bound by every proof transcript, backup decrypt proof and MLS Welcome replay during one recovery strand. Referenced by ak.schema.recovery_receipt.v1 and by RecoveryTransaction proofs. See identity/security-transactions.md §2 and crypto-media/device-trust-and-recovery.md §5.",
         "id_form": "producer_allocated",
         "identity_authority": "producer_signature"
       },
@@ -12723,7 +12723,7 @@
         "freshness_profile": "ak.http_signature.freshness.v1",
         "prose_bindings": [
           "zh/sync/service-http-binding.md",
-          "zh/crypto-media/device-lifecycle.md",
+          "zh/crypto-media/mls-keypackage-claim.md",
           "zh/sync/signal.md",
           "zh/extensions/applet-integration.md",
           "zh/extensions/mimi-interop.md",
@@ -12923,7 +12923,7 @@
         "freshness_profile": "ak.http_signature.freshness.v1",
         "prose_bindings": [
           "zh/extensions/applet-integration.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_projections": [],
         "operations": [
@@ -13292,7 +13292,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -13338,7 +13338,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -13384,7 +13384,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-trust-and-recovery.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -13430,7 +13430,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md",
+          "zh/crypto-media/device-key-directory.md",
           "zh/sync/service-http-binding.md"
         ],
         "machine_bindings": [
@@ -13479,7 +13479,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-trust-and-recovery.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -13525,8 +13525,8 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md",
-          "zh/identity/key-management.md"
+          "zh/crypto-media/device-key-directory.md",
+          "zh/identity/recovery-policy.md"
         ],
         "machine_bindings": [
           "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_core"
@@ -13762,7 +13762,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
@@ -14867,7 +14867,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/keys-operations.schema.json#/$defs/endpoint_liveness_attestation"
@@ -14896,7 +14896,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/keys-operations.schema.json#/$defs/endpoint_liveness_attestation"
@@ -14945,7 +14945,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md",
+          "zh/crypto-media/device-key-directory.md",
           "zh/sync/service-surface.md"
         ],
         "machine_bindings": [],
@@ -14992,7 +14992,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/identity/key-management.md"
+          "zh/identity/agent-key-lifecycle.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -15038,7 +15038,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/identity/key-management.md"
+          "zh/identity/agent-key-lifecycle.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -15160,7 +15160,7 @@
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
           "zh/identity/identity-handles.md",
-          "zh/identity/key-management.md"
+          "zh/identity/key-backup.md"
         ],
         "machine_bindings": [
           "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_challenge",
@@ -15210,7 +15210,7 @@
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
           "zh/identity/identity-handles.md",
-          "zh/identity/key-management.md"
+          "zh/identity/key-backup.md"
         ],
         "machine_bindings": [
           "schemas/agent-requested-scope-disclosure.schema.json#/$defs/disclosure_proof/properties/created_at"
@@ -15306,7 +15306,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-trust-and-recovery.md"
         ],
         "machine_bindings": [
           "schemas/recovery-session.schema.json#/$defs/inline_recovery_proof"
@@ -15498,7 +15498,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-trust-and-recovery.md"
         ],
         "machine_bindings": [
           "schemas/message.schema.json#/$defs/contact_verification_request"
@@ -15546,7 +15546,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate"
@@ -15594,7 +15594,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
@@ -15642,7 +15642,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/device-key-directory.md"
         ],
         "machine_bindings": [
           "schemas/event-payload.schema.json#/$defs/device_authorize_payload"
@@ -15784,7 +15784,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/identity/key-management.md"
+          "zh/identity/recovery-policy.md"
         ],
         "machine_bindings": [
           "schemas/recovery-policy.schema.json#/$defs/recovery_key_agreement_entry"
@@ -15970,7 +15970,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/mls-keypackage-claim.md"
         ],
         "machine_bindings": [
           "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_attestation"
@@ -16018,7 +16018,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/mls-keypackage-claim.md"
         ],
         "machine_bindings": [
           "schemas/keypackage-operations.schema.json#/$defs/peer_keypackage_claim_receipt"
@@ -16066,7 +16066,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/mls-keypackage-claim.md"
         ],
         "machine_bindings": [
           "schemas/keypackage-operations.schema.json#/$defs/mls_leaf_allocation"
@@ -16210,7 +16210,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/mls-keypackage-claim.md"
         ],
         "machine_bindings": [
           "schemas/keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant"
@@ -16259,7 +16259,7 @@
         },
         "prose_bindings": [
           "zh/conformance/scalability-constraints.md",
-          "zh/crypto-media/device-lifecycle.md"
+          "zh/crypto-media/mls-keypackage-claim.md"
         ],
         "machine_bindings": [],
         "boundary_cases": [
@@ -22820,7 +22820,7 @@
       {
         "operation": "ak.peer.keys.read.lookup.v1",
         "http": "POST /_arkret/peer/keys/lookup",
-        "notes": "Station-to-Station device directory and published prekey-bundle read, the only registered carrier for a cross-Station keys/query target. The Account requester branch binds requester_account_id.station_id to the authenticated Source-Service-ID and every target account_id.station_id equals the Destination-Service-ID; no client SessionGrant, DPoP or local bearer is ever forwarded and clients never call this surface. The destination completes transport authentication before any target read, then re-derives the declared relationship from its own accepted state: realm_membership requires both parties to be current effective joined members of that exact Realm, while contact reads only the target's own current outbound Contact scope and never requires a shared Realm. Purpose is authorized independently. Absent, invisible, unrelated, revoked, fenced and policy-denied targets collapse into an omitted row or device_result_unavailable, rate limited per requester and per target. Rows carry the origin's own attestation and signer evidence ref; the destination adds no response signature. Request <=64 KiB with 1..16 accounts and 32 devices each; complete response <=512 KiB, no continuation. Cross-Station single-use material remains the MLS KeyPackage claim contract. Request and response carry exactly one of requester_account_id or requester_actor_id, rejecting null, absent and mixed branches. The Realm Actor requester branch is limited to mls_group_admission and realm_membership in its own Realm. The destination verifies the authenticated source against the complete fresh current governance chain and both accepted joined memberships. The source verifies the actual Realm Device and existing scope, installation, grant and lifecycle gates; the final delivery rechecks these gates and material expiry. Existing ak.mls.commit, membership and policy apply equally to ordinary clients and Realm actors; no Bot-specific permission or approval is added. Targets remain ordinary Account devices only; Realm device directories and control streams are never disclosed. The requester identity is echoed exactly and is included with the source in rate-limit keys. The finite realm_owner_transfer_acceptance purpose uses the existing peer query and independent successor origin evidence, never a new path: original Account author Station is Source-Service-ID, intent/acceptance and exact successor Device are checked by origin before its <=30s current observation; see capabilities.md section 3.2 and device-lifecycle.md section 8.2.1.",
+        "notes": "Station-to-Station device directory and published prekey-bundle read, the only registered carrier for a cross-Station keys/query target. The Account requester branch binds requester_account_id.station_id to the authenticated Source-Service-ID and every target account_id.station_id equals the Destination-Service-ID; no client SessionGrant, DPoP or local bearer is ever forwarded and clients never call this surface. The destination completes transport authentication before any target read, then re-derives the declared relationship from its own accepted state: realm_membership requires both parties to be current effective joined members of that exact Realm, while contact reads only the target's own current outbound Contact scope and never requires a shared Realm. Purpose is authorized independently. Absent, invisible, unrelated, revoked, fenced and policy-denied targets collapse into an omitted row or device_result_unavailable, rate limited per requester and per target. Rows carry the origin's own attestation and signer evidence ref; the destination adds no response signature. Request <=64 KiB with 1..16 accounts and 32 devices each; complete response <=512 KiB, no continuation. Cross-Station single-use material remains the MLS KeyPackage claim contract. Request and response carry exactly one of requester_account_id or requester_actor_id, rejecting null, absent and mixed branches. The Realm Actor requester branch is limited to mls_group_admission and realm_membership in its own Realm. The destination verifies the authenticated source against the complete fresh current governance chain and both accepted joined memberships. The source verifies the actual Realm Device and existing scope, installation, grant and lifecycle gates; the final delivery rechecks these gates and material expiry. Existing ak.mls.commit, membership and policy apply equally to ordinary clients and Realm actors; no Bot-specific permission or approval is added. Targets remain ordinary Account devices only; Realm device directories and control streams are never disclosed. The requester identity is echoed exactly and is included with the source in rate-limit keys. The finite realm_owner_transfer_acceptance purpose uses the existing peer query and independent successor origin evidence, never a new path: original Account author Station is Source-Service-ID, intent/acceptance and exact successor Device are checked by origin before its <=30s current observation; see capabilities.md section 3.2 and device-key-directory.md section 1.2.1.",
         "body_class": "non_streaming_json",
         "max_canonical_body_bytes": 65536,
         "max_items": 16,
@@ -22876,7 +22876,7 @@
         "success_shape_kind": "schema_resource",
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
-        "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
         "idempotency_mechanism": "canonical_hash",
         "retry_safe": true,
         "canonical_hash_input": "full_body",
@@ -22896,7 +22896,7 @@
             }
           ],
           "summary": "Reconcile one private first-leaf consent.",
-          "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+          "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
           "parameters": [],
           "requestBody": {
             "required": true,
@@ -27858,7 +27858,7 @@
       {
         "operation": "ak.self.keys.backup.delete_challenge.command.issue.v1",
         "http": "POST /_arkret/self/keys/backups/{backup_id}/delete-challenges",
-        "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-management.md section 7.8.1.",
+        "notes": "Issues the durable, single-use, short-TTL (<=300s) challenge that every high-risk backup delete proof must sign over. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id. See key-backup.md section 1.8.1.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "canonical_hash",
@@ -28132,7 +28132,7 @@
             "public_metadata": false,
             "proof_in_body": true,
             "proof_field": "proof",
-            "notes": "The authenticated session and an independently verified high-risk proof are required. The body MUST carry a ak.schema.high_risk_authority_proof.v1 branch signing the canonical delete-intent transcript bound to a valid unconsumed server-issued challenge; the server verifies challenge freshness, path/audience binding and the branch-specific authority before deleting, and consumes the challenge in the same transaction (key-management.md §7.8/§7.8.1)."
+            "notes": "The authenticated session and an independently verified high-risk proof are required. The body MUST carry a ak.schema.high_risk_authority_proof.v1 branch signing the canonical delete-intent transcript bound to a valid unconsumed server-issued challenge; the server verifies challenge freshness, path/audience binding and the branch-specific authority before deleting, and consumes the challenge in the same transaction (key-backup.md §1.8/§1.8.1)."
           },
           "requestBody": {
             "required": true,
@@ -28712,7 +28712,7 @@
         "success_shape_kind": "schema_resource",
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
         "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
-        "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "notes": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
         "idempotency_mechanism": "canonical_hash",
         "retry_safe": true,
         "canonical_hash_input": "full_body",
@@ -28732,7 +28732,7 @@
             }
           ],
           "summary": "Reconcile one private first-leaf consent.",
-          "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+          "description": "Private first leaf consent for a current member without a leaf, regardless of join order relative to Genesis. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See mls-keypackage-claim.md §1.2.2.",
           "parameters": [],
           "requestBody": {
             "required": true,
@@ -32052,7 +32052,7 @@
         "operation_bundle_id": "ak.operation_bundle.station.keypackage_claim_read.v1",
         "service_kind": "station",
         "deployment_evidence": [
-          "normative:zh/crypto-media/device-lifecycle.md#9-mls-keypackage-claim-api"
+          "normative:zh/crypto-media/mls-keypackage-claim.md#1-mls-keypackage-claim-api"
         ],
         "members": [
           {
@@ -33987,7 +33987,7 @@
         "consumption": {
           "class": "admission_input",
           "consumed_by": [
-            "identity/key-management.md §3.6.1"
+            "identity/agent-key-lifecycle.md §1.1"
           ],
           "note": "Agent runtime key admission and session authorization are decided against the currently authorized agent keys."
         }
@@ -34243,7 +34243,7 @@
         "consumption": {
           "class": "admission_input",
           "consumed_by": [
-            "identity/key-management.md §3.6.3"
+            "identity/agent-key-lifecycle.md §1.3"
           ],
           "note": "The Agent PCR genesis construction order is checked against the provisioning facts recorded here."
         }
@@ -34254,7 +34254,7 @@
         "consumption": {
           "class": "admission_input",
           "consumed_by": [
-            "identity/key-management.md §3.6.3"
+            "identity/agent-key-lifecycle.md §1.3"
           ],
           "note": "It is the reverse index of the same fact: entry-1 admission starts from a serviceEndpoint realm_id and resolves the agent_id through this projection."
         }
@@ -34354,8 +34354,8 @@
           "class": "admission_input",
           "consumed_by": [
             "crypto-media/device-lifecycle.md §5.4",
-            "crypto-media/device-lifecycle.md §8.2",
-            "crypto-media/device-lifecycle.md §14.1"
+            "crypto-media/device-key-directory.md §1.2",
+            "crypto-media/device-trust-and-recovery.md §5.1"
           ],
           "note": "The approving device of an accepted_device pairing MUST itself be an active, unrevoked device at the current generation, and a keys/query row is issued only after its authorization window is checked against this result. It is also the join target of the device_status fold and of account_device signer evidence."
         }
@@ -34367,8 +34367,8 @@
           "class": "admission_input",
           "consumed_by": [
             "crypto-media/device-lifecycle.md §5.5.2",
-            "crypto-media/device-lifecycle.md §8.2",
-            "identity/key-management.md §8"
+            "crypto-media/device-key-directory.md §1.2",
+            "identity/recovery-policy.md §1"
           ],
           "note": "Every ak.device.authorize is admitted only if its authorized_device_generation equals this value, every ak.device.reanchor only if its previous_device_generation does; and a keys/query row is refused when the device's generation does not match it. Managed PCR genesis initializes this value to the literal 1 through its accepted ak.realm.create, without a Device row. Replay and same-cut integrity checks include that original create/Commit; authorize/replacement and DID/Service epoch changes never initialize or reset it."
         }
@@ -34448,7 +34448,7 @@
         "consumption": {
           "class": "admission_input",
           "consumed_by": [
-            "identity/key-management.md §7.6.1"
+            "identity/key-backup.md §1.6.1"
           ],
           "note": "Successor version admission and recovery-list selection read the current series pointer."
         }

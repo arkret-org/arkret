@@ -246,7 +246,7 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 
 `POST /_arkret/self/sidecars/ensure` 使用 Idempotency-Key。新建必须依次提交 create_event、main_strand_event、mls_genesis_submission。既有流仅以 realm_id 定位，禁止重复创世。可追加 context_attach_event、permission_set_events，按同一主人设备原签及前槽结果原子提交。既有流至少补一项或显式领包。完整请求先耐久保存，重启不重签。同键异体冲突，精确重试复核披露资格后返回 duplicate、原有序引用和原分配，不重领。竞争建流失败返回 existing、胜方视图和空包，零写入。
 
-成功始终返回权威 `sidecar_view` 与 `claimed_agent_keypackages`（每项为一个端点的完整 `keypackages_claim_response_body`，按 device-lifecycle §9 验批签和逐包签名，并从签章回执取得与冻结请求一致的领包令牌，保留端点证明），committed 和 duplicate 另带逐槽 `committed_event_refs`。仅显式 `claim_confirmed_agent_keypackages=true` 时，随请求携带逐端点主人设备原签的 `confirmed_agent_claim_requests[]`；H 在预签槽位事务完成后按当前选定名单、运行钥和准入世代为尚待 Add 的各端点依次按 §6.1 领包。无事件的仅领包请求用 existing 返回。逐项保留原请求令牌与账本分配，重试不能重复分配。未知修订先取视图，展示完整名单后一次批准。主人端收到包自动提交本地构造的 Add 和逐端 Welcome，再续发原草稿。修订或读者变化中断续发，保留草稿并重新确认。
+成功始终返回权威 `sidecar_view` 与 `claimed_agent_keypackages`（每项为一个端点的完整 `keypackages_claim_response_body`，按 mls-keypackage-claim §1 验批签和逐包签名，并从签章回执取得与冻结请求一致的领包令牌，保留端点证明），committed 和 duplicate 另带逐槽 `committed_event_refs`。仅显式 `claim_confirmed_agent_keypackages=true` 时，随请求携带逐端点主人设备原签的 `confirmed_agent_claim_requests[]`；H 在预签槽位事务完成后按当前选定名单、运行钥和准入世代为尚待 Add 的各端点依次按 §6.1 领包。无事件的仅领包请求用 existing 返回。逐项保留原请求令牌与账本分配，重试不能重复分配。未知修订先取视图，展示完整名单后一次批准。主人端收到包自动提交本地构造的 Add 和逐端 Welcome，再续发原草稿。修订或读者变化中断续发，保留草稿并重新确认。
 
 ## 10. 验收不变量
 
@@ -255,7 +255,7 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 ## 11. 规范性引用
 
 - Event/ID 派生：[`common-fields.md`](./common-fields.md)、[`event-and-patch.md`](./event-and-patch.md)
-- Agent ownership/lifecycle：[`actor.md`](./actor.md)、[`../identity/key-management.md`](../identity/key-management.md)
+- Agent ownership/lifecycle：[`actor.md`](./actor.md)、[`../identity/agent-key-lifecycle.md`](../identity/agent-key-lifecycle.md)
 - MLS：[`../crypto-media/encryption-and-audit.md`](../crypto-media/encryption-and-audit.md)
 
 ## 一致性向量

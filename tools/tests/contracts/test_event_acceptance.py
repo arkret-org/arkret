@@ -1,3 +1,898 @@
+from __future__ import annotations
+
+import sys
+import unittest
+
+
+# --- Suite section: authority_mutations ---
+"""Revoke an independently resolved row without changing the signed candidate."""
+import copy
+
+
+def mutations(event, cut):
+    yield "revoked_method", dict(cut, revoked_methods=[event["producer_proof"]["verification_method"]])
+    yield "stale_generation", dict(cut, current_generation=cut["current_generation"] + 1)
+    yield "other_stream", dict(cut, stream={"kind": "other"})
+    yield "wrong_signer", dict(cut, key=dict(cut["key"], holder={"kind": "other"}))
+    yield "expired_key", dict(cut, key=dict(cut["key"], valid_until=cut["committed_at"]))
+    for name, target in cut.get("resources", {}).items():
+        for field in ("value", "scope"):
+            rows = dict(cut["resources"])
+            rows[name] = dict(target, **{field: {}})
+            yield f"{name}_{field}", dict(cut, resources=rows)
+    if "ancestors" in cut:
+        yield "cycle", dict(cut, ancestors=cut["ancestors"] + [event["payload"]["space_id"]])
+    if "delegation" in cut:
+        for field, value in (("controller", {}), ("ref", None), ("state", "revoked"), ("operations", [])):
+            yield field, dict(cut, delegation=dict(cut["delegation"], **{field: value}))
+    if "grants" in cut:
+        grant, = cut["grants"]
+        yield "missing_grant", dict(cut, grants=[])
+        yield "revoked_grant", dict(cut, revocations=[grant["grant_id"]])
+        yield "deny_overrides", dict(cut, denied_actions=grant["actions"])
+        for field, value in (("subject", {}), ("scope", {}), ("actions", ["ak.realm.owner"]),
+                             ("issuer", "different"), ("issuer_generation", 0),
+                             ("expires_at", cut["committed_at"]), ("not_before", "2030-01-01T00:00:00Z")):
+            yield field, dict(cut, grants=[dict(grant, **{field: value})])
+        for name in grant["constraints"]:
+            missing = copy.deepcopy(grant)
+            del missing["constraints"][name]
+            yield "missing_" + name, dict(cut, grants=[missing])
+            missing["constraints"][name] = []
+            yield "wrong_" + name, dict(cut, grants=[missing])
+    if "source" in cut:
+        for field, value in (("subject", {}), ("state", "revoked"), ("scope", {}),
+                             ("operations", []), ("class", "other")):
+            yield field, dict(cut, source=dict(cut["source"], **{field: value}))
+    for field, value in {
+        "controller_method": "other", "service_document": {}, "registration_ref": "other", "live_invite": True,
+        "encryption_group": "other", "encryption_epoch": "-1", "schedule": [], "author": {}, "redacted": True, "creation_context": {},
+        "context": {}, "context_revision": -1,
+        "pcr_cut": {}, "policy_revision": -1, "allocated_pcr": "other", "foci": [], "call_ended": True,
+        "open_call": True, "tombstoned": True, "board_lists": [], "registration_epoch": "different",
+        "destination_state": "active", "policy_scope": "foreign", "transaction": {}, "pending_recovery": {},
+        "authority_root": {}, "controller_actor": {}, "regrant_actions": [], "registered_applet": "stale",
+        "grant_subject": {}, "device_owner": {}, "signing_device": "other", "active_devices": [],
+        "runtime_key": {}, "creator": {}, "group_exists": True, "recipient": {}, "hpke": "other",
+        "history_cut": None, "recording_service": {}, "recording_allowed": False,
+        "pin_scope": {}, "pinned": not cut.get("pinned"), "reacted": not cut.get("reacted"),
+        "record_owner": {},
+        "archived": not cut.get("archived"), "parent": "other", "card_count": -1, "commit_id": "other",
+        "list_snapshot_digest": "stale", "agent_status": "deactivated", "parent_active": False,
+        "previous": not cut.get("previous"), "generation": -1, "prior_membership": "ban",
+        "join_rule": "closed", "purpose": "direct_conversation", "manager_status": "retired",
+        "managed_actor": {}, "pending": "reset", "status_gates": ["retired"], "recovery_enabled": False,
+        "group_head": None, "key_access_revision": "-1", "consumed": True, "anchor_key": None,
+        "session_state": "pending", "device": None, "intent": None, "route": "unrelated",
+        "lifecycle": "deactivated", "controller": {}, "agent_id": "other", "interaction_commit": "stale",
+        "admission_generation": "-1", "audience": None, "bound_pair": "other",
+        "founding_unit_digest": "other", "trust_domain_id": "other", "pcr_owner": {},
+    }.items():
+        if field in cut:
+            yield field, dict(cut, **{field: value})
+    if "link" in cut:
+        yield "link_limit", dict(cut, link=dict(cut["link"], used=cut["link"]["max_use_count"]))
+        yield "link_expiry", dict(cut, link=dict(cut["link"], expires_at=cut["committed_at"]))
+    if "used_nonces" in cut:
+        yield "nonce", dict(cut, used_nonces=[event["payload"]["approval_nonce"]])
+        yield "expiry", dict(cut, committed_at="2026-09-24T10:00:00.001Z")
+    if "revoked_devices" in cut:
+        yield "device_revocation", dict(cut, revoked_devices=[cut["key"]["method"].split("#")[1]])
+    if "occupied_slugs" in cut:
+        yield "occupied", dict(cut, occupied_slugs=[event["payload"]["agent_slug"]])
+    if "organization" in cut:
+        for field, value in (("active", False), ("controls", []), ("relationships", []), ("method", "other")):
+            yield field, dict(cut, organization=dict(cut["organization"], **{field: value}))
+    if "invitation" in cut:
+        yield "invite", dict(cut, invitation=dict(cut["invitation"], state="revoked"))
+    if event["kind"] in ("ak.mls.history_request", "ak.mls.history_grant",
+                         "ak.realm_invite_link.create"):
+        yield "expired", dict(cut, committed_at=event["payload"]["expires_at"])
+    for container in ("recovery", "proposal", "joins", "edge", "contact"):
+        for key in cut.get(container, {}):
+            yield key, dict(cut, **{container: dict(cut[container], **{key: -1 if key == "revision" else "different"})})
+
+
+# --- Suite section: event_authority ---
+"""Bounded authorization model over trusted current-state rows, not caller assertions.
+
+The cut is independent test input. Storage authenticity, DID resolution, grant
+issuance and native MLS parsing are outside this model. It checks candidate
+selection, not just the label of the branch selected by the Event schema.
+"""
+import hashlib
+import json
+from datetime import datetime
+from functools import cache
+from pathlib import Path
+
+if __package__ in (None, ""):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.generators.lib.native_proof import Ed25519PublicKey
+
+from tools.generators.lib.content_history import unb64
+from tools.generators.lib.transcript import canonical, context_preimage, preimage
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+@cache
+def snapshots():
+    return json.loads((ROOT / "tools/data/event-authority-cuts.json").read_text(encoding="utf8"))
+
+
+@cache
+def actions():
+    path = ROOT / "spec/v1/artifacts/registry/capability-action-registry.json"
+    return {row["action"]: row for row in json.loads(path.read_text(encoding="utf8"))["actions"]}
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+# Only these non-identical mappings occur on the exercised request branches.
+# In particular, targeting the same Event does not make sibling actions fungible.
+ACTION = {
+    "ak.call.create": "ak.call.join", "ak.call.state": "ak.call.moderate",
+    "ak.call.recording.start": "ak.call.record", "ak.mimi.room_binding": "ak.policy.manage",
+    "ak.realm.actor.create": "ak.applet.bot.provision",
+    "ak.realm.actor.status.set": "ak.realm.actor.manage",
+    "ak.realm.lifecycle.set": "ak.realm.archive",
+    "ak.realm.settings.update": "ak.realm.default_strand.set",
+    "ak.redaction": "ak.message.redact",
+    "ak.realm.organization": "ak.realm.admin",
+}
+
+
+def allowed(event, cut, action):
+    kind, p = event["kind"], event["payload"]
+    definition = actions()[action]
+    require(kind in definition["target_event_kinds"], "unregistered target")
+    require(action not in cut["denied_actions"], "denied")
+    now = datetime.fromisoformat(cut["committed_at"])
+    for grant in cut["grants"]:
+        if (grant["subject"] != event["actor_id"] or grant["issuer"] != cut["issuer"]
+                or grant["scope"] != event["scope_ref"] or action not in grant["actions"]
+                or grant["grant_id"] in cut["revocations"]
+                or grant["issuer_generation"] != cut["issuer_generation"]
+                or not (datetime.fromisoformat(grant["not_before"]) <= now
+                        < datetime.fromisoformat(grant["expires_at"]))):
+            continue
+        if "authorization_ref" in event and "executed_by" not in event and grant["grant_id"] != event["authorization_ref"]:
+            continue
+        constraints = grant["constraints"]
+        if set(constraints) != set(definition["required_constraints"]):
+            continue
+        facts = {
+            "allowed_space_kinds": p.get("object", {}).get("kind", cut.get("space_kind")),
+            "applet_id": event.get("applet_id"),
+            "executed_by": event.get("executed_by", event["actor_id"]),
+            "registration_epoch": cut.get("registration_epoch"),
+            "ghost_external_namespace": p.get("external_ref", {}).get("external_instance_id"),
+        }
+        for name, value in constraints.items():
+            if name == "allowed_write_fields":
+                written = (
+                    p["patch"]
+                    if "patch" in p
+                    else (
+                        p["profile"]
+                        if kind == "ak.realm.profile" and isinstance(p.get("profile"), dict)
+                        else {
+                            k: v
+                            for k, v in p.items()
+                            if k not in ("expected_commit_id", "expected_lifecycle_commit_id")
+                        }
+                    )
+                )
+                if not set(written).issubset(value):
+                    break
+            elif name == "allowed_space_kinds":
+                if facts[name] not in value:
+                    break
+            elif name not in facts or facts[name] is None or value != facts[name]:
+                break
+        else:
+            return
+    raise ValueError("no applicable grant")
+
+
+def pair_key(domain, members):
+    data = {"trust_domain_id": domain, "participants": sorted(members, key=canonical)}
+    return "sha256:" + hashlib.sha256(b"ak.direct_conversation.pair_key.v1\n" + canonical(data)).hexdigest()
+
+
+def verify_link(event, link, committed_at):
+    p = event["payload"]
+    require(link["state"] == "active" and link["used"] < link["max_use_count"]
+            and datetime.fromisoformat(committed_at) < datetime.fromisoformat(link["expires_at"])
+            and link["link_id"] == p["realm_invite_link_id"],
+            "inactive invite link")
+    binding = {"realm_id": event["scope_ref"]["realm_id"], "subject_account_id": event["actor_id"]["account_id"],
+               "realm_invite_link_id": link["link_id"], "request_id": p["request_id"],
+               "audience": "arkret.realm_invite_link.accept"}
+    Ed25519PublicKey.from_public_bytes(unb64(link["public_key"])).verify(
+        unb64(p["link_proof"]["signature"]), b"ak.realm_invite_link.accept_proof.v1\n" + canonical(binding))
+
+
+def check_relation(kind, p, cut):
+    # The exercised References relation uses a tuple conflict domain.
+    edge = cut["edge"]
+    domain = p.get("primary_conflict_domain", p.get("old_primary_conflict_domain"))
+    require(domain == edge["domain"] and edge["current_commit_id"] == p.get(
+        "expected_commit_id", p.get("old_expected_commit_id")), "relation head")
+    require(edge["state"] == ("tombstoned" if kind == "ak.relation.create" else "active"), "edge state")
+    if kind in ("ak.relation.create", "ak.relation.replace"):
+        relation = p["relation"]
+        target = dict(domain_kind="tuple", **{k: relation[k] for k in ("relation_kind", "from_ref", "to_ref")})
+        require(target == p.get("new_primary_conflict_domain", domain), "relation domain")
+        if kind == "ak.relation.replace":
+            require(domain["from_ref"] == target["from_ref"] and domain["to_ref"] != target["to_ref"]
+                    and domain["relation_kind"] == target["relation_kind"]
+                    and cut["destination_state"] == "tombstoned", "invalid reassignment")
+
+
+def check_contact(event, row):
+    p, actor = event["payload"], event["actor_id"]
+    require(row["peer"] == p["peer"] and p["peer"]["account_id"] != actor["account_id"]
+            and row["revision"] + 1 == p["revision"] and row["trust_domain"] == p["trust_domain_id"], "contact")
+    if "predecessor_event_id" in p:
+        require(row["head"] == p["predecessor_event_id"]
+                and row["round_id"] == p["initial_contact_round_digest"] == p["contact_round_digest"], "contact head")
+    if "request_event_id" in p:
+        require(row["request"] == p["request_event_id"] and row["receipt"] == p["request_acceptance_receipt_digest"],
+                "request receipt")
+        if event["kind"] == "ak.contact.accepted":
+            peers = [actor, dict(kind="account", account_id=p["peer"]["account_id"])]
+            body = dict(kind="normal", sorted_pair_member_ids=sorted(peers, key=canonical),
+                        request_event_id=row["request"], request_acceptance_receipt_digest=row["receipt"])
+            digest = hashlib.sha256(b"ak.contact.round.v1\n" + canonical(body)).hexdigest()
+            require("sha256:" + digest == p["contact_round_digest"], "round digest")
+
+
+@cache
+def proof_registry():
+    path = ROOT / "spec/v1/artifacts/registry/proof-context-registry.json"
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def verify_organization(event, source):
+    p = event["payload"]
+    auth = p["authorization"]
+    require(source["active"] and auth["issuer_role"] == "organization"
+            and source["issuer"] == auth["issuer_id"] == p["organization_id"]
+            and auth["verification_method"] == source["method"]
+            and p["relationship"] in source["relationships"] and set(p["control_scopes"]) <= set(source["controls"]),
+            "organization consent")
+    descriptor = next(r["transcript_descriptor"] for r in proof_registry()["domain_separations"]
+                      if r["domain"] == "ak.realm.organization.statement.v1")
+    message = preimage(descriptor, p, dict(realm_id=event["scope_ref"]["realm_id"]))
+    Ed25519PublicKey.from_public_bytes(unb64(source["public_key"])).verify(unb64(auth["proof"]), message)
+
+
+def registration_transcript(event, cut):
+    p, package = event["payload"], cut["package"]
+    proof = p["proof"]
+    row = next(r for r in proof_registry()["contexts"] if r["context"] == "ak.applet_package_proof.v1")
+    require(proof == package["proof"] and proof["verification_method"] == cut["controller_method"],
+            "controller method")
+    Ed25519PublicKey.from_public_bytes(unb64(cut["controller_key"])).verify(
+        unb64(proof["signature"]), context_preimage(row, package))
+    security = p["manifest"].copy()
+    evidence = security.pop("registration_epoch_evidence")
+    registration = {name: p[name] for name in (
+        "applet_id", "service_id", "controller_principal_id", "base_url", "protocols", "namespaces",
+        "events_subscribed", "signals_subscribed", "rate_limited", "requested_scopes")}
+    require(all(package[n] == value for n, value in {**registration, **security}.items())
+            and p["claimed_profiles"] == security["claimed_profiles"]
+            and p["webhook_signature_policy"] == package["webhook_signature_policy"], "package projection")
+    registration.update(kind=event["kind"], created_at=package["created_at"])
+    document = dict(did=evidence["did"], document_digest=evidence["document_digest"],
+                    method_version=evidence["method_version_evidence"])
+    require(cut["service_document"] == document and document["did"].split(":")[2] == p["service_id"].split(":")[-1]
+            and event["producer_proof"]["verification_method"] in {r["key_ref"] for r in evidence["accepted_signing_keys"]},
+            "service document")
+    return dict(schema="ak.schema.applet_registration_epoch_transcript.v1", derived_registration=registration,
+                service_did_document=document, accepted_signing_keys=evidence["accepted_signing_keys"],
+                endpoint_policy=package["endpoint_policy"], webhook_signature_policy=p["webhook_signature_policy"],
+                security_policy=security)
+
+
+def check_context(event, cut):
+    kind, p, actor = event["kind"], event["payload"], event["actor_id"]
+    if kind == "ak.realm.organization":
+        verify_organization(event, cut["organization"])
+    if kind == "ak.applet.registration":
+        transcript = registration_transcript(event, cut)
+        epoch = hashlib.sha256(b"arkret-applet-registration-epoch-v1\n" + canonical(transcript)).hexdigest()
+        require("sha256:" + epoch == cut["registration_epoch"] == p["registration_epoch"]
+                == cut["package"]["registration_epoch"], "registration epoch")
+    if kind == "ak.realm.actor.create":
+        require(p["registration_ref"] == cut["registration_ref"], "registration reference")
+    if kind == "ak.invite.create":
+        require(not cut["live_invite"] and actor.get("account_id") != p["invitee_account_id"]
+                and datetime.fromisoformat(cut["committed_at"]) < datetime.fromisoformat(p["expires_at"]), "invite")
+    if kind == "ak.invite.revoke":
+        require(actor == cut["invitation"]["inviter"] and p["invitee_account_id"] == cut["invitation"]["invitee"],
+                "inviter")
+    if kind in ("ak.message.create", "ak.poll.close", "ak.rsvp.set"):
+        context = (p.get("encrypted_content") or p["entry"]["encrypted_response"])["encryption_context"]
+        require(context["epoch"] == cut["encryption_epoch"]
+                and context["group_state_event_id"] == cut["encryption_group"], "encryption group")
+        if kind == "ak.rsvp.set":
+            require(cut["schedule"] == p["entry"]["schedule_basis_event_ids"], "schedule basis")
+    if kind == "ak.message.revise":
+        require(p["creation_context"] == cut["creation_context"], "creation context")
+    if kind in ("ak.message.revise", "ak.message.redact"):
+        require(actor == cut["author"] and not cut["redacted"], "own live message")
+    if kind == "ak.sidecar.context.attach":
+        require(p["source_context_ref"] == cut["context"] and p["revision"] == cut["context_revision"] + 1, "context")
+    if kind == "ak.sidecar.exchange.control":
+        context = p["encrypted_payload"]["encryption_context"]
+        require(actor == cut["controller_actor"] and context["epoch"] == cut["encryption_epoch"]
+                and context["group_state_event_id"] == cut["encryption_group"], "private MLS context")
+    if kind == "ak.mls.history_recovery":
+        require(cut["pcr_cut"] == p["pcr_cut"] and actor == cut["record_owner"], "recovery cut")
+    if kind == "ak.realm.settings.update":
+        require(not cut["frozen"] and cut["commit_id"] == p["expected_commit_id"], "settings precondition")
+        previous, proposed = cut["settings"], p["settings"]
+        old, new = previous["policy_components"], proposed["policy_components"]
+        if old != new:
+            require(new["policy_revision"] > old["policy_revision"], "policy_revision_rollback")
+            require(new["policy_revision"] == old["policy_revision"] + 1, "policy_revision_gap")
+        if proposed["join_rule"] in ("restricted", "knock_restricted"):
+            require(any(gate["kind"] in ("claim_required", "challenge_response", "parent_membership")
+                        for gate in new.get("join_policy", {}).get("gates", ())), "join_rule_policy_mismatch")
+        require(previous["history_access"] != "since_join" or proposed["history_access"] == "since_join",
+                "history access ratchet")
+        if proposed["default_strand_id"] is not None:
+            target = cut["resources"]["strand_id"]
+            require(target["value"] == proposed["default_strand_id"] and target["scope"] == event["scope_ref"],
+                    "unresolved or foreign default Strand")
+        for field, value in proposed.items():
+            if value != previous[field]:
+                action = {"default_strand_id": "ak.realm.default_strand.set", "media_service": "ak.realm.media_service",
+                          "preview_policy": "ak.realm.preview_policy", "search_policy": "ak.realm.search_policy",
+                          "plaintext_visible_services": "ak.realm.plaintext_visible_services"}.get(field, "ak.realm.admin")
+                allowed(event, cut, action)
+    if kind == "ak.agent.provision":
+        require(cut["allocated_pcr"] == p["principal_control_realm_id"]
+                and p["agent_slug"] not in cut["occupied_slugs"], "agent allocation")
+    if kind == "ak.call.state":
+        require(not cut["call_ended"] and p["focus"]["session_focus"] in cut["foci"], "call focus")
+    if kind == "ak.call.create":
+        require(not cut["open_call"] and p["initial_state"] == "ringing", "call creation")
+    if kind == "ak.realm.tombstone":
+        require(
+            not cut["tombstoned"]
+            and p["successor_realm_id"] != event["scope_ref"]["realm_id"]
+            and p["expected_lifecycle_commit_id"] == cut["commit_id"],
+            "successor or lifecycle precondition",
+        )
+    if "commit_id" in cut and "expected_commit_id" in p:
+        require(p["expected_commit_id"] == cut["commit_id"], "commit precondition")
+    if kind in ("ak.strand.move", "ak.strand.reorder"):
+        require(p.get("space_id", p.get("target_space_id")) in cut["board_lists"], "board list")
+
+
+def check_sources(event, cut):
+    check_context(event, cut)
+    kind, p, actor = event["kind"], event["payload"], event["actor_id"]
+    account = actor.get("account_id", {})
+    if kind.startswith("ak.relation."):
+        check_relation(kind, p, cut)
+    if kind.startswith("ak.contact."):
+        check_contact(event, cut["contact"])
+    if kind in ("ak.actor_profile.update", "ak.actor_profile.realm_override", "ak.identity.resolution.update",
+                "ak.account_data.set", "ak.read_cursor.advance", "ak.consent.replace"):
+        require(cut["record_owner"] == actor, "private owner")
+    if kind == "ak.identity.resolution.update":
+        require(p["next"]["did"].replace("did:", "ak:did_core:", 1) == account["principal_id"], "DID binding")
+    if kind == "ak.actor_profile.create":
+        require(p["object"]["principal_id"] == account["principal_id"], "profile principal")
+    if kind == "ak.consent.replace":
+        require(p["peer"]["actor_id"] != actor, "self consent")
+    if kind == "ak.policy.action":
+        require(p["value"]["policy_scope"] == cut["policy_scope"] == event["scope_ref"]["realm_id"]
+                and p["value"]["action"] in actions(), "policy scope")
+    if kind == "ak.policy.set":
+        require(p["value"]["id"] == p["policy_id"], "policy identity")
+    if kind == "ak.applet.bridge_error":
+        require(p["failed_transaction_ref"].startswith("ak:event:") and cut["transaction"] == dict(
+            ref=p["failed_transaction_ref"], applet_id=p["applet_id"], service=actor), "bridge source")
+    if kind == "ak.realm.ghost.create":
+        require(p["applet_id"] == event["applet_id"] and p["authorization_ref"] == event["authorization_ref"],
+                "ghost delegation")
+    if kind == "ak.capability.grant":
+        grant = p["grant"]
+        require(grant["issuer_actor_id"] == actor == cut["controller_actor"]
+                and grant["issuer_authority_refs"] == [cut["authority_root"]]
+                and cut["authority_root"]["realm_id"] == grant["realm_id"]
+                and grant["resources"] == [event["scope_ref"]]
+                and set(grant["actions"]) <= set(cut["regrant_actions"]), "regrant ceiling")
+        applet, = [c for c in grant["constraints"] if c.get("constraint_subkind") == "applet_authority"]
+        require(applet["registration_epoch"] == cut["registered_applet"]
+                and applet["executed_by"] == grant["subject"], "applet binding")
+    if kind == "ak.capability.relinquish":
+        require(actor == cut["grant_subject"], "grant holder")
+    if kind == "ak.device.revoke":
+        require(cut["device_owner"] == actor and p["revoked_by"] == cut["signing_device"]
+                and {p["device_id"], p["revoked_by"]} <= set(cut["active_devices"]), "device authority")
+    if kind == "ak.agent.key.revoke":
+        require(account["principal_id"] == p["revoked_by"] and cut["runtime_key"] == dict(
+            agent_id=p["agent_id"], key_id=p["key_id"], controller=actor), "runtime key")
+    if kind == "ak.mls.genesis":
+        binding = p["governance_binding"]
+        require(not cut["group_exists"] and p["creator_leaf_authority"] == cut["creator"]
+                and binding["effective_scope"] == event["scope_ref"] and binding["base_group_state_event_id"] is None
+                and binding["next_epoch"] == binding["previous_epoch"] == "0", "group genesis")
+    if kind in ("ak.mls.history_grant", "ak.mls.history_request"):
+        require(p["recipient"] == cut["recipient"] and p["recipient_hpke_key_base64url"] == cut["hpke"]
+                and p["history_cut"] == cut["history_cut"]
+                and (kind != "ak.mls.history_request" or p["recipient"]["actor_id"] == actor), "history recipient")
+    if kind in ("ak.mls.history_grant", "ak.mls.history_request", "ak.realm_invite_link.create"):
+        require(datetime.fromisoformat(cut["committed_at"]) < datetime.fromisoformat(p["expires_at"]), "expired")
+    if kind == "ak.call.recording.start":
+        require(cut["recording_allowed"] and p["visible_notice"]
+                and p["capture_producer"] == cut["recording_service"], "recording")
+    if kind == "ak.sidecar.permission.set":
+        require(cut["controller_actor"] == actor and all(cut["joins"][n] == p[n] for n in (
+            "agent_account_id", "controller_join_event_id", "agent_join_event_id", "admission_generation")), "joins")
+    if kind.startswith("ak.pin."):
+        require(cut["pin_scope"] == p["pin_scope"] and cut["pinned"] == (kind != "ak.pin.add"), "pin")
+    if kind.startswith("ak.reaction."):
+        require(cut["reacted"] == (kind == "ak.reaction.remove"), "reaction")
+
+
+def check_domain(event, cut):
+    check_sources(event, cut)
+    actor, p, kind = event["actor_id"], event["payload"], event["kind"]
+    account = actor.get("account_id", {})
+    realm = event["scope_ref"].get("realm_id")
+    references = {
+        "space_id", "parent_space_id", "strand_id", "target_ref", "message_id", "call_id",
+        "actor_profile_id", "grant_id", "board_space_id", "target_space_id", "list_space_id",
+        "event_strand_id", "realm_ghost_id", "relation_id", "old_relation_id", "realm_invite_link_id",
+    }
+    # Audit records may refer to historical, no longer resolvable objects.
+    if kind != "ak.audit.accessed":
+        for field in references.intersection(p):
+            resource = cut.get("resources", {}).get(field)
+            require(resource and resource["value"] == p[field]
+                    and resource["scope"] == event["scope_ref"], "unresolved or foreign target")
+    if kind in ("ak.space.create", "ak.strand.create"):
+        require(p["object"]["realm_id"] == realm and p["object"]["created_by"] == actor, "object creator")
+    if kind in ("ak.strand.archive", "ak.strand.restore", "ak.space.archive", "ak.space.restore"):
+        require(cut["archived"] == kind.endswith(".restore") and p["expected_commit_id"] == cut["commit_id"], "archive lifecycle")
+        if kind.startswith("ak.strand."):
+            require(p["strand_id"].startswith("ak:strand:"), "strand target")
+    if kind == "ak.space.parent":
+        require(p["expected_parent_space_id"] == cut["parent"] and p["parent_space_id"] == cut["ancestors"][0]
+                and p["space_id"] not in cut["ancestors"], "parent predecessor or cycle")
+    if kind == "ak.space.rebalance_ranks":
+        require(p["expected_card_count"] == cut["card_count"]
+                and p["expected_list_snapshot_digest"] == cut["list_snapshot_digest"], "list predecessor")
+    if kind in ("ak.realm.owner.transfer", "ak.realm.authority.reset"):
+        require(p["expected_commit_id"] == cut["commit_id"], "governance predecessor")
+    if kind in {"ak.agent.pause", "ak.agent.resume", "ak.agent.deactivate", "ak.agent.key.authorize"}:
+        require(cut["pcr_owner"] == actor and cut["parent_active"] and "executed_by" in event,
+                "controller parent")
+        if kind == "ak.agent.key.authorize":
+            require(p["agent_id"] == account["principal_id"] and cut["agent_status"] == "active"
+                    and p["accountable_principal_id"] == event["executed_by"]["account_id"]["principal_id"],
+                    "agent key issuer")
+        else:
+            fixed = {"ak.agent.pause": "active", "ak.agent.resume": "paused"}
+            expected = fixed.get(kind, p.get("expected_status"))
+            require("transition" not in p and ("expected_status" in p) == (kind not in fixed)
+                    and expected in {"active", "paused"} and cut["agent_status"] == expected,
+                    "agent lifecycle")
+    if kind == "ak.agent.action_approve":
+        require(datetime.fromisoformat(cut["committed_at"]) <= datetime.fromisoformat(p["expires_at"])
+                and p["approval_nonce"] not in cut["used_nonces"]
+                and all(p[k] == cut["proposal"][k] for k in (
+                    "agent_id", "approved_event_id", "target", "proposed_action")), "agent approval")
+    if kind == "ak.agent.interaction.set":
+        require(cut["interaction_commit"] == p.get("expected_commit_id"), "interaction predecessor")
+    if kind == "ak.agent.action_request":
+        require(cut["controller"].get("account_id") == p["controller_account_id"]
+                and account["principal_id"] == p["agent_id"], "request owner")
+    if kind in {"ak.agent.action_approve", "ak.agent.interaction.set", "ak.agent.action_request",
+                "ak.agent.action_reject", "ak.agent.participation.set"}:
+        subject = p.get("agent_account_id", {}).get("principal_id", p.get("agent_id"))
+        require(cut["agent_id"] == subject and cut["lifecycle"] == "active"
+                and (kind == "ak.agent.action_request" or cut["controller"] == actor), "controller")
+    if kind == "ak.identity.accountability_grant":
+        require(account["principal_id"] == p["issuer_id"] and cut["pcr_owner"] == actor, "issuer")
+    if kind == "ak.member.identity.update":
+        require(actor == p["member_actor_id"], "member author")
+    if kind == "ak.realm_invite_link.accept":
+        verify_link(event, cut["link"], cut["committed_at"])
+    if kind in ("ak.invite.accept", "ak.invite.cancel", "ak.invite.revoke"):
+        require(cut["invitation"]["id"] == p["invite_id"] and cut["invitation"]["state"] == p["expected_state"],
+                "invite state")
+        if kind == "ak.invite.accept" or p.get("target_state") == "rejected":
+            require(account == cut["invitation"]["invitee"], "invitee")
+    if kind == "ak.realm.lifecycle.set":
+        require(p["expected_commit_id"] == cut["commit_id"], "lifecycle revision")
+        for field, action in (("archived", "ak.realm.archive"), ("frozen", "ak.realm.freeze")):
+            if p[field] != cut.get(field, False):
+                allowed(event, cut, action)
+    if kind == "ak.realm.governance_station.change":
+        require(cut["purpose"] == "collaboration" and cut["governor"] != p["new_governance_station_id"],
+                "ineligible handoff")
+    if kind == "ak.realm.actor.create":
+        require(p["service_id"] == actor["service_id"] and p["applet_id"] == event["applet_id"]
+                and p["creation_authorization_grant_id"] == event["authorization_ref"]
+                and p["creation_scope"]["realm_id"] == realm, "creation scope")
+    if kind in ("ak.realm.actor.update", "ak.realm.actor.status.set"):
+        target = p.get("target_actor_id", {}).get("realm_actor_id", {"realm_id": realm, "bot_id": p.get("bot_id")})
+        require(cut["managed_actor"] == {"kind": "realm", "realm_actor_id": target}
+                and target["realm_id"] == realm and cut["applet_id"] == event["applet_id"], "managed actor")
+    if kind == "ak.key_backup.active_series":
+        require(p["actor_id"] == actor and actor["kind"] == "account", "backup principal")
+    if kind == "ak.mls.commit":
+        binding = p["governance_binding"]
+        require(binding["base_group_state_event_id"] == cut["group_head"]
+                and binding["effective_scope"] == event["scope_ref"]
+                and binding["key_access_revision"] == cut["key_access_revision"],
+                "group predecessor")
+    if kind == "ak.device.authorize":
+        require(p["authorized_by"] == account["principal_id"] and cut["anchor_device"] == p["device_id"]
+                and cut["anchor_key"] == p["device_public_key_did"] and cut["consumed"] is False, "registration")
+    if kind == "ak.device.reanchor":
+        require(cut["session_state"] == "confirmed" and all(p[k] == cut["recovery"][k] for k in (
+            "recovery_session_id", "recovery_policy_id", "recovery_policy_revision",
+            "replacement_authorize_payload_digest")), "recovery")
+    if kind == "ak.device.push_route":
+        require(p["device_id"] == cut["device"] and p["push_route"] == cut["route"]
+                and p["registration_intent_digest"] == cut["intent"], "push registration")
+
+
+def authorize(event, public_key_hex, branch, cut):
+    """Admit a fresh, signature-verified candidate. Never use claimed branch as evidence."""
+    kind, actor, p = event["kind"], event["actor_id"], event["payload"]
+    method = event["producer_proof"]["verification_method"]
+    signer = event.get("executed_by", actor)
+    key = cut["key"]
+    now = datetime.fromisoformat(cut["committed_at"])
+    require(key["holder"] == signer and key["method"] == method and key["key_hex"] == public_key_hex
+            and key["generation"] == cut["current_generation"] and method not in cut["revoked_methods"]
+            and datetime.fromisoformat(key["valid_from"]) <= now < datetime.fromisoformat(key["valid_until"]),
+            "inactive producer")
+    require(cut["stream"] == event["scope_ref"], "cross stream")
+    if "executed_by" in event:
+        source = cut["delegation"]
+        require(source["controller"] == signer and source["principal"] == actor
+                and source["ref"] == event["authorization_ref"] and kind in source["operations"]
+                and source["state"] == "active", "delegation")
+    if branch in ("capability_gated", "capability_or_owned_agent", "realm_actor_creation"):
+        if kind == "ak.member.state":  # self-join under a public join rule
+            require(actor == p["member_actor_id"] == cut["applicant"] and p["membership"] == "join"
+                    and cut["prior_membership"] == "leave" and p["realm_id"] == event["scope_ref"]["realm_id"]
+                    and cut["join_rule"] == "public", "join rule")
+        else:
+            allowed(event, cut, ACTION.get(kind, kind))
+    else:
+        source = cut["source"]
+        require(source["subject"] == actor and source["state"] == "active"
+                and source["scope"] == event["scope_ref"] and kind in source["operations"], "authority source")
+        if branch == "service_attested":
+            require(actor["kind"] == "service" and source["class"] == "service", "service")
+            if kind == "ak.applet.registration":
+                require(p["service_id"] == actor["service_id"], "applet service")
+            if kind == "ak.audit.erasure_receipt":
+                require(p["issuer_id"] == actor["service_id"]
+                        and p["scope"]["storage_boundary"] in source["boundaries"], "erasure issuer")
+        elif branch == "realm_actor_control":
+            require(actor["kind"] == "service" and source["class"] == "manager", "control")
+        elif branch == "delegated_pcr_genesis":
+            require(source["class"] == "provision" and "executed_by" in event
+                    and p["object"]["initial_resolution"]["did"].replace("did:", "ak:did_core:", 1)
+                    == actor["account_id"]["principal_id"], "genesis")
+        elif branch in ("actor_private_event", "self_authored_proof", "pcr_recovery",
+                        "agent_controller_self_authored_proof", "sidecar_account_self_authored_proof"):
+            require(source["class"] == "account" and actor["kind"] == "account", "account")
+        else:
+            raise ValueError("unmodeled admission branch")
+    check_domain(event, cut)
+
+
+# --- Suite section: test_transcript_descriptors ---
+"""Cross-check typed projections and independent protocol signature vectors."""
+import base64
+import copy
+import hashlib
+import json
+import unittest
+from pathlib import Path
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from tools.generators.lib.transcript import pointer, preimage, verify
+
+
+ART = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
+
+
+def document(path):
+    return json.loads((ART / path).read_text(encoding="utf-8"))
+
+
+class TranscriptTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = {r["domain"]: r["transcript_descriptor"]
+                    for r in document("registry/proof-context-registry.json")["domain_separations"]
+                    if r["primitive"] == "detached_signature"}
+        cls.fixture = document("fixtures/crypto-signature-fixture.json")
+        cls.schemas = {str(p.relative_to(ART).as_posix()): document(p) for p in (ART / "schemas").glob("*.json")}
+        cls.registry = Registry().with_resources(
+            (v["$id"], Resource.from_contents(v)) for v in cls.schemas.values())
+
+    def test_package_epoch_and_consent_transcripts(self):
+        from tools.generators.lib.transcript import canonical, context_preimage
+
+        rows = {r["context"]: r for r in document("registry/proof-context-registry.json")["contexts"]
+                if r["preimage_construction"] == "domain_prefixed_jcs"}
+        self.assertIn("ak.registration_did_evidence_control_proof.v1", rows)
+        for intent in ("accept", "preview"):
+            name = f"ak.realm_invite_link.{intent}_proof.v1"
+            row = rows[name]
+            binding = {key: key for key in row["binding_fields"]}
+            binding["audience"] = "arkret.realm_invite_link." + intent
+            self.assertEqual(context_preimage(row, binding), name.encode() + bytes([10]) + canonical(binding))
+            with self.assertRaises(ValueError):
+                context_preimage(row, dict(binding, audience="other"))
+        for domain, keys in [
+            ("ak.account_erasure_recover_proof.v1",
+             "purpose target_service_id account_id request_id issued_at"),
+            ("ak.agent_action_request_attestation.v1",
+             "home_station_id controller_account_id agent_id target_realm_id request_event_id "
+             "descriptor_digest request_expires_at verification_method"),
+        ]:
+            fields = {k: k for k in keys.split()}
+            carrier = dict(fields, signature="detached")
+            if "purpose" in fields:
+                carrier["holder_public_key"] = "external"
+            expected = domain.encode() + b"\n" + canonical(fields)
+            self.assertEqual(context_preimage(rows[domain], carrier), expected)
+            for key in fields:
+                self.assertNotEqual(context_preimage(rows[domain], dict(carrier, **{key: "changed"})), expected)
+            with self.assertRaises(ValueError):
+                context_preimage(rows[domain], dict(carrier, extra=True))
+        # Independent projection inputs. Carrier validation belongs to the schema suite.
+        signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        proof = dict(verification_method="did:web:site.example#key", created_at="2026-01-01T00:00:00.000Z",
+                     audience="did:web:service.example", domain="trust.example")
+        def digest(value):
+            return "sha256:" + hashlib.sha256(canonical(value)).hexdigest()
+
+        package = dict(applet_id="A", controller_principal_id="B", package_handle="release")
+        package.update(package_digest=digest(package), registration_epoch=digest("epoch"))
+        for name, field, unsigned, extra in [
+            ("applet_package", "proof", package, dict(applet_id="A", controller_principal_id="B")),
+            ("mimi_request_consent_request", "proofs",
+             dict(requester_actor_id="A", holder_account_id="B", purpose="C"),
+             dict(issuer="A", holder_account_id="B", purpose="C",
+                  operation="ak.peer.mimi.consent.command.request.v1")),
+            ("mimi_update_consent_request", "signature",
+             dict(actor_id="A", consent_id="B", decision="C", consent_event="D"),
+             dict(issuer="A", consent_id="B", decision="C",
+                  operation="ak.peer.mimi.consent.command.update.v1")),
+        ]:
+            domain = "ak." + name + "_proof.v1"
+            binding = dict(context=domain, payload_digest=digest(unsigned), **proof, **extra)
+            expected = (domain + "\n").encode() + canonical(binding)
+            wire = dict(unsigned, **{field: [proof] if field == "proofs" else proof})
+            row = rows[domain]
+            self.assertEqual(context_preimage(row, wire), expected)
+            signature = signer.sign(expected)
+            changed = dict(wire, **({"registration_epoch": digest("other")} if field == "proof"
+                                    else {"expires_at": "2027-01-01T00:00:00.000Z"}))
+            for invalid in (expected[:-1] + bytes([expected[-1] ^ 1]), b"other\n" + canonical(binding),
+                            context_preimage(row, changed)):
+                with self.assertRaises(InvalidSignature):
+                    signer.public_key().verify(signature, invalid)
+            with self.assertRaises(InvalidSignature):
+                Ed25519PrivateKey.from_private_bytes(bytes(32)).public_key().verify(signature, expected)
+            if field == "proof":
+                with self.assertRaises(ValueError):
+                    context_preimage(row, dict(wire, package_handle="other"))
+
+    def test_all_registered_domains(self):
+        self.assertEqual(self.rows.keys(), self.fixture["transcript_kats"].keys())
+        for domain, desc in self.rows.items():
+            with self.subTest(domain=domain):
+                self.assertEqual(desc["domain"], domain)
+                self.assertEqual(set(desc), {"domain", "carrier_schema_ref", "proof_field_path",
+                    "stripped_fields", "injected_context_bindings", "preimage_encoding",
+                    "allowed_algorithms", "positive_negative_vector_refs"})
+                ref, = desc["positive_negative_vector_refs"]
+                file, fragment = ref.split("#")
+                self.assertEqual(file, "fixtures/crypto-signature-fixture.json")
+                case = pointer(self.fixture, fragment)
+                if "source_carrier" in case:
+                    source, location = case["source_carrier"].split("#")
+                    obj = pointer(document(source), location)
+                else:
+                    obj = case["carrier"]
+                path, _, fragment = desc["carrier_schema_ref"].partition("#")
+                uri = self.schemas[path]["$id"] + "#" + fragment
+                Draft202012Validator({"$ref": uri}, registry=self.registry).validate(obj)
+                if desc["proof_field_path"] is not None:
+                    self.assertIsNotNone(pointer(obj, desc["proof_field_path"]))
+                ctx = case["context"]
+                msg = preimage(desc, obj, ctx)
+                self.assertEqual(hashlib.sha256(msg).hexdigest(), case["input_sha256"])
+                key = bytes.fromhex(case["public_key_hex"])
+                signature = bytes.fromhex(case["signature_hex"])
+                verify(desc, key, signature, msg)
+                if desc["preimage_encoding"] == "domain_prefixed_jcs":
+                    prefix = msg[:len(domain)+1]
+                    for wrong in (msg[len(prefix):], prefix + msg):
+                        with self.assertRaises(InvalidSignature):
+                            verify(desc, key, signature, wrong)
+                self.assertEqual(case["reject"], ["bit_flip", "domain_swap", "wrong_key"]
+                                 + ["missing:" + k for k in ctx])
+                with self.assertRaises(InvalidSignature):
+                    verify(desc, key, signature, msg[:-1] + bytes([msg[-1] ^ 1]))
+                other = next(d for d in self.rows if d != domain)
+                with self.assertRaises(InvalidSignature):
+                    verify(desc, key, signature, preimage(dict(desc, domain=other), obj, ctx))
+                with self.assertRaises(InvalidSignature):
+                    wrong = Ed25519PrivateKey.from_private_bytes(bytes(32)).public_key().public_bytes_raw()
+                    verify(desc, wrong, signature, msg)
+                for field in ctx:
+                    missing = copy.deepcopy(ctx)
+                    del missing[field]
+                    with self.assertRaises(ValueError):
+                        preimage(desc, obj, missing)
+
+    def test_compact_disclosure_bare_ed25519_signature(self):
+        domain = "ak.agent_requested_scope_disclosure_proof.v1"
+        desc = self.rows[domain]
+        case = self.fixture["transcript_kats"][domain]
+        file, path = case["source_carrier"].split("#")
+        carrier = pointer(document(file), path)
+        proof, = carrier["proofs"]
+        self.assertNotIn("jws", proof)
+        self.assertEqual(
+            proof["signature"],
+            base64.urlsafe_b64encode(bytes.fromhex(case["signature_hex"])).decode().rstrip("="),
+        )
+        for bad in (
+            [proof, proof],
+            [dict(proof, audience=carrier["audience"])],
+            [dict(proof, jws="eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"])],
+            [{"verification_method": proof["verification_method"], "created_at": proof["created_at"], "signature": "bad"}],
+        ):
+            with self.assertRaises(ValueError):
+                preimage(desc, dict(carrier, proofs=bad), {})
+
+    def test_independently_generated_transcripts(self):
+        for row in self.fixture["domain_separation_kats"]:
+            desc = self.rows[row["domain"]]
+            self.assertEqual(preimage(desc, row["signed_object"], {}).hex(), row["signing_input_hex"])
+        for row in document("fixtures/detached-object-signature-kat-fixture.json")["cases"]:
+            desc = self.rows[row["context"]]
+            self.assertEqual(preimage(desc, row["host_object"], {}).hex(), row["signature_input_hex"])
+
+
+# --- Suite section: test_security_event_vectors ---
+"""Signature and state gates under a pinned, already authorized producer key."""
+import hashlib
+import unittest
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from tools.checks.check_event_kind_vector_gaps import collect_event_evidence
+from tools.generators.lib.content_history import b64, unb64
+from tools.generators.lib.transcript import pointer, canonical
+
+
+def verify_event(event, public):
+    body = {k: v for k, v in event.items() if k not in ("event_id", "producer_proof", "unsigned")}
+    digest = hashlib.sha256(canonical(body)).digest()
+    identity = "ak:event:" + b64(b"\x01" + digest)
+    if identity != event["event_id"]:
+        raise ValueError("identity")
+    proof = event["producer_proof"]
+    if "jws" in proof or "signature" not in proof:
+        raise ValueError("Ed25519 carrier bijection")
+    signature = proof["signature"]
+    binding = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
+               "event_digest": "sha256:" + digest.hex(), "created_at": proof["created_at"],
+               "verification_method": proof["verification_method"]}
+    public.verify(unb64(signature), b"ak.event_proof.v1\n" + canonical(binding))
+    return identity
+
+
+def apply(event, public, position, accepted, cut=None):
+    identity = verify_event(event, public)
+    if identity in accepted:
+        return position
+    branch = {"ak.device.push_route": "actor_private_event", "ak.device.authorize": "self_authored_proof",
+              "ak.device.reanchor": "pcr_recovery", "ak.mls.commit": "capability_gated"}[event["kind"]]
+    authorize(event, public.public_bytes_raw().hex(), branch, snapshots()[event["kind"]] if cut is None else cut)
+    payload = event["payload"]
+    if event["kind"] == "ak.mls.commit":
+        binding = payload["governance_binding"]
+        before, after = int(binding["previous_epoch"]), int(binding["next_epoch"])
+    elif event["kind"] == "ak.device.authorize":
+        before, after = 0, payload["authorized_device_generation"]
+        if payload["authorization_binding_kind"] != "registration_anchor":
+            raise ValueError("registration anchor required")
+    elif event["kind"] == "ak.device.reanchor":
+        before, after = payload["previous_device_generation"], payload["new_device_generation"]
+    elif event["kind"] == "ak.device.push_route":
+        before = int(payload["expected_server_revision"])
+        after = before + 1
+        if payload["account_id"] != event["actor_id"]["account_id"] or not payload["revoked"]:
+            raise ValueError("wrong owner or missing tombstone")
+    else:
+        raise ValueError("unregistered event")
+    if before != position or after != position + 1:
+        raise ValueError("stale predecessor")
+    accepted.add(identity)
+    return after
+
+
+class SecurityEventVectors(unittest.TestCase):
+    def test_four_roots(self):
+        schemas = [document(path) for path in (ART / "schemas").glob("*.json")]
+        registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas)
+        validator = Draft202012Validator(document("schemas/event-envelope.schema.json"), registry=registry)
+        cases = document("fixtures/crypto-signature-fixture.json")["event_cases"]
+        coverage = collect_event_evidence(ART)
+        self.assertEqual({c["event_kind"] for c in cases}, {
+            "ak.device.authorize", "ak.device.reanchor", "ak.device.push_route", "ak.mls.commit"})
+        for row in cases:
+            kind = row["event_kind"]
+            with self.subTest(kind=kind):
+                self.assertEqual(coverage[kind]["tiers"], {
+                    "shape_only", "cryptographic_proof", "admission_and_state"})
+                source, path = row["source"].split("#")
+                obj = pointer(document(source), path)
+                actor = obj.get("actor_id") or {"kind": "account", "account_id": obj["account_id"]}
+                proof = {"verification_method": row["verification_method"],
+                         "created_at": row["created_at"], "signature": row["expected_signature"]}
+                event = dict(actor_id=actor, kind=kind, scope_ref=row["scope_ref"],
+                             created_at=row["created_at"], payload=obj.get("payload", obj),
+                             event_id=row["expected_event_id"], producer_proof=proof)
+                validator.validate(event)
+                public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(row["public_key_hex"]))
+                accepted = set()
+                before, after = row["prestate"], row["expected_state"]
+                self.assertEqual(row["expected_effects"], [
+                    "advance", "exact_retry", "reject_stale", "reject_bad_proof"])
+                for mutation, altered in mutations(event, snapshots()[kind]):
+                    with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                        apply(event, public, before, accepted, altered)
+                    self.assertFalse(accepted)
+                with self.assertRaisesRegex(ValueError, "stale predecessor"):
+                    apply(event, public, after, accepted)
+                raw = unb64(proof["signature"])
+                bad = dict(proof, signature=b64(bytes([raw[0] ^ 1]) + raw[1:]))
+                with self.assertRaises(InvalidSignature):
+                    apply(dict(event, producer_proof=bad), public, before, accepted)
+                self.assertFalse(accepted)
+                self.assertEqual(apply(event, public, before, accepted), after)
+                self.assertEqual(apply(event, public, after, accepted), after)
+                self.assertEqual(accepted, {event["event_id"]})
+
+
+# --- Suite section: test_event_acceptance ---
 """Event acceptance at the verified authority boundary.
 
 The oracle observes atomic acceptance, state write targets and transition values.
@@ -14,14 +909,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.checks.event_authority import authorize, snapshots
-from tools.tests.contracts.authority_mutations import mutations
 from tools.checks.check_event_kind_vector_gaps import collect_event_evidence
 from tools.generators.lib.content_history import b64, unb64
 from tools.generators.lib.transcript import canonical
 from tools.pipeline.event_admission_contract import selected_branches
-from tools.tests.contracts.test_security_event_vectors import verify_event
-from tools.tests.contracts.test_transcript_descriptors import ART, document
 
 
 def digest(value):
@@ -298,7 +1189,7 @@ class EventAcceptance(unittest.TestCase):
         cls.cases = document("fixtures/event-acceptance-fixture.json")["event_cases"]
 
     def test_agent_lifecycle_kind_and_prestate(self):
-        from tools.checks.event_authority import check_domain
+        pass
         fixture = document("fixtures/agent-vectors-fixture.json")
         cases = next(c for c in fixture["cases"] if c["name"] == "agent_controller_lifecycle")
         events = {c["input"]["kind"]: c for c in self.cases}
@@ -427,7 +1318,7 @@ class EventAcceptance(unittest.TestCase):
         kind = "ak.applet.registration"
         with self.assertRaises(InvalidSignature):
             check(kind, controller_key=b64(bytes(32)))
-        from tools.checks.event_authority import registration_transcript
+        pass
 
         cut = snapshots()[kind]
         transcript = registration_transcript(events[kind]["input"], cut)
@@ -767,6 +1658,136 @@ class EventAcceptance(unittest.TestCase):
             for target, expected in scenario["refusals"].items():
                 self.assertEqual(apply(winner, sequence, target, index, 10), (winner, sequence, expected))
         self.observe(scenario)
+
+
+# --- Suite section: test_registration_unit ---
+"""Check the signed Human registration unit after native anchor verification."""
+
+from copy import deepcopy
+import unittest
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from jsonschema import ValidationError
+
+from tools.artifact_lint.core import schema_validator
+from tools.artifact_lint.fixtures import base58btc_decode
+from tools.generators.generate_published_did_registration_fixture import digest, request_digest, jcs
+from tools.generators.lib.content_history import unb64
+
+
+def key(multikey):
+    raw = base58btc_decode(multikey.removeprefix("z"))
+    if raw[:2] != bytes.fromhex("ed01"):
+        raise ValueError("expected Ed25519")
+    return Ed25519PublicKey.from_public_bytes(raw[2:])
+
+
+def partition(request):
+    if "published_identity" in request:
+        return request["published_identity"], request["proof"], "ak.account_registration_control_proof.v1"
+    unit = request["identity_creation"]
+    return unit, unit["control_proof"], "ak.identity_creation_control_proof.v1"
+
+
+def accept(request, writes):
+    schema_validator(ART / "schemas/account-operations.schema.json",
+                     "#/$defs/account_register_request_body").validate(request)
+    unit, proof, domain = partition(request)
+    events = unit["pcr_genesis_unit"]["events"]
+    create, authorize, policy = events
+    genesis = create["payload"]["object"]
+    device = authorize["payload"]
+    descriptor = genesis["founding_device_descriptor"]
+    root_id = unit["principal_registration_anchor"]["log_entries"][-1]["parameters"]["updateKeys"][0]
+    root = key(root_id)
+    realm = create["event_id"].replace("ak:event:", "ak:realm:")
+    method = genesis["initial_resolution"]["did"] + "#" + descriptor["device_id"]
+    if (create["producer_proof"]["verification_method"] != f"did:key:{root_id}#{root_id}"
+            or proof["pcr_realm_id"] != realm or proof["audience_id"] != genesis["governance_station_id"]
+            or unit["initial_session"]["audience_id"] != proof["audience_id"]
+            or proof["genesis_unit_kinds"] != [e["kind"] for e in events]
+            or proof["realm_create_payload_digest"] != digest(create["payload"])
+            or descriptor["founding_authorize_payload_digest"] != digest(device)
+            or proof["founding_authorize_payload_digest"] != digest(device)
+            or proof["initial_session_request_digest"] != digest(unit["initial_session"])):
+        raise ValueError("root commitment")
+    for event in (authorize, policy):
+        if (event["scope_ref"] != dict(kind="realm", realm_id=realm)
+                or event["actor_id"] != create["actor_id"]
+                or event["producer_proof"]["verification_method"] != method
+                or any(ref["id"] in (create["event_id"], authorize["event_id"])
+                       for ref in event.get("semantic_refs", []))):
+            raise ValueError("scope, predecessor or signer")
+    candidate = key(descriptor["device_public_key_did"].removeprefix("did:key:"))
+    value = policy["payload"]["value"]
+    signature = value["signature_proof"]
+    projection = device["account_generation_certificate"]["initial_recovery_policy"]
+    if (signature["verification_method"] != method or digest(value) != projection["policy_digest"]
+            or any(value.get(name) != projection[name] for name in
+                   ("policy_revision", "methods", "cooldown_ms", "not_before", "expires_at"))):
+        raise ValueError("policy binding")
+    candidate.verify(unb64(signature["signature"]), b"ak.identity.recovery_policy.signature.v1\n"
+                     + jcs({k: v for k, v in value.items() if k != "signature_proof"}))
+    for event, signer in zip(events, (root, candidate, candidate), strict=True):
+        verify_event(event, signer)
+    if "published_identity" in request and request_digest(request) != proof["request_canonical_digest"]:
+        raise ValueError("request digest")
+    root.verify(unb64(proof["signature"]), domain.encode() + b"\n"
+                + jcs({k: v for k, v in proof.items() if k != "signature"}))
+    writes.update(realm=realm, positions=list(range(len(events))), device=descriptor, policy=value,
+                  resolution=genesis["initial_resolution"], generation=1, receipt=digest(request))
+
+
+class RegistrationUnit(unittest.TestCase):
+    def test_no_backward_commitment(self):
+        fixture = document("fixtures/pcr-genesis-fixture.json")
+        for candidate in (fixture["founding_device_descriptor"], fixture["founding_authorize"]["payload"],
+                          document("fixtures/published-did-registration-fixture.json")["request"]
+                          ["published_identity"]["pcr_genesis_unit"]["events"][0]["payload"]):
+            for forbidden in (b'"pcr_realm_id"', b'"event_id"', b'"envelope_digest"'):
+                self.assertNotIn(forbidden, jcs(candidate))
+
+    def test_atomic_registration(self):
+        fixture = document("fixtures/pcr-genesis-fixture.json")
+        mutations = [r for r in fixture["mutation_cases"] if r["case_id"].startswith("registration_")
+                     or r.get("mutation") in ("missing_policy", "did:key")]
+        self.assertEqual(len(mutations), 17)
+        for row in document("fixtures/published-did-registration-fixture.json")["schema_validation_cases"][:2]:
+            request = row["instance"]
+            state = {}
+            accept(request, state)
+            self.assertEqual(state["positions"], [0, 1, 2])
+            self.assertEqual(state["positions"], fixture["unit_contract"]["stream_positions"])
+            self.assertNotIn("session", state)
+            for mutation in mutations:
+                with self.subTest(branch=row["name"], mutation=mutation["case_id"]):
+                    bad = deepcopy(request)
+                    unit, proof, _ = partition(bad)
+                    events = unit["pcr_genesis_unit"]["events"]
+                    change = mutation["mutation"]
+                    if change == "missing_policy":
+                        events.pop()
+                    else:
+                        values = {
+                            "did:key": events[1]["payload"]["device_public_key_did"],
+                            "root_method": events[0]["producer_proof"]["verification_method"],
+                            "root_policy_method": events[0]["producer_proof"]["verification_method"],
+                            "core_fragment": proof["principal_id"] + "#" + events[1]["payload"]["device_id"],
+                            "executor": events[0]["actor_id"],
+                            "predecessor": [dict(id=events[0]["event_id"], role="bootstrap_genesis", critical=True)],
+                            "extra_certificate": {}, "mismatched_policy": 1,
+                            "wrong_external_realm": "ak:realm:" + "A" * 44, "wrong_realm": "ak:realm:" + "B" * 44,
+                        }
+                        obj = dict(genesis_unit=unit["pcr_genesis_unit"], control_proof=proof)
+                        *parts, field = mutation["field"].replace("[", ".").replace("]", "").split(".")
+                        for part in parts:
+                            obj = obj[int(part) if part.isdigit() else part]
+                        obj[field] = values[change]
+                    writes = {}
+                    self.assertEqual(mutation["expected"], "reject_zero_writes")
+                    with self.assertRaises((ValueError, ValidationError)):
+                        accept(bad, writes)
+                    self.assertEqual(writes, {})
 
 
 if __name__ == "__main__":

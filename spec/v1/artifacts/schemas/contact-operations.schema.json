@@ -235,7 +235,16 @@
         }
       },
       "additionalProperties": false,
-      "description": "Current normal establishment plus immutable first identity and two opposite directional currents. No intermediate round chain. The first identity determines founder; current scope instances authorize separately."
+      "description": "Current normal establishment plus immutable first identity and two opposite directional currents. No intermediate round chain. The first identity determines founder; current scope instances authorize separately.",
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "receipt",
+          "attestation",
+          "commitment"
+        ]
+      }
     },
     "contact_current_proof": {
       "type": "object",
@@ -397,7 +406,14 @@
           },
           "additionalProperties": false
         }
-      ]
+      ],
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "contact_lineage": {
       "type": "object",
@@ -534,7 +550,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "contacts",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "contact_view": {
       "type": "object",
@@ -2571,7 +2599,8 @@
         },
         "delegated_actor_did": {
           "$ref": "./common-ids.schema.json#/$defs/did",
-          "description": "Complete DID of the exact Agent Event actor (its immutable did:key birth DID for an owned Agent), frozen by the source Station from the verified birth binding when the original Event has executed_by. Verifies only that its core projection equals Event.actor_id.account_id.principal_id; it is not the executor DID, a core-derived locator, a DID-history requirement, or authorization."
+          "description": "Complete DID of the exact Agent Event actor (its immutable did:key birth DID for an owned Agent), frozen by the source Station from the verified birth binding when the original Event has executed_by. Verifies only that its core projection equals Event.actor_id.account_id.principal_id; it is not the executor DID, a core-derived locator, a DID-history requirement, or authorization.",
+          "x-arkret-did-boundary": "did_method_log_or_evidence"
         }
       },
       "additionalProperties": false,
@@ -2623,7 +2652,14 @@
         }
       },
       "additionalProperties": false,
-      "description": "Immutable normal establishment evidence. No freshness, terminal acknowledgement, or history-chain root traversal is encoded here."
+      "description": "Immutable normal establishment evidence. No freshness, terminal acknowledgement, or history-chain root traversal is encoded here.",
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "receipt",
+          "attestation"
+        ]
+      }
     },
     "contact_initial_identity": {
       "type": "object",
@@ -2842,7 +2878,14 @@
           "additionalProperties": false
         }
       ],
-      "description": "Exact original holder-signed Contact Event plus its original branch-specific source confirmation. Pending or rejected command units cannot produce this evidence."
+      "description": "Exact original holder-signed Contact Event plus its original branch-specific source confirmation. Pending or rejected command units cannot produce this evidence.",
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "receipt",
+          "attestation"
+        ]
+      }
     },
     "contact_round_closure": {
       "type": "object",

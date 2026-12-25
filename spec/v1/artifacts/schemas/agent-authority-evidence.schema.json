@@ -469,7 +469,16 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 262144
+      "x-arkret-max-canonical-bytes": 262144,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "commitment",
+          "transcript"
+        ]
+      }
     },
     "controller_account_gate_attestation_issue_response_body": {
       "type": "object",
@@ -540,7 +549,15 @@
           "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation",
+          "transcript"
+        ]
+      }
     },
     "agent_signer_dependency": {
       "oneOf": [
@@ -621,5 +638,14 @@
       },
       "additionalProperties": false
     }
+  },
+  "x-arkret-evidence": {
+    "kind": "polymorphic_container",
+    "material_families": [
+      "proof",
+      "attestation",
+      "commitment",
+      "transcript"
+    ]
   }
 }

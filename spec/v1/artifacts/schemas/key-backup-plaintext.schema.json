@@ -128,7 +128,8 @@
           }
         }
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-name-role": "domain_value"
     },
     "backup_item_kind": {
       "enum": [

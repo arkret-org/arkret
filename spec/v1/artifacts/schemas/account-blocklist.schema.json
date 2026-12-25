@@ -95,7 +95,8 @@
                     "$ref": "./common-ids.schema.json#/$defs/device_id"
                   },
                   "value": {
-                    "$ref": "./common-ids.schema.json#/$defs/did_url"
+                    "$ref": "./common-ids.schema.json#/$defs/did_url",
+                    "x-arkret-identifier-role": "discriminated_union_value"
                   }
                 },
                 "required": [

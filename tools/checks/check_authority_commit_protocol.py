@@ -8,10 +8,13 @@ import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from pathlib import Path
-from tools.artifact_lint.core import build_schema_registry
-
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.artifact_lint.core import build_schema_registry
+
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 
 

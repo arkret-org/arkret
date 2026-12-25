@@ -2,10 +2,16 @@
 import base64
 import copy
 import json
+from pathlib import Path
+import sys
 import unittest
 
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 from tools.artifact_lint import core
-from tools.tests.contracts.test_realm_actor_mls_contract import RealmActorMlsTests
+from tools.tests.contracts.test_applet_managed_actor_contracts import RealmActorMlsTests
 from tools.generators.lib.realm_actor_contract import ART, CONTEXTS, FAMILIES, actor, canonical, committed, digest, signature_fixture, token, verify, native_recovery_fixture, verify_native_recovery, native_verify
 
 

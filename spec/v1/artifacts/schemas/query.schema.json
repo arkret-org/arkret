@@ -80,14 +80,16 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/query_filter"
-          }
+          },
+          "x-arkret-collection-role": "grammar_operator"
         },
         "or": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/query_filter"
-          }
+          },
+          "x-arkret-collection-role": "grammar_operator"
         },
         "not": {
           "$ref": "#/$defs/query_filter"
@@ -187,7 +189,9 @@
             {
               "$ref": "./common-ids.schema.json#/$defs/did"
             }
-          ]
+          ],
+          "x-arkret-identifier-role": "polymorphic_reference",
+          "x-arkret-did-boundary": "resolution_or_did_document"
         },
         "projection": {
           "type": "string",
@@ -232,7 +236,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/sort_specification"
-          }
+          },
+          "x-arkret-collection-role": "grammar_operator"
         },
         "cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
@@ -459,7 +464,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "matches",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized Realm search filter and frozen read cut while re-evaluating live disclosure gates.",
+        "frozen_scope": "Caller identity, session chain, operation_id, realm_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     }
   }
 }

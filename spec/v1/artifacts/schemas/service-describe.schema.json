@@ -282,7 +282,8 @@
                     "pattern": "^https?://"
                   }
                 ],
-                "description": "Closed endpoint selector: either an absolute HTTP(S) URL or an absolute-path endpoint on this service."
+                "description": "Closed endpoint selector: either an absolute HTTP(S) URL or an absolute-path endpoint on this service.",
+                "x-arkret-identifier-role": "endpoint_selector"
               },
               "operation": {
                 "type": "string",
@@ -629,7 +630,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "x-arkret-member-role": "external_label"
           },
           "kind": {
             "type": "string",
@@ -925,7 +927,8 @@
         "client_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
-          "minLength": 1
+          "minLength": 1,
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "scopes": {
           "type": "array",

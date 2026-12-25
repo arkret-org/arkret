@@ -31,10 +31,12 @@
           "$ref": "./applet-package.schema.json#/$defs/external_protocol"
         },
         "external_instance_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_user_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
@@ -212,10 +214,12 @@
           "$ref": "#/$defs/ghost_external_ref/properties/protocol"
         },
         "external_instance_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false

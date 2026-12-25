@@ -65,7 +65,7 @@
     },
     "keys_backups_delete_proof": {
       "$ref": "./high-risk-authority-proof.schema.json",
-      "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of the four authorized branches (recovery_unlock, device_quorum, did_root, or trusted_recovery_service); an ordinary single current-device session proof is not accepted for active-series tail deletion."
+      "description": "High-risk authority proof over the canonical delete-intent transcript of key-backup.md section 1.8.1. Exactly one of the four authorized branches (recovery_unlock, device_quorum, did_root, or trusted_recovery_service); an ordinary single current-device session proof is not accepted for active-series tail deletion."
     },
     "did_key": {
       "type": "string",
@@ -150,7 +150,7 @@
     },
     "verified_device_projection": {
       "type": "object",
-      "description": "The device projection a client receives from its own authenticated Station on the self keys/query surface. The Station derives the values from the verified endpoint_liveness_attestation and the bound user authorization path. The row therefore carries no origin proof and no wrapper whose only job was to verify that proof, and a client MUST NOT treat this projection as portable evidence about the origin. account_id and device_id are not repeated here: they are the enclosing entry's account_id and the device_keys map key, and the returning Station MUST have checked that the verified endpoint path binds exactly that pair before projecting it. attested_at is the origin's own observation instant, forwarded verbatim; together with authorized_device_generation it is the cache key of device-lifecycle.md section 8.3. Required device_authorize_event_id and authorized_device_generation describe the closed shape of a usable row; a device with no current accepted authorization is omitted or reported through the non-enumerating failure shape rather than degraded into a partial projection.",
+      "description": "The device projection a client receives from its own authenticated Station on the self keys/query surface. The Station derives the values from the verified endpoint_liveness_attestation and the bound user authorization path. The row therefore carries no origin proof and no wrapper whose only job was to verify that proof, and a client MUST NOT treat this projection as portable evidence about the origin. account_id and device_id are not repeated here: they are the enclosing entry's account_id and the device_keys map key, and the returning Station MUST have checked that the verified endpoint path binds exactly that pair before projecting it. attested_at is the origin's own observation instant, forwarded verbatim; together with authorized_device_generation it is the cache key of device-key-directory.md section 1.3. Required device_authorize_event_id and authorized_device_generation describe the closed shape of a usable row; a device with no current accepted authorization is omitted or reported through the non-enumerating failure shape rather than degraded into a partial projection.",
       "required": [
         "device_signing_key_did",
         "hpke_key",
@@ -832,7 +832,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Bounded Account Station metadata page with the current accepted secret_storage backup-class pointer, independent of list filters. key-management.md section 7.6.1 fixes cursor and unknown-state semantics.",
+      "description": "Bounded Account Station metadata page with the current accepted secret_storage backup-class pointer, independent of list filters. key-backup.md section 1.6.1 fixes cursor and unknown-state semantics.",
       "x-arkret-name-role": "page",
       "allOf": [
         {
@@ -859,7 +859,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "backups",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "keys_backups_unlock_request_body": {
       "type": "object",
@@ -889,7 +901,7 @@
     },
     "keys_backups_delete_challenge": {
       "type": "object",
-      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field, including the six frozen series/tail/policy/root anchors, is materialized by the service; the client echoes challenge_token in the erase body and every proof signs the canonical delete-intent transcript of key-management.md section 7.8.1, which embeds these exact values. Replay, expiry, path mismatch, tail advancement, or audience/service mismatch MUST fail closed. Time checks: ak.time_tolerance.server_challenge.v1.",
+      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field, including the six frozen series/tail/policy/root anchors, is materialized by the service; the client echoes challenge_token in the erase body and every proof signs the canonical delete-intent transcript of key-backup.md section 1.8.1, which embeds these exact values. Replay, expiry, path mismatch, tail advancement, or audience/service mismatch MUST fail closed. Time checks: ak.time_tolerance.server_challenge.v1.",
       "required": [
         "challenge_token",
         "challenge",

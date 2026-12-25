@@ -29,7 +29,7 @@
         ]
       },
       "preimage": "SHA-256 of the decoded raw RFC 9420 MLS KeyPackage TLS bytes; target_membership_commit_id addresses the target Realm membership StreamCommit, a completely distinct object.. The endpoint bundle commits to the user authorization chain, not this claim input.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.applet_install_authoring_install_intent_expected_registration_epoch.v1",
@@ -120,7 +120,7 @@
         ]
       },
       "preimage": "SHA-256 over the complete canonical private first-leaf or replacement authorization including its random nonce and any target signature.. The endpoint bundle commits to the user authorization chain, not this claim input.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_attestation_request_digest.v1",
@@ -136,7 +136,7 @@
         ]
       },
       "preimage": "SHA-256 of RFC 8785 JCS of the complete canonical claim command body including participant authorization; target_membership_commit_id addresses the accepted join StreamCommitId for the target member, a distinct object. The endpoint bundle commits to the user authorization chain, not this claim input.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#923-原子幂等-ledger-与不确定结果"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#123-原子幂等-ledger-与不确定结果"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_fields_pair_key.v1",
@@ -151,7 +151,7 @@
         ]
       },
       "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join StreamCommitId, a distinct object",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_fields_target_keypackage_ref.v1",
@@ -166,7 +166,7 @@
         ]
       },
       "preimage": "SHA-256 of the raw RFC 9420 KeyPackage TLS bytes. The adjacent target_membership_commit_id addresses the accepted membership StreamCommit, a distinct object.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_request_body_pair_key.v1",
@@ -181,7 +181,7 @@
         ]
       },
       "preimage": "Direct-conversation canonical unordered account-pair SHA-256 commitment; target_membership_commit_id addresses the target member's accepted join StreamCommitId, a distinct object",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_request_body_target_keypackage_ref.v1",
@@ -196,7 +196,7 @@
         ]
       },
       "preimage": "SHA-256 of the raw RFC 9420 KeyPackage TLS bytes. The adjacent target_membership_commit_id addresses the accepted membership StreamCommit, a distinct object.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
+      "spec_anchor": "spec/v1/zh/crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.mls_roster_authority_manifest_records_digest.v1",
@@ -413,7 +413,7 @@
         ]
       },
       "preimage": "SHA-256 of RFC 8785 JCS(realm_owner_transfer_acceptance_transcript) for successor device evidence; endpoint_bundle_ref addresses the EndpointAuthBundle authorization chain.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
+      "spec_anchor": "spec/v1/zh/crypto-media/device-key-directory.md"
     }
   ]
 }

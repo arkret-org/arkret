@@ -949,7 +949,8 @@
               "items": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
-              }
+              },
+              "x-arkret-identifier-role": "discriminated_union_value"
             }
           },
           "additionalProperties": false

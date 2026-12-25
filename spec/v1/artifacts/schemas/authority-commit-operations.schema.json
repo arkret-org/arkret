@@ -1831,7 +1831,14 @@
           "$ref": "#/$defs/founding_unit_device_authorization"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-evidence": {
+        "kind": "polymorphic_container",
+        "material_families": [
+          "proof",
+          "attestation"
+        ]
+      }
     },
     "direct_conversation_founding_forward": {
       "type": "object",
@@ -3012,7 +3019,8 @@
               "$ref": "./applet-package.schema.json#/$defs/external_protocol"
             },
             "external_instance_id": {
-              "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+              "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+              "x-arkret-identifier-category": "external_system_identifier"
             }
           },
           "additionalProperties": false

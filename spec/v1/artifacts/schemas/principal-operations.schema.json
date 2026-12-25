@@ -78,12 +78,14 @@
             "from": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "position"
             },
             "to": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991
+              "maximum": 9007199254740991,
+              "x-arkret-member-role": "position"
             }
           },
           "additionalProperties": false
@@ -684,7 +686,8 @@
           }
         },
         "claim_confirmed_agent_keypackages": {
-          "type": "boolean"
+          "type": "boolean",
+          "x-arkret-member-role": "boolean_fact"
         },
         "confirmed_agent_claim_requests": {
           "type": "array",

@@ -125,6 +125,14 @@
     },
     "opaque_payload": {
       "type": "object",
+      "x-arkret-external-literal-object": {
+        "specification": "RFC 9110 HTTP Semantics Section 8.3",
+        "anchor": "https://www.rfc-editor.org/rfc/rfc9110#section-8.3",
+        "external_properties": [
+          "content_type"
+        ],
+        "reason": "MIMI interop opaque payload preserves the external HTTP Content-Type header value verbatim without Arkret media-type taxonomy narrowing."
+      },
       "required": [
         "content_type",
         "payload_digest"
@@ -817,7 +825,8 @@
                 {
                   "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
                 }
-              ]
+              ],
+              "x-arkret-identifier-category": "external_system_identifier"
             },
             "request_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"

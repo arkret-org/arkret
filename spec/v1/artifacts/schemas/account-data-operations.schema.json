@@ -116,7 +116,19 @@
             }
           }
         }
-      ]
+      ],
+      "x-arkret-pagination": {
+        "collection_field": "account_data_entries",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      }
     },
     "station_cas_entry_dismiss_request_body": {
       "type": "object",
@@ -143,7 +155,8 @@
               "$ref": "./invite-delivery.schema.json#/$defs/delivery_entry/properties/invite_id"
             }
           ],
-          "description": "Exact entry selector within the named station_cas register: entry_digest for ak.account.holder_quarantine or invite_id for ak.account.invite_delivery."
+          "description": "Exact entry selector within the named station_cas register: entry_digest for ak.account.holder_quarantine or invite_id for ak.account.invite_delivery.",
+          "x-arkret-identifier-role": "polymorphic_reference"
         },
         "expected_entry_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",

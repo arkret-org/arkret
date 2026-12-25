@@ -154,7 +154,7 @@ v1 不定义 `organization` 或 `realm` personal-blocklist target。
 
 - 被封禁用户无法重新加入该 Realm
 - 其未来的 Operation 提交将被 Station sync surface 拒绝
-- 是否对其隐藏**已可见**历史内容由 Realm Policy 决定；ban 后的 stream backfill 与新 MLS epoch delivery MUST fail closed。其真相源为 [`history-visibility.md` §6](./history-visibility.md) 与 [`../crypto-media/device-lifecycle.md` §12](../crypto-media/device-lifecycle.md)：接收 principal / device 已处于 ban / leave / removed 时不得获得新的 committed Event 或 Welcome delivery。Realm policy 只能在此基础上**更严**。
+- 是否对其隐藏**已可见**历史内容由 Realm Policy 决定；ban 后的 stream backfill 与新 MLS epoch delivery MUST fail closed。其真相源为 [`history-visibility.md` §6](./history-visibility.md) 与 [`../crypto-media/device-trust-and-recovery.md` §4](../crypto-media/device-trust-and-recovery.md#4-key-backup)：接收 principal / device 已处于 ban / leave / removed 时不得获得新的 committed Event 或 Welcome delivery。Realm policy 只能在此基础上**更严**。
 
 ### 5.3 Realm 内审核状态边界
 

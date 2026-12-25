@@ -2424,7 +2424,7 @@
       "$ref": "#/$defs/base64url",
       "minLength": 22,
       "maxLength": 128,
-      "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (device-lifecycle.md section 9.2.1); never a UUIDv7."
+      "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (mls-keypackage-claim.md section 1.2.1); never a UUIDv7."
     },
     "peer_keypackages_claim_fields": {
       "type": "object",

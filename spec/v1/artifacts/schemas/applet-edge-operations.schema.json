@@ -70,7 +70,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_instance_id": {
           "maxLength": 256,
@@ -81,7 +82,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "display_name": {
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
@@ -167,7 +169,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "display_name": {
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
@@ -480,7 +483,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_instance_id": {
           "maxLength": 256,
@@ -491,7 +495,8 @@
             {
               "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
             }
-          ]
+          ],
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
@@ -689,10 +694,12 @@
           "$ref": "#/$defs/protocol"
         },
         "external_instance_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         },
         "external_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+          "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier",
+          "x-arkret-identifier-category": "external_system_identifier"
         }
       },
       "additionalProperties": false
