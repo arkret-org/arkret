@@ -300,7 +300,7 @@ Agent PCR 的 `realm_id` 按 [Realm §2.5.0](../models/realm-and-space.md#250-re
    的具名 C 类例外 `ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1`：
    inception 不依赖 PCR；genesis 只依赖 accepted inception；provision 依赖已冻结 genesis 的派生 id，依赖
    方向严格单向，每个对象都可构造。
-5. **一次提交** 主人用 `Idempotency-Key` 和同一请求内的 `provision_event`、`genesis_event` 交付两个完整原签单元。仅限该专用入口。禁止普通单 Event、普通 Realm 引导或任意批次获得同等权限。Station 在同一串行化事务中验证两条原签、身份、初始解析、权限和所有唯一性约束。先暂存主人声明的四项投影，再由 genesis 在事务内反查本次 `ak.agent.provision`，其
+5. **一次提交** 主人用 `Idempotency-Key` 和同一请求内的 `provision_event`、`genesis_event` 交付两个完整原签单元。请求从 genesis 的完整 Account 读取 Agent 主体，由 genesis 的 Event ID 推导 PCR，两者必须与主人签署的声明逐字相符。请求顶层禁止重复 `agent_id` 和 `principal_control_realm_id`。仅限该专用入口。禁止普通单 Event、普通 Realm 引导或任意批次获得同等权限。Station 在同一串行化事务中验证两条原签、身份、初始解析、权限和所有唯一性约束。先暂存主人声明的四项投影，再由 genesis 在事务内反查本次 `ak.agent.provision`，其
    `payload.principal_control_realm_id` 逐字等于 `retype(本 create 的 event_id)`。无匹配 MUST 零写入拒绝。
    Station MUST 在同一事务核对 `genesis_event.payload.birth_anchor_assertion.requested_scope_digest`、
    `provision_event.payload.requested_scope_digest` 与初始范围承诺的 JCS SHA-256 摘要三者相等。
@@ -308,7 +308,7 @@ Agent PCR 的 `realm_id` 按 [Realm §2.5.0](../models/realm-and-space.md#250-re
    其中 `kind` 固定为 `ak.agent.requested_scope_commitment.v1`，`controller_principal_id` 来自主人完整 Account，
    `requested_scope` 使用本次请求的初始值。Station MUST 核实该承诺，
    并用出生锚公钥独立验签。任一缺失、错配或验签失败，两个 Event 均不得写入。
-6. Station 接纳匹配的 genesis 后直接返回 `complete` 并发布已接受的 Agent 投影。无需另一条 DID publication。
+6. Station 接纳匹配的 genesis 后返回完整回执并发布已接受的 Agent 投影。回执只从 `initial_resolution.did` 提供完整 DID，必须与请求及原签 genesis 的初始解析完全相符。无需另一条 DID publication。
 
 **出生锚离线验证**。创世事件的闭合 `payload.birth_anchor_assertion` 只含 `signature_algorithm`、
 `requested_scope_digest`、`signature`，三者必填。验证方从 `agent_authority_state_evidence.state.pcr_genesis_event`

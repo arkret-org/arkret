@@ -628,7 +628,7 @@
         "authentication_row_key": "01J9A0000000000000000ALICE",
         "issuer_id": "ak:did_core:webvh:z6mkfixtureaccountexample"
       },
-      "note": "SHA-256 over UTF-8(domain || 0x0A) followed by JCS of the issuer identity and the issuer-local authentication row key. The member names are deployment-local by construction: the subject never leaves the Account Authority boundary, so the specification fixes the domain and the digest but not the row key spelling."
+      "note": "SHA-256 over UTF-8(domain || 0x0A) followed by JCS of the issuer identity and the issuer-local authentication row key. The member names authentication_row_key and issuer_id are fixed. The issuer chooses the stable row key value."
     },
     "signing_material": {
       "test_material_registry_row": "rfc8032_test_1_ed25519_key",
@@ -1146,7 +1146,7 @@
     },
     {
       "relation": "sha256_of_prefixed_canonical_json",
-      "why": "account_subject is the domain-separated digest of the issuer identity and the issuer-local authentication row key, so the deployment-local member names are still bound.",
+      "why": "account_subject is the domain-separated digest of the issuer identity and the issuer-local authentication row key, encoded with the fixed names authentication_row_key and issuer_id.",
       "inputs": {
         "domain": {
           "fixture": "pcr-genesis-fixture.json",

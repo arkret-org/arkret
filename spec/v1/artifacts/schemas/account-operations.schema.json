@@ -911,7 +911,6 @@
       "required": [
         "identity_creation_lease_handle",
         "lease_fence",
-        "did",
         "principal_registration_anchor",
         "registration_did_evidence_draft",
         "control_proof",
@@ -926,10 +925,6 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "x-arkret-did-boundary": "registration_or_binding"
         },
         "principal_registration_anchor": {
           "$ref": "./principal-registration-anchor.schema.json"
@@ -1248,20 +1243,8 @@
     },
     "account_register_request_body": {
       "type": "object",
-      "description": "Complete Human account initialization. Exactly one closed branch: identity_creation, or proof together with published_identity. A proof alone is invalid. Both branches establish one account-local PCR, its founding device and initial Standard session under the same live account/holder/lease/fence. Repeated DID/principal coordinates must agree and project(did)=principal_id. Top-level device_id is forbidden; the device is bound inside the genesis descriptor and initial_session.",
-      "required": [
-        "principal_id",
-        "did"
-      ],
+      "description": "Complete Human account initialization. Exactly one closed branch: identity_creation, or proof together with published_identity. A proof alone is invalid. Both branches establish one account-local PCR, its founding device and initial Standard session under the same live account/holder/lease/fence. Read the principal and DID from the branch control proof. Require project(did)=principal_id and exact agreement with the independent method evidence and anchor. Top-level device_id is forbidden; the device is bound inside the genesis descriptor and initial_session.",
       "properties": {
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "description": "Required for both externally created and account-first identities. The server verifies the method evidence and project(did)=principal_id before persisting the PCR resolution state.",
-          "x-arkret-did-boundary": "registration_or_binding"
-        },
         "display_name": {
           "$ref": "#/$defs/display_name"
         },
@@ -1315,7 +1298,6 @@
     "account_register_response_body": {
       "type": "object",
       "required": [
-        "principal_id",
         "state",
         "devices",
         "binding_receipt",
@@ -1323,9 +1305,6 @@
         "pcr_genesis_commits"
       ],
       "properties": {
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
         "state": {
           "$ref": "#/$defs/account_state"
         },
@@ -2043,7 +2022,6 @@
       "required": [
         "identity_creation_lease_handle",
         "lease_fence",
-        "did",
         "principal_registration_anchor",
         "registration_did_evidence_draft",
         "pcr_genesis_unit",
@@ -2057,10 +2035,6 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "x-arkret-did-boundary": "registration_or_binding"
         },
         "principal_registration_anchor": {
           "$ref": "./principal-registration-anchor.schema.json"

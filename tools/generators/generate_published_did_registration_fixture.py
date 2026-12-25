@@ -82,7 +82,7 @@ def _build_inputs():
     evidence['control_proof']['signature'] = b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_input))
     published = {
         'identity_creation_lease_handle': root['identity_creation_lease_handle'], 'lease_fence': root['lease_fence'],
-        'did': root['did'], 'principal_registration_anchor': anchor,
+        'principal_registration_anchor': anchor,
         'registration_did_evidence_draft': evidence,
         'pcr_genesis_unit': {'events': [create, authorize, policy]}, 'initial_session': session,
     }
@@ -92,12 +92,12 @@ def _build_inputs():
         founding_authorize_payload_digest=digest(authorize['payload']),
         initial_session_request_digest=digest(session),
         verification_method=evidence['control_proof']['verification_method'], signature_algorithm='Ed25519')
-    request = {'principal_id': root['principal_id'], 'did': root['did'], 'proof': proof, 'published_identity': published}
+    request = {'proof': proof, 'published_identity': published}
     proof['request_canonical_digest'] = request_digest(request)
     proof['signature'] = b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(DOMAIN + jcs(proof)))
     creation = deepcopy(published)
     creation['control_proof'] = deepcopy(root)
-    new_request = {'principal_id': root['principal_id'], 'did': root['did'], 'identity_creation': creation}
+    new_request = {'identity_creation': creation}
     complete_external = dict(evidence, validated_at='2026-08-09T00:00:01.000Z')
     complete_new = dict(evidence, accepted_at='2026-08-08T00:00:00.000Z')
     cases = []
@@ -110,7 +110,7 @@ def _build_inputs():
                 expected = 'is too short'
             elif name == 'reversed_genesis':
                 expected = "'ak.realm.create' was expected"
-            elif name == 'forbidden_outer_device_id' or name.startswith('forbidden_legacy_'):
+            elif name.startswith(('forbidden_outer_did', 'forbidden_outer_principal_id', 'forbidden_outer_device_id', 'forbidden_branch_did')) or name.startswith('forbidden_legacy_'):
                 expected = 'Additional properties are not allowed'
             else:
                 expected = 'is not valid under any of the given schemas'
@@ -128,6 +128,12 @@ def _build_inputs():
         case('published_missing_' + member, register, bad, False)
     for member, value in [('identity_creation', creation), ('device_id', session['device_id'])]:
         case('forbidden_outer_' + member, register, dict(request, **{member: value}), False)
+    for member in ('principal_id', 'did'):
+        case('forbidden_outer_' + member, register, dict(request, **{member: root[member]}), False)
+    for branch, source in [('published_identity', request), ('identity_creation', new_request)]:
+        bad = deepcopy(source)
+        bad[branch]['did'] = root['did']
+        case('forbidden_branch_did_' + branch, register, bad, False)
     bad = deepcopy(request)
     bad['published_identity']['pcr_genesis_unit']['events'].pop()
     case('partial_genesis', register, bad, False)

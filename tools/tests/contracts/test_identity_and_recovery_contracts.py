@@ -213,7 +213,7 @@ class PublishedDidRegistrationContract(unittest.TestCase):
                 self.assertNotEqual(request_digest(changed), request['proof']['request_canonical_digest'])
         for member in ('principal_id', 'did'):
             changed = deepcopy(request)
-            changed[member] += ':other'
+            changed['proof'][member] += ':other'
             self.assertNotEqual(request_digest(changed), request['proof']['request_canonical_digest'])
 
     def test_success_cannot_omit_initialization(self):

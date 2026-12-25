@@ -224,14 +224,13 @@ def main() -> None:
 
     agent = documents["agent-vectors-fixture.json"]
     outcome = agent["schema_validation_cases"][0]["instance"]
-    old_agent_did = outcome["did"]
+    old_agent_did = outcome["initial_resolution"]["did"]
     old_agent_core = outcome["agent_id"]
     agent = replace(agent, old_agent_did, vectors["agent_inception"]["commitment"]["did"])
     agent = replace(agent, old_agent_core, vectors["agent_inception"]["projected_core_id"])
     for case in agent["schema_validation_cases"]:
         outcome = case["instance"]
         if "initial_resolution" in outcome:
-            outcome["did"] = outcome["initial_resolution"]["did"]
             if "agent_account_id" in outcome:
                 outcome["agent_account_id"]["principal_id"] = outcome["agent_id"]
     provision = next(case for case in agent["cases"] if case.get("name") == "agent_provision")

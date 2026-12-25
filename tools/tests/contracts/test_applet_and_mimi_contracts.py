@@ -986,6 +986,8 @@ class MimiSubmitContract(unittest.TestCase):
         for status in ['accepted', 'partial', 'rejected']:
             body = {'delivery': {'status': status}}
             signed = dict(receipt, proof=proof)
+            outcome = body if status == 'rejected' else dict(body, content_mapping_receipt=signed)
+            self.assertFalse(validator.is_valid(dict(outcome, event_id=event['event_id'])), status)
             self.assertEqual(validator.is_valid(body), status == 'rejected', status)
             self.assertEqual(validator.is_valid(dict(body, content_mapping_receipt=signed)), status != 'rejected', status)
             self.assertFalse(validator.is_valid(dict(body, content_mapping_receipt=receipt)), status)

@@ -366,6 +366,7 @@ Peer 复制只交付已签 StreamCommit、exact Event、typed snapshot 和获准
 
 `POST /_arkret/open/realm-authority-bundles/resolve` 返回 `realm-authority-bundle.schema.json`。响应必须绑定
 request nonce、Realm genesis、连续 handoff records、current generation/service identity 和公开 Realm stream head。
+权威包的 Realm 标识只取自必填原签 `current_assertion.realm_id`。验证方 MUST 独立核对请求目标、Genesis Event 派生的 Realm、Genesis Commit、每次交接与当前流头的 Realm 均与该标识一致。
 locator、TLS endpoint 或 DID route 只用来找到候选服务，不作为治理权证明。Human PCR 的公开 bundle 请求按 PCR profile 的 pcr_governance_policy 返回不可区分的 `not_found`；其原生私有验证保持。普通 Realm 与已验证非 Human PCR 的合法最小材料不受影响，资格见 [authority-commit-log §8.1](./authority-commit-log.md#81-pcr-治理归属与交接资格normative)。
 
 ### 4.2 Planned handoff

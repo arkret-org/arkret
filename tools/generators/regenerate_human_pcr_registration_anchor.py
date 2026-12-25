@@ -642,9 +642,8 @@ def main() -> int:
         "value": account_subject_preimage,
         "note": (
             "SHA-256 over UTF-8(domain || 0x0A) followed by JCS of the issuer identity and the "
-            "issuer-local authentication row key. The member names are deployment-local by "
-            "construction: the subject never leaves the Account Authority boundary, so the "
-            "specification fixes the domain and the digest but not the row key spelling."
+            "issuer-local authentication row key. The member names authentication_row_key "
+            "and issuer_id are fixed. The issuer chooses the stable row key value."
         ),
     }
     transcript["signing_material"] = {

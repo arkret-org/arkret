@@ -341,20 +341,26 @@
               },
               {
                 "required": [
-                  "agent_id"
-                ]
-              },
-              {
-                "required": [
                   "agent_verification_method"
                 ]
               }
             ]
+          },
+          "properties": {
+            "actor_id": {
+              "oneOf": [
+                {
+                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                },
+                {
+                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                }
+              ]
+            }
           }
         },
         {
           "required": [
-            "agent_id",
             "agent_verification_method",
             "agent_key_authorize_event_id"
           ],
@@ -371,6 +377,11 @@
                 ]
               }
             ]
+          },
+          "properties": {
+            "actor_id": {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            }
           }
         }
       ],
@@ -385,15 +396,8 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
           "description": "Complete holder ActorId; exact RFC 8785/JCS UTF-8 bytes equal the KeyPackage BasicCredential. Realm actor is bound to its owning Realm."
         },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
         "device_id": {
           "$ref": "#/$defs/device_id"
-        },
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id",
-          "description": "Agent KeyPackage branch only. MUST equal principal_id and the current AgentSignerEvidence agent identity. It is never encoded as an ak:device identifier."
         },
         "agent_verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -435,55 +439,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Complete holder identity is actor_id. Account/Agent retains its principal projection. Realm actor carries only its full RealmActorId and Device authorization; no principal mirror or Account fallback.",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-              }
-            },
-            "required": [
-              "actor_id"
-            ]
-          },
-          "then": {
-            "required": [
-              "device_id"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "principal_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_verification_method"
-                  ]
-                },
-                {
-                  "required": [
-                    "agent_key_authorize_event_id"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "required": [
-              "principal_id"
-            ]
-          }
-        }
-      ]
+      "description": "The full actor_id is the sole holder identity. Device claims bind an Account or Realm actor. Agent claims bind the Account principal to the active AgentSignerEvidence, runtime method and authorization event."
     },
     "keypackages_upload_request_body": {
       "type": "object",

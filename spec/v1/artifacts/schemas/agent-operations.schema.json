@@ -441,27 +441,18 @@
     },
     "agent_provision_request_body": {
       "type": "object",
-      "description": "Controller-authored did:key birth anchor and two accepted provisioning Events. The initial scope is private to the owning Station.",
+      "description": "Controller-authored did:key birth anchor and two accepted provisioning Events. The initial scope is private to the owning Station. Derive the Agent principal from the genesis account and its PCR from the genesis Event ID. Both must agree with the signed provision payload.",
       "required": [
-        "agent_id",
         "did",
-        "principal_control_realm_id",
         "slug",
         "requested_scope",
         "provision_event",
         "genesis_event"
       ],
       "properties": {
-        "agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
         "did": {
           "$ref": "./common-ids.schema.json#/$defs/agent_did",
           "description": "Controller-generated did:key birth anchor for this Agent PCR."
-        },
-        "principal_control_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Agent PCR realm id the controller derived as retype(event_id) of the Agent PCR ak.realm.create envelope it froze locally, and signed into provision_event. A service MUST NOT choose it; commit MUST reject any value that differs from the provision payload byte for byte. It is distinct from the controller PCR that carries provision_event. This transport field is not inside any digest preimage; the ordering the controller MUST follow is agent-key-lifecycle.md 1.3 and the named encoding.md Â§3.1 exemption on the payload field."
         },
         "slug": {
           "$ref": "#/$defs/agent_slug",
@@ -503,7 +494,6 @@
       "description": "HTTP 200 only after owner PCR provision and Agent PCR genesis commit atomically at the same Station. Any failure rolls back both.",
       "required": [
         "agent_id",
-        "did",
         "initial_resolution",
         "principal_control_realm_id",
         "agent_account_id",
@@ -514,10 +504,6 @@
       "properties": {
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
-        },
-        "did": {
-          "$ref": "./common-ids.schema.json#/$defs/agent_did",
-          "description": "Complete Agent DID whose registered adapter projection is agent_id; Agent PCR genesis initial_resolution MUST commit this value and its verified method head."
         },
         "initial_resolution": {
           "$ref": "./identity-resolution.schema.json#/$defs/resolution_commitment",

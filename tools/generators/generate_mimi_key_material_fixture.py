@@ -108,7 +108,6 @@ def _build_inputs():
         'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
         'keypackage_ref': kat['keypackage_ref'],
         'actor_id': kat['endpoint']['actor_id'],
-        'principal_id': kat['endpoint']['actor_id']['account_id']['principal_id'],
         'device_id': kat['endpoint']['device_id'],
         'device_authorize_event_id': target_authorization,
         'keypackage': kat['keypackage'],

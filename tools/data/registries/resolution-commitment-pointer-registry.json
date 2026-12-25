@@ -163,12 +163,12 @@
     },
     {
       "fixture": "published-did-registration-fixture.json",
-      "pointer": "/schema_validation_cases/10/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "pointer": "/schema_validation_cases/10/instance/identity_creation/pcr_genesis_unit/events/0/payload/object/initial_resolution",
       "evidence_id": "human_pcr"
     },
     {
       "fixture": "published-did-registration-fixture.json",
-      "pointer": "/schema_validation_cases/11/instance/identity_creation/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "pointer": "/schema_validation_cases/10/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
       "evidence_id": "human_pcr"
     },
     {
@@ -188,7 +188,27 @@
     },
     {
       "fixture": "published-did-registration-fixture.json",
-      "pointer": "/schema_validation_cases/14/instance/published_identity/pcr_genesis_unit/events/1/payload/object/initial_resolution",
+      "pointer": "/schema_validation_cases/14/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "published-did-registration-fixture.json",
+      "pointer": "/schema_validation_cases/15/instance/identity_creation/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "published-did-registration-fixture.json",
+      "pointer": "/schema_validation_cases/16/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "published-did-registration-fixture.json",
+      "pointer": "/schema_validation_cases/17/instance/published_identity/pcr_genesis_unit/events/1/payload/object/initial_resolution",
+      "evidence_id": "human_pcr"
+    },
+    {
+      "fixture": "published-did-registration-fixture.json",
+      "pointer": "/schema_validation_cases/18/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
       "evidence_id": "human_pcr"
     },
     {
@@ -218,7 +238,7 @@
     },
     {
       "fixture": "published-did-registration-fixture.json",
-      "pointer": "/schema_validation_cases/8/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
+      "pointer": "/schema_validation_cases/9/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
       "evidence_id": "human_pcr"
     },
     {
@@ -250,11 +270,6 @@
       "fixture": "websocket-binding-fixture.json",
       "pointer": "/bundle_closure_cases/0/instance/service_resolution",
       "evidence_id": "websocket_service"
-    },
-    {
-      "fixture": "published-did-registration-fixture.json",
-      "pointer": "/schema_validation_cases/15/instance/published_identity/pcr_genesis_unit/events/0/payload/object/initial_resolution",
-      "evidence_id": "human_pcr"
     },
     {
       "fixture": "event-acceptance-fixture.json",

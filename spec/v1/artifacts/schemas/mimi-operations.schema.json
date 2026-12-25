@@ -470,9 +470,6 @@
         "delivery"
       ],
       "properties": {
-        "event_id": {
-          "$ref": "#/$defs/event_id"
-        },
         "delivery": {
           "type": "object",
           "required": [
