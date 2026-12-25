@@ -277,7 +277,7 @@ def build_fixture() -> dict[str, Any]:
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.mls.governance_binding_closure.v1"},
         "covers_vectors": [VECTOR_ID, EPOCH_VECTOR_ID],
         "security_evidence": [{
-            "vector_id": VECTOR_ID,
+            "vector": VECTOR_ID,
             "clause_id": "AK-NC-061",
             "decision_points": [
                 {"id": "closed_deterministic_cbor_and_bounds", "requirement": "Every received binding is the exact closed deterministic-CBOR map and fails before allocation when a syntax, range or decoder bound is violated.", "evidence": ["/cases/@case_id=governance_binding_wire_encoding_is_closed"]},

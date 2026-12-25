@@ -117,7 +117,7 @@ Authority 离线时可继续读已缓存字节，但整个 Realm 不能生成新
 
 ### 4.1 Event forwarding
 
-**受管 Applet 历史。** 副本 MUST 核实 committed_at 有效任期的治理站签名、历史事实 JCS 的 SHA-256 承诺及事实公钥下的 Event 原签。对有 group_state_ref 的受管网关，按该历史 MLS 树独立核对实际签名主体唯一活跃叶及相同签名公钥。Ghost 创建 EventId 重标所得 GhostId、Realm、protocol、instance_id 须与原签身份及频道逐项相等。
+**受管 Applet 历史。** 副本 MUST 核实 committed_at 有效任期的治理站签名、历史事实 JCS 的 SHA-256 承诺及事实公钥下的 Event 原签。对有 group_state_ref 的受管网关，按该历史 MLS 树独立核对实际签名主体唯一活跃叶及相同签名公钥。Ghost 创建 EventId 重标所得 GhostId、Realm、protocol、external_instance_id 须与原签身份及频道逐项相等。
 
 按 applet_admission 精确取回同 Realm 早于业务位置的公开登记、parent 和适用的 child 原件，独立验管理员历史设备签名、对应 epoch 的 Service 原签、登记创世连续性及至业务位置前无撤销。按 Applet §4b、§9.1 核父子窄化、终端深度零、仅 bot 与完整频道绑定，变更还须核同频道目标。不可用当前安装反推。all_history_for_current_members 从加入快照前回扫时仍须验历史原件与完整公开治理区间，缺证不得接受；since_join 不因此开放更早历史。
 

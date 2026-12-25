@@ -16,8 +16,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes. Public verification material only; it grants no media key release.",
           "x-arkret-member-role": "binary_encoding"
         }
@@ -93,7 +92,7 @@
       "x-arkret-name-role": "response_body"
     },
     "rtc_frame_key_context": {
-      "description": "Closed RFC 8785 JCS input to MLS-Exporter label ak.rtc-frame-key-v1 in the winning Call MLS epoch. The logical epoch_id u64 is encoded on the JSON/JCS surface as uint64_decimal; JSON numbers, leading zeros, out-of-range values, ak:mls_epoch: prefixes, shared-field partial objects, and cross-branch member mixes are invalid. Direct SFrame uses the six-field direct branch; SFU, MCU, or any Call with a committed session_focus uses the seven-field focus branch. Branch switching within one Call MLS epoch is forbidden.",
+      "description": "Closed RFC 8785 JCS input to MLS-Exporter label ak.rtc.frame_key.v1 in the winning Call MLS epoch. The logical epoch_id u64 is encoded on the JSON/JCS surface as uint64_decimal; JSON numbers, leading zeros, out-of-range values, ak:mls_epoch: prefixes, shared-field partial objects, and cross-branch member mixes are invalid. Direct SFrame uses the six-field direct branch; SFU, MCU, or any Call with a committed session_focus uses the seven-field focus branch. Branch switching within one Call MLS epoch is forbidden.",
       "oneOf": [
         {
           "type": "object",
@@ -123,7 +122,7 @@
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
             },
             "endpoint": {
-              "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+              "$ref": "./common-ids.schema.json#/$defs/endpoint"
             }
           },
           "additionalProperties": false
@@ -135,7 +134,7 @@
             "frame_key_kind",
             "scope_ref",
             "call_id",
-            "focus_id",
+            "focus_handle",
             "epoch_id",
             "participant_id",
             "endpoint"
@@ -150,7 +149,7 @@
             "call_id": {
               "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
             },
-            "focus_id": {
+            "focus_handle": {
               "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
             },
             "epoch_id": {
@@ -160,7 +159,7 @@
               "$ref": "./event-payload.schema.json#/$defs/rtc_participant_id"
             },
             "endpoint": {
-              "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+              "$ref": "./common-ids.schema.json#/$defs/endpoint"
             }
           },
           "additionalProperties": false
@@ -172,7 +171,7 @@
       "description": "Closed signature projection reconstructed from the verified native media route and exact SDP, not an additional wire message.",
       "required": [
         "call_id",
-        "focus_id",
+        "focus_handle",
         "participant_id",
         "scope_ref",
         "sdp"
@@ -181,7 +180,7 @@
         "call_id": {
           "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
         },
-        "focus_id": {
+        "focus_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
         },
         "participant_id": {

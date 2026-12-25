@@ -43,13 +43,13 @@ class ContactCurrentContract(unittest.TestCase):
     def test_contact_verification_profile_and_revision_marks(self):
         fixture = json.loads((ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").read_text(encoding="utf-8"))
         vectors = json.loads((ARTIFACTS / "registry/vector-registry.json").read_text(encoding="utf-8"))
-        by_id = {row["vector_id"]: row for row in vectors["vectors"]}
+        by_id = {row["vector"]: row for row in vectors["vectors"]}
         optional = "ak.profile.contact_device_verification.v1"
         self.assertEqual(by_id["ak.vector.contact.device_verification.v1"]["applies_to_profiles"], [optional])
         revision = "ak.vector.message.direct_revision_device.v1"
         self.assertEqual(set(by_id[revision]["applies_to_profiles"]),
                          {optional, "ak.profile.full_client.v1", "ak.profile.e2ee_client.v1"})
-        case = next(row for row in fixture["cases"] if row["vector_id"] == revision)
+        case = next(row for row in fixture["cases"] if row["vector"] == revision)
         rows = [r for r in case["samples"] if "profile_selected" in r]
         self.assertEqual({r["expected"]["mark"] for r in rows}, {"unverified", "independent", "directly_confirmed"})
         self.assertTrue(any(not r["profile_selected"] for r in rows))
@@ -64,7 +64,7 @@ class ContactCurrentContract(unittest.TestCase):
 
     def test_direct_comparison_and_introduction_transcripts(self):
         fixture = json.loads((ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").read_text(encoding="utf-8"))
-        case = next(row for row in fixture["cases"] if row["vector_id"] == "ak.vector.contact.device_verification.v1")
+        case = next(row for row in fixture["cases"] if row["vector"] == "ak.vector.contact.device_verification.v1")
         sample = case["samples"][0]
         first = sample["comparison"]
         response = sample["response"]["verification"]
@@ -73,7 +73,7 @@ class ContactCurrentContract(unittest.TestCase):
             Draft202012Validator({"$ref": target}, registry=self.registry).validate(value)
         request = first["core"]["request"]
         self.assertEqual(sample["request"]["verification"], response["core"]["request"])
-        for field in ("realm_id", "contact_round_id", "reader", "peer"):
+        for field in ("realm_id", "contact_round_digest", "reader", "peer"):
             self.assertEqual(request[field], response["core"]["request"][field])
         signatures = [
             (first, "comparison", "reader", request["reader"]),
@@ -120,7 +120,7 @@ class ContactCurrentContract(unittest.TestCase):
             with self.subTest(name):
                 self.assertIn('revision',payloads[name]['required']);self.assertIn('trust_domain_id',payloads[name]['required'])
         for name in ['contact_requested_payload','contact_rejected_payload']:
-            self.assertNotIn('contact_round_id',payloads[name]['properties'])
+            self.assertNotIn('contact_round_digest',payloads[name]['properties'])
     def test_recovery_and_intervals_preserve_all_round_originals(self):
         defs=self.schema['$defs']
         self.assertIn('round_events',defs['contact_scope_interval']['required'])

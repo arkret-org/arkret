@@ -263,7 +263,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
             document["contexts"].append({
                 "context": "ak.mimi_packed_operation_proof.v1",
                 "object_family": "mimi_packed_operation",
-                "binding_fields": ["payload_digest", "issuer", "operation_id"],
+                "binding_fields": ["payload_digest", "issuer", "operation"],
                 "defined_in": "zh/sync/federation.md",
                 "schema_ref": "schemas/mimi-operations.schema.json",
             })

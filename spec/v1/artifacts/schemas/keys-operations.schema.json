@@ -111,7 +111,7 @@
       "type": "object",
       "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revoked, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths. Time checks: ak.time_tolerance.endpoint_attestation.v1, ak.time_tolerance.endpoint_history.v1, ak.time_tolerance.owner_transfer.v1.",
       "required": [
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "device_authorize_event_id",
         "attested_at",
         "expires_at",
@@ -119,8 +119,8 @@
         "signature"
       ],
       "properties": {
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         },
         "device_authorize_event_id": {
           "$ref": "#/$defs/event_id",
@@ -214,11 +214,11 @@
       "required": [
         "trust_algorithms",
         "device_projection",
-        "endpoint_bundle_id"
+        "endpoint_bundle_ref"
       ],
       "properties": {
-        "signer_evidence_id": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
+        "signer_evidence_ref": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
           "description": "Exact account_device signer evidence the origin Station retained with its Station attester closure before the row was returned. It keeps pointing at that complete immutable evidence object: it is neither recomputed from this pruned projection nor an additional device-authority claim."
         },
         "trust_algorithms": {
@@ -226,13 +226,13 @@
           "items": {
             "$ref": "#/$defs/non_empty_string"
           },
-          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device-trust-bind-v1 transcript covers."
+          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the section 5.2 ak.device_authorize_accepted_device_possession_proof.v1 transcript covers."
         },
         "device_projection": {
           "$ref": "#/$defs/verified_device_projection"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         }
       },
       "additionalProperties": false,
@@ -272,13 +272,13 @@
       "type": "object",
       "description": "Per-(account_id, device_id) entry in peer_keys_query_response_body, the Station-to-Station surface. account_id and device_id are the device_keys entry and map keys, not row fields. Every returned row is complete and attested: the origin Station signs the exact projection, so the requesting Station can verify the row without ever seeing PCR material. This is deliberately a different type from the client-facing device_key_view: the signed attestation is the object the requesting Station verifies, and a Station MUST NOT turn an unverified peer row into a client result by dropping its proof. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
       "required": [
-        "signer_evidence_id",
+        "signer_evidence_ref",
         "trust_algorithms",
         "endpoint_liveness_attestation"
       ],
       "properties": {
-        "signer_evidence_id": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
+        "signer_evidence_ref": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
           "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's endpoint_liveness_attestation byte for byte; the ref is not an additional device-authority claim."
         },
         "trust_algorithms": {
@@ -459,8 +459,7 @@
           "additionalProperties": false
         },
         "retention": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "./key-backup.schema.json#/properties/retention"
         },
         "contents": {
           "$ref": "./key-backup.schema.json#/properties/contents"
@@ -917,8 +916,7 @@
           "description": "Server-issued unique id of this challenge; echoed verbatim in the DELETE request body."
         },
         "challenge": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
@@ -1179,8 +1177,7 @@
           "description": "Server-issued single-use challenge identifier."
         },
         "challenge": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {

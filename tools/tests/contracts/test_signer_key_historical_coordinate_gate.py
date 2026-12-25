@@ -127,7 +127,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         for key, value in (("http", "GET /_arkret/self/other"), ("response_schema_ref", gate.COMMITTED_REF)):
             def mutate(docs):
                 rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-                gate._find(rows, "operation_id", gate.MEMBER_GENESIS_RULE["operation_id"])[key] = value
+                gate._find(rows, "operation", gate.MEMBER_GENESIS_RULE["operation"])[key] = value
             with self.subTest(key=key):
                 self.assert_red(mutate, "member Genesis must bind")
 
@@ -215,15 +215,15 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def test_equivalent_wording_is_not_a_contract_change(self) -> None:
         def mutate(docs):
             rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-            gate._find(rows, "operation_id", gate.OPERATION_ID)["notes"] = (
+            gate._find(rows, "operation", gate.OPERATION_ID)["notes"] = (
                 "Use verified commit coordinates. Target and authority references need not coincide. "
                 "Unresolved history never switches to present-day material."
             )
-            gate._find(rows, "operation_id", gate.MEMBER_GENESIS_RULE["operation_id"])["notes"] = (
+            gate._find(rows, "operation", gate.MEMBER_GENESIS_RULE["operation"])["notes"] = (
                 "Members verify the founding record at its source without extending access to prior events."
             )
             errors = docs[gate.ERROR_MAPPING.resolve()]["operations"]
-            gate._find(errors, "operation_id", gate.OPERATION_ID)["description"] = (
+            gate._find(errors, "operation", gate.OPERATION_ID)["description"] = (
                 "Invalid requests fail schema validation. Missing target or authorization facts "
                 "yield unavailable with no downgrade."
             )
@@ -233,7 +233,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         for field in ("request_schema_ref", "response_schema_ref"):
             def mutate(docs):
                 rows = docs[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-                gate._find(rows, "operation_id", gate.OPERATION_ID)[field] = gate.COMMITTED_REF
+                gate._find(rows, "operation", gate.OPERATION_ID)[field] = gate.COMMITTED_REF
             with self.subTest(field=field):
                 self.assert_red(mutate, "signer query request and outcome")
         def wrong_carrier(docs):
@@ -291,18 +291,18 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
         def wrong_operation(docs):
             rows = docs[gate.ERROR_MAPPING.resolve()]["operations"]
-            gate._find(rows, "operation_id", gate.OPERATION_ID)["http_alias"] = "POST /_arkret/self/other"
+            gate._find(rows, "operation", gate.OPERATION_ID)["http_alias"] = "POST /_arkret/self/other"
         self.assert_red(wrong_operation, "HTTP error mapping")
 
         def lose_hidden_target(docs):
             rows = docs[gate.ERROR_MAPPING.resolve()]["operations"]
-            gate._find(rows, "operation_id", gate.OPERATION_ID)["operation_specific"].remove("not_found")
+            gate._find(rows, "operation", gate.OPERATION_ID)["operation_specific"].remove("not_found")
         self.assert_red(lose_hidden_target, "HTTP error mapping")
 
     def test_vector_points_to_fixture(self) -> None:
         def mutate(docs: dict) -> None:
             rows = docs[gate.VECTORS.resolve()]["vectors"]
-            gate._find(rows, "vector_id", gate.VECTOR_ID)["applies_to_fixtures"] = []
+            gate._find(rows, "vector", gate.VECTOR_ID)["applies_to_fixtures"] = []
 
         self.assert_red(mutate, "dedicated fixture")
 

@@ -106,6 +106,7 @@ Schema id: `ak.schema.realm.v1`
 | `summary` | no | `string` | SHOULD <= 2048 chars。 | 简短说明。 |
 | `security_class` | no | `enum(standard, high_assurance)` | 默认 `standard`。`high_assurance` MUST 满足 `federation_policy ∈ {closed, restricted, quarantine}`。 | 安全等级标签。 |
 | `trust_domain` | yes | `id:trust_domain` | create-locked；必须匹配部署 `ServiceDescribe.trust_domain` 与 Realm receive context。 | 跨 deployment replay boundary。 |
+| `historical_predecessor_ref` | no | `object{predecessor_realm_id:RealmId, frozen_at_commit_id:StreamCommitId, predecessor_snapshot_id?:RealmStateSnapshotId}` | 只读；仅 `purpose == "collaboration"` 可选存在（其余四种 `purpose` 禁止），逐字复制自已验 `RealmGenesis.historical_predecessor_ref`，且 `predecessor_realm_id != id`。 | 显式新建普通协作后继群的非权威历史前驱锚点；零权限／成员／流位置／密钥继承。 |
 | `owning_organization_ids` | no | `array<did_core_id>` | 只读，派生自当前有效 owner，空集省略。 | 不授予权限或徽章。 |
 | `schema_refs` | yes | `array<string>` | 完整依据证明未写时投影核心单项；MUST 始终包含核心 schema `ak.schema.realm.v1`，其余成员只允许已注册 `ak.schema.*.vN`。 | 当前激活 schema 集合；唯一作者入口是 `ak.realm.settings.update` 的完整替换。**不承载结构角色**，也不是通用 conformance / policy profile 激活面。 |
 | `fields` | no | object | 遵循 schema_refs | 扩展业务字段。 |
@@ -134,9 +135,10 @@ Schema id: `ak.schema.realm.v1`
 | 字段组 | 唯一 canonical carrier |
 | --- | --- |
 | `trust_domain`、`security_class`、`governance_station_id`、`initial_join_rule`、`initial_history_access`、`initial_encryption_backup_policy`、`initial_discoverability` | `ak.realm.create` 的 closed `ak.schema.realm_genesis.v1` object；这些 generation-0 identity、authority 与初始策略坐标进入 Realm ID preimage。 |
+| 可选只读 `historical_predecessor_ref` | `ak.realm.create` 的 closed genesis `historical_predecessor_ref`（仅限 `purpose="collaboration"`）；进入创世 Event ID preimage 并只读投影至物化 `Realm`，无后续修改入口，不含任何平行摘要镜像。 |
 | 顶层只读 `purpose` | `ak.realm.create` 的 closed genesis `purpose`；reducer 逐值复制五值枚举，无独立作者入口；`fields.purpose` 与 `fields.collaboration_role` 禁止出现。 |
 | `schema_refs` | `realm_settings.schema_refs`。 |
-| `title`、`summary`、`avatar_blob_ref` | `ak.realm.profile` → `realm_profile`。 |
+| `title`、`summary`、`avatar_blob_ref` | `ak.realm.profile`（载荷闭合为 `{expected_commit_id, profile}`，`expected_commit_id` 为 `StreamCommitId \| null`，投影仅写入 `payload.profile`）→ `realm_profile`。 |
 | `default_discoverability` | `ak.realm.settings.update`。 |
 | `default_join_rule` | `ak.realm.settings.update`。 |
 | `history_access` | `ak.realm.settings.update`。 |
@@ -176,7 +178,7 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 1. **Realm-side acceptance**：事件必须作为目标 Realm 的 durable reducer-input event 被接受；写入者必须满足 `ak.realm.admin`，或处于 §2.5 允许的 create bootstrap 同批初始配置路径。这表示 Realm 当前治理面接受该组织关系声明。
 2. **Organization-side consent**：`payload.authorization` 必须验证到 `payload.organization_id` 的 DID control state、threshold governance proof，或该组织 DID Document / governance profile 显式委派的 Account Authority / `ArkretGovernanceService`。委派 purpose MUST 覆盖 `ak.realm.organization`、`payload.relationship` 和 `payload.control_scopes`；事件时间必须落在 delegation 有效期内，且未被撤销。
 
-`ak.realm.organization` 的 reducer current state subject 是 `(payload.organization_id, payload.relationship)`；`payload.status="active"` 表示该组织关系当前生效，`payload.status="revoked"` 表示同一组织关系已撤销。`statement_id` 只用于审计和替换 / 撤销链路，不是 current state subject。Directory 或客户端显示"官方 / 组织治理 / sponsor / directory certified"状态时，MUST 同时检查该 current state 的 latest accepted value 为 `active`、已到 `not_before`（若存在）、未超过 `expires_at`（若存在）、`control_scopes` 覆盖所展示的语义，并按时点解析组织 DID / delegation。
+`ak.realm.organization` 的 reducer current state subject 是 `(payload.organization_id, payload.relationship)`；`payload.status="active"` 表示该组织关系当前生效，`payload.status="revoked"` 表示同一组织关系已撤销。`statement_handle` 只用于审计和替换 / 撤销链路，不是 current state subject。Directory 或客户端显示"官方 / 组织治理 / sponsor / directory certified"状态时，MUST 同时检查该 current state 的 latest accepted value 为 `active`、已到 `not_before`（若存在）、未超过 `expires_at`（若存在）、`control_scopes` 覆盖所展示的语义，并按时点解析组织 DID / delegation。
 
 不同控制语义不能由组织归属自动推导：
 
@@ -231,7 +233,7 @@ receiver 派生：realm_id = retype(event_id, "realm")
 
 违反 MUST `schema_violation`，`reason_code=realm_id_not_event_derived`。
 
-每一个 Realm（含 Sidecar）的 closed genesis object MUST 使用 `schema="ak.schema.realm_genesis.v1"`，并携带：`purpose`、`genesis_salt`、`trust_domain`、`security_class`、`governance_station_id`、`initial_join_rule`、`initial_history_access`、`initial_encryption_backup_policy`、`initial_discoverability`。其中：
+每一个 Realm（含 Sidecar）的 closed genesis object MUST 使用 `schema="ak.schema.realm_genesis.v1"`，并携带：`purpose`、`genesis_salt`、`trust_domain`、`security_class`、`governance_station_id`、`initial_join_rule`、`initial_history_access`、`initial_encryption_backup_policy`、`initial_discoverability`；仅当 `purpose == "collaboration"` 时 MAY 额外携带闭合可选字段 `historical_predecessor_ref`（`{predecessor_realm_id, frozen_at_commit_id, predecessor_snapshot_id?}`，要求 `predecessor_realm_id != realm_id`，不携带平行摘要字段；在 `principal_control`、`agent_control`、`direct_conversation` 或 `sidecar` 上出现 MUST 以 `422 schema_violation` 零写入拒绝；该字段仅为创建者单方声明的非权威来源锚点，不产生治理权威、成员资格、Capability、流位置或 MLS 群组继承，详见 [`../sync/authority-commit-log.md` §8.1](../sync/authority-commit-log.md)）。其中：
 
 ```text
 genesis_salt = base64url_no_pad(CSPRNG(32 octets))
@@ -371,7 +373,7 @@ Realm bootstrap event set 以 create 开始。创建时没有 accepted StreamCom
 不在该列表内的 state-changing Event 一律要求 `expected_commit_id`。Human PCR 只允许上文 root create + founding authorize 两项 shape；不得把普通 Realm follow-up 白名单混入 PCR genesis。批次结束后所有非锚点 state-changing Event 按 [`event-auth-state-resolution.md` §5](../authz/event-auth-state-resolution.md#8-安全状态与-authority commit) 携带 basis。
 
 普通协作群由初始治理站的同一有效人类设备签署 4 至 7 项，省略 executed_by。顺序固定为 `ak.realm.create`、`ak.realm.profile`、`ak.realm.settings.update`、可选 `ak.realm.alias`、创建者 `ak.member.state{join}`、可选 `ak.strand.create`、可选 `ak.mls.genesis`。三个可选项独立，只有八种组合。
-从零起算的槽 2 必须显式签入 `expected_commit_id: null`。若有初始讨论串，`settings.default_strand_id` 必须精确等于该单元内 discussion 主轨 Strand 创建事件派生的 StrandId，否则必须为 null。先验证全部签名和交叉引用，在隔离的暂存状态按序执行，禁止在完整单元通过前发布任何状态。
+从零起算的槽 1（`ak.realm.profile`）与槽 2（`ak.realm.settings.update`）均必须显式签入 `expected_commit_id: null`。若有初始讨论串，`settings.default_strand_id` 必须精确等于该单元内 discussion 主轨 Strand 创建事件派生的 StrandId，否则必须为 null。先验证全部签名和交叉引用，在隔离的暂存状态按序执行，禁止在完整单元通过前发布任何状态。
 除首项外均引用首项派生的 Realm。初始讨论串省略 metadata 与 encrypted_metadata，须在创建者加入之后创建。
 末尾可选 Genesis 的 effective_scope 等于外层 Realm，creator_leaf_authority 必须精确匹配同一设备及其有效 authorize_event_id。
 按独立激活相同规则核零基线、摘要、单叶、RFC 9420 GroupInfo 原签、external_pub、树及容量预留。
@@ -396,7 +398,7 @@ Server 端实现合规要点：
 
 ### 2.6 Realm 终态
 
-仅当前 authority-root 控制者可按不可转授的 `ak.realm.tombstone` 权限在适用 Realm 签署一次墓碑，按提交顺序写入 `realm_tombstone`。必须明确指向不同的 successor。原域历史按原权限读取，后继域不继承旧域身份、写权、流位置或 MLS 组。
+仅当前 authority-root 控制者可按不可转授的 `ak.realm.tombstone` 权限在适用 Realm 签署一次墓碑，在同一 Realm 接纳锁内校验必填的 `expected_lifecycle_commit_id`（精确匹配当前 `realm_lifecycle` 行的 `revision.commit_id`，或仅当 `realm_lifecycle` 从未写入时为 `null`）且确认尚无既有 `realm_tombstone` 行后，将 `{reason, successor_realm_id, replacement_event_id?}` 写入 `realm_tombstone`（不持久化前置条件字段 `expected_lifecycle_commit_id`，失配返回 `failed_precondition` 并零写入）。必须明确指向不同的 successor。原域历史按原权限读取，后继域不继承旧域身份、写权、流位置或 MLS 组。
 
 **v1 准入限制（normative）**：`ak.realm.destroy` 仅保留名称。self 与 peer 入口均在准入前拒绝，零事件、提交、投影和交付效果。无后继时没有不可逆解散入口。可逆锁场、隐藏和独立物理擦除分别按下文处理。
 
@@ -444,6 +446,8 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 **接收方验证与反馈**。在任何删除或持久化确认之前，接收方 MUST 验证服务间传输，要求 `Source-Service-ID == receipt.issuer_id`，并按[账号生命周期](../identity/account-lifecycle.md)校验回执 schema、签名链、签发时权限、内联证据和授权事实与声明终态的一致性。若本地存有该范围的 blob、projection 或 cache，按 `scope.storage_boundary` 执行本地删除，并回传自己签署的 `ak.audit.erasure_receipt` 反馈实际结果。legal hold、retention 冲突或备份不可达等未完成结果 MUST 按实际状态记录为 `partially_completed` 或 `blocked_by_legal_hold`。
 
 **幂等与审计**。提交操作的幂等域为 `(source service, destination service, Idempotency-Key)`。同键同 canonical body 返回原确认，同键异文返回 `duplicate_conflict` 且零写入。成功确认只含 `status` 与 `receipt_id`，不能作为已完成擦除的离线审计凭据。仅接收方回传的签名回执证明其声明的本地结果。签发站 MUST 在本地 outbox 或审计投影追踪投递状态与反馈，禁止改写原回执。超过 `erasure_propagation_window_ms`（默认 7 天）未收到反馈时，本地追踪标记 `incomplete`，对应 peer 标记 `timed_out`，并向 audit/UI 展示。
+
+**回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 
 **保留验证链接**。适用时在签名覆盖的 `verification_linkage` 中内联 `retained_digests`、`commit_inclusion`、`redaction_authorization_ref`，连接仍存在的 proof、StreamCommit 和授权证据。不得保留已擦除明文、裸明文摘要或可用于低熵明文猜测的摘要。原 canonical Event bytes 已擦除后，链接不能独立重算或证明其 hash preimage。projection / UI MUST 显示 `[erased]` 占位。
 
@@ -499,7 +503,7 @@ Realm（ak.schema.realm.v1，schema 层统一）
 - **Human PCR 固定治理（normative）**：以 accepted Human `registration_anchor` 创世、完整 unit／receipt 固定主体来源与完整 Account／PCR／Station 绑定。创世与所有 current governor MUST 为该 Account 的 Station；`ak.realm.governance_station.change` 及跨站冻结、迁入、acceptance、激活均零效果拒绝，不能通过后续委托或 profile 改判。合法同 Station endpoint／key／部署更新不推进治理任期。该限制不改变设备、MLS、recovery、session 与最终 CAS 检查。完整资格合同见 [`authority-commit-log.md` §8.1](../sync/authority-commit-log.md#81-pcr-治理归属与交接资格normative)。
 - **共享 PCR planned handoff（normative）**：仅独立 Organization PCR 的 accepted 原生来源与组织控制权核验通过后，才可按同一 §8 迁移；Human 与用户管理的 Agent PCR 固定原账号 Station，generation0，禁止独立 change／freeze／export／import／acceptance／activation／foreign-current／proxy／publication；Agent 独立 DID、换 runtime 或 controller 委派不产生例外。Agent generation0 的既有最小披露保留，不能套用 Human 公开 bundle 全禁。`ak.realm.governance_station.change` 保留在 profile 的共享 allowlist，并由 `pcr_governance_policy` 按主体来源限制，不是 Human／用户管理 Agent 必需能力或通用写许可。完整 AccountId、inception PCR、原 Event／Commit、MLS group、Consent ID／revision 不变，不开放 `ak.realm.authority.reset`，不复活撤权。所有私态、幂等 fence、quota／去重、quarantine、delivery 与待发布意图完整迁入，未闭合则不冻结／不激活。hosting 仅经正式 peer carrier 代理，不能成为第二 CAS writer。普通 PCR 历史与披露权限不因交接扩大。
 - "私有"语义由 **用途 + event-kind allowlist + 外露注册表** 共同锁定，不是 access control。PCR 在结构上允许 multi-member（该 principal 的所有设备 / agent）。
-- **外露方向同样闭合（normative）**：`realm_event_kind_policy.allowed_event_kinds` 只锁"能写什么"。允许写入的 kind 中，有一部分必须离开该 Realm 才能让协议成立——远端做设备信任重放、StreamCommit 归属判定、Contact 验证闭环与 KeyPackage claim 都需要它们。**这些外露路径 MUST 逐条登记在 [`contract-registry.json#/event_kind_registry/pcr_exposure`](../../artifacts/registry/contract-registry.json)**，其 `event_kinds[]` 集合 MUST 与本 allowlist 逐字相等。每条 `exposures[]` 声明 carrier 形态（`exact_event` / `derived_field` / `receipt` / `authority commit` / `did_service_entry`）、surface、`operation_id` 与方向、exact `schema_ref` 与 JSON Pointer、`authorization_policy_id`，以及适用时的 `anti_enumeration_policy_id`。`exposures[]` 为空即 **PCR-private**：该 kind MUST NOT 经任何 `ak.open.*` / `ak.peer.*` / 跨 principal `ak.self.*` 面或公开 DID Document entry 到达域外。conformance vector `ak.vector.identity.pcr_outward_exposure_registry.v1` 覆盖 registry 正反向闭合与各授权分支的反枚举等价性。
+- **外露方向同样闭合（normative）**：`realm_event_kind_policy.allowed_event_kinds` 只锁"能写什么"。允许写入的 kind 中，有一部分必须离开该 Realm 才能让协议成立——远端做设备信任重放、StreamCommit 归属判定、Contact 验证闭环与 KeyPackage claim 都需要它们。**这些外露路径 MUST 逐条登记在 [`contract-registry.json#/event_kind_registry/pcr_exposure`](../../artifacts/registry/contract-registry.json)**，其 `event_kinds[]` 集合 MUST 与本 allowlist 逐字相等。每条 `exposures[]` 声明 carrier 形态（`exact_event` / `derived_field` / `receipt` / `authority commit` / `did_service_entry`）、surface、`operation` 与方向、exact `schema_ref` 与 JSON Pointer、`authorization_policy_id`，以及适用时的 `anti_enumeration_policy_id`。`exposures[]` 为空即 **PCR-private**：该 kind MUST NOT 经任何 `ak.open.*` / `ak.peer.*` / 跨 principal `ak.self.*` 面或公开 DID Document entry 到达域外。conformance vector `ak.vector.identity.pcr_outward_exposure_registry.v1` 覆盖 registry 正反向闭合与各授权分支的反枚举等价性。
 - **`public` 是显式策略值，不是缺省**：缺少 `authorization_policy_id` MUST NOT 被解释为公开。新增任何承载 PCR 派生字段的对外面而未在该注册表登记，release gate MUST 红；把某个 carrier 悄悄扩大到第二个仍标记 private 的 kind 同样 MUST 红。
 - 个人 Sidecar 从创世起使用 H 上的独立私人流。创建与后续原件均按 [Sidecar §3](./sidecar.md#3-创建与原生-scope) 核验。
 - **PCR 历史读取（normative）**：PCR 固定 `history_access=since_join`，且不激活 PCR MLS scope。同 Actor 换端从 genesis 按明文控制流与归一化当前状态恢复控制基线；业务内容加密与历史恢复仅适用于协作 Realm 与私人 Sidecar（见 content-history.md）。
@@ -627,9 +631,9 @@ Topic 使用独立的 `Space.kind=topic`，与 `list`、`board` 并列；不是 
 
 Space lifecycle 只影响结构容器，不影响 Realm membership、E2EE group 或 history visibility。
 
-- `ak.space.archive`：把 Space 设为 `archived`，默认 UI 隐藏；不自动 archive child Space 或内部 Strand。
-- `ak.space.restore`：仅允许 `archived -> active`；不级联 restore。
-- `ak.space.tombstone`：不可逆；在它自己签名的 accepted StreamCommit basis 中存在 non-tombstoned child Space、non-redacted Strand 的有效 canonical `contains` placement，或 non-redacted Strand 对该 Topic 的 canonical `topic.space_id` 引用时 MUST `failed_precondition / space_has_live_dependents`。archived 子项仍是依赖；tombstoned child 的历史 parent current state 和 redacted Strand 的历史 position 不算活依赖。必须先显式移出或终结已观察到的子项，禁止隐式级联或清空 canonical typed results。
+- `ak.space.archive`：使用闭合载荷 `space_state_transition_payload`（`{space_id, expected_commit_id, reason?}`），必带精确匹配目标 `space` 当前行 `revision.commit_id` 的 `expected_commit_id`（失配零写入拒绝），把 `active` Space 设为 `archived`，默认 UI 隐藏；不自动 archive child Space 或内部 Strand。
+- `ak.space.restore`：共用 `space_state_transition_payload` 并核验必填 `expected_commit_id == revision.commit_id`，仅允许 `archived -> active`；不级联 restore。
+- `ak.space.tombstone`：不可逆，使用闭合载荷 `space_object_tombstone_payload`（`{space_id, expected_commit_id, reason?}`），必带非空且精确匹配目标 `space` 当前行 `revision.commit_id` 的 `expected_commit_id`（失配返回 `failed_precondition` 并零写入）；在它自己签名的 accepted StreamCommit basis 中存在 non-tombstoned child Space、non-redacted Strand 的有效 canonical `contains` placement，或 non-redacted Strand 对该 Topic 的 canonical `topic.space_id` 引用时 MUST `failed_precondition / space_has_live_dependents`。archived 子项仍是依赖；tombstoned child 的历史 parent current state 和 redacted Strand 的历史 position 不算活依赖。必须先显式移出或终结已观察到的子项，禁止隐式级联或清空 canonical typed results。
 - 上述准入检查 MUST 使用指定 accepted StreamCommit basis 的完整 canonical parent / position / Strand.topic / lifecycle 状态；可见列表、权限裁剪、缓存未命中、unresolved current state 均不能证明无依赖。缺少完整可验证状态时 MUST fail closed。
 - v1 不为 Space lifecycle 与所有可能指向它的 parent/position current state 新建跨 current state 事务或全 Realm dependency-lock。普通 reparent/placement Event 可能在尚未知道目标 Space tombstone 时合法创作；两条 canonical Event/current state 历史事实都保留，但派生结构边只有在当前 confirmed lifecycle 非 `tombstoned` 时才有效。目标已 tombstoned 时，该 parent/position 不得形成 `contains`、不得把目标复活、不得被投影成 root，也不得授予导航或写入能力；客户端/服务端必须把它显示为待显式 reparent/move 的不可用结构引用。后续修复写使用原 parent/position current state 的唯一 current source。该规则由已确认安全状态与普通因果状态共同唯一决定，与接收顺序无关，也不新增 recovery Event。
 
@@ -774,7 +778,7 @@ Group 不是资源容器，也不是安全边界。Group 是 principal / actor �
 
 ### Space lifecycle 合同入口
 
-`space` 的 lifecycle 以 contract registry 中对应 current state family 的 `transition_contracts` 与 Event `state_projection` 为转换真源；本节只定义对象组合规则，不复制转换表。archive 只从 active、restore 只从 archived 发起；非法源分别返回 `space_not_active` / `space_not_archived`；终态操作对已终态对象返回 `space_already_terminal`。新的 same-state 写入不当作幂等成功，已接受 Event 的 exact replay 仍沿通用幂等合同处理。普通 update 只允许 active，不能隐式恢复对象。对象 redaction/terminal 优先于可逆 archive，restore 不能恢复已清除内容。缺对象或依赖时按 common-fields §5.1 保留 pending/replay。
+`space` 的 lifecycle 以 contract registry 中对应 current state family 的 `transition_contracts` 与 Event `state_projection` 为转换真源；本节只定义对象组合规则，不复制转换表。`ak.space.archive` 与 `ak.space.restore` 共用单态闭合载荷 [`event-payload.schema.json#/$defs/space_state_transition_payload`](../../artifacts/schemas/event-payload.schema.json)（`{space_id, expected_commit_id, reason?}`，`additionalProperties: false`），其中 `space_id` 与 `expected_commit_id` 均为必填：治理站 MUST 在同一接纳事务锁定目标 `space` current state 并核验 `expected_commit_id == revision.commit_id`，版本失配返回 `failed_precondition` 且零写入。archive 只从 active、restore 只从 archived 发起；非法源分别返回 `space_not_active` / `space_not_archived`；终态操作对已终态对象返回 `space_already_terminal`。新的 same-state 写入不当作幂等成功，已接受 Event 的 exact replay 仍沿通用幂等合同处理。普通 update 只允许 active，不能隐式恢复对象。对象 redaction/terminal 优先于可逆 archive，restore 不能恢复已清除内容。缺对象或依赖时按 common-fields §5.1 保留 pending/replay。
 
 
 Applet业务下放按[managed-governance §4](../authz/managed-governance.md#4-applet-授权来源与持续上界)执行。

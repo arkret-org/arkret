@@ -38,8 +38,7 @@
           "format": "uri"
         },
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
           "x-arkret-member-role": "binary_encoding"
         },
@@ -59,8 +58,7 @@
       ],
       "properties": {
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
           "x-arkret-member-role": "binary_encoding"
         },
@@ -299,11 +297,11 @@
             "$ref": "#/$defs/query_selector"
           }
         },
-        "known_endpoint_bundle_ids": {
+        "known_endpoint_bundle_refs": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+            "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
           },
           "uniqueItems": true
         }
@@ -317,7 +315,7 @@
         "status",
         "key",
         "principal_kind",
-        "endpoint_bundle_id"
+        "endpoint_bundle_ref"
       ],
       "properties": {
         "status": {
@@ -329,8 +327,8 @@
         "principal_kind": {
           "const": "current_device"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         }
       },
       "additionalProperties": false,
@@ -345,7 +343,7 @@
         "key",
         "accepted_at",
         "principal_kind",
-        "endpoint_bundle_id"
+        "endpoint_bundle_ref"
       ],
       "properties": {
         "status": {
@@ -361,8 +359,8 @@
         "principal_kind": {
           "const": "account"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         }
       },
       "additionalProperties": false,
@@ -377,7 +375,7 @@
         "key",
         "accepted_at",
         "principal_kind",
-        "endpoint_bundle_id"
+        "endpoint_bundle_ref"
       ],
       "properties": {
         "status": {
@@ -393,8 +391,8 @@
         "principal_kind": {
           "const": "agent"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         }
       },
       "additionalProperties": false,
@@ -486,7 +484,7 @@
           "resolutions": {
             "contains": {
               "required": [
-                "endpoint_bundle_id"
+                "endpoint_bundle_ref"
               ]
             }
           }
@@ -501,8 +499,7 @@
       ],
       "properties": {
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
           "x-arkret-member-role": "binary_encoding"
         }
@@ -588,8 +585,7 @@
       ],
       "properties": {
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
           "x-arkret-member-role": "binary_encoding"
         },
@@ -793,7 +789,7 @@
         "status",
         "key",
         "principal_kind",
-        "endpoint_bundle_id"
+        "endpoint_bundle_ref"
       ],
       "properties": {
         "status": {
@@ -805,8 +801,8 @@
         "principal_kind": {
           "const": "current_agent"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         }
       },
       "additionalProperties": false,

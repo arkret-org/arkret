@@ -45,7 +45,7 @@ def build_fixture(previous: dict) -> dict:
         "audience_id": AUDIENCE,
         "scopes": ["ak.self.account.read.viewer.v1", "ak.self.committed_event.read.scan.v1"],
         "session_anchor_at": NOW, "not_before": NOW, "expires_at": "2026-08-08T13:00:00.000Z",
-        "session_id": "session-chain-fixture-001", "session_public_key": canonical,
+        "session_chain_handle": "session-chain-fixture-001", "session_public_key": canonical,
         "cnf_jkt": jwk_thumbprint(canonical), "credential_class": "standard",
         "holder_binding": {"kind": "human_device", "device_binding": DEVICE},
         "device_binding": {"device_id": DEVICE, "authorization_event_id": EVENT, "device_generation": 1},

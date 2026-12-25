@@ -19,7 +19,7 @@ def results():
             expired = case["elapsed_ms"] >= case["unreferenced_blob_ttl_ms"]
             actual = {"orphan_gc_eligible": expired and not locked,
                       "lock": "pending_outbound_reference" if locked else None}
-        elif case["operation_id"] == "ak.self.blob.command.upload.v1":
+        elif case["operation"] == "ak.self.blob.command.upload.v1":
             over = case["upload_length"] > case["remaining_quota_bytes"]
             actual = {"decision": "reject" if over else "accept",
                       "error_code": "blob_quota_exceeded" if over else None, "patch_chunks_sent": 0}

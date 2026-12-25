@@ -81,17 +81,16 @@
     "request_id": {
       "$ref": "./common-ids.schema.json#/$defs/request_id"
     },
-    "opaque_registration_id": {
+    "identity_creation_lease_handle": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{22,128}$"
     },
     "account_subject": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-      "description": "Deployment-local, non-reversible authentication subject: SHA-256 over utf8('ak.account-subject.v1\\n') followed by RFC 8785 JCS of the issuer identity and issuer-local authentication row key. It is confined to the private Account Authority boundary, is always issuer-scoped, and is never an AccountId or resource-owner selector."
+      "description": "Deployment-local, non-reversible authentication subject: SHA-256 over utf8('ak.account.subject.v1\\n') followed by RFC 8785 JCS of the issuer identity and issuer-local authentication row key. It is confined to the private Account Authority boundary, is always issuer-scoped, and is never an AccountId or resource-owner selector."
     },
     "dpop_jkt": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "RFC 7638 SHA-256 JWK thumbprint of the holder key, encoded base64url without padding."
     },
     "timestamp": {
@@ -321,7 +320,7 @@
         "founding_authorize_payload_digest",
         "initial_session_request_digest",
         "genesis_unit_kinds",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "dpop_jkt",
         "audience_id",
@@ -392,8 +391,8 @@
         "genesis_unit_kinds": {
           "$ref": "#/$defs/pcr_genesis_unit_kinds"
         },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle"
         },
         "lease_fence": {
           "type": "integer",
@@ -425,8 +424,7 @@
           }
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -471,14 +469,14 @@
     "identity_creation_lease": {
       "type": "object",
       "required": [
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "fence",
         "state",
         "expires_at"
       ],
       "properties": {
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id",
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle",
           "description": "Server-minted cryptographically random, unpredictable, non-reusable lease identifier. Extending a first-time registration deadline requires minting a new random lease_id, invalidating unaccepted proofs bound to the old lease_id."
         },
         "fence": {
@@ -800,7 +798,7 @@
         "founding_authorize_payload_digest",
         "initial_session_request_digest",
         "genesis_unit_kinds",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "dpop_jkt",
         "audience_id",
@@ -861,8 +859,8 @@
         "genesis_unit_kinds": {
           "$ref": "#/$defs/pcr_genesis_unit_kinds"
         },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle"
         },
         "lease_fence": {
           "type": "integer",
@@ -893,8 +891,7 @@
           }
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "64-byte Ed25519 identity-root signature encoded base64url without padding."
         }
       },
@@ -905,7 +902,7 @@
     "identity_creation_registration": {
       "type": "object",
       "required": [
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "did",
         "principal_registration_anchor",
@@ -915,8 +912,8 @@
         "initial_session"
       ],
       "properties": {
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle"
         },
         "lease_fence": {
           "type": "integer",
@@ -1002,7 +999,7 @@
         "did",
         "did_version_id",
         "control_key_digest",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "operation_status",
         "registration_anchor_digest",
@@ -1045,8 +1042,8 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "Digest of the verified current control key that authorized this binding."
         },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id",
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle",
           "description": "Required in both registration branches; identifies the account initialization lease/fence."
         },
         "lease_fence": {
@@ -1893,7 +1890,7 @@
       "description": "Single explicit command using a fresh holder-bound account handoff grant. The authority MUST verify a successful authentication event later than the frozen reservation creation, not merely a refreshed token. Current account, lease/fence, holder binding and never-accepted PCR are rechecked atomically. Authentication strength and cooldown remain deployment governance.",
       "required": [
         "request_id",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "principal_id",
         "did_version_id"
@@ -1903,8 +1900,8 @@
           "$ref": "#/$defs/request_id",
           "description": "Idempotency identity of the abandonment. Replaying it returns the recorded terminal outcome and MUST NOT produce a second orphan-anchor tombstone."
         },
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle"
         },
         "lease_fence": {
           "type": "integer",
@@ -2007,7 +2004,7 @@
     "published_identity_registration": {
       "type": "object",
       "required": [
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "did",
         "principal_registration_anchor",
@@ -2016,8 +2013,8 @@
         "initial_session"
       ],
       "properties": {
-        "identity_creation_lease_id": {
-          "$ref": "#/$defs/opaque_registration_id"
+        "identity_creation_lease_handle": {
+          "$ref": "#/$defs/identity_creation_lease_handle"
         },
         "lease_fence": {
           "type": "integer",
@@ -2167,8 +2164,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "holder_public_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "signature": {
           "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"

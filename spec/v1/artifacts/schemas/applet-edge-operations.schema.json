@@ -43,7 +43,7 @@
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "blob_ref": {
-      "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
@@ -72,7 +72,7 @@
             }
           ]
         },
-        "instance_id": {
+        "external_instance_id": {
           "maxLength": 256,
           "allOf": [
             {
@@ -155,11 +155,11 @@
     "protocol_instance": {
       "type": "object",
       "required": [
-        "instance_id",
+        "external_instance_id",
         "display_name"
       ],
       "properties": {
-        "instance_id": {
+        "external_instance_id": {
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -363,7 +363,7 @@
             {
               "type": "object",
               "required": [
-                "instance_id"
+                "external_instance_id"
               ]
             }
           ]
@@ -482,7 +482,7 @@
             }
           ]
         },
-        "instance_id": {
+        "external_instance_id": {
           "maxLength": 256,
           "allOf": [
             {
@@ -675,7 +675,7 @@
         "applet_id",
         "realm_id",
         "protocol",
-        "instance_id",
+        "external_instance_id",
         "external_id"
       ],
       "properties": {
@@ -688,7 +688,7 @@
         "protocol": {
           "$ref": "#/$defs/protocol"
         },
-        "instance_id": {
+        "external_instance_id": {
           "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         },
         "external_id": {

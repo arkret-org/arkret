@@ -128,7 +128,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
                     "exemption_id": "ak.exemption.request_material_supply.stale_row_probe.v1",
                     "status": "active",
                     "kind": "request_input",
-                    "operation_id": "ak.self.contact.command.respond.v1",
+                    "operation": "ak.self.contact.command.respond.v1",
                     "json_path_prefix": "nonexistent_field",
                     "disposition": "external_form",
                     "rationale": "Probe row that matches no failing demand and must be reported stale.",

@@ -561,10 +561,10 @@ def check_negative(
 def check_registrations(fixture: dict[str, Any]) -> list[str]:
     errors: list[str] = []
 
-    vector_rows = {row["vector_id"]: row for row in load_json(VECTOR_REGISTRY_PATH)["vectors"]}
+    vector_rows = {row["vector"]: row for row in load_json(VECTOR_REGISTRY_PATH)["vectors"]}
     covered = fixture["covers_vectors"]
     declared = {row["name"] for row in fixture["vectors"]}
-    declared.add(fixture["negative_cases_vector_id"])
+    declared.add(fixture["negative_cases_vector"])
     if set(covered) != declared:
         errors.append("covers_vectors does not equal the set of vector ids this fixture exercises")
     for vector_id in covered:
@@ -619,17 +619,17 @@ def check_registrations(fixture: dict[str, Any]) -> list[str]:
     actions = load_json(ACTION_REGISTRY_PATH)
     action_rows = actions.get("actions", actions if isinstance(actions, list) else [])
     action_by_id = {
-        row.get("action_id") or row.get("action"): row
+        row.get("policy_action_name") or row.get("action"): row
         for row in action_rows
         if isinstance(row, dict)
     }
     registered_actions = {
-        row.get("action_id") or row.get("action") for row in action_rows if isinstance(row, dict)
+        row.get("policy_action_name") or row.get("action") for row in action_rows if isinstance(row, dict)
     }
     operations = load_json(OPERATION_REGISTRY_PATH)
     operation_rows = operations.get("operations", operations if isinstance(operations, list) else [])
     registered_operations = {
-        row.get("operation_id") or row.get("operation")
+        row.get("operation") or row.get("operation")
         for row in operation_rows
         if isinstance(row, dict)
     }
@@ -675,7 +675,7 @@ def check_registrations(fixture: dict[str, Any]) -> list[str]:
         target_kind = approval_input["approval_target"]["target_kind"]
         if target_kind not in carrier.get("allowed_target_kinds", []):
             errors.append(f"{vector['name']}: carrier does not allow target kind {target_kind}")
-        if approval_input["operation"] != carrier.get("operation_id"):
+        if approval_input["operation"] != carrier.get("operation"):
             errors.append(f"{vector['name']}: operation does not equal the action's registered carrier")
     return errors
 
@@ -825,7 +825,7 @@ def check_repository() -> list[str]:
     operations = load_json(OPERATION_REGISTRY_PATH)
     operation_rows = operations.get("operations", operations if isinstance(operations, list) else [])
     registered_operations = {
-        row.get("operation_id") or row.get("operation")
+        row.get("operation") or row.get("operation")
         for row in operation_rows
         if isinstance(row, dict)
     }

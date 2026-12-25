@@ -53,7 +53,7 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
     aliases = {value["$ref"]: name for name, value in components.items()
                if isinstance(value, dict) and set(value) == {"$ref"}}
     if error_mapping is not None:
-        error_operations = {entry["operation_id"]: entry for entry in error_mapping["operations"]}
+        error_operations = {entry["operation"]: entry for entry in error_mapping["operations"]}
         codes = {entry["code"]: entry for entry in error_registry["codes"]}
         for reason in error_registry["reason_codes"]:
             if "response_status" in reason:
@@ -68,14 +68,14 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
                   if key != "operation_schema"}
         if role := value.get("operation_schema"):
             if role not in {"request", "response"} or "schema" in value:
-                raise ValueError(f"invalid body schema binding for {row['operation_id']}")
+                raise ValueError(f"invalid body schema binding for {row['operation']}")
             reference = "../" + row[role + "_schema_ref"]
             component = aliases.get(reference)
             result["schema"] = {"$ref": "#/components/schemas/" + component if component else reference}
         return result
 
     for row in registry["operations"]:
-        operation_id = row["operation_id"]
+        operation_id = row["operation"]
         if not operation_id.endswith(".v1"):
             raise ValueError(f"invalid versioned HTTP operation ID {operation_id}")
         method, _, path = row["http"].partition(" ")

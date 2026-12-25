@@ -68,7 +68,7 @@ Read Cursor（actor-private 已读位置，[private-objects.md](./private-object
 
 | Typed ID | 对象 | 说明 | 详情 |
 | --- | --- | --- | --- |
-| `ak:blob:` | Blob | 由 Blob Store 管理的数据，不参与协作图归约。两种形态：`ak:blob:<uuid>` 是 metadata row id；`ak:blob:sha256:...`（`sha256:<hex>`）是内容寻址特殊形态（详见 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)）。 | [extension-objects.md](./extension-objects.md) |
+| `ak:blob:` | Blob | 由 Blob Store 管理的内容寻址数据，不参与协作图归约。唯一形态为 `ak:blob:<44-char-base64url>`（33 字节 `suite_wire_code || 32-byte digest`，详见 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)）。 | [extension-objects.md](./extension-objects.md) |
 | `ak:applet:` | Applet | bot / bridge / portal / 集成服务（extension profile） | [extension-objects.md](./extension-objects.md) |
 | Agent runtime | Agent | 外部 agent 协议互通运行时 | [extension-objects.md](./extension-objects.md) |
 

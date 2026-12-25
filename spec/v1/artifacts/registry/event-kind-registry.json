@@ -675,7 +675,7 @@
           "state_family": "agent_action_approval",
           "state_selector": {
             "kind": "string",
-            "field": "payload.approval_id"
+            "field": "payload.approval_handle"
           },
           "state_projection": {
             "kind": "set",
@@ -2198,7 +2198,7 @@
       "event_kind": "ak.identity.resolution.update",
       "did_authority": {
         "evidence_class": "method_successor",
-        "freshness_profile_id": "ak.did_freshness.method_successor.v1"
+        "freshness_profile": "ak.did_freshness.method_successor.v1"
       },
       "category": "identity",
       "status": "active",
@@ -3353,7 +3353,7 @@
           "state_selector": {
             "kind": "composite",
             "components": [
-              "payload.action_id"
+              "payload.policy_action_name"
             ]
           },
           "state_projection": {
@@ -4516,11 +4516,11 @@
           "state_projection": {
             "kind": "set",
             "value": {
-              "field": "payload"
+              "field": "payload.profile"
             }
           },
           "value_schema_ref": "schemas/realm-profile.schema.json",
-          "notes": "models/realm-and-space.md section 2.1 names ak.realm.profile the sole canonical carrier of Realm title, summary and avatar_blob_ref. realm_profile_payload is the closed ak.schema.realm_profile.v1 object itself and current_realm_profile.value refs the same file, so the projection is the identity on the whole payload: every accepted Event replaces the Realm singleton wholesale. There is no per-field merge surface and no ak.realm.update."
+          "notes": "models/realm-and-space.md section 2.1 names ak.realm.profile the sole canonical carrier of Realm title, summary and avatar_blob_ref. payload wraps expected_commit_id (StreamCommitId or null when never written) alongside the closed profile value (ak.schema.realm_profile.v1), and state_projection writes payload.profile wholesale without persisting expected_commit_id."
         }
       ],
       "id_source": "not_an_object_id",
@@ -4543,12 +4543,27 @@
           "state_selector": null,
           "state_projection": {
             "kind": "set",
-            "value": {
-              "field": "payload"
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "reason",
+                  "field": "payload.reason"
+                },
+                {
+                  "name": "successor_realm_id",
+                  "field": "payload.successor_realm_id"
+                },
+                {
+                  "name": "replacement_event_id",
+                  "field": "payload.replacement_event_id",
+                  "optional": true
+                }
+              ]
             }
           },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_tombstone_payload",
-          "notes": "models/realm-and-space.md section 2.6 says ak.realm.tombstone writes realm_tombstone as a commit-ordered projection that cannot be written twice, and requires successor_realm_id, which is carried in the value; the projection is the identity on the closed payload. Write-once is enforced by expected_commit_id admission, which the projection grammar cannot express."
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_tombstone_value",
+          "notes": "models/realm-and-space.md section 2.6 says ak.realm.tombstone writes realm_tombstone once under the Realm admission lock after checking expected_lifecycle_commit_id against the current realm_lifecycle revision (null iff realm_lifecycle was never written) and verifying absence of any existing realm_tombstone row. expected_lifecycle_commit_id is admission-only and is stripped from realm_tombstone_value."
         }
       ],
       "id_source": "not_an_object_id",
@@ -6063,14 +6078,14 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "payload": "Strand archive",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/object_lifecycle_payload",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_state_transition_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
         {
           "state_family": "strand",
           "state_selector": {
             "kind": "id:strand",
-            "field": "payload.target_ref"
+            "field": "payload.strand_id"
           },
           "state_projection": {
             "kind": "apply_patch",
@@ -6115,13 +6130,13 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, so the payload names only the target object and an optional reason. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Before object_lifecycle_state existed this kind had nothing it could legally declare and sat at state_writes: []. Pre-state guards are normative in section 5.2 and in this object's own model section: a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the four named here is retained verbatim."
+          "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, and strand_state_transition_payload binds exact {strand_id, expected_commit_id, reason?} against the target Strand current state revision.commit_id. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Pre-state and CAS guards are normative in section 5.2 and in this object's own model section: an expected_commit_id mismatch, a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the derived members named here is retained verbatim."
         },
         {
           "state_family": "calendar_schedule_source",
           "state_selector": {
             "kind": "id:strand",
-            "field": "payload.target_ref"
+            "field": "payload.strand_id"
           },
           "state_projection": {
             "kind": "set",
@@ -6464,14 +6479,14 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "payload": "Strand restore",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/object_lifecycle_payload",
+      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_state_transition_payload",
       "id_source": "not_an_object_id",
       "state_writes": [
         {
           "state_family": "strand",
           "state_selector": {
             "kind": "id:strand",
-            "field": "payload.target_ref"
+            "field": "payload.strand_id"
           },
           "state_projection": {
             "kind": "apply_patch",
@@ -6516,13 +6531,13 @@
             "created_at"
           ],
           "value_schema_ref": "schemas/strand.schema.json",
-          "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, so the payload names only the target object and an optional reason. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Before object_lifecycle_state existed this kind had nothing it could legally declare and sat at state_writes: []. Pre-state guards are normative in section 5.2 and in this object's own model section: a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the four named here is retained verbatim."
+          "notes": "zh/models/common-fields.md section 5.2 maps the kind to its target state, and strand_state_transition_payload binds exact {strand_id, expected_commit_id, reason?} against the target Strand current state revision.commit_id. allowed_paths is empty and there is no patch field: this write moves the value only through derived_members[], which is what the state axis has always required -- `state` is in universal_forbidden_patch_paths with basis dedicated_event_owned, so no author may reach it and object_initial_state only ever produces the value a create installs. Pre-state and CAS guards are normative in section 5.2 and in this object's own model section: an expected_commit_id mismatch, a same-state transition, a restore of a tombstoned object and any lifecycle write onto a terminal object MUST fail with failed_precondition and write nothing. Every member other than the derived members named here is retained verbatim."
         },
         {
           "state_family": "calendar_schedule_source",
           "state_selector": {
             "kind": "id:strand",
-            "field": "payload.target_ref"
+            "field": "payload.strand_id"
           },
           "state_projection": {
             "kind": "set",
@@ -7313,7 +7328,7 @@
       },
       "ak.agent.action_request": {
         "state_family": "ak.private.agent.action_request.v1",
-        "durable_effect": "Create one controller-private pending action request; draft_id is only an optional link, never the request identity.",
+        "durable_effect": "Create one controller-private pending action request; draft_handle is only an optional link, never the request identity.",
         "storage_owner": {
           "kind": "account_station_private_store",
           "account_id_source": "payload.controller_account_id",
@@ -7352,7 +7367,7 @@
           },
           {
             "target": "draft_link",
-            "source": "payload.draft_id when present",
+            "source": "payload.draft_handle when present",
             "rule": "link only; absence is valid and never changes the request unique key"
           }
         ],
@@ -7389,7 +7404,7 @@
           "components": [
             "canonical_json(envelope.actor_id.account_id)",
             "payload.agent_id",
-            "payload.rejection_id"
+            "payload.rejection_handle"
           ]
         },
         "value_projection": {
@@ -7924,7 +7939,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -7936,7 +7951,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -7948,7 +7963,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -7960,7 +7975,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -7977,7 +7992,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -7989,7 +8004,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8001,7 +8016,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8013,7 +8028,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8037,7 +8052,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8049,7 +8064,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8066,7 +8081,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8078,7 +8093,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8090,7 +8105,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.consent.read.current.v1",
+            "operation": "ak.peer.consent.read.current.v1",
             "direction": "response",
             "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
             "json_pointers": [
@@ -8102,7 +8117,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.consent.command.proxy.v1",
+            "operation": "ak.peer.consent.command.proxy.v1",
             "direction": "response",
             "schema_ref": "schemas/consent-private-operations.schema.json",
             "json_pointers": [
@@ -8114,7 +8129,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.consent.command.proxy.v1",
+            "operation": "ak.peer.consent.command.proxy.v1",
             "direction": "response",
             "schema_ref": "schemas/consent-private-operations.schema.json",
             "json_pointers": [
@@ -8126,7 +8141,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.consent.effect.command.publish.v1",
+            "operation": "ak.peer.consent.effect.command.publish.v1",
             "direction": "request",
             "schema_ref": "schemas/consent-private-operations.schema.json",
             "json_pointers": [
@@ -8143,7 +8158,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.contact.command.submit.v1",
+            "operation": "ak.peer.contact.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
             "json_pointers": [
@@ -8154,7 +8169,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8171,7 +8186,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.contact.command.submit.v1",
+            "operation": "ak.peer.contact.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
             "json_pointers": [
@@ -8182,7 +8197,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8199,7 +8214,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.contact.command.submit.v1",
+            "operation": "ak.peer.contact.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
             "json_pointers": [
@@ -8210,7 +8225,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.self.contact.read.list.v1",
+            "operation": "ak.self.contact.read.list.v1",
             "direction": "response",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_page",
             "json_pointers": [
@@ -8222,7 +8237,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8239,7 +8254,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.contact.command.submit.v1",
+            "operation": "ak.peer.contact.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
             "json_pointers": [
@@ -8250,7 +8265,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8267,7 +8282,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.contact.command.submit.v1",
+            "operation": "ak.peer.contact.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
             "json_pointers": [
@@ -8278,7 +8293,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8295,7 +8310,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.self.keys.read.lookup.v1",
+            "operation": "ak.self.keys.read.lookup.v1",
             "direction": "response",
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
             "json_pointers": [
@@ -8308,7 +8323,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8320,7 +8335,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8337,7 +8352,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.self.keys.read.lookup.v1",
+            "operation": "ak.self.keys.read.lookup.v1",
             "direction": "response",
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
             "json_pointers": [
@@ -8349,7 +8364,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8361,7 +8376,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8378,7 +8393,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.self.keys.read.lookup.v1",
+            "operation": "ak.self.keys.read.lookup.v1",
             "direction": "response",
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
             "json_pointers": [
@@ -8390,7 +8405,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8402,7 +8417,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8419,7 +8434,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8431,7 +8446,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8448,7 +8463,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
             "direction": "response",
             "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
             "json_pointers": [
@@ -8461,7 +8476,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8473,7 +8488,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8485,7 +8500,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8497,7 +8512,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8514,7 +8529,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8526,7 +8541,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8543,7 +8558,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8555,7 +8570,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8572,7 +8587,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8584,7 +8599,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8596,7 +8611,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8608,7 +8623,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8625,7 +8640,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.actor_profile.read.resolve.v1",
+            "operation": "ak.self.actor_profile.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body",
             "json_pointers": [
@@ -8637,7 +8652,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8649,7 +8664,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8661,7 +8676,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8673,7 +8688,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8690,7 +8705,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.actor_profile.read.resolve.v1",
+            "operation": "ak.self.actor_profile.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body",
             "json_pointers": [
@@ -8702,7 +8717,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8714,7 +8729,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8726,7 +8741,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8738,7 +8753,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8755,7 +8770,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
             "direction": "response",
             "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
             "json_pointers": [
@@ -8767,7 +8782,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
             "direction": "response",
             "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
             "json_pointers": [
@@ -8779,7 +8794,7 @@
           {
             "carrier": "stream_commit",
             "surface": "operation",
-            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
             "direction": "response",
             "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
             "json_pointers": [
@@ -8791,7 +8806,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/realm-authority-bundle.schema.json",
             "json_pointers": [
@@ -8802,7 +8817,7 @@
           {
             "carrier": "stream_commit",
             "surface": "operation",
-            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/realm-authority-bundle.schema.json",
             "json_pointers": [
@@ -8813,7 +8828,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/realm-authority-bundle.schema.json",
             "json_pointers": [
@@ -8824,7 +8839,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8836,7 +8851,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8848,7 +8863,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8865,7 +8880,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/realm-authority-bundle.schema.json",
             "json_pointers": [
@@ -8876,7 +8891,7 @@
           {
             "carrier": "stream_commit",
             "surface": "operation",
-            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
             "direction": "response",
             "schema_ref": "schemas/realm-authority-bundle.schema.json",
             "json_pointers": [
@@ -8887,7 +8902,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8904,7 +8919,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8916,7 +8931,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8928,7 +8943,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8940,7 +8955,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -8957,7 +8972,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -8969,7 +8984,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -8981,7 +8996,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -8993,7 +9008,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [
@@ -9010,7 +9025,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
+            "operation": "ak.peer.events.command.submit.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
             "json_pointers": [
@@ -9022,7 +9037,7 @@
           {
             "carrier": "derived_field",
             "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "operation": "ak.peer.realm_authority.command.handoff.v1",
             "direction": "request",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
             "json_pointers": [
@@ -9034,7 +9049,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "operation": "ak.self.committed_event.read.scan.v1",
             "direction": "response",
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
             "json_pointers": [
@@ -9046,7 +9061,7 @@
           {
             "carrier": "exact_event",
             "surface": "operation",
-            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "operation": "ak.self.committed_event.resource.get.v1",
             "direction": "response",
             "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
             "json_pointers": [

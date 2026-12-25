@@ -16,10 +16,10 @@ class HttpContractProjectionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.vectors = fixture('protocol-edge-cases')
         catalog = json.loads((ART / 'registry/contract-registry.json').read_text(encoding='utf-8'))
-        cls.canonical = {row['operation_id']: row for row in catalog['operation_registry']['operations']}
+        cls.canonical = {row['operation']: row for row in catalog['operation_registry']['operations']}
         cls.shared = decode_openapi(catalog['http_openapi']['path_items'])
         registry = json.loads((ART / 'registry/operation-registry.json').read_text(encoding='utf-8'))
-        cls.registry = {row['operation_id']: row for row in registry['operations']}
+        cls.registry = {row['operation']: row for row in registry['operations']}
         cls.openapi = yaml.safe_load((ART / 'openapi/arkret-service-api.openapi.yaml').read_text(encoding='utf-8'))
         cls.paths = cls.openapi['paths']
 
@@ -29,8 +29,8 @@ class HttpContractProjectionTests(unittest.TestCase):
 
     def test_http_errors_blob_download_and_head_metadata(self):
         for case in self.vectors['http_error_projection']:
-            with self.subTest(operation=case['operation_id']):
-                operation = self.operation(case['operation_id'])
+            with self.subTest(operation=case['operation']):
+                operation = self.operation(case['operation'])
                 responses = operation['responses']
                 for status in case.get('expected_problem_statuses', []):
                     self.assertIn('application/problem+json', responses[status]['content'])
@@ -87,7 +87,7 @@ class HttpContractProjectionTests(unittest.TestCase):
                 self.assertEqual(carrier is not None, row.get('idempotency_mechanism') == 'idempotency_key')
         for case in self.vectors['idempotency_carrier_projection']:
             with self.subTest(case=case):
-                row = copy.deepcopy(self.canonical[case['operation_id']])
+                row = copy.deepcopy(self.canonical[case['operation']])
                 path = row['http'].split()[1]
                 if mutation := case.get('binding_mutation'):
                     parameters = row['http_binding'].setdefault('parameters', [])
@@ -99,4 +99,4 @@ class HttpContractProjectionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, case['expected_error']):
                         idempotency_carrier(row, self.shared.get(path, {}), documents)
                 else:
-                    self.assertEqual(case['expected_carrier'], self.registry[case['operation_id']].get('idempotency_carrier'))
+                    self.assertEqual(case['expected_carrier'], self.registry[case['operation']].get('idempotency_carrier'))

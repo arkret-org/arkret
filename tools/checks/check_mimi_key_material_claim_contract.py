@@ -51,13 +51,13 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
         self.assertEqual(self.fixture, build())
 
     def test_operation_uses_native_carriers_and_recovery(self):
-        op = next(x for x in self.catalog['operation_registry']['operations'] if x['operation_id'] == OP)
+        op = next(x for x in self.catalog['operation_registry']['operations'] if x['operation'] == OP)
         self.assertEqual(op['request_schema_ref'], REQUEST)
         self.assertEqual(op['response_schema_ref'], OUTCOME)
         self.assertEqual(op['idempotency_mechanism'], 'idempotency_key')
         self.assertTrue(op['retry_safe'])
         self.assertEqual(op['uncertain_outcome']['strategy'], 'replay_same_operation')
-        self.assertEqual(op['uncertain_outcome']['operation_id'], OP)
+        self.assertEqual(op['uncertain_outcome']['operation'], OP)
         self.assertEqual(op['outward_disclosure_policy_id'], 'ak.outward_disclosure.target_private_claim.v1')
 
     def test_all_positive_and_negative_schema_cases(self):

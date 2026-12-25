@@ -113,8 +113,8 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
         # The digest suite is pinned but the digest segment is not terminated,
         # so every trailing byte is still accepted.
         self._assert_rejected(
-            self._pattern(r"^ak:blob:sha256:"),
-            "validates ak:blob with an unterminated payload",
+            self._pattern(r"^ak:mls:default:"),
+            "validates ak:mls with an unterminated payload",
         )
 
     # --- character class defects ----------------------------------------
@@ -137,8 +137,8 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
         # ak:blob: is registered as the two-segment digest form, so a single
         # flat character class collapses the suite and digest segments.
         self._assert_rejected(
-            self._pattern("^ak:blob:[A-Za-z0-9._:-]+$"),
-            "validates ak:blob with payload",
+            self._pattern("^ak:mls:[A-Za-z0-9._-]+$"),
+            "validates ak:mls with payload",
         )
 
     def test_content_addressed_kind_written_as_a_uuid_is_rejected(self) -> None:
@@ -211,12 +211,11 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
     def test_canonical_composite_event_position_is_accepted(self) -> None:
         self.assertEqual(self._pattern(f"^ak:event:{EVENT_TOKEN}:[0-9]+$"), [])
 
-    def test_canonical_blob_forms_are_accepted(self) -> None:
-        self.assertEqual(
-            self._pattern(
-                f"^ak:blob:(?:{PRODUCER_UUIDV7}|(?:sha256|blake3):[0-9a-f]{{64}})$"
-            ),
-            [],
+    def test_canonical_blob_form_is_accepted_and_uuid_blob_is_rejected(self) -> None:
+        self.assertEqual(self._pattern(f"^ak:blob:{EVENT_TOKEN}$"), [])
+        self._assert_rejected(
+            self._pattern(f"^ak:blob:{PRODUCER_UUIDV7}$"),
+            "validates ak:blob with payload",
         )
 
     # --- registry is the single source ------------------------------------
@@ -300,7 +299,7 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
         # A frame may bound a cursor and a DTO may pin one digest suite; neither
         # admits anything the registry rejects.
         self.assertEqual(self._pattern("^ak:cursor:[A-Za-z0-9_-]{1,2028}$"), [])
-        self.assertEqual(self._pattern("^ak:blob:sha256:[0-9a-f]{64}$"), [])
+        self.assertEqual(self._pattern("^ak:blob:[A-Za-z0-9_-]{44}$"), [])
         self.assertEqual(self._pattern("^ak:mls:[a-z0-9_]+:[A-Za-z0-9._:-]+$"), [])
 
     # --- registry declares the alphabet -----------------------------------
@@ -327,31 +326,27 @@ class TypedIdPayloadFormLintTest(unittest.TestCase):
 
     def test_payload_pattern_losing_a_wire_form_segment_is_rejected(self) -> None:
         registry = self._shipped_registry()
-        self._special_row(registry, "blob")["payload_pattern"] = "[0-9a-f]{64}"
+        self._special_row(registry, "mls")["payload_pattern"] = "[A-Za-z0-9_-]+"
         self._assert_rejected(
             self._contract_failures(registry),
             "carries fewer ':' segments than wire_form",
         )
 
     def test_digest_suite_payload_pattern_drift_is_rejected(self) -> None:
-        # Pinning one suite in the registry is exactly the drift that would make
-        # the blob wire form contradict digest-suite-registry.json.
         registry = self._shipped_registry()
-        self._special_row(registry, "blob")["payload_pattern"] = "sha256:[0-9a-f]{64}"
+        blob_row = self._special_row(registry, "blob")
+        blob_row["wire_form"] = "ak:blob:<digest-suite>:<digest>"
+        blob_row["payload_pattern"] = "sha256:[0-9a-f]{64}"
         self._assert_rejected(
             self._contract_failures(registry),
             "MUST spell the active suites registered in digest-suite-registry.json",
         )
 
-    def test_blob_uses_the_active_digest_suite_value_space(self) -> None:
+    def test_blob_uses_suite_tagged_44_char_base64url_value_space(self) -> None:
         registry = self._shipped_registry()
-        lint = lint_artifacts.Lint()
-        expected = lint_artifacts.active_digest_suite_payload_regex(lint)
-        self.assertEqual(list(lint.errors), [])
-        self.assertEqual(expected, "(?:sha256|blake3):[0-9a-f]{64}")
         row = self._special_row(registry, "blob")
-        self.assertEqual(row["wire_form"], "ak:blob:<digest-suite>:<digest>")
-        self.assertEqual(row["payload_pattern"], expected)
+        self.assertEqual(row["wire_form"], "ak:blob:<44-char-base64url-no-pad>")
+        self.assertEqual(row["payload_pattern"], "[A-Za-z0-9_-]{44}")
 
     # --- payload alphabet reading ------------------------------------------
 

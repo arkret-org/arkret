@@ -21,18 +21,18 @@ class PeerWatchCurrentTest(unittest.TestCase):
         self.assertEqual([], lint.errors)
 
     def test_missing_operation_rejected(self):
-        self.catalog["operation_registry"]["operations"] = [row for row in self.catalog["operation_registry"]["operations"] if row["operation_id"] != PEER]
+        self.catalog["operation_registry"]["operations"] = [row for row in self.catalog["operation_registry"]["operations"] if row["operation"] != PEER]
         self.assertTrue(contract_errors(self.catalog, self.fixture))
 
     def test_signature_removal_rejected(self):
-        peer = next(row for row in self.catalog["operation_registry"]["operations"] if row["operation_id"] == PEER)
+        peer = next(row for row in self.catalog["operation_registry"]["operations"] if row["operation"] == PEER)
         peer.pop("auth_requirements")
         self.assertTrue(contract_errors(self.catalog, self.fixture))
 
     def test_shared_dto_and_budget_mutations_rejected(self):
         for field, value in [("request_schema_ref", "schemas/exact-current-state-read.schema.json"), ("response_schema_ref", "schemas/realm-state-snapshot.schema.json"), ("max_canonical_body_bytes", 32768)]:
             catalog = copy.deepcopy(self.catalog)
-            peer = next(row for row in catalog["operation_registry"]["operations"] if row["operation_id"] == PEER)
+            peer = next(row for row in catalog["operation_registry"]["operations"] if row["operation"] == PEER)
             peer[field] = value
             self.assertTrue(contract_errors(catalog, self.fixture), field)
 

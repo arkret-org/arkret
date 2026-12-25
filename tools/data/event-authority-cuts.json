@@ -202,7 +202,8 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.agent.action_approve": {
     "stream": {
@@ -443,7 +444,8 @@
       }
     },
     "parent_active": true,
-    "agent_status": "active"
+    "agent_status": "active",
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.agent.interaction.set": {
     "stream": {
@@ -768,7 +770,8 @@
       }
     },
     "parent_active": true,
-    "agent_status": "active"
+    "agent_status": "active",
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.agent.provision": {
     "stream": {
@@ -892,7 +895,8 @@
       }
     },
     "parent_active": true,
-    "agent_status": "paused"
+    "agent_status": "paused",
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.applet.bridge_error": {
     "stream": {
@@ -973,7 +977,7 @@
     },
     "package": {
       "schema": "ak.schema.applet_package.v1",
-      "package_id": "fixture-1",
+      "package_handle": "fixture-1",
       "endpoint_policy": {
         "endpoints": [
           {
@@ -1028,15 +1032,15 @@
         "enabled": false,
         "mls_join_requested": false
       },
-      "package_digest": "sha256:a9356dbbee4a556d7813b7d68a3ec489f09e5fc193644c17dd8149a92eab9033",
+      "package_digest": "sha256:81d03cd068fcccb66f63c243151c07942e4aadd3c90ab16613add0cffb1626e2",
       "registration_epoch": "sha256:bf16bdb8e9ab3f77ed6ed036f547324fc15c7038f96d9e0f7e81087e3fa945bc",
       "proof": {
         "verification_method": "did:webvh:z6mkfixture:controller.example#controller-fixture",
         "created_at": "2026-07-12T00:00:00.000Z",
-        "signature": "IUCviTsgOt7jJ20yd7tGiRobV0rJjUW8RJoBUvFk99W9ZlAbFPGFhRkRegKkfruJBYRGmc5ZoKoMioWEcrQTCA"
+        "signature": "8Gz52kGsbixNYC0g96OPMAfy2RFtNY1LKRn79U-krhxbipUTZo4PqFdF0crTI5PrzKN7gLlgy09Pvxccv4_5Aw"
       }
     },
-    "controller_key": "Q83AI9ItX54QfRoGk0V9NdHRDrfSHHIRkvVvXeQGZdM",
+    "controller_key": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
     "controller_method": "did:webvh:z6mkfixture:controller.example#controller-fixture",
     "registration_epoch": "sha256:bf16bdb8e9ab3f77ed6ed036f547324fc15c7038f96d9e0f7e81087e3fa945bc",
     "service_document": {
@@ -2656,7 +2660,8 @@
         }
       },
       "created_at": "2026-11-07T00:00:00.000Z"
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.mimi.room_binding": {
     "stream": {
@@ -4148,7 +4153,8 @@
           "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm.ghost.status.set": {
     "stream": {
@@ -4211,7 +4217,8 @@
           "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm.governance_station.change": {
     "stream": {
@@ -4538,7 +4545,8 @@
           ]
         }
       }
-    ]
+    ],
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm.settings.update": {
     "stream": {
@@ -4704,7 +4712,8 @@
         "constraints": {}
       }
     ],
-    "tombstoned": false
+    "tombstoned": false,
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.realm_invite_link.accept": {
     "stream": {
@@ -5564,7 +5573,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.space.create": {
     "stream": {
@@ -5820,7 +5830,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.space.tombstone": {
     "stream": {
@@ -5880,7 +5891,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.space.update": {
     "stream": {
@@ -5945,7 +5957,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.strand.archive": {
     "stream": {
@@ -5999,14 +6012,15 @@
     ],
     "archived": false,
     "resources": {
-      "target_ref": {
+      "strand_id": {
         "value": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.strand.create": {
     "stream": {
@@ -6265,14 +6279,15 @@
     ],
     "archived": true,
     "resources": {
-      "target_ref": {
+      "strand_id": {
         "value": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "scope": {
           "kind": "realm",
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.strand.stage.set": {
     "stream": {
@@ -6386,7 +6401,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.strand.update": {
     "stream": {
@@ -6450,7 +6466,8 @@
           "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
         }
       }
-    }
+    },
+    "commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
   },
   "ak.strand.watch.set": {
     "stream": {

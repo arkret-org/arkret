@@ -12,7 +12,7 @@
   "description": "Executable evidence that a federation idempotency cache hit is never a current authorization: a replay after origin key revocation fails current transport authentication, while removal of an origin binding under an active key denies it, and any change of origin_key_state_digest or authorization basis forces a full re-authorization.",
   "security_evidence": [
     {
-      "vector_id": "ak.vector.federation.idempotency_after_key_revoke.v1",
+      "vector": "ak.vector.federation.idempotency_after_key_revoke.v1",
       "clause_id": "AK-NC-074",
       "decision_points": [
         {

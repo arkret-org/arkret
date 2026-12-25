@@ -94,7 +94,7 @@ def check_reply_configuration_contract(lint: Lint, runtime: dict, fixture: dict,
         'private_selection_disclosed_to_third_party',
     }
     expected = dict.fromkeys(true_fields, True) | dict.fromkeys(false_fields, False) | {
-        'vector_id': 'ak.vector.agent.interaction_mode.v1',
+        'vector': 'ak.vector.agent.interaction_mode.v1',
         'fixture_ref': 'fixtures/agent-participation-fixture.json#/reply_configuration_contract',
         'default_message_action': 'ak.message.create',
     }
@@ -104,7 +104,7 @@ def check_reply_configuration_contract(lint: Lint, runtime: dict, fixture: dict,
     ):
         lint.fail(path, 'canonical reply configuration must retain explicit scope, separate authority and recovery boundaries')
     matrix = fixture.get('reply_configuration_contract', {})
-    if matrix.get('registry_ref') != 'registry/contract-registry.json#/did_evidence_boundary_registry/agent_participation_runtime_contract/product_configuration' or matrix.get('vector_id') != expected['vector_id']:
+    if matrix.get('registry_ref') != 'registry/contract-registry.json#/did_evidence_boundary_registry/agent_participation_runtime_contract/product_configuration' or matrix.get('vector') != expected['vector']:
         lint.fail(path, 'reply configuration fixture must bind its canonical contract and existing vector')
     required = {
         'authorization_cases': {
@@ -148,7 +148,7 @@ def check_membership_discovery(lint: Lint) -> None:
     path = ARTIFACTS / 'fixtures/client-sync-fixture.json'
     fixture = load_json(lint, path)
     discovery = fixture.get('agent_membership_discovery', {})
-    if (discovery.get('operation_id') != fixture['subscription']['operation_id']
+    if (discovery.get('operation') != fixture['subscription']['operation']
             or discovery.get('filter') != {'realm_ids': []}):
         lint.fail(path, 'Membership discovery must use account sync with no known Realm')
     coverage = set()
@@ -193,7 +193,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     if defs['agent_signer_dependency'].get('oneOf') is None or len(defs['agent_signer_dependency']['oneOf']) != 3:
         lint.fail(path, 'signer dependencies must retain the three closed sibling branches')
     carrier = defs['agent_producer_evidence']
-    if set(carrier['required']) != {'endpoint_bundle_id', 'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
+    if set(carrier['required']) != {'endpoint_bundle_ref', 'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
         lint.fail(path, 'producer carrier must preserve ASRE/state/gate/history siblings')
     peer_path = ARTIFACTS / 'schemas/authority-commit-operations.schema.json'
     peer = load_json(lint, peer_path)['$defs']['peer_submit_request_body']
@@ -441,8 +441,8 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
         require(state["signer_dependencies"], "missing_dependency")
         dependency, = state["signer_dependencies"]
         device = dependency["account_device_signer_evidence"]
-        ref = "ak:signer_evidence:" + digest(device)
-        require(dependency["signer_resolution_evidence_id"] == ref and
+        ref = "ak:signer_evidence:" + base64.urlsafe_b64encode(b"\x01" + hashlib.sha256(jcs(device)).digest()).rstrip(b"=").decode("ascii")
+        require(dependency["signer_resolution_evidence_ref"] == ref and
                 device["service_resolution"] == history, "dependency_digest")
         liveness = device["endpoint_liveness_attestation"]
         require(liveness["verification_method"] == station["kid"], "station_method")
@@ -456,7 +456,7 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
             "station_id": state["authority_id"],
         }
         for row in state["producer_bindings"]:
-            require(row["signer_resolution_evidence_id"] == ref, "unbound_dependency")
+            require(row["signer_resolution_evidence_ref"] == ref, "unbound_dependency")
             event = events[row["event_id"]]
             commit, = [c for c in commits if c["commit_id"] == row["accepted_commit_id"]]
             require(event["executed_by"]["account_id"] == expected_controller_account

@@ -28,7 +28,7 @@ def specimen():
         ],
         "responses": {"200": {"headers": {"X-Arkret-Request-Id": {}}}},
     }
-    return {"paths": {path: {"get": operation}}}, [{"operation_id": endpoint, "http": "GET " + path}]
+    return {"paths": {path: {"get": operation}}}, [{"operation": endpoint, "http": "GET " + path}]
 
 
 class HttpNamingTests(unittest.TestCase):
@@ -311,7 +311,7 @@ class HttpNamingTests(unittest.TestCase):
         self.assertTrue(any("canonical public DTO mirror" in error for error in errors), errors)
 
     def test_prose_http_index_rejects_stale_missing_extra_and_duplicate_rows(self):
-        row = {"operation_id": "ak.self.account_data.read.list.v1", "http": "GET /_arkret/self/account-data"}
+        row = {"operation": "ak.self.account_data.read.list.v1", "http": "GET /_arkret/self/account-data"}
         row_text = "| `ak.self.account_data.read.list.v1` | `GET /_arkret/self/account-data` | - | - | refs |"
         def table(rows):
             return "<!-- BEGIN GENERATED OPERATION FIELD TABLE -->\n" + rows + "\n<!-- END GENERATED OPERATION FIELD TABLE -->"
@@ -368,7 +368,7 @@ class HttpNamingTests(unittest.TestCase):
 
     def test_root_metadata_is_an_exact_exception(self):
         document = {"paths": {"/_arkret/describe": {"get": {"operationId": "ak.server.read.describe.v1"}}}}
-        rows = [{"operation_id": "ak.server.read.describe.v1", "http": "GET /_arkret/describe"}]
+        rows = [{"operation": "ak.server.read.describe.v1", "http": "GET /_arkret/describe"}]
         self.assertEqual(http_naming_errors(document, rows), [])
         rows[0]["http"] = "GET /_arkret/self/describe"
         self.assertTrue(http_naming_errors(document, rows))
@@ -378,11 +378,11 @@ class HttpNamingTests(unittest.TestCase):
         colon_path = "/_arkret/edge/push/registrations:apply"
         endpoint = "ak.edge.push.registration.command.apply.v1"
         document = {"paths": {slash_path: {"post": {"operationId": endpoint}}}}
-        rows = [{"operation_id": endpoint, "http": "POST " + slash_path}]
+        rows = [{"operation": endpoint, "http": "POST " + slash_path}]
         self.assertEqual(http_naming_errors(document, rows), [])
 
         colon_doc = {"paths": {colon_path: {"post": {"operationId": endpoint}}}}
-        colon_rows = [{"operation_id": endpoint, "http": "POST " + colon_path}]
+        colon_rows = [{"operation": endpoint, "http": "POST " + colon_path}]
         errors = http_naming_errors(colon_doc, colon_rows)
         self.assertTrue(any("must not contain ':'" in error for error in errors), errors)
 
@@ -464,7 +464,7 @@ class HttpNamingTests(unittest.TestCase):
         added["operationId"] = "ak.self.strand.messages.command.submit.v1"
         document["paths"][path] = {"$ref": "#/components/pathItems/Base", "post": added}
         self.assertTrue(http_naming_errors(document, rows))
-        rows.append({"operation_id": added["operationId"], "http": "POST " + path})
+        rows.append({"operation": added["operationId"], "http": "POST " + path})
         self.assertEqual(http_naming_errors(document, rows), [])
         added["parameters"][1]["name"] = "includePayload"
         self.assertTrue(http_naming_errors(document, rows))
@@ -491,14 +491,14 @@ class HttpNamingTests(unittest.TestCase):
     def test_malformed_short_endpoint_on_action_path_returns_diagnostics(self):
         for path in ("/_arkret/self/resources:send", "/_arkret/self/resources/send"):
             document = {"paths": {path: {"post": {"operationId": "x"}}}}
-            self.assertTrue(http_naming_errors(document, [{"operation_id": "x.v1", "http": "POST " + path}]), path)
+            self.assertTrue(http_naming_errors(document, [{"operation": "x.v1", "http": "POST " + path}]), path)
 
     def test_same_method_path_uniqueness_rejects_duplicate_and_aliased_bindings(self):
         path = "/_arkret/self/items/apply"
         doc = {"paths": {path: {"post": {"operationId": "ak.self.items.command.apply.v1"}}}}
         rows = [
-            {"operation_id": "ak.self.items.command.apply.v1", "http": "POST " + path},
-            {"operation_id": "ak.self.items.command.apply_alt.v1", "http": "POST " + path},
+            {"operation": "ak.self.items.command.apply.v1", "http": "POST " + path},
+            {"operation": "ak.self.items.command.apply_alt.v1", "http": "POST " + path},
         ]
         errors = http_naming_errors(doc, rows)
         self.assertTrue(any("duplicate per-method canonical path binding" in error for error in errors), errors)
@@ -520,8 +520,8 @@ class HttpNamingTests(unittest.TestCase):
             }
         }
         aliased_rows = [
-            {"operation_id": "ak.self.items.command.first.v1", "http": "POST /_arkret/self/items/{item_a}"},
-            {"operation_id": "ak.self.items.command.second.v1", "http": "POST /_arkret/self/items/{item_b}"},
+            {"operation": "ak.self.items.command.first.v1", "http": "POST /_arkret/self/items/{item_a}"},
+            {"operation": "ak.self.items.command.second.v1", "http": "POST /_arkret/self/items/{item_b}"},
         ]
         aliased_errors = http_naming_errors(aliased_doc, aliased_rows)
         self.assertTrue(any("aliases the route" in error for error in aliased_errors), aliased_errors)
@@ -544,8 +544,8 @@ class HttpNamingTests(unittest.TestCase):
                 }
             }
             rows = [
-                {"operation_id": "ak.self.items.command.apply.v1", "http": f"{literal_method.upper()} {literal_path}"},
-                {"operation_id": "ak.self.items.command.update.v1", "http": f"{param_method.upper()} {param_path}"},
+                {"operation": "ak.self.items.command.apply.v1", "http": f"{literal_method.upper()} {literal_path}"},
+                {"operation": "ak.self.items.command.update.v1", "http": f"{param_method.upper()} {param_path}"},
             ]
             return doc, rows
 
@@ -597,7 +597,7 @@ class HttpNamingTests(unittest.TestCase):
         document = load_yaml(lint, ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")
         registry = load_json(lint, ARTIFACTS / "registry/operation-registry.json")
         self.assertEqual(lint.errors, [])
-        by_op = {row["operation_id"]: row["http"] for row in registry["operations"]}
+        by_op = {row["operation"]: row["http"] for row in registry["operations"]}
 
         for op_id, (new_path, old_path) in expected_bindings.items():
             with self.subTest(operation_id=op_id):
@@ -616,7 +616,7 @@ class HttpNamingTests(unittest.TestCase):
         self.assertEqual(operation_value_ownership_errors(registry["operations"]), [])
         bad_ops = [
             {
-                "operation_id": "ak.self.probe.read.list.v1",
+                "operation": "ak.self.probe.read.list.v1",
                 "http_binding": {
                     "parameters": [
                         {

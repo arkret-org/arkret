@@ -50,7 +50,7 @@ selector 与输入，不按 unknown family 拒绝；meta-schema validation 失�
 
 v1 schema id 是 create-once 的不可变定义，不存在 `ak.schema.update` Event。首次合法 `ak.schema.define` 占用
 `value.$id`；相同 canonical Event 的重放按普通 Event 幂等规则处理，对已占用 `$id` 提交不同 bytes 必须
-`schema_violation` 且零覆盖。任何演进都使用新的 versioned `$id` / `schema_id`（例如 `.v2`），并由引用方显式切换
+`schema_violation` 且零覆盖。任何演进都使用新的 versioned `$id` / `schema`（例如 `.v2`），并由引用方显式切换
 `schema_refs`。因此 v1 不定义 predecessor 字段、并行 schema 图、原地 breaking update 或第二套 schema CAS 生命周期。
 
 ### 2.2 Schema Evolution
@@ -108,7 +108,7 @@ Schema id: `ak.schema.policy.v1`
 | `schema` | yes | `ak.schema.policy.v1` |  | Schema ID。 |
 | `realm_id` | no | `id:realm` | 组织级 policy 可省略。 | 适用 Realm。 |
 | `policy_kind` | yes | `enum(access, encryption, retention, federation, moderation, discoverability, join, history_access, plaintext_visibility, media, applet, agent)` |  | 策略类型。 |
-| `rules` | yes | non-empty `array<PolicyRule>` | `minItems=1`；每条规则必须有 `rule_id`、`kind`、`effect`；规则顶层 closed，profile 扩展必须使用 `kind=extension` + `schema_ref` / `profile_ref` + `params`。纯默认策略也必须显式写一条覆盖目标 scope 的规则，不接受空数组。 | 策略规则。 |
+| `rules` | yes | non-empty `array<PolicyRule>` | `minItems=1`；每条规则必须有 `rule_key`、`kind`、`effect`；规则顶层 closed，profile 扩展必须使用 `kind=extension` + `schema_ref` / `profile_ref` + `params`。纯默认策略也必须显式写一条覆盖目标 scope 的规则，不接受空数组。 | 策略规则。 |
 | `default_effect` | yes | `enum(allow, deny, quarantine, require_review)` |  | 默认效果。 |
 | `default_review_requirement` | conditional | `object` | 管理Policy默认require_review时必填的完整批准人、min_approver_count与期限。 | 不生成grant。 |
 | `default_operations` | conditional | non-empty `array<enum(join, publish, create_bot, map_ghost)>` | require_review 管理默认适用的 join/publish/create_bot/map_ghost 子集；同时必填审批要求。 | 未选操作默认 deny。 |
@@ -120,7 +120,7 @@ Schema id: `ak.schema.policy.v1`
 | `updated_by` | no | `ActorId` | 必须有 policy/admin capability。 | 最近更新者。 |
 | `updated_at` | no | `timestamp` | 不早于 `created_at`。 | 最近更新时间。 |
 
-`PolicyRule` 的完整 closed schema（`rule_id` / `kind` / `effect` 必填，`kind` enum、各 kind 的条件字段、`kind=extension` 的 `schema_ref` / `profile_ref` / `params`）由 [`policy.schema.json`](../../artifacts/schemas/policy.schema.json) 的 `policy_rule` `$def` 权威定义；本节字段表不重复展开 rule 内部结构。
+`PolicyRule` 的完整 closed schema（`rule_key` / `kind` / `effect` 必填，`kind` enum、各 kind 的条件字段、`kind=extension` 的 `schema_ref` / `profile_ref` / `params`）由 [`policy.schema.json`](../../artifacts/schemas/policy.schema.json) 的 `policy_rule` `$def` 权威定义；本节字段表不重复展开 rule 内部结构。
 
 `ak.policy.set` 的 payload 必含 `{policy_id,value}`。对于 generic
 `policy_kind=agent` 或 `applet`，其 payload 必须为 `{policy_id,expected_commit_id,value}`，required nullable
@@ -156,7 +156,7 @@ Moderation policy（审核与治理决策流程）见 [`../governance/content-mo
 ### 3.4 Policy Action 审批配置
 
 `ak.policy.action` 在 v1 只有一个 family，写入 current state `policy_action`。payload 必须携带 required
-`value`，并在 `policy_id` / `action_id` 中恰好携带一个作为 subject；`value` 必须是 closed
+`value`，并在 `policy_id` / `policy_action_name` 中恰好携带一个作为 subject；`value` 必须是 closed
 `{action,approval_required,min_approver_count,policy_scope}`，其中 `action` 是完整 `ak.*` action token、
 `min_approver_count >= 1`、`policy_scope` 是完整 typed resource/DID ref。v1 不按 subject id 分派 action body，
 也不允许 `state` / `reason`、平铺 action 字段或未知 value 字段；违者 `schema_violation`。机器真源为
@@ -177,24 +177,24 @@ Moderation policy（审核与治理决策流程）见 [`../governance/content-mo
 
 **投影与 selector（normative）**：`policy_action` 是 whole-value set family——`value` 整体替换上一版本，
 没有成员级 patch；当前值由同一流内的接受位置确定，[`../sync/current-state.md`](../sync/current-state.md)
-的通则适用，无需额外 `expected_commit_id`。payload 顶层的 `policy_id` / `action_id` closed XOR 是**两个命名空间，
+的通则适用，无需额外 `expected_commit_id`。payload 顶层的 `policy_id` / `policy_action_name` closed XOR 是**两个命名空间，
 不是一个可合并的 subject**，因此 selector MUST 带标签地分成两支，且两支的 composite key 逐项封闭：
 
 | 分支 | 判据 | composite key | 主体 |
 | --- | --- | --- | --- |
 | `policy_ref` | payload 带 `policy_id` | `(policy_id, value.action)` | 挂在某份 Policy 文档下的 action 审批配置 |
-| `realm_action` | payload 不带 `policy_id` | `(action_id)` | Realm 内独立的 action 审批配置 |
+| `realm_action` | payload 不带 `policy_id` | `(policy_action_name)` | Realm 内独立的 action 审批配置 |
 
 `policy_ref` 支 MUST 把 `value.action` 计入 key：一份 Policy 文档可以为多个 action 各配置一次，只按 `policy_id`
 归集会让改一个 action 静默覆盖同文档的其余配置。该支的 `policy_id` MUST 解析到**本 Realm 内**的一份 Policy 文档。
 
-`realm_action` 支的 `action_id` 是**本 Realm 内的配置名**：它不是 capability token，不是全局对象 ID，也不是某份
+`realm_action` 支的 `policy_action_name` 是**本 Realm 内的配置名**：它不是 capability token，不是全局对象 ID，也不是某份
 Policy 文档内部的 rule 或 action 标识，MUST NOT 按这三者中的任何一种解读或解析。首条被接受的写入把
-`(value.action, value.policy_scope)` 绑定到该 `action_id`；此后同一 `action_id` 的写入是对该配置的更新，
+`(value.action, value.policy_scope)` 绑定到该 `policy_action_name`；此后同一 `policy_action_name` 的写入是对该配置的更新，
 **MUST NOT** 把这个名字改挂到另一个 `action` 或另一个 scope 上，否则历史引用会在不改名的情况下改指。
 
 两支都 MUST 用标签区分，**MUST NOT** 用无标签的 coalesce 把两个命名空间并成一个 key 空间，也 MUST NOT 用显示
-名称或文档内局部符号（如 `PolicyRule.rule_id`）充当 subject。`value.policy_scope` MUST 解析到本 Realm 内一个
+名称或文档内局部符号（如 `PolicyRule.rule_key`）充当 subject。`value.policy_scope` MUST 解析到本 Realm 内一个
 **精确的**已授权 scope：非空字符串检查不是这项校验，合法的子 scope 也 MUST NOT 被放宽成 RealmId。
 
 ### 3.5 审批配置的消费合同（normative）
@@ -284,7 +284,7 @@ v1 **不**为本层新造错误码或 reason code。该判定属 `require_review
 
 Problem 顶层扩展成员 MUST 携带足以让调用方行动的信息：本次的 action token 与
 `effective_min_approver_count`，以及已计入的票数。它 **MUST NOT** 枚举命中了哪些配置的 subject
-（`policy_id` / `action_id`），否则一个没有 Policy 读权限的调用方会从错误信封里推断出
+（`policy_id` / `policy_action_name`），否则一个没有 Policy 读权限的调用方会从错误信封里推断出
 Realm 内 Policy 对象的存在与命名。
 
 **没有命中配置时的默认**：`H` 为空时本层**不施加任何审批要求**，MUST NOT fail closed。

@@ -62,9 +62,9 @@ class RequiredConstantFamilySchemaTest(unittest.TestCase):
         self.assertNotIn("keypackage_terminal_command", principal["$defs"])
 
         entries = {
-            item["operation_id"]: item
+            item["operation"]: item
             for item in json.loads(REGISTRY.read_text(encoding="utf-8"))["operation_registry"]["operations"]
-            if isinstance(item, dict) and "operation_id" in item
+            if isinstance(item, dict) and "operation" in item
         }
         for operation_id in (
             "ak.self.keys.backup.command.erase.v1",

@@ -60,7 +60,7 @@ def load_schema_ids() -> dict[tuple[str, str], list[str]]:
     registry = json.loads(SCHEMA_REGISTRY.read_text(encoding="utf-8"))
     bindings: dict[tuple[str, str], list[str]] = {}
     for row in registry.get("schemas", []):
-        schema_id = row.get("schema_id")
+        schema_id = row.get("schema")
         file_ref = row.get("file")
         if not isinstance(schema_id, str) or not isinstance(file_ref, str):
             continue

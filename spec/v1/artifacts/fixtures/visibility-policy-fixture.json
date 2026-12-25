@@ -12,7 +12,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.e2ee.mls_activation_irreversible.v1",
+      "vector": "ak.vector.e2ee.mls_activation_irreversible.v1",
       "clause_id": "AK-NC-011",
       "decision_points": [
         {
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.e2ee.plaintext_write_after_activation_rejected.v1",
+      "vector": "ak.vector.e2ee.plaintext_write_after_activation_rejected.v1",
       "clause_id": "AK-NC-011",
       "decision_points": [
         {
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.e2ee.ciphertext_write_before_activation_rejected.v1",
+      "vector": "ak.vector.e2ee.ciphertext_write_before_activation_rejected.v1",
       "clause_id": "AK-NC-011",
       "decision_points": [
         {
@@ -69,7 +69,7 @@
     {
       "case_id": "mls_activation_irreversible",
       "name": "mls_activation_irreversible",
-      "vector_id": "ak.vector.e2ee.mls_activation_irreversible.v1",
+      "vector": "ak.vector.e2ee.mls_activation_irreversible.v1",
       "kind": "mls_activation",
       "scope": "realm_default",
       "expected": {
@@ -97,7 +97,7 @@
     {
       "case_id": "plaintext_write_after_activation_rejected",
       "name": "plaintext_write_after_activation_rejected",
-      "vector_id": "ak.vector.e2ee.plaintext_write_after_activation_rejected.v1",
+      "vector": "ak.vector.e2ee.plaintext_write_after_activation_rejected.v1",
       "kind": "mls_activation",
       "scope": "realm_default",
       "expected": {
@@ -125,7 +125,7 @@
     {
       "case_id": "ciphertext_write_before_activation_rejected",
       "name": "ciphertext_write_before_activation_rejected",
-      "vector_id": "ak.vector.e2ee.ciphertext_write_before_activation_rejected.v1",
+      "vector": "ak.vector.e2ee.ciphertext_write_before_activation_rejected.v1",
       "kind": "mls_activation",
       "scope": "realm_default",
       "expected": {
@@ -154,7 +154,7 @@
     {
       "case_id": "history_access_since_join_prejoin_denied",
       "name": "history_access_since_join_prejoin_denied",
-      "vector_id": "ak.vector.history_access.since_join_prejoin_denied.v1",
+      "vector": "ak.vector.history_access.since_join_prejoin_denied.v1",
       "covers_decision_points": [
         "AK-SDK-012/history_before_the_join_floor_is_not_decrypted"
       ],
@@ -194,7 +194,7 @@
     {
       "case_id": "preview_token_scoped_stripped_state",
       "name": "preview_token_scoped_stripped_state",
-      "vector_id": "ak.vector.preview.token_scoped_stripped_state.v1",
+      "vector": "ak.vector.preview.token_scoped_stripped_state.v1",
       "kind": "preview_projection",
       "input": {
         "viewer": "non_member_with_valid_preview_token",

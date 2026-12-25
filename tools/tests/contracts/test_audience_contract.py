@@ -50,7 +50,7 @@ class AudienceContractTest(unittest.TestCase):
         context = dict(source_hlc="000000000000-0000-00000000", client_order_key="request",
                        addressed_agent_ids=["ak:did_core:web:agent.example"])
         binding = dict(schema="ak.schema.sidecar_event_exchange_binding.v1", role="request",
-                       exchange_id="a" * 22, request_context=context)
+                       exchange_handle="a" * 22, request_context=context)
         request = dict(intent, sidecar_exchange_binding=binding)
         check.validate(request)
         context["source_event_id"] = token("event")
@@ -81,7 +81,7 @@ class AudienceContractTest(unittest.TestCase):
 
     def test_ghost_lookup_discloses_status_only_on_hit(self):
         check = validator("applet-edge-operations", "#/$defs/applet_ghost_lookup_response_body")
-        ref = dict(protocol="chat", instance_id="west", external_id="user")
+        ref = dict(protocol="chat", external_instance_id="west", external_id="user")
         actor = dict(kind="ghost", realm_ghost_id=dict(realm_id=token("realm"), ghost_id=token("ghost")))
         hit = dict(exists=True, actor_id=actor, external_ref=ref)
         check.validate(dict(exists=False))
@@ -92,7 +92,7 @@ class AudienceContractTest(unittest.TestCase):
 
     def test_channel_bindings_are_closed_tuples(self):
         check = validator("grant-constraint", "#/properties/allowed_channel_bindings")
-        row = dict(protocol="chat", instance_id="west", location_id="news", strand_id=token("strand"))
+        row = dict(protocol="chat", external_instance_id="west", external_location_id="news", strand_id=token("strand"))
         check.validate([row])
         for key in row:
             self.assertFalse(check.is_valid([{k: v for k, v in row.items() if k != key}]))
@@ -116,7 +116,7 @@ class AudienceContractTest(unittest.TestCase):
         call = {**req, "effective_scope": dict(kind="call", parent_scope=self.scope, call_id=token("call"))}
         request.validate(call)
         self.assertFalse(request.is_valid({**call, **recovery}))
-        data = dict(**req, epoch="7", public_tree_ref="ak:blob:sha256:" + "1" * 64, current_key_access_revision="3",
+        data = dict(**req, epoch="7", public_tree_ref="ak:blob:ARERERERERERERERERERERERERERERERERERERERERER", current_key_access_revision="3",
                     covered_key_access_revision="2", removal_leaf_indices=[1, 4],
                     governance_station_id=self.source["destination_service_id"], governance_generation="0")
         response.validate(data)

@@ -122,7 +122,7 @@ def vector_registry() -> dict:
     return {
         "vectors": [
             {
-                "vector_id": VECTOR,
+                "vector": VECTOR,
                 "status": "active",
                 "domain": "probe",
                 "applies_to_fixtures": [CARRIER_FIXTURE],
@@ -452,7 +452,7 @@ class TestMaterialGateTest(unittest.TestCase):
         registry = vector_registry()
         registry["vectors"].append(
             {
-                "vector_id": "ak.vector.probe.other.v1",
+                "vector": "ak.vector.probe.other.v1",
                 "status": "superseded",
                 "domain": "probe",
                 "applies_to_fixtures": [CARRIER_FIXTURE],
@@ -496,7 +496,7 @@ class TestMaterialGateTest(unittest.TestCase):
         registry = vector_registry()
         registry["vectors"].append(
             {
-                "vector_id": "ak.vector.probe.other.v1",
+                "vector": "ak.vector.probe.other.v1",
                 "status": "active",
                 "domain": "probe",
                 "applies_to_fixtures": [CARRIER_FIXTURE],

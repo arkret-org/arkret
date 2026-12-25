@@ -105,18 +105,18 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def operation(self, documents: dict, operation_id: str) -> dict:
         rows = documents[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-        return gate._find(rows, "operation_id", operation_id)
+        return gate._find(rows, "operation", operation_id)
 
     def schema_registry_row(self, documents: dict, schema_id: str) -> dict:
         rows = documents[gate.CONTRACT.resolve()]["schema_registry"]["schemas"]
-        return gate._find(rows, "schema_id", schema_id)
+        return gate._find(rows, "schema", schema_id)
 
     def error_code(self, documents: dict, code: str) -> dict:
         registry = documents[gate.ERRORS.resolve()]
         return gate._find([*registry["codes"], *registry["reason_codes"]], "code", code)
 
     def error_mapping(self, documents: dict, operation_id: str) -> dict:
-        return gate._find(documents[gate.ERROR_MAPPING.resolve()]["operations"], "operation_id", operation_id)
+        return gate._find(documents[gate.ERROR_MAPPING.resolve()]["operations"], "operation", operation_id)
 
     def founding_slot_invariant(self, documents: dict) -> tuple[list[str], int]:
         invariants = documents[gate.PROFILES.resolve()]["profile_requirements"]["ak.profile.direct_conversation_realm.v1"]["binding_invariants"]
@@ -303,7 +303,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_producer_evidence_vector_must_stay_active(self) -> None:
         def mutate(documents: dict) -> None:
             rows = documents[gate.VECTORS.resolve()]["vectors"]
-            gate._find(rows, "vector_id", gate.PRODUCER_EVIDENCE_VECTOR)["status"] = "reserved"
+            gate._find(rows, "vector", gate.PRODUCER_EVIDENCE_VECTOR)["status"] = "reserved"
 
         self.assert_red(mutate, "must be active and bind the executable fixture")
 
@@ -454,14 +454,14 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_error_map_covers_source_ref_failure(self) -> None:
         def mutate(documents: dict) -> None:
-            row = gate._find(documents[gate.ERROR_MAPPING.resolve()]["operations"], "operation_id", "ak.peer.events.command.submit.v1")
+            row = gate._find(documents[gate.ERROR_MAPPING.resolve()]["operations"], "operation", "ak.peer.events.command.submit.v1")
             row["operation_specific"].remove("source_refs_unverifiable")
 
         self.assert_red(mutate, "error map omits")
 
     def test_vector_keeps_fourth_event_derivation(self) -> None:
         def mutate(documents: dict) -> None:
-            row = gate._find(documents[gate.VECTORS.resolve()]["vectors"], "vector_id", "ak.vector.direct_conversation.founding_unit.v1")
+            row = gate._find(documents[gate.VECTORS.resolve()]["vectors"], "vector", "ak.vector.direct_conversation.founding_unit.v1")
             row["description"] = row["description"].replace("first and fourth", "first and third")
 
         self.assert_red(mutate, "fourth Event")
@@ -558,7 +558,7 @@ class MlsMaterialBudgetTest(unittest.TestCase):
     def assert_http_rejection(self, variant, point, code):
         pointer = f"/cases/@case_id={self.case['case_id']}/variants/@variant_id={variant['variant_id']}"
         self.assertIn(pointer, self.points[point]["reject"])
-        self.assertEqual(variant["operation_id"], "ak.self.events.command.submit.v1")
+        self.assertEqual(variant["operation"], "ak.self.events.command.submit.v1")
         self.assertEqual(variant["event_kind"], "ak.mls.genesis")
         expected = variant["expected"]
         self.assertEqual(expected["decision"], "reject")

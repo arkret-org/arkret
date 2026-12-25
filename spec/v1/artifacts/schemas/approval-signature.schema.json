@@ -306,8 +306,7 @@
           "description": "Selects the approver key through authenticated history at input.approved_at. For a WebVH principal, identity-did.md section 3.4 also permits the exact native did:key:<multibase>#<multibase> of an effective updateKeys member at that instant; its bare did:key is never the approver identity. No caller-supplied key or synthetic fragment can establish this control relation."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Unpadded Base64URL encoding of an Ed25519 signature."
         }
       },

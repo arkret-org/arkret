@@ -26,7 +26,7 @@ sidebar:
 
 - 写路径的幂等键要求以 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) 和 OpenAPI artifact 为准。
 - 结构校验、signature、hash、capability、policy 与 MLS 验证的顺序以各 canonical schema、authz、crypto 和 sync 文档为准；实现时不要把 JSON Schema 通过视为完整接收。
-- `operation_id`、`Event.kind`、schema id、profile id 是稳定契约锚点，来源分别是 registry 与 profile artifact。
+- `operation`、`Event.kind`、schema id、profile id 是稳定契约锚点，来源分别是 registry 与 profile artifact。
 - 长期认证材料只放在 header / proof / mTLS 等已登记认证面；query string 只承载 selector / cursor / pagination 等非长期凭据字段。
 - 对非 active contract 输入的拒绝基线，须使用 conformance fixtures 与 active registry 的标准序列验证，不接受口头约定替代。
 

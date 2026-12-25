@@ -22,7 +22,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = read("registry/operation-registry")
-        cls.ops = {v["operation_id"]: v for v in cls.catalog["operations"]}
+        cls.ops = {v["operation"]: v for v in cls.catalog["operations"]}
 
     def test_erasure_holder_separation(self):
         def security(name):
@@ -73,8 +73,8 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         self.assertIn("request_id", objects["push_register_device_request_body"]["required"])
         revoke = objects["push_unregister_device_request_body"]
         self.assertIn("event", objects["push_register_device_request_body"]["required"])
-        self.assertEqual(revoke["required"], ["registration_id", "event"])
-        self.assertEqual(list(revoke["properties"]), ["registration_id", "event"])
+        self.assertEqual(revoke["required"], ["push_registration_handle", "event"])
+        self.assertEqual(list(revoke["properties"]), ["push_registration_handle", "event"])
         self.assertFalse(revoke["additionalProperties"])
 
     def test_exact_replay(self):
@@ -92,7 +92,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
                 self.assertEqual(op["idempotency_carrier"], {"kind": "header", "header_name": "Idempotency-Key"})
                 self.assertTrue(op["uncertain_outcome"]["requires_same_request_identity_and_canonical_intent"])
             self.assertEqual(op["uncertain_outcome"]["strategy"], "replay_same_operation")
-            self.assertEqual(op["uncertain_outcome"]["operation_id"], op["operation_id"])
+            self.assertEqual(op["uncertain_outcome"]["operation"], op["operation"])
 
     def test_refresh_has_one_predecessor_source_for_both_branches(self):
         defs = read("schemas/service-operation-dtos.schema")["$defs"]

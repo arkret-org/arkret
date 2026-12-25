@@ -25,7 +25,7 @@
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
         "principal_kind": "current_device",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       }
     },
     {
@@ -48,7 +48,7 @@
           }
         },
         "principal_kind": "current_device",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)"
@@ -68,7 +68,7 @@
           }
         },
         "principal_kind": "current_device",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('revision' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('revision' was unexpected)"
@@ -85,7 +85,7 @@
           "governance_generation": "4"
         },
         "principal_kind": "current_device",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       },
       "first_expected_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)",
       "expected_first_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)"
@@ -102,7 +102,7 @@
         },
         "accepted_at": "2026-09-10T00:00:00.000Z",
         "principal_kind": "agent",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
@@ -118,7 +118,7 @@
         },
         "accepted_at": "2026-09-10T00:00:00.000Z",
         "principal_kind": "account",
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        "endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
@@ -137,7 +137,7 @@
         },
         "state": "accepted",
         "next_prepare_input": {
-          "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "contact_round_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
@@ -165,7 +165,7 @@
         },
         "state": "accepted",
         "next_prepare_input": {
-          "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "contact_round_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
@@ -193,7 +193,7 @@
         },
         "state": "accepted",
         "next_prepare_input": {
-          "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "contact_round_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
@@ -353,7 +353,7 @@
         },
         "state": "accepted",
         "next_prepare_input": {
-          "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "contact_round_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
@@ -382,7 +382,7 @@
         },
         "state": "accepted",
         "next_prepare_input": {
-          "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "contact_round_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },

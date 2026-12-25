@@ -398,7 +398,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -411,7 +411,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -424,20 +424,20 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_focus_id.v1",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "forbidden": "focus_id",
+      "forbidden": "focus_handle",
       "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -450,7 +450,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -463,7 +463,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -476,7 +476,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -489,7 +489,7 @@
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
       },
-      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_id,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
+      "derivation": "Fixed scheme ak.media.participant_binding.v1. Signed tuple (realm_id,call_id,focus_handle,actor_id,device_id,participant_id,expires_at,media,issuer_kid) is reconstructed from the enclosing token exchange or durable call/roster context. issued_at is unsigned and unused.",
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
@@ -531,7 +531,7 @@
       "path": "/$defs/device_route",
       "forbidden": "push_key",
       "authoritative_source": {
-        "field": "registration_id"
+        "field": "push_registration_handle"
       },
       "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
@@ -542,7 +542,7 @@
       "path": "/$defs/device_route",
       "forbidden": "app_id",
       "authoritative_source": {
-        "field": "registration_id"
+        "field": "push_registration_handle"
       },
       "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
@@ -553,7 +553,7 @@
       "path": "/$defs/device_route",
       "forbidden": "platform",
       "authoritative_source": {
-        "field": "registration_id"
+        "field": "push_registration_handle"
       },
       "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
@@ -564,7 +564,7 @@
       "path": "/$defs/device_route",
       "forbidden": "visible_notification_opted_in",
       "authoritative_source": {
-        "field": "registration_id"
+        "field": "push_registration_handle"
       },
       "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"

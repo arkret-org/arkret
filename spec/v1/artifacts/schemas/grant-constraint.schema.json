@@ -14,7 +14,7 @@
     "effect"
   ],
   "properties": {
-    "constraint_id": {
+    "constraint_key": {
       "type": "string",
       "pattern": "^(?!ak:)",
       "minLength": 1,
@@ -305,7 +305,7 @@
       },
       "uniqueItems": true
     },
-    "allowed_session_ids": {
+    "allowed_session_chain_handles": {
       "type": "array",
       "description": "Limits applet interop-session operations to the listed applet-defined session correlation ids.",
       "items": {
@@ -703,18 +703,18 @@
         "type": "object",
         "required": [
           "protocol",
-          "instance_id",
-          "location_id",
+          "external_instance_id",
+          "external_location_id",
           "strand_id"
         ],
         "properties": {
           "protocol": {
             "$ref": "./applet-package.schema.json#/$defs/external_protocol"
           },
-          "instance_id": {
+          "external_instance_id": {
             "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
           },
-          "location_id": {
+          "external_location_id": {
             "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
           },
           "strand_id": {

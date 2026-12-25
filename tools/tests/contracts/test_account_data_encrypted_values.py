@@ -28,7 +28,7 @@ class EncryptedAccountDataTest(unittest.TestCase):
     def test_file_transfer_delete_is_minimal_for_both_delivery_modes(self):
         schema = validator("ak.file_transfer.<transfer_key>")
         record = json.loads(read("fixtures/file-transfer-stream-aead-fixture.json")["kat"]["record_json"])
-        deleted = dict(kind="file_transfer", transfer_id=record["transfer_id"], updated_hlc=HLC, status="deleted")
+        deleted = dict(kind="file_transfer", transfer_handle=record["transfer_handle"], updated_hlc=HLC, status="deleted")
         schema.validate(deleted)
         for value in (deleted, record):
             self.assertFalse(schema.is_valid(dict(value, updated_hlc="x")))

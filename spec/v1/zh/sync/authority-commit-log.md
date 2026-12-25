@@ -111,7 +111,7 @@ Account Station 对本地提交只可报告 `queued`、`forwarding`、`committed
 
 阶段、默认 Strand 和 Watch 的签名业务值前置条件 MUST 在接纳事务锁定权威结果后比较，允许 A→B→A 和无关字段变化。不得把值转换为客户端观察过的版本。前态未决返回 `revision_unavailable`，失配返回 `failed_precondition`，均零提交且投影不变。纪要等签入精确版本的条件仍比较指定槽版本。
 
-默认后提交的合法 typed Event 覆盖同一 target 的旧 current。确需按精确版本避免覆盖的 kind 必须在自己的 payload 中定义已登记的 `expected_commit_id`（具名多目标 guard 按各自名称），只与锁定 exact current row 的 covering Commit ID 相等比较。读侧 revision 仍为 `{commit_id, stream_position}`，Commit ID 的内容地址已唯一绑定 position；写条件不重复该坐标。比较失败时整个请求 rejected，不产生 Commit。account-private 面按 key 计数的 `expected_server_revision` 是另一个东西，不要与它混用。
+默认后提交的合法 typed Event 覆盖同一 target 的旧 current。单权威流 `CurrentState` 的单值与对象生命周期变更（含 `ak.strand.archive` / `ak.strand.restore` 的 `strand_state_transition_payload` 与 `ak.space.archive` / `ak.space.restore` 的 `space_state_transition_payload`）统一以 `expected_commit_id` 作为唯一默认并发 CAS 前置条件（编辑 `Strand.tracks.synthesis` 正文时叠加独立槽位 `expected_synthesis_commit_id`；具名多目标 guard 按各自名称），只与锁定 exact current row 的 covering Commit ID 相等比较。读侧 revision 仍为 `{commit_id, stream_position}`，Commit ID 的内容地址已唯一绑定 position；写条件不重复该坐标。比较失败时整个请求 rejected（`failed_precondition`），不产生 Commit。非 Commit ID 形态的并发前置条件严格封闭在既有专用领域：账号私有键值槽按 key 计数的 `expected_server_revision`、看板位置／排序与列表保序重排的 `expected_position` / `expected_rank` / `expected_list_snapshot_digest`，以及邀请与受管生命周期状态机的显式源状态断言 `expected_state` / `expected_status`；不要将它们与单权威流 `expected_commit_id` 混用。
 
 跨 stream 不提供原子提交。跨 Realm/Sidecar 工作流使用 exact committed ref、幂等 saga 和明确补偿 Event。
 
@@ -268,7 +268,10 @@ oldG 对其 native first admission 的完整权限判断负责；公开链验证
 
 Consent current、撤销导致的 holder-private quarantine 更新，以及依赖 Consent 的最终 private delivery CAS 必须归属于同一个 PCR authority 原子接受边界。hosting Station 代理时不得分拆此事务，不得用预检或短期允许回执在自己的独立数据库完成最终写入。其展示／同步副本不得成为第二个授权账本；受权读取、通知、代理命令与最终交付仍须使用正式登记的 exact carrier，并绑定完整 holder Account、当前治理任期及实际请求。未完成这些载体的实现必须在交接前拒绝启动该能力，不能以交接后的永久功能缺失冒称完成。
 
-旧方永久丢失且没有完成 handoff 时，不允许自动选主、管理员自封或从备份恢复同一 Realm 的写权。可验证缓存保持只读；需要继续协作时创建显式 successor Realm，新的 Realm 不继承旧 position 或 MLS group。
+旧方永久丢失且没有完成 handoff 时，不允许自动选主、管理员自封或从备份恢复同一 Realm 的写权。可验证缓存保持只读；需要继续协作时创建显式 successor Realm，新的 Realm 不继承旧 position 或 MLS group：
+
+- **自包含离线可验证导出归档（`ak.schema.portable_export_archive.v1`，normative）**：客户端与 Station 本地导出的跨实现便携归档 MUST 符合闭合 Schema [`portable-export-archive.schema.json`](../../artifacts/schemas/portable-export-archive.schema.json)，包含 `exported_by_account_id`、`exported_at`、按作用域组织的 `scopes[]`（每项含 `authority_bundle`、可选最新已验证 `latest_snapshot`、连续原签 `committed_events[]` 及其配套 `historical_signer_facts[]`），以及内容寻址 `blobs[]`（`{blob_ref, size_bytes, archive_path}`）。若导出端额外附带本机已解密的便于离线审阅材料，MUST 仅放入与 `committed_events[]` 严格物理隔离的 `local_decrypted_views[]`，且每条记录固定携带 `"authoritative": false`（不得伪造或混入原签 `Event` / `StreamCommit`）。任何离线校验器或归档阅读器 MUST 独立校验 `RealmAuthorityBundle` 治理链、逐条 `StreamCommit` 连续性与签名、原签 `EventId` 与 `producer_proof`（结合 `historical_signer_facts`）以及全部 `blobs[]` 内容摘要；`local_decrypted_views[]` 永远只作导出账号本地非权威参考视图，不得作为他方导入或协议状态真相依据。
+- **显式新建普通协作后继群的非权威历史来源锚点（`historical_predecessor_ref`，normative）**：当原普通协作群因治理站永久损毁或迁移归档而由用户显式另建全新普通协作群（**仅限** `RealmGenesis.purpose == "collaboration"`；`principal_control`、`agent_control`、`direct_conversation` 与 `sidecar` 携带该字段 MUST 以 `422 schema_violation` 零写入拒绝）时，`ak.realm.create` 的 `RealmGenesis` MAY 携带闭合可选字段 `historical_predecessor_ref = {predecessor_realm_id, frozen_at_commit_id, predecessor_snapshot_id?}`（要求 `predecessor_realm_id != realm_id`，并只读投影至物化 `Realm.historical_predecessor_ref`，不携带任何平行摘要镜像）。该字段**严格仅为创建者单方声明的非权威来源元数据**：新群独立派生全新 `realm_id`、从 `stream_position = 0` 与 `governance_generation = 0` 起步并独立建立全新 MLS 群组，**零继承**前驱群的治理权威、成员资格、Capability Grant、流位置、会话状态或任何密钥材料；前驱群成员须经标准显式邀请与准入重新加入。客户端若本地未持有经密码学完整验证、覆盖 `(predecessor_realm_id, frozen_at_commit_id)` 的历史缓存或 `portable_export_archive`，UI MUST 明确展示“未验证前驱来源声明”警示，严禁仅凭该创世字段将新群渲染为原群的受信任延续；若用户显式确认从已验证归档挑选历史 `Space` / `Strand` 重建工作结构，客户端只能在用户确认后以新签名创建事件逐条提交，并在本地维护 `predecessor_object_ref -> new_object_id` 对照表，不得在服务端合成跨群身份映射或隐式搬运历史写权。
 
 ### 8.2 迁移与交接边界总表（normative）
 
@@ -292,7 +295,7 @@ Consent current、撤销导致的 holder-private quarantine 更新，以及依�
 | DID 方法原生 key 轮换／恢复／portable relocation | 仅按该方法与角色已登记合同执行；不等价于账号或治理迁移 | 不改 AccountId.station_id，不重判 Human／Agent 来源，不继承旧账号权限；服务 endpoint hint 不是 current governor 授权 |
 | Handle／authority domain 变更或重新绑定 | 可按 [Handle 合同](../identity/identity-handles.md) 更新可读标签和 claim | 不改完整 AccountId、历史作者或 membership；新持有者不继承旧持有者授权 |
 | Realm owner／admin／组织关系或 Applet manager 转交、authority reset | 仅按各自原签／current／CAS 合同改变控制或授权 | 不等于 Station 交接；新 owner 不成为用户 Agent 的 controller；不自动加入 Sidecar、不取得旧 MLS secrets；reset 与 owner transfer 的授权失效范围分别求值 |
-| 已接受消息／对象 scope、历史、membership／grant 向另一 Realm 或 Account 搬运 | 不可改写原件归属或自动继承权限 | 导出／导入、mirror、Realm link、successor 不改变原作者、scope 或历史访问边界；新业务对象／加入／授权仍须各自合法接纳 |
+| 已接受消息／对象 scope、历史、membership／grant 向另一 Realm 或 Account 搬运 | 不可改写原件归属或自动继承权限 | 离线归档统一使用 `ak.schema.portable_export_archive.v1`（`local_decrypted_views[].authoritative=false` 与原签链严格隔离）；导出／导入、mirror、Realm link 或显式新建 `purpose="collaboration"` 后继群的 `historical_predecessor_ref` 均不改变原作者、scope 或历史访问边界，也不继承治理权、成员、Capability、流位置或 MLS 群组；新业务对象／加入／授权仍须各自合法接纳 |
 | Push Gateway registration handoff、controller-device HPKE content handoff | 仅按各自登记合同交付精确路由或候选内容 | 不搬迁账号或 PCR，不转交用户 session／授权账本，不扩大接收者资格；保留原来源、终局撤销与幂等约束 |
 | 媒体 P2P→SFU、ICE restart／TURN allocation 或传输连接变化 | 仅按媒体／传输合同切换路径 | 不改治理站、成员或内容权限；不产生未登记的 in-session focus migration、自动治理选主或失效凭据续权 |
 | 外部 Agent protocol 的任务／会话 handoff、登录 authentication handoff、recovery secret handoff | 各自登记的任务转交／凭据消费／密钥换代；不属于 PCR 治理交接 | 不产生账号搬迁、PCR handoff、自动选主或新业务 capability；不得复用其 proof 为治理转移授权 |

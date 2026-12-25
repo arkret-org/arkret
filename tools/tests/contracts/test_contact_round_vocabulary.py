@@ -36,7 +36,7 @@ CONTACT_KINDS = (
     "ak.contact.tombstone",
 )
 
-LINEAGE_CURSOR_MEMBERS = ["contact_round_id", "predecessor_event_id", "revision"]
+LINEAGE_CURSOR_MEMBERS = ["contact_round_digest", "predecessor_event_id", "revision"]
 
 
 def _load(path: Path) -> dict:
@@ -100,7 +100,7 @@ class ContactRoundVocabularyTest(unittest.TestCase):
         vector = next(
             row
             for row in self.vectors["vectors"]
-            if row["vector_id"] == "ak.vector.contact.next_prepare_input.v1"
+            if row["vector"] == "ak.vector.contact.next_prepare_input.v1"
         )
         description = vector["description"]
         for member in LINEAGE_CURSOR_MEMBERS:
@@ -120,9 +120,9 @@ class ContactRoundVocabularyTest(unittest.TestCase):
         ):
             node = self.payloads["$defs"][name]
             target = self.contact_ops["$defs"][name] if "$ref" in node else node
-            self.assertIn("contact_round_id", target["required"], name)
+            self.assertIn("contact_round_digest", target["required"], name)
         self.assertNotIn(
-            "contact_round_id",
+            "contact_round_digest",
             self.payloads["$defs"]["contact_requested_payload"]["properties"],
         )
 
@@ -220,6 +220,28 @@ class ContactRouteResponses(unittest.TestCase):
                         control_receipt=dict(control, outcome="deferred"))
         self.check_branch(name, refresh, 1)
         self.check_branch(name, deferred, 2)
+        for status in ("accepted", "duplicate"):
+            for outcome in ("accepted", "duplicate", "deferred"):
+                receipt_with_digest = dict(control, outcome=outcome, control_material_digest=self.digest)
+                receipt_without_digest = dict(control, outcome=outcome)
+                expected_branch = 1 if status == outcome else None
+                self.check_branch(
+                    name,
+                    dict(operation_kind="current_refresh", status=status, material=material,
+                         control_receipt=receipt_with_digest),
+                    expected_branch,
+                )
+                self.check_branch(
+                    name,
+                    dict(operation_kind="current_refresh", status=status, material=material,
+                         control_receipt=receipt_without_digest),
+                    None,
+                )
+        self.check_branch(
+            name,
+            dict(deferred, control_receipt=dict(control, outcome="deferred", control_material_digest=self.digest)),
+            None,
+        )
         self.check_branch(name, dict(deferred, material=material), None)
         self.check_branch(name, dict(refresh, request_kind="current_refresh"), None)
         for payload in (refresh, deferred):

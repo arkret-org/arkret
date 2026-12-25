@@ -21,7 +21,7 @@
     "push_rule": {
       "type": "object",
       "required": [
-        "rule_id",
+        "rule_key",
         "kind",
         "enabled",
         "evaluation_locus",
@@ -29,7 +29,7 @@
         "actions"
       ],
       "properties": {
-        "rule_id": {
+        "rule_key": {
           "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor",
           "minLength": 1
         },

@@ -32,7 +32,7 @@
       "semantic_outcome": "accept",
       "notes": "issuer_role=organization with proof; control_scopes covers one verifiable scope (official_badge). Both authorization layers satisfied.",
       "instance": {
-        "statement_id": "org-stmt-00000001",
+        "statement_handle": "org-stmt-00000001",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",
@@ -61,7 +61,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "issuer_role=governance_service without delegation_ref. Schema allOf requires delegation_ref for governance_service / account_authority.",
       "instance": {
-        "statement_id": "org-stmt-00000002",
+        "statement_handle": "org-stmt-00000002",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "governance",
         "status": "active",
@@ -87,7 +87,7 @@
       "semantic_outcome": "accept",
       "notes": "Same governance_service statement with delegation_ref present; delegation purpose MUST cover ak.realm.organization, relationship=governance, and the listed control_scopes.",
       "instance": {
-        "statement_id": "org-stmt-00000003",
+        "statement_handle": "org-stmt-00000003",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "governance",
         "status": "active",
@@ -121,7 +121,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "issuer_role=account_authority without delegation_ref. Same allOf requirement as governance_service.",
       "instance": {
-        "statement_id": "org-stmt-00000004",
+        "statement_handle": "org-stmt-00000004",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "sponsor",
         "status": "active",
@@ -146,7 +146,7 @@
       "semantic_outcome": "accept",
       "notes": "account_authority statement with a resolvable delegation_ref.",
       "instance": {
-        "statement_id": "org-stmt-00000005",
+        "statement_handle": "org-stmt-00000005",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "sponsor",
         "status": "active",
@@ -169,12 +169,12 @@
       "name": "revoked_missing_revokes_statement_id_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
-      "first_expected_error": "$: 'revokes_statement_id' is a required property",
+      "first_expected_error": "$: 'revokes_statement_handle' is a required property",
       "semantic_outcome": "reject",
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "status=revoked MUST carry revokes_statement_id (schema allOf).",
       "instance": {
-        "statement_id": "org-stmt-00000006",
+        "statement_handle": "org-stmt-00000006",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "revoked",
@@ -199,7 +199,7 @@
       "semantic_outcome": "accept",
       "notes": "Well-formed revocation of org-stmt-00000001.",
       "instance": {
-        "statement_id": "org-stmt-00000007",
+        "statement_handle": "org-stmt-00000007",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "revoked",
@@ -207,7 +207,7 @@
           "official_badge"
         ],
         "issued_at": "2026-06-01T00:00:00.000Z",
-        "revokes_statement_id": "org-stmt-00000001",
+        "revokes_statement_handle": "org-stmt-00000001",
         "authorization": {
           "issuer_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
           "issuer_role": "organization",
@@ -227,7 +227,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "authorization without proof; organization-side consent cannot be verified.",
       "instance": {
-        "statement_id": "org-stmt-00000008",
+        "statement_handle": "org-stmt-00000008",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",
@@ -253,7 +253,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "realm_admin is a Realm-side capability, not an organization-side issuer_role; the organization-consent layer cannot be satisfied by a Realm admin.",
       "instance": {
-        "statement_id": "org-stmt-00000009",
+        "statement_handle": "org-stmt-00000009",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",
@@ -280,7 +280,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "relationship outside the registered enum.",
       "instance": {
-        "statement_id": "org-stmt-00000010",
+        "statement_handle": "org-stmt-00000010",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "affiliate",
         "status": "active",
@@ -307,7 +307,7 @@
       "expected_reason_code": "realm_organization_expired",
       "notes": "Schema-valid but expires_at is in the past relative to the reducer evaluation time. JSON Schema cannot express the validity-window check; the reducer MUST reject as realm_organization_expired.",
       "instance": {
-        "statement_id": "org-stmt-00000011",
+        "statement_handle": "org-stmt-00000011",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",
@@ -336,7 +336,7 @@
       "expected_reason_code": "realm_organization_expired",
       "notes": "Schema-valid but not_before is in the future relative to the reducer evaluation time; rejected as not-yet-valid under the same registered reason code realm_organization_expired.",
       "instance": {
-        "statement_id": "org-stmt-00000012",
+        "statement_handle": "org-stmt-00000012",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",
@@ -364,7 +364,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "Schema-valid. The control_scopes claim realm_admin / realm_authority but the resolved delegation purpose only covers official_badge; reducer MUST reject as realm_organization_authorization_invalid.",
       "instance": {
-        "statement_id": "org-stmt-00000013",
+        "statement_handle": "org-stmt-00000013",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "governance",
         "status": "active",
@@ -393,7 +393,7 @@
       "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "Schema-valid and organization-side proof is well-formed, but the writing principal does not hold ak.realm.admin and the event is not part of an allowed create-bootstrap batch. The Realm-side acceptance layer is independent of the organization-side proof and MUST fail as realm_organization_authorization_invalid.",
       "instance": {
-        "statement_id": "org-stmt-00000014",
+        "statement_handle": "org-stmt-00000014",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
         "relationship": "owner",
         "status": "active",

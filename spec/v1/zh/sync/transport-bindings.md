@@ -63,7 +63,7 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
 
 除固定的 HTTP/JSON 根 Describe 外，实现 MUST 仅通过
 [`ServiceDescribe.supported_operation_bundles`](./service-surface.md#301-bundle-展开与-transport-求交)
-与实际广告的 transport 求得可达的 `(operation_id, binding_kind)`。绑定描述符声明连接坐标与其合同
+与实际广告的 transport 求得可达的 `(operation, binding_kind)`。绑定描述符声明连接坐标与其合同
 规定的参数。绑定描述符、profile 声明及其它绑定的 operation 均不得扩大该集合。
 
 每个绑定 MUST 按其正式合同提供发现、认证、授权、错误和传输限额。发现可通过固定 HTTPS Describe
@@ -82,7 +82,7 @@ v1 core profile 的 mandatory HTTP/JSON 覆盖由 [HTTP binding](./service-http-
 
 ## 4. Canonical Operation IDs
 
-Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#operation_registry` 中定义的 canonical `operation_id`。`artifacts/registry/operation-registry.json` 是实现可直接消费的生成视图。`operation_id` 的逐段词法、surface、kind/action 与版本遵守 [`api-conventions.md` §2.4](./api-conventions.md)；HTTP 路径／参数与非 HTTP binding 名称分别遵守其 §2.4.3／§2.4.4，不共享分隔符规则。下表只是核心示例；完整集合以 generated registry 为准，OpenAPI、gRPC、MQ、SSE、WebSocket 和 libp2p binding 均不得声明 catalog 中不存在的 operation。
+Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#operation_registry` 中定义的 canonical `operation`。`artifacts/registry/operation-registry.json` 是实现可直接消费的生成视图。`operation` 的逐段词法、surface、kind/action 与版本遵守 [`api-conventions.md` §2.4](./api-conventions.md)；HTTP 路径／参数与非 HTTP binding 名称分别遵守其 §2.4.3／§2.4.4，不共享分隔符规则。下表只是核心示例；完整集合以 generated registry 为准，OpenAPI、gRPC、MQ、SSE、WebSocket 和 libp2p binding 均不得声明 catalog 中不存在的 operation。
 
 | Operation | 语义 |
 | --- | --- |
@@ -115,9 +115,9 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.self.keys.read.lookup.v1` / `ak.peer.keys.read.lookup.v1` | 关系门控的设备验签公钥与信任状态目录查询。 |
 | `ak.self.keys.backup.resource.replace.v1` / `ak.self.keys.backup.read.list.v1` / `ak.self.keys.backup.command.unlock.v1` / `ak.self.keys.backup.command.erase.v1` | 加密密钥备份对象存储、枚举、解锁取回与删除。 |
 
-> **Federation peer surface（规范性）**：跨服务器互通必须使用 `/_arkret/peer/*` HTTP trust surface 和 `ak.peer.*` operation_id。`/_arkret/self/*` 只承接当前 principal / 已授权自服务会话的攻击面，不承接 federation server-to-server wire。**联邦接收收敛为单轨**：`POST /_arkret/peer/events`（`ak.peer.events.command.submit.v1`）是唯一的 federation Event 接收轨，但 wire 必须命中闭合的 `authority_forward | committed_replication | registered_atomic_unit` 分支之一。forward 只由 current authority 首次接纳；replication 必须携 source Event+StreamCommit 并且只持久化副本；atomic unit 只能使用 registry 已登记 unit kind 并整组成功或零写。实现私有 peer 入站轨、schema 外 batch 或跨分支字段 MUST NOT 作为跨 deployment 互通入口（详见 [`federation.md` §4.1](./federation.md)）。
+> **Federation peer surface（规范性）**：跨服务器互通必须使用 `/_arkret/peer/*` HTTP trust surface 和 `ak.peer.*` operation。`/_arkret/self/*` 只承接当前 principal / 已授权自服务会话的攻击面，不承接 federation server-to-server wire。**联邦接收收敛为单轨**：`POST /_arkret/peer/events`（`ak.peer.events.command.submit.v1`）是唯一的 federation Event 接收轨，但 wire 必须命中闭合的 `authority_forward | committed_replication | registered_atomic_unit` 分支之一。forward 只由 current authority 首次接纳；replication 必须携 source Event+StreamCommit 并且只持久化副本；atomic unit 只能使用 registry 已登记 unit kind 并整组成功或零写。实现私有 peer 入站轨、schema 外 batch 或跨分支字段 MUST NOT 作为跨 deployment 互通入口（详见 [`federation.md` §4.1](./federation.md)）。
 
-HTTP binding MAY 把 `operation_id` 映射成路径；gRPC binding MAY 把它映射成 service method；message queue binding MAY 把它映射成 topic + message type。
+HTTP binding MAY 把 `operation` 映射成路径；gRPC binding MAY 把它映射成 service method；message queue binding MAY 把它映射成 topic + message type。
 
 Agent/Applet runtime 的外部协议配置、handoff 进度、私有 session id 与实现状态不属于 Arkret transport binding，也不得回流为共享 Realm history；只有跨实现有 canonical 语义的结果对象才能通过已注册 Arkret Event 或 operation response/stream 传递。
 
@@ -129,7 +129,7 @@ HTTP/JSON 是默认 profile：
 - 生产环境使用 HTTPS。
 - 写操作使用 `Idempotency-Key` header。
 
-> **PQ-hybrid TLS 传输层姿态（canonical 表述）**：本节是 TLS PQ-hybrid 义务的真相源。生产 v1 部署的 service-to-service（federation peer）与 client-service TLS 1.3 连接 SHOULD 支持并优先协商混合后量子 group `X25519MLKEM768`（TLS 1.3 hybrid named group，经典 X25519 + ML-KEM-768 / NIST FIPS 203；`draft-ietf-tls-ecdhe-mlkem-05`）。`ak.profile.high_security_organization.v1`、`ak.profile.sovereign_deployment.v1` 及继承它们的 profile 下，service-to-service 与 client-service 连接 MUST 协商 `X25519MLKEM768`；对端不提供该 group 时 MUST fail closed，MUST NOT 静默降级到纯经典 key exchange。default profile MAY 在对端不支持该 group 时回落到经典 TLS 1.3 key exchange，但 MUST 把该连接记录为 `transport_pq=not_negotiated`（或等价部署探针证据），并且 MUST NOT 宣称该连接具备 Harvest-Now-Decrypt-Later resistant transport posture。该姿态把 HNDL 缓解扩到仅靠 TLS 保护、不进 MLS / E2EE 的传输面（联邦 transaction 元数据、public plaintext Realm 内容、directory / sync 流量），不改任何 canonical `operation_id`、binding、Arkret wire envelope / schema / object model，也不触碰 envelope `scheme` / `version`，与请求级 RFC 9421 签名正交。高安全 / sovereign conformance 验证为 deployment-profile 握手探针：握手完成后检查协商出的 TLS named group 是否等于 `X25519MLKEM768`，并验证对端不提供时 fail closed，而非 object-model conformance vector。完整威胁论据见 [`../security/server-threat-model.md` §2.4](../security/server-threat-model.md)；联邦链路呼应见 [`federation.md` §3.2](./federation.md)；sovereign / 高安全部署的探针落地见 [`sovereign-deployment.md` §3 / §11](./sovereign-deployment.md)。
+> **PQ-hybrid TLS 传输层姿态（canonical 表述）**：本节是 TLS PQ-hybrid 义务的真相源。生产 v1 部署的 service-to-service（federation peer）与 client-service TLS 1.3 连接 SHOULD 支持并优先协商混合后量子 group `X25519MLKEM768`（TLS 1.3 hybrid named group，经典 X25519 + ML-KEM-768 / NIST FIPS 203；`draft-ietf-tls-ecdhe-mlkem-05`）。`ak.profile.high_security_organization.v1`、`ak.profile.sovereign_deployment.v1` 及继承它们的 profile 下，service-to-service 与 client-service 连接 MUST 协商 `X25519MLKEM768`；对端不提供该 group 时 MUST fail closed，MUST NOT 静默降级到纯经典 key exchange。default profile MAY 在对端不支持该 group 时回落到经典 TLS 1.3 key exchange，但 MUST 把该连接记录为 `transport_pq=not_negotiated`（或等价部署探针证据），并且 MUST NOT 宣称该连接具备 Harvest-Now-Decrypt-Later resistant transport posture。该姿态把 HNDL 缓解扩到仅靠 TLS 保护、不进 MLS / E2EE 的传输面（联邦 transaction 元数据、public plaintext Realm 内容、directory / sync 流量），不改任何 canonical `operation`、binding、Arkret wire envelope / schema / object model，也不触碰 envelope `scheme` / `version`，与请求级 RFC 9421 签名正交。高安全 / sovereign conformance 验证为 deployment-profile 握手探针：握手完成后检查协商出的 TLS named group 是否等于 `X25519MLKEM768`，并验证对端不提供时 fail closed，而非 object-model conformance vector。完整威胁论据见 [`../security/server-threat-model.md` §2.4](../security/server-threat-model.md)；联邦链路呼应见 [`federation.md` §3.2](./federation.md)；sovereign / 高安全部署的探针落地见 [`sovereign-deployment.md` §3 / §11](./sovereign-deployment.md)。
 - 核心 HTTP 流 MUST 使用 OpenAPI 登记的 `application/x-ndjson`。可选 WebSocket 的通道及帧使用 [WebSocket 绑定](./websocket-binding.md)定义；信号载荷遵循[信号 Schema](../../artifacts/schemas/signal-envelope.schema.json)。
 - 错误使用统一 JSON error object，并映射到 HTTP status。
 
@@ -145,7 +145,7 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
 部署 MUST 使用已登记的独立 binding profile（profile id 形如
 `ak.profile.binding.<transport>.v1`）。该 profile 的正式文档 MUST 至少明确：
 
-- canonical `operation_id` → transport-specific 调用形态的映射；
+- canonical `operation` → transport-specific 调用形态的映射；
 - envelope / frame schema，以及所覆盖 operation 适用的签名、幂等与 cursor 处理；
 - 错误码到 transport native status 的映射；
 - 服务发现如何在 `transport_bindings` 中声明该 binding 与其能力。
@@ -155,7 +155,7 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
 
 ### 6.1 Per-operation HTTP 伴生 binding（normative）
 
-与上述 service-wide 替代 transport 不同，**per-operation HTTP 伴生 binding** 指仍运行在 HTTPS 之上、只覆盖单个 canonical `operation_id` 的替代 HTTP 交互形态（例如 `ak.self.blob.command.upload.v1` 的 tus 可续传上传 binding，见 [`../crypto-media/media-and-blob.md` §2.1](../crypto-media/media-and-blob.md)）。这类 binding：
+与上述 service-wide 替代 transport 不同，**per-operation HTTP 伴生 binding** 指仍运行在 HTTPS 之上、只覆盖单个 canonical `operation` 的替代 HTTP 交互形态（例如 `ak.self.blob.command.upload.v1` 的 tus 可续传上传 binding，见 [`../crypto-media/media-and-blob.md` §2.1](../crypto-media/media-and-blob.md)）。这类 binding：
 
 - MUST 由 core 规范文档直接 normative 化（含 operation 映射、认证/capability 复用、错误语义与 discovery 声明），不要求独立 `ak.profile.binding.<transport>.v1` profile；
 - MUST 以对应 exact `ak.feature.*.v1` id 在 `describe.supported_features` 声明，并通过已登记

@@ -6,7 +6,7 @@
   "description": "Plaintext shape that MUST be encrypted before writing ak.file_transfer.<transfer_key> account-data values.",
   "required": [
     "kind",
-    "transfer_id",
+    "transfer_handle",
     "status",
     "updated_hlc"
   ],
@@ -14,8 +14,8 @@
     "kind": {
       "const": "file_transfer"
     },
-    "transfer_id": {
-      "$ref": "#/$defs/transfer_id"
+    "transfer_handle": {
+      "$ref": "#/$defs/transfer_handle"
     },
     "blob_ref": {
       "$ref": "#/$defs/blob_ref"
@@ -124,7 +124,9 @@
             ]
           },
           "encryption": {
-            "required": ["key_commitment"],
+            "required": [
+              "key_commitment"
+            ],
             "properties": {
               "key_delivery": {
                 "properties": {
@@ -162,7 +164,11 @@
       "then": {
         "properties": {
           "encryption": {
-            "not": {"required": ["key_commitment"]},
+            "not": {
+              "required": [
+                "key_commitment"
+              ]
+            },
             "properties": {
               "key_delivery": {
                 "properties": {
@@ -196,12 +202,12 @@
       "type": "string",
       "pattern": "^[0-9a-f]{12}-[0-9a-f]{4}-[0-9a-f]{8}$"
     },
-    "transfer_id": {
+    "transfer_handle": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._~=-]{22,128}$"
     },
     "blob_ref": {
-      "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "media_type": {
       "$ref": "./blob-operations.schema.json#/$defs/media_type"
@@ -264,8 +270,7 @@
           "pattern": "^[A-Za-z0-9_-]{32}$"
         },
         "nonce_prefix": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{25}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_19_bytes"
         },
         "segment_bytes": {
           "type": "integer",
@@ -345,9 +350,8 @@
           "const": "account_data_wrapped_key"
         },
         "content_key": {
-          "$ref": "#/$defs/base64url",
-          "description": "Fresh per-transfer content key carried only inside encrypted account-data plaintext.",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
+          "description": "Fresh per-transfer content key carried only inside encrypted account-data plaintext."
         }
       },
       "additionalProperties": false
@@ -371,12 +375,12 @@
     "file_transfer_key_content": {
       "type": "object",
       "required": [
-        "transfer_id",
+        "transfer_handle",
         "key_envelope"
       ],
       "properties": {
-        "transfer_id": {
-          "$ref": "#/$defs/transfer_id"
+        "transfer_handle": {
+          "$ref": "#/$defs/transfer_handle"
         },
         "key_envelope": {
           "$ref": "#/$defs/key_envelope"

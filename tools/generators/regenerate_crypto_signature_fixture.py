@@ -143,6 +143,8 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.realm_snapshot_signature.v1", "ak.realm_authority_current_assertion_signature.v1",
         "ak.mls_join_keypackage_grant.v1", "ak.mls_leaf_allocation.v1",
         "ak.realm_authority_handoff_new_acceptance_signature.v1", "ak.realm_authority_handoff_old_signature.v1",
+        "ak.call.voluntary_join.v1", "ak.mls_roster_authority_manifest.v1",
+        "ak.endpoint_liveness_attestation.v1", "ak.realm.organization.statement.v1",
     }
     for entry in registry["domain_separations"]:
         domain = entry["domain"]
@@ -162,7 +164,7 @@ def regenerate(data: dict[str, Any]) -> None:
         if signing_key.public_key().public_bytes_raw().hex() != kat["public_key_hex"]:
             raise ValueError(f"unexpected test key for {domain}")
         message = preimage(entry["transcript_descriptor"], carrier, kat["context"])
-        kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=signing_key.sign(message).hex())
+        kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=signing_key.sign(message).hex(), reject=['bit_flip', 'domain_swap', 'wrong_key'] + ['missing:' + k for k in kat['context']])
         if domain in ("ak.recovery_policy_approval.signature.v1", "ak.device_revoke_approval.v1"):
             carrier["signature"] = b64u(bytes.fromhex(kat["signature_hex"]))
 

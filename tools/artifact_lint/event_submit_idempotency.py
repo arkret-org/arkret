@@ -33,7 +33,7 @@ def check_event_submit_idempotency(lint: Lint) -> None:
 
     operations = contract.get("operation_registry", {}).get("operations")
     for operation_id in sorted(OPERATIONS):
-        row = _find(operations, "operation_id", operation_id)
+        row = _find(operations, "operation", operation_id)
         if not isinstance(row, dict):
             _fail(lint, CONTRACT, f"{operation_id} row is missing")
             continue

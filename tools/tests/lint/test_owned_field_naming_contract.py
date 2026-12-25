@@ -63,7 +63,8 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
 
         validator = self.validator("service-operation-dtos.schema.json",
                                    "/$defs/EventAdmissionSubmission")
-        payload = {"actor_profile_id": "ak:actor_profile:" + "A" * 44,
+        payload = {"expected_commit_id": "ak:stream_commit:AQ" + "A" * 42,
+                   "actor_profile_id": "ak:actor_profile:" + "A" * 44,
                    "patch": {"display_name": "Updated"}}
         validator.validate({"event": event(payload, 1, "ak.actor_profile.update")})
         legacy = {"target_ref": payload["actor_profile_id"], "patch": payload["patch"]}
@@ -146,7 +147,7 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
     def test_signature_and_approver_thresholds_name_their_counted_subjects(self):
         cases = (
             ("authority-set-policy.schema.json", "/properties/authorization_rules/items",
-             {"rule_id": "device_quorum", "issuer_role": "identity_recovery",
+             {"rule_key": "device_quorum", "issuer_role": "identity_recovery",
               "allowed_actions": ["ak.device.reanchor"],
               "issuers": [{"verification_method": "did:key:z6Mkfixture#key"}],
               "min_signature_count": 1}, "min_signature_count", "threshold"),

@@ -104,7 +104,7 @@
           "maxItems": 100
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "account_data_container": {
       "type": "object",
@@ -612,9 +612,7 @@
                 "$ref": "string-profiles.schema.json#/$defs/display_text_256"
               },
               "avatar_blob_ref": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 2048
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
               }
             },
             "additionalProperties": false

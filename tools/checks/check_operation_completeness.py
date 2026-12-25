@@ -270,7 +270,7 @@ def build_report() -> dict[str, Any]:
     for op in operations:
         if not isinstance(op, dict):
             continue
-        operation_id = op.get("operation_id")
+        operation_id = op.get("operation")
         if not isinstance(operation_id, str) or not operation_id:
             continue
         op_facts = facts.get(operation_id)
@@ -285,7 +285,7 @@ def build_report() -> dict[str, Any]:
 
         rows.append(
             {
-                "operation_id": operation_id,
+                "operation": operation_id,
                 "surface_class": surface_class_by_op.get(operation_id),
                 "http": op.get("http"),
                 "success_shape_kind": op.get("success_shape_kind"),
@@ -297,7 +297,7 @@ def build_report() -> dict[str, Any]:
             }
         )
 
-    rows.sort(key=lambda r: r["operation_id"])
+    rows.sort(key=lambda r: r["operation"])
 
     class_counts: dict[str, int] = {}
     surface_class_counts: dict[str, dict[str, int]] = {}
@@ -346,7 +346,7 @@ def build_report() -> dict[str, Any]:
 
 def check() -> int:
     report = build_report()
-    missing = [row["operation_id"] for row in report["operations"]
+    missing = [row["operation"] for row in report["operations"]
                if row["completeness_class"] == "schema_missing"]
     for operation in missing:
         print(f"operation lacks an artifact schema: {operation}", file=sys.stderr)

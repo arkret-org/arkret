@@ -372,7 +372,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         self.assertIn('removed／terminated仅核§10.1', prose)
         self.assertIn('已有rekeyed终局的episode不得再首次签发retirement', prose)
         mapping = json.loads((root / 'spec/v1/artifacts/registry/operations-error-mapping.json').read_text(encoding='utf-8'))
-        selected = [row for row in mapping['operations'] if row['operation_id'] in {
+        selected = [row for row in mapping['operations'] if row['operation'] in {
             'ak.self.mls.recovery_scope.command.reconcile.v1', 'ak.peer.mls.recovery_scope.command.reconcile.v1'}]
         self.assertEqual(len(selected), 2)
         for row in selected:

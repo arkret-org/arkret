@@ -14,7 +14,7 @@
     {
       "case_id": "recording_retention_lock",
       "name": "recording_retention_lock",
-      "vector_id": "ak.vector.call_state.recording_retention_lock.v1",
+      "vector": "ak.vector.call_state.recording_retention_lock.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_recording_retention_lock_vector",
       "assertions": [
         "audit_locked blocks recording deletion regardless of retention_expires_at",
@@ -25,7 +25,7 @@
     {
       "case_id": "recording_result_artifact_shape",
       "name": "recording_result_artifact_shape",
-      "vector_id": "ak.vector.call_state.recording_result_artifact_shape.v1",
+      "vector": "ak.vector.call_state.recording_result_artifact_shape.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_recording_result_artifact_shape_vector",
       "assertions": [
         "ready recording_result carries ak.schema.call_recording_artifact.v1 metadata",
@@ -36,18 +36,18 @@
     {
       "case_id": "transcribe_lifecycle",
       "name": "transcribe_lifecycle",
-      "vector_id": "ak.vector.call_state.transcribe_lifecycle.v1",
+      "vector": "ak.vector.call_state.transcribe_lifecycle.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_transcribe_lifecycle_vector",
       "assertions": [
         "transcription requires ak.call.transcribe capability",
-        "transcript artifacts use ak.rtc-transcript-key-v1",
+        "transcript artifacts use ak.rtc.transcript_key.v1",
         "SFrame or recording exporter labels are rejected for transcripts"
       ]
     },
     {
       "case_id": "moderator_kick_ban",
       "name": "moderator_kick_ban",
-      "vector_id": "ak.vector.call_state.moderator_kick_ban.v1",
+      "vector": "ak.vector.call_state.moderator_kick_ban.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_moderator_kick_ban_vector",
       "assertions": [
         "moderation requires ak.call.moderate capability",
@@ -58,7 +58,7 @@
     {
       "case_id": "p2p_to_sfu_upgrade",
       "name": "p2p_to_sfu_upgrade",
-      "vector_id": "ak.vector.call_state.p2p_to_sfu_upgrade.v1",
+      "vector": "ak.vector.call_state.p2p_to_sfu_upgrade.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_p2p_to_sfu_upgrade_vector",
       "assertions": [
         "three active participants force p2p calls to sfu mode",

@@ -77,6 +77,10 @@ OPERATION_ID_RE = re.compile(r"^ak\.[a-z0-9_]+(?:\.[a-z0-9_]+)+\.v1$")
 # zh/sync/api-conventions.md §2.4: ak.<surface>.<domain...>.<kind>.<action>.
 OPERATION_KINDS = frozenset({"read", "stream", "resource", "command", "upload", "exchange"})
 
+OPERATION_BODY_CLASSES = frozenset(
+    {"non_streaming_json", "streaming_ndjson", "binary_stream"}
+)
+
 # HTTP method names describe transport, not protocol effect; get/delete stay legal
 # because they are the canonical resource-kind actions.
 FORBIDDEN_OPERATION_ACTIONS = frozenset({"post", "put", "patch"})
@@ -101,7 +105,7 @@ EVENT_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{44}$")
 
 SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 
-CONTENT_ADDRESSED_BLOB_PAYLOAD_RE = re.compile(r"^(?:sha256|blake3):[0-9a-f]{64}$")
+CONTENT_ADDRESSED_BLOB_PAYLOAD_RE = re.compile(r"^[A-Za-z0-9_-]{44}$")
 
 OPENAPI_OPERATION_ID_RE = re.compile(r"^\s*operationId:\s*([A-Za-z0-9_.-]+)\s*$", re.MULTILINE)
 
@@ -554,8 +558,8 @@ KIND_PAYLOAD_RENAME_EXEMPTIONS: dict[str, str] = {
 # object_patch). Adding a new dispatch that doesn't match the last-segment
 # rule MUST add the pair here, forcing reviewer awareness of the rename.
 SHARED_PAYLOAD_DISPATCH: set[tuple[str, str]] = {
-    ("ak.strand.archive", "object_lifecycle_payload"),
-    ("ak.strand.restore", "object_lifecycle_payload"),
+    ("ak.strand.archive", "strand_state_transition_payload"),
+    ("ak.strand.restore", "strand_state_transition_payload"),
     ("ak.strand.update", "strand_patch_payload"),
     ("ak.invite.accept", "invite_accept_payload"),
     ("ak.invite.cancel", "invite_cancel_payload"),
@@ -887,7 +891,7 @@ _SUPPLY_ROW_KEYS_REQUEST = frozenset(
         "exemption_id",
         "status",
         "kind",
-        "operation_id",
+        "operation",
         "json_path_prefix",
         "disposition",
         "rationale",
@@ -1286,11 +1290,9 @@ def check_event_ref_invariants_in_value(lint: Lint, path: Path, json_path: str, 
 
 
 def check_typed_id_token(lint: Lint, path: Path, json_path: str, token_kind: str, rest: str, known: dict[str, set[str]]) -> None:
-    if token_kind == "blob" and (rest.startswith("sha256:") or rest.startswith("blake3:")):
-        # id-kind-registry special form ak:blob:<digest-suite>:<digest>: every active
-        # suite of digest-suite-registry.json, not only sha256 (encoding.md section 4).
+    if token_kind == "blob":
         if not CONTENT_ADDRESSED_BLOB_PAYLOAD_RE.fullmatch(rest):
-            lint.fail(path, f"{json_path} has invalid ak:blob:<digest-suite> content-addressed reference")
+            lint.fail(path, f"{json_path} has invalid ak:blob:<44-char-base64url> content-addressed reference")
         return
     if token_kind in known["id_kinds"]:
         candidate = rest[:44] if token_kind in known.get("event_derived_id_kinds", set()) or token_kind in known.get("digest_token_id_kinds", set()) else rest[:36]
@@ -1771,7 +1773,7 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
             )
             continue
         if row_kind == "request_input":
-            if not isinstance(row.get("operation_id"), str) or not isinstance(
+            if not isinstance(row.get("operation"), str) or not isinstance(
                 row.get("json_path_prefix"), str
             ):
                 lint.fail(

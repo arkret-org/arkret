@@ -94,7 +94,7 @@ class ProseFieldTableLintTest(unittest.TestCase):
             },
         }
         operation = {
-            "operation_id": "ak.test.command.run.v1",
+            "operation": "ak.test.command.run.v1",
             "request_schema_ref": "schemas/operation.schema.json#/$defs/request",
             "response_schema_ref": "schemas/operation.schema.json#/$defs/response",
             "notes": "The request_id is stable and retired_member is returned.",
@@ -117,7 +117,7 @@ class ProseFieldTableLintTest(unittest.TestCase):
             },
         }
         operation = {
-            "operation_id": "ak.test.command.run.v1",
+            "operation": "ak.test.command.run.v1",
             "request_schema_ref": "schemas/operation.schema.json#",
             "notes": "The audit_record_id names a separately retained audit object.",
         }

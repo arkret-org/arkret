@@ -144,7 +144,7 @@
         {
           "variant_id": "forward_with_inline_material",
           "name": "forward_with_inline_material",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "client_inline_members": [
             "group_info",
@@ -161,7 +161,7 @@
         {
           "variant_id": "group_state_material_serves_the_carried_bytes",
           "name": "group_state_material_serves_the_carried_bytes",
-          "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
+          "operation": "ak.peer.mls.group_state_material.read.resolve.v1",
           "requester": "forwarding_station",
           "expected": {
             "decision": "accept",
@@ -173,7 +173,7 @@
         {
           "variant_id": "exact_replay_returns_the_original_commit",
           "name": "exact_replay_returns_the_original_commit",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "retry_of": "forward_with_inline_material",
           "expected": {
@@ -194,7 +194,7 @@
         {
           "variant_id": "inline_material_omitted",
           "name": "inline_material_omitted",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "client_inline_members": [],
           "expected": {
@@ -210,7 +210,7 @@
         {
           "variant_id": "refused_genesis_resubmitted_unchanged",
           "name": "refused_genesis_resubmitted_unchanged",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "retry_of": "inline_material_omitted",
           "client_inline_members": [],
@@ -227,7 +227,7 @@
         {
           "variant_id": "ratchet_tree_member_omitted",
           "name": "ratchet_tree_member_omitted",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "client_inline_members": [
             "group_info"
@@ -245,7 +245,7 @@
         {
           "variant_id": "inline_bytes_do_not_address_the_ref",
           "name": "inline_bytes_do_not_address_the_ref",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "client_inline_members": [
             "group_info",
@@ -265,7 +265,7 @@
         {
           "variant_id": "both_inline_members_valid",
           "name": "both_inline_members_valid",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "client_inline_members": [
             "group_info",
@@ -289,7 +289,7 @@
         {
           "variant_id": "genesis_without_material",
           "name": "genesis_without_material",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried": "none",
           "expected": {
@@ -305,7 +305,7 @@
         {
           "variant_id": "non_genesis_with_material",
           "name": "non_genesis_with_material",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.message.create",
           "carried": "genesis_material",
           "expected": {
@@ -321,7 +321,7 @@
         {
           "variant_id": "genesis_with_its_material",
           "name": "genesis_with_its_material",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried": "genesis_material",
           "expected": {
@@ -342,7 +342,7 @@
         {
           "variant_id": "members_swapped",
           "name": "members_swapped",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_mutation": "swap_members",
           "expected": {
@@ -358,7 +358,7 @@
         {
           "variant_id": "ratchet_tree_byte_flipped",
           "name": "ratchet_tree_byte_flipped",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_mutation": "ratchet_tree_last_byte_flipped",
           "expected": {
@@ -374,7 +374,7 @@
         {
           "variant_id": "refs_under_the_blake3_suite",
           "name": "refs_under_the_blake3_suite",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "blob_ref_suite": "blake3",
           "expected": {
@@ -412,7 +412,7 @@
         {
           "variant_id": "group_info_one_byte_over",
           "name": "group_info_one_byte_over",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_decoded_bytes": {
             "group_info": 4194305
@@ -430,7 +430,7 @@
         {
           "variant_id": "ratchet_tree_one_byte_over",
           "name": "ratchet_tree_one_byte_over",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_decoded_bytes": {
             "ratchet_tree": 4194305
@@ -448,7 +448,7 @@
         {
           "variant_id": "padded_member",
           "name": "padded_member",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_mutation": "pad_group_info",
           "expected": {
@@ -464,7 +464,7 @@
         {
           "variant_id": "both_members_at_bound_exceed_operation_budget",
           "name": "both_members_at_bound_exceed_operation_budget",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "carried_decoded_bytes": {
             "group_info": 4194304,
@@ -492,7 +492,7 @@
         {
           "variant_id": "addressed_bytes_are_not_a_group_info",
           "name": "addressed_bytes_are_not_a_group_info",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "group_state": "opaque_bytes",
           "expected": {
@@ -508,7 +508,7 @@
         {
           "variant_id": "addressed_epoch_zero_state",
           "name": "addressed_epoch_zero_state",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
           "group_state": "creator_epoch_zero",
           "expected": {
@@ -529,7 +529,7 @@
         {
           "variant_id": "member_exact_post_state",
           "name": "member_exact_post_state",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "member",
@@ -546,7 +546,7 @@
         {
           "variant_id": "member_none",
           "name": "member_none",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "member",
@@ -564,7 +564,7 @@
         {
           "variant_id": "new_member_commit_exact_post_state",
           "name": "new_member_commit_exact_post_state",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "new_member_commit",
@@ -581,7 +581,7 @@
         {
           "variant_id": "new_member_commit_none",
           "name": "new_member_commit_none",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "new_member_commit",
@@ -599,7 +599,7 @@
         {
           "variant_id": "base_epoch",
           "name": "base_epoch",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "base_epoch",
@@ -615,7 +615,7 @@
         {
           "variant_id": "wrong_post_transcript",
           "name": "wrong_post_transcript",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "wrong_post_transcript",
@@ -631,7 +631,7 @@
         {
           "variant_id": "wrong_post_tree",
           "name": "wrong_post_tree",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "wrong_post_tree",
@@ -647,7 +647,7 @@
         {
           "variant_id": "no_external_pub",
           "name": "no_external_pub",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "no_external_pub",
@@ -663,7 +663,7 @@
         {
           "variant_id": "bad_group_info_signature",
           "name": "bad_group_info_signature",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "bad_group_info_signature",
@@ -679,7 +679,7 @@
         {
           "variant_id": "different_content_address",
           "name": "different_content_address",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "different_content_address",

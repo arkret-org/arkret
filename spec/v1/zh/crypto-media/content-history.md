@@ -42,10 +42,10 @@ effective_scope、immutable genesis、epoch、group_state_event_id和cipher_suit
 结果核对；strategy及backup_strategy_event_id必须来自§1指定的同流原签声明。裸epoch、当前投影或同名其它群都不能替代。
 
 ```text
-R = MLS-Exporter("ak.epoch-content-root-v1", JCS(C_root), 32)
+R = MLS-Exporter("ak.content.epoch_root.v1", JCS(C_root), 32)
 root_ref = "sha256:" || hex(SHA256(UTF8("ak.content.root_ref.v1\n") || JCS(C_root) || R))
 C_item = {root_ref, purpose, encryption_profile, encryption_algorithm, producer, content_key_salt}
-K = ExpandWithLabel(R, "ak.content-v1", SHA256(JCS(C_item)), AEAD.Nk)
+K = ExpandWithLabel(R, "ak.content.key.v1", SHA256(JCS(C_item)), AEAD.Nk)
 key_commitment = "sha256:" || hex(SHA256(UTF8("ak.content.key_commitment.v1\n") || JCS(C_item) || K))
 ```
 
@@ -77,7 +77,7 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 ## 3. 备份与耐久覆盖
 
 不保管原始exporter_secret、secret tree、已消费消息key、旧leaf signer或可克隆endpoint状态。
-Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_id、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。个人 Sidecar 的 Agent 代存遵循 §3.3。
+Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_key、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。个人 Sidecar 的 Agent 代存遵循 §3.3。
 
 寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-management §7.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。本人只在核验获胜包后确认该收件人覆盖。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
 
@@ -333,7 +333,7 @@ Station 在查询、分页、重试和交付时均须核 accepted agent_control 
 
 ### 8.3 root索引及保管不可被普通删除旁路
 
-普通item公开索引精确为item_kind／secret_id；content_epoch_root另必带root_context／root_ref，
+普通item公开索引精确为item_kind／secret_key；content_epoch_root另必带root_context／root_ref，
 解封后按完整索引投影逐项核对，重复secret_id、额外／遗漏root、错context／root_ref都失败。
 完整envelope签名覆盖所有索引；保留既有AAD构造，根值及索引的正确性须再以root_ref／原签上下文核对。
 每个首次原生PUT已接纳的content_epoch_root必须有可用的充分recipient包，不以已有accepted PCR引用为条件。

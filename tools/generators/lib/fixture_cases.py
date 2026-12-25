@@ -36,7 +36,7 @@ def name_generated_cases(document):
         for index, row in enumerate(rows):
             if not isinstance(row, dict) or "case_id" in row:
                 continue
-            label = next(row[key] for key in ("name", "case", "field", "vector_id", "evidence_id")
+            label = next(row[key] for key in ("name", "case", "field", "vector", "evidence_id")
                          if isinstance(row.get(key), str))
             if "field" in row and isinstance(row.get("mutation"), str):
                 label += "_" + row["mutation"]

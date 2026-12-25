@@ -41,8 +41,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

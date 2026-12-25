@@ -725,9 +725,9 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
         return
 
     vectors = {
-        entry["vector_id"]: entry
+        entry["vector"]: entry
         for entry in vector_document.get("vectors", [])
-        if isinstance(entry, dict) and isinstance(entry.get("vector_id"), str)
+        if isinstance(entry, dict) and isinstance(entry.get("vector"), str)
     }
 
     rule = contract.get("vector_evidence_rule")

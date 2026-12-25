@@ -29,7 +29,7 @@
     },
     {
       "case_id": "tus_post_over_quota_rejected_at_first_hop_zero_body",
-      "operation_id": "ak.self.blob.command.upload.v1",
+      "operation": "ak.self.blob.command.upload.v1",
       "upload_length": 52428800,
       "remaining_quota_bytes": 10485760,
       "expected": {

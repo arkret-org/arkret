@@ -20,14 +20,14 @@ from nacl.exceptions import CryptoError
 from tools.generators.lib.content_history import expand, jcs
 
 ALGORITHM = "mls_exporter_aead_xchacha20poly1305_stream"
-LABEL = "ak.rtc-recording-key-v1"
-TRANSCRIPT_LABEL = "ak.rtc-transcript-key-v1"
+LABEL = "ak.rtc.recording_key.v1"
+TRANSCRIPT_LABEL = "ak.rtc.transcript_key.v1"
 MIN_SEGMENT_BYTES = 1024
 MAX_SEGMENT_BYTES = 8 * 1024 * 1024
 MAX_SEGMENTS = 1 << 20
 TAG_BYTES = 16
 CONTEXT_FIELDS = {
-    "scope_ref", "call_id", "focus_id", "recording_id", "media_service_id",
+    "scope_ref", "call_id", "focus_handle", "recording_id", "media_service_id",
     "recording_start_event_id",
 }
 ENCRYPTION_FIELDS = {
@@ -124,7 +124,7 @@ def header(artifact, start, source, *, sealing=False):
     elif producer["kind"] == "media_service":
         if set(context) != (CONTEXT_FIELDS - {"recording_start_event_id"}) | {start_field}:
             raise ValueError("closed service Context")
-        if context["media_service_id"] != producer["service_id"] or context["focus_id"] != source["focus_id"]:
+        if context["media_service_id"] != producer["service_id"] or context["focus_handle"] != source["focus_handle"]:
             raise ValueError("recording service Context")
     else:
         raise ValueError("capture producer")
@@ -206,7 +206,7 @@ def seal(plaintext, artifact, start, source):
         aads.append(b64u(aad))
         nonces.append(b64u(nonce))
     ciphertext = b"".join(chunks)
-    artifact["blob_ref"] = "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest()
+    artifact["blob_ref"] = "ak:blob:" + base64.urlsafe_b64encode(b"\x01" + hashlib.sha256(ciphertext).digest()).rstrip(b"=").decode("ascii")
     commitment = key_commitment("call." + start["payload"]["capture_kind"], encryption["context"], key)
     artifact["encryption"] = {k: v for k, v in encryption.items() if k not in {"nonce_prefix", "segment_bytes"}}
     artifact["encryption"].update(key_commitment=commitment, nonce_prefix=encryption["nonce_prefix"],
@@ -222,7 +222,7 @@ def open_recording(ciphertext, artifact, start, source, *, segment_key=None):
         raise ValueError("actual ciphertext length")
     # This registered byte KAT explicitly selects the active SHA-256 Blob suite.
     # Other active Blob suites remain owned by the general Blob implementation.
-    if artifact["blob_ref"] != "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest():
+    if artifact["blob_ref"] != "ak:blob:" + base64.urlsafe_b64encode(b"\x01" + hashlib.sha256(ciphertext).digest()).rstrip(b"=").decode("ascii"):
         raise ValueError("ciphertext Blob commitment")
     key = segment_key if segment_key is not None else recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
     if encryption["key_commitment"] != key_commitment("call." + start["payload"]["capture_kind"], encryption["context"], key):
@@ -284,7 +284,7 @@ def run_codec_case(kat, name):
         else: raise ValueError("unregistered recording codec case")
         if suffix in ("tag_changed_digest_updated", "truncate_updated_length_and_digest", "append_updated_length_and_digest", "segment_reordered"):
             artifact["size_bytes"] = len(ciphertext)
-            artifact["blob_ref"] = "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest()
+            artifact["blob_ref"] = "ak:blob:" + base64.urlsafe_b64encode(b"\x01" + hashlib.sha256(ciphertext).digest()).rstrip(b"=").decode("ascii")
     plaintext = open_recording(ciphertext, artifact, start, source)
     if plaintext != unb64u(vector["plaintext"]):
         raise ValueError("recording plaintext bytes")

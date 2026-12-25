@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-OBJECTS = ("Realm", "Space", "Strand", "Message", "Relation", "Policy", "Blob meta",
+OBJECTS = ("Realm", "Space", "Strand", "Message", "Relation", "Policy",
            "Capability Grant", "Invite", "Read Cursor", "Notification", "Actor Profile", "Sidecar")
 FIELDS = {"Universal": ("id", "schema", "realm_id"), "Authorship": ("created_by", "created_at",
           "updated_by", "updated_at"), "Lifecycle": ("state", "state_changed_at"),

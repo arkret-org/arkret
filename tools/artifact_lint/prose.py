@@ -801,9 +801,9 @@ def check_naming_predicates(lint: Lint) -> None:
         "claim_kind",
         "event_kind",
         "kind",
-        "operation_id",
-        "profile_id",
-        "schema_id",
+        "operation",
+        "profile",
+        "schema",
         "type",
     }
 
@@ -1095,14 +1095,14 @@ def check_join_policy_gate_id_uniqueness(lint: Lint) -> None:
                 return
             # heuristic: items must look like join_policy gates (have gate_id+kind)
             looks_like_join_policy = all(
-                isinstance(g, dict) and "gate_id" in g and "kind" in g
+                isinstance(g, dict) and "gate_key" in g and "kind" in g
                 for g in gates
             )
             if not looks_like_join_policy:
                 return
             seen: set[str] = set()
             for g in gates:
-                gid = g.get("gate_id")
+                gid = g.get("gate_key")
                 if not isinstance(gid, str):
                     continue
                 if gid in seen:
@@ -1333,7 +1333,7 @@ def check_event_log_operations_carry_a_signed_event(lint: Lint) -> None:
         effect = operation.get("durable_effect")
         if not authors_event(effect):
             continue
-        operation_id = operation.get("operation_id")
+        operation_id = operation.get("operation")
         if not isinstance(operation_id, str):
             continue
         request_ref = operation.get("request_schema_ref")
@@ -1566,7 +1566,7 @@ def check_markdown_json_value(lint: Lint, path: Path, json_path: str, value: Any
         if key == "event_kind" and value.startswith("ak.") and value not in known["event_kinds"]:
             lint.fail(path, f"{json_path} markdown JSON references unregistered Event.kind: {value}")
 
-        if key in {"operation_id", "mapped_operation_id"} and value.startswith("ak."):
+        if key in {"operation", "mapped_operation"} and value.startswith("ak."):
             if value not in known["operation_ids"]:
                 lint.fail(path, f"{json_path} markdown JSON references unregistered operation_id: {value}")
         if key == "operationId" and value.startswith("ak."):

@@ -73,7 +73,7 @@
       "resource_scope_source": "authoritative_target_resource_not_request_metadata"
     },
     "blob_upload_binding": {
-      "operation_id": "ak.self.blob.command.upload.v1",
+      "operation": "ak.self.blob.command.upload.v1",
       "creation_target": "signed_metadata_effective_scope",
       "target_validation": "accepted_realm_matching_body_owning_realm",
       "current_gates": [
@@ -109,7 +109,7 @@
     },
     "operation_scope_rules": [
       {
-        "operation_id": "ak.self.blob.command.presign.v1",
+        "operation": "ak.self.blob.command.presign.v1",
         "mode": "all_actions",
         "actions": [
           "ak.self.blob.command.presign.v1",
@@ -117,7 +117,7 @@
         ]
       },
       {
-        "operation_id": "ak.self.blob.resource.get.v1",
+        "operation": "ak.self.blob.resource.get.v1",
         "mode": "all_actions",
         "actions": [
           "ak.self.blob.resource.get.v1",
@@ -125,7 +125,7 @@
         ]
       },
       {
-        "operation_id": "ak.self.blob.resource.head.v1",
+        "operation": "ak.self.blob.resource.head.v1",
         "mode": "all_actions",
         "actions": [
           "ak.self.blob.resource.head.v1",
@@ -133,134 +133,134 @@
         ]
       },
       {
-        "operation_id": "ak.self.blob.command.upload.v1",
+        "operation": "ak.self.blob.command.upload.v1",
         "mode": "all_actions",
         "actions": [
           "ak.self.blob.command.upload.v1"
         ]
       },
       {
-        "operation_id": "ak.self.device_messages.command.ack.v1",
+        "operation": "ak.self.device_messages.command.ack.v1",
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_exact_previously_delivered_items_ack"
       },
       {
-        "operation_id": "ak.self.device_messages.read.list.v1",
+        "operation": "ak.self.device_messages.read.list.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.keys.keypackages.command.claim.v1",
+        "operation": "ak.self.keys.keypackages.command.claim.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+        "operation": "ak.self.keys.keypackages.command.consume.v1",
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_exact_durable_welcome_receipt_consume"
       },
       {
-        "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+        "operation": "ak.self.keys.keypackages.command.revoke.v1",
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_exact_keypackage_revoke"
       },
       {
-        "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+        "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+        "operation": "ak.self.keys.keypackages.command.upload.v1",
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_scope_bound_keypackage_upload"
       },
       {
-        "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
+        "operation": "ak.self.mls.group_state_material.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.mls.removal_target.read.resolve.v1",
+        "operation": "ak.self.mls.removal_target.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
+        "operation": "ak.self.mls.roster_authority.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.signer_keys.read.resolve.v1",
+        "operation": "ak.self.signer_keys.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.current_state.read.exact.v1",
+        "operation": "ak.self.current_state.read.exact.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.committed_event.resource.get.v1",
+        "operation": "ak.self.committed_event.resource.get.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.committed_event.read.scan.v1",
+        "operation": "ak.self.committed_event.read.scan.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.committed_event.stream.subscribe.v1",
+        "operation": "ak.self.committed_event.stream.subscribe.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
+        "operation": "ak.self.realm_state_snapshot.resource.get.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
+        "operation": "ak.self.realm_state_snapshot.head.read.resolve.v1",
         "mode": "all_actions",
         "actions": [
           "ak.event.read"
         ]
       },
       {
-        "operation_id": "ak.self.events.command.submit.v1",
+        "operation": "ak.self.events.command.submit.v1",
         "mode": "submitted_business_actions",
         "actions": []
       },
       {
-        "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
+        "operation": "ak.self.keys.keypackage_disposal.read.resolve.v1",
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_exact_keypackage_disposal"
@@ -304,7 +304,7 @@
   "realm_actor_material": {
     "normative_source": "zh/extensions/realm-actors.md",
     "schema_ref": "schemas/realm-actor-material.schema.json",
-    "operation_id": "ak.self.realm_actor.material.read.resolve.v1",
+    "operation": "ak.self.realm_actor.material.read.resolve.v1",
     "current_lifetime_ms_max": 60000,
     "canonical_bytes_max": 4194304,
     "selector_count_max": 1,
@@ -345,7 +345,7 @@
     "unique_mapping_key": [
       "realm_id",
       "protocol",
-      "instance_id",
+      "external_instance_id",
       "external_user_id"
     ],
     "atomic_effects": [

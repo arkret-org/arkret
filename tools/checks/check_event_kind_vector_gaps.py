@@ -85,10 +85,10 @@ def _active_vector_ids(vector_registry: Any) -> set[str]:
     if not isinstance(rows, list):
         return set()
     return {
-        row["vector_id"]
+        row["vector"]
         for row in rows
         if isinstance(row, dict)
-        and isinstance(row.get("vector_id"), str)
+        and isinstance(row.get("vector"), str)
         and row.get("status", "active") == "active"
     }
 

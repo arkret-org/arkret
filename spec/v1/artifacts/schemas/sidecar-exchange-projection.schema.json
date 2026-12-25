@@ -8,7 +8,7 @@
     "schema",
     "realm_id",
     "controller_account_id",
-    "exchange_id",
+    "exchange_handle",
     "source_hlc",
     "client_order_key",
     "addressed_agent_ids",
@@ -31,8 +31,8 @@
     "controller_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
-    "exchange_id": {
-      "$ref": "#/$defs/exchange_id"
+    "exchange_handle": {
+      "$ref": "#/$defs/exchange_handle"
     },
     "source_track_ref": {
       "$ref": "#/$defs/source_track_ref"
@@ -231,7 +231,7 @@
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
-    "exchange_id": {
+    "exchange_handle": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._~=-]{22,128}$",
       "description": "Opaque controller-private idempotency identity; it is not a Sidecar locator and MUST NOT be copied into shared events."

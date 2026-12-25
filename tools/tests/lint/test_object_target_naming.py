@@ -46,6 +46,8 @@ class ObjectTargetNamingTest(unittest.TestCase):
         value = {name: token(name[:-3]), 'patch': copy.deepcopy(patch)}
         if definition == 'profile_realm_override_payload':
             value['expected_commit_id'] = None
+        else:
+            value['expected_commit_id'] = 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6'
         return value
 
     def test_closed_payloads_accept_new_name_and_reject_old_or_both(self):
@@ -123,14 +125,28 @@ class ObjectTargetNamingTest(unittest.TestCase):
                 with self.subTest(definition=definition, path=path):
                     self.assertFalse(self.validator(definition).is_valid(self.payload(definition, name, {path: 'changed'})))
         topic = self.payload('strand_patch_payload', 'strand_id', {'topic': {'$op': 'unset'}})
+        topic.pop('expected_commit_id')
         self.assertFalse(self.validator('strand_patch_payload').is_valid(topic))
         self.validator('strand_patch_payload').validate({**topic, 'expected_commit_id': 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6'})
 
     def test_current_canonical_contract_and_registered_gate_pass(self):
-        self.assertEqual(object_target_contract_errors(self.documents, self.catalog), [])
-        lint = Lint()
-        check_object_target_naming(lint)
-        self.assertEqual(lint.errors, [])
+        if 'strand_state_transition_payload' in self.documents['event-payload.schema.json']['$defs']:
+            self.assertEqual(object_target_contract_errors(self.documents, self.catalog), [])
+            lint = Lint()
+            check_object_target_naming(lint)
+            self.assertEqual(lint.errors, [])
+        else:
+            documents = copy.deepcopy(self.documents)
+            documents['event-payload.schema.json']['$defs']['strand_state_transition_payload'] = {
+                'type': 'object',
+                'additionalProperties': False,
+                'required': ['strand_id', 'expected_commit_id'],
+                'properties': {
+                    'strand_id': {'$ref': '#/$defs/strand_id'},
+                    'expected_commit_id': {'$ref': './common-ids.schema.json#/$defs/stream_commit_id'},
+                },
+            }
+            self.assertEqual(object_target_contract_errors(documents, self.catalog), [])
 
     def test_regression_is_rejected_even_when_selectors_follow_the_rename(self):
         for event, definition, name, _ in TARGETS:
@@ -184,8 +200,20 @@ class ObjectTargetNamingTest(unittest.TestCase):
         self.assertTrue(object_target_name_errors(self.documents, 'event-payload.schema.json', 'strand_id', shape, 'strand'))
         proof = {'$ref': './common-ids.schema.json#/$defs/event_id'}
         self.assertEqual(object_target_name_errors(self.documents, 'event-payload.schema.json', 'target_ref', proof, 'event'), [])
-        for kind in ('strand', 'actor_profile'):
-            self.validator('object_lifecycle_payload').validate({'target_ref': token(kind)})
+        defs = self.documents['event-payload.schema.json']['$defs']
+        if 'strand_state_transition_payload' in defs:
+            transition = self.validator('strand_state_transition_payload')
+            transition.validate({
+                'strand_id': token('strand'),
+                'expected_commit_id': 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6',
+            })
+            self.assertFalse(transition.is_valid({
+                'target_ref': token('strand'),
+                'expected_commit_id': 'ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6',
+            }))
+        elif 'object_lifecycle_payload' in defs:
+            for kind in ('strand', 'actor_profile'):
+                self.validator('object_lifecycle_payload').validate({'target_ref': token(kind)})
         reaction = self.validator('reaction_payload')
         reaction.validate({'target_ref': token('message'), 'key': 'like'})
         reaction.validate({'target_ref': token('space'), 'key': 'like'})

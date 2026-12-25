@@ -103,7 +103,7 @@ def attachment_receive_vector(coordinate, root, body_context, outer, signer, gra
                   "purpose": "blob-attachment", "aead_profile": coordinate["cipher_suite"]}
         associated = jcs(header)
         ciphertext = AESGCM(key).encrypt(bytes(12), plain, associated)
-        descriptor["blob_ref"] = "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest()
+        descriptor["blob_ref"] = "ak:blob:" + b64(b"\x01" + hashlib.sha256(ciphertext).digest())
         descriptors.append(descriptor)
         objects.append({"context": context, "key_hex": key.hex(), "plaintext_hex": plain.hex(),
                         "aad_hex": associated.hex(), "ciphertext_base64url": b64(ciphertext)})
@@ -209,7 +209,7 @@ def build():
         sealed = hpke_seal(ephemeral, recipient_public, info, selected_key)
         grant["entries"].append({"selector": selector, "sealed_key_base64url": b64(sealed)})
         hpke_cases.append({"ephemeral_private_hex": ephemeral.hex(), "info_hex": info.hex(), "plaintext_hex": selected_key.hex(), "sealed_hex": sealed.hex()})
-    root_item = {"item_kind": "content_epoch_root", "secret_id": "root_12", "root_context": coordinate,
+    root_item = {"item_kind": "content_epoch_root", "secret_key": "root_12", "root_context": coordinate,
                  "root_ref": context["root_ref"], "root_base64url": b64(root)}
     backup = {"backup_id": "ak:backup:019a0000-0000-7000-8000-000000000001", "actor_id": actor,
               "backup_version": "kb_content_roots", "series_id": "ak:backup_series:019a0000-0000-7000-8000-000000000001",
@@ -259,7 +259,7 @@ def build():
     empty_inventory = {"replacement": replacement,
                        "pcr_cut": preparation_cut, "entries": []}
     pending = {"state": "pending", "replacement": replacement, "pcr_cut": preparation_cut}
-    prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:sha256:" + hashlib.sha256(jcs(empty_inventory)).hexdigest()}
+    prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + hashlib.sha256(jcs(empty_inventory)).digest())}
     result = {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.crypto.content_history.v1"}, "generated_by": "generate_content_history_fixture",
             "description": "RFC9420 exporter/ExpandWithLabel, original-byte Ed25519 and AES-GCM KAT. Signature is the explicitly stated primitive transcript, not an accepted Arkret Event or native authority proof. No product or storage durability claim.",
             "covers_vectors": [VECTOR], "event_kinds_covered": ["ak.mls.history_grant", "ak.mls.history_request", "ak.mls.history_recovery"],
@@ -269,7 +269,7 @@ def build():
                                                "qualification": "Serialization-only coordinates; no native unit, empty-census completeness, Blob durability or current-holder authority is claimed."},
             "recovery_checkpoint": {"state": "ready", "pcr_cut": grant["history_cut"],
                                     "restored_event_count": 1, "replacement": grant["recipient"],
-                                    "inventory_blob_ref": "ak:blob:sha256:" + "2" * 64, "cleanup_blob_ref": "ak:blob:sha256:" + "3" * 64},
+                                    "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("2" * 64)), "cleanup_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("3" * 64))},
             "hpke_grant": {"mnemonic": mnemonic, "recipient_private_hex": recipient_secret.hex(), "grant": grant, "entries": hpke_cases},
             "public_recovery_wire": json.loads((ROOT / "tools/data/registries/content-history-public-wire.json").read_text(encoding="utf-8")),
             "external_recovery_binding": external_binding,
@@ -295,7 +295,7 @@ def build():
                                 "info_hex": deposit_info.hex(), "aad_hex": deposit_aad.hex(),
                                 "message_root_refs": [item["root_ref"]]},
             "root_backup": {"envelope": backup, "plaintext": bag, "info_hex": backup_info.hex(), "aad_hex": backup_aad.hex(), "signing_hex": backup_signature_transcript.hex()},
-            "security_evidence": [{"clause_id": "AK-NC-011", "vector_id": VECTOR, "decision_points": [
+            "security_evidence": [{"clause_id": "AK-NC-011", "vector": VECTOR, "decision_points": [
                 {"id": "registered_scheme_and_original_crypto_binding", "requirement": "Unknown construction or changed original metadata/ciphertext fails closed; reconstructed domain-separated keys cannot decrypt across endpoint, purpose, epoch or strategy basis.", "evidence": ["/kat/envelope", "/kat/aad_hex", "/kat/key_hex", "/kat/signature_base64url"]}
             ]}],
             "local_message_authoring": {

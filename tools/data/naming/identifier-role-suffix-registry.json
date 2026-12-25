@@ -920,7 +920,6 @@
       "service-operation-dtos.schema.json#/$defs/SessionGrantScope/properties/controller_principal_id"
     ],
     "created_by": [
-      "blob.schema.json#/properties/created_by",
       "current-state.schema.json#/$defs/policy_state_value/properties/created_by",
       "current-state.schema.json#/$defs/relation_state_value/properties/created_by",
       "current-state.schema.json#/$defs/space_state_value/properties/created_by",
@@ -1160,7 +1159,6 @@
     ],
     "updated_by": [
       "actor-profile.schema.json#/properties/updated_by",
-      "blob.schema.json#/properties/updated_by",
       "capability-grant.schema.json#/properties/updated_by",
       "current-state.schema.json#/$defs/actor_profile_state_value/properties/updated_by",
       "current-state.schema.json#/$defs/capability_grant_state_value/properties/updated_by",

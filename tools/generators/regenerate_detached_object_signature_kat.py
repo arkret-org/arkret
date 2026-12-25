@@ -198,7 +198,7 @@ def owner_transfer_source_resolution(alternate=False):
 def owner_transfer_source_attestation(source, intent, attested_at="2026-09-20T00:00:00.000Z", expires_at="2026-09-20T00:00:30.000Z"):
     vm = "did:web:successor-station.example#assertion-1"
     unsigned = {
-        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + hashlib.sha256(source["device_id"].encode()).hexdigest(),
+        "endpoint_bundle_ref": "ak:endpoint_bundle:" + b64u(b"\x01" + hashlib.sha256(source["device_id"].encode()).digest()),
         "device_authorize_event_id": source["authorization_event_id"],
         "attested_at": attested_at,
         "expires_at": expires_at,
@@ -223,7 +223,7 @@ def owner_transfer_transport(event, source):
     origin_wrapper={"endpoint_liveness_attestation":copy.deepcopy(attestation),"service_resolution":owner_transfer_source_resolution()}
     wrapper={"endpoint_liveness_attestation":attestation,"service_resolution":owner_transfer_source_resolution(True)}
     fresh={"endpoint_liveness_attestation":owner_transfer_source_attestation(source,intent,"2026-09-20T00:00:01.000Z","2026-09-20T00:00:31.000Z"),"service_resolution":owner_transfer_source_resolution(True)}
-    ref=lambda value:'ak:signer_evidence:sha256:'+hashlib.sha256(jcs(value)).hexdigest()
+    ref=lambda value:'ak:signer_evidence:'+b64u(b'\x01'+hashlib.sha256(jcs(value)).digest())
     query={"request_id":"ak:request:0199cccc-cccc-7ccc-8ccc-cccccccccccc","requester_account_id":copy.deepcopy(event['actor_id']['account_id']),
         "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['scope_ref']['realm_id']},
         "device_key_selectors":[{"account_id":copy.deepcopy(source['actor_id']['account_id']),"device_ids":[source['device_id']]}],
@@ -578,11 +578,11 @@ def build_fixture() -> dict:
         },
 
 
-        "vector_id": "ak.vector.detached_object_signature_transcripts.v1",
+        "vector": "ak.vector.detached_object_signature_transcripts.v1",
         "covers_vectors": ["ak.vector.detached_object_signature_transcripts.v1"],
         "security_evidence": [
             {
-                "vector_id": "ak.vector.detached_object_signature_transcripts.v1",
+                "vector": "ak.vector.detached_object_signature_transcripts.v1",
                 "clause_id": "AK-NC-062",
                 "decision_points": [
                     {

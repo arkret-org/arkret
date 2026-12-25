@@ -116,7 +116,7 @@ class AppletManagementSourceTests(unittest.TestCase):
     def test_applet_provision_approval_uses_the_registered_event_carrier(self):
         registry = json.loads((ART / 'registry/capability-action-registry.json').read_text(encoding='utf-8'))
         eligibility = registry['approval_requirement_eligibility']
-        operations = {row['operation_id'] for row in eligibility['carriers'] if 'operation' in row['allowed_target_kinds']}
+        operations = {row['operation'] for row in eligibility['carriers'] if 'operation' in row['allowed_target_kinds']}
         self.assertEqual(operations, {'ak.self.events.command.submit.v1', 'ak.self.applet.configuration.command.submit.v1'})
         operation_schema = self.schema('schemas/approval-signature.schema.json#/$defs/approval_signature_input/allOf/0/then/properties/operation')
         for operation in operations:

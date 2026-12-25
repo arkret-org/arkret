@@ -18,7 +18,7 @@ class HttpReadContractsTest(unittest.TestCase):
         cls.conventions = (V1 / "zh/sync/api-conventions.md").read_text(encoding="utf-8")
         cls.paths = core.parse_yaml_file(ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")["paths"]
         cls.registry = core.parse_json_file(ARTIFACTS / "registry/contract-registry.json")["operation_registry"]
-        cls.operations = {row["operation_id"]: row for row in cls.registry["operations"]}
+        cls.operations = {row["operation"]: row for row in cls.registry["operations"]}
 
     def test_success_shapes_use_the_catalog_and_selected_http_response(self):
         self.assertIn("operation_registry.success_shape_kind_definitions", self.conventions)

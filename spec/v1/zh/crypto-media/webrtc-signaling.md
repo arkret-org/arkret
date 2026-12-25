@@ -444,7 +444,7 @@ Candidate payload:
 | mute_state | audio_muted、video_muted、by、target_actor_id?、target_endpoint?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
 | media_state | screen?；screen 是 enabled、source_id?、audio_enabled? |
 | speaking | speaking、audio_level?（0 到 1） |
-| focus_join / focus_leave | focus_id，采用已登记媒体 focus handle |
+| focus_join / focus_leave | focus_handle，采用已登记媒体 focus handle |
 | moderation | 保持 §3a 已登记的 action、目标与 reason 条件 |
 | error | code、message?（1–256 字符，不携私有后端细节） |
 

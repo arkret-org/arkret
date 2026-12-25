@@ -45,10 +45,10 @@ class PushTargetBoundaryTest(unittest.TestCase):
                          {"event", "platform", "app_id", "visible_notification_opted_in"})
 
         def digest(body):
-            envelope = {"body": body, "operation_id": "ak.edge.push.device_registration.command.register.v1"}
+            envelope = {"body": body, "operation": "ak.edge.push.device_registration.command.register.v1"}
             return hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
-        expected = "25334344d097a402359faa0aa99078e5e510cd9db53609efdc2fd9bcd0fa3b46"
+        expected = "b9a168f5d9e5ebf8545e42c1c3630abd80e0beef181fa1a3797b9cbff7157739"
         self.assertEqual(digest(intent), expected)
         for mutation in [{"push_key": "new-token"}, {"visible_notification_opted_in": False},
                          {"display_name": "phone"}, {"device_id": "ak:device:01904100-0000-7000-8000-000000000001"}]:
@@ -67,7 +67,7 @@ class PushTargetBoundaryTest(unittest.TestCase):
                 elif mutation == "bare_principal":
                     row["context"]["account_id"] = row["context"]["account_id"]["principal_id"]
                 elif mutation == "omit_route":
-                    del row["context"]["push_route_id"]
+                    del row["context"]["push_route"]
                 elif mutation == "add_realm":
                     row["context"]["realm_id"] = "realm"
                 elif mutation == "short_tag":

@@ -41,7 +41,7 @@
     {
       "case_id": "issuer_authority_bound",
       "name": "issuer_authority_bound",
-      "vector_id": "ak.vector.capability.issuer_authority_bound.v1",
+      "vector": "ak.vector.capability.issuer_authority_bound.v1",
       "variants": [
         "action_outside_effective_authority",
         "resource_outside_effective_authority",
@@ -87,7 +87,7 @@
     {
       "case_id": "effective_validity_window",
       "name": "effective_validity_window",
-      "vector_id": "ak.vector.capability.validity_window.v1",
+      "vector": "ak.vector.capability.validity_window.v1",
       "variants": [
         "not_before_equal_expires_at",
         "not_before_after_expires_at",
@@ -131,7 +131,7 @@
     {
       "case_id": "authority_lifetime",
       "name": "authority_lifetime",
-      "vector_id": "ak.vector.capability.authority_lifetime.v1",
+      "vector": "ak.vector.capability.authority_lifetime.v1",
       "variants": [
         "root_new_approval_after_original_window",
         "finite_parent_not_extended",
@@ -202,7 +202,7 @@
     {
       "case_id": "authority_order_depth",
       "name": "authority_order_depth",
-      "vector_id": "ak.vector.capability.authority_order_depth.v1",
+      "vector": "ak.vector.capability.authority_order_depth.v1",
       "variants": [
         "accepted_parent_before_child",
         "forward_reference_rejected",
@@ -266,7 +266,7 @@
     {
       "case_id": "moderation_dependency_derived",
       "name": "moderation_dependency_derived",
-      "vector_id": "ak.vector.capability.moderation_dependency.v1",
+      "vector": "ak.vector.capability.moderation_dependency.v1",
       "variants": [
         "moderation_action_without_hint",
         "registered_semantic_dependency",
@@ -298,7 +298,7 @@
     {
       "case_id": "freshness_risk_matrix",
       "name": "freshness_risk_matrix",
-      "vector_id": "ak.vector.capability.freshness_risk_matrix.v1",
+      "vector": "ak.vector.capability.freshness_risk_matrix.v1",
       "matrix": [
         {
           "risk": "high",
@@ -329,7 +329,7 @@
     {
       "case_id": "global_decision_merge",
       "name": "global_decision_merge",
-      "vector_id": "ak.vector.capability.global_decision_merge.v1",
+      "vector": "ak.vector.capability.global_decision_merge.v1",
       "matched_grant_decisions": [
         "allow",
         "deny",
@@ -348,7 +348,7 @@
     {
       "case_id": "explicit_delivery_ack",
       "name": "explicit_delivery_ack",
-      "vector_id": "ak.vector.sync.delivery_ack.v1",
+      "vector": "ak.vector.sync.delivery_ack.v1",
       "variants": [
         "opaque_token_round_trip",
         "partial_page_selection",
@@ -466,7 +466,7 @@
     {
       "case_id": "cursor_binding",
       "name": "cursor_binding",
-      "vector_id": "ak.vector.sync.cursor_binding.v1",
+      "vector": "ak.vector.sync.cursor_binding.v1",
       "variants": [
         "canonical_filter_digest",
         "query_scope_digest",
@@ -518,7 +518,7 @@
     {
       "case_id": "limited_timeline_state_at_window_start",
       "name": "limited_timeline_state_at_window_start",
-      "vector_id": "ak.vector.sync.state_at_window_start.v1",
+      "vector": "ak.vector.sync.state_at_window_start.v1",
       "basis": "confirmed StreamCommit prefix of the same stream up to the position preceding the window start",
       "variants": [
         "deterministic_join",
@@ -548,7 +548,7 @@
     {
       "case_id": "protocol_window_and_wire_limits",
       "name": "protocol_window_and_wire_limits",
-      "vector_id": "ak.vector.scalability.protocol_window_limits.v1",
+      "vector": "ak.vector.scalability.protocol_window_limits.v1",
       "limit_cases": [
         {
           "field": "invite_locator.ttl_ms",
@@ -654,7 +654,7 @@
     {
       "case_id": "request_idempotency",
       "name": "request_idempotency",
-      "vector_id": "ak.vector.api.request_idempotency.v1",
+      "vector": "ak.vector.api.request_idempotency.v1",
       "variants": [
         "same_key_same_body",
         "same_key_different_body",
@@ -721,7 +721,7 @@
     {
       "case_id": "retry_after",
       "name": "retry_after",
-      "vector_id": "ak.vector.sdk.retry_after.v1",
+      "vector": "ak.vector.sdk.retry_after.v1",
       "clock": "2026-09-19T08:00:00.000Z",
       "jitter_rule": "add the injected 0..20 percent sample to local_backoff_delay only",
       "cases": [
@@ -1002,7 +1002,7 @@
     {
       "case_id": "dnd_schedule_boundary_validation",
       "name": "dnd_schedule_boundary_validation",
-      "vector_id": "ak.vector.dnd.schedule_boundary_validation.v1",
+      "vector": "ak.vector.dnd.schedule_boundary_validation.v1",
       "value_schema_id": "ak.schema.dnd_schedule.v1",
       "variants": [
         "ordinary_half_open_start_inclusive_end_exclusive",
@@ -1116,7 +1116,7 @@
     {
       "case_id": "pagination_has_more",
       "name": "pagination_has_more",
-      "vector_id": "ak.vector.sdk.pagination_has_more.v1",
+      "vector": "ak.vector.sdk.pagination_has_more.v1",
       "covers_decision_points": [
         "AK-SDK-021/pagination_continues_solely_from_has_more"
       ],
@@ -1156,7 +1156,7 @@
     {
       "case_id": "confusable_check",
       "name": "confusable_check",
-      "vector_id": "ak.vector.encoding.confusable_check.v1",
+      "vector": "ak.vector.encoding.confusable_check.v1",
       "covers_decision_points": [
         "AK-SDK-022/the_canonical_confusable_check_is_callable_from_the_public_api"
       ],
@@ -1233,7 +1233,7 @@
     {
       "case_id": "contact_petname_binding",
       "name": "contact_petname_binding",
-      "vector_id": "ak.vector.account_data.contact_petname_binding.v1",
+      "vector": "ak.vector.account_data.contact_petname_binding.v1",
       "account_data_namespace_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "peer_principal_id": "ak:did_core:web:alice.example",
       "canonical_input_utf8": "[\"ak.contacts.actor\",\"ak:did_core:web:alice.example\"]",
@@ -1286,7 +1286,7 @@
     {
       "case_id": "invite_membership_transition_atomicity",
       "name": "invite_membership_transition_atomicity",
-      "vector_id": "ak.vector.invite.membership_transition_atomicity.v1",
+      "vector": "ak.vector.invite.membership_transition_atomicity.v1",
       "variants": [
         "create_keeps_member_leave_then_accept_joins",
         "accept_without_pending_or_claimed_invite_prestate_is_rejected",
@@ -1377,7 +1377,7 @@
     {
       "case_id": "invite_live_target_uniqueness",
       "name": "invite_live_target_uniqueness",
-      "vector_id": "ak.vector.invite.live_target_uniqueness.v1",
+      "vector": "ak.vector.invite.live_target_uniqueness.v1",
       "variants": [
         "second_directed_create_for_the_same_account_is_rejected_with_zero_writes",
         "concurrent_directed_creates_resolve_to_one_slot_holder",
@@ -1438,7 +1438,7 @@
     {
       "case_id": "join_policy_gate_axis_orthogonality",
       "name": "join_policy_gate_axis_orthogonality",
-      "vector_id": "ak.vector.join_policy.gate_axis_orthogonality.v1",
+      "vector": "ak.vector.join_policy.gate_axis_orthogonality.v1",
       "variants": [
         "invite_path_hits_principal_denylist",
         "public_realm_cooldown_still_evaluated",
@@ -1506,7 +1506,7 @@
     {
       "case_id": "holder_quarantine_disclosure_indistinguishable",
       "name": "holder_quarantine_disclosure_indistinguishable",
-      "vector_id": "ak.vector.invite.quarantine_disclosure_indistinguishable.v1",
+      "vector": "ak.vector.invite.quarantine_disclosure_indistinguishable.v1",
       "variants": [
         "entered_holder_quarantine",
         "rate_limit_silent_drop",
@@ -1568,7 +1568,7 @@
     {
       "case_id": "device_pairing_challenge_transcript",
       "name": "device_pairing_challenge_transcript",
-      "vector_id": "ak.vector.device_pairing.challenge_transcript.v1",
+      "vector": "ak.vector.device_pairing.challenge_transcript.v1",
       "variants": [
         "gate_audience_mismatch",
         "stale_pairing_code",
@@ -1590,7 +1590,7 @@
       "expected": {
         "positive_decision": "accept",
         "negative_decision": "reject",
-        "transcript": "ak.device-pairing.challenge.v1",
+        "transcript": "ak.device_pairing.challenge.v1",
         "public_key_canonical_bytes": "stable"
       },
       "assertions": [
@@ -1672,7 +1672,7 @@
     {
       "case_id": "device_pairing_accepted_device_attestation",
       "name": "device_pairing_accepted_device_attestation",
-      "vector_id": "ak.vector.device_pairing.accepted_device_attestation.v1",
+      "vector": "ak.vector.device_pairing.accepted_device_attestation.v1",
       "variants": [
         "closed_attestation_round_trip",
         "account_id_is_a_signed_member",
@@ -1751,7 +1751,7 @@
     {
       "case_id": "device_pairing_code_claim",
       "name": "device_pairing_code_claim",
-      "vector_id": "ak.vector.device_pairing.code_claim.v1",
+      "vector": "ak.vector.device_pairing.code_claim.v1",
       "variants": [
         "pairing_code_unique_across_live_pending_window",
         "supersession_key_is_account_id_not_candidate_key",
@@ -1907,7 +1907,7 @@
     {
       "case_id": "per_stream_isolation",
       "name": "per_stream_isolation",
-      "vector_id": "ak.vector.sync.stream_isolation.v1",
+      "vector": "ak.vector.sync.stream_isolation.v1",
       "basis": "Account frame stream validation after envelope authentication",
       "variants": [
         "healthy",
@@ -1963,7 +1963,7 @@
     {
       "case_id": "stream_scan_permitted_range_paging",
       "name": "stream_scan_permitted_range_paging",
-      "vector_id": "ak.vector.sync.stream_scan_permitted_range.v1",
+      "vector": "ak.vector.sync.stream_scan_permitted_range.v1",
       "basis": "physical stream positions 0..12 with a caller permitted 4..9 through membership_join, limit 3",
       "variants": [
         "before_position_null_descending_first_page",
@@ -2053,7 +2053,7 @@
     {
       "case_id": "stream_enumeration_has_no_starvation",
       "name": "stream_enumeration_has_no_starvation",
-      "vector_id": "ak.vector.sync.stream_enumeration_no_starvation.v1",
+      "vector": "ak.vector.sync.stream_enumeration_no_starvation.v1",
       "basis": "one Realm with 70 streams visible to the caller, a 64-entry subscribe window and ak.self.realm_stream.read.list.v1 paging",
       "variants": [
         "bounded_first_screen_reports_streams_limited",
@@ -2099,7 +2099,7 @@
     {
       "case_id": "committed_event_view_integrity_and_disclosure",
       "name": "committed_event_view_integrity_and_disclosure",
-      "vector_id": "ak.vector.sync.committed_event_view_integrity.v1",
+      "vector": "ak.vector.sync.committed_event_view_integrity.v1",
       "basis": "CommittedEventView is exactly a StreamCommit paired with either its full Event or the closed withheld disclosure marker",
       "variants": [
         "full_event_id_equals_commit_event_ref",
@@ -2155,7 +2155,7 @@
     {
       "case_id": "zero_window_and_empty_stream",
       "name": "zero_window_and_empty_stream",
-      "vector_id": "ak.vector.sync.zero_window_and_empty_stream.v1",
+      "vector": "ak.vector.sync.zero_window_and_empty_stream.v1",
       "basis": "realm_stream_window scalars read against the caller's permitted range",
       "variants": [
         "window_limit_zero",
@@ -2202,7 +2202,7 @@
     {
       "case_id": "agent_action_approve_expiry_committed_at",
       "name": "agent_action_approve_expiry_committed_at",
-      "vector_id": "ak.vector.agent.action_approve_expiry.v1",
+      "vector": "ak.vector.agent.action_approve_expiry.v1",
       "clock": "covering_stream_commit_committed_at",
       "tolerance_ms": 0,
       "payload_expires_at": "2026-09-24T10:00:00.000Z",
@@ -2288,7 +2288,7 @@
     {
       "case_id": "device_message_send_admission",
       "name": "device_message_send_admission",
-      "vector_id": "ak.vector.sync.device_message_send_admission.v1",
+      "vector": "ak.vector.sync.device_message_send_admission.v1",
       "station_max_ttl_ms": 86400000,
       "request_sent_at": "2026-09-24T02:00:00.000Z",
       "variants": [
@@ -2382,7 +2382,7 @@
   ],
   "http_error_projection": [
     {
-      "operation_id": "ak.self.events.command.submit.v1",
+      "operation": "ak.self.events.command.submit.v1",
       "expected_problem_statuses": [
         "400",
         "401",
@@ -2398,7 +2398,7 @@
       ]
     },
     {
-      "operation_id": "ak.self.blob.resource.get.v1",
+      "operation": "ak.self.blob.resource.get.v1",
       "expected_problem_statuses": [
         "401",
         "404",
@@ -2417,7 +2417,7 @@
       ]
     },
     {
-      "operation_id": "ak.self.blob.resource.head.v1",
+      "operation": "ak.self.blob.resource.head.v1",
       "expected_success_statuses": [
         "200"
       ],
@@ -2442,35 +2442,35 @@
   ],
   "idempotency_carrier_projection": [
     {
-      "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+      "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "expected_carrier": {
         "kind": "header",
         "header_name": "Idempotency-Key"
       }
     },
     {
-      "operation_id": "ak.self.contact.command.request.v1",
+      "operation": "ak.self.contact.command.request.v1",
       "expected_carrier": {
         "kind": "header",
         "header_name": "Idempotency-Key"
       }
     },
     {
-      "operation_id": "ak.self.events.command.submit.v1",
+      "operation": "ak.self.events.command.submit.v1",
       "expected_carrier": null
     },
     {
-      "operation_id": "ak.self.sidecar.command.ensure.v1",
+      "operation": "ak.self.sidecar.command.ensure.v1",
       "binding_mutation": "add_header",
       "expected_error": "duplicate Idempotency-Key"
     },
     {
-      "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+      "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "binding_mutation": "remove_header",
       "expected_error": "missing or ambiguous idempotency key carrier"
     },
     {
-      "operation_id": "ak.self.sidecar.command.ensure.v1",
+      "operation": "ak.self.sidecar.command.ensure.v1",
       "expected_carrier": {
         "kind": "header",
         "header_name": "Idempotency-Key"

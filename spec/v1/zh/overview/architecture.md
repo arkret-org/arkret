@@ -319,7 +319,7 @@ flowchart LR
         C1["Human Client"]
         C2["Local Agent Runtime"]
         C3["Local Applet / Automation"]
-        EV["Signed per-Actor Event Chain<br/>(protocol data model)"]
+        EV["Signed Producer Events & Per-Scope Authority Stream<br/>(protocol data model)"]
         CQ["Projection / Local Search"]
     end
 
@@ -377,7 +377,7 @@ flowchart LR
 规范要点（_informative_）：
 
 - Station 是核心 wire role；Account/Event、Account Authority、client sync/federation/invite、Authz、device/key、queue/cursor、Blob authority、私有搜索和本地 moderation 都是其内置 capability/surface，不产生额外 `service_kind`。这些能力可以拆成内部进程，但拆分对协议参与方透明。
-- Signed per-Actor Event Chain 是协议数据模型，不是独立网络服务。客户端向自己的 Station 提交签名 Event；Station 完成准入、存储和读取，并通过 inter-Station federation 交换已接受材料。
+- Signed Producer Events & Per-Scope Authority Stream 是协议数据模型，不是独立网络服务。producer 签署的 Event 自身不链接前驱（不存在逐 Actor 事件链）；客户端向自己的 Station 提交签名 Event，由目标作用域的当前唯一治理 Station 按单权威流位置顺序完成准入归约、签发 `StreamCommit` 并存储与读取，再通过 inter-Station federation 交换已接受材料。
 - DID Document 是 method-native 解析结果；Resolver、Identity Registry、Witness 或 Replica 只有在形成独立可寻址、签名或信任边界时才作为基础设施出现。它们不替代 Station 的账号与 Event authority。
 - Search / View projection 默认在客户端本地派生；Directory Service 是可选的公共或授权发现层，不能替代签名 Event 和 reducer。
 - Blob authorization、metadata、retention policy 与引用关系由 Station 判定；可选 Blob Service 只按绑定 contract 执行 bytes storage/delivery。客户端不得把可达 Blob URL 当作读取授权。
@@ -612,7 +612,7 @@ Arkret v1 不允许实现用单一聚合服务隐藏已声明的 Station / Direc
 - Capability cache 只能作为优化。缓存命中必须绑定 exact authority revision、grant / revoke / claim 状态和 policy version；上下文缺失、过期或无法验证时 MUST fail closed 或重新执行完整 authz。
 - 多 Station 或受托 search / projection 服务并存时，客户端 MUST 比较 DID service delegation、Realm policy、checkpoint、snapshot hash、fixed reducer semantics 和 plaintext visibility 后再选用服务。
 - 加密 envelope、Station device/key surface、MLS KeyPackage、Welcome、epoch backfill 和 key backup 按 `encryption-and-audit.md`、`device-lifecycle.md`、`key-management.md` 与 `media-and-blob.md` 执行。
-- 部署本地 export / import 若存在，仍须独立审查 Event replay、policy/redaction 与材料完整性，导入端 MUST NOT 仅信任外部 projection 或 search dump；current-v1 不登记可互操作的 export/import package、state hash 或 chunk digest wire（见 [`sovereign-deployment.md`](../sync/sovereign-deployment.md)）。`RealmStateSnapshot` 只按其闭合清单、逐页摘要 与当前治理 Station 签名验证，不得从本地导出流程推导额外 snapshot 字段。
+- 离线可验证归档导出若启用，MUST 符合闭合 [`portable-export-archive.schema.json`](../../artifacts/schemas/portable-export-archive.schema.json)（`ak.schema.portable_export_archive.v1`）：自包含携带目标作用域经校验的 `RealmAuthorityBundle`、最新可见 `RealmStateSnapshot`（若有）、连续已提交原签 `Event` + `StreamCommit` + `historical_producer_signer_fact`、内容寻址 `blobs[]`，以及显式标记 `authoritative: false` 且与已签原件严格物理隔离的 `local_decrypted_views[]`；离线校验器或导入端 MUST 独立重算全部内容寻址 ID、签名链与 Blob 摘要，不得信任未验证投影或搜索转储。原治理站永久失联且未完成双签交接时，用户显式新建的普通协作后继群（仅限 `purpose="collaboration"`）可在 `RealmGenesis` 中携带非权威来源声明 `historical_predecessor_ref`（`{predecessor_realm_id, frozen_at_commit_id, predecessor_snapshot_id?}`），该引用不产生任何治理权威、成员资格、权限授予、流位置或 MLS 群密钥继承（详见 [`authority-commit-log.md` §8.1–§8.2](../sync/authority-commit-log.md)）。`RealmStateSnapshot` 自身仍只按其闭合清单、逐页摘要与当前治理 Station 签名验证，不从导出归档推导额外 snapshot 字段。
 
 ### 普通客户端与服务器的验证职责
 

@@ -49,8 +49,7 @@
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"
     },
     "signature_key": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$"
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -239,7 +238,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -263,8 +262,8 @@
         "leaf_allocation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         },
         "signature": {
           "$ref": "#/$defs/signature"
@@ -2000,10 +1999,10 @@
     "keypackages_revoke_response_body": {
       "type": "object",
       "required": [
-        "revoked_keypackage_ids"
+        "revoked_keypackage_digests"
       ],
       "properties": {
-        "revoked_keypackage_ids": {
+        "revoked_keypackage_digests": {
           "$ref": "#/$defs/keypackage_ref_array"
         },
         "failures": {
@@ -2056,7 +2055,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -2071,7 +2070,7 @@
       "description": "Time checks: ak.time_tolerance.mls_join_grant.v1.",
       "type": "object",
       "required": [
-        "admission_id",
+        "admission_token",
         "join_event_id",
         "join_event_envelope_digest",
         "realm_id",
@@ -2082,7 +2081,7 @@
         "signature"
       ],
       "properties": {
-        "admission_id": {
+        "admission_token": {
           "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
           "format": "uuid",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
@@ -2331,8 +2330,7 @@
       ],
       "properties": {
         "nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of 32 private random octets."
         },
         "genesis_event_id": {

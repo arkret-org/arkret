@@ -68,7 +68,7 @@ class EventLogSignedRequestLintTest(unittest.TestCase):
         def mutate(registry):
             registry["operations"].append(
                 {
-                    "operation_id": SYNTHETIC_OPERATION_ID,
+                    "operation": SYNTHETIC_OPERATION_ID,
                     "http": "POST /_arkret/self/examples",
                     "idempotency_mechanism": "none",
                     "request_schema_ref": "schemas/realm-link-operations.schema.json#/$defs/realm_link_page",
@@ -89,7 +89,7 @@ class EventLogSignedRequestLintTest(unittest.TestCase):
         def mutate(registry):
             registry["operations"].append(
                 {
-                    "operation_id": SYNTHETIC_OPERATION_ID,
+                    "operation": SYNTHETIC_OPERATION_ID,
                     "http": "POST /_arkret/self/examples",
                     "idempotency_mechanism": "none",
                     "request_schema_ref": (

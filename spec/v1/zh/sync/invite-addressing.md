@@ -329,7 +329,7 @@ effective_receive_policy =
 
 ```text
 POST /_arkret/self/invites/dispatch
-operation_id = ak.self.invites.command.dispatch.v1
+operation = ak.self.invites.command.dispatch.v1
 ```
 
 请求 body 使用 `ak.schema.invite_delivery_request.v1#/$defs/self_invite_dispatch_request_body`，必含 `schema`、`invite_address`、`introduction_evidence`，且以下二者恰有其一。
@@ -355,7 +355,7 @@ trust header、伪造 peer session 或自签 S2S 认证材料来走 peer 路径�
 
 ```text
 POST /_arkret/peer/invites
-operation_id = ak.peer.invites.command.submit.v1
+operation = ak.peer.invites.command.submit.v1
 ```
 
 request body 为 `ak.schema.invite_delivery_request.v1`。接收方 Station MUST：

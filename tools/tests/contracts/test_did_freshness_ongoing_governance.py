@@ -29,7 +29,7 @@ def resolve_did_freshness_for_action(
     row = call_sites_by_key.get((site_kind, site_id))
     if row is None:
         return (None, None)
-    return (row["evidence_class"], row["freshness_profile_id"])
+    return (row["evidence_class"], row["freshness_profile"])
 
 
 class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
@@ -46,7 +46,7 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
         profile = next(
             row
             for row in self.freshness["profiles"]
-            if row["freshness_profile_id"] == "ak.did_freshness.ongoing_governance.v1"
+            if row["freshness_profile"] == "ak.did_freshness.ongoing_governance.v1"
         )
         self.assertIn("organization and service", profile["description"])
         self.assertIn("user-managed Agent", profile["description"])
@@ -58,13 +58,13 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
             row
             for row in self.freshness["call_sites"]
             if row["evidence_class"] == "ongoing_governance"
-            or row["freshness_profile_id"] == "ak.did_freshness.ongoing_governance.v1"
+            or row["freshness_profile"] == "ak.did_freshness.ongoing_governance.v1"
         ]
         self.assertEqual(len(ongoing_sites), 4)
         for row in ongoing_sites:
             self.assertEqual(row["site_kind"], "operation")
             self.assertEqual(row["evidence_class"], "ongoing_governance")
-            self.assertEqual(row["freshness_profile_id"], "ak.did_freshness.ongoing_governance.v1")
+            self.assertEqual(row["freshness_profile"], "ak.did_freshness.ongoing_governance.v1")
         self.assertEqual({row["site_id"] for row in ongoing_sites}, EXPECTED_ONGOING_GOVERNANCE_OPERATIONS)
 
         org_ops = [op for op in EXPECTED_ONGOING_GOVERNANCE_OPERATIONS if ".organization_registration." in op]
@@ -73,7 +73,7 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
         self.assertEqual(len(svc_ops), 1)
 
         catalog_ops = {
-            row["operation_id"]: row
+            row["operation"]: row
             for row in self.catalog["operation_registry"]["operations"]
         }
         for op_id in sorted(EXPECTED_ONGOING_GOVERNANCE_OPERATIONS):
@@ -81,7 +81,7 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
                 did_auth = catalog_ops[op_id]["did_authority"]
                 self.assertEqual(did_auth["evidence_class"], "ongoing_governance")
                 self.assertEqual(
-                    did_auth["freshness_profile_id"],
+                    did_auth["freshness_profile"],
                     "ak.did_freshness.ongoing_governance.v1",
                 )
 

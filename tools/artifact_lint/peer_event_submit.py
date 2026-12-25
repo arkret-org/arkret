@@ -446,8 +446,8 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding source unit")
 
     operations = contract.get("operation_registry", {}).get("operations")
-    self_row = _find(operations, "operation_id", "ak.self.events.command.submit.v1")
-    peer_row = _find(operations, "operation_id", "ak.peer.events.command.submit.v1")
+    self_row = _find(operations, "operation", "ak.self.events.command.submit.v1")
+    peer_row = _find(operations, "operation", "ak.peer.events.command.submit.v1")
     if not isinstance(self_row, dict) or not isinstance(peer_row, dict):
         _fail(lint, CONTRACT, "self or peer submit operation row is missing")
     else:
@@ -474,7 +474,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     direct_schema_row = _find(
         contract.get("schema_registry", {}).get("schemas"),
-        "schema_id",
+        "schema",
         "ak.schema.direct_conversation_operations.v1",
     )
     if not isinstance(direct_schema_row, dict):
@@ -544,12 +544,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ("same five byte-identical source StreamCommits", "without changing the fifth committed_at"),
         )
 
-    mapping_row = _find(mapping.get("operations"), "operation_id", "ak.peer.events.command.submit.v1")
+    mapping_row = _find(mapping.get("operations"), "operation", "ak.peer.events.command.submit.v1")
     required_codes = {"dependency_missing", "source_refs_unverifiable", "history_not_visible", "direct_conversation_founding_unit_invalid", "direct_conversation_pair_materialization_conflict"}
     if not isinstance(mapping_row, dict) or not required_codes.issubset(set(mapping_row.get("operation_specific", []))):
         _fail(lint, ERROR_MAPPING, "peer submit error map omits branch-specific rejection codes")
 
-    self_mapping_row = _find(mapping.get("operations"), "operation_id", "ak.self.events.command.submit.v1")
+    self_mapping_row = _find(mapping.get("operations"), "operation", "ak.self.events.command.submit.v1")
     if not isinstance(self_mapping_row, dict):
         _fail(lint, ERROR_MAPPING, "self submit error-map row is missing")
     else:
@@ -592,10 +592,10 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     )
 
     vector_rows = vectors.get("vectors")
-    peer_vector = _find(vector_rows, "vector_id", "ak.vector.peer.event_submit.semantic_union.v1")
+    peer_vector = _find(vector_rows, "vector", "ak.vector.peer.event_submit.semantic_union.v1")
     if not isinstance(peer_vector, dict) or peer_vector.get("applies_to_fixtures") != [FIXTURE.name]:
         _fail(lint, VECTORS, "peer semantic-union vector must bind the executable fixture")
-    forward_vector = _find(vector_rows, "vector_id", PRODUCER_EVIDENCE_VECTOR)
+    forward_vector = _find(vector_rows, "vector", PRODUCER_EVIDENCE_VECTOR)
     if (
         not isinstance(forward_vector, dict)
         or forward_vector.get("status") != "active"
@@ -603,7 +603,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     ):
         _fail(lint, VECTORS, "authority-forward producer-evidence vector must be active and bind the executable fixture")
     forward_case = _find(fixture.get("cases"), "name", "authority_forward_producer_device_evidence")
-    if not isinstance(forward_case, dict) or forward_case.get("vector_id") != PRODUCER_EVIDENCE_VECTOR:
+    if not isinstance(forward_case, dict) or forward_case.get("vector") != PRODUCER_EVIDENCE_VECTOR:
         _fail(lint, FIXTURE, "authority-forward producer-evidence case must carry its vector_id")
     live_source = contract.get("did_evidence_boundary_registry", {}).get("governance_result_consumption_contract", {}).get("account_device_live_forward_source")
     if live_source != LIVE_DEVICE_SOURCE_CONTRACT:
@@ -628,12 +628,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if not isinstance(required_refs, list) or forward_evidence_ref not in required_refs:
         _fail(lint, FIXTURE, "authority-forward fixture required_schema_refs must include the closed forward evidence definition")
     for operation_id in ("ak.peer.events.command.submit.v1", "ak.self.events.command.submit.v1"):
-        row = _find(mapping.get("operations"), "operation_id", operation_id)
+        row = _find(mapping.get("operations"), "operation", operation_id)
         codes = set(row.get("operation_specific", [])) if isinstance(row, dict) else set()
         missing_device_codes = sorted(set(PRODUCER_DEVICE_CODES) - codes)
         if missing_device_codes:
             _fail(lint, ERROR_MAPPING, f"{operation_id} error map omits human producer device codes {missing_device_codes}")
-    descriptions = {row.get("vector_id"): row.get("description", "") for row in vector_rows if isinstance(row, dict)} if isinstance(vector_rows, list) else {}
+    descriptions = {row.get("vector"): row.get("description", "") for row in vector_rows if isinstance(row, dict)} if isinstance(vector_rows, list) else {}
     if "first and fourth Event IDs" not in descriptions.get("ak.vector.direct_conversation.founding_unit.v1", ""):
         _fail(lint, VECTORS, "founding-unit vector must derive main Strand from the fourth Event")
     authoring = descriptions.get("ak.vector.direct_conversation.founding_authoring_material.v1", "")

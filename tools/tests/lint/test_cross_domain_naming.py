@@ -76,7 +76,7 @@ class SemanticOwnerTest(unittest.TestCase):
         errors = list(checks.owner_errors({}, "probe", "", props, set()))
         for clause in ("TYPEDID", "ENUM", "TEXTFIELD", "ALIAS", "AUDIENCE"):
             self.assertTrue(any("NC-" + clause + "-001" in s for s in errors), errors)
-        doc = {"$id": "probe", "$defs": {"SessionId": {}, "session_id": {}}}
+        doc = {"$id": "probe", "$defs": {"SessionChainHandle": {}, "session_chain_handle": {}}}
         catalog = {"contract-registry.json": {"derived_registry_views": [],
                                               "id_kind_registry": {"id_kinds": []}}}
         self.assertIn("NC-TYPE-001", next(checks.catalog_errors(catalog, {"probe": doc}, set())))

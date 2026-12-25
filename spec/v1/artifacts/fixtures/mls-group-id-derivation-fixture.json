@@ -12,7 +12,7 @@
     {
       "case_id": "realm_scope",
       "name": "realm_scope",
-      "vector_id": "ak.vector.mls.group_id_derivation_kat.v1",
+      "vector": "ak.vector.mls.group_id_derivation_kat.v1",
       "input": {
         "effective_scope": {
           "kind": "realm",
@@ -28,7 +28,7 @@
     {
       "case_id": "sidecar_scope",
       "name": "sidecar_scope",
-      "vector_id": "ak.vector.mls.group_id_derivation_kat.v1",
+      "vector": "ak.vector.mls.group_id_derivation_kat.v1",
       "input": {
         "effective_scope": {
           "kind": "realm",
@@ -44,7 +44,7 @@
     {
       "case_id": "call_scope",
       "name": "call_scope",
-      "vector_id": "ak.vector.mls.group_id_derivation_kat.v1",
+      "vector": "ak.vector.mls.group_id_derivation_kat.v1",
       "input": {
         "effective_scope": {
           "kind": "call",
@@ -64,7 +64,7 @@
     {
       "case_id": "reversible_encoding_is_not_a_second_spelling",
       "name": "reversible_encoding_is_not_a_second_spelling",
-      "vector_id": "ak.vector.mls.group_id_reversible_formula_rejected.v1",
+      "vector": "ak.vector.mls.group_id_reversible_formula_rejected.v1",
       "input": {
         "effective_scope": {
           "kind": "realm",

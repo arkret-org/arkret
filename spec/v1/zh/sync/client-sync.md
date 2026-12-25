@@ -397,12 +397,12 @@ v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 
 
 v1 **退役**公开游标撤销操作 公开游标撤销操作、三个撤销范围、高保证游标撤销可选特性 及专用撤销账本。协议明确放弃在合法会话持续期间任意指定单一旧分页位置或一组位置使之失效，以及阻断同会话后续新句柄的能力；同会话内仍可继续有效的旧 cut。需要阻断读取时 MUST 撤销实际会话、设备或业务授权（按 [`api-conventions.md` §3.3](./api-conventions.md) 区分当前核权、允许缓存与强制新读，不承诺所有撤权零延迟）；客户端仅想重新同步时可自行舍弃本地位置并重取基线。
 
-**私有签发会话隔离**：仅对以标准 `SessionGrant` 认证、向当前 holder 签发的 self 续传与分页实例，签发服务 MUST 从已认证内省结果取 `(issuer_id, session_id)` 组成私有签发会话身份并与句柄绑定，同时继续核对完整账号、实际 holder、受众服务、操作、范围、cursor_kind、原时限与当前授权；wire 上 MUST NOT 新增会话字段。同一 `session_id` 链正常刷新（轮换 grant）MUST 继承该会话身份、不丢失分页位置，而被替换的旧 grant 自身不可用。登出后另开会话或切换到同设备另一条有效会话链时，旧位置 MUST NOT 转用：在合法 wire `expires_at` 检查之后按 `cursor_integrity_invalid` 拒绝且零副作用，客户端仅重建对应基线；账号与设备相同不豁免。不同 `issuer_id` 即使出现相同 `session_id` 字符串亦 MUST 视为不同会话。
+**私有签发会话隔离**：仅对以标准 `SessionGrant` 认证、向当前 holder 签发的 self 续传与分页实例，签发服务 MUST 从已认证内省结果取 `(issuer_id, session_chain_handle)` 组成私有签发会话身份并与句柄绑定，同时继续核对完整账号、实际 holder、受众服务、操作、范围、cursor_kind、原时限与当前授权；wire 上 MUST NOT 新增会话字段。同一 `session_chain_handle` 链正常刷新（轮换 grant）MUST 继承该会话身份、不丢失分页位置，而被替换的旧 grant 自身不可用。登出后另开会话或切换到同设备另一条有效会话链时，旧位置 MUST NOT 转用：在合法 wire `expires_at` 检查之后按 `cursor_integrity_invalid` 拒绝且零副作用，客户端仅重建对应基线；账号与设备相同不豁免。不同 `issuer_id` 即使出现相同 `session_chain_handle` 字符串亦 MUST 视为不同会话。
 
 **各消费面边界（禁止仅按 `self` 前缀套用会话规则）**：
-- 标准 `SessionGrant` 的 self 续传与分页（如 Account subscribe、列表分页）：绑定私有 `(issuer_id, session_id)` 及上述完整主体与范围。
-- MLS 名册 peer 页（[`api-conventions.md` §7.2](./api-conventions.md)）：绑定已认证来源站、查询 Actor 与切面，不造 `session_id`。
-- 服务签名、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_id`。
+- 标准 `SessionGrant` 的 self 续传与分页（如 Account subscribe、列表分页）：绑定私有 `(issuer_id, session_chain_handle)` 及上述完整主体与范围。
+- MLS 名册 peer 页（[`api-conventions.md` §7.2](./api-conventions.md)）：绑定已认证来源站、查询 Actor 与切面，不造 `session_chain_handle`。
+- 服务签名、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_chain_handle`。
 - 恢复清单分页（[`key-management.md`](../identity/key-management.md)）：仍绑定原 grant、holder、会话与快照。
 - 写后读 barrier（`cursor_kind="barrier"`）：按其独立目标与适用主体核验，不得当作普通分页。
 

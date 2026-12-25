@@ -622,7 +622,7 @@
       "type": "object",
       "description": "Every member is signed. Approval validity is at most 120 seconds and cannot outlive the grant or the Authority authentication freshness window.",
       "required": [
-        "approval_id",
+        "approval_nonce",
         "account_id",
         "session_grant_ref",
         "device_id",
@@ -633,7 +633,7 @@
         "verification_method"
       ],
       "properties": {
-        "approval_id": {
+        "approval_nonce": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
@@ -647,8 +647,7 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "holder_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "target": {
           "$ref": "#/$defs/recovery_policy_approval_request_body"

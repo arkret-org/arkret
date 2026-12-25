@@ -6,7 +6,7 @@
   "covers_vectors": [
     "ak.vector.applet.revoke_atomic.v1"
   ],
-  "operation_id": "ak.self.applet.command.revoke.v1",
+  "operation": "ak.self.applet.command.revoke.v1",
   "preview_operation_id": "ak.self.applet.revoke.read.preview.v1",
   "preview_plan_digest_kat": {
     "schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan",
@@ -33,15 +33,21 @@
       "service_id": "ak:did_core:webvh:z6mkfixtureapplet",
       "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
       "planned_fence_refs": [
-        "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime",
-        "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget"
+        {
+          "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+          "fence_scope": "runtime"
+        },
+        {
+          "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+          "fence_scope": "widget"
+        }
       ]
     },
-    "revoke_plan_jcs": "{\"applet_id\":\"ak:applet:019a6aa0-0000-7000-8000-000000000000\",\"capability_revocations\":[{\"event_kind\":\"ak.capability.revoke\",\"expected_commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"grant_id\":\"ak:grant:AR9qVnHK4a0914zPmH5CRZLTjSSV_8ghJKuGGivDaExf\",\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"}],\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"membership_removals\":[],\"planned_fence_refs\":[\"ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime\",\"ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget\"],\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"registration_event_id\":\"ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"revoke_mode\":\"revoke_all\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"widget_token_refs\":[]}",
-    "expected_revoke_plan_digest": "sha256:5a1bb231b2ef1bb024e4e4624dfc1126eb9c4137288fb92a55ba22cbea73c961"
+    "revoke_plan_jcs": "{\"applet_id\":\"ak:applet:019a6aa0-0000-7000-8000-000000000000\",\"capability_revocations\":[{\"event_kind\":\"ak.capability.revoke\",\"expected_commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"grant_id\":\"ak:grant:AR9qVnHK4a0914zPmH5CRZLTjSSV_8ghJKuGGivDaExf\",\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\"}],\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"membership_removals\":[],\"planned_fence_refs\":[{\"fence_scope\":\"runtime\",\"registration_event_id\":\"ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\"},{\"fence_scope\":\"widget\",\"registration_event_id\":\"ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\"}],\"reason_code\":\"operator_revocation\",\"registration_epoch\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"registration_event_id\":\"ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"revoke_mode\":\"revoke_all\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureapplet\",\"widget_token_refs\":[]}",
+    "expected_revoke_plan_digest": "sha256:a5c23429af193e89e7cb42df047c0df1d64b9ef90fe2e2ee072640f194744d6a"
   },
   "receipt": {
-    "revoke_plan_digest": "sha256:5a1bb231b2ef1bb024e4e4624dfc1126eb9c4137288fb92a55ba22cbea73c961",
+    "revoke_plan_digest": "sha256:a5c23429af193e89e7cb42df047c0df1d64b9ef90fe2e2ee072640f194744d6a",
     "effective_stream_head": {
       "stream_ref": {
         "kind": "realm",
@@ -62,10 +68,17 @@
       }
     ],
     "membership_state_commit_refs": [],
-    "local_effect_refs": [
-      "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:runtime",
-      "ak:applet_fence:ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV:widget"
-    ]
+    "applied_fence_refs": [
+      {
+        "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+        "fence_scope": "runtime"
+      },
+      {
+        "registration_event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+        "fence_scope": "widget"
+      }
+    ],
+    "revoked_widget_token_ids": []
   },
   "cases": [
     {

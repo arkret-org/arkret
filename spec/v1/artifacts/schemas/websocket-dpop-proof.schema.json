@@ -41,8 +41,7 @@
           }
         },
         "x": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         }
       },
       "additionalProperties": false
@@ -122,8 +121,7 @@
           "maximum": 9007199254740991
         },
         "ath": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "nonce": {
           "type": "string",

@@ -27,7 +27,7 @@ class OperationClauseTests(unittest.TestCase):
         self.clauses = {row["clause_id"]: row for row in clauses["clauses"]}
         self.definitions = clauses["selector_definitions"]
         self.operations = self.documents["operation-registry.json"]["operations"]
-        self.rows = {row["operation_id"]: row for row in self.operations}
+        self.rows = {row["operation"]: row for row in self.operations}
 
     def errors(self):
         lint = Lint()

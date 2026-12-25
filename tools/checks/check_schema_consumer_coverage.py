@@ -169,7 +169,7 @@ def build_report() -> dict[str, Any]:
 
     operation_refs: dict[str, set[str]] = {}
     for operation in operations:
-        operation_id = operation.get("operation_id")
+        operation_id = operation.get("operation")
         if not isinstance(operation_id, str):
             continue
         for key in ("request_schema_ref", "response_schema_ref"):
@@ -182,11 +182,11 @@ def build_report() -> dict[str, Any]:
     registry_ids_by_document: dict[str, set[str]] = {}
     for registry_row in registry_rows:
         document = effective_schema_ref(registry_row).split("#", 1)[0]
-        registry_ids_by_document.setdefault(document, set()).add(registry_row["schema_id"])
+        registry_ids_by_document.setdefault(document, set()).add(registry_row["schema"])
 
     rows: list[dict[str, Any]] = []
     for registry_row in registry_rows:
-        schema_id = registry_row["schema_id"]
+        schema_id = registry_row["schema"]
         file_ref = effective_schema_ref(registry_row)
         document = file_ref.split("#", 1)[0]
 
@@ -252,7 +252,7 @@ def build_report() -> dict[str, Any]:
         consumers["startup_compile"] = "exact"
 
         row = {
-            "schema_id": schema_id,
+            "schema": schema_id,
             "file": registry_row["file"],
             "consumers": dict(sorted(consumers.items())),
             "wire_covered": any(
@@ -290,7 +290,7 @@ def build_report() -> dict[str, Any]:
                     schema_id
                     for origin in referring_documents
                     for schema_id in registry_ids_by_document.get(origin, set())
-                    if schema_id != row["schema_id"]
+                    if schema_id != row["schema"]
                 }
             )
             if operation_owners:
@@ -347,19 +347,19 @@ def build_report() -> dict[str, Any]:
             row["fragment"] = registry_row["fragment"]
         rows.append(row)
 
-    rows.sort(key=lambda row: row["schema_id"])
-    uncovered = [row["schema_id"] for row in rows if not row["wire_covered"]]
+    rows.sort(key=lambda row: row["schema"])
+    uncovered = [row["schema"] for row in rows if not row["wire_covered"]]
     unresolved = [
-        row["schema_id"]
+        row["schema"]
         for row in rows
         if not row["wire_covered"] and "prose_only" not in row["consumers"]
     ]
     prose_only = [
-        row["schema_id"] for row in rows if "prose_only" in row["consumers"]
+        row["schema"] for row in rows if "prose_only" in row["consumers"]
     ]
-    vectorless = [row["schema_id"] for row in rows if "vectors" not in row["consumers"]]
+    vectorless = [row["schema"] for row in rows if "vectors" not in row["consumers"]]
     unresolved_vector_disposition = [
-        row["schema_id"]
+        row["schema"]
         for row in rows
         if row["vector_coverage"]["disposition"] == "unresolved"
     ]

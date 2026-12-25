@@ -6,6 +6,7 @@
     "account-subscribe-frame/$defs/account_subscribe_parameters/properties/include_authority_signatures",
     "authority-commit-operations/$defs/snapshot_head_request_body/properties/include_authority_signatures",
     "committed-event-subscribe-frame/$defs/events_subscribe_parameters/properties/include_authority_signatures",
+    "query/$defs/search_request_body/properties/include_committed_events",
     "websocket-frame/$defs/account_open_parameters/oneOf/1/properties/include_authority_signatures"
   ],
   "boolean_facts": [
@@ -17,6 +18,7 @@
     "audio_enabled",
     "audio_muted",
     "audit_locked",
+    "authoritative",
     "claim_confirmed_agent_keypackages",
     "collapsed",
     "complete",
@@ -40,9 +42,9 @@
     "handle_claims_limited",
     "has_more",
     "include_authority_signatures",
+    "include_committed_events",
     "include_redundant_members",
     "invitation_token_present",
-    "is_default_strand",
     "last_resort_only",
     "legal_hold_active",
     "level_public",
@@ -87,6 +89,7 @@
     "acceptance_sequence",
     "activity_position",
     "after_position",
+    "anchor_offset",
     "attempt",
     "authority_depth",
     "before_position",
@@ -104,6 +107,7 @@
     "fence",
     "from",
     "from_status_sequence",
+    "head_offset",
     "height",
     "history_floor",
     "iat",
@@ -169,7 +173,7 @@
     "allowed_relation_kinds",
     "allowed_scopes",
     "allowed_service_ids",
-    "allowed_session_ids",
+    "allowed_session_chain_handles",
     "allowed_space_ids",
     "allowed_space_kinds",
     "allowed_strand_ids",
@@ -318,6 +322,9 @@
       "dnd-schedule.schema.json#/$defs/schedule/allOf/0/if/properties/all_day",
       "dnd-schedule.schema.json#/$defs/schedule/properties/all_day"
     ],
+    "anchor_offset": [
+      "synthesis-collab-signal-plaintext.schema.json#/$defs/cursor_presence/properties/anchor_offset"
+    ],
     "allowed_account_ids": [
       "event-payload.schema.json#/$defs/join_policy_gate/oneOf/3/allOf/1/properties/allowed_account_ids"
     ],
@@ -403,8 +410,8 @@
     "allowed_service_ids": [
       "search-service.schema.json#/$defs/search_policy/properties/allowed_service_ids"
     ],
-    "allowed_session_ids": [
-      "grant-constraint.schema.json#/properties/allowed_session_ids"
+    "allowed_session_chain_handles": [
+      "grant-constraint.schema.json#/properties/allowed_session_chain_handles"
     ],
     "allowed_space_ids": [
       "grant-constraint.schema.json#/properties/allowed_space_ids"
@@ -453,6 +460,9 @@
     ],
     "audit_locked": [
       "call-recording-artifact.schema.json#/$defs/call_recording_retention/properties/audit_locked"
+    ],
+    "authoritative": [
+      "portable-export-archive.schema.json#/$defs/local_decrypted_view/properties/authoritative"
     ],
     "authority_depth": [
       "capability-grant.schema.json#/allOf/0/then/properties/authority_depth",
@@ -714,6 +724,8 @@
       "mls-roster-authority.schema.json#/$defs/self_roster_page/properties/has_more",
       "principal-locator.schema.json#/$defs/invite_locator_list_response_body/allOf/0/if/properties/has_more",
       "principal-locator.schema.json#/$defs/invite_locator_list_response_body/properties/has_more",
+      "query.schema.json#/$defs/search_response_body/allOf/0/if/properties/has_more",
+      "query.schema.json#/$defs/search_response_body/properties/has_more",
       "read-cursor-operations.schema.json#/$defs/read_cursor_page/allOf/0/if/properties/has_more",
       "read-cursor-operations.schema.json#/$defs/read_cursor_page/properties/has_more",
       "realm-link-operations.schema.json#/$defs/realm_link_page/allOf/0/if/properties/has_more",
@@ -735,6 +747,9 @@
       "service-operation-dtos.schema.json#/$defs/StrandPage/allOf/0/if/properties/has_more",
       "service-operation-dtos.schema.json#/$defs/StrandPage/properties/has_more"
     ],
+    "head_offset": [
+      "synthesis-collab-signal-plaintext.schema.json#/$defs/cursor_presence/properties/head_offset"
+    ],
     "height": [
       "media-metadata.schema.json#/properties/height",
       "media-metadata.schema.json#/properties/thumbnails/items/properties/height",
@@ -754,6 +769,9 @@
       "committed-event-subscribe-frame.schema.json#/$defs/events_subscribe_parameters/properties/include_authority_signatures",
       "websocket-frame.schema.json#/$defs/account_open_parameters/oneOf/1/properties/include_authority_signatures"
     ],
+    "include_committed_events": [
+      "query.schema.json#/$defs/search_request_body/properties/include_committed_events"
+    ],
     "include_redundant_members": [
       "account-subscribe-frame.schema.json#/$defs/account_filter/properties/include_redundant_members"
     ],
@@ -762,9 +780,6 @@
     ],
     "invitation_token_present": [
       "account-operations.schema.json#/$defs/account_registration_evidence_summary/properties/invitation_token_present"
-    ],
-    "is_default_strand": [
-      "service-operation-dtos.schema.json#/$defs/StrandView/properties/is_default_strand"
     ],
     "iterations": [
       "key-backup.schema.json#/allOf/0/then/properties/encryption/properties/kdf/properties/parameters/properties/iterations",
@@ -1151,6 +1166,7 @@
       "authority-commit-operations.schema.json#/$defs/project_head_freshness/properties/heads/items/oneOf/0/properties/stream_position",
       "committed-event-subscribe-frame.schema.json#/$defs/anchored_stream_commit/properties/stream_position",
       "current-state.schema.json#/$defs/revision/properties/stream_position",
+      "query.schema.json#/$defs/search_match_view/properties/stream_position",
       "signer-key-operations.schema.json#/$defs/historical_target_ref/properties/stream_position",
       "signer-key-operations.schema.json#/$defs/query_signing_key/properties/revision_anchor/properties/stream_position",
       "stream-commit.schema.json#/$defs/self_stream_commit_view/properties/stream_position",

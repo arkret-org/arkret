@@ -37,7 +37,7 @@ def vector_registry() -> dict:
     return {
         "vectors": [
             {
-                "vector_id": VECTOR,
+                "vector": VECTOR,
                 "status": "active",
                 "domain": "probe",
                 "applies_to_fixtures": [CARRIER],

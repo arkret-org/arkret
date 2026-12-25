@@ -5,7 +5,7 @@ from .core import ARTIFACTS, Lint, load_json, load_yaml
 
 def catalog_errors(registry: dict, openapi: dict) -> list[str]:
     errors = []
-    operations = {row["operation_id"]: row for row in registry.get("operations", [])}
+    operations = {row["operation"]: row for row in registry.get("operations", [])}
     seen = set()
     catalog = registry.get("wait_for_bindings")
     if not isinstance(catalog, list):
@@ -16,13 +16,13 @@ def catalog_errors(registry: dict, openapi: dict) -> list[str]:
     if openapi.get("components", {}).get("schemas", {}).get("Cursor") != canonical_cursor:
         errors.append("OpenAPI Cursor must use the shared opaque cursor definition")
     for row in catalog:
-        if not isinstance(row, dict) or set(row) != {"operation_id", "binding_kind", "carrier", "field"}:
+        if not isinstance(row, dict) or set(row) != {"operation", "binding_kind", "carrier", "field"}:
             errors.append("wait carrier must use the closed four-field shape")
             continue
         if not all(isinstance(value, str) and value for value in row.values()):
             errors.append("wait carrier fields must be non-empty strings")
             continue
-        identity = (row["operation_id"], row["binding_kind"])
+        identity = (row["operation"], row["binding_kind"])
         if identity in seen:
             errors.append(f"duplicate wait carrier: {identity}")
         seen.add(identity)

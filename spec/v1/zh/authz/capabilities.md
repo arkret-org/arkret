@@ -304,7 +304,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 #### 5.0.2 Action token 槽位语法（normative）
 
-Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only、root_control_only、reducer_only 和与任一 operation_id 逐字相等的服务调用动作。聚合授权在展开后仍 MUST 对每个目标动作执行该判定，越界拒绝整个请求。不得按 service 类别过滤，ak.call.join、ak.call.record、ak.call.transcribe、ak.call.moderate 和 ak.mls.commit 仍按各自领域约束评估。此限制不改变主体直接行权、SessionGrant、Agent key 或设备声明的独立规则。
+Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only、root_control_only、reducer_only 和与任一 operation 逐字相等的服务调用动作。聚合授权在展开后仍 MUST 对每个目标动作执行该判定，越界拒绝整个请求。不得按 service 类别过滤，ak.call.join、ak.call.record、ak.call.transcribe、ak.call.moderate 和 ak.mls.commit 仍按各自领域约束评估。此限制不改变主体直接行权、SessionGrant、Agent key 或设备声明的独立规则。
 
 偏离类别（上表）与 **action 字符串本身的槽位语法**是两套正交规则：前者管 action↔event 映射，后者管 token 怎么拼。本节定义后者。
 

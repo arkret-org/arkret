@@ -57,7 +57,7 @@ class EventSubmitIdempotencyGateTest(unittest.TestCase):
 
     def operation(self, documents: dict, operation_id: str) -> dict:
         rows = documents[gate.CONTRACT.resolve()]["operation_registry"]["operations"]
-        return gate._find(rows, "operation_id", operation_id)
+        return gate._find(rows, "operation", operation_id)
 
     def test_complete_contract_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])

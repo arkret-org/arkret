@@ -70,7 +70,7 @@ class PcrExposureLintTest(unittest.TestCase):
             self.assertTrue(any("every exact native qualification" in error for error in self._run(registry)))
 
     def test_agent_controller_cannot_become_public_peer_or_ordinary_read(self) -> None:
-        for field, value in (("operation_id", "ak.peer.events.command.submit.v1"), ("authorization_policy_id", "ak.pcr_exposure_policy.public.v1"), ("anti_enumeration_policy_id", None)):
+        for field, value in (("operation", "ak.peer.events.command.submit.v1"), ("authorization_policy_id", "ak.pcr_exposure_policy.public.v1"), ("anti_enumeration_policy_id", None)):
             registry = self._mutate()
             carrier = next(x for x in registry["event_kinds"][0]["exposures"] if x["authorization_policy_id"].endswith("current_agent_controller.v1"))
             carrier[field] = value
@@ -143,7 +143,7 @@ class PcrExposureLintTest(unittest.TestCase):
         for row in registry["event_kinds"]:
             for exposure in row["exposures"]:
                 if exposure.get("surface") == "operation":
-                    exposure["operation_id"] = "ak.self.events.read.definitely_not_registered.v1"
+                    exposure["operation"] = "ak.self.events.read.definitely_not_registered.v1"
                     break
             else:
                 continue

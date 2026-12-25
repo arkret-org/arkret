@@ -45,7 +45,7 @@ class BlindIndexMlsEpochContractTest(unittest.TestCase):
         fixture = json.loads(
             (ARTIFACTS / "fixtures" / "privacy-security-fixture.json").read_text(encoding="utf-8")
         )
-        vectors = {row["vector_id"]: row for row in fixture["cases"] if "vector_id" in row}
+        vectors = {row["vector"]: row for row in fixture["cases"] if "vector" in row}
         stale = vectors["ak.vector.search.blind_index_stale_posting_fail_closed.v1"]
         self.assertTrue(
             any(item["state_change"] == "mls_epoch_rotate" for item in stale["inputs"])

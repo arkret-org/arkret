@@ -131,7 +131,7 @@ def check_operation_durable_effect_contract(lint: Lint) -> None:
         return
 
     def request_pointer_node(operation: dict[str, Any], pointer: Any) -> Any:
-        operation_id = operation.get("operation_id", "<unknown>")
+        operation_id = operation.get("operation", "<unknown>")
         if not isinstance(pointer, str) or not pointer.startswith("/"):
             lint.fail(path, f"{operation_id} durable-effect request path must be an RFC 6901 pointer")
             return None
@@ -213,7 +213,7 @@ def check_operation_durable_effect_contract(lint: Lint) -> None:
             )
 
     def check_leaf_effect(operation: dict[str, Any], effect: Any, label: str) -> None:
-        operation_id = operation.get("operation_id", "<unknown>")
+        operation_id = operation.get("operation", "<unknown>")
         if not isinstance(effect, dict):
             lint.fail(path, f"{operation_id} {label} must be an object")
             return
@@ -279,7 +279,7 @@ def check_operation_durable_effect_contract(lint: Lint) -> None:
     for operation in operations:
         if not isinstance(operation, dict) or "idempotency_mechanism" not in operation:
             continue
-        operation_id = operation.get("operation_id", "<unknown>")
+        operation_id = operation.get("operation", "<unknown>")
         effect = operation.get("durable_effect")
         if not isinstance(effect, dict):
             lint.fail(path, f"{operation_id} is a write operation without durable_effect")
@@ -946,9 +946,9 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         lint, ARTIFACTS / "registry" / "operation-registry.json"
     )
     registered_operations = {
-        row.get("operation_id")
+        row.get("operation")
         for row in (operation_registry.get("operations") or [])
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
     } if isinstance(operation_registry, dict) else set()
     check_internal_operation_set_subset(
         lint,
@@ -1051,7 +1051,7 @@ def check_binding_variant_non_http(lint: Lint) -> None:
     for row in registry.get("operations", []) if isinstance(registry.get("operations"), list) else []:
         if not isinstance(row, dict):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str):
             continue
         if not row.get("binding_variant_of"):
@@ -1327,7 +1327,7 @@ def check_operation_binding_metadata(lint: Lint) -> None:
     for row in operation_registry.get("operations", []) if isinstance(operation_registry.get("operations"), list) else []:
         if not isinstance(row, dict):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str):
             continue
         facts = openapi_facts.get(operation_id)
@@ -1413,7 +1413,7 @@ def check_binding_completeness_index(lint: Lint) -> None:
         generic_binding = row.get("generic_binding")
         if not isinstance(generic_binding, dict) or not generic_binding.get("migration_plan"):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str):
             continue
         expected_migration.add(operation_id)
@@ -1477,7 +1477,7 @@ def check_operation_field_table_schema_refs(lint: Lint) -> None:
     for row in operation_registry.get("operations", []) if isinstance(operation_registry.get("operations"), list) else []:
         if not isinstance(row, dict):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str):
             continue
         refs = [
@@ -1515,7 +1515,7 @@ def check_capability_action_event_mapping(lint: Lint) -> None:
     event_rows = (load_json(lint, event_path) or {}).get("event_kinds", [])
     operations = (load_json(lint, operation_path) or {}).get("operations", [])
     events = {row["event_kind"] for row in event_rows if row.get("status") == "active"}
-    operation_ids = {row["operation_id"] for row in operations}
+    operation_ids = {row["operation"] for row in operations}
     seen = set()
     for row in action_registry.get("actions", []) if isinstance(action_registry.get("actions"), list) else []:
         if not isinstance(row, dict):
@@ -1857,7 +1857,7 @@ def check_operation_dto_closure(lint: Lint) -> None:
     for operation in index.get("operations", []):
         if not isinstance(operation, dict):
             continue
-        operation_id = operation.get("operation_id")
+        operation_id = operation.get("operation")
         for role in ("request", "response"):
             dto = operation.get(role)
             if not isinstance(dto, dict):
@@ -2185,7 +2185,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
         if resolved is None:
             lint.fail(
                 ARTIFACTS / "registry" / "operation-registry.json",
-                f"{op.get('operation_id')}: response_schema_ref does not resolve",
+                f"{op.get('operation')}: response_schema_ref does not resolve",
             )
             continue
         rfile, _rdef, ridentity, rnode = resolved
@@ -2224,7 +2224,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
 
     def exempted(operation_id: str, field_path: str) -> bool:
         for row in exemption_rows:
-            if row["operation_id"] != operation_id:
+            if row["operation"] != operation_id:
                 continue
             prefix = row["json_path_prefix"]
             if field_path == prefix or field_path.startswith(prefix + ".") or field_path.startswith(prefix + "["):
@@ -2234,7 +2234,7 @@ def check_request_material_supply_closure(lint: Lint) -> None:
 
     registry_path = ARTIFACTS / "registry" / "operation-registry.json"
     for op in operations:
-        operation_id = op.get("operation_id") or ""
+        operation_id = op.get("operation") or ""
         request_ref = op.get("request_schema_ref")
         if not request_ref:
             continue
@@ -2447,9 +2447,9 @@ def check_artifact_operation_id_references(lint: Lint) -> None:
     if not isinstance(registry, dict):
         return
     operation_ids = {
-        row.get("operation_id")
+        row.get("operation")
         for row in registry.get("operations", [])
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
     }
     operation_ids = {value for value in operation_ids if isinstance(value, str)}
     if not operation_ids:

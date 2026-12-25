@@ -14,7 +14,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.session.pop_presentation.v1",
+      "vector": "ak.vector.session.pop_presentation.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.bare_bearer_rejected_protected.v1",
+      "vector": "ak.vector.session.bare_bearer_rejected_protected.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.dpop_target_uri_binding.v1",
+      "vector": "ak.vector.session.dpop_target_uri_binding.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
@@ -81,7 +81,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.device_identity_key_separation.v1",
+      "vector": "ak.vector.session.device_identity_key_separation.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.session.http_signature_operation_route_binding.v1",
+      "vector": "ak.vector.session.http_signature_operation_route_binding.v1",
       "clause_id": "AK-NC-010",
       "decision_points": [
         {
@@ -118,9 +118,9 @@
     {
       "case_id": "session_grant_audience_binding",
       "name": "session_grant_audience_binding",
-      "vector_id": "ak.vector.auth.session_grant_audience_binding.v1",
+      "vector": "ak.vector.auth.session_grant_audience_binding.v1",
       "kind": "session_grant_request_binding",
-      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
       "target_audience": "ak:did_core:webvh:z6mkfixtureserviceexample",
       "mismatched_audience": "ak:did_core:webvh:z6mkfixtureotherexample",
       "request": {
@@ -181,7 +181,7 @@
     {
       "case_id": "pop_presentation",
       "name": "pop_presentation",
-      "vector_id": "ak.vector.session.pop_presentation.v1",
+      "vector": "ak.vector.session.pop_presentation.v1",
       "kind": "http_message_signature_pop",
       "method": "POST",
       "target_uri": "https://service.example.com/_arkret/self/events",
@@ -230,7 +230,7 @@
     {
       "case_id": "bare_bearer_rejected_protected",
       "name": "bare_bearer_rejected_protected",
-      "vector_id": "ak.vector.session.bare_bearer_rejected_protected.v1",
+      "vector": "ak.vector.session.bare_bearer_rejected_protected.v1",
       "kind": "protected_endpoint_pop_requirement",
       "high_security_profile": "ak.profile.high_security_organization.v1",
       "default_profile": "ak.profile.minimal_client.v1",
@@ -256,7 +256,7 @@
     {
       "case_id": "session_and_device_identity_key_separation",
       "name": "session_and_device_identity_key_separation",
-      "vector_id": "ak.vector.session.device_identity_key_separation.v1",
+      "vector": "ak.vector.session.device_identity_key_separation.v1",
       "kind": "key_role_separation",
       "cases": [
         {
@@ -282,7 +282,7 @@
     {
       "case_id": "dpop_target_uri_binding",
       "name": "dpop_target_uri_binding",
-      "vector_id": "ak.vector.session.dpop_target_uri_binding.v1",
+      "vector": "ak.vector.session.dpop_target_uri_binding.v1",
       "kind": "dpop_htu_external_uri_binding",
       "account_handoff": {
         "body": {
@@ -368,7 +368,7 @@
     {
       "case_id": "http_signature_operation_route_binding",
       "name": "http_signature_operation_route_binding",
-      "vector_id": "ak.vector.session.http_signature_operation_route_binding.v1",
+      "vector": "ak.vector.session.http_signature_operation_route_binding.v1",
       "kind": "http_message_signature_pop",
       "method": "POST",
       "target_uri": "https://service.example.com/_arkret/self/events",
@@ -417,9 +417,9 @@
     {
       "case_id": "http_signature_freshness_window_boundaries",
       "name": "http_signature_freshness_window_boundaries",
-      "vector_id": "ak.vector.service.http_signature_freshness_window_boundaries.v1",
+      "vector": "ak.vector.service.http_signature_freshness_window_boundaries.v1",
       "kind": "http_message_signature_freshness_window",
-      "freshness_profile_id": "ak.http_signature.freshness.v1",
+      "freshness_profile": "ak.http_signature.freshness.v1",
       "now": 1716000000,
       "max_signature_lifetime_seconds": 300,
       "created_skew_seconds": 30,
@@ -515,7 +515,7 @@
         }
       ],
       "dpop": {
-        "freshness_profile_id": "ak.dpop.freshness.v1",
+        "freshness_profile": "ak.dpop.freshness.v1",
         "now": 1716000000,
         "iat_past_seconds": 30,
         "iat_future_seconds": 30,

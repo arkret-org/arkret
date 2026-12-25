@@ -158,8 +158,7 @@
           ]
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },

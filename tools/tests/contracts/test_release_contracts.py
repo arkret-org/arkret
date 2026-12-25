@@ -306,7 +306,7 @@ class ReleaseContractTests(unittest.TestCase):
         )
         bundles = {
             b["operation_bundle_id"]: [
-                m["operation_id"] if isinstance(m, dict) else m for m in b["members"]
+                m["operation"] if isinstance(m, dict) else m for m in b["members"]
             ]
             for b in contract["operation_registry"]["operation_bundles"]
         }

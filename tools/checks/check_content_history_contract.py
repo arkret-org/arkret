@@ -137,7 +137,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         registry = json.loads((ART / "registry/content-encryption-registry.json").read_text(encoding="utf-8"))
         self.assertEqual([r["scheme_id"] for r in registry["schemes"] if r["status"] == "active"], [SCHEME])
         labels = json.loads((ART / "registry/exporter-label-registry.json").read_text(encoding="utf-8"))["labels"]
-        self.assertEqual(next(r for r in labels if r["label"] == "ak.content-v1")["parent_secret"], "ak.epoch-content-root-v1")
+        self.assertEqual(next(r for r in labels if r["label"] == "ak.content.key.v1")["parent_secret"], "ak.content.epoch_root.v1")
         self.assertFalse(contract["external_commit"]["membership_creation"])
         receive = contract["history_key_receive"]
         self.assertFalse(receive["selected_dek_requires_root"])
@@ -159,7 +159,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         value = {"state": "ready", "pcr_cut": cut,
                  "restored_event_count": 12,
                  "replacement": self.fixture["kat"]["content_context"]["producer"],
-                 "inventory_blob_ref": "ak:blob:sha256:" + "3" * 64, "cleanup_blob_ref": "ak:blob:sha256:" + "4" * 64}
+                 "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("3" * 64)), "cleanup_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("4" * 64))}
         self.validate("content-encryption.schema.json#/$defs/history_recovery", value)
         value["cleanup_completed"] = False
         self.invalid("content-encryption.schema.json#/$defs/history_recovery", value)
@@ -232,7 +232,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         obj = f["objects"][0]
         key = attachment_dek(keys[selector["content_path"]], descriptor, obj["context"])
         ciphertext = unb64(obj["ciphertext_base64url"])
-        self.assertEqual(descriptor["blob_ref"], "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest())
+        self.assertEqual(descriptor["blob_ref"], "ak:blob:" + b64(b"\x01" + hashlib.sha256(ciphertext).digest()))
         self.assertEqual(AESGCM(key).decrypt(bytes(12), ciphertext,
                          bytes.fromhex(obj["aad_hex"])).hex(), obj["plaintext_hex"])
         from tools.artifact_lint.blob_content_key import exporter
@@ -303,7 +303,7 @@ class ContentHistoryContractTest(unittest.TestCase):
 
     def test_root_backup_forbids_live_state_and_dependency_omission(self):
         k = self.fixture["kat"]
-        item = {"item_kind": "content_epoch_root", "secret_id": "root_12", "root_context": k["root_context"],
+        item = {"item_kind": "content_epoch_root", "secret_key": "root_12", "root_context": k["root_context"],
                 "root_ref": k["content_context"]["root_ref"], "root_base64url": "A" * 43}
         self.validate("content-encryption.schema.json#/$defs/content_epoch_root", item)
         item["exporter_secret"] = "A" * 43
@@ -332,7 +332,7 @@ class ContentHistoryContractTest(unittest.TestCase):
     def test_agent_recovery_signer_fact_is_closed_and_not_a_current_key_lookup(self):
         k = self.fixture["kat"]
         source = k["root_context"]["group_state_event_id"]
-        value = {"kind": "agent_runtime", "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "event_id": source, "actor_id": k["content_context"]["producer"]["actor_id"],
+        value = {"kind": "agent_runtime", "endpoint_bundle_ref": "ak:endpoint_bundle:" + b64(b"\x01" + bytes.fromhex("1" * 64)), "event_id": source, "actor_id": k["content_context"]["producer"]["actor_id"],
                  "verification_method": "did:key:z6MknativeAgent#runtime", "public_key_base64url": "A" * 43,
                  "authorization_event_id": source, "accepted_at": "2026-11-08T01:00:00.000Z"}
         schema = "authority-commit-operations.schema.json#/$defs/agent_runtime_historical_signer_fact"
@@ -538,7 +538,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         for field in ("root_ref", "root_context"):
             altered = copy.deepcopy(f["envelope"]); del altered["contents"][0][field]
             self.invalid("key-backup.schema.json", altered)
-        for field, value in (("root_ref", "sha256:" + "0" * 64), ("secret_id", "different")):
+        for field, value in (("root_ref", "sha256:" + "0" * 64), ("secret_key", "different")):
             altered = copy.deepcopy(f["envelope"]); altered["contents"][0][field] = value
             with self.assertRaises(ValueError): verify_root_index(altered, f["plaintext"])
         altered = copy.deepcopy(f["envelope"]); altered["encryption"]["recipient_kind"] = "secret_storage_key"
@@ -823,7 +823,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         schema = "content-encryption.schema.json#/$defs/recovery_preparation"
         self.validate(schema, pending)
         verify_preparation_resource(pending, authorization, source, inventory["pcr_cut"])
-        prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:sha256:" + hashlib.sha256(jcs(inventory)).hexdigest()}
+        prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + hashlib.sha256(jcs(inventory)).digest())}
         self.validate(schema, prepared)
         verify_preparation_resource(prepared, authorization, source, inventory["pcr_cut"], pending)
         verify_preparation_resource(prepared, authorization, source, inventory["pcr_cut"], prepared)
@@ -844,7 +844,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         changed = copy.deepcopy(prepared); changed["pcr_cut"]["stream_position"] = str(int(changed["pcr_cut"]["stream_position"]) + 1)
         with self.assertRaises(ValueError): verify_preparation_resource(changed, authorization, source, inventory["pcr_cut"])
         with self.assertRaises(ValueError): verify_preparation_resource(pending, authorization, source, inventory["pcr_cut"], prepared)
-        changed = {**prepared, "inventory_blob_ref": "ak:blob:sha256:" + "f" * 64}
+        changed = {**prepared, "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("f" * 64))}
         with self.assertRaises(ValueError): verify_preparation_resource(changed, authorization, source, inventory["pcr_cut"], prepared)
         changed = copy.deepcopy(prepared); changed["replacement"]["signature_key_base64url"] = b64(bytes([19]) * 32)
         with self.assertRaises(ValueError): verify_preparation_resource(changed, authorization, source, inventory["pcr_cut"])
@@ -861,11 +861,11 @@ class ContentHistoryContractTest(unittest.TestCase):
 
     def test_preparation_registry_exposes_only_a_private_existing_authorization_lookup(self):
         registry = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))["operation_registry"]
-        operation = next(row for row in registry["operations"] if row["operation_id"] == "ak.self.mls.content_recovery.resource.get.v1")
+        operation = next(row for row in registry["operations"] if row["operation"] == "ak.self.mls.content_recovery.resource.get.v1")
         self.assertEqual(operation["http"], "GET /_arkret/self/mls/content-recoveries/{authorization_event_id}")
         self.assertNotIn("request_schema_ref", operation)
         self.assertEqual(operation["response_schema_ref"], "schemas/content-encryption.schema.json#/$defs/recovery_preparation")
-        self.assertFalse(any("content_recovery.command.prepare" in row["operation_id"] for row in registry["operations"]))
+        self.assertFalse(any("content_recovery.command.prepare" in row["operation"] for row in registry["operations"]))
         receipt = json.loads((ART / "schemas/recovery-receipt.schema.json").read_text(encoding="utf-8"))
         self.assertNotIn("content_recovery", receipt["properties"])
 
@@ -876,7 +876,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         self.assertEqual(jcs(prepared).hex(), value["prepared_jcs_hex"])
         raw = bytes.fromhex(value["inventory_jcs_hex"])
         self.assertEqual(raw, jcs(value["empty_inventory"]))
-        self.assertEqual(prepared["inventory_blob_ref"], "ak:blob:sha256:" + hashlib.sha256(raw).hexdigest())
+        self.assertEqual(prepared["inventory_blob_ref"], "ak:blob:" + b64(b"\x01" + hashlib.sha256(raw).digest()))
         self.validate("content-encryption.schema.json#/$defs/recovery_preparation", pending)
         self.validate("content-encryption.schema.json#/$defs/recovery_preparation", prepared)
         verify_preparation_resource(prepared, value["authorization_event_id"], pending["replacement"], pending["pcr_cut"], pending)
@@ -935,9 +935,9 @@ class ContentHistoryContractTest(unittest.TestCase):
         inventory = self._inventory()
         value = {"state": "pending", "pcr_cut": inventory["pcr_cut"],
                  "restored_event_count": 0, "replacement": inventory["replacement"],
-                 "inventory_blob_ref": "ak:blob:sha256:" + "2" * 64}
+                 "inventory_blob_ref": "ak:blob:" + b64(b"\x01" + bytes.fromhex("2" * 64))}
         self.validate("content-encryption.schema.json#/$defs/history_recovery", value)
-        value["cleanup_blob_ref"] = "ak:blob:sha256:" + "3" * 64
+        value["cleanup_blob_ref"] = "ak:blob:" + b64(b"\x01" + bytes.fromhex("3" * 64))
         self.invalid("content-encryption.schema.json#/$defs/history_recovery", value)
         value.pop("cleanup_blob_ref"); value["cleanup_completed"] = True
         self.invalid("content-encryption.schema.json#/$defs/history_recovery", value)
@@ -957,7 +957,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         binding = {"replacement": replacement, "expected_epoch": native["expected_path_leaf"]["epoch"], "inventory_digest": "sha256:" + "1" * 64}
         event = {"event_id": ref, "actor_id": actor, "scope_ref": native["native_scope"], "payload": {"recovery_binding": binding, "governance_binding": {"base_group_state_event_id": ref, "previous_epoch": binding["expected_epoch"]}}}
         auth = copy.deepcopy(self.fixture["hpke_grant"]["grant"]["history_cut"]); auth["event_id"] = ref
-        fact = {"event_id": ref, "actor": actor, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "device_id": replacement["endpoint"]["device_id"], "verification_method": "did:web:agent.example#runtime", "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": "2026-11-07T22:00:00.000Z"}
+        fact = {"event_id": ref, "actor": actor, "endpoint_bundle_ref": "ak:endpoint_bundle:" + b64(b"\x01" + bytes.fromhex("1" * 64)), "device_id": replacement["endpoint"]["device_id"], "verification_method": "did:web:agent.example#runtime", "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": "2026-11-07T22:00:00.000Z"}
         event["producer_proof"] = {"verification_method": fact["verification_method"]}
         digest = "sha256:" + hashlib.sha256(jcs(fact)).hexdigest()
         source = {"event_id": ref, "replacement": replacement, "effective_scope": native["native_scope"], "base_group_state_event_id": ref,
@@ -973,7 +973,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         verify_recovery_source(record, key)
         human = copy.deepcopy(record)
         auth = copy.deepcopy(self.fixture["hpke_grant"]["grant"]["history_cut"]); auth["event_id"] = ref
-        human["producer_signer_fact"] = {"event_id": ref, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "actor": actor, "device_id": replacement["endpoint"]["device_id"], "verification_method": fact["verification_method"], "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": fact["accepted_at"]}
+        human["producer_signer_fact"] = {"event_id": ref, "endpoint_bundle_ref": "ak:endpoint_bundle:" + b64(b"\x01" + bytes.fromhex("1" * 64)), "actor": actor, "device_id": replacement["endpoint"]["device_id"], "verification_method": fact["verification_method"], "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": fact["accepted_at"]}
         self.validate("authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact", human["producer_signer_fact"])
         human["covering_commit"]["producer_signer_fact_digest"] = "sha256:" + hashlib.sha256(jcs(human["producer_signer_fact"])).hexdigest()
         verify_recovery_source(human, key)
@@ -1000,7 +1000,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         agent_endpoint = {"kind": "agent_runtime", "verification_method": fact["verification_method"]}
         for target in (agent["commit_event"]["payload"]["recovery_binding"]["replacement"], agent["recovery_source"]["attestation"]["replacement"]):
             target["actor_id"] = agent_actor; target["endpoint"] = agent_endpoint
-        agent["producer_signer_fact"] = {"kind": "agent_runtime", "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "event_id": ref, "actor_id": agent_actor, "verification_method": fact["verification_method"], "public_key_base64url": replacement["signature_key_base64url"], "authorization_event_id": ref, "accepted_at": agent["covering_commit"]["committed_at"]}
+        agent["producer_signer_fact"] = {"kind": "agent_runtime", "endpoint_bundle_ref": "ak:endpoint_bundle:" + b64(b"\x01" + bytes.fromhex("1" * 64)), "event_id": ref, "actor_id": agent_actor, "verification_method": fact["verification_method"], "public_key_base64url": replacement["signature_key_base64url"], "authorization_event_id": ref, "accepted_at": agent["covering_commit"]["committed_at"]}
         self.validate("authority-commit-operations.schema.json#/$defs/agent_runtime_historical_signer_fact", agent["producer_signer_fact"])
         agent["covering_commit"]["producer_signer_fact_digest"] = "sha256:" + hashlib.sha256(jcs(agent["producer_signer_fact"])).hexdigest()
         attestation = agent["recovery_source"]["attestation"]; attestation["signature"] = b64(signer.sign(b"ak.mls.recovery_source.v1\n" + jcs({k: v for k, v in attestation.items() if k != "signature"})))
@@ -1166,7 +1166,7 @@ class ScopeRetirementContractTest(unittest.TestCase):
 
     def test_registered_commands_are_private_and_do_not_expand_chat_archive_guarantee(self):
         catalog = json.loads((ART / 'registry/contract-registry.json').read_text(encoding='utf-8'))
-        ops = {op['operation_id']: op for op in catalog['operation_registry']['operations']}
+        ops = {op['operation']: op for op in catalog['operation_registry']['operations']}
         for prefix in ['self', 'peer']:
             op = ops[f'ak.{prefix}.mls.recovery_scope.command.reconcile.v1']
             self.assertEqual(op['canonical_hash_input'], 'full_body')

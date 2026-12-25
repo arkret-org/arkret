@@ -82,7 +82,7 @@ Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系�
 `profile_requirements.enforcement_phases[]` 是封闭执行阶段：`build`、`conformance`、
 `startup_claim_guard`、`peer_eligibility`、`runtime_negotiation`、`runtime_admission`。其中：
 
-- `operation_requirements[]` 用 exact `{direction,operation_id,binding_kind}`；`provide` 表示声明方必须提供，`consume` 表示声明方必须能调用/消费。profile 不得用 bundle ID 替代这些 pair。
+- `operation_requirements[]` 用 exact `{direction,operation,binding_kind}`；`provide` 表示声明方必须提供，`consume` 表示声明方必须能调用/消费。profile 不得用 bundle ID 替代这些 pair。
 - `startup_claim_guard` 必须在服务启动公告 profile 前，把本响应所有已登记 bundle 展开的 role-local union 与该 profile 的全部 `provide` pair 对账；任一 pair 不在 union、没有可用 transport endpoint 或被构建 gate 裁掉时，服务 MUST 摘除该 profile claim或启动失败，不能用 profile 反向补出 operation。
 - `peer_eligibility` 只用于验证对端 profile/evidence 是否满足业务准入条件，不改变其 Describe 的实时 route union。
 - 只有同时提供 `wire_selector_refs[]` 与 `normative_effect_refs[]` 的 requirement 才能声明 `runtime_negotiation` / `runtime_admission`。没有 wire selector/effect 的 profile 仅用于构建、conformance、启动或 peer eligibility，真实业务请求不得每次展开 99 个 block。
@@ -184,7 +184,7 @@ MAY 支持 gossip、snapshot-assisted bootstrap、MIMI facade、Applet bridge �
 - Event Envelope MUST 先通过 `ak.schema.event.v1`，再按 `Event.kind` 通过 `ak.schema.event_payload.v1` 对应 payload class；active 标准 kind 未匹配 payload class 或 payload 校验失败时 MUST 返回 `schema_violation`，不得进入 reducer。
 - Event 的 `created_at`、`realm_id`、`producer_proof`、`scope_ref`、`actor_id`、`semantic_refs[role=authorized_by]` 在 reducer 与验证逻辑中不能被跳过。Event 根只接纳 [Event Schema](../../artifacts/schemas/event-envelope.schema.json) 声明的成员。每个 Event kind 绑定的封闭 typed reducer 由 `event-kind-registry.json` 唯一决定。
 - `auth` 约束必须执行，不得通过客户端配置豁免。
-- State / snapshot / projection 进度和 wait-for token MUST 以 `CommittedEventRef`、stream ref 与 StreamCommit position 为语义单位；`operation_id` 只可表示服务 canonical operation。
+- State / snapshot / projection 进度和 wait-for token MUST 以 `CommittedEventRef`、stream ref 与 StreamCommit position 为语义单位；`operation` 只可表示服务 canonical operation。
 - Snapshot MUST 绑定 `governance_generation`、调用方获准的全部 `visible_stream_heads[]`、通过 `page_digests[]` 承诺的分页状态行 与 `retention_and_history_floor`，并由当前治理 Station 从同一 durable cut 签名；接收方 MUST 按 [`realm-state-snapshot-schema.md` §4](./realm-state-snapshot-schema.md) 逐条验证，任一项失败时整份丢弃，MUST NOT 部分采用 rows。snapshot 本身不提供对治理方在 head 前隐去 current row 的独立 omission proof；逐 stream tail 连续承接只排除已验证 head 之后的缺口。
 - 裸名事件（如 `realm.create`）MUST 被拒绝，不能作为新增标准互操作行为。
 - 实现 MUST 对 `causal` 关系、`revoked` 与 `proof` 失效状态进行一致性拒绝（fail-closed），不能“静默接受”。
@@ -711,7 +711,7 @@ MUST 支持:
 - capability floor 按 agent-runtime-scope-registry 从本次主人原签的 authorizing key actions 选择，session 继承同一 key 的选择集；初始 provision 单独校验自己的 floor。同一 DID／PCR 可经新 key authorization 明确扩权，旧 key／session 不自动扩权，refresh 只继承或收窄。内容来源及当前 Realm／主人／participation gate 仍独立执行。
 - 服务会话取得后续内容 ceiling 使用新 intent 的既有 issue operation；refresh 只轮换原 ceiling，不扩 action/resource/constraint。current 来源失效时旧会话停止新供给；Sidecar Welcome 引导检查 desired 与 exact lineage，不提前要求 effective，业务 payload 仍要求 effective。必须通过 `ak.vector.agent.session_content_authority.v1`
 - 在线 Agent presence 必须遵守 [`profiles-presence.md` §3.3](../discovery/profiles-presence.md) 的短 TTL 刷新合同：30 秒 session ceiling 下 SHOULD 每 20–25 秒发送新的加密 `ak.presence`，持久化递增 sequence 与 MLS nonce，无法在 expiry 前安全提交时自然降级为 offline；进程 / stream keepalive 不构成 presence
-- Structured human approval request 返回RFC 9457 Problem：`type=https://arkret.org/problems/claim_required`，顶层扩展成员为 `{reason_code: human_approval_required, approval_request_id}`；扩展片段必须通过 `agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions`，且不得向 agent runtime 展示 CAPTCHA / OTP。实现必须通过 `ak.vector.agent_auth.human_approval_required.v1`
+- Structured human approval request 返回RFC 9457 Problem：`type=https://arkret.org/problems/claim_required`，顶层扩展成员为 `{reason_code: human_approval_required, approval_request_handle}`；扩展片段必须通过 `agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions`，且不得向 agent runtime 展示 CAPTCHA / OTP。实现必须通过 `ak.vector.agent_auth.human_approval_required.v1`
 
 MUST NOT:
 - 把 `agent_key_proof` 降级走 password / OIDC / passkey validator fallback
@@ -824,7 +824,7 @@ Applet v1 家族适用于运行 Applet 集成服务。`ak.profile.applet_service
 - HTTP message signature verification（RFC 9421；覆盖集的唯一合同是 `ak.http_signature.scenario.service_to_service.v1`，正文见 [`../extensions/applet-integration.md` §7.3.1](../extensions/applet-integration.md)）
 - event signature verification
 - bot actor attribution
-- `ak.edge.applet.transaction.command.submit.v1` as operation_id only, never as durable Event kind
+- `ak.edge.applet.transaction.command.submit.v1` as operation only, never as durable Event kind
 - fail-closed reasons for transaction push: `http_signature_required`、`http_signature_invalid`、`signature_window_invalid`、`duplicate_conflict`、`applet_registration_unauthorized`、`applet_namespace_mismatch`
 
 MUST NOT：

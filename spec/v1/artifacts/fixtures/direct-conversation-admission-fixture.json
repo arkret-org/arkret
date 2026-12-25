@@ -9,7 +9,7 @@
   "rules": [
     {
       "reason_code": "direct_conversation_binding_invalid",
-      "vector_id": "ak.vector.direct_conversation.admission.binding_invalid.v1",
+      "vector": "ak.vector.direct_conversation.admission.binding_invalid.v1",
       "producer_path_id": "ak.direct_conversation.admission.binding_integrity.v1",
       "positive": {
         "case_id": "binding_exact_accepts",
@@ -32,7 +32,7 @@
     },
     {
       "reason_code": "direct_conversation_terminal_forbidden",
-      "vector_id": "ak.vector.direct_conversation.admission.terminal_forbidden.v1",
+      "vector": "ak.vector.direct_conversation.admission.terminal_forbidden.v1",
       "producer_path_id": "ak.direct_conversation.admission.terminal_guard.v1",
       "positive": {
         "case_id": "archive_freeze_and_reverse_accept",
@@ -51,7 +51,7 @@
     },
     {
       "reason_code": "direct_conversation_member_count_invalid",
-      "vector_id": "ak.vector.direct_conversation.admission.member_count_invalid.v1",
+      "vector": "ak.vector.direct_conversation.admission.member_count_invalid.v1",
       "producer_path_id": "ak.direct_conversation.admission.exact_two_projection.v1",
       "positive": {
         "case_id": "exact_two_distinct_accepts_gate",
@@ -96,7 +96,7 @@
     },
     {
       "reason_code": "direct_conversation_third_party_member_forbidden",
-      "vector_id": "ak.vector.direct_conversation.admission.third_party_member_forbidden.v1",
+      "vector": "ak.vector.direct_conversation.admission.third_party_member_forbidden.v1",
       "producer_path_id": "ak.direct_conversation.admission.third_party_member_guard.v1",
       "positive": {
         "case_id": "founding_peer_join_accepts",
@@ -137,7 +137,7 @@
     },
     {
       "reason_code": "direct_conversation_invite_forbidden",
-      "vector_id": "ak.vector.direct_conversation.admission.invite_forbidden.v1",
+      "vector": "ak.vector.direct_conversation.admission.invite_forbidden.v1",
       "producer_path_id": "ak.direct_conversation.admission.invite_guard.v1",
       "positive": {
         "case_id": "founding_without_invite_accepts",
@@ -164,7 +164,7 @@
     },
     {
       "reason_code": "direct_conversation_root_mask_violation",
-      "vector_id": "ak.vector.direct_conversation.admission.root_mask_violation.v1",
+      "vector": "ak.vector.direct_conversation.admission.root_mask_violation.v1",
       "producer_path_id": "ak.direct_conversation.admission.root_phase_mask.v1",
       "positive": {
         "case_id": "bootstrap_masked_founding_action_accepts",
@@ -212,7 +212,7 @@
     },
     {
       "reason_code": "direct_conversation_participant_authority_denied",
-      "vector_id": "ak.vector.direct_conversation.admission.participant_authority_denied.v1",
+      "vector": "ak.vector.direct_conversation.admission.participant_authority_denied.v1",
       "producer_path_id": "ak.direct_conversation.admission.participant_authority.v1",
       "positive": {
         "case_id": "all_participant_authority_inputs_accept",

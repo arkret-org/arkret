@@ -230,7 +230,7 @@
     },
     {
       "file": "authenticated-signer-resolution-evidence.schema.json",
-      "key": "signer_evidence_id",
+      "key": "signer_evidence_ref",
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Binds, locates, or bounds registered evidence material without carrying a second independently authoritative proof object."
@@ -398,7 +398,7 @@
     {
       "file": "contract-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 37,
+      "occurrences": 38,
       "disposition": "registry_contract",
       "reason": "References the registered implementation prototype or normative role requirement that proves one frozen operation bundle support vector."
     },
@@ -773,7 +773,7 @@
     },
     {
       "file": "keys-operations.schema.json",
-      "key": "signer_evidence_id",
+      "key": "signer_evidence_ref",
       "occurrences": 2,
       "disposition": "qualifier",
       "reason": "Locates the immutable historical signer evidence containing this exact device attestation; the client-facing device_key_view and the Station-to-Station peer_device_key_view carry the same reference."
@@ -804,7 +804,7 @@
     {
       "file": "operation-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 37,
+      "occurrences": 38,
       "disposition": "registry_contract",
       "reason": "Generated operation-bundle projection of the canonical deployment evidence references."
     },
@@ -931,7 +931,7 @@
     },
     {
       "file": "agent-authority-evidence.schema.json",
-      "key": "signer_resolution_evidence_id",
+      "key": "signer_resolution_evidence_ref",
       "occurrences": 4,
       "disposition": "qualifier",
       "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."

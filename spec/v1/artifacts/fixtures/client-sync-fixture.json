@@ -8,7 +8,7 @@
   ],
   "description": "Own-Station account aggregate stream: per-stream tail continuity, durable cursor checkpoints, projection-before-checkpoint ordering, reconnect reset vs resume, and explicit delivery cancellation.",
   "subscription": {
-    "operation_id": "ak.self.account.stream.subscribe.v1",
+    "operation": "ak.self.account.stream.subscribe.v1",
     "account_id": {
       "principal_id": "ak:did_core:webvh:z6mkfixture",
       "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
@@ -23,7 +23,7 @@
     "realm_position_exists": false
   },
   "agent_membership_discovery": {
-    "operation_id": "ak.self.account.stream.subscribe.v1",
+    "operation": "ak.self.account.stream.subscribe.v1",
     "filter": {
       "realm_ids": []
     },

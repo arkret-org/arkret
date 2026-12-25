@@ -18,7 +18,7 @@
       "case_id": "upload_batch_required_fields",
       "name": "upload_batch_required_fields",
       "signer_role": "human_device",
-      "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+      "operation": "ak.self.keys.keypackages.command.upload.v1",
       "unsigned_request": {
         "actor_id": {
           "kind": "account",
@@ -64,7 +64,7 @@
       "case_id": "upload_batch_agent_runtime",
       "name": "upload_batch_agent_runtime",
       "signer_role": "agent_runtime",
-      "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+      "operation": "ak.self.keys.keypackages.command.upload.v1",
       "unsigned_request": {
         "actor_id": {
           "kind": "account",
@@ -97,7 +97,7 @@
       "case_id": "consume_single_claim",
       "name": "consume_single_claim",
       "signer_role": "endpoint",
-      "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+      "operation": "ak.self.keys.keypackages.command.consume.v1",
       "domain": "ak.mls.recipient_durable_receipt.v1\n",
       "unsigned_request": {
         "domain": "ak.mls.recipient_durable_receipt.v1",
@@ -180,7 +180,7 @@
       "case_id": "revoke_with_reason",
       "name": "revoke_with_reason",
       "signer_role": "endpoint",
-      "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+      "operation": "ak.self.keys.keypackages.command.revoke.v1",
       "unsigned_request": {
         "keypackage_refs": [
           "sha256:95f8eb03931af6fee3cbdd963c3801b341baa4c59e616b2917f2f1009cf0c52d"

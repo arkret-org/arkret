@@ -40,14 +40,14 @@ def verify_pair(pair, keys, fact):
 def replay(frames, frame):
     opened = frames["open_events"]
     selected = opened["parameters"]["stream_refs"]
-    channel = opened["channel_id"]
+    channel = opened["channel_key"]
     checkpoint = frames["events_checkpoint"]
-    if checkpoint["channel_id"] != channel or checkpoint["payload"]["kind"] != "checkpoint":
+    if checkpoint["channel_key"] != channel or checkpoint["payload"]["kind"] != "checkpoint":
         raise ValueError("checkpoint binding")
     cursor = checkpoint["payload"]["cursor"]
-    live = {channel, frames["open_account"]["channel_id"]}
+    live = {channel, frames["open_account"]["channel_key"]}
     trace = []
-    if frame["channel_id"] != channel or frame["kind"] != "data" or frame["payload"]["kind"] != "committed_event":
+    if frame["channel_key"] != channel or frame["kind"] != "data" or frame["payload"]["kind"] != "committed_event":
         raise ValueError("channel operation")
     if frame["payload"]["payload"]["commit"]["stream_ref"] in selected:
         trace.append("delivered")
@@ -55,10 +55,10 @@ def replay(frames, frame):
         trace.append("error")
         live.remove(channel)
         trace.append("closed")
-    if frames["account_data"]["channel_id"] in live:
+    if frames["account_data"]["channel_key"] in live:
         trace.append("account_data")
     if channel not in live:
-        trace.append((opened["operation_id"], selected, cursor))
+        trace.append((opened["operation"], selected, cursor))
     return trace
 
 

@@ -161,8 +161,8 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
 
     operation_rows = operations.get("operations")
     operation_by_id = {
-        row.get("operation_id"): row
-        for row in operation_rows if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        row.get("operation"): row
+        for row in operation_rows if isinstance(row, dict) and isinstance(row.get("operation"), str)
     } if isinstance(operation_rows, list) else {}
 
     carriers = block.get("carriers")
@@ -171,7 +171,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
     required_carrier_keys = {
         "carrier_id",
         "carrier_class",
-        "operation_id",
+        "operation",
         "request_schema_ref",
         "carrier_schema_ref",
         "carrier_field",
@@ -188,7 +188,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
             continue
         carrier_id = carrier.get("carrier_id")
         carrier_class = carrier.get("carrier_class")
-        operation_id = carrier.get("operation_id")
+        operation_id = carrier.get("operation")
         request_ref = carrier.get("request_schema_ref")
         carrier_ref = carrier.get("carrier_schema_ref")
         evidence_ref = carrier.get("evidence_schema_ref")
@@ -239,7 +239,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         lint.fail(ACTION_REGISTRY, "MLS Commit must select its private approval carrier on both ingresses")
     for ingress, carrier_id in mls_routes.items():
         carrier = carrier_by_id.get(carrier_id, {})
-        if (carrier.get("operation_id") != ingress or carrier.get("allowed_target_kinds") != ["event"]
+        if (carrier.get("operation") != ingress or carrier.get("allowed_target_kinds") != ["event"]
                 or carrier.get("carrier_class") != "event_submission"
                 or carrier.get("carrier_schema_ref") != "schemas/mls-commit-submission.schema.json#/properties/approval_signatures"):
             lint.fail(ACTION_REGISTRY, f"{ingress} requires its private event-target MLS approval array")
@@ -309,7 +309,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
     scoped_overrides = block.get("operation_action_overrides")
     expected_scoped = [{
         "action": "ak.realm.admin",
-        "operation_id": "ak.self.applet.configuration.command.submit.v1",
+        "operation": "ak.self.applet.configuration.command.submit.v1",
         "eligibility_kind": "registered_operation_carrier",
         "carrier_id": "applet_configuration.approval_signatures",
         "approver_capability_action": "ak.realm.admin",
@@ -320,7 +320,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
         if not isinstance(override, dict):
             continue
         carrier = carrier_by_id.get(override.get("carrier_id"), {})
-        if carrier.get("operation_id") != override.get("operation_id") or override.get("action") not in action_by_id:
+        if carrier.get("operation") != override.get("operation") or override.get("action") not in action_by_id:
             lint.fail(ACTION_REGISTRY, "operation/action approval override does not resolve its exact reachable carrier")
 
     actor_private_kinds = {

@@ -208,7 +208,7 @@ def check_recovery_transcript_closure(lint: Lint) -> None:
 
     matching_vectors = [
         row for row in vectors.get("vectors", [])
-        if isinstance(row, dict) and row.get("vector_id") == VECTOR_ID
+        if isinstance(row, dict) and row.get("vector") == VECTOR_ID
     ]
     if len(matching_vectors) != 1 or matching_vectors[0].get("applies_to_fixtures") != [FIXTURE.name]:
         lint.fail(VECTOR_REGISTRY, f"{VECTOR_ID} must cover only {FIXTURE.name}")

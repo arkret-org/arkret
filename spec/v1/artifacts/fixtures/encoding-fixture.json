@@ -35,7 +35,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.encoding.encrypted_envelope_digest.v1",
+      "vector": "ak.vector.encoding.encrypted_envelope_digest.v1",
       "clause_id": "AK-NC-011",
       "decision_points": [
         {
@@ -115,7 +115,7 @@
   "vectors": [
     {
       "case_id": "vectors_ak_vector_encoding_canonical_json_basic_v1",
-      "vector_id": "ak.vector.encoding.canonical_json.basic.v1",
+      "vector": "ak.vector.encoding.canonical_json.basic.v1",
       "kind": "canonical_json_digest",
       "input": {
         "b": 2,
@@ -126,7 +126,7 @@
     },
     {
       "case_id": "open_registry_unknown_value_roundtrips",
-      "vector_id": "ak.vector.encoding.open_registry_unknown_roundtrip.v1",
+      "vector": "ak.vector.encoding.open_registry_unknown_roundtrip.v1",
       "name": "open_registry_unknown_value_roundtrips",
       "covers_decision_points": [
         "AK-SDK-016/an_unknown_open_registry_value_does_not_fail_the_object"
@@ -153,7 +153,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_canonical_json_nested_v1",
-      "vector_id": "ak.vector.encoding.canonical_json.nested.v1",
+      "vector": "ak.vector.encoding.canonical_json.nested.v1",
       "kind": "canonical_json",
       "input": {
         "z": {
@@ -176,7 +176,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_digest_blake3_v1",
-      "vector_id": "ak.vector.encoding.digest.blake3.v1",
+      "vector": "ak.vector.encoding.digest.blake3.v1",
       "kind": "blake3_digest",
       "input_utf8": "Arkret v1 BLAKE3 conformance",
       "expected_input_hex": "41726b72657420763120424c414b453320636f6e666f726d616e6365",
@@ -217,7 +217,7 @@
     },
     {
       "case_id": "noncanonical_numbers_are_refused",
-      "vector_id": "ak.vector.encoding.reject_noncanonical_numbers.v1",
+      "vector": "ak.vector.encoding.reject_noncanonical_numbers.v1",
       "name": "noncanonical_numbers_are_refused",
       "covers_decision_points": [
         "AK-SDK-006/noncanonical_numbers_are_refused"
@@ -257,7 +257,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_reject_malformed_json_v1",
-      "vector_id": "ak.vector.encoding.reject_malformed_json.v1",
+      "vector": "ak.vector.encoding.reject_malformed_json.v1",
       "kind": "canonical_json_reject_raw",
       "cases": [
         {
@@ -326,7 +326,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_signature_binding_payload_v1",
-      "vector_id": "ak.vector.encoding.signature_binding_payload.v1",
+      "vector": "ak.vector.encoding.signature_binding_payload.v1",
       "kind": "canonical_json_digest",
       "input": {
         "actor_id": {
@@ -348,7 +348,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_hlc_order_v1",
-      "vector_id": "ak.vector.encoding.hlc_order.v1",
+      "vector": "ak.vector.encoding.hlc_order.v1",
       "kind": "ordering",
       "input": [
         "01970e589d21-0004-bbbbbbbb",
@@ -369,7 +369,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_hlc_logical_overflow_v1",
-      "vector_id": "ak.vector.encoding.hlc_logical_overflow.v1",
+      "vector": "ak.vector.encoding.hlc_logical_overflow.v1",
       "kind": "producer_constraint",
       "input": {
         "last_emitted_hlc": "01970e589d21-ffff-a13f9c2e",
@@ -388,7 +388,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_cursor_opaque_core_v1",
-      "vector_id": "ak.vector.encoding.cursor_opaque.core.v1",
+      "vector": "ak.vector.encoding.cursor_opaque.core.v1",
       "kind": "cursor_opaqueness",
       "input_cursor": "ak:cursor:eyJleHBpcmVzX2F0IjoiMjA5OS0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXYiLCJpc3N1ZWRfYXQiOiIyMDk5LTEyLTMwVDIzOjU5OjU5LjAwMFoiLCJwdXJwb3NlIjoic3RyZWFtIiwidiI6IjEifQ",
       "decoded_payload_canonical_bytes_utf8": "{\"expires_at\":\"2099-12-31T23:59:59.000Z\",\"h\":\"abcdefghijklmnopqrstuv\",\"issued_at\":\"2099-12-30T23:59:59.000Z\",\"purpose\":\"stream\",\"v\":\"1\"}",
@@ -409,7 +409,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_encrypted_envelope_digest_v1",
-      "vector_id": "ak.vector.encoding.encrypted_envelope_digest.v1",
+      "vector": "ak.vector.encoding.encrypted_envelope_digest.v1",
       "kind": "canonical_minimal_encrypted_envelope_digest",
       "payload_metadata": {
         "version": "1.0",
@@ -667,7 +667,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_canonical_json_utf16_supplementary_order_v1",
-      "vector_id": "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
+      "vector": "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
       "kind": "canonical_json",
       "input": {
         "😀": 1,
@@ -680,7 +680,7 @@
     },
     {
       "case_id": "duplicate_key_is_refused",
-      "vector_id": "ak.vector.encoding.reject_duplicate_key.v1",
+      "vector": "ak.vector.encoding.reject_duplicate_key.v1",
       "name": "duplicate_key_is_refused",
       "covers_decision_points": [
         "AK-SDK-006/duplicate_key_is_refused_not_last_wins"
@@ -699,7 +699,7 @@
     },
     {
       "case_id": "non_nfc_input_is_refused",
-      "vector_id": "ak.vector.encoding.reject_non_nfc_string.v1",
+      "vector": "ak.vector.encoding.reject_non_nfc_string.v1",
       "name": "non_nfc_input_is_refused",
       "covers_decision_points": [
         "AK-SDK-006/non_nfc_input_is_refused_not_silently_normalized"
@@ -718,7 +718,7 @@
     },
     {
       "case_id": "feff_injection_is_refused",
-      "vector_id": "ak.vector.encoding.reject_feff_injection.v1",
+      "vector": "ak.vector.encoding.reject_feff_injection.v1",
       "name": "feff_injection_is_refused",
       "covers_decision_points": [
         "AK-SDK-006/invisible_character_injection_is_refused"
@@ -737,7 +737,7 @@
     },
     {
       "case_id": "malformed_hlc_is_refused",
-      "vector_id": "ak.vector.encoding.reject_malformed_hlc.v1",
+      "vector": "ak.vector.encoding.reject_malformed_hlc.v1",
       "name": "malformed_hlc_is_refused",
       "covers_decision_points": [
         "AK-SDK-007/malformed_hlc_is_refused_without_normalization"
@@ -756,7 +756,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_reject_structure_depth_exceeded_v1",
-      "vector_id": "ak.vector.encoding.reject_structure_depth_exceeded.v1",
+      "vector": "ak.vector.encoding.reject_structure_depth_exceeded.v1",
       "kind": "canonical_json_reject_generated",
       "generator": {
         "kind": "deep_nesting",
@@ -776,7 +776,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_reject_cbor_length_bomb_v1",
-      "vector_id": "ak.vector.encoding.reject_cbor_length_bomb.v1",
+      "vector": "ak.vector.encoding.reject_cbor_length_bomb.v1",
       "kind": "cbor_reject_raw",
       "input_hex": "5affffffffdeadbeef",
       "expected": "reject",
@@ -792,7 +792,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_reject_cbor_indefinite_length_v1",
-      "vector_id": "ak.vector.encoding.reject_cbor_indefinite_length.v1",
+      "vector": "ak.vector.encoding.reject_cbor_indefinite_length.v1",
       "kind": "cbor_reject_raw",
       "input_hex": "bf616101ff",
       "expected": "reject",
@@ -808,7 +808,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_reject_cbor_array_bounds_v1",
-      "vector_id": "ak.vector.encoding.reject_cbor_array_bounds.v1",
+      "vector": "ak.vector.encoding.reject_cbor_array_bounds.v1",
       "kind": "cbor_reject_generated",
       "generator": {
         "kind": "cbor_array_items",
@@ -827,7 +827,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_multibase_did_key_core_v1",
-      "vector_id": "ak.vector.encoding.multibase_did_key.core.v1",
+      "vector": "ak.vector.encoding.multibase_did_key.core.v1",
       "kind": "multibase_did_key",
       "description": "Golden vectors for the base58btc multibase encoding of Ed25519 public keys with the 0xed01 multicodec prefix and the resulting did:key identifier. Generated and round-trip verified (encode -> decode) by the reference implementation.",
       "cases": [
@@ -865,7 +865,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_signature_binding_payload_domain_v1",
-      "vector_id": "ak.vector.encoding.signature_binding_payload_domain.v1",
+      "vector": "ak.vector.encoding.signature_binding_payload_domain.v1",
       "kind": "canonical_json_digest",
       "input": {
         "event_digest": "sha256:43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
@@ -888,7 +888,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_signature_binding_payload_audience_v1",
-      "vector_id": "ak.vector.encoding.signature_binding_payload_audience.v1",
+      "vector": "ak.vector.encoding.signature_binding_payload_audience.v1",
       "kind": "canonical_json_digest",
       "input": {
         "event_digest": "sha256:43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
@@ -911,7 +911,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_signature_binding_payload_domain_audience_v1",
-      "vector_id": "ak.vector.encoding.signature_binding_payload_domain_audience.v1",
+      "vector": "ak.vector.encoding.signature_binding_payload_domain_audience.v1",
       "kind": "canonical_json_digest",
       "input": {
         "event_digest": "sha256:43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
@@ -938,9 +938,9 @@
     },
     {
       "case_id": "vectors_ak_vector_direct_conversation_pair_key_v1",
-      "vector_id": "ak.vector.direct_conversation.pair_key.v1",
+      "vector": "ak.vector.direct_conversation.pair_key.v1",
       "kind": "domain_separated_canonical_json_digest",
-      "domain_separator_utf8": "ak.direct-conversation.pair-key.v1\n",
+      "domain_separator_utf8": "ak.direct_conversation.pair_key.v1\n",
       "input": {
         "participants": [
           {
@@ -961,18 +961,18 @@
         "trust_domain_id": "ak:trust_domain:example.test"
       },
       "expected_canonical_bytes_utf8": "{\"participants\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebobexample\",\"station_id\":\"ak:did_core:webvh:z6mkfixturebobstationexample\"},\"kind\":\"account\"}],\"trust_domain_id\":\"ak:trust_domain:example.test\"}",
-      "digest_input_hex": "616b2e6469726563742d636f6e766572736174696f6e2e706169722d6b65792e76310a7b227061727469636970616e7473223a5b7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f626578616d706c65222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f6273746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d5d2c2274727573745f646f6d61696e5f6964223a22616b3a74727573745f646f6d61696e3a6578616d706c652e74657374227d",
-      "expected_digest": "sha256:eba6d391296a29f60ce55a5004f016a6e497e7f6d96383797d552d3ffddfc711",
+      "digest_input_hex": "616b2e6469726563745f636f6e766572736174696f6e2e706169725f6b65792e76310a7b227061727469636970616e7473223a5b7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f626578616d706c65222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265626f6273746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d5d2c2274727573745f646f6d61696e5f6964223a22616b3a74727573745f646f6d61696e3a6578616d706c652e74657374227d",
+      "expected_digest": "sha256:bdde5130997984667d1a8e966ec1b7a1d31e19dae85d571edb099ebf7e03c826",
       "rules": [
         "resolve every participant to its exact ActorId before constructing the input; a bare principal ID or unresolved pairwise DID fails closed",
         "sort the two exact ActorIds by unsigned RFC 8785 JCS byte order before constructing participants",
-        "canonicalize exactly {participants:[p0,p1],trust_domain_id:realm_trust_domain_id} with JCS and compute SHA-256 over UTF8(ak.direct-conversation.pair-key.v1 followed by LF) concatenated with those canonical bytes; the resulting sha256:<lowercase-hex> value is pair_key",
+        "canonicalize exactly {participants:[p0,p1],trust_domain_id:realm_trust_domain_id} with JCS and compute SHA-256 over UTF8(ak.direct_conversation.pair_key.v1 followed by LF) concatenated with those canonical bytes; the resulting sha256:<lowercase-hex> value is pair_key",
         "reversing the caller-supplied participant order MUST yield the same pair_key after the required sort"
       ]
     },
     {
       "case_id": "vectors_ak_vector_encoding_extension_slot_roundtrip_v1",
-      "vector_id": "ak.vector.encoding.extension_slot_roundtrip.v1",
+      "vector": "ak.vector.encoding.extension_slot_roundtrip.v1",
       "kind": "extension_slot_roundtrip",
       "subject_schema": "spec/v1/artifacts/schemas/key-backup.schema.json",
       "subject_schema_slots": [

@@ -42,7 +42,7 @@ def publication(previous=None):
         payload["recovery_policy_certificate"] = cert
     event = kat.signed_event("ak.policy.set", payload)
     authority = Ed25519PrivateKey.from_private_bytes(kat.SERVICE_SEED)
-    core = dict(approval_id="019ba000-0000-7000-8000-000000000007", account_id=kat.ACCOUNT,
+    core = dict(approval_nonce="019ba000-0000-7000-8000-000000000007", account_id=kat.ACCOUNT,
                 session_grant_ref=dict(issuer_id=kat.ACCOUNT["station_id"],
                                        id="ak:session_grant:019ba000-0000-7000-8000-000000000006"),
                 device_id=kat.DEVICE, holder_jkt="A" * 43, issued_at=kat.T,

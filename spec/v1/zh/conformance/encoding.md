@@ -55,6 +55,12 @@ JSON Schema 同时允许 property 省略和显式 `null`，只表示两种 wire 
 
 未登记字段不使用 `distinct` 规则。
 
+### 2.1.2 全闭合 Schema 与 `v1.0.0` 发布后不可变符号演进契约（normative）
+
+- **`v1.0.0` 发布前唯一版本纪律**：在 `v1.0.0` 正式冻结前，全协议目录符号与 canonical JSON Schema 唯一锁定于 `.v1` 代际，禁止引入更高版本后缀符号、兼容过渡分支或双版本并存路径。
+- **全协议永久闭合（`additionalProperties: false`）**：从签名原像与状态载体（`Event`、`StreamCommit`、`RealmStateSnapshot`、`CurrentState`、独立 proof／receipt）、写入请求体（`*RequestBody`）到全部只读 HTTP 响应对象（`*View`、`*Page`、`*ResponseBody`），除显式登记的开放键值槽（如受控扩展 `metadata.fields` 与外部 RFC 9457 `Problem` 顶层扩展成员）外，所有对象在 `v1.0.0` 发布后亦 **MUST** 永久保持 `additionalProperties: false` 严格闭合，禁止对任何已发布的 `.v1` 对象采取“原地静默追加可选字段、客户端宽松忽略未知成员”的演进方式。这样可确保静态强类型反序列化（如 `deny_unknown_fields`）与内嵌已签名原件或 `next_*_input` 回传模板的 RFC 8785 JCS 字节在任意语言 SDK 间始终一致，绝不因静默丢弃未知字段导致重算摘要或验签分裂。
+- **已发布 `.v1` 符号的不可变冻结与显式协商扩展**：一旦 `v1.0.0` 正式发布，每一个已发布的 `.v1` 目录符号（`schema`、`event_kind`、`operation`、`operation_bundle`、`profile`）的成员集合、必填性、闭合枚举与语义均永久不可变。`v1.0.0` 之后在同一 `protocol_version="1.0"` 代际内引入增量能力或扩展读取视图时，**MUST** 注册新的独立版本化目录符号并挂载在新的可选 `operation_bundle` / `profile` 下，由客户端与对端 Station 通过 `ServiceDescribe`（`supported_operation_bundles`、`supported_profiles`）及目标 Realm `schema_refs` 显式发现与协商；向未通告对应新符号的对端或未激活对应 schema 的 Realm 发送新请求／事件时，接收方 **MUST** 按未知能力失败关闭（返回 `unsupported_feature`、`unsupported_event_kind` 或未绑定路由 `404`），不得静默降级或裁剪字段。
+
 ### 2.2 String profile 与 Unicode
 
 字符串继续由 `string-profile-registry.json` 中的领域 profile 约束；对象签名和 ID 计算使用通过 schema 验证的原值。
@@ -183,6 +189,23 @@ Typed ID 必须通过 `id-kind-registry.json` 登记的唯一 grammar 和 author
 
 服务分配 ID 仅用于 registry 明确指定的非内容寻址对象，并受幂等索引约束。
 
+### 4.3 定长无填充 Base64URL 载体的尾比特对齐与两层验收（normative）
+
+Arkret v1 中定长无填充 Base64URL 字符串的末位字符集合完全由底层原始字节长度 $N \bmod 3$ 的比特对齐关系唯一决定，实现 **MUST** 严格按字节长度类别区分词法校验与内容校验，禁止跨长度类别混用末位字符白名单：
+
+| 原始字节长度类别 | 典型协议载体 | Base64URL 字符数 | 比特对齐与尾填充位 | 末位字符词法约束 |
+| --- | --- | --- | --- | --- |
+| $N \equiv 0 \pmod{3}$（`33` octets） | `suite_tagged_full_digest` 与全部 `event_derived` 对象 ID（`ak:event:`、`ak:stream_commit:`、`ak:realm:`、`ak:space:`、`ak:strand:`、`ak:message:`、`ak:call:`、`ak:blob:`、`ak:signer_evidence:`、`ak:endpoint_bundle:`、`ak:service_registration_receipt:`、`ak:organization_registration_receipt:`、`ak:realm_snapshot:`、`ak:realm_authority_handoff:` 等：`1-byte suite_wire_code \|\| 32-byte digest`） | `44` chars | $33 \times 8 = 44 \times 6 = 264$ bits，**`0` 个尾填充比特** | 第 44 个字符完整编码 `bytes[32] & 0x3f` 的真实摘要低 6 位，全部 **64 个** Base64URL 字符 `[A-Za-z0-9_-]` 在词法／解码层均合法；**MUST NOT** 套用 16 字符或 4 字符末位白名单 |
+| $N \equiv 2 \pmod{3}$（`32` octets） | 原始 32 字节二进制载荷（共享定义 [`string-profiles.schema.json#/$defs/base64url_32_bytes`](../../artifacts/schemas/string-profiles.schema.json)，如 `session_grant_secret`、`content_key`、`content_key_salt`、`genesis_salt`、`mls_group_id`、`dpop_jkt`／`cnf_jkt`、`ak:organization_registration_challenge:` 载荷、`push_target_id` 载荷、裸 Ed25519/X25519 32 字节公钥等） | `43` chars | $32 \times 8 = 256 < 43 \times 6 = 258$ bits，末 sextet 低 **2 位**填充比特 **MUST** 为 `00` | 第 43 个字符闭合为 **16 字符集** `[AEIMQUYcgkosw048]`（`^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$`），拒绝非零填充位产生同字节别名 |
+| $N \equiv 1 \pmod{3}$（`64` / `19` / `16` octets） | 原始 64 字节 Ed25519 签名（`86` chars，`#/$defs/ed25519_signature`）、19 字节 STREAM `nonce_prefix`（`26` chars，`#/$defs/base64url_19_bytes`）与 16 字节 KDF `salt`（`22` chars，`#/$defs/base64url_16_bytes`） | `86` / `26` / `22` chars | $64 \times 8 = 512 < 86 \times 6 = 516$ bits；$19 \times 8 = 152 < 26 \times 6 = 156$ bits；$16 \times 8 = 128 < 22 \times 6 = 132$ bits，末 sextet 低 **4 位**填充比特 **MUST** 为 `0000` | 末位字符闭合为 **4 字符集** `[AQgw]`，拒绝非零填充位产生同字节别名 |
+
+全部 JSON Schema 定长无填充 Base64URL 字段 **MUST** 统一 `$ref` `string-profiles.schema.json` 中的上述四个共享定义，禁止在各业务 Schema 内手写宽松的 `[A-Za-z0-9_-]{22|26|43|86}$`。此外，34 字节 X25519 公钥 multicodec（`0xec 0x01` + 32-byte raw key，首字节 `0xec > 0` 无前导零字节）的 Base58BTC multikey 编码固定为精确 48 字符 `^z6LS[1-9A-HJ-NP-Za-km-z]{44}$`，解码后长度非 34 octets 或前缀非 `0xec01` 均在词法／解码层拒绝。
+
+对 33 字节 `suite_tagged_full_digest` / `event_derived` 类型化标识符，接收方 **MUST** 按以下两层职责分离执行校验：
+
+1. **第一层（词法与首字节头部准入，Schema／Decoder 层）**：校验精确 `ak:<kind>:` 前缀与 44 字符 `[A-Za-z0-9_-]{44}` 载荷（拒绝任何 `=` 填充或长度偏差）、解码得到恰好 33 octets 且满足规范往返 `base64url_no_pad(decode(token)) == token`、首字节保留高半字节 `bytes[0] >> 4 == 0`（因此第 1 个字符必然落在 `[A-D]` 内，例如 `0x01` SHA-256 对应 `'A'` 打头，`0x02` BLAKE3 对应 `'A'` 打头），且低半字节 `suite_wire_code = bytes[0] & 0x0f` 属于该 `<kind>` 在 `id-kind-registry.json` 中允许的 active suite 集合（拒绝 `0x00`、未登记代码或该 `<kind>` 禁用的 suite，例如 `EventId` / `RealmId` / `StreamCommitId` 上出现 `0x02`）。违反上述任一条件均在结构校验层以 `422 schema_violation` 拒绝；词法层对第 44 个字符不施加子集裁剪，否则会误拒 $3/4$（若误套 16 字符集）或 $15/16$（若误套 4 字符集）的真实 SHA-256 / BLAKE3 摘要。
+2. **第二层（内容寻址原像摘要绑定，Content-Verification 层）**：当校验所涉完整原像已到达（如接纳或验证 `Event`、`StreamCommit`、`RealmStateSnapshot`、`RealmAuthorityHandoff` 或 Blob 字节）时，验证方按首字节确定的唯一算法对规范无自身 ID／签名原像重算 32 字节 `expected_digest`，并要求 `bytes[1..33] == expected_digest`；若词法与 suite 合法但 32 字节摘要与原像重算结果不符，**MUST** 在内容验证层按摘要失配（如 `event_id_digest_mismatch` / `digest_mismatch`）拒绝，不得将原像摘要不符与词法 `schema_violation` 混同，也不得在仅有外键引用、尚未持有目标原像时凭末位字符拒绝合法 44 字符引用。
+
 ## 5. Event ID
 
 Event ID 从 producer 已签名的 canonical Event body 派生。接收方先校验 closed schema，再重算 Event ID，
@@ -191,6 +214,8 @@ Event ID 从 producer 已签名的 canonical Event body 派生。接收方先校
 
 Event ID preimage 不含 StreamCommit、接收时间、stream position 或 authority proof，因为这些值在 producer
 签名之后才产生。
+
+跨语言共享一致性入口为 `ak.vector.encoding.tagged_digest_terminal_sextet.v1`（[`tagged-digest-terminal-sextet-fixture.json`](../../artifacts/fixtures/tagged-digest-terminal-sextet-fixture.json)）。
 
 ## 6. Detached signature
 

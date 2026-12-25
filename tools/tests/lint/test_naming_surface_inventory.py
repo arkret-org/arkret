@@ -16,9 +16,9 @@ class NamingSurfaceInventoryTests(unittest.TestCase):
 
     def test_invalid_token_values_are_retained_for_review(self):
         inventory = Inventory()
-        inventory.data({"operation_id": "Bad Symbol With Spaces"}, "registry.json", "", "registry_metadata", "canonical")
+        inventory.data({"operation": "Bad Symbol With Spaces"}, "registry.json", "", "registry_metadata", "canonical")
         self.assertTrue(any(row["name"] == "Bad Symbol With Spaces"
-                            and row["pointer"] == "/operation_id"
+                            and row["pointer"] == "/operation"
                             and row["category"] == "data.string_value_candidate"
                             for row in inventory.report()["occurrences"]))
 

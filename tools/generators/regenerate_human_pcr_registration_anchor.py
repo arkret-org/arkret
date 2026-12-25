@@ -55,7 +55,7 @@ PUBLISHED_VM_FRAGMENT = "ed25519-2026-05-fixture"
 REGISTRATION_VERSION_TIME = "2026-08-08T00:00:00Z"
 
 CONTROL_PROOF_DOMAIN = "ak.identity_creation_control_proof.v1"
-ACCOUNT_SUBJECT_DOMAIN = "ak.account-subject.v1"
+ACCOUNT_SUBJECT_DOMAIN = "ak.account.subject.v1"
 ACCOUNT_AUTHORITY_ID = "ak:did_core:webvh:z6mkfixtureaccountexample"
 TRUST_DOMAIN = "ak:trust_domain:fixture.example"
 
@@ -481,7 +481,7 @@ def main() -> int:
 
     # ---- pcr-genesis-fixture -------------------------------------------------
     genesis["principal_registration_anchor_evidence"] = {
-        "vector_id": "ak.vector.identity.pcr_genesis.v1",
+        "vector": "ak.vector.identity.pcr_genesis.v1",
         "schema_ref": "schemas/principal-registration-anchor.schema.json",
         "anchor": derived["anchor"],
         "anchor_canonical_json_sha256": derived["anchor_digest"],
@@ -605,7 +605,7 @@ def main() -> int:
         ],
         "initial_session_request_digest": session_request["digest"],
         "genesis_unit_kinds": unit["ordered_kinds"],
-        "identity_creation_lease_id": "genesis-lease-fence-0001",
+        "identity_creation_lease_handle": "genesis-lease-fence-0001",
         "lease_fence": 1,
         "dpop_jkt": session_request["rfc7638_jkt"],
         "audience_id": session_request["value"]["audience_id"],

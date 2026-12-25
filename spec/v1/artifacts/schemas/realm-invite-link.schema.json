@@ -9,8 +9,7 @@
       "pattern": "^ak:realm_invite_link:[A-Za-z0-9_-]{44}$"
     },
     "link_public_key": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes."
     },
     "proof": {
@@ -28,8 +27,7 @@
           }
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

@@ -1,30 +1,15 @@
 {
   "description": "Per-occurrence identifier value-category adjudication for the wire identifier properties whose resolved schema terminal constraint does NOT determine the category on its own. Occurrences the type system decides (an anchored ak:<kind>: / ak:did_core: / did: / ak.<symbol> terminal) are deliberately absent: copying an obvious $ref into a hand-kept table would create a second truth that drifts away from the schema. Rows are keyed by (property name, resolved terminal signature); a differently typed occurrence of the same name lands in a different row and fails closed.",
   "categories": [
-    "document_local_symbol",
+    "cryptographic_digest",
     "external_system_identifier",
-    "non_identifier",
-    "opaque_correlation",
+    "local_correlation_handle",
     "registry_catalog_symbol",
     "responsibility_identity_material",
-    "transport_idempotency_key",
-    "typed_object_id",
-    "unregistered_object_identifier"
-  ],
-  "pending_convergence_categories": [
-    "non_identifier",
-    "unregistered_object_identifier"
+    "typed_object_id"
   ],
   "pending_rename_convergence": [],
   "classifications": [
-    {
-      "name": "action_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 2,
-      "example_path": "current-state.schema.json#/$defs/current_policy_action/properties/selector/properties/action_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/realm_action_name. Realm-owned action configuration name. The logical owner is the exact Realm, not an individual Event envelope or a Policy rule. Every carrier and update retains that same realm_id; first acceptance fixes (action, policy_scope), and later use must not rebind the name. The name alone is not a capability token, authorization subject, global object identity, or Event deduplication key."
-    },
     {
       "name": "addressed_agent_ids",
       "terminal_signature": "[]",
@@ -34,28 +19,12 @@
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
     },
     {
-      "name": "admission_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant/properties/admission_id",
-      "reason": "Bounded opaque admission coordinate scoped to the enclosing call invitation or media handshake; it carries no standalone authority outside the verified invitation/admission proof."
-    },
-    {
       "name": "agent_key_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$\"]]",
-      "category": "opaque_correlation",
+      "category": "local_correlation_handle",
       "occurrences": 2,
       "example_path": "agent-authority-evidence.schema.json#/$defs/agent_key_authorization/properties/agent_key_id",
       "reason": "Signing-key selector scoped to the exact Agent. The shared agent_key_id terminal bounds both the DID URL form and local token form, excludes the typed-ID namespace and retains the literal. The verified accepted authorize Event and its covering StreamCommit carry authority; the selector is not principal identity material or a standalone authorization bearer."
-    },
-    {
-      "name": "allowed_session_ids",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "grant-constraint.schema.json#/properties/allowed_session_ids",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "app_id",
@@ -64,38 +33,6 @@
       "occurrences": 3,
       "example_path": "device-pairing.schema.json#/$defs/device_metadata/properties/app_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
-      "name": "approval_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "current-state.schema.json#/$defs/current_agent_action_approval/properties/selector/properties/approval_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/agent_confirmation_handle. One controller confirmation lifecycle for the exact Agent and pre-authored approved_event_id in the enclosing Realm. The handle correlates the immutable confirmation record; controller ActorId plus approval_nonce is the one-use admission coordinate. Controller authority, the exact signed Event, current authorization and nonce consumption remain mandatory. The handle alone is not an authorization bearer, principal identity, or Event deduplication key."
-    },
-    {
-      "name": "approval_id",
-      "terminal_signature": "[[\"pattern\", \"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "recovery-policy.schema.json#/$defs/recovery_policy_approval_core/properties/approval_id",
-      "reason": "Issuer-local UUIDv7 nonce for one recovery policy approval. The signing issuer and this nonce select the Station's single-use audit record."
-    },
-    {
-      "name": "approval_request_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/approval_request_id",
-      "reason": "Issuer-local opaque request correlation for the Agent human-approval Problem branch."
-    },
-    {
-      "name": "channel_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~-]{1,64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 9,
-      "example_path": "websocket-frame.schema.json#/$defs/open_account/properties/channel_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "client_id",
@@ -114,38 +51,6 @@
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
-      "name": "connection_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "websocket-frame.schema.json#/$defs/challenge/properties/connection_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
-      "name": "constraint_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "grant-constraint.schema.json#/properties/constraint_id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
-    },
-    {
-      "name": "contact_round_id",
-      "terminal_signature": "[[\"pattern\", \"^(sha256|blake3):[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "event-payload.schema.json#/$defs/contact_accepted_payload/properties/contact_round_id",
-      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
-    },
-    {
-      "name": "contact_round_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 9,
-      "example_path": "contact-operations.schema.json#/$defs/contact_round_evidence_bundle/properties/contact_round_id",
-      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
-    },
-    {
       "name": "context_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
@@ -154,27 +59,11 @@
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
-      "name": "current_round_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/own_direction_head/properties/current_round_id",
-      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
-    },
-    {
-      "name": "device_pairing_request_id",
-      "terminal_signature": "[[\"pattern\", \"^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 4,
-      "example_path": "device-pairing.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
       "name": "did_version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
       "occurrences": 4,
-      "example_path": "account-operations.schema.json#/$defs/account_registration_control_proof/properties/did_version_id",
+      "example_path": "account-operations.schema.json#/$defs/account_binding_receipt/properties/did_version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     },
     {
@@ -186,44 +75,20 @@
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     },
     {
-      "name": "draft_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/agent_action_request_payload/properties/draft_id",
-      "reason": "Exact semantic scope is defined by string-profiles.schema.json#/$defs/agent_draft_handle. This optional action-request correlation is scoped to the complete controller Account and Agent. It is not a pending-intent lifecycle, Account Data key, HPKE delivery identifier, identity, bearer authorization or Event deduplication key. Accepted action requests and the controller-signed exact approved Event supply authority independently."
-    },
-    {
-      "name": "endpoint_id",
-      "terminal_signature": "[[\"enum\", \"consent|identifier_query|key_material|notify|proxy_download|room_update|submit_message\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 1,
-      "example_path": "mimi-interop.schema.json#/$defs/provider_directory_endpoint/properties/endpoint_id",
-      "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
-    },
-    {
       "name": "epoch_id",
       "terminal_signature": "[[\"pattern\", \"^(?:0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$\"]]",
       "category": "external_system_identifier",
       "occurrences": 4,
-      "example_path": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/context/oneOf/1/properties/epoch_id",
+      "example_path": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context/oneOf/1/properties/epoch_id",
       "reason": "Unsigned RFC 9420 epoch number local to the selected call MLS group, encoded as canonical decimal text."
     },
     {
-      "name": "event_id",
+      "name": "external_event_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
       "occurrences": 2,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/event_id",
+      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/external_event_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
-      "name": "exchange_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~=-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "sidecar-event-exchange-binding.schema.json#/properties/exchange_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "external_id",
@@ -238,7 +103,31 @@
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
       "occurrences": 3,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/external_id",
+      "example_path": "applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_query/properties/external_id",
+      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
+      "name": "external_instance_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 3,
+      "example_path": "applet-edge-operations.schema.json#/$defs/external_ref/properties/external_instance_id",
+      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
+      "name": "external_instance_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 9,
+      "example_path": "applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_query/properties/external_instance_id",
+      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
+    },
+    {
+      "name": "external_location_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
+      "category": "external_system_identifier",
+      "occurrences": 4,
+      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/external_location_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
@@ -250,30 +139,6 @@
       "reason": "Identifier minted by an external bridge system and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
-      "name": "first_round_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/own_direction_head/properties/first_round_id",
-      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
-    },
-    {
-      "name": "focus_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 11,
-      "example_path": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/focus_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/media_focus_handle. One stable media focus lifecycle inside the exact Realm media-service configuration. Call, token, recording and exporter carriers retain the same realm_id, selected focus and accepted media authority. A matching opaque handle is only a correlation with the accepted foci configuration; it is not a global Arkret object identity, permission, or Event deduplication key. Existing Call, participant-binding and focus-election proof checks remain mandatory."
-    },
-    {
-      "name": "format_id",
-      "terminal_signature": "[[\"pattern\", \"^[a-z][a-z0-9._-]{0,63}$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "search-service.schema.json#/$defs/encrypted_shard_ref/properties/format_id",
-      "reason": "Local index decoder format selected inside an authenticated private manifest. No external resolution or code loading."
-    },
-    {
       "name": "from_version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
@@ -282,84 +147,12 @@
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     },
     {
-      "name": "gate_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._:-]{1,64}$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 2,
-      "example_path": "event-payload.schema.json#/$defs/join_policy_gate_common/properties/gate_id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
-    },
-    {
-      "name": "id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~-]+$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "content-block-poll.schema.json#/$defs/poll_answer/properties/id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
-    },
-    {
-      "name": "identity_creation_lease_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 7,
-      "example_path": "account-operations.schema.json#/$defs/identity_creation_lease/properties/identity_creation_lease_id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "initial_contact_round_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 11,
-      "example_path": "contact-operations.schema.json#/$defs/contact_current_proof/properties/initial_contact_round_id",
-      "reason": "Fixed first confirmed Contact-round digest; not a second identity or object ID."
-    },
-    {
-      "name": "install_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "applet-install-operations.schema.json#/$defs/applet_install_response_body/properties/install_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/applet_install_handle. One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_id, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
-    },
-    {
-      "name": "instance_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 3,
-      "example_path": "applet-edge-operations.schema.json#/$defs/external_ref/properties/instance_id",
-      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
-      "name": "instance_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 9,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/instance_id",
-      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
       "name": "key_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$\"]]",
-      "category": "opaque_correlation",
+      "category": "local_correlation_handle",
       "occurrences": 5,
       "example_path": "agent-operations.schema.json#/$defs/agent_key_authorization_state/properties/key_id",
       "reason": "Signing-key selector scoped to the exact Agent. The shared agent_key_id terminal bounds both the DID URL form and local token form, excludes the typed-ID namespace and retains the literal. The verified accepted authorize Event and its covering StreamCommit carry authority; the selector is not principal identity material or a standalone authorization bearer."
-    },
-    {
-      "name": "location_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 4,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/location_id",
-      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
-      "name": "mapped_operation_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "registry_catalog_symbol",
-      "occurrences": 1,
-      "example_path": "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/mapped_operation_id",
-      "reason": "Registry catalog symbol naming a registered entry, not an instance of a protocol object."
     },
     {
       "name": "mimi_message_id",
@@ -371,43 +164,11 @@
     },
     {
       "name": "mls_group_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{43}$\"]]",
+      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$\"]]",
       "category": "external_system_identifier",
       "occurrences": 9,
       "example_path": "agent-operations.schema.json#/$defs/sidecar_mls_context/properties/mls_group_id",
       "reason": "RFC 9420 MLS group_id, derived from the effective scope by the fixed v1 digest and never an Arkret typed ID. Every occurrence now refs the one terminal in common-ids.schema.json, so the three earlier signatures collapsed into this one."
-    },
-    {
-      "name": "operation_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "registry_catalog_symbol",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/agent_action_target/properties/operation_id",
-      "reason": "Registry catalog symbol naming a registered entry, not an instance of a protocol object."
-    },
-    {
-      "name": "package_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "applet-package.schema.json#/properties/package_id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "peer_round_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "contact-operations.schema.json#/$defs/contact_prestate_response_body/properties/inbound_pending_request/properties/peer_round_id",
-      "reason": "Digest-derived transcript coordinate of a bilateral round; it addresses a transcript position, not an object."
-    },
-    {
-      "name": "ping_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{16,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "websocket-frame.schema.json#/$defs/ping/properties/ping_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "provider_id",
@@ -418,92 +179,12 @@
       "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
     },
     {
-      "name": "push_route_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 2,
-      "example_path": "account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/2/properties/push_route_id",
-      "reason": "Device-local push route channel identifier matching payload.push_route (disjoint from the ak: typed-ID namespace); scoped to the owning (account_id, device_id) installation."
-    },
-    {
       "name": "recording_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._-]{1,128}$\"]]",
       "category": "external_system_identifier",
       "occurrences": 15,
-      "example_path": "call-recording-artifact.schema.json#/properties/recording_id",
+      "example_path": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context/oneOf/0/properties/recording_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
-    },
-    {
-      "name": "registration_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 7,
-      "example_path": "push-operations.schema.json#/$defs/push_register_device_response_body/properties/registration_id",
-      "reason": "High-entropy pairwise handle used to address one immutable Station-to-Gateway registration; the authenticated source tenant and stored record, not the handle alone, carry authority."
-    },
-    {
-      "name": "rejection_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/agent_action_reject_payload/properties/rejection_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/agent_rejection_handle. One actor-private request-rejection lifecycle under exact (controller AccountId, agent_id, request_id). The handle correlates the rejection outcome; controller authority, signed rejection Event and request target-state CAS determine acceptance. It is not a standalone authorization object, principal identity, or Event deduplication key."
-    },
-    {
-      "name": "request_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 8,
-      "example_path": "event-payload.schema.json#/$defs/agent_action_approve_payload/properties/request_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
-      "name": "revoked_keypackage_ids",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "keypackage-operations.schema.json#/$defs/keypackages_revoke_response_body/properties/revoked_keypackage_ids",
-      "reason": "Array of SHA-256 digests of raw RFC 9420 MLS KeyPackage TLS bytes being revoked or confirmed disposed on the home/claim Station."
-    },
-    {
-      "name": "revokes_statement_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
-    },
-    {
-      "name": "rule_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "push-rules.schema.json#/$defs/push_rule/properties/rule_id",
-      "reason": "Holder-local name unique within the complete ordered encrypted push rules document; not an authorization identity."
-    },
-    {
-      "name": "rule_id",
-      "terminal_signature": "[[\"pattern\", \"^[a-z][a-z0-9_]{0,63}$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 2,
-      "example_path": "policy.schema.json#/$defs/policy_rule/properties/rule_id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
-    },
-    {
-      "name": "secret_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_.-]+$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "key-backup-plaintext.schema.json#/$defs/secret_storage_item/properties/secret_id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
-    },
-    {
-      "name": "session_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/properties/session_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
       "name": "source_id",
@@ -514,44 +195,12 @@
       "reason": "Sender-local capture source identifier retained as an opaque external media handle, not an Arkret object identity."
     },
     {
-      "name": "statement_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/statement_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
-    },
-    {
-      "name": "supersedes_registration_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "push-operations.schema.json#/$defs/push_registration_handoff_active/properties/supersedes_registration_id",
-      "reason": "Names the exact immutable predecessor only within the authenticated Station tenant; it carries no authority outside that stored registration chain."
-    },
-    {
-      "name": "supersedes_statement_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/supersedes_statement_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
-    },
-    {
       "name": "target_device_ids",
       "terminal_signature": "[]",
       "category": "typed_object_id",
       "occurrences": 6,
       "example_path": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
-    },
-    {
-      "name": "target_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9][A-Za-z0-9_-]{15,127}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "service-operation-dtos.schema.json#/$defs/EventDeliveryTargetStatus/properties/target_id",
-      "reason": "Service-generated bounded opaque coordinate for one frozen fanout target status. It correlates delivery-status reads but does not encode the destination service DID and cannot authorize delivery."
     },
     {
       "name": "to_version_id",
@@ -565,17 +214,9 @@
       "name": "track_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{1,128}$\"]]",
       "category": "external_system_identifier",
-      "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity.",
       "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id"
-    },
-    {
-      "name": "transfer_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~=-]{22,128}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 2,
-      "example_path": "file-transfer.schema.json#/properties/transfer_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
+      "example_path": "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/2/properties/track_id",
+      "reason": "The verified SFU backend track handle is bound to one admitted actor/device/focus and currently published media track. It is never an Arkret object ID, bearer authorization or principal identity."
     },
     {
       "name": "user_facing_response_event_ids",
@@ -584,14 +225,6 @@
       "occurrences": 3,
       "example_path": "sidecar-exchange-projection.schema.json#/allOf/0/then/properties/user_facing_response_event_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
-    },
-    {
-      "name": "verification_run_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "service-describe.schema.json#/properties/verified_profiles/items/properties/verification_run_id",
-      "reason": "Bounded opaque handle used to select a stored record; the record, not the handle, carries authority."
     },
     {
       "name": "version_id",

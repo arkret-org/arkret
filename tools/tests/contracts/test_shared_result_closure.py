@@ -131,7 +131,7 @@ class SharedResultClosureTest(unittest.TestCase):
         contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)
         write = row_of(contract, "ak.sidecar.exchange.control")["state_writes"][0]
         serialized = repr(write["state_selector"])
-        self.assertNotIn("exchange_id", serialized)
+        self.assertNotIn("exchange_handle", serialized)
         self.assertNotIn("encrypted_payload", serialized)
         self.assertEqual(write["state_selector"]["components"],
                          ["envelope.scope_ref.realm_id", "payload.strand_id", "envelope.event_id"])

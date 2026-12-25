@@ -43,7 +43,11 @@ class CarrierFloor(unittest.TestCase):
         for key, body in (("content", revise["content"]), ("encrypted_content", cipher)):
             for strand in (token("strand", 1), token("strand", 2)):
                 context = dict(revise["creation_context"], strand_id=strand)
-                payload = dict(message_id=revise["message_id"], creation_context=context)
+                payload = dict(
+                    message_id=revise["message_id"],
+                    expected_commit_id=revise["expected_commit_id"],
+                    creation_context=context,
+                )
                 payload[key] = body
                 current = dict(selector=dict(kind="message_revision", message_id=payload["message_id"]),
                                revision=dict(commit_id=token("stream_commit"), stream_position=7),

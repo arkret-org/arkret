@@ -68,7 +68,7 @@ class RealmAndPatchBoundaries(unittest.TestCase):
         link = dict(realm_id="ak:realm:ATYL-87CDhaLQem29G2JQCXbZ_8zuu7khej2MbrsGLK6",
                     target_realm_id="ak:realm:AS1N4QnbZ6JgVObAF-yTx1GWoK2XnO_vUaZ2qe0WCyQV",
                     link_kind="mirror_of", status="active", created_at=at, updated_at=at)
-        relationship = dict(statement_id="statement", organization_id="ak:did_core:web:example.org",
+        relationship = dict(statement_handle="statement", organization_id="ak:did_core:web:example.org",
                             relationship="owner", status="active", control_scopes=["realm_admin"],
                             issued_at=at, issuer_role="organization", lifecycle_phase="verified_active")
         for kind, field, row in (("link", "links", link), ("organization", "relationships", relationship)):

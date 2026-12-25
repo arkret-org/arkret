@@ -1,4 +1,4 @@
-"""Mutation tests for metadata BlobId versus content-addressed BlobRef closure."""
+"""Mutation tests for content-addressed-only BlobRef closure and retired UUID Blob metadata."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ SCHEMA_NAMES = (
     "common-ids.schema.json",
     "blob.schema.json",
     "call-recording-artifact.schema.json",
+    "string-profiles.schema.json",
+    "realm-genesis.schema.json",
 )
 
 
@@ -47,27 +49,50 @@ class BlobIdentifierFormLintTest(unittest.TestCase):
         finally:
             schemas.load_json = original_load_json
 
-    def test_current_forms_are_disjoint(self) -> None:
+    def test_current_forms_are_closed(self) -> None:
         self.assertEqual(self._lint(), [])
 
     def test_blob_ref_uuid_union_fails(self) -> None:
         def mutate(schema) -> None:
             schema["$defs"]["blob_ref"]["pattern"] = (
-                r"^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|(?:sha256|blake3):[0-9a-f]{64})$"
+                r"^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|[A-Za-z0-9_-]{44})$"
             )
 
         errors = self._lint("common-ids.schema.json", mutate)
         self.assertTrue(any("content-addressed form only" in error for error in errors), errors)
 
-    def test_blob_metadata_content_ref_identity_fails(self) -> None:
+    def test_uuid_blob_record_id_restore_fails(self) -> None:
         def mutate(schema) -> None:
-            schema["required"].append("blob_ref")
-            schema["properties"]["blob_ref"] = {
-                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+            schema["$defs"]["blob_record_id"] = {
+                "type": "string",
+                "pattern": r"^ak:blob_record:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            }
+
+        errors = self._lint("common-ids.schema.json", mutate)
+        self.assertTrue(any("blob_record_id" in error for error in errors), errors)
+
+    def test_blob_metadata_top_level_restore_fails(self) -> None:
+        def mutate(schema) -> None:
+            schema.pop("maxProperties", None)
+            schema["required"] = ["blob_ref"]
+            schema["properties"] = {
+                "blob_ref": {
+                    "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+                }
             }
 
         errors = self._lint("blob.schema.json", mutate)
-        self.assertTrue(any("must not restore" in error for error in errors), errors)
+        self.assertTrue(any("defs-only" in error for error in errors), errors)
+
+    def test_unconstrained_fixed_length_base64url_fails(self) -> None:
+        def mutate(schema) -> None:
+            schema["$defs"]["leaky_key"] = {
+                "type": "string",
+                "pattern": r"^[A-Za-z0-9_-]{43}$",
+            }
+
+        errors = self._lint("common-ids.schema.json", mutate)
+        self.assertTrue(any("non-zero pad bits" in error for error in errors), errors)
 
     def test_nested_recording_digest_restore_fails(self) -> None:
         def mutate(schema) -> None:

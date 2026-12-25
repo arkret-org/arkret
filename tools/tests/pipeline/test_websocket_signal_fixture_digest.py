@@ -49,7 +49,7 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
             if bundle["operation_bundle_id"] == "ak.operation_bundle.station.core_base.v1"
         )
         http["members"].append({
-            "operation_id": "ak.self.signal.command.send.v1",
+            "operation": "ak.self.signal.command.send.v1",
             "binding_kind": "websocket",
         })
         errors = self.lint_fixture(self.fixture, operation_registry=registry)

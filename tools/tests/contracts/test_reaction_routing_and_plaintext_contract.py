@@ -63,7 +63,7 @@ def derive_routing_tag_b64u(
             "actor_id": actor_id,
         }
     ).encode("utf-8")
-    key = expand_with_label(routing_root, "ak.reaction-routing-v1", ctx, 32)
+    key = expand_with_label(routing_root, "ak.reaction_routing.key.v1", ctx, 32)
     nfc = unicodedata.normalize("NFC", raw_emoji).encode("utf-8")
     tag = hmac.new(key, nfc, hashlib.sha256).digest()
     return window, base64.urlsafe_b64encode(tag).rstrip(b"=").decode("ascii")
@@ -304,10 +304,10 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
             ("reject", "routing_tag_verification_failed"),
         )
         wrong_tag_outer = copy.deepcopy(outer_add)
-        wrong_tag_outer["key"] = "Z" * 43
+        wrong_tag_outer["key"] = "Y" * 43
         wrong_tag_outer["encrypted_payload"]["encryption_context"]["routing_context"][
             "routing_tag"
-        ] = "Z" * 43
+        ] = "Y" * 43
         self.assertEqual(
             validate_encrypted_reaction_bundle(
                 actor_id=actor,

@@ -14,7 +14,7 @@
   "description": "Executable evidence for identity/did-usage-and-verification.md section 8: published test signing material is refused on every formal verification path by its canonical public-key fingerprint, renaming and re-encoding do not evade it, the three reserved-identifier rules are matched independently by typed-identifier semantics, unregistered material is still verified normally, and the only execution exemption is an isolated conformance harness.",
   "security_evidence": [
     {
-      "vector_id": "ak.vector.identity.test_signing_material_rejected.v1",
+      "vector": "ak.vector.identity.test_signing_material_rejected.v1",
       "clause_id": "AK-NC-082",
       "decision_points": [
         {
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.identity.reserved_test_identifier_rejected.v1",
+      "vector": "ak.vector.identity.reserved_test_identifier_rejected.v1",
       "clause_id": "AK-NC-082",
       "decision_points": [
         {

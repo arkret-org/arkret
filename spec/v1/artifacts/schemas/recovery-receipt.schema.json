@@ -59,8 +59,7 @@
       "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
     },
     "session_grant_cnf_jkt": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$"
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
     },
     "policy_id": {
       "type": "string",
@@ -284,10 +283,7 @@
           }
         },
         "signature": {
-          "type": "string",
-          "minLength": 86,
-          "maxLength": 86,
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature."
         }
       },

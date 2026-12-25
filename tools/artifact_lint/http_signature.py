@@ -110,7 +110,7 @@ _SCENARIO_KEYS = frozenset(
         "additional_covered_components",
         "conditional_covered_components",
         "required_headers",
-        "freshness_profile_id",
+        "freshness_profile",
         "prose_bindings",
         "machine_projections",
         "freshness_projections",
@@ -146,7 +146,7 @@ def check_http_signature_contract_closure(lint: Lint) -> None:
             lint.fail(CONTRACT_REGISTRY, f"common_contract covers unregistered component {component}")
 
     profiles = {
-        row.get("freshness_profile_id"): row
+        row.get("freshness_profile"): row
         for row in registry.get("freshness_profiles", [])
         if isinstance(row, dict)
     }
@@ -186,7 +186,7 @@ def check_http_signature_contract_closure(lint: Lint) -> None:
             components.add(component)
         applicable[scenario_id] = components
 
-        profile_id = scenario.get("freshness_profile_id")
+        profile_id = scenario.get("freshness_profile")
         if profile_id not in profiles:
             lint.fail(CONTRACT_REGISTRY, f"{scenario_id} names unregistered freshness profile {profile_id}")
 
@@ -212,7 +212,7 @@ def check_http_signature_contract_closure(lint: Lint) -> None:
         lint.fail(CONTRACT_REGISTRY, "the registry declares no signing scenario")
         return
 
-    named_profiles = {scenario.get("freshness_profile_id") for scenario in scenarios.values()}
+    named_profiles = {scenario.get("freshness_profile") for scenario in scenarios.values()}
     for profile_id in profiles:
         if profile_id in named_profiles or profile_id in _STANDALONE_PROFILES:
             continue
@@ -416,7 +416,7 @@ def _check_freshness_projections(
                 continue
             # A projection may name another registered profile: one fixture case
             # states both the RFC 9421 window and the separate DPoP one.
-            profile_id = row.get("profile_id") or scenario.get("freshness_profile_id")
+            profile_id = row.get("profile") or scenario.get("freshness_profile")
             if profile_id not in profiles:
                 lint.fail(
                     CONTRACT_REGISTRY,
@@ -469,8 +469,8 @@ def _check_boundary_vectors(
             if isinstance(signature, dict):
                 scenario = scenarios.get(signature.get("signature_scenario_id"))
                 if isinstance(scenario, dict):
-                    resolved.setdefault(operation.get("operation_id"), set()).add(
-                        scenario.get("freshness_profile_id")
+                    resolved.setdefault(operation.get("operation"), set()).add(
+                        scenario.get("freshness_profile")
                     )
 
     for profile_id, profile in profiles.items():
@@ -493,17 +493,17 @@ def _check_boundary_vectors(
                     f"{profile_id}: boundary_vector pointer does not resolve: {pointer}",
                 )
             else:
-                if case.get("vector_id") != binding.get("vector_id"):
+                if case.get("vector") != binding.get("vector"):
                     lint.fail(
                         target,
-                        f"{profile_id}: {fragment} carries vector {case.get('vector_id')!r}, "
-                        f"but the profile claims {binding.get('vector_id')!r}",
+                        f"{profile_id}: {fragment} carries vector {case.get('vector')!r}, "
+                        f"but the profile claims {binding.get('vector')!r}",
                     )
-                if case.get("freshness_profile_id") != profile_id:
+                if case.get("freshness_profile") != profile_id:
                     lint.fail(
                         target,
                         f"{profile_id}: {fragment} states profile "
-                        f"{case.get('freshness_profile_id')!r}",
+                        f"{case.get('freshness_profile')!r}",
                     )
 
         operations = binding.get("resolved_by_operations")
@@ -541,7 +541,7 @@ def _check_operations(
 ) -> None:
     operations = catalog.get("operation_registry", {}).get("operations", [])
     known = {
-        operation.get("operation_id")
+        operation.get("operation")
         for operation in operations
         if isinstance(operation, dict)
     }
@@ -549,7 +549,7 @@ def _check_operations(
     for operation in operations:
         if not isinstance(operation, dict):
             continue
-        operation_id = operation.get("operation_id")
+        operation_id = operation.get("operation")
         security = operation.get("http_binding", {}).get("security", [])
         signed = [branch for branch in security if "HttpMessageSignature" in branch]
         for branch in signed:

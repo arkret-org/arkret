@@ -10,7 +10,7 @@
   ],
   "cases": [
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "account_event_clean",
       "input": {
         "caller": "outsider",
@@ -28,7 +28,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "account_event_leak",
       "input": {
         "caller": "outsider",
@@ -46,7 +46,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "relation_clean",
       "input": {
         "caller": "outsider",
@@ -64,7 +64,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "relation_leak",
       "input": {
         "caller": "outsider",
@@ -82,7 +82,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "directory_realm_clean",
       "input": {
         "caller": "outsider",
@@ -100,7 +100,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "directory_realm_leak",
       "input": {
         "caller": "outsider",
@@ -118,7 +118,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "directory_controller_clean",
       "input": {
         "caller": "outsider",
@@ -136,7 +136,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "directory_controller_leak",
       "input": {
         "caller": "outsider",
@@ -154,7 +154,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "notification_clean",
       "input": {
         "caller": "outsider",
@@ -172,7 +172,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "notification_leak",
       "input": {
         "caller": "outsider",
@@ -190,7 +190,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "source_commit_clean",
       "input": {
         "caller": "outsider",
@@ -208,7 +208,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "vector": "ak.vector.sidecar.existence_privacy.v1",
       "case_id": "source_commit_leak",
       "input": {
         "caller": "outsider",
@@ -226,7 +226,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "active",
       "input": {
         "accepted": "active",
@@ -240,7 +240,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "revoke",
       "input": {
         "accepted": "revoke",
@@ -254,7 +254,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "pause",
       "input": {
         "accepted": "pause",
@@ -268,7 +268,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "deactivate",
       "input": {
         "accepted": "deactivate",
@@ -282,7 +282,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "live",
       "input": {
         "current_generation": 4,
@@ -307,7 +307,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "at_limit",
       "input": {
         "current_generation": 4,
@@ -332,7 +332,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "late_refresh",
       "input": {
         "current_generation": 4,
@@ -357,7 +357,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "monotonic_limit",
       "input": {
         "current_generation": 4,
@@ -382,7 +382,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "old_generation",
       "input": {
         "current_generation": 4,
@@ -407,7 +407,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "pending",
       "input": {
         "current_generation": 4,
@@ -432,7 +432,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "expired_source",
       "input": {
         "current_generation": 4,
@@ -457,7 +457,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "session_end",
       "input": {
         "current_generation": 4,
@@ -482,7 +482,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "key_end",
       "input": {
         "current_generation": 4,
@@ -507,7 +507,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "vector": "ak.vector.sidecar.media_authority.v1",
       "case_id": "restart",
       "input": {
         "current_generation": 4,
@@ -532,7 +532,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "controller_complete_history",
       "input": {
         "control_position": 1,
@@ -549,7 +549,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "agent_reentry_pre_floor",
       "input": {
         "control_position": 4097,
@@ -566,7 +566,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "agent_current_floor",
       "input": {
         "control_position": 4098,
@@ -583,7 +583,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "agent_old_cursor",
       "input": {
         "control_position": 4099,
@@ -600,7 +600,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "agent_missing_consume",
       "input": {
         "control_position": 4099,
@@ -617,7 +617,7 @@
       }
     },
     {
-      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
       "case_id": "agent_removed",
       "input": {
         "control_position": 4099,

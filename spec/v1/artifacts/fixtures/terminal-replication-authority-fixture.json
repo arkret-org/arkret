@@ -10,7 +10,7 @@
     {
       "case_id": "joined_holder_terminal",
       "name": "joined_holder_terminal",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Still-authorized holder receives exact terminal Event and Commit via durable ordinary fanout; verified contiguous installation atomically persists the terminal live fence."
       ]
@@ -18,7 +18,7 @@
     {
       "case_id": "last_member_leave_then_terminal",
       "name": "last_member_leave_then_terminal",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Deliver last-member leave/ban and close live eligibility atomically; later terminal creates no intent for that departed holder and no synthetic terminal label."
       ]
@@ -26,7 +26,7 @@
     {
       "case_id": "another_joined_member_remains",
       "name": "another_joined_member_remains",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "One member leaving does not close station eligibility while another hosted joined member can read the complete canonical Event."
       ]
@@ -34,7 +34,7 @@
     {
       "case_id": "authority_lost_before_send",
       "name": "authority_lost_before_send",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Cancel a frozen terminal intent when all original basis triples lose authority; new join does not revive old basis."
       ]
@@ -42,7 +42,7 @@
     {
       "case_id": "missing_predecessor",
       "name": "missing_predecessor",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "An authorized terminal receiver repairs the chain with already registered authorized history/snapshot; no discontinuous Commit, authority bypass or withheld private-history disclosure. Retry the unfinished dependency_missing position using the unchanged full body and canonical-hash identity; preserve successful positions and current transport/origin/recipient authorization."
       ]
@@ -50,7 +50,7 @@
     {
       "case_id": "departure_with_gap",
       "name": "departure_with_gap",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Existing withheld-chain repair reaches the termination Commit inclusive, never grants post-departure terminal/history replication. Only still-authorized unfinished items may be retried, preserving exact item identity through the departure cut; post-cut ingress is capability_denied before any gap recovery or cached success."
       ]
@@ -58,7 +58,7 @@
     {
       "case_id": "restart_and_stale_delivery",
       "name": "restart_and_stale_delivery",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Restart and delayed ingress do not reactivate the departed stream; cached history is last verified history, not current Realm state."
       ]
@@ -66,7 +66,7 @@
     {
       "case_id": "hard_erasure",
       "name": "hard_erasure",
-      "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
         "Historical holders still receive authenticated erasure_receipt_package on the separate registered erasure rail; terminal fanout does not substitute for erasure."
       ]

@@ -98,7 +98,7 @@
           "maxLength": 128
         },
         "avatar_blob_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/blob_id"
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         }
       },
       "additionalProperties": false

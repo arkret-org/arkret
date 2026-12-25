@@ -275,25 +275,66 @@
     },
     "search_request_body": {
       "type": "object",
+      "description": "Closed single-Realm read-only full-text search request body for POST /_arkret/self/realms/{realm_id}/search (ak.self.realm.content.read.search.v1). Permitted only on plaintext Realms or Realms whose committed realm_settings.plaintext_visible_services explicitly authorizes this Station for search over plaintext content.",
       "required": [
         "query"
       ],
       "properties": {
         "query": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 512
         },
-        "realm_ids": {
+        "space_ids": {
           "type": "array",
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/realm_id"
-          }
+            "$ref": "./common-ids.schema.json#/$defs/space_id"
+          },
+          "uniqueItems": true
+        },
+        "strand_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/strand_id"
+          },
+          "uniqueItems": true
         },
         "object_kinds": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "enum": [
+              "space",
+              "strand",
+              "message"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "./strand.schema.json#/properties/stage"
+          },
+          "uniqueItems": true
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "assigned_actor_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/actor_id"
+          },
+          "uniqueItems": true
         },
         "time_range": {
           "type": "object",
@@ -309,16 +350,116 @@
           },
           "additionalProperties": false
         },
+        "include_committed_events": {
+          "type": "boolean",
+          "description": "Optional request projection switch. When true, each search_match_view inlines its producer-signed Event and StreamCommit in committed_event so light clients can navigate and verify original signatures in 1 RTT."
+        },
         "cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "limit": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 100
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "search_match_view": {
+      "type": "object",
+      "description": "One caller-authorized plaintext search match anchored to its exact committed Event and StreamCommit position. A snippet alone is never an authorization or audit proof.",
+      "required": [
+        "object_ref",
+        "scope_ref",
+        "event_id",
+        "commit_id",
+        "stream_position",
+        "created_at"
+      ],
+      "properties": {
+        "object_ref": {
+          "type": "string",
+          "pattern": "^ak:(space|strand|message):[A-Za-z0-9_-]{44}$"
+        },
+        "scope_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
+        },
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "stream_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "snippet": {
+          "$ref": "./string-profiles.schema.json#/$defs/short_text",
+          "maxLength": 512
+        },
+        "committed_event": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "view"
+    },
+    "search_response_body": {
+      "type": "object",
+      "description": "Paginated read-only search response for POST /_arkret/self/realms/{realm_id}/search. Every page re-evaluates caller membership, readable scope, history_access floor, moderation_state, and object_redaction at delivery time.",
+      "required": [
+        "matches",
+        "has_more"
+      ],
+      "properties": {
+        "matches": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/search_match_view"
+          }
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

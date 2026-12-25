@@ -123,14 +123,14 @@ class AdmissionAndFinalityTests(unittest.TestCase):
     def test_correctly_signed_wrong_target_rejected(self):
         record = self.claims['outcome']['claim_outcome']['claims'][0]
         projection = self.claims['world']['target_device_projection']
-        self.assertEqual(set(projection), {"endpoint_bundle_id", "device_authorize_event_id",
+        self.assertEqual(set(projection), {"endpoint_bundle_ref", "device_authorize_event_id",
                                            "attested_at", "expires_at", "verification_method", "signature"})
         unsigned_liveness = {k: v for k, v in projection.items() if k != 'signature'}
         sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))).sign(
             b'ak.endpoint_liveness_attestation.v1\n' + jcs(unsigned_liveness)
         )
         self.assertEqual(projection['signature'], b64(sig_bytes))
-        self.assertEqual(projection['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
+        self.assertEqual(projection['endpoint_bundle_ref'], record['claim_attestation']['endpoint_bundle_ref'])
         native_auth = projection['device_authorize_event_id']
         self.assertNotEqual(native_auth, self.claims['request']['requester_authorization']['device_authorize_event_id'])
         for value, matches in [(record['claim_attestation'], True),
@@ -211,7 +211,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
 
     def test_bounded_replenishment(self):
         registry = json.loads((ART / 'registry/operation-registry.json').read_text())['operations']
-        upload = next(op for op in registry if op['operation_id'] == 'ak.self.keys.keypackages.command.upload.v1')
+        upload = next(op for op in registry if op['operation'] == 'ak.self.keys.keypackages.command.upload.v1')
         self.assertEqual((upload['idempotency_mechanism'], upload['canonical_hash_input'], upload['retry_safe']),
                          ('canonical_hash', 'full_body', True))
         defs = json.loads((ART / 'schemas/keypackage-operations.schema.json').read_text())['$defs']

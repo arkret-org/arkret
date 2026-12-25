@@ -110,7 +110,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
 响应形状由 [`service-describe.schema.json`](../../artifacts/schemas/service-describe.schema.json) 封闭定义，
 其中三个字段承载**不同强度**的断言，实现与下游 MUST 明确区分，MUST NOT 互相替代：
 
-- `supported_operation_bundles` 只表示 **wire 可达性**：业务可达性来自展开后的 `(operation_id, binding_kind)` 并集。它不构成任何 profile claim。`surface_class` 的 core/extension/deployment_local 等 tier
+- `supported_operation_bundles` 只表示 **wire 可达性**：业务可达性来自展开后的 `(operation, binding_kind)` 并集。它不构成任何 profile claim。`surface_class` 的 core/extension/deployment_local 等 tier
   只用于文档与 lint，不隐含任何 operation 可达；endpoint 必须实际实现其广告 bundle 的全部成员。
 - `supported_features` 表示服务**有实现代码**，但不一定通过 conformance verification。构建 conformance
   matrix 的工具 MUST 把它视为严格弱于 `supported_profiles`。
@@ -118,7 +118,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
   profile 的全部适用要求；只实现了一部分时 MUST 只在 `supported_features` 中声明。profile activation、前置
   依赖与自声明 badge MUST 只从此集合求值。
 
-`verified_profiles` 只**补充独立验证证据**，不单独激活任何 profile：其每个 `profile_id` MUST 唯一，且 MUST
+`verified_profiles` 只**补充独立验证证据**，不单独激活任何 profile：其每个 `profile` MUST 唯一，且 MUST
 属于 `supported_profiles`；不满足时接收方 MUST 拒绝该 Describe。每项 MUST 携带独立验证证据（verification
 run 标识、artifact digest 与获取位置、verifier identity、签名与时间戳）。缺少验证证据 MUST NOT 被解读为
 "部分实现"，实现也 MUST NOT 保留一份平行的 claimed 数组。`service_kind` 只选择 role overlay，**不**自动
@@ -134,7 +134,7 @@ unresolved，MUST NOT 回退到相邻或更新的 release。空集合或无法�
 
 实现先将固定根 Describe 和 canonical bundle 成员合并，再与调用方和服务共同支持的 transport 求交。求交为空即不支持，不得静默替换另一个 operation。
 
-同一 `service_kind` 的 bundle 只在显式登记包含关系时 MAY 共享 `(operation_id, binding_kind)`。包含方的可选 `included_operation_bundle_ids` MUST 是非空、无重复、规范排序的已登记 current-v1 bundle ID 集合；每个被包含 bundle MUST 属于同一 `service_kind`，且其非空成员集合 MUST 是包含方成员集合的严格子集，operation 与 binding 均逐项精确匹配。包含关系 MUST 无环；未声明包含关系、部分相交或成员集合完全相同的同角色 bundle MUST 拒绝。经上述合法关系传递包含的 bundle 同样属于已声明包含关系。
+同一 `service_kind` 的 bundle 只在显式登记包含关系时 MAY 共享 `(operation, binding_kind)`。包含方的可选 `included_operation_bundle_ids` MUST 是非空、无重复、规范排序的已登记 current-v1 bundle ID 集合；每个被包含 bundle MUST 属于同一 `service_kind`，且其非空成员集合 MUST 是包含方成员集合的严格子集，operation 与 binding 均逐项精确匹配。包含关系 MUST 无环；未声明包含关系、部分相交或成员集合完全相同的同角色 bundle MUST 拒绝。经上述合法关系传递包含的 bundle 同样属于已声明包含关系。
 
 广告包含方表示其全部显式 `members` 可达，但不会替调用方完成其它 profile 或完整业务闭环的验证。广告被包含方不表示包含方、其它成员、profile 或完整流程可用；客户端 MUST 继续仅按实际广告 bundle 的成员 union 求值。包含关系不改变任何 operation 的认证、授权、状态或绑定合同。
 

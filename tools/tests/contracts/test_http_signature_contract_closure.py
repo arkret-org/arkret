@@ -65,7 +65,7 @@ def catalog() -> dict:
             },
             "freshness_profiles": [
                 {
-                    "freshness_profile_id": PROFILE,
+                    "freshness_profile": PROFILE,
                     "max_signature_lifetime_seconds": 300,
                     "created_skew_seconds": 30,
                 }
@@ -81,7 +81,7 @@ def catalog() -> dict:
                             "condition": "the request is idempotency-keyed",
                         }
                     ],
-                    "freshness_profile_id": PROFILE,
+                    "freshness_profile": PROFILE,
                     "prose_bindings": [BINDING],
                     "machine_projections": [],
                     "operations": ["ak.probe.command.v1"],
@@ -92,7 +92,7 @@ def catalog() -> dict:
         "operation_registry": {
             "operations": [
                 {
-                    "operation_id": "ak.probe.command.v1",
+                    "operation": "ak.probe.command.v1",
                     "auth_requirements": {
                         "service_signature": {
                             "signature_scenario_id": SCENARIO,
@@ -248,14 +248,14 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         data = catalog()
         data["http_signature_contract_registry"]["scenarios"][0][
             "operation_freshness_overrides"
-        ] = [{"operation_id": "ak.probe.command.v1", "freshness_profile_id": PROFILE}]
+        ] = [{"operation": "ak.probe.command.v1", "freshness_profile": PROFILE}]
         self.assertRedWith(self.run_gate(data=data), "unregistered key")
 
     def test_a_profile_no_scenario_resolves_turns_the_gate_red(self) -> None:
         data = catalog()
         data["http_signature_contract_registry"]["freshness_profiles"].append(
             {
-                "freshness_profile_id": "ak.probe.freshness.tight.v1",
+                "freshness_profile": "ak.probe.freshness.tight.v1",
                 "max_signature_lifetime_seconds": 5,
                 "created_skew_seconds": 30,
             }
@@ -268,7 +268,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         data = catalog()
         registry = data["http_signature_contract_registry"]
         binding = {
-            "vector_id": "ak.probe.vector.v1",
+            "vector": "ak.probe.vector.v1",
             "fixture_pointer": "fixtures/probe-fixture.json#/cases/0",
             "resolved_by_operations": ["ak.probe.command.v1"],
         }
@@ -279,8 +279,8 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
     BOUNDARY_FIXTURE = {
         "cases": [
             {
-                "vector_id": "ak.probe.vector.v1",
-                "freshness_profile_id": PROFILE,
+                "vector": "ak.probe.vector.v1",
+                "freshness_profile": PROFILE,
             }
         ]
     }
@@ -304,18 +304,18 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         registry = data["http_signature_contract_registry"]
         registry["freshness_profiles"].append(
             {
-                "freshness_profile_id": "ak.probe.freshness.tight.v1",
+                "freshness_profile": "ak.probe.freshness.tight.v1",
                 "max_signature_lifetime_seconds": 5,
                 "created_skew_seconds": 30,
             }
         )
-        registry["scenarios"][0]["freshness_profile_id"] = "ak.probe.freshness.tight.v1"
+        registry["scenarios"][0]["freshness_profile"] = "ak.probe.freshness.tight.v1"
         self.assertRedWith(self.run_boundary_gate(data), "resolves ak.probe.freshness.tight.v1")
 
     def test_an_operation_with_no_scenario_binding_turns_the_gate_red(self) -> None:
         data = self.boundary_catalog(resolved_by_operations=["ak.probe.command.other.v1"])
         data["operation_registry"]["operations"].append(
-            {"operation_id": "ak.probe.command.other.v1", "auth_requirements": {}}
+            {"operation": "ak.probe.command.other.v1", "auth_requirements": {}}
         )
         self.assertRedWith(self.run_boundary_gate(data), "resolves no window at all")
 
@@ -328,7 +328,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         self.assertRedWith(self.run_boundary_gate(data), "does not resolve")
 
     def test_a_case_carrying_another_vector_turns_the_gate_red(self) -> None:
-        fixture = {"cases": [{"vector_id": "ak.probe.vector.other.v1", "freshness_profile_id": PROFILE}]}
+        fixture = {"cases": [{"vector": "ak.probe.vector.other.v1", "freshness_profile": PROFILE}]}
         self.assertRedWith(
             self.run_boundary_gate(self.boundary_catalog(), fixture=fixture),
             "but the profile claims",
@@ -337,7 +337,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
     def test_a_case_stating_another_profile_turns_the_gate_red(self) -> None:
         fixture = {
             "cases": [
-                {"vector_id": "ak.probe.vector.v1", "freshness_profile_id": "ak.probe.freshness.other.v1"}
+                {"vector": "ak.probe.vector.v1", "freshness_profile": "ak.probe.freshness.other.v1"}
             ]
         }
         self.assertRedWith(
@@ -511,7 +511,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
             )
         )["http_signature_contract_registry"]
         cls.profiles = {
-            row["freshness_profile_id"]: row for row in registry["freshness_profiles"]
+            row["freshness_profile"]: row for row in registry["freshness_profiles"]
         }
         fixture = json.loads(
             (ROOT / "spec/v1/artifacts/fixtures/auth-session-proof-fixture.json").read_text(
@@ -519,11 +519,11 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
             )
         )
         cls.case = next(
-            case for case in fixture["cases"] if case.get("vector_id") == cls.VECTOR
+            case for case in fixture["cases"] if case.get("vector") == cls.VECTOR
         )
 
     def test_every_rfc9421_row_follows_from_the_registered_profile(self) -> None:
-        profile = self.profiles[self.case["freshness_profile_id"]]
+        profile = self.profiles[self.case["freshness_profile"]]
         ceiling = profile["max_signature_lifetime_seconds"]
         skew = profile["created_skew_seconds"]
         now = self.case["now"]
@@ -540,7 +540,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
 
     def test_every_dpop_row_follows_from_the_separate_profile(self) -> None:
         dpop = self.case["dpop"]
-        profile = self.profiles[dpop["freshness_profile_id"]]
+        profile = self.profiles[dpop["freshness_profile"]]
         now = dpop["now"]
         for row in dpop["boundaries"]:
             delta = now - row["iat"]
@@ -563,7 +563,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
 
     def test_jti_retention_outlives_the_acceptance_window(self) -> None:
         dpop = self.case["dpop"]
-        profile = self.profiles[dpop["freshness_profile_id"]]
+        profile = self.profiles[dpop["freshness_profile"]]
         self.assertGreaterEqual(
             profile["jti_retention_seconds"],
             profile["iat_past_seconds"] + profile["iat_future_seconds"],
@@ -596,7 +596,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
         relationship between the receiver clock and a declared lifetime, which a
         single case-level ``now`` cannot express.
         """
-        profile = self.profiles[self.case["freshness_profile_id"]]
+        profile = self.profiles[self.case["freshness_profile"]]
         ceiling = profile["max_signature_lifetime_seconds"]
         skew = profile["created_skew_seconds"]
         for row in self.case["removed_tightening_boundaries"]:
@@ -646,7 +646,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
             for row in registry["http_signature_contract_registry"]["scenarios"]
         }
         operations = {
-            row["operation_id"]: row
+            row["operation"]: row
             for row in registry["operation_registry"]["operations"]
         }
         for operation_id in (
@@ -657,7 +657,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
             scenario = scenarios[signature["signature_scenario_id"]]
             self.assertEqual(
                 "ak.http_signature.freshness.v1",
-                scenario["freshness_profile_id"],
+                scenario["freshness_profile"],
                 operation_id,
             )
             self.assertIn(operation_id, self.case["resolved_by_operations"])
@@ -669,7 +669,7 @@ class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
             )
         )
         row = next(
-            item for item in registry["vectors"] if item["vector_id"] == self.VECTOR
+            item for item in registry["vectors"] if item["vector"] == self.VECTOR
         )
         self.assertEqual("active", row["status"])
         self.assertEqual(["auth-session-proof-fixture.json"], row["applies_to_fixtures"])

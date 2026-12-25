@@ -226,14 +226,14 @@
       "description": "RFC 9457 extension members for ak.device.push_route cas_conflict on active installation revocation.",
       "required": [
         "device_id",
-        "push_route_id",
+        "push_route",
         "current_revision"
       ],
       "properties": {
         "device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
-        "push_route_id": {
+        "push_route": {
           "allOf": [
             {
               "type": "string",
@@ -429,7 +429,7 @@
             "status",
             "detail",
             "device_id",
-            "push_route_id",
+            "push_route",
             "current_revision",
             "recovery_class"
           ],
@@ -458,8 +458,8 @@
             "device_id": {
               "$ref": "#/$defs/device_push_route_revision_problem_extensions/properties/device_id"
             },
-            "push_route_id": {
-              "$ref": "#/$defs/device_push_route_revision_problem_extensions/properties/push_route_id"
+            "push_route": {
+              "$ref": "#/$defs/device_push_route_revision_problem_extensions/properties/push_route"
             },
             "current_revision": {
               "$ref": "#/$defs/device_push_route_revision_problem_extensions/properties/current_revision"

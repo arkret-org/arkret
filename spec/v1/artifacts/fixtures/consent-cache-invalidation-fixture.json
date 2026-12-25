@@ -21,7 +21,7 @@
   "description": "Complete exact-peer permission set replacements invalidate affected invite/call/presence/MIMI decisions at actual admission cuts; current revisions never roll back and requester outcomes remain opaque.",
   "security_evidence": [
     {
-      "vector_id": "ak.vector.consent.cache_invalidation.v1",
+      "vector": "ak.vector.consent.cache_invalidation.v1",
       "clause_id": "AK-NC-073",
       "decision_points": [
         {
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.consent.call_invitation_admission.v1",
+      "vector": "ak.vector.consent.call_invitation_admission.v1",
       "clause_id": "AK-NC-127",
       "decision_points": [
         {

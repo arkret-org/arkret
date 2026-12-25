@@ -94,7 +94,7 @@ class PolicyActionFamilyContractTest(unittest.TestCase):
             for write in self.row["state_writes"]
             if write["condition"]["kind"] == "field_absent"
         )
-        self.assertEqual(write["state_selector"]["components"], ["payload.action_id"])
+        self.assertEqual(write["state_selector"]["components"], ["payload.policy_action_name"])
 
     def test_both_branches_replace_the_whole_value(self) -> None:
         for write in self.row["state_writes"]:
@@ -126,8 +126,8 @@ class PolicyActionFamilyContractTest(unittest.TestCase):
         }
         self.assertEqual(set(branches), {"policy_ref", "realm_action"})
         self.assertEqual(branches["policy_ref"]["required"], ["policy_id", "action"])
-        self.assertEqual(branches["policy_ref"]["not"], {"required": ["action_id"]})
-        self.assertEqual(branches["realm_action"]["required"], ["action_id"])
+        self.assertEqual(branches["policy_ref"]["not"], {"required": ["policy_action_name"]})
+        self.assertEqual(branches["realm_action"]["required"], ["policy_action_name"])
         self.assertEqual(
             branches["realm_action"]["not"],
             {"anyOf": [{"required": ["policy_id"]}, {"required": ["action"]}]},
@@ -148,7 +148,7 @@ class PolicyActionFamilyContractTest(unittest.TestCase):
         Event kind.
         """
         policy = _load(ARTIFACTS / "schemas" / "policy.schema.json")
-        self.assertIn("rule_id", policy["$defs"]["policy_rule"]["properties"])
+        self.assertIn("rule_key", policy["$defs"]["policy_rule"]["properties"])
 
 
 if __name__ == "__main__":  # pragma: no cover

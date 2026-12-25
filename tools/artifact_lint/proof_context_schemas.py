@@ -269,7 +269,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
             lint,
             SCHEMA_REGISTRY,
             schema_registry.get("schemas"),
-            "schema_id",
+            "schema",
             REALM_JOIN_CANDIDATE_SCHEMA_ID,
         )
         if row is not None:
@@ -285,7 +285,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
             lint,
             CONTRACT_REGISTRY,
             rows,
-            "schema_id",
+            "schema",
             REALM_JOIN_CANDIDATE_SCHEMA_ID,
         )
         if row is not None:
@@ -313,7 +313,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
             lint,
             VECTOR_REGISTRY,
             vector_registry.get("vectors"),
-            "vector_id",
+            "vector",
             REALM_JOIN_CANDIDATE_VECTOR_ID,
         )
         if row is not None:
@@ -327,7 +327,7 @@ def check_realm_join_candidate_locator_contract(lint: Lint) -> None:
 
     fixture = load_json(lint, REALM_JOIN_CANDIDATE_FIXTURE)
     if isinstance(fixture, dict):
-        if fixture.get("vector_id") != REALM_JOIN_CANDIDATE_VECTOR_ID:
+        if fixture.get("vector") != REALM_JOIN_CANDIDATE_VECTOR_ID:
             lint.fail(REALM_JOIN_CANDIDATE_FIXTURE, "fixture vector_id is not the registered locator vector")
         candidate = fixture.get("accepted_candidate")
         if not isinstance(candidate, dict) or set(candidate) != set(REALM_JOIN_CANDIDATE_PROPERTIES):
@@ -556,7 +556,7 @@ def _registered_schema_files(lint: Lint) -> tuple[set[str], dict[str, str]] | No
         if not isinstance(row, dict) or row.get("status", "active") != "active":
             continue
         file_ref = row.get("file")
-        schema_id = row.get("schema_id")
+        schema_id = row.get("schema")
         if not isinstance(file_ref, str) or not isinstance(schema_id, str):
             continue
         files.add(file_ref)
@@ -1281,11 +1281,12 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
             or query["owner_transfer_acceptance"]!={"intent":intent,"acceptance":event["payload"]["successor_acceptance"]}):
         raise ValueError("owner-transfer exact finite peer query")
     sha=lambda value:"sha256:"+hashlib.sha256(_detached_jcs(value)).hexdigest()
-    if evidence_ref!="ak:signer_evidence:"+sha(evidence):
+    b64u_tag=lambda raw:base64.urlsafe_b64encode(b"\x01"+raw).rstrip(b"=").decode("ascii")
+    if evidence_ref!="ak:signer_evidence:"+b64u_tag(hashlib.sha256(_detached_jcs(evidence)).digest()):
         raise ValueError("owner-transfer full wrapper reference")
     core,resolution=evidence["endpoint_liveness_attestation"],evidence["service_resolution"]
-    expected_bundle_id="ak:endpoint_bundle:sha256:"+hashlib.sha256(source["device_id"].encode()).hexdigest()
-    if (core.get("endpoint_bundle_id")!=expected_bundle_id
+    expected_bundle_id="ak:endpoint_bundle:"+b64u_tag(hashlib.sha256(source["device_id"].encode()).digest())
+    if (core.get("endpoint_bundle_ref")!=expected_bundle_id
             or core.get("device_authorize_event_id")!=source["authorization_event_id"]
             or core.get("owner_transfer_acceptance_intent_digest")!=sha(intent)):
         raise ValueError("owner-transfer C exact source/intent binding")
@@ -1344,7 +1345,7 @@ def run_owner_transfer_transport_case(original: dict, name: str) -> str:
     elif name=='batch_query': transport['query']['device_key_selectors'].append(copy.deepcopy(transport['query']['device_key_selectors'][0]))
     else: raise ValueError('unregistered owner-transfer source mutation')
     if name in ('c_signature_changed','c_intent_digest_changed','ordinary_c_row_for_owner'):
-        ref='ak:signer_evidence:sha256:'+hashlib.sha256(_detached_jcs(evidence)).hexdigest()
+        ref='ak:signer_evidence:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(_detached_jcs(evidence)).digest()).rstrip(b'=').decode('ascii')
     validate_owner_transfer_transport_reference(sample,evidence,ref,at,at_commit)
     return 'accept'
 
@@ -1473,7 +1474,7 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
             row
             for row in vector_rows or []
             if isinstance(row, dict)
-            and row.get("vector_id") == "ak.vector.detached_object_signature_transcripts.v1"
+            and row.get("vector") == "ak.vector.detached_object_signature_transcripts.v1"
         ),
         None,
     )
@@ -1622,7 +1623,7 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
 
 _DIGEST_CONSTRUCTION_KEYS = frozenset(
     {
-        "construction_id",
+        "construction",
         "applies_to_primitives",
         "canonicalization",
         "digest_suite",
@@ -1806,7 +1807,7 @@ def check_digest_construction_registration(lint: Lint) -> None:
                 f"{where} must have exactly the closed construction keys; "
                 f"missing={sorted(missing)}, unknown={sorted(unknown)}",
             )
-        construction_id = construction.get("construction_id")
+        construction_id = construction.get("construction")
         if not isinstance(construction_id, str) or not construction_id:
             lint.fail(PROOF_CONTEXT_REGISTRY, f"{where}.construction_id must be a non-empty string")
             continue

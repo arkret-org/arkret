@@ -1,3 +1,4 @@
+import base64
 """Owner-transfer byte/reference gates, separate from native source admission."""
 import copy
 import hashlib
@@ -141,13 +142,13 @@ class OwnerTransferAcceptance(unittest.TestCase):
         att=evidence['endpoint_liveness_attestation']
         text=att['signature']
         att['signature']=text[:-4]+('A' if text[-4]!='A' else 'B')+text[-3:]
-        ref='ak:signer_evidence:sha256:'+hashlib.sha256(jcs(evidence)).hexdigest()
+        ref='ak:signer_evidence:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(jcs(evidence)).digest()).rstrip(b'=').decode('ascii')
         with self.assertRaises(InvalidSignature):
             validate_owner_transfer_transport_reference(sample,evidence,ref)
         sample=copy.deepcopy(self.sample)
         evidence=sample['transport']['evidence']
         evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
-        ref='ak:signer_evidence:sha256:'+hashlib.sha256(jcs(evidence)).hexdigest()
+        ref='ak:signer_evidence:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(jcs(evidence)).digest()).rstrip(b'=').decode('ascii')
         with self.assertRaisesRegex(ValueError,'C exact source/intent binding'):
             validate_owner_transfer_transport_reference(sample,evidence,ref)
 

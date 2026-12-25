@@ -114,12 +114,12 @@
       "type": "object",
       "description": "Closed policy rule. For each agent or applet policy, group require_review rules by each listed management operation and priority (default 0), regardless of selectors. Each group must satisfy the management_review_requirement roster union constraint on creation, replacement and replay. Extension rules must carry an explicit schema_ref/profile_ref instead of adding undeclared fields to the signed policy body.",
       "required": [
-        "rule_id",
+        "rule_key",
         "kind",
         "effect"
       ],
       "properties": {
-        "rule_id": {
+        "rule_key": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{0,63}$"
         },

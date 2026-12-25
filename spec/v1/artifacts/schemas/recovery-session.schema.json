@@ -30,8 +30,7 @@
       "$ref": "./common-ids.schema.json#/$defs/trust_domain"
     },
     "challenge": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "base64url(no padding) encoding of 256 bits from a CSPRNG. The value is single-use and bound to one recovery_session_id."
     },
     "identity_model": {
@@ -154,8 +153,7 @@
           "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
         },
         "session_grant_cnf_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Exact cnf.jkt of session_grant_ref. All subsequent recovery requests and proof transcripts must use the same DPoP key."
         },
         "account_id": {
@@ -308,8 +306,7 @@
           "$ref": "#/$defs/requesting_device_public_key_did"
         },
         "requesting_device_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Ed25519 proof of possession, base64url without padding. Signs UTF8(ak.identity.recovery_device_possession.v1 plus LF) concatenated with JCS(recovery_device_possession_transcript); the authenticated grant supplies session_grant_ref and session_grant_cnf_jkt."
         },
         "trust_domain": {
@@ -586,8 +583,7 @@
           "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
         },
         "session_grant_cnf_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "account_id": {
           "$ref": "#/$defs/account_id"
@@ -808,8 +804,7 @@
           "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
         },
         "session_grant_cnf_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "account_id": {
           "$ref": "#/$defs/account_id"
@@ -958,8 +953,7 @@
           "$ref": "./common-ids.schema.json#/$defs/session_grant_ref"
         },
         "session_grant_cnf_jkt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "account_id": {
           "$ref": "#/$defs/account_id",
@@ -1004,8 +998,7 @@
           }
         },
         "client_nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -1026,8 +1019,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -1060,8 +1052,7 @@
           }
         },
         "client_nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"

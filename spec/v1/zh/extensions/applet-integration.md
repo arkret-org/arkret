@@ -89,7 +89,7 @@ Applet 保管端点私钥，无须提供 Station 账号服务；没有 Bot Accou
 外部网络用户在 Arkret 中的镜像 Actor。例如 Slack 工作区 `T123` 下的用户 `U123` 在 Realm 内通过 `ak.realm.ghost.create` 映射为唯一轻量 `ActorId(kind="ghost")`（见 [`realm-actors.md` §1.1](./realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子)）：
 
 - Ghost 没有独立 DID、SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶子。外部账号是机器人时同样适用。
-- 治理站按接纳的创建 EventId 换前缀派生 `ghost_id`。唯一键 `(realm_id, protocol, instance_id, external_user_id)` 独立于 Applet 和 Service。换桥沿用完整身份、映射和状态，不继承旧网关的凭据与授权。
+- 治理站按接纳的创建 EventId 换前缀派生 `ghost_id`。唯一键 `(realm_id, protocol, external_instance_id, external_user_id)` 独立于 Applet 和 Service。换桥沿用完整身份、映射和状态，不继承旧网关的凭据与授权。
 - 同一安装在每个目标加密作用域只使用一个明确授权的受管网关主体、一台设备和一个活跃 MLS 叶子，按 §12 验证。
 
 #### 3.4.1 Agent、Bot 与 Ghost Actor 边界
@@ -217,7 +217,7 @@ registration 的历史资格使用 [current-state §2](../sync/current-state.md#
 
 ## 4b. Install Preview / Commit / Revoke
 
-**公开安装边界。** 在 Realm 治理下，安装的权威身份 MUST 为 (registration_instance_event_ref, parent_grant_id)。前者是 parent 接纳时活跃登记实例的创世 EventId，后者由管理员原签 parent 的 EventId 重标为 GrantId。安全重申保留创世引用。管理员撤销、卸载须在同一治理事务先将原签 ak.capability.revoke 提交到公开 realm 流，登记替换或撤销的公开 Commit 也关闭对应实例。重装必须签发全新 parent，已关闭登记重开还须全新创世引用。即使 epoch 相同，旧 child 亦不得沿用。install_id 只标识管理回执，本地标志不能决定公共授权。
+**公开安装边界。** 在 Realm 治理下，安装的权威身份 MUST 为 (registration_instance_event_ref, parent_grant_id)。前者是 parent 接纳时活跃登记实例的创世 EventId，后者由管理员原签 parent 的 EventId 重标为 GrantId。安全重申保留创世引用。管理员撤销、卸载须在同一治理事务先将原签 ak.capability.revoke 提交到公开 realm 流，登记替换或撤销的公开 Commit 也关闭对应实例。重装必须签发全新 parent，已关闭登记重开还须全新创世引用。即使 epoch 相同，旧 child 亦不得沿用。install_handle 只标识管理回执，本地标志不能决定公共授权。
 
 Service安装与managed主体创建 **MUST** 分离。安装只在一项exact effective_scope接纳管理员原签的
 `ak.applet.registration`与实际`ak.capability.grant`；它不创建Bot/PCR/Profile、不要求默认Bot、不直接改写其它scope的grant。同 Service 登记替换对其它scope的epoch依赖失效，必须按下文预览并分别重新授权。
@@ -253,7 +253,7 @@ Realm admin可通过profile明确登记的创建action初始签发规则批准�
 
 G 必须在同一 Realm 权威流和安装锁内，以 `(applet_id, service_id, effective_scope, registration_event_id)` 分别限制三类活跃库存。初装及追加授权、受管主体创建／入群／管理权转入、Widget 令牌签发均须在落笔前核验整批变更后的有效安装授权及依赖该安装驻留的受管成员各不超过 64 项，活跃 Widget 令牌不超过 256 项。超过任一上限返回 `409 limit_exceeded` 并回滚全部写入。计数与预览、提交采用相同口径，按各自权威切面排除已撤销或过期的 Grant、转交或独立驻留的成员以及 `invalidated_at` 非空或 `expires_at <= evaluation_time` 的令牌。并发争用最后名额时只能有一个成功。
 
-每份计划必含创世登记 `registration_event_id` 和按 UTF-8 字节升序去重的 `planned_fence_refs`。依模式只列新建围栏，运行期为 `ak:applet_fence:<registration_event_id>:runtime`，Widget 为 `ak:applet_fence:<registration_event_id>:widget`，其中占位符原样代入完整 EventId。全量模式取二者中尚未立起的子集，单模式只选自身。首次零令牌 Widget 撤销仍建围栏，同一安装再次预览则为空。两字段均纳入计划摘要。重装即使沿用登记 epoch 也须更换创世登记，旧计划以新键提交须返回 `409 failed_precondition` 并零写入。
+每份计划必含创世登记 `registration_event_id` 和按 `(registration_event_id, fence_scope)` 升序去重的闭合对象数组 `planned_fence_refs`。依模式只列新建围栏，运行期为 `{"registration_event_id": <registration_event_id>, "fence_scope": "runtime"}`，Widget 为 `{"registration_event_id": <registration_event_id>, "fence_scope": "widget"}`。全量模式取二者中尚未立起的子集，单模式只选自身。首次零令牌 Widget 撤销仍建围栏，同一安装再次预览则为空。两字段均纳入计划摘要。重装即使沿用登记 epoch 也须更换创世登记，旧计划以新键提交须返回 `409 failed_precondition` 并零写入。
 
 卸载预览与提交使用同一 `AppletRevokePlan`。G 在同一 Realm 权威流锁内按当前完整快照重算计划，并核对 `sha256(JCS(plan)) == request.revoke_plan_digest`、管理员原签、成员状态机及每个 Grant 的 `expected_commit_id`。按计划顺序一一对应，不许重复、夹带或遗漏。过期或 CAS 失败整组零写，需重新预览、确认并签名。
 
@@ -365,28 +365,28 @@ Base URL 来自 registration 的 `base_url`。
 
 - **Event kind（进 Realm history）**：`ak.applet.registration` 与 `ak.applet.bridge_error`。这些是 durable Arkret Event，进入 Realm history，由 reducer 按 schema 校验；`ak.applet.bridge_error` payload 以 `artifacts/schemas/event-payload.schema.json` 与 `applet-schema.md` §7 为权威。Applet runtime 的调用进度、私有 session id、opaque params/detail 与实现状态只属于 operation response/stream 或部署本地状态，MUST NOT 写入共享 Realm history；跨实现有意义的业务结果必须落为既有 Event、Strand、Message、Relation 或封闭的 result artifact。
 - **Capability action**：例如 `ak.applet.configure`、`ak.applet.join`；完整值和 Event 映射以动作表为准，不从 Event 或 HTTP 名称推导。
-- **operation_id（HTTP，不进 history）**：本节表中的 edge operations 与 §4b 的 install/revoke operations 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
+- **operation（HTTP，不进 history）**：本节表中的 edge operations 与 §4b 的 install/revoke operations 是 HTTP API operation 标识符，只描述 Arkret 节点 ↔ Applet 或 self/admin aggregate operation 的请求/响应绑定，本身不是 wire Event，不进入 Realm history。
 
-`ak.edge.applet.transaction.command.submit.v1` 在 v1 artifacts 中只作为 operation_id 存在，指 §7.3 的 transaction push HTTP 调用；它 MUST NOT 作为 durable Event kind 或 transaction-origin Event 写入 Realm history。transaction push 的幂等记录属于 Applet service / transport audit log；Applet 写入 Arkret 的事实由具体 Event Envelope 的 signed `applet_id`、适用 `external_ref`、event signature 与其正式 admission 表达；普通业务另携真实 `authorization_ref`／capability grant。
+`ak.edge.applet.transaction.command.submit.v1` 在 v1 artifacts 中只作为 operation 存在，指 §7.3 的 transaction push HTTP 调用；它 MUST NOT 作为 durable Event kind 或 transaction-origin Event 写入 Realm history。transaction push 的幂等记录属于 Applet service / transport audit log；Applet 写入 Arkret 的事实由具体 Event Envelope 的 signed `applet_id`、适用 `external_ref`、event signature 与其正式 admission 表达；普通业务另携真实 `authorization_ref`／capability grant。
 
 字段级接口索引：
 
 本表 **surface / 调用方向** 列区分 Applet `edge` 管理端点与 Station `self` aggregate。安装／撤销由管理员原签发起；Bot preview 与 Bot 创建由已安装 Applet Service 原签 RFC 9421 发起，不能用管理员 session 代替。transaction 的 Applet→Station 与 Station→Applet 方向也必须分别核验来源。各 operation 的认证合同以 operation registry 为准，实现不得套用同一鉴权模型。
 
-| operation_id | surface / 调用方向 | 必填字段 | 可选字段 | 响应字段 | 约束 |
+| operation | surface / 调用方向 | 必填字段 | 可选字段 | 响应字段 | 约束 |
 | --- | --- | --- | --- | --- | --- |
 | `ak.edge.applet.read.ping.v1` | edge（节点→Applet） | 无 | 无 | `applet_id: id`; `service_id: did_core_id`; `protocol_version: string` | 可公开，但不得泄露 private namespace。 |
 | `ak.edge.applet.read.describe.v1` | edge（节点→Applet） | 无 | 无 | SDK `ServiceDescribe` | public mode 只返回 canonical discovery capabilities；不得私定义 Applet describe DTO。 |
 | `ak.edge.applet.transaction.command.submit.v1` | edge（双向） | `header.Idempotency-Key: string`; `applet_id: applet_id`; `source_id: did_core_id` | Applet→Station 携非空的 `events: EventEnvelope[]` 或 `signals: SignalEnvelope[]`，也可同时携带；Station→Applet 仅用独立的 `authoring_context` 管理分支（§7.3.2） | `status: enum(accepted,partial,rejected)`; `committed_event_refs: CommittedEventRef[]`（accepted/partial 必填，可为空）; `rejected: object[]?`; `retry_after_ms: int?` | 成功不能只返回 status；每个 durable accepted Event 都必须以 Event/Commit/stream/position 四元组定位。signals-only 成功返回空 refs。rejected 分支不得携 `committed_event_refs`。字段集权威来源是 [`applet-edge-operations.schema.json`](../../artifacts/schemas/applet-edge-operations.schema.json) 与 [`applet-schema.md` §7](./applet-schema.md)。除 §7.3.2 的历史创建结果确认外，接收方 MUST 以 exact `applet_id + source_id` 选择唯一 active registration/current epoch，再验证 full/VM 投影、HTTP signature、Event 与 Commit 签名和绑定、current manager 与对应 admission；普通业务另核真实 capability／普通账号委托；不得按 service id 任取首条 Applet。replay key 是 `(applet_id, source_id, Idempotency-Key)`。 |
 | `ak.edge.applet.actor.read.resolve.v1` | edge（节点→Applet） | 无 | `actor_id: ActorId.realm` | `exists: boolean`; `actor_id: ActorId.realm?`; `display_name: string?`; `external_ref: object?` | 正文必须提供闭合的 ActorId.realm，受管分支按 accepted creation／current manager 路由，仅其当前治理 Station 可查；普通账号不使用此受管查询，不得只比较 principal。 |
 | `ak.edge.applet.realm.read.resolve.v1` | edge（节点→Applet） | `path.realm_id_or_alias: string` | 无 | `exists: boolean`; `realm_id: id?`; `title: string?`; `external_ref: object?` | 必须命中 portal namespace 或授权查询。 |
-| `ak.edge.applet.protocol.resource.get.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `instance_id`, `display_name`） | instance list 可要求授权。 |
-| `ak.edge.applet.ghost.read.resolve.v1` | edge（Bridge Service→治理站） | query.applet_id、realm_id、protocol、instance_id、external_id 均必填 | 无 | exists，命中必带 actor_id、external_ref 和 status | 按 §9 从本 Realm 控制流验证唯一映射，禁止列表与反向审计。 |
-| `ak.edge.applet.third_party_location.read.resolve.v1` | edge（节点→Applet） | `query.protocol: string`、`query.external_id: string`、`query.instance_id: string?` | 无 | 命中时必须返回 `exists: true`、`realm_id` 和完整 `external_ref`，可附 `title`。确证缺失时只返回 `exists: false`。 | 查询字段必须在 portal namespace 内。实例歧义按 §7.5 拒绝。 |
+| `ak.edge.applet.protocol.resource.get.v1` | edge（节点→Applet） | `path.protocol: string` | 无 | `protocol: string`; `display_name: string`; `icon_blob_ref: string?`; `field_definitions: object`; `instances: object[]?`（entry: `external_instance_id`, `display_name`） | instance list 可要求授权。 |
+| `ak.edge.applet.ghost.read.resolve.v1` | edge（Bridge Service→治理站） | query.applet_id、realm_id、protocol、external_instance_id、external_id 均必填 | 无 | exists，命中必带 actor_id、external_ref 和 status | 按 §9 从本 Realm 控制流验证唯一映射，禁止列表与反向审计。 |
+| `ak.edge.applet.third_party_location.read.resolve.v1` | edge（节点→Applet） | `query.protocol: string`、`query.external_id: string`、`query.external_instance_id: string?` | 无 | 命中时必须返回 `exists: true`、`realm_id` 和完整 `external_ref`，可附 `title`。确证缺失时只返回 `exists: false`。 | 查询字段必须在 portal namespace 内。实例歧义按 §7.5 拒绝。 |
 | `ak.self.applet.install.read.preview.v1` | self（管理员→Station） | `applet_package`; `install_intent`（闭合未签管理员安装意图，签名前可见跨 scope 影响与冲突） | 无 | `{plan}`（契约 `applet-install-authoring.schema.json`） | Station 按未签 `install_intent` 计算精确 `InstallPlan`（使用 `planned_registration_projection`）与稳定 `plan_digest`（不依赖待生成签名字节或 `registration_epoch_evidence`）；`registration_epoch_evidence` 仅在后续 commit 提交的管理员原签 registration Event 中承载。 |
 | `ak.self.applet.command.install.v1` | self（管理员→Station） | `Idempotency-Key`; `applet_package`; `authoring_request_basis`; `plan_digest` | 无 | install / commit response 的完整 required 字段集合以 [`applet-schema.md` §1b](./applet-schema.md) 与契约 `applet-install-operations.schema.json` 为权威源 | 只接纳 Service registration 与管理员原签 grants，独立验证 `registration_epoch_evidence` 并投影回同一计划，不创建或复用 managed Actor。 |
 | `ak.self.applet.revoke.read.preview.v1` | self（管理员→Station） | `path.applet_id`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode` | 无 | `revoke_plan` | 从同一 durable current snapshot 枚举 exact revoke intents；每个 capability intent 必填同一 Grant 的 `expected_commit_id`，并进入 caller 自算的 `revoke_plan_digest`；见 §4b。 |
-| `ak.self.applet.command.revoke.v1` | self（管理员→Station） | `header.Idempotency-Key`; `path.applet_id`; `revoke_plan_digest`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode`; `capability_revoke_events[]`; `membership_state_events[]` | 无 | `revoke_plan_digest`; `effective_stream_head`; `capability_revoke_commit_refs[]`; `membership_state_commit_refs[]`; `local_effect_refs[]` | 重算 plan 并逐项校验 signed revoke 的 exact revision；stale 必须重新 preview／确认／重签。Event effect 使用 `CommittedEventRef`；服务本地 effect 使用非 Event typed resource string；见 §4b。 |
+| `ak.self.applet.command.revoke.v1` | self（管理员→Station） | `header.Idempotency-Key`; `path.applet_id`; `revoke_plan_digest`; `effective_scope`; `service_id`; `reason_code`; `revoke_mode`; `capability_revoke_events[]`; `membership_state_events[]` | 无 | `revoke_plan_digest`; `effective_stream_head`; `capability_revoke_commit_refs[]`; `membership_state_commit_refs[]`; `applied_fence_refs[]`; `revoked_widget_token_ids[]` | 重算 plan 并逐项校验 signed revoke 的 exact revision；stale 必须重新 preview／确认／重签。Event effect 使用 `CommittedEventRef`；服务本地围栏与已撤销 Widget 令牌分别由同构的 `AppletFenceRef[]` 与 `WidgetTokenId[]` 承载；见 §4b。 |
 
 治理站发送 `ak.edge.applet.configuration.command.execute.v1` 时，仅在 `command=configure` 且 `intent.selection.kind=new_bot` 下必须内联 `authoring_request`。治理站锁定注册 epoch 和当前授权后签发依据，Service 校验签名、受众、有效期、治理站、代次、登记原件、授权、范围、显示名和请求标识与冻结意图一致。重试复用原候选和密钥，禁止反向同步请求。取消和恢复不得重建候选。交付原签结果不等于创建已获准，治理站仍须按提交时权限独立准入。
 调用方分配的 `ak:request:<uuidv7>` 必须逐字贯穿预览依据、Applet 原签候选与持钥证明。治理站独立接纳创建时按 Realm、Applet 和请求 ID 去重，不按 Service 分区。同键不同候选字节拒绝为 `duplicate_conflict`，精确重试仍核当前披露权。
@@ -478,7 +478,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
 规则：
 
 - `Idempotency-Key` MUST 作为逐次 transaction push 的 nonce / idempotency key 使用，并进入 HTTP Message Signature transcript（见 §7.3.1）。
-- 幂等 identity MUST 至少绑定 `(operation_id, direction, Source-Service-ID, Destination-Service-ID, Idempotency-Key)`；接收方的幂等记录 MUST 同时保存 canonical body digest / `Content-Digest` 与本次验签得到的 `delivery_authentication_record`。
+- 幂等 identity MUST 至少绑定 `(operation, direction, Source-Service-ID, Destination-Service-ID, Idempotency-Key)`；接收方的幂等记录 MUST 同时保存 canonical body digest / `Content-Digest` 与本次验签得到的 `delivery_authentication_record`。
 - 相同幂等 identity、相同 canonical body digest 且相同 `delivery_authentication_record_digest` 的重复投递 MUST 返回原 outcome 或等价成功，不得再次执行外部副作用。
 - 相同幂等 identity 但 canonical body digest、source / destination service DID 或 `delivery_authentication_record_digest` 任一不一致时 MUST fail closed；若认证先通过则返回 `duplicate_conflict`，若签名 / source 绑定先失败则返回 §7.3.1 的认证失败 reason。
 - 单事件级别仍以 `event_id` 去重；重复 `event_id` 且内容一致 MUST `accepted`，内容不一致 MUST 拒绝。
@@ -521,7 +521,7 @@ RFC 9421 derived components 与 header：
 
 ```text
 {
-  operation_id, direction,
+  operation, direction,
   source_id, destination_id,
   signature_label, verification_method, verification_key_digest, signature_algorithm,
   registration_epoch,
@@ -530,7 +530,7 @@ RFC 9421 derived components 与 header：
 }
 ```
 
-- `operation_id` 固定为 `ak.edge.applet.transaction.command.submit.v1`；`direction` 只允许 `node_to_applet` 或 `applet_to_arkret_inbound`。
+- `operation` 固定为 `ak.edge.applet.transaction.command.submit.v1`；`direction` 只允许 `node_to_applet` 或 `applet_to_arkret_inbound`。
 - `source_id` / `destination_id` 是已与 header、实际连接目标及 registration 交叉验证的 `did_core_id`。
 - `signature_label` 是 receiver 选中并成功验证的 RFC 9421 signature label；`verification_method` 是 canonical DID URL；`verification_key_digest` 是 registered DID-method adapter 对实际 verification public key 的 canonical key bytes 所计算的 `sha256:` digest；`signature_algorithm` 是已登记的 canonical algorithm name。记录不复制随机或可变长的 `Signature` bytes。
 - `registration_epoch` 对本次 applet→Station HTTP 认证取原 `(Realm, Applet, Service)` pair 当前合法 effective registration epoch；有限 Revoke 的历史 grant source epoch 可与它不同，二者 MUST 分别验证，不能用当前 epoch 改写旧来源。对普通业务投递，它仍是本次方向所使用的 effective Applet registration epoch；它必须承诺该方向适用的 `webhook_signature_policy.key_ref` / algorithm policy。业务 registration 不适用、已撤销或无法得到唯一 effective epoch 时不得形成记录。仅 §7.3.2 的历史创建结果确认使用原 accepted creation signer fact 所绑定的原 registration epoch；该历史绑定不授予当前业务权，当前 HTTP 来源 key、治理路由及接收资格仍逐次验证。
@@ -628,14 +628,14 @@ GET /_arkret/edge/applets/realms/{realm_id_or_alias}
   "title": "#release on Slack",
   "external_ref": {
     "protocol": "slack",
-    "instance_id": "T123",
+    "external_instance_id": "T123",
     "external_id": "C456"
   }
 }
 ```
 主体与 Realm 查询的成功响应必须按 `exists` 分支闭合。为 true 时必须分别给出 `actor_id` 或 `realm_id`，可附显示名或标题和可确定的 `external_ref`。为 false 时只允许 `{"exists":false}`。未授权或不可见不构成确证缺失。
 
-`GET /_arkret/edge/applets/third-party-locations/resolve` 必须提供 `protocol` 与 `external_id`，可提供 `instance_id`。仅在已授权配置中逐字匹配。省略实例且同名频道横跨多个实例时必须返回 `400 param_invalid`。命中时返回上例形状，必须包含该位置完整的 `external_ref`，其中 `external_id` 与已签频道的 `location_id` 逐字相等。查询精确绑定一个频道的 Portal alias 时也返回该位置。按 Realm 查询时，仅恰好一个外部位置才返回该字段。已知 Realm 关联零个或多个外部位置时仍返回 `exists: true` 及 Realm 身份，必须省略 `external_ref`，不得任选一行。
+`GET /_arkret/edge/applets/third-party-locations/resolve` 必须提供 `protocol` 与 `external_id`，可提供 `external_instance_id`。仅在已授权配置中逐字匹配。省略实例且同名频道横跨多个实例时必须返回 `400 param_invalid`。命中时返回上例形状，必须包含该位置完整的 `external_ref`，其中 `external_id` 与已签频道的 `external_location_id` 逐字相等。查询精确绑定一个频道的 Portal alias 时也返回该位置。按 Realm 查询时，仅恰好一个外部位置才返回该字段。已知 Realm 关联零个或多个外部位置时仍返回 `exists: true` 及 Realm 身份，必须省略 `external_ref`，不得任选一行。
 
 ### 7.6 Protocol Metadata
 
@@ -649,7 +649,7 @@ GET /_arkret/edge/applets/protocols/{protocol}
 {
   "protocol": "slack",
   "display_name": "Slack",
-  "icon_blob_ref": "ak:blob:sha256:...",
+  "icon_blob_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "field_definitions": {
     "team": {
       "description": "Workspace",
@@ -663,7 +663,7 @@ GET /_arkret/edge/applets/protocols/{protocol}
   },
   "instances": [
     {
-      "instance_id": "T123",
+      "external_instance_id": "T123",
       "display_name": "Acme Slack"
     }
   ]
@@ -674,7 +674,7 @@ GET /_arkret/edge/applets/protocols/{protocol}
 Ghost GET 由 Station 提供、Bridge 消费。使用 service_to_service，覆盖完整查询和目的站，空 GET 禁带 Content-Digest。传输认证失败按签名合同拒绝。
 
 ```text
-GET /_arkret/edge/applets/ghosts/resolve?applet_id=ak%3Aapplet%3A01904100-0000-7000-8000-000000000001&realm_id=ak%3Arealm%3AAcDBmaLJmexYp8de9kbZez_sjHqo3WTTKGdS8F_Tamb6&protocol=slack&instance_id=T123&external_id=U123
+GET /_arkret/edge/applets/ghosts/resolve?applet_id=ak%3Aapplet%3A01904100-0000-7000-8000-000000000001&realm_id=ak%3Arealm%3AAcDBmaLJmexYp8de9kbZez_sjHqo3WTTKGdS8F_Tamb6&protocol=slack&external_instance_id=T123&external_id=U123
 ```
 
 ```text
@@ -744,9 +744,9 @@ manager／registration／known scope／recipient 原件／refs／CAS／pending=n
   "authorization_ref": "ak:grant:AU1_A5a8MMz_OdxEleQlWPFn-ljdJteaJv3ZZ9APkcrZ",
   "external_ref": {
     "protocol": "slack",
-    "instance_id": "T123",
-    "location_id": "C456",
-    "event_id": "1714040000.000100"
+    "external_instance_id": "T123",
+    "external_location_id": "C456",
+    "external_event_id": "1714040000.000100"
   },
   "created_at": "2026-04-26T00:00:01.000Z",
   "payload": {
@@ -779,17 +779,17 @@ Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 
 资料取创建原件与已接纳的 `ak.realm.ghost.profile.update`，状态取创建时初始化的 `realm_ghost_status` 及已接纳的 `ak.realm.ghost.status.set`。退役不可逆。不得用网关 Profile、Realm principal 或命名空间命中替代 Ghost 归属，也不得把 Ghost 静默合并到 native DID。
 
-创建和当前状态的 `external_ref` 只用 `external_user_id`，第三方用户查询参数与命中响应的 `external_ref` 只用 `external_id`。两者在同一 `protocol`、`instance_id` 下逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。此处实例和用户标识以及授权命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。该约束不延伸到 location 查询。
+创建和当前状态的 `external_ref` 只用 `external_user_id`，第三方用户查询参数与命中响应的 `external_ref` 只用 `external_id`。两者在同一 `protocol`、`external_instance_id` 下逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。此处实例和用户标识以及授权命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。该约束不延伸到 location 查询。
 
 ### 9.1 Ghost Actor Provisioning（normative）
 
 当前 Bridge Service 在目标 Realm 的 `realm_control` 原签 `ak.realm.ghost.create`，禁止携带 `executed_by`。治理站按 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative) 核对安装、登记代次、Service、精确 Grant、命名空间、审批及配额，同事务建立唯一映射与初始状态。创建权不授予业务代发、资料更新或状态管理。
 
-**精确映射与披露。** 当前安装的 Bridge Service 经 RFC 9421 对治理站发起 §7 的单元组 GET，覆盖实际目的站、路径及全部 query。治理站 MUST 验签、当前 Service、Applet、登记世代、安装、Realm、配额及限流。只有直接授予该 Service 且在有效作用域的 `applet_authority.ghost_lookup_namespaces` 明确包含精确 protocol 和 instance_id 时才允许解析。创建、安装、代发或审计均不隐含披露权。以 external_id 逐字匹配 external_user_id，从同一已核 realm_control 切面读取唯一映射及状态。命中返回完整 Ghost Actor、同元组和 active、paused 或 retired；确证缺失只返回 exists=false。无权或旧桥 not_found，材料暂缺 unavailable。禁止通配、翻页、审计原件和旧安装资料。客户端提交和换桥无需旧桥回执，暂停或退役仍命中但不得代发。解析不授权写入，交付前重核。
+**精确映射与披露。** 当前安装的 Bridge Service 经 RFC 9421 对治理站发起 §7 的单元组 GET，覆盖实际目的站、路径及全部 query。治理站 MUST 验签、当前 Service、Applet、登记世代、安装、Realm、配额及限流。只有直接授予该 Service 且在有效作用域的 `applet_authority.ghost_lookup_namespaces` 明确包含精确 protocol 和 external_instance_id 时才允许解析。创建、安装、代发或审计均不隐含披露权。以 external_id 逐字匹配 external_user_id，从同一已核 realm_control 切面读取唯一映射及状态。命中返回完整 Ghost Actor、同元组和 active、paused 或 retired；确证缺失只返回 exists=false。无权或旧桥 not_found，材料暂缺 unavailable。禁止通配、翻页、审计原件和旧安装资料。客户端提交和换桥无需旧桥回执，暂停或退役仍命中但不得代发。解析不授权写入，交付前重核。
 
 披露必须由单条独立满足全部条件的 ak.realm.ghost.resolve Grant 授权，见 [能力 §5.2](../authz/capabilities.md)。Bridge 可仅申请读取。逐条核当前登记、安装、Service、精确 Realm、时间、撤权、策略、配额及完整二元组，不得跨条拼接。交付前重核，撤销一条不影响其余独立覆盖。已认证但无披露权返回 404 not_found，证据暂缺返回 503 temporarily_unavailable，仅已授权且确证缺失才返回 200 和 {"exists":false}。
 
-**外部频道。** 每条允许的 Ghost 业务代发都须在顶层原签 external_ref 携带 protocol、instance_id 和 location_id，后者为唯一外部频道标识。实例和频道为 1 至 256 字符，不得以 ak: 起头，逐字比较，禁止实例字段别名，event_id 仅按 §16 表述原生来源。Edge 位置查询按 §7.5 使用 `external_id` 表示同一频道。Service parent 与实际网关 terminal child 的 applet_authority 均须在 allowed_channel_bindings 含同一完整 (protocol, instance_id, location_id, strand_id) 项，child 只能取 parent 子集。禁止拆开匹配、跨 Grant 拼接、以 Portal 映射、创建权限或持钥替代。创建时核目标讨论，修订、撤回及 Reaction 由目标原件解析真实讨论并核同一来源频道，缺证拒绝。首次接纳及联邦接收按 applet_installation_authority 核授权实例和代表关系，撤销即时阻断新动作，历史按接纳依据验证。客户端核外层原签、网关叶及可披露的历史依据，不索取管理私件。频道声明本身不能证明外部系统真实发生过事件。
+**外部频道。** 每条允许的 Ghost 业务代发都须在顶层原签 external_ref 携带 protocol、external_instance_id 和 external_location_id，后者为唯一外部频道标识。实例和频道为 1 至 256 字符，不得以 ak: 起头，逐字比较，禁止实例字段别名，external_event_id 仅按 §16 表述原生来源。Edge 位置查询按 §7.5 使用 `external_id` 表示同一频道。Service parent 与实际网关 terminal child 的 applet_authority 均须在 allowed_channel_bindings 含同一完整 (protocol, external_instance_id, external_location_id, strand_id) 项，child 只能取 parent 子集。禁止拆开匹配、跨 Grant 拼接、以 Portal 映射、创建权限或持钥替代。创建时核目标讨论，修订、撤回及 Reaction 由目标原件解析真实讨论并核同一来源频道，缺证拒绝。首次接纳及联邦接收按 applet_installation_authority 核授权实例和代表关系，撤销即时阻断新动作，历史按接纳依据验证。客户端核外层原签、网关叶及可披露的历史依据，不索取管理私件。频道声明本身不能证明外部系统真实发生过事件。
 
 网关代发时外层 `actor_id` 指向 Ghost，`executed_by` 指向实际网关，绑定 `applet_id` 和 `authorization_ref`。接纳时须验证当前安装与网关的精确绑定、目标 Realm、实际作用域、协议、实例、外部频道授权、Ghost 活跃状态与网关端点。任意 Bot、Service 签名或同名 Applet 均不能替代网关资格。缺少授权或来源依据即拒绝。
 
@@ -797,13 +797,13 @@ Ghost Actor MUST 与原生人类 Actor 在协议层可区分。
 
 ## 10. Portal Realm
 
-Portal Realm 可以包含多个外部频道，每个频道分别映射到一个 Portal Strand。已签 Event 与频道授权均使用 `protocol`、`instance_id`、`location_id` 标识外部位置。Edge 查询与响应沿用同一协议和实例，以 `external_id` 逐字表示该频道的 `location_id`，两种载体不得互换字段名。
+Portal Realm 可以包含多个外部频道，每个频道分别映射到一个 Portal Strand。已签 Event 与频道授权均使用 `protocol`、`external_instance_id`、`external_location_id` 标识外部位置。Edge 查询与响应沿用同一协议和实例，以 `external_id` 逐字表示该频道的 `external_location_id`，两种载体不得互换字段名。
 
 每条位置映射 SHOULD 记录以下内容。
 
 - 外部协议 `protocol`
-- 外部实例 `instance_id`
-- 外部频道 `location_id`
+- 外部实例 `external_instance_id`
+- 外部频道 `external_location_id`
 - bridge Applet `applet_id`
 - 创建者 / 控制者
 - 可见性
@@ -819,8 +819,8 @@ Portal Realm MUST 仍然执行常规的 Realm policy 与 capability 规则。
 - 首次向某个外部频道桥接消息前，Portal Realm MUST 已有用于该频道的 **Portal Strand**；线性聊天型外部 location（IM channel / group chat）默认一个 location 对应一个 portal strand。
 - **获取/创建路径**：bridge 首次为某外部 location 建立映射时，MUST 按以下顺序确定 portal strand：
   1. 查自身持久化的 location ↔ `(realm_id, strand_id)` 映射；
-  2. 映射缺失时，在该 portal Realm 内通过常规 projection / view 读取查找既有 portal strand（以 `external_ref` 中的 protocol / instance_id / location_id 匹配）；
-  3. 仍不存在时，由 bridge 以自身可署名身份提交 `ak.strand.create`（Event Envelope 顶层已签 `external_ref` 仅含且必含 `protocol`、`instance_id`、`location_id`，三个值与 §9.1 授权频道逐字匹配），并把结果 strand_id 写入映射。
+  2. 映射缺失时，在该 portal Realm 内通过常规 projection / view 读取查找既有 portal strand（以 `external_ref` 中的 protocol / external_instance_id / external_location_id 匹配）；
+  3. 仍不存在时，由 bridge 以自身可署名身份提交 `ak.strand.create`（Event Envelope 顶层已签 `external_ref` 仅含且必含 `protocol`、`external_instance_id`、`external_location_id`，三个值与 §9.1 授权频道逐字匹配），并把结果 strand_id 写入映射。
 - **创建幂等**：并发或重试导致同一外部 location 产生多个 `ak.strand.create` 时，bridge MUST 以 effective 顺序最早的 strand 为 portal strand，多余 strand SHOULD archive；判定依据是 signed `external_ref` 的 location 等值，不得靠标题字符串猜测。
 - **track**：v1 桥接与原生消息只写入目标 Strand 的 `discussion`。创建必须提供 `track_name="discussion"`，修订和撤回沿用原消息轨道，载荷仅在 Schema 允许时可显式指定，其他值一律 `422 schema_violation`。外部话题、标题、模板、profile、primary 与 Realm 布局不授予写入权。消息和附着表态的冻结与历史读取按 [Strand §4.3](../models/strand-and-message.md#43-discussion-track) 执行。未来扩展必须先同步轨道登记表、Strand 和 Message Schema 及授权矩阵。
 - ghost 署名的桥接 `ak.message.create` MUST 把正文放进 payload `content`（或 E2EE 下 `encrypted_content`）的 `content_block` 形态，媒体引用走 `blob_refs[]`；不得把 content 级字段（`mimetype` / `filename` / `blob` 等）直接平铺为 payload 顶层字段——按 schema 强校验的节点会以 `schema_violation` 拒绝。
@@ -987,7 +987,7 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 - capability enforcement
 - bot actor attribution
 - 当实现暴露 self/admin Applet install 时，install preview / commit / revoke aggregate operation 的幂等性
-- `ak.edge.applet.transaction.command.submit.v1` 只能作为 operation_id，绝不能作为 durable Event kind
+- `ak.edge.applet.transaction.command.submit.v1` 只能作为 operation，绝不能作为 durable Event kind
 
 `ak.profile.applet_bridge.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试：
 
@@ -1012,7 +1012,7 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 - Transaction push 操作 MUST 包含 exact `applet_id`、`source_id`、其封闭分支的非空 Event/Signal 批次或 `authoring_context`、`Idempotency-Key`、HTTP message signature 与 received_at audit metadata；**两个投递方向（node→Applet 与 app/bridge→arkret edge inbound）都 MUST 携带逐次投递 RFC 9421 来源签名并由接收方逐次验签，覆盖 header 集、失败码与认证记录见 §7.3.1**；纯 bearer 的 transaction push MUST 被拒绝。外部 source network、存在时的稳定原生 external event id、mapped actor、target Realm 与 operation refs 必须落在具体 Arkret Event 的 `external_ref` / provenance / capability refs 中，不得通过 transaction 专用 durable Event 表达。
 - Protocol metadata schema（协议元数据 schema）MUST 声明外部系统、identity mapping、permission mapping、E2EE boundary、rate limit 和 supported media types。
 - Bridge error event 使用 `ak.applet.bridge_error`，必须绑定 failed transaction、外部错误类别、是否可重试和可见范围；不得泄露未授权外部正文。
-- 原签 external_ref 仅表明来源。创建时 event_id MUST 是平台稳定原生消息编号；变更仅可填写该次动作跨重连、跨订阅稳定的原生编号，或 metadata 已登记的同 (protocol, instance_id, location_id) 内原生对象 ID 与平台单调修订号的无歧义长度前缀组合。没有独立编号时 MUST 省略，禁止用目标创建 ID、连接序号、到达时间、UUID 或正文摘要冒充。Station MUST NOT 按 external_ref 或其 event_id 去重，只按 EventId 和 HTTP Idempotency-Key 执行既有幂等规则。
+- 原签 external_ref 仅表明来源。创建时 external_event_id MUST 是平台稳定原生消息编号；变更仅可填写该次动作跨重连、跨订阅稳定的原生编号，或 metadata 已登记的同 (protocol, external_instance_id, external_location_id) 内原生对象 ID 与平台单调修订号的无歧义长度前缀组合。没有独立编号时 MUST 省略，禁止用目标创建 ID、连接序号、到达时间、UUID 或正文摘要冒充。Station MUST NOT 按 external_ref 或其 event_id 去重，只按 EventId 和 HTTP Idempotency-Key 执行既有幂等规则。
 - 桥接 MUST 用持久化本地账本绑定 (gateway_actor_id, ghost_actor_id, scope_ref, external_ref, local_delivery_coordinate, arkret_event_kind, target_object_ref, sub_action_discriminator)，包括每次批量回调内的独立目标与表态 key。首次签名与保存完整原签字节、MLS 发送状态原子完成，提交前耐久冻结，重试逐字节重放。瞬态序号必须隔离到所属订阅。跨订阅无稳定编号时先比较已物化终态或平台单调修订水位，已收敛或更新则零写入，无新旧依据则暂停并审计。
 - 单槽表态先读当前 message_reactions，目标状态已相同则零写入，否则按网关、Ghost、scope、target_ref 和投递坐标原子冻结旧 key 及 expected_reaction_event_id，再依次提交带 CAS 的 remove 和 add。两条原件共享完全相同的 external_ref，分别按 kind、目标与 key 冻结独立 Event。重试跳过已确认步骤，已签步骤只重放原字节，全部成功后才确认投递。
 - Applet UI widget sandbox MUST 与 Realm capability、origin isolation、CSP、token scoping 和 user consent 绑定；widget 不得直接获得 Arkret session token 或未授权 Event history access。该 sandbox 的字段与约束在 [§17 Applet UI Widget](#17-applet-ui-widget) 定义。

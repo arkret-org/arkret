@@ -126,8 +126,7 @@
           }
         },
         "key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         }
       },
       "additionalProperties": false
@@ -419,13 +418,13 @@
       "description": "Closed RFC 9457 extension set returned by ak.gate.account.session_grant.command.issue.v1 when an agent_key_proof request needs out-of-band controller approval. The enclosing Problem type MUST be https://arkret.org/problems/claim_required. The agent runtime MUST NOT be given CAPTCHA, OTP, browser-login, or other interactive human challenge material.",
       "required": [
         "reason_code",
-        "approval_request_id"
+        "approval_request_handle"
       ],
       "properties": {
         "reason_code": {
           "const": "human_approval_required"
         },
-        "approval_request_id": {
+        "approval_request_handle": {
           "$ref": "#/$defs/opaque_local_id"
         }
       },
@@ -683,7 +682,7 @@
                 "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
               },
               "endpoint": {
-                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                "$ref": "./common-ids.schema.json#/$defs/endpoint"
               },
               "authorization_event_id": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -927,8 +926,7 @@
           }
         },
         "key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         }
       },
       "additionalProperties": false
@@ -957,9 +955,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "#/$defs/base64url",
-          "minLength": 86,
-          "maxLength": 86,
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Unpadded base64url encoding of the 64-byte raw Ed25519 signature over the canonical transcript."
         }
       },
@@ -1075,7 +1071,7 @@
         "authorized_event_id",
         "current_signer_evidence",
         "current_key_authorization",
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "endpoint_auth_bundles"
       ],
       "properties": {
@@ -1101,8 +1097,8 @@
           "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
           "description": "Full accepted ak.agent.key.authorize and its covering StreamCommit only. Verify the controller signature with the authenticated human issuer and the commit with the accepted Station key. Never withheld."
         },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
@@ -1551,15 +1547,7 @@
       ],
       "properties": {
         "request_id": {
-          "allOf": [
-            {
-              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "request_canonical_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
@@ -1585,15 +1573,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "request_id": {
-          "allOf": [
-            {
-              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         }
       },
       "additionalProperties": false,

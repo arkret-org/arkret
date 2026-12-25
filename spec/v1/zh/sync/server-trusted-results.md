@@ -230,7 +230,7 @@ MLS public state 由 accepted Genesis/Commit Event 及其 StreamCommit 投影。
 授权结果绑定 exact selector、authority generation、current revision 与 caller audience。机读合同是
 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json)。
 
-**结果不镜像身份（normative）**：人类、自有 Agent 的 resolved 行必须在 key 外携带 endpoint_bundle_id。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
+**结果不镜像身份（normative）**：人类、自有 Agent 的 resolved 行必须在 key 外携带 endpoint_bundle_ref。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
 使用封闭 `current_device_signing_key`，恰含 `public_key_base64url`。自己的 Station MUST 在本次查询中复用
 §8.2 的设备目录验证：本地从同一耐久 PCR current cut 取材，跨站只经既有
 `ak.peer.keys.read.lookup.v1` 按完整 AccountId 与 exact device selector 取材，独立验证 origin Service
@@ -366,7 +366,7 @@ Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 
 本节固定服务 origin→governor→member 的原历史供材；普通客户端 §2.1/§5.6 登记的 exact target 来源、独立 Account Device Ed 验证、Account／当前本地认证 fence 与可读 floor 不变：Human 继续使用实际 Session epoch，Realm Device 使用其 realm_device fact、实际原授权实例与当前 Device epoch，不虚构 Session。self submission target 仍必须来自同一认证请求的原签 Event 与对应 accepted outcome。客户端 MUST NOT 由裸fact/event_id造target，也不得执行foreign PCR NativeAudit。
 
-现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at、endpoint_bundle_id；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
+现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at、endpoint_bundle_ref；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
 
 governor对所有新普通Realm Human Device business Event MUST 同事务冻此fact并让原StreamCommit承诺其摘要，包含local-governor Human给foreign-member的Direct 五项、ordinary/registered aggregate 与实际 Human Account Device MLS Commit，不以当前foreign member/outbox非空才条件生成。Agent runtime key、Service signing key、PCR 注册／恢复等专用 native branch MUST NOT 借用本 Account Device 来源。Human 本人 PCR 的两笔 MLS 恢复握手按 content-history §9.1 从原生授权和 prepared 清单冻结同形事实，accepted_at 仍取设备授权原 Commit 时间，私有披露门保持有效。缺source时新接纳零效果failclosed；accepted exact retry先返回原durable outcome，不重取current、重签Commit或换fact。
 

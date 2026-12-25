@@ -14,40 +14,11 @@ updated: 2026-11-13
 
 Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME、缩略图、认证下载、加密附件和保留策略。
 
-## 2. Blob Metadata
+## 2. 内容寻址 Blob 身份与上传元数据
 
-```json fragment
-{
-  "blob_id": "ak:blob:019a7360-0000-7000-8000-000000000004",
-  "schema": "ak.schema.blob.v1",
-  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
-  "content_digest": "sha256:...",
-  "size_bytes": 1234,
-  "media_type": "image/png",
-  "created_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
-  "created_at": "2026-04-26T00:00:00Z",
-  "encryption": null
-}
-```
-字段规则：
+Arkret v1 中不存在独立的 UUIDv7 Blob 元数据线上对象或可变 Blob 记录 ID：一切存储字节对象在线路层、Event 引用、多态引用与 HTTP API 中**唯一**由 33 字节内容寻址 `BlobRef`（`ak:blob:<44-char-base64url>`，即 1 字节 `suite_wire_code` `{0x01: SHA-256, 0x02: BLAKE3}` 拼接 32 字节摘要的无填充 Base64URL 编码）标识并承诺精确字节内容。共享 Schema [`blob.schema.json`](../../artifacts/schemas/blob.schema.json)（`ak.schema.blob_encryption.v1`）仅提供 `$defs/encrypted_attachment` 与 `$defs/storage_encryption` 等可复用加密描述符定义，不承载独立顶层 Blob 元数据对象。
 
-| 字段 | 类型 | 必填 | 说明与约束 |
-| --- | --- | --- | --- |
-| `blob_id` | `string` | required | Blob metadata 资源的 producer-allocated UUIDv7 身份；不承诺内容字节。 |
-| `schema` | `ak.schema.blob.v1` | required | Blob metadata schema discriminator。 |
-| `scope_ref` | chat_scope_ref | conditional | 流附件必填真实 Realm 或 Sidecar，参与授权、隐私策略、保留和 GC。账号级无流对象及明确授权的全局对象省略。 |
-| `content_digest` | `digest` | required | 服务端计算的内容 digest，wire 形态为 `<algo>:<lowercase_hex>`。 |
-| `size_bytes` | `int` | required | 字节大小。 |
-| `media_type` | `string` | required | 物化 MIME。上传未声明时填 `application/octet-stream`。 |
-| `filename` | `string` | optional | 用户提供或服务生成的文件名；不得用于路径拼接。 |
-| `encryption` | `object/null` | required | 最小存储加密分类：plaintext 为 `null`；ciphertext 为 closed `{encryption_profile}`，encryption_profile 只取 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`。不含密钥、group refs、明文 MIME / size 或完整 Content Block descriptor。 |
-| `thumbnail_blob_ref` | BlobRef | optional | 缩略图引用。 |
-| `created_by` | `ActorId` | required | 上传 Actor 或 service 的完整 Arkret 身份。 |
-| `created_at` | `datetime` | required | 服务端接收时间。 |
-| `updated_by` | `ActorId` | optional | 最近更新 Blob metadata 的 Actor 或 service 的完整 Arkret 身份。 |
-| `updated_at` | `datetime` | optional | 最近更新时间。 |
-
-命名说明：`blob_id=ak:blob:<uuidv7>` 只标识 Blob metadata 资源，`blob_ref=ak:blob:<suite>:<hex>` 只标识并承诺 exact content bytes；两者的 schema 形态互斥，consumer 不得按值猜测一种字段的含义。Blob metadata、Media metadata 和 Content Block descriptor 中的字节数统一使用 `size_bytes`；不得使用裸 `size` 表示字节数（见 [`models/common-fields.md` §3.0.1](../models/common-fields.md#301-size-字段命名)）。Blob metadata 以 `content_digest` 承诺其 metadata id 对应的内容；任何携带 content-addressed `blob_ref` 的 carrier 不得再携同原像 `content_digest` / `ciphertext_digest` 镜像。
+上传与媒体描述符中的字节数统一使用 `size_bytes`，不得使用裸 `size` 表示字节数（见 [`models/common-fields.md` §3.0.1](../models/common-fields.md#301-size-字段命名)）。上传侧最小存储加密分类 `encryption`（明文为 `null`，密文为闭合 `{encryption_profile}`，取值限于 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`）与可选 `scope_ref`、`media_type`、`filename`、`content_digest` 仅作为上传请求期校验与服务端私有配额／保留索引输入；任何携带内容寻址 `blob_ref` 的已提交载体均不得再携带同原像 `content_digest` / `ciphertext_digest` 平行摘要镜像。
 
 上传请求 schema 见 [`blob-operations.schema.json#/$defs/blob_upload_request_body`](../../artifacts/schemas/blob-operations.schema.json)，响应 schema 见 [`blob-operations.schema.json#/$defs/blob_upload_response_body`](../../artifacts/schemas/blob-operations.schema.json)。
 
@@ -92,7 +63,7 @@ G 原子提交可用对象、配额结果、幂等结果及私有授权关联（
 
 ### 2.1 可续传上传（Resumable Upload binding，optional extension）
 
-可续传上传是 `ak.self.blob.command.upload.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation_id，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。
+可续传上传是 `ak.self.blob.command.upload.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。
 
 TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登记的 HTTP 方法与路径
 唯一绑定 `ak.self.blob.command.upload.v1`。服务端 MUST 在读取 upload metadata/body 前核对
@@ -113,7 +84,7 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
 
 **内容寻址不变式（normative）**
 
-- 续传只是字节传输方式。所有 segment 组装完成后，服务端 MUST 对完整字节计算 Realm-selected digest 并编码为最终 `blob_ref`；同一字节序列走 §2 canonical multipart 上传必须得到 byte-identical `blob_ref`，并按 §2 返回相同的上传结果。独立 Blob metadata 资源仍以 `blob_id` + `content_digest` 表达其身份与内容承诺。
+- 续传只是字节传输方式。所有 segment 组装完成后，服务端 MUST 对完整字节计算 Realm-selected digest 并编码为最终 `blob_ref`；同一字节序列走 §2 canonical multipart 上传必须得到 byte-identical `blob_ref`，并按 §2 返回相同的上传结果。
 - tus 的 offset 分块（`Upload-Offset` / 每个 `PATCH` chunk）是**传输层切分**，与加密附件 `ak.blob.stream_aead.v1`（§3.3）的 **AEAD segment** 是两个独立维度：实现 MUST NOT 把 tus chunk 边界与 AEAD segment 边界互相约束或混为一谈。续传承载的始终是（可能已在客户端 AEAD 加密的）Blob 字节，加密形态由客户端在上传前决定。
 
 **能力发现（normative）**
@@ -170,7 +141,7 @@ Blob 的 `blake3:` 支持不得扩展到 group-state proof hash。解析者 MUST
 
 ```json fragment
 {
-  "blob_ref": "ak:blob:sha256:...",
+  "blob_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "encrypted": true,
   "key_ref": {
     "algorithm": "MLS",
@@ -215,7 +186,7 @@ MLS state、其 epoch、immutable genesis Event ref 和 effective scope。Produc
 
 ```text
 Context = JCS({effective_scope,genesis_event_id,epoch,encryption_profile,encryption_algorithm,content_key_salt,producer})
-content_key = ExpandWithLabel(R, "ak.blob-content-key-v1", Hash(Context), 32)
+content_key = ExpandWithLabel(R, "ak.blob.content_key.v1", Hash(Context), 32)
 ```
 
 primitive是ExpandWithLabel，R是content-history.md中同一accepted状态的专用内容根；不得保留底层exporter_secret。使用MLS
@@ -255,7 +226,7 @@ Blob metadata 的最小 encryption 分类不携带这些字段，也不能作为
    - `content_key_salt`；
    - `purpose = "blob-attachment"`、`aead_profile`；
    - `media_type`；
-   - `size_bytes`——在 `encrypted_attachment` descriptor 中它是**明文**字节数（§3.3.1 的段数只从它与 `segment_bytes` 派生），在 authority commit 之前即已确定，因此进入 AAD 不产生任何循环。它与 Blob metadata 顶层的 `size_bytes`（存储的密文字节数）是两个不同对象上的不同量，实现 MUST NOT 互相替代；descriptor 中 MUST NOT 再增加第二个明文尺寸字段；
+   - `size_bytes`——在 `encrypted_attachment` descriptor 中它是**明文**字节数（§3.3.1 的段数只从它与 `segment_bytes` 派生），在 authority commit 之前即已确定，因此进入 AAD 不产生任何循环。它与 Blob 上传回执 `blob_upload_response_body` 的 `size_bytes`（存储的密文字节数）是两个不同载体上的不同量，实现 MUST NOT 互相替代；descriptor 中 MUST NOT 再增加第二个明文尺寸字段；
    - 任何 profile 声明的 content policy digest（该 digest 必须在加密前已确定）。
 
    分块形态的逐段 AAD 见 §3.3.3。**content-addressed `blob_ref` MUST NOT 进入 AAD**：其内嵌 digest 覆盖含 AEAD tag 的完整密文，进入生成同一 tag 的 AAD 会形成不可构造循环（本节 immutable header 规则）。它是 post-encryption commitment，MUST 由引用该附件的已签名 Event / encrypted descriptor / upload receipt 覆盖；若某条 Blob 路径没有任何外层认证，MUST 补齐该认证，MUST NOT 把 ref 或其 digest 塞回 AEAD AAD。
@@ -276,7 +247,7 @@ E2EE 附件 metadata MUST 使用 [`blob.schema.json#/$defs/encrypted_attachment`
 - envelope **MUST** 携带 `encryption_profile` 字段。缺失时 MUST 拒绝，不得补默认值。
 - 发送方 **MAY** 对任意附件选用 `ak.blob.stream_aead.v1`；大文件 **SHOULD** 选用分块形态（见 [`models/file-transfer.md`](../models/file-transfer.md)）。
 - 接收方 **MUST** 按 envelope 的 `encryption_profile` 字段分派解密路径；遇到未知 `encryption_profile` MUST fail closed（`unsupported_attachment_scheme`），不得回退到任何其它形态尝试解密。
-- **`ak.content.long_text` 例外（normative）**：[`../models/content-types.md` §4.1.1](../models/content-types.md) 的 E2EE 长文本正文 **MUST** 使用 `ak.blob.stream_aead.v1` 与对应的 `_stream` 算法，MUST NOT 使用整文件形态；其 `blob_ref` MUST 是 content-addressed（`ak:blob:(sha256|blake3):<64 hex>`），且内嵌 digest MUST 等于完整 stored ciphertext bytes 的 digest。attachment 不再携 sibling `ciphertext_digest`；独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值一致。plaintext 长文本的 `blob_ref` 同样承诺完整规范化正文字节；`blob_id` 不得用于该 Content Block。强制 streaming 是为了让超过 256 KiB 的正文能边下边验且内存有界，不是同一语义的第二种可选形态。
+- **`ak.content.long_text` 例外（normative）**：[`../models/content-types.md` §4.1.1](../models/content-types.md) 的 E2EE 长文本正文 **MUST** 使用 `ak.blob.stream_aead.v1` 与对应的 `_stream` 算法，MUST NOT 使用整文件形态；其 `blob_ref` MUST 是 33 字节 suite-tagged 内容寻址形态（`ak:blob:<44-char-base64url>`），且内嵌 32 字节摘要 MUST 等于完整 stored ciphertext bytes 的摘要，不再携带任何平行 `ciphertext_digest` 镜像。plaintext 长文本的 `blob_ref` 同样承诺完整规范化正文字节。强制 streaming 是为了让超过 256 KiB 的正文能边下边验且内存有界，不是同一语义的第二种可选形态。
 - 两种形态的 envelope 都 MUST 满足 §3.1 的 AEAD nonce 纪律；分块形态的 nonce 兼容关系见 §3.3.2。
 
 ### 3.3 Streaming Chunked AEAD（`ak.blob.stream_aead.v1`，normative）
@@ -363,7 +334,7 @@ nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
 
 ```json fragment
 {
-  "blob_ref": "ak:blob:sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "blob_ref": "ak:blob:AQEjRWeJq83vASNFZ4mrze8BI0VniavN7wEjRWeJq83v",
   "encrypted": true,
   "encryption_profile": "ak.blob.stream_aead.v1",
   "key_ref": {
@@ -401,8 +372,8 @@ Thumbnail descriptor:
 
 ```json fragment
 {
-  "source_blob_ref": "ak:blob:sha256:...",
-  "thumbnail_blob_ref": "ak:blob:sha256:...",
+  "source_blob_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "thumbnail_blob_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "width": 320,
   "height": 180,
   "media_type": "image/webp"

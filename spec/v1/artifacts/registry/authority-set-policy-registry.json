@@ -1,16 +1,16 @@
 {
   "description": "Canonical registry of authority-set policy symbols and deterministic projections from accepted authority-commit control state. Registry rows are templates, not authority: verifiers rederive concrete policy from basis_ref and authority-commit closure.",
   "registry_rules": [
-    "authority_set_id values MUST be unique and MUST match the concrete AuthoritySetPolicy.authority_set_id",
+    "authority_set values MUST be unique and MUST match the concrete AuthoritySetPolicy.authority_set",
     "A concrete policy MUST use the registered policy_kind and source_kind, then project authorization_rules exactly from fixed_rules or rules_source",
-    "authorization_rules MUST be ordered lexicographically by rule_id; each rule's issuers MUST be ordered lexicographically by verification_method and allowed_actions MUST be ordered lexicographically",
+    "authorization_rules MUST be ordered lexicographically by rule_key; each rule's issuers MUST be ordered lexicographically by verification_method and allowed_actions MUST be ordered lexicographically",
     "authority_set_digest is SHA-256(JCS(the complete concrete AuthoritySetPolicy object))",
     "A verifier MUST rederive source_ref, source_digest, generation_ref and issuer verification methods from the accepted basis; inline policy bytes are portable evidence, not an authority source",
     "A candidate or post-basis control object MUST NOT create authority at an earlier basis"
   ],
   "policies": [
     {
-      "authority_set_id": "ak.authority_set.recovery.identity_reanchor.v1",
+      "authority_set": "ak.authority_set.recovery.identity_reanchor.v1",
       "policy_kind": "principal_control",
       "source_kind": "recovery_policy",
       "rules_source": "accepted_recovery_policy.methods projected by kind into deterministic recovery authorization rules using linked accepted state",
@@ -25,7 +25,7 @@
       "defined_in": "zh/crypto-media/device-lifecycle.md#14-pcr-policy-device-recovery"
     },
     {
-      "authority_set_id": "ak.authority_set.realm_admission.v1",
+      "authority_set": "ak.authority_set.realm_admission.v1",
       "policy_kind": "realm_admission",
       "source_kind": "realm_control",
       "rules_source": "accepted realm authority control state",

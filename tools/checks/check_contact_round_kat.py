@@ -98,7 +98,7 @@ def rebuild_producer_vectors(fixture: dict) -> None:
     bodies = [
         ("normal_response_acceptance_receipt", {
             "trust_domain_id": "ak:trust_domain:fixture", "revision": 2, "predecessor_event_id": reject_ref,
-            "contact_round_id": round_id, "request_receipt": receipts[0], "response_event_id": response_ref,
+            "contact_round_digest": round_id, "request_receipt": receipts[0], "response_event_id": response_ref,
             "producer_signer": producer,
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
@@ -109,7 +109,7 @@ def rebuild_producer_vectors(fixture: dict) -> None:
         }),
         ("contact_lineage", {
             "trust_domain_id": "ak:trust_domain:fixture", "accepted_at": at,
-            "contact_round_id": round_id, "issuer": peers[1], "peer": peers[0], "revision": 2, "predecessor_event_id": reject_ref,
+            "contact_round_digest": round_id, "issuer": peers[1], "peer": peers[0], "revision": 2, "predecessor_event_id": reject_ref,
             "event_id": response_ref, "producer_signer": producer, "granted_to_peer_scopes": ["direct_message"],
         }),
     ]

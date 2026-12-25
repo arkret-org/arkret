@@ -48,7 +48,7 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
         cls.vector = next(
             v
             for v in cls.fixture["vectors"]
-            if v["vector_id"] == "ak.vector.encoding.encrypted_envelope_digest.v1"
+            if v["vector"] == "ak.vector.encoding.encrypted_envelope_digest.v1"
         )
 
     def valid_envelope(self) -> dict:

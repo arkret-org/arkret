@@ -147,20 +147,22 @@ class SiblingDigestPatternGateTest(_MutatingLint):
 
     def test_stale_exemption_row_fails(self) -> None:
         def mutate(schema) -> None:
-            del schema["properties"]["content_digest"]
+            del schema["$defs"]["encrypted_attachment"]["properties"]["key_commitment"]
 
         errors = self._sibling("blob.schema.json", mutate)
         self.assertTrue(
-            any("exempts blob.schema.json $.properties.content_digest, which no longer exists" in error for error in errors),
+            any("exempts blob.schema.json $.$defs.encrypted_attachment.properties.key_commitment, which no longer exists" in error for error in errors),
             errors,
         )
 
     def test_changed_ref_set_needs_a_fresh_ruling(self) -> None:
         def mutate(schema) -> None:
-            schema["properties"]["preview_blob_ref"] = dict(BLOB_REF)
+            schema["$defs"]["encrypted_attachment"]["properties"]["preview_blob_ref"] = {
+                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+            }
 
         errors = self._sibling("blob.schema.json", mutate)
-        self.assertTrue(any("content_digest is exempted as" in error and "fresh ruling" in error for error in errors), errors)
+        self.assertTrue(any("key_commitment is exempted as" in error and "fresh ruling" in error for error in errors), errors)
 
     def test_union_ref_pattern_is_outside_the_gate(self) -> None:
         """A ref that may also hold a UUID, Event or DID form is not judged from the schema."""
@@ -199,12 +201,12 @@ class SiblingDigestPatternGateTest(_MutatingLint):
 
     def test_unknown_kind_row_is_dropped_and_its_field_is_then_caught(self) -> None:
         def mutate_registry(registry) -> None:
-            row = next(r for r in registry["exemptions"] if r["subject"]["digest_field"] == "content_digest" and r["subject"]["schema_file"] == "schemas/blob.schema.json")
+            row = next(r for r in registry["exemptions"] if r["subject"]["digest_field"] == "key_commitment" and r["subject"]["schema_file"] == "schemas/blob.schema.json")
             row["kind"] = "just_trust_me"
 
         errors = self._sibling(registry_mutation=mutate_registry)
         self.assertTrue(any("kind must be distinct_preimage; an open question is not a ruling" in error for error in errors), errors)
-        self.assertTrue(any("blob.schema.json" in error and "$.properties.content_digest is a bare digest" in error for error in errors), errors)
+        self.assertTrue(any("blob.schema.json" in error and "$.$defs.encrypted_attachment.properties.key_commitment is a bare digest" in error for error in errors), errors)
 
 
 if __name__ == "__main__":

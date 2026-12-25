@@ -48,7 +48,7 @@ def _resolve_pointer(document: Any, pointer: str) -> Any:
             identity = {"cases": "@case_id", "variants": "@variant_id"}.get(parent)
             if identity and field != identity:
                 return None
-            if field not in {"@case_id", "@variant_id", "@name", "@vector_id", "@action", "@case"} or not value:
+            if field not in {"@case_id", "@variant_id", "@name", "@vector", "@action", "@case"} or not value:
                 return None
             matches = [item for item in current if isinstance(item, dict) and item.get(field[1:]) == value]
             if len(matches) != 1:
@@ -101,7 +101,7 @@ def _collect_security_evidence(
                 lint.fail(path, f"{label} must be an object")
                 ok = False
                 continue
-            vector_id = entry.get("vector_id")
+            vector_id = entry.get("vector")
             if not isinstance(vector_id, str) or not VECTOR_ID_TOKEN_RE.fullmatch(vector_id):
                 lint.fail(path, f"{label}.vector_id must be a conformance vector id")
                 ok = False
@@ -240,9 +240,9 @@ def check_security_evidence_closure(lint: Lint) -> None:
     active_vectors: dict[str, dict[str, Any]] = {}
     if isinstance(vector_data, dict) and isinstance(vector_data.get("vectors"), list):
         for row in vector_data["vectors"]:
-            if isinstance(row, dict) and isinstance(row.get("vector_id"), str):
+            if isinstance(row, dict) and isinstance(row.get("vector"), str):
                 if row.get("status", "active") == "active":
-                    active_vectors[row["vector_id"]] = row
+                    active_vectors[row["vector"]] = row
 
     carriers, _ = _collect_security_evidence(lint)
 

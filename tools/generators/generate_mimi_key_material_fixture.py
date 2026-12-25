@@ -70,9 +70,9 @@ def _build_inputs():
     # Synthetic accepted target-device authorization, distinct from the requester.
     target_authorization = 'ak:event:' + b64(b'\x01' + hashlib.sha256(b'MIMI target device authorization').digest())
     target_method = 'did:webvh:z6mkfixturestationa:station.example#service-1'
-    endpoint_bundle_id = 'ak:endpoint_bundle:' + digest({'fixture_endpoint': kat['endpoint']['device_id']})
+    endpoint_bundle_id = 'ak:endpoint_bundle:' + b64(b'\x01' + hashlib.sha256(jcs({'fixture_endpoint': kat['endpoint']['device_id']})).digest())
     liveness_unsigned = {
-        'endpoint_bundle_id': endpoint_bundle_id,
+        'endpoint_bundle_ref': endpoint_bundle_id,
         'device_authorize_event_id': target_authorization,
         'attested_at': signed_at,
         'expires_at': (datetime.fromisoformat(signed_at.replace('Z', '+00:00')) + timedelta(seconds=30)).isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
@@ -99,7 +99,7 @@ def _build_inputs():
         'claimed_at': signed_at,
         'expires_at': request['expires_at'],
     }
-    claim_attestation['endpoint_bundle_id'] = endpoint_bundle_id
+    claim_attestation['endpoint_bundle_ref'] = endpoint_bundle_id
     claim_attestation['signature'] = {
         'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(claim_attestation))),
@@ -198,7 +198,7 @@ def _build_inputs():
         b'ak.keypackage_claim_attestation.v1\n' + jcs(wrong_target)))
     wrong_target['signature'] = signature
     return {
-         'operation_id': OP,
+         'operation': OP,
         'runner': {'kind': 'json_schema_and_semantic_cases'},
         'generated_by': 'generate_mimi_key_material_fixture',
         'description': 'Native closed carriers, real participant/receipt Ed25519 signatures and adapter boundary mutations. Authority facts are synthetic inputs; this fixture is not live provider, MLS processing, database atomicity or product acceptance evidence.',

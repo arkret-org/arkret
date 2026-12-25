@@ -100,7 +100,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
 
     schema_row = _find(
         contract.get("schema_registry", {}).get("schemas"),
-        "schema_id",
+        "schema",
         SCHEMA_ID,
     )
     if not isinstance(schema_row, dict):

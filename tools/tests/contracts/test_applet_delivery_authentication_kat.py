@@ -51,7 +51,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
         cases = [
             case
             for case in fixture["cases"]
-            if case.get("vector_id") == kat.VECTOR_ID
+            if case.get("vector") == kat.VECTOR_ID
         ]
         self.assertEqual(1, len(cases))
         return cases[0]
@@ -223,7 +223,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
         return next(
             operation
             for operation in contract["operation_registry"]["operations"]
-            if operation.get("operation_id") == kat.OPERATION_ID
+            if operation.get("operation") == kat.OPERATION_ID
         )["auth_requirements"]["service_signature"]
 
     def test_an_operation_that_names_no_signature_scenario_turns_the_kat_red(self) -> None:
@@ -286,7 +286,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
     def test_a_diverging_projection_turns_the_kat_red(self) -> None:
         generated = copy.deepcopy(self.generated)
         for operation in generated["operations"]:
-            if operation.get("operation_id") == kat.OPERATION_ID:
+            if operation.get("operation") == kat.OPERATION_ID:
                 record = operation["auth_requirements"]["service_signature"][kat.RECORD_KEY]
                 record["digest_domain"] = "ak.applet.delivery_authentication_record.v2"
         self.assertRedWith(self._check(generated=generated), "projection differs")
@@ -294,7 +294,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
     def test_a_contract_domain_the_prose_never_states_turns_the_kat_red(self) -> None:
         contract = copy.deepcopy(self.contract)
         for operation in contract["operation_registry"]["operations"]:
-            if operation.get("operation_id") == kat.OPERATION_ID:
+            if operation.get("operation") == kat.OPERATION_ID:
                 record = operation["auth_requirements"]["service_signature"][kat.RECORD_KEY]
                 record["digest_domain"] = "ak.applet.delivery_authentication_record.v2"
         errors = self._check(contract=contract)
@@ -314,7 +314,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
     def test_a_closed_field_the_prose_never_names_turns_the_kat_red(self) -> None:
         contract = copy.deepcopy(self.contract)
         for operation in contract["operation_registry"]["operations"]:
-            if operation.get("operation_id") == kat.OPERATION_ID:
+            if operation.get("operation") == kat.OPERATION_ID:
                 record = operation["auth_requirements"]["service_signature"][kat.RECORD_KEY]
                 record["closed_fields"].append("verification_nonce")
         self.assertRedWith(self._check(contract=contract), "never names closed field")

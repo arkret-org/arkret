@@ -302,7 +302,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         api["components"]["pathItems"] = {"Example": {"get": {"deprecated": True}}}
         self.assertTrue(openapi_operation_lifecycle_errors(api))
         for status in ("retired", "deprecated", "legacy"):
-            self.assertTrue(protocol_registry_lifecycle_errors({"operations": [{"operation_id": "ak.self.example.read.list.v1", "status": status}]}))
+            self.assertTrue(protocol_registry_lifecycle_errors({"operations": [{"operation": "ak.self.example.read.list.v1", "status": status}]}))
 
     def test_fixture_has_independent_predecessor_chains(self):
         fixture = read("fixtures/authority-commit-fixture.json")
@@ -369,7 +369,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             if name in row.get("applies_to_fixtures", []) or any(
                 ref.endswith(f"/artifacts/fixtures/{name}") for ref in refs
             ):
-                carried.add(row["vector_id"])
+                carried.add(row["vector"])
         self.assertEqual(set(fixture["covers_vectors"]), carried)
         for row in rows:
             if row["domain"] == "authority_commit" and row["status"] == "active":
@@ -395,7 +395,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             self.assertEqual(row["expected"], "rejected", row["name"])
             self.assertTrue(row["writes_nothing"], row["name"])
             self.assertEqual(
-                row["vector_id"],
+                row["vector"],
                 "ak.vector.authority_commit.stream_continuity_negative.v1",
                 row["name"],
             )
@@ -412,7 +412,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
     def test_equivocation_freezes_the_stream_without_choosing_a_winner(self):
         row = read("fixtures/authority-commit-fixture.json")["equivocation_freeze"]
         self.assertEqual(
-            row["vector_id"], "ak.vector.authority_commit.equivocation_freeze.v1"
+            row["vector"], "ak.vector.authority_commit.equivocation_freeze.v1"
         )
         self.assertEqual(
             set(row["coordinate"]),
@@ -434,7 +434,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
     def test_old_station_cannot_write_after_a_planned_handoff(self):
         row = read("fixtures/authority-commit-fixture.json")["post_handoff_write_rejected"]
         self.assertEqual(
-            row["vector_id"],
+            row["vector"],
             "ak.vector.authority_commit.post_handoff_write_rejected.v1",
         )
         handoff = row["handoff"]
@@ -458,7 +458,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
     def test_cross_stream_workflow_is_a_saga_not_an_atomic_write(self):
         row = read("fixtures/authority-commit-fixture.json")["cross_stream_saga"]
         self.assertEqual(
-            row["vector_id"], "ak.vector.authority_commit.cross_stream_saga.v1"
+            row["vector"], "ak.vector.authority_commit.cross_stream_saga.v1"
         )
         self.assertTrue(row["streams_share_governance_station"])
         self.assertTrue(row["streams_share_serializable_store"])

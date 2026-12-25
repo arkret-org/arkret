@@ -43,7 +43,7 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 {
   "gates": [
     {
-      "gate_id": "employee-credential",
+      "gate_key": "employee-credential",
       "kind": "claim_required",
       "auto_resolve": true,
       "required_claims": ["employee"]
@@ -54,11 +54,11 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 ```
 | 字段 | 必填 | 约束 |
 | --- | --- | --- |
-| `gates` | yes | 1..16；`gate_id` 在数组内 MUST 唯一 |
+| `gates` | yes | 1..16；`gate_key` 在数组内 MUST 唯一 |
 | `combinator` | yes | `all` 或 `any` |
 | `directory_hint` | no | 仅可公开摘要和支持的 challenge 类型，不得含凭证值或主体信息 |
 
-每个 gate 至少包含稳定的 `gate_id` 与 `kind`。未知 kind、未知标准字段组合或重复 `gate_id` MUST 以 `schema_violation` fail closed；重复 id 的 reason code 为 `join_policy_duplicate_gate_id`。
+每个 gate 至少包含稳定的 `gate_key` 与 `kind`。未知 kind、未知标准字段组合或重复 `gate_key` MUST 以 `schema_violation` fail closed；重复 id 的 reason code 为 `join_policy_duplicate_gate_id`。
 
 ### 3.1 Gate 类型
 
@@ -71,7 +71,7 @@ Join Policy 定义加入 Realm 前由当前治理 Station在 commit admission �
 | `cooldown` | `min_interval_since_leave_ms` | 最近一次由成员本人签署的主动 leave 未过窗口时拒绝。永久失效 cleanup 即使由本人签署也不计入，不覆盖既有主动退出时间 |
 
 gate item 与 `join_policy` component 都是 closed object；每个 kind 只能携上表列出的专属材料与通用
-`gate_id/kind/auto_resolve`，`auto_resolve` 出现时只能为 `true`。扩展字段、把某 kind 的材料放进另一 kind、或缺任一
+`gate_key/kind/auto_resolve`，`auto_resolve` 出现时只能为 `true`。扩展字段、把某 kind 的材料放进另一 kind、或缺任一
 required material 都必须 schema reject，不能由 reducer 猜默认值。
 
 `parent_membership` 的每个 `membership_source_realm_ids[]` 都必须对应目标 Realm 内 current active 的
@@ -117,7 +117,7 @@ AND，任一失败即拒绝，不受 component `combinator` 影响；其它 gate
 1. 当前治理 Station先验证 Event envelope、producer proof、capability、目标 Realm及本次 Event 的目标 stream；Event 不携带 authority-commit basis、StreamCommit basis或 predecessor。
 2. 先评估全部 `principal_admission` 和 `cooldown` gate；任一失败即拒绝。
 3. 自动门只判定条件，不代签、不允许本人用成员写入从 knock 直接 join。按 [当前状态 §2.3](../sync/current-state.md) 以实际写者与接受分支固定本次加入来源。再按 `combinator` 评估其余自动 gate。`all` 要求全部成功；`any` 要求至少一个成功。
-4. `gate_proofs[]` 的唯一合法项形态是封闭的 [`event-payload.schema.json#/$defs/join_gate_proof`](../../artifacts/schemas/event-payload.schema.json)。每一项以 wire 成员携带绑定元组 `gate_id`、`realm_id`、`applicant_actor_id`、`policy_digest`、`created_at`，并由 `proofs[]`（context `ak.join_gate_proof.v1`，`payload_digest` = 去掉 `proofs` 后本对象的 canonical JSON sha256，登记于 `proof-context-registry.json`）覆盖；reducer MUST 先按字段比较再验签：`realm_id` ≠ 目标 Realm、`applicant_actor_id` 与入群目标不一致（普通 join 取 `member_actor_id`，定向接受取 `envelope.actor_id.account_id`，链接接受取 `subject_account_id`，两种接受的完整账号 Actor 均须等于 Event.actor_id）、`policy_digest` ≠ 当前 accepted `join_policy` component 的 canonical JSON sha256、`gate_id` 不在 policy 中或 `kind` 与该 gate 的 `kind` 不一致，都是绑定失败。只有 `challenge_response` 与 `claim_required` 两种 gate 接受 proof 项；`principal_admission` / `cooldown` 从目标 Realm 已接受状态重放；`parent_membership` 只能按下条规则读取同一 Station 持有的 source authoritative current state，三者都不读 caller proof。签名 key 的解析路径固定：`challenge_response` 的 `proofs[].verification_method` MUST 经已登记 DID method adapter 解析为 gate `provider_did` 控制的 key；`claim_required` MUST 解析为 `issuer_id` 控制的 key，且 `issuer_id` ∈ `trusted_issuer_ids[]`。首次接纳 MUST 按 [join_gate](../conformance/scalability-constraints.md) 检查证明时间，`proof.created_at > verifier_time + 60000ms` 为 `challenge_proof_invalid`。首次接纳和历史重放均 MUST 按 [join_gate_event](../conformance/scalability-constraints.md) 以该 Event 已签名的 `created_at` 核对，历史重放 MUST NOT 重新使用接收方当前墙钟。若 `proof.created_at + max_proof_age_ms < event.created_at` 则为 `challenge_expired`，`proof.created_at > event.created_at + 60000ms` 或任一绑定 / 签名 / key 解析失败为 `challenge_proof_invalid`；`challenge_failed`（challenge 答案本身核验失败，或 `challenge_response` gate 没有对应 proof 项）与二者互斥，不得混用。policy 含自动 gate 而 Event 未携带对应 proof 项时，结果与 gate 失败相同（对非成员统一 `gate_check_failed`）。同一 `gate_id` 出现两次是 `schema_violation`。
+4. `gate_proofs[]` 的唯一合法项形态是封闭的 [`event-payload.schema.json#/$defs/join_gate_proof`](../../artifacts/schemas/event-payload.schema.json)。每一项以 wire 成员携带绑定元组 `gate_key`、`realm_id`、`applicant_actor_id`、`policy_digest`、`created_at`，并由 `proofs[]`（context `ak.join_gate_proof.v1`，`payload_digest` = 去掉 `proofs` 后本对象的 canonical JSON sha256，登记于 `proof-context-registry.json`）覆盖；reducer MUST 先按字段比较再验签：`realm_id` ≠ 目标 Realm、`applicant_actor_id` 与入群目标不一致（普通 join 取 `member_actor_id`，定向接受取 `envelope.actor_id.account_id`，链接接受取 `subject_account_id`，两种接受的完整账号 Actor 均须等于 Event.actor_id）、`policy_digest` ≠ 当前 accepted `join_policy` component 的 canonical JSON sha256、`gate_key` 不在 policy 中或 `kind` 与该 gate 的 `kind` 不一致，都是绑定失败。只有 `challenge_response` 与 `claim_required` 两种 gate 接受 proof 项；`principal_admission` / `cooldown` 从目标 Realm 已接受状态重放；`parent_membership` 只能按下条规则读取同一 Station 持有的 source authoritative current state，三者都不读 caller proof。签名 key 的解析路径固定：`challenge_response` 的 `proofs[].verification_method` MUST 经已登记 DID method adapter 解析为 gate `provider_did` 控制的 key；`claim_required` MUST 解析为 `issuer_id` 控制的 key，且 `issuer_id` ∈ `trusted_issuer_ids[]`。首次接纳 MUST 按 [join_gate](../conformance/scalability-constraints.md) 检查证明时间，`proof.created_at > verifier_time + 60000ms` 为 `challenge_proof_invalid`。首次接纳和历史重放均 MUST 按 [join_gate_event](../conformance/scalability-constraints.md) 以该 Event 已签名的 `created_at` 核对，历史重放 MUST NOT 重新使用接收方当前墙钟。若 `proof.created_at + max_proof_age_ms < event.created_at` 则为 `challenge_expired`，`proof.created_at > event.created_at + 60000ms` 或任一绑定 / 签名 / key 解析失败为 `challenge_proof_invalid`；`challenge_failed`（challenge 答案本身核验失败，或 `challenge_response` gate 没有对应 proof 项）与二者互斥，不得混用。policy 含自动 gate 而 Event 未携带对应 proof 项时，结果与 gate 失败相同（对非成员统一 `gate_check_failed`）。同一 `gate_key` 出现两次是 `schema_violation`。
 5. 对 `parent_membership`，governing Station MUST 在接受目标 join 的同一事务中按 RealmId canonical bytes 排序锁定
    source 与 target 的 current authority-tenure/handoff rows、target policy／active `join_gate_from` rows，以及每个 source
    Realm 中 applicant 的 authoritative current `member_state` lookup。全部 source 的 link、authority 和 authoritative lookup

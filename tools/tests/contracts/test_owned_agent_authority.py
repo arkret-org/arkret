@@ -44,7 +44,7 @@ class OwnedAgentAuthorityTest(unittest.TestCase):
                 'value': {'schema': 'ak.schema.policy.v1',
                           'id': 'ak:policy:0198ff00-0000-7000-8000-000000000001',
                           'realm_id': source['realm_id'], 'policy_kind': 'agent',
-                          'rules': [{'rule_id': 'ban', 'kind': 'agent', 'effect': 'deny',
+                          'rules': [{'rule_key': 'ban', 'kind': 'agent', 'effect': 'deny',
                                      'agent_target': {'kind': 'all'}, 'agent_operations': ['join']}],
                           'default_effect': 'allow', 'created_by': source['issuer_actor_id'],
                           'created_at': source['issued_at']}}
@@ -63,7 +63,7 @@ class OwnedAgentAuthorityTest(unittest.TestCase):
         del body['expected_commit_id']
         self.assertTrue(list(validator.iter_errors(body)))
         body['value']['policy_kind'] = 'access'
-        body['value']['rules'] = [{'rule_id': 'allow', 'kind': 'action', 'effect': 'allow', 'actions': ['ak.message.create']}]
+        body['value']['rules'] = [{'rule_key': 'allow', 'kind': 'action', 'effect': 'allow', 'actions': ['ak.message.create']}]
         self.assertEqual(list(validator.iter_errors(body)), [])
         body['expected_commit_id'] = None
         self.assertTrue(list(validator.iter_errors(body)))
@@ -226,8 +226,8 @@ class AgentSessionContentTest(unittest.TestCase):
             with self.subTest(mode=mode):
                 def mutate(name, doc):
                     if name == 'operations-error-mapping.json':
-                        issue = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.session_grant.command.issue.v1')
-                        refresh = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.session_grant.command.refresh.v1')
+                        issue = next(row for row in doc['operations'] if row['operation'] == 'ak.gate.account.session_grant.command.issue.v1')
+                        refresh = next(row for row in doc['operations'] if row['operation'] == 'ak.gate.account.session_grant.command.refresh.v1')
                         if mode == 'missing_issue':
                             issue['operation_specific'].remove('human_approval_required')
                         elif mode == 'wrong_refresh':

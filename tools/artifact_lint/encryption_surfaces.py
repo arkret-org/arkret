@@ -87,7 +87,7 @@ def check_encryption_surfaces(lint, active_vectors):
         if not (row.get("hpke_info") and row.get("hpke_aad")
                 and row.get("info_equals_aad") is (not split)
                 and (row["hpke_info"] != row["hpke_aad"]) == split
-                and row.get("vector_id") in active_vectors
+                and row.get("vector") in active_vectors
                 and (ARTIFACTS.parent / row["defined_in"]).is_file()
                 and row.get("default_hpke_suite") == default
                 and default in allowed and len(set(allowed)) == len(allowed)

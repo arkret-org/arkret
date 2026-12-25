@@ -55,7 +55,7 @@ class KeyBackupEnvelopeSourceAnchorGateTest(unittest.TestCase):
     @staticmethod
     def schema_row(documents: dict) -> dict:
         rows = documents[gate.CONTRACT_REGISTRY.resolve()]["schema_registry"]["schemas"]
-        return gate._find(rows, "schema_id", gate.SCHEMA_ID)
+        return gate._find(rows, "schema", gate.SCHEMA_ID)
 
     def test_complete_contract_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])

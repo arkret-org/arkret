@@ -40,7 +40,7 @@ class DeploymentAndAuthentication(unittest.TestCase):
             return list(authentication_errors(ops, schemes, domains, payload, cert, inventory))
 
         self.assertFalse(errors())
-        status = next(op for op in ops if op["operation_id"].endswith("erasure_request.resource.get.v1"))
+        status = next(op for op in ops if op["operation"].endswith("erasure_request.resource.get.v1"))
         security = status["http_binding"]["security"][0]
         security.pop("DpopProof")
         self.assertTrue(errors())

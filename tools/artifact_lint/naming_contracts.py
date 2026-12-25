@@ -2237,13 +2237,12 @@ def check_identifier_value_categories(lint: Lint) -> None:
             f"prose={sorted(prose_categories)}",
         )
         return
-    pending_only = registry.get("pending_convergence_categories")
-    if not isinstance(pending_only, list) or not set(pending_only) <= prose_categories:
+    if "pending_convergence_categories" in registry:
         lint.fail(
             IDENTIFIER_CLASSIFICATION_PATH,
-            "pending_convergence_categories must be a subset of the declared categories",
+            "pending_convergence_categories is retired; all identifier categories must be converged",
         )
-        pending_only = []
+    pending_only: list[str] = []
 
     id_kind_registry = load_json(lint, ID_KIND_REGISTRY_PATH)
     actor = documents.get("common-ids.schema.json", {}).get("$defs", {}).get("actor_id", {})
@@ -2306,6 +2305,18 @@ def check_identifier_value_categories(lint: Lint) -> None:
             # is still visited at its declaring property.
             if isinstance(occurrence.shape, dict) and occurrence.shape.get("type") == "null":
                 continue
+            if name.endswith(("_handle", "_handles")):
+                terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
+                check_typed_id_namespace_disjointness(
+                    lint, file_name, occurrence.pointer, name, "local_correlation_handle", terminals
+                )
+                continue
+            if name.endswith(("_handle", "_handles")):
+                terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
+                check_typed_id_namespace_disjointness(
+                    lint, file_name, occurrence.pointer, name, "local_correlation_handle", terminals
+                )
+                continue
             if name != "id" and not name.endswith(IDENTIFIER_NAME_SUFFIXES):
                 continue
             terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
@@ -2351,6 +2362,67 @@ def check_identifier_value_categories(lint: Lint) -> None:
             f"stale={[f'{name} {signature}' for name, signature in stale[:5]]}, "
             f"count_drift={drift[:5]}",
         )
+
+
+    # Enforce identifier suffix and namespace bijection across all wire schemas:
+    # 1. Zero wire property resolving to registry_catalog_symbol or <suite>:<64-hex> digest may use id/*_id(s).
+    # 2. Every id/*_id(s) property must belong to typed_object_id, responsibility_identity_material,
+    #    an NC-SIGNER-001 key selector (key_id / *_key_id), or external_system_identifier.
+    # 3. Zero schema pattern may define an unregistered pseudo-type prefix `<word>:` outside
+    #    {ak, did, sha256, blake3, geo, acct}.
+    digest_terminal_re = re.compile(r"^\^\(?(?:\?:)?(?:sha256|blake3)(?:\|(?:sha256|blake3))?\)?:\[0-9a-f\]\{64\}\$$")
+    pseudo_prefix_re = re.compile(r"^\^\(?(?:\?:)?([a-z][a-z0-9_]*):(?![/])")
+    allowed_colon_prefixes = {"ak", "did", "sha256", "blake3", "geo", "acct"}
+
+    for file_name, document in documents.items():
+        for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+            if isinstance(node, dict) and isinstance(node.get("pattern"), str):
+                m_pre = pseudo_prefix_re.match(node["pattern"])
+                if m_pre and m_pre.group(1) not in allowed_colon_prefixes:
+                    lint.fail(
+                        SCHEMA_DIR / file_name,
+                        f"{pointer} declares unregistered pseudo-type prefix `{m_pre.group(1)}:` in pattern {node['pattern']!r}",
+                    )
+        for occurrence in enumerate_schema_properties(file_name, document):
+            prop_name = occurrence.name
+            if isinstance(occurrence.shape, dict) and occurrence.shape.get("type") == "null":
+                continue
+            prop_terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
+            prop_cat = derive_category(prop_terminals, id_kinds)
+            is_id_named = prop_name == "id" or prop_name.endswith(IDENTIFIER_NAME_SUFFIXES)
+            is_hex_digest = bool(prop_terminals) and all(
+                k == "pattern" and bool(digest_terminal_re.match(v))
+                for k, v in prop_terminals
+            )
+            if prop_cat == "registry_catalog_symbol" and is_id_named:
+                lint.fail(
+                    SCHEMA_DIR / file_name,
+                    f"{occurrence.pointer}: registry_catalog_symbol property `{prop_name}` must not carry an `id`/`_id(s)` suffix",
+                )
+            if is_hex_digest and is_id_named:
+                lint.fail(
+                    SCHEMA_DIR / file_name,
+                    f"{occurrence.pointer}: cryptographic_digest property `{prop_name}` must not carry an `id`/`_id(s)` suffix",
+                )
+            if is_id_named:
+                resolved_cat = prop_cat
+                if resolved_cat is None:
+                    sig = json.dumps(prop_terminals, ensure_ascii=False, sort_keys=True)
+                    reg_row = index.get((prop_name, sig))
+                    resolved_cat = reg_row.get("category") if isinstance(reg_row, dict) else None
+                is_signer_key_selector = (
+                    resolved_cat == "local_correlation_handle"
+                    and (prop_name == "key_id" or prop_name.endswith("_key_id"))
+                )
+                if resolved_cat not in {
+                    "typed_object_id",
+                    "responsibility_identity_material",
+                    "external_system_identifier",
+                } and not is_signer_key_selector:
+                    lint.fail(
+                        SCHEMA_DIR / file_name,
+                        f"{occurrence.pointer}: `{prop_name}` carries `id`/`_id(s)` but resolves to category `{resolved_cat}`",
+                    )
 
     _check_pending_renames(lint, registry, documents)
 

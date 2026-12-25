@@ -8,7 +8,7 @@
   "vectors": [
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_human_identifier_v1",
-      "vector_id": "ak.vector.encoding.string_profile_human_identifier.v1",
+      "vector": "ak.vector.encoding.string_profile_human_identifier.v1",
       "kind": "string_profile_format",
       "format": "arkret-human-identifier",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/human_identifier_localpart",
@@ -53,7 +53,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_agent_slug_v1",
-      "vector_id": "ak.vector.encoding.string_profile_agent_slug.v1",
+      "vector": "ak.vector.encoding.string_profile_agent_slug.v1",
       "kind": "string_profile_format",
       "format": "arkret-agent-slug",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/agent_slug",
@@ -82,7 +82,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_idna_a_label_domain_v1",
-      "vector_id": "ak.vector.encoding.string_profile_idna_a_label_domain.v1",
+      "vector": "ak.vector.encoding.string_profile_idna_a_label_domain.v1",
       "kind": "string_profile_format",
       "format": "arkret-idna-a-label-domain",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/canonical_domain",
@@ -120,7 +120,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_canonical_handle_v1",
-      "vector_id": "ak.vector.encoding.string_profile_canonical_handle.v1",
+      "vector": "ak.vector.encoding.string_profile_canonical_handle.v1",
       "kind": "string_profile_format",
       "format": "arkret-canonical-handle",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/canonical_handle",
@@ -158,7 +158,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_acct_uri_v1",
-      "vector_id": "ak.vector.encoding.string_profile_acct_uri.v1",
+      "vector": "ak.vector.encoding.string_profile_acct_uri.v1",
       "kind": "string_profile_format",
       "format": "arkret-acct-uri",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/acct_uri",
@@ -191,7 +191,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_single_line_display_text_v1",
-      "vector_id": "ak.vector.encoding.string_profile_single_line_display_text.v1",
+      "vector": "ak.vector.encoding.string_profile_single_line_display_text.v1",
       "kind": "string_profile_format",
       "format": "arkret-single-line-display-text",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/single_line_display_text",
@@ -225,7 +225,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_short_text_v1",
-      "vector_id": "ak.vector.encoding.string_profile_short_text.v1",
+      "vector": "ak.vector.encoding.string_profile_short_text.v1",
       "kind": "string_profile_format",
       "format": "arkret-short-text",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/short_text",
@@ -253,7 +253,7 @@
     },
     {
       "case_id": "vectors_ak_vector_encoding_string_profile_content_text_v1",
-      "vector_id": "ak.vector.encoding.string_profile_content_text.v1",
+      "vector": "ak.vector.encoding.string_profile_content_text.v1",
       "kind": "string_profile_format",
       "format": "arkret-content-text",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/content_text",

@@ -22,6 +22,7 @@ from .core import (
     FORBIDDEN_OPERATION_ACTIONS,
     Lint,
     is_write_operation,
+    OPERATION_BODY_CLASSES,
     OPERATION_ID_RE,
     OPERATION_KINDS,
     PROFILE_ID_RE,
@@ -738,7 +739,7 @@ def check_mimi_admission_guards(lint: Lint) -> None:
     errors = load_json(lint, errors_path) or {}
     fixture = load_json(lint, fixture_path) or {}
     operations = (registry.get("operation_registry") or {}).get("operations") or []
-    operation = next((row for row in operations if row.get("operation_id") == "ak.peer.mimi.message.command.submit.v1"), {})
+    operation = next((row for row in operations if row.get("operation") == "ak.peer.mimi.message.command.submit.v1"), {})
     guards = {row.get("reason_code"): row for row in operation.get("admission_guards", [])}
     observer = guards.get("mimi_observer_write_forbidden") or {}
     if observer.get("producer_path_id") != "mimi.submit_message.observer_role_guard" or observer.get("rejection_effects") != "none" or observer.get("stage") != "before_event_construction_or_any_durable_or_external_effect":
@@ -821,6 +822,13 @@ def check_issuer_allocated_id_contract(
         if any(row.get(key) != value for key, value in expected.items()) or "genesis_event_kinds" in row:
             lint.fail(path, "Widget token must bind its issuer record by Station and typed ID")
         return
+    if row.get("kind") == "device_pairing_request":
+        expected = {"id_form": "issuer_allocated", "identity_authority": "issuer_record",
+                    "wire_form": "ak:device_pairing_request:<uuidv7>", "category": "identity",
+                    "storage_identity_key": ["account_authority_id", "typed_id"]}
+        if any(row.get(key) != value for key, value in expected.items()) or "genesis_event_kinds" in row:
+            lint.fail(path, "Device pairing request must bind its issuer record by Account Authority and typed ID")
+        return
     expected_row = {
         "kind": "session_grant",
         "id_form": "issuer_allocated",
@@ -855,7 +863,7 @@ def check_issuer_allocated_id_contract(
         "credential_lookup": "sha256(ASCII(exact_opaque_credential))_then_exact_secret_comparison",
         "metadata_immutability": "binding_changes_allocate_a_new_id_and_secret_never_mutate_an_issued_record",
         "conformance_suite": {
-            "vector_id": "ak.vector.auth.session_grant_issuer_record.v1",
+            "vector": "ak.vector.auth.session_grant_issuer_record.v1",
             "fixture": "session-grant-issuance-fixture.json",
         },
     }
@@ -870,7 +878,46 @@ def check_issuer_allocated_id_contract(
             lint.fail(path, f"issuer_record_identity_contract retains retired derivation field {field}")
 
 
+
+_HYPHENATED_AK_SYMBOL_RE = re.compile(r"ak\.[A-Za-z0-9_.]*-[A-Za-z0-9_.-]*")
+
+
+def check_zero_hyphenated_ak_symbols(lint: Lint) -> None:
+    """Assert zero hyphenated ak.* cryptographic labels or catalog symbols across normative surfaces."""
+    for folder, suffixes in (
+        (SPEC_ROOT / "zh", (".md", ".mdx")),
+        (ARTIFACTS / "schemas", (".json",)),
+        (ARTIFACTS / "profiles", (".json",)),
+        (ARTIFACTS / "registry", (".json",)),
+    ):
+        for candidate in sorted(folder.rglob("*")):
+            if not candidate.is_file() or candidate.suffix not in suffixes:
+                continue
+            text = read_text(candidate)
+            matches = sorted(set(_HYPHENATED_AK_SYMBOL_RE.findall(text)))
+            if matches:
+                lint.fail(
+                    candidate,
+                    f"hyphenated ak.* symbol/label is forbidden by NC-SYMBOLLIT-001: {matches[:5]}",
+                )
+    id_reg_path = ARTIFACTS / "registry" / "id-kind-registry.json"
+    id_reg = load_json(lint, id_reg_path)
+    if isinstance(id_reg, dict):
+        id_kind_set = {
+            r["kind"] for r in id_reg.get("id_kinds", [])
+            if isinstance(r, dict) and isinstance(r.get("kind"), str)
+        }
+        special_set = {
+            r["kind"] for r in id_reg.get("special_forms", [])
+            if isinstance(r, dict) and isinstance(r.get("kind"), str)
+        }
+        overlap = sorted(id_kind_set & special_set)
+        if overlap:
+            lint.fail(id_reg_path, f"id_kinds and special_forms must be disjoint; overlap={overlap}")
+
+
 def check_registries(lint: Lint) -> dict[str, set[str]]:
+    check_zero_hyphenated_ak_symbols(lint)
     check_ordinary_realm_bootstrap_carrier(lint)
     check_mimi_admission_guards(lint)
     check_mimi_room_binding_migration(lint)
@@ -936,7 +983,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         if legacy:
             lint.fail(event_path, f"{kind} carries removed typed-state fields {legacy}")
     schema_rows = schema_registry.get("schemas", [])
-    schema_ids = unique_values(lint, schema_path, schema_rows, "schema_id")
+    schema_ids = unique_values(lint, schema_path, schema_rows, "schema")
     schema_refs_by_file: dict[str, set[str]] = {}
     declared_wire_binding_kinds = {
         "account_data_plaintext",
@@ -951,7 +998,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
     for row in schema_rows if isinstance(schema_rows, list) else []:
         if not isinstance(row, dict):
             continue
-        schema_id = row.get("schema_id")
+        schema_id = row.get("schema")
         schema_status = row.get("status", "active")
         if schema_status != "active":
             lint.fail(schema_path, f"{schema_id!r} schema status must be active; historical compatibility rows are forbidden")
@@ -1082,7 +1129,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         ]:
             lint.fail(id_path, "producer_allocated_identity_contract.security_rationale is required")
         expected_suite = {
-            "vector_id": "ak.vector.object_identity.producer_allocated_collision.v1",
+            "vector": "ak.vector.object_identity.producer_allocated_collision.v1",
             "fixture": "producer-allocated-identity-collision-fixture.json",
             "parameter_source": "id_kind_registry.id_kinds[id_form=producer_allocated]",
         }
@@ -1310,7 +1357,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                     f"{id_kind} storage identity key does not match its derivation contract",
                 )
             if id_kind == "notification_projection":
-                if (contract.get("domain_separator") != "ak.notification-projection.v1\n"
+                if (contract.get("domain_separator") != "ak.notification_projection.identity.v1\n"
                     or contract.get("digest_suite_wire_code") != 1
                     or contract.get("canonicalization") != "json_jcs"):
                     lint.fail(id_path, "notification projection derivation parameters are invalid")
@@ -1322,7 +1369,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                     lint.fail(id_path, "notification projection KAT has an invalid preimage")
                 else:
                     encoded = json.dumps(preimage, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                    digest = hashlib.sha256(b"ak.notification-projection.v1\n" + encoded).digest()
+                    digest = hashlib.sha256(b"ak.notification_projection.identity.v1\n" + encoded).digest()
                     expected = "ak:notification_projection:" + base64.urlsafe_b64encode(b"\x01" + digest).decode("ascii")
                     if answer.get("notification_id") != expected:
                         lint.fail(id_path, "notification projection KAT digest does not match")
@@ -1347,7 +1394,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
     special_id_kinds = unique_values(lint, id_path, id_registry.get("special_forms", []), "kind")
 
     operation_rows = operation_registry.get("operations", [])
-    operation_ids = unique_values(lint, operation_path, operation_rows, "operation_id")
+    operation_ids = unique_values(lint, operation_path, operation_rows, "operation")
     high_security_policy = operation_registry.get("high_security_session_authentication_policy")
     if not isinstance(high_security_policy, dict):
         lint.fail(operation_path, "operation_registry.high_security_session_authentication_policy must be an object")
@@ -1383,7 +1430,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
     for row in operation_rows if isinstance(operation_rows, list) else []:
         if not isinstance(row, dict):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str) or operation_id not in operation_ids:
             continue
         http = row.get("http")
@@ -1391,6 +1438,13 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             lint.fail(operation_path, f"{operation_id} missing http binding")
         else:
             operation_http_map[operation_id] = http
+        body_class = row.get("body_class")
+        if body_class not in OPERATION_BODY_CLASSES:
+            lint.fail(
+                operation_path,
+                f"{operation_id} must declare body_class in {sorted(OPERATION_BODY_CLASSES)} "
+                f"(got {body_class!r})",
+            )
         idempotency_mechanism = row.get("idempotency_mechanism")
         retry_safe = row.get("retry_safe")
         allowed_mechanisms = {
@@ -1413,6 +1467,12 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                 lint.fail(
                     operation_path,
                     f"{operation_id} is a write operation and must declare retry_safe as a boolean",
+                )
+            if idempotency_mechanism == "none" and retry_safe is True:
+                lint.fail(
+                    operation_path,
+                    f"{operation_id} is a write operation and must not combine "
+                    "idempotency_mechanism='none' with retry_safe=true",
                 )
             canonical_hash_input = row.get("canonical_hash_input")
             if idempotency_mechanism == "canonical_hash":
@@ -1442,7 +1502,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                             and (".read." in target or ".resource.get." in target or ".resource.head." in target)
                             for target in verification)
                     and len(set(verification)) == len(verification)
-                    and ((strategy == "query_operation" and bool(verification) and "operation_id" not in uncertain_outcome)
+                    and ((strategy == "query_operation" and bool(verification) and "operation" not in uncertain_outcome)
                          or (strategy == "replay_same_operation" and not verification))
                 ):
                     lint.fail(operation_path, f"{operation_id} has invalid same-surface verification_operations")
@@ -1466,14 +1526,14 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                             operation_path,
                             f"{operation_id} uncertain_outcome.strategy must be one of {sorted(allowed_strategies)}",
                         )
-                    recovery_operation = uncertain_outcome.get("operation_id")
+                    recovery_operation = uncertain_outcome.get("operation")
                     if strategy in {"query_operation", "reissue_material"}:
                         if recovery_operation not in operation_ids and not (strategy == "query_operation" and verification):
                             lint.fail(
                                 operation_path,
                                 f"{operation_id} uncertain_outcome references unknown operation {recovery_operation!r}",
                             )
-                    elif "operation_id" in uncertain_outcome:
+                    elif "operation" in uncertain_outcome:
                         lint.fail(
                             operation_path,
                             f"{operation_id} uncertain_outcome strategy {strategy!r} must not declare operation_id",
@@ -1505,7 +1565,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                 if not (
                     isinstance(uncertain_outcome, dict)
                     and uncertain_outcome.get("strategy") == "replay_same_operation"
-                    and uncertain_outcome.get("operation_id") == operation_id
+                    and uncertain_outcome.get("operation") == operation_id
                     and uncertain_outcome.get("requires_same_request_identity_and_canonical_intent") is True
                 ):
                     lint.fail(
@@ -1630,12 +1690,12 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                     f"track_names[{index}].owner.schema_ref does not resolve through schema-registry: {schema_ref!r}",
                 )
         elif owner_kind == "profile":
-            if set(owner) != {"kind", "profile_id"}:
+            if set(owner) != {"kind", "profile"}:
                 lint.fail(
                     track_path,
                     f"track_names[{index}].owner kind=profile must contain only kind and profile_id",
                 )
-            profile_id = owner.get("profile_id")
+            profile_id = owner.get("profile")
             if not isinstance(profile_id, str) or profile_id not in profiles:
                 lint.fail(
                     track_path,
@@ -1692,7 +1752,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         else {
             "cases": [
                 {
-                    "vector_id": "ak.vector.strand_tracks_update.atomic.v1",
+                    "vector": "ak.vector.strand_tracks_update.atomic.v1",
                     "input": {
                         "cases": [
                             {
@@ -1718,7 +1778,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             row
             for row in vector_rows
             if isinstance(row, dict)
-            and row.get("vector_id") == "ak.vector.strand_tracks_update.atomic.v1"
+            and row.get("vector") == "ak.vector.strand_tracks_update.atomic.v1"
         ),
         None,
     )
@@ -1804,6 +1864,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                 )
 
     check_operation_bundles_and_features(lint)
+    check_coordination_and_certification_tiers(lint, claimable_profiles)
 
     return {
         "event_kinds": event_kinds,
@@ -1877,10 +1938,10 @@ def operation_bundle_inclusion_errors(bundles: list) -> list[str]:
     }
     pairs = {
         identity: {
-            (member["operation_id"], member["binding_kind"])
+            (member["operation"], member["binding_kind"])
             for member in (row.get("members") if isinstance(row.get("members"), list) else [])
             if isinstance(member, dict)
-            and isinstance(member.get("operation_id"), str)
+            and isinstance(member.get("operation"), str)
             and isinstance(member.get("binding_kind"), str)
         }
         for identity, row in rows.items()
@@ -1949,10 +2010,10 @@ def deployment_errors(registry, profiles):
         return requirements["ak.profile." + name + ".v1"]
 
     def key(row):
-        return row["direction"], row["operation_id"], row["binding_kind"]
+        return row["direction"], row["operation"], row["binding_kind"]
 
     def provided(bundle):
-        return Counter(("provide", m["operation_id"], m["binding_kind"]) for m in bundles[bundle])
+        return Counter(("provide", m["operation"], m["binding_kind"]) for m in bundles[bundle])
 
     for name, bundle in [("mimi_interop", "station.mimi_interop"),
                          ("media_service_binding", "media_service.token_issuer"),
@@ -1963,7 +2024,7 @@ def deployment_errors(registry, profiles):
             yield f"{name}: missing {expected-current}, unexpected {current-expected}"
 
     runtime = [key(row) for row in role("agent_runtime")["operation_requirements"]
-               if row["operation_id"].startswith("ak.self.")]
+               if row["operation"].startswith("ak.self.")]
     if len(runtime) != 11 or any(row[0] != "consume" for row in runtime):
         yield "agent_runtime must consume the eleven self operations"
 
@@ -1985,7 +2046,7 @@ def deployment_errors(registry, profiles):
             entries = [(None, key(r)) for r in group["operations"]]
             for direction in ("provide", "consume"):
                 for bundle in group[direction]:
-                    entries.extend((bundle, (direction, m["operation_id"], m["binding_kind"]))
+                    entries.extend((bundle, (direction, m["operation"], m["binding_kind"]))
                                    for m in bundles[bundle])
             for bundle, triple in entries:
                 if triple in seen:
@@ -2019,9 +2080,9 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
 
 
     operations = {
-        row.get("operation_id")
+        row.get("operation")
         for row in operation_registry.get("operations", [])
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
     }
     bindings = {
         row.get("kind")
@@ -2082,10 +2143,10 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
         canonical_members: list[tuple[str, str]] = []
         for member_index, member in enumerate(members):
             member_spot = f"{bundle_id}.members[{member_index}]"
-            if not isinstance(member, dict) or set(member) != {"operation_id", "binding_kind"}:
+            if not isinstance(member, dict) or set(member) != {"operation", "binding_kind"}:
                 lint.fail(operation_path, f"{member_spot} must be a closed operation/binding pair")
                 continue
-            operation_id = member.get("operation_id")
+            operation_id = member.get("operation")
             binding_kind = member.get("binding_kind")
             pair = (operation_id, binding_kind)
             canonical_members.append(pair)
@@ -2100,11 +2161,11 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     for error in operation_bundle_inclusion_errors(operation_registry.get("operation_bundles", [])):
         lint.fail(operation_path, error)
     discovery = operation_registry.get("discovery_bootstrap_binding")
-    expected_bootstrap = {"operation_id": "ak.server.read.describe.v1", "binding_kind": "http_json"}
+    expected_bootstrap = {"operation": "ak.server.read.describe.v1", "binding_kind": "http_json"}
     if discovery != expected_bootstrap:
         lint.fail(operation_path, "root Describe must be the exact implicit HTTP/JSON bootstrap binding")
     else:
-        describe = tuple(discovery[key] for key in ("operation_id", "binding_kind"))
+        describe = tuple(discovery[key] for key in ("operation", "binding_kind"))
         if describe in bundle_pairs:
             lint.fail(operation_path, "root Describe must not be a member of any advertised operation bundle")
         if describe[0] not in operations or describe[1] not in bindings:
@@ -2147,9 +2208,9 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
         ):
             lint.fail(operation_path, f"{bundle_id} must be an HTTP/JSON-only evidenced bundle")
         return {
-            member.get("operation_id")
+            member.get("operation")
             for member in members
-            if isinstance(member, dict) and isinstance(member.get("operation_id"), str)
+            if isinstance(member, dict) and isinstance(member.get("operation"), str)
         }
 
     identity_surface = surface_operations.get("identity_registry", set())
@@ -2203,10 +2264,10 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             lint.fail(operation_path, f"missing or empty Station bundle: {bundle_id}")
             continue
         for member in members:
-            if not isinstance(member, dict) or not isinstance(member.get("operation_id"), str):
+            if not isinstance(member, dict) or not isinstance(member.get("operation"), str):
                 lint.fail(operation_path, f"invalid member in {bundle_id}")
                 continue
-            op = member["operation_id"]
+            op = member["operation"]
             if op in owners:
                 lint.fail(operation_path, f"duplicate Station member {op}: {owners[op]}, {name}")
             owners[op] = name
@@ -2238,7 +2299,7 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     feature_pattern = re.compile(r"^ak\.feature(?:\.[a-z0-9_]+)+\.v1$")
     feature_ids: set[str] = set()
     expected_feature_keys = {
-        "feature_id", "status", "defined_in", "service_kinds",
+        "feature", "status", "defined_in", "service_kinds",
         "required_operation_pairs", "required_profiles", "required_limits",
         "semantic_guarantees", "conflicts",
     }
@@ -2249,7 +2310,7 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             continue
         if set(feature) != expected_feature_keys:
             lint.fail(feature_path, f"{spot} must use the closed feature row shape")
-        feature_id = feature.get("feature_id")
+        feature_id = feature.get("feature")
         if not isinstance(feature_id, str) or not feature_pattern.fullmatch(feature_id):
             lint.fail(feature_path, f"{spot}.feature_id must be an exact current-v1 id")
             continue
@@ -2265,10 +2326,10 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             if service_kind not in service_kinds:
                 lint.fail(feature_path, f"{feature_id} references unknown service_kind {service_kind!r}")
         for pair in feature.get("required_operation_pairs", []) or []:
-            if not isinstance(pair, dict) or set(pair) != {"operation_id", "binding_kind"}:
+            if not isinstance(pair, dict) or set(pair) != {"operation", "binding_kind"}:
                 lint.fail(feature_path, f"{feature_id} has a malformed required operation pair")
                 continue
-            exact_pair = (pair.get("operation_id"), pair.get("binding_kind"))
+            exact_pair = (pair.get("operation"), pair.get("binding_kind"))
             if exact_pair not in bundle_pairs:
                 lint.fail(feature_path, f"{feature_id} requires a pair absent from every bundle: {exact_pair!r}")
         for profile in feature.get("required_profiles", []) or []:
@@ -2287,6 +2348,502 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
         referenced.update(feature_token.findall(read_text(path)))
     for feature_id in sorted(referenced - feature_ids):
         lint.fail(feature_path, f"unregistered exact feature token referenced by spec: {feature_id}")
+
+
+COORDINATION_RELATION_ID_RE = re.compile(
+    r"^ak\.coordination_relation\.[a-z0-9_]+\.[a-z0-9_]+\.v1$"
+)
+COORDINATION_RELATION_KEYS = frozenset(
+    {
+        "relation",
+        "entry_service_kind",
+        "target_service_kind",
+        "entry_operation",
+        "sub_operations",
+        "execution_coupling",
+        "request_receipt_binding",
+        "durable_owner",
+        "fence_transition",
+        "crash_recovery_owner",
+        "terminal_success_boundary",
+        "error_translations",
+    }
+)
+COORDINATION_EXECUTION_COUPLINGS = frozenset(
+    {"synchronous_inline", "durable_outbox_async"}
+)
+ERROR_TRANSLATION_REQUIRED_KEYS = frozenset(
+    {
+        "sub_operation",
+        "downstream_http_status",
+        "downstream_error_code",
+        "entry_http_status",
+        "entry_error_code",
+        "recovery_class",
+    }
+)
+ERROR_TRANSLATION_OPTIONAL_KEYS = frozenset(
+    {"downstream_reason_code", "entry_reason_code"}
+)
+DEFAULT_RECOVERY_CLASSES = frozenset(
+    {
+        "retry_exact_backoff",
+        "refresh_auth_and_retry",
+        "resync_state_and_rebase",
+        "await_external_gate",
+        "isolate_scope_degrade",
+        "reauthenticate_or_recover",
+        "fail_terminal_no_retry",
+    }
+)
+
+
+def operation_http_contract_errors(rows: Any) -> list[str]:
+    """Validate closed body_class and write-idempotency invariants on operation rows."""
+    if not isinstance(rows, list):
+        return ["operations must be a list"]
+    errors: list[str] = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            errors.append(f"operations[{index}] must be an object")
+            continue
+        operation_id = row.get("operation", f"operations[{index}]")
+        body_class = row.get("body_class")
+        if body_class not in OPERATION_BODY_CLASSES:
+            errors.append(
+                f"{operation_id} must declare body_class in {sorted(OPERATION_BODY_CLASSES)} "
+                f"(got {body_class!r})"
+            )
+        if (
+            isinstance(operation_id, str)
+            and is_write_operation(operation_id)
+            and row.get("idempotency_mechanism") == "none"
+            and row.get("retry_safe") is True
+        ):
+            errors.append(
+                f"{operation_id} is a write operation and must not combine "
+                "idempotency_mechanism='none' with retry_safe=true"
+            )
+    return errors
+
+
+def _operation_reachable_error_codes(
+    row: dict[str, Any],
+    default_security: list[dict[str, Any]],
+    projection: dict[str, Any],
+    operation_specific: set[str],
+    active_top_codes: dict[str, dict[str, Any]],
+    active_reasons: dict[str, dict[str, Any]],
+) -> tuple[dict[str, set[int]], dict[str, tuple[str | None, int | None]]]:
+    """Compute reachable top-level error_code -> {http_status} and reason_code -> (problem_code, status)."""
+    raw_codes: set[str] = set(projection.get("all_bindings", []))
+    raw_codes.update(operation_specific)
+    binding = row.get("http_binding") if isinstance(row.get("http_binding"), dict) else {}
+    security = {
+        scheme
+        for alternative in (binding.get("security", default_security) or [])
+        if isinstance(alternative, dict)
+        for scheme in alternative
+    }
+    if security:
+        raw_codes.update(projection.get("protected_bindings", []))
+    if "SessionGrantAuth" in security:
+        raw_codes.update(projection.get("session_grant_bindings", []))
+    if row.get("body_class") == "non_streaming_json" and binding.get("requestBody"):
+        raw_codes.update(projection.get("json_request_body", []))
+    if binding.get("parameters") or binding.get("requestBody"):
+        raw_codes.update(projection.get("parameterized_bindings", []))
+    if any(
+        isinstance(param, dict) and param.get("in") == "query"
+        for param in (binding.get("parameters") or [])
+    ):
+        raw_codes.update(projection.get("query_parameters", ["query_invalid"]))
+    http = str(row.get("http", ""))
+    if not http.startswith(("GET ", "HEAD ")):
+        raw_codes.update(projection.get("mutating_bindings", []))
+    issuance_ops = set(projection.get("issuance_operations", []))
+    issuance = row.get("operation") in issuance_ops
+    if issuance:
+        raw_codes.update(projection.get("account_issuance", []))
+    context = "session_issuance_or_refresh" if issuance else "protected_resource"
+
+    top_statuses: dict[str, set[int]] = {}
+    reason_info: dict[str, tuple[str | None, int | None]] = {}
+    for token in raw_codes:
+        if token in active_reasons:
+            reason_row = active_reasons[token]
+            parent = reason_row.get("problem_code")
+            if isinstance(parent, str) and parent in active_top_codes:
+                raw_codes_parent = active_top_codes[parent]
+                parent_status = int(
+                    (raw_codes_parent.get("http_status_by_context") or {}).get(
+                        context, raw_codes_parent["http_status"]
+                    )
+                )
+                status = int(reason_row.get("response_status", parent_status))
+                top_statuses.setdefault(parent, set()).add(status)
+                reason_info[token] = (parent, status)
+            else:
+                explicit_status = reason_row.get("response_status")
+                reason_info[token] = (
+                    parent if isinstance(parent, str) else None,
+                    int(explicit_status) if type(explicit_status) is int else None,
+                )
+        if token in active_top_codes:
+            code_row = active_top_codes[token]
+            if code_row.get("scope") == "service_call" and token not in operation_specific:
+                continue
+            status = int(
+                (code_row.get("http_status_by_context") or {}).get(
+                    context, code_row["http_status"]
+                )
+            )
+            top_statuses.setdefault(token, set()).add(status)
+    return top_statuses, reason_info
+
+
+def coordination_relation_errors(
+    operation_registry: dict[str, Any],
+    service_registry: dict[str, Any],
+    error_registry: dict[str, Any],
+    error_mapping: dict[str, Any],
+    allowed_recovery_classes: set[str] | frozenset[str] = DEFAULT_RECOVERY_CLASSES,
+    default_security: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """Validate closed cross-service coordination_relations closure over canonical registries."""
+    relations = operation_registry.get("coordination_relations")
+    if not isinstance(relations, list) or not relations:
+        return ["operation_registry.coordination_relations must be a non-empty list"]
+
+    active_service_kinds = {
+        row.get("canonical_id")
+        for row in (service_registry.get("service_kinds") or [])
+        if isinstance(row, dict)
+        and row.get("status") == "active"
+        and "service_describe" in (row.get("valid_in") or [])
+        and isinstance(row.get("canonical_id"), str)
+    }
+    operations_by_id = {
+        row["operation"]: row
+        for row in (operation_registry.get("operations") or [])
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
+    }
+    provided_by_service: dict[str, set[str]] = {kind: set() for kind in active_service_kinds}
+    for bundle in operation_registry.get("operation_bundles") or []:
+        if not isinstance(bundle, dict):
+            continue
+        sk = bundle.get("service_kind")
+        if sk not in provided_by_service:
+            continue
+        for member in bundle.get("members") or []:
+            if isinstance(member, dict) and isinstance(member.get("operation"), str):
+                provided_by_service[sk].add(member["operation"])
+    bootstrap = operation_registry.get("discovery_bootstrap_binding")
+    if isinstance(bootstrap, dict) and isinstance(bootstrap.get("operation"), str):
+        for sk in provided_by_service:
+            provided_by_service[sk].add(bootstrap["operation"])
+
+    active_top_codes = {
+        row["code"]: row
+        for row in (error_registry.get("codes") or [])
+        if isinstance(row, dict)
+        and row.get("status") == "active"
+        and isinstance(row.get("code"), str)
+        and type(row.get("http_status")) is int
+    }
+    active_reasons = {
+        row["code"]: row
+        for row in (error_registry.get("reason_codes") or [])
+        if isinstance(row, dict)
+        and row.get("status") == "active"
+        and isinstance(row.get("code"), str)
+    }
+    op_specific_map = {
+        row["operation"]: {
+            code for code in (row.get("operation_specific") or []) if isinstance(code, str)
+        }
+        for row in (error_mapping.get("operations") or [])
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
+    }
+    projection = error_mapping.get("http_projection") or {}
+    fallback_security = (
+        default_security
+        if isinstance(default_security, list)
+        else [{"SessionGrantAuth": [], "DpopProof": []}]
+    )
+    reachable_cache: dict[
+        str, tuple[dict[str, set[int]], dict[str, tuple[str | None, int | None]]]
+    ] = {}
+
+    def reachable_for(
+        op_id: str,
+    ) -> tuple[dict[str, set[int]], dict[str, tuple[str | None, int | None]]]:
+        if op_id not in reachable_cache:
+            reachable_cache[op_id] = _operation_reachable_error_codes(
+                operations_by_id[op_id],
+                fallback_security,
+                projection,
+                op_specific_map.get(op_id, set()),
+                active_top_codes,
+                active_reasons,
+            )
+        return reachable_cache[op_id]
+
+    errors: list[str] = []
+    seen_relations: set[str] = set()
+    for index, row in enumerate(relations):
+        spot = f"coordination_relations[{index}]"
+        if not isinstance(row, dict):
+            errors.append(f"{spot} must be an object")
+            continue
+        if set(row) != COORDINATION_RELATION_KEYS:
+            missing = sorted(COORDINATION_RELATION_KEYS - set(row))
+            extra = sorted(set(row) - COORDINATION_RELATION_KEYS)
+            errors.append(
+                f"{spot} must use the closed coordination relation shape "
+                f"(missing={missing}, extra={extra})"
+            )
+            continue
+        relation_id = row.get("relation")
+        if not isinstance(relation_id, str) or not COORDINATION_RELATION_ID_RE.fullmatch(relation_id):
+            errors.append(f"{spot}.relation has invalid canonical identifier {relation_id!r}")
+            continue
+        if relation_id in seen_relations:
+            errors.append(f"duplicate coordination relation {relation_id!r}")
+        seen_relations.add(relation_id)
+
+        entry_sk = row.get("entry_service_kind")
+        target_sk = row.get("target_service_kind")
+        if entry_sk not in active_service_kinds:
+            errors.append(f"{relation_id}: unknown entry_service_kind {entry_sk!r}")
+        if target_sk not in active_service_kinds:
+            errors.append(f"{relation_id}: unknown target_service_kind {target_sk!r}")
+
+        entry_op = row.get("entry_operation")
+        if not isinstance(entry_op, str) or entry_op not in operations_by_id:
+            errors.append(f"{relation_id}: entry_operation {entry_op!r} is not a registered operation")
+        else:
+            entry_http = str(operations_by_id[entry_op].get("http", ""))
+            if " /_arkret/" not in entry_http:
+                errors.append(
+                    f"{relation_id}: entry_operation {entry_op!r} must bind a registered /_arkret/* endpoint"
+                )
+            if entry_sk in provided_by_service and entry_op not in provided_by_service[entry_sk]:
+                errors.append(
+                    f"{relation_id}: entry_operation {entry_op!r} is not provided by entry_service_kind {entry_sk!r}"
+                )
+
+        sub_ops = row.get("sub_operations")
+        valid_sub_ops: set[str] = set()
+        if (
+            not isinstance(sub_ops, list)
+            or not sub_ops
+            or not all(isinstance(item, str) for item in sub_ops)
+            or len(sub_ops) != len(set(sub_ops))
+        ):
+            errors.append(
+                f"{relation_id}: sub_operations must be a non-empty duplicate-free string list"
+            )
+        else:
+            for sub_op in sub_ops:
+                if sub_op not in operations_by_id:
+                    errors.append(
+                        f"{relation_id}: sub_operation {sub_op!r} is not a registered operation"
+                    )
+                    continue
+                sub_http = str(operations_by_id[sub_op].get("http", ""))
+                if " /_arkret/" not in sub_http:
+                    errors.append(
+                        f"{relation_id}: sub_operation {sub_op!r} must bind a registered /_arkret/* endpoint"
+                    )
+                if target_sk in provided_by_service and sub_op not in provided_by_service[target_sk]:
+                    errors.append(
+                        f"{relation_id}: sub_operation {sub_op!r} is not provided by target_service_kind {target_sk!r}"
+                    )
+                valid_sub_ops.add(sub_op)
+
+        if row.get("execution_coupling") not in COORDINATION_EXECUTION_COUPLINGS:
+            errors.append(
+                f"{relation_id}: execution_coupling must be one of {sorted(COORDINATION_EXECUTION_COUPLINGS)}"
+            )
+        for text_key in (
+            "request_receipt_binding",
+            "durable_owner",
+            "fence_transition",
+            "crash_recovery_owner",
+            "terminal_success_boundary",
+        ):
+            val = row.get(text_key)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"{relation_id}: {text_key} must be a non-empty string")
+
+        translations = row.get("error_translations")
+        if not isinstance(translations, list) or not translations:
+            errors.append(f"{relation_id}: error_translations must be a non-empty list")
+            continue
+        for t_idx, trans in enumerate(translations):
+            t_spot = f"{relation_id}.error_translations[{t_idx}]"
+            if not isinstance(trans, dict):
+                errors.append(f"{t_spot} must be an object")
+                continue
+            missing_req = ERROR_TRANSLATION_REQUIRED_KEYS - set(trans)
+            extra_keys = set(trans) - (
+                ERROR_TRANSLATION_REQUIRED_KEYS | ERROR_TRANSLATION_OPTIONAL_KEYS
+            )
+            if missing_req or extra_keys:
+                errors.append(
+                    f"{t_spot} has invalid keys (missing={sorted(missing_req)}, extra={sorted(extra_keys)})"
+                )
+                continue
+            sub_op = trans.get("sub_operation")
+            if not isinstance(sub_op, str) or sub_op not in valid_sub_ops:
+                errors.append(f"{t_spot}.sub_operation {sub_op!r} must be listed in sub_operations")
+                continue
+            if trans.get("recovery_class") not in allowed_recovery_classes:
+                errors.append(
+                    f"{t_spot}.recovery_class {trans.get('recovery_class')!r} is not a registered recovery class"
+                )
+            down_status = trans.get("downstream_http_status")
+            down_code = trans.get("downstream_error_code")
+            down_reason = trans.get("downstream_reason_code")
+            sub_top, sub_reasons = reachable_for(sub_op)
+            if (
+                type(down_status) is not int
+                or not isinstance(down_code, str)
+                or down_status not in sub_top.get(down_code, set())
+            ):
+                errors.append(
+                    f"{t_spot}: downstream ({down_status}, {down_code!r}) is not reachable on {sub_op}"
+                )
+            if down_reason is not None:
+                mapped = sub_reasons.get(down_reason) if isinstance(down_reason, str) else None
+                if (
+                    not isinstance(down_reason, str)
+                    or down_reason not in active_reasons
+                    or mapped is None
+                    or (mapped[0] is not None and mapped[0] != down_code)
+                    or (mapped[1] is not None and mapped[1] != down_status)
+                ):
+                    errors.append(
+                        f"{t_spot}: downstream_reason_code {down_reason!r} is not mapped to "
+                        f"({down_status}, {down_code!r}) on {sub_op}"
+                    )
+
+            if isinstance(entry_op, str) and entry_op in operations_by_id:
+                entry_status = trans.get("entry_http_status")
+                entry_code = trans.get("entry_error_code")
+                entry_reason = trans.get("entry_reason_code")
+                ent_top, ent_reasons = reachable_for(entry_op)
+                if (
+                    type(entry_status) is not int
+                    or not isinstance(entry_code, str)
+                    or entry_status not in ent_top.get(entry_code, set())
+                ):
+                    errors.append(
+                        f"{t_spot}: entry ({entry_status}, {entry_code!r}) is not reachable on {entry_op}"
+                    )
+                if entry_reason is not None:
+                    ent_mapped = (
+                        ent_reasons.get(entry_reason) if isinstance(entry_reason, str) else None
+                    )
+                    if (
+                        not isinstance(entry_reason, str)
+                        or entry_reason not in active_reasons
+                        or ent_mapped is None
+                        or (ent_mapped[0] is not None and ent_mapped[0] != entry_code)
+                        or (ent_mapped[1] is not None and ent_mapped[1] != entry_status)
+                    ):
+                        errors.append(
+                            f"{t_spot}: entry_reason_code {entry_reason!r} is not mapped to "
+                            f"({entry_status}, {entry_code!r}) on {entry_op}"
+                        )
+    return errors
+
+
+def conformance_certification_tier_errors(
+    profile_registry: dict[str, Any], claimable_profiles: set[str]
+) -> list[str]:
+    """Validate the closed Tier 0 / Tier 1 / Tier 2 conformance certification partition."""
+    from tools.release_gate import validate_certification_tiers
+
+    errors, tier_0 = validate_certification_tiers(profile_registry)
+    if not errors and isinstance(tier_0, dict):
+        tiers = (profile_registry.get("certification_tiers") or {}).get("tiers") or {}
+        union: set[str] = set()
+        for tier_obj in tiers.values():
+            if isinstance(tier_obj, dict) and isinstance(tier_obj.get("profiles"), list):
+                union.update(p for p in tier_obj["profiles"] if isinstance(p, str))
+        if union != claimable_profiles:
+            errors.append(
+                "certification_tiers profile union drifted from claimable_profiles"
+            )
+    return errors
+
+
+def check_coordination_and_certification_tiers(
+    lint: Lint, claimable_profiles: set[str]
+) -> None:
+    """Enforce canonical operation HTTP contracts, coordination_relations, and certification tiers."""
+    contract_path = ARTIFACTS / "registry" / "contract-registry.json"
+    operation_path = ARTIFACTS / "registry" / "operation-registry.json"
+    service_path = ARTIFACTS / "registry" / "service-kind-registry.json"
+    error_path = ARTIFACTS / "registry" / "error-code-registry.json"
+    mapping_path = ARTIFACTS / "registry" / "operations-error-mapping.json"
+    problem_schema_path = ARTIFACTS / "schemas" / "http-problem-details.schema.json"
+    profile_path = ARTIFACTS / "profiles" / "conformance-profiles.json"
+
+    contract = load_json(lint, contract_path) or {}
+    canonical_op_reg = (
+        contract.get("operation_registry") if isinstance(contract, dict) else None
+    ) or {}
+    default_security = (
+        ((contract.get("http_openapi") or {}).get("document") or {}).get("security")
+        if isinstance(contract, dict)
+        else None
+    )
+    for err in operation_http_contract_errors(canonical_op_reg.get("operations", [])):
+        lint.fail(contract_path, err)
+
+    service_reg = load_json(lint, service_path) or {}
+    error_reg = load_json(lint, error_path) or {}
+    error_map = load_json(lint, mapping_path) or {}
+    problem_schema = load_json(lint, problem_schema_path) or {}
+    enum_classes = (
+        ((problem_schema.get("properties") or {}).get("recovery_class") or {}).get("enum")
+        if isinstance(problem_schema, dict)
+        else None
+    )
+    recovery_classes = (
+        set(enum_classes)
+        if isinstance(enum_classes, list) and all(isinstance(x, str) for x in enum_classes)
+        else DEFAULT_RECOVERY_CLASSES
+    )
+
+    for err in coordination_relation_errors(
+        canonical_op_reg,
+        service_reg,
+        error_reg,
+        error_map,
+        allowed_recovery_classes=recovery_classes,
+        default_security=default_security if isinstance(default_security, list) else None,
+    ):
+        lint.fail(contract_path, err)
+
+    generated_op_reg = load_json(lint, operation_path) or {}
+    if isinstance(generated_op_reg, dict) and generated_op_reg.get("coordination_relations"):
+        if generated_op_reg.get("coordination_relations") != canonical_op_reg.get(
+            "coordination_relations"
+        ):
+            lint.fail(
+                operation_path,
+                "generated coordination_relations drifted from contract-registry.json "
+                "(run python tools/artifact_pipeline.py generate)",
+            )
+
+    profile_reg = load_json(lint, profile_path) or {}
+    if isinstance(profile_reg, dict):
+        for err in conformance_certification_tier_errors(profile_reg, claimable_profiles):
+            lint.fail(profile_path, err)
 
 
 
@@ -3400,15 +3957,17 @@ def check_typed_id_payload_form_closure(lint: Lint) -> None:
             continue
         if canonical_payload is not None and payload.startswith(canonical_payload):
             continue
-        if (
-            contract is not None
-            and payload
-            and regex_payload_segments(payload) >= contract[1]
-            and payload_charset_contains(
-                special_charsets[kind], regex_payload_charset(payload)
-            )
-        ):
-            continue
+        if contract is not None and payload:
+            if contract[0] == SUITE_TAGGED_CONTENT_ADDRESS_PAYLOAD:
+                if payload == contract[0]:
+                    continue
+            elif (
+                regex_payload_segments(payload) >= contract[1]
+                and payload_charset_contains(
+                    special_charsets[kind], regex_payload_charset(payload)
+                )
+            ):
+                continue
         lint.fail(
             path,
             f"{json_path} validates ak:{segment} with payload {payload!r} "
@@ -3809,7 +4368,7 @@ def suite_tagged_content_address_kinds(registry: dict[str, Any]) -> dict[str, bo
             and row.get("content_addressed") is True
             and row.get("payload_pattern") == SUITE_TAGGED_CONTENT_ADDRESS_PAYLOAD
         ):
-            kinds[row["kind"]] = row["kind"] == "stream_commit"
+            kinds[row["kind"]] = row["kind"] in {"stream_commit", "signer_evidence", "endpoint_bundle", "service_registration_receipt", "organization_registration_receipt"}
     return kinds
 
 
@@ -4408,7 +4967,7 @@ def check_proof_context_registry(lint: Lint) -> None:
     authentication_branches.check(lint, (operation_registry or {}).get("operations", []),
                                   data.get("domain_separations", []))
     known_operations = {
-        row.get("operation_id")
+        row.get("operation")
         for row in (operation_registry or {}).get("operations", [])
         if isinstance(row, dict)
     }
@@ -4938,10 +5497,10 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         policy_id = operation.get("outward_disclosure_policy_id")
         if policy_id is not None:
             if policy_id not in disclosure_ids:
-                lint.fail(disclosure_path, f"{operation.get('operation_id')} references unknown outward disclosure policy {policy_id}")
-            operation_policy[operation.get("operation_id")] = policy_id
+                lint.fail(disclosure_path, f"{operation.get('operation')} references unknown outward disclosure policy {policy_id}")
+            operation_policy[operation.get("operation")] = policy_id
     keypackage_refs = {
-        operation.get("operation_id")
+        operation.get("operation")
         for operation in operation_rows
         if isinstance(operation, dict)
         and "keypackage-operations.schema.json" in str(operation.get("request_schema_ref", ""))
@@ -4957,7 +5516,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
     except (KeyError, ValueError, TypeError) as exc:
         lint.fail(ARTIFACTS / "registry/operations-error-mapping.json", f"error_outcomes: {exc}")
     mapped_codes = {
-        row.get("operation_id"): set(row.get("operation_specific", []))
+        row.get("operation"): set(row.get("operation_specific", []))
         for row in mappings.get("operations", [])
         if isinstance(row, dict) and isinstance(row.get("operation_specific"), list)
     }
@@ -5005,7 +5564,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
             (
                 row for row in mimi_fixture.get("cases", [])
                 if isinstance(row, dict)
-                and row.get("vector_id") == "ak.vector.mimi.identifier_query_source_signature.v1"
+                and row.get("vector") == "ak.vector.mimi.identifier_query_source_signature.v1"
             ),
             None,
         )
@@ -5097,7 +5656,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
 
     operations = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
     operation_ids = {
-        row.get("operation_id")
+        row.get("operation")
         for row in ((operations or {}).get("operations") or [])
         if isinstance(row, dict)
     }
@@ -5141,7 +5700,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         if event_kind not in controller_kinds:
             if controller_carriers:
                 lint.fail(path, f"{where} is outside the Agent controller original read set")
-        elif len(controller_carriers) != 2 or {x.get("operation_id") for x in controller_carriers} != controller_ops or any(
+        elif len(controller_carriers) != 2 or {x.get("operation") for x in controller_carriers} != controller_ops or any(
             x.get("carrier") != "exact_event" or x.get("surface") != "operation" or x.get("direction") != "response"
             or x.get("anti_enumeration_policy_id") != "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
             for x in controller_carriers
@@ -5183,11 +5742,11 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
             if resolved_disclosure not in disclosure_ids:
                 lint.fail(path, f"{spot} does not resolve a registered outward disclosure policy")
             if surface == "operation":
-                if exposure.get("operation_id") not in operation_ids:
+                if exposure.get("operation") not in operation_ids:
                     lint.fail(path, f"{spot}.operation_id is not a registered operation")
                 if exposure.get("direction") not in {"request", "response"}:
                     lint.fail(path, f"{spot}.direction must be request or response")
-            elif "operation_id" in exposure:
+            elif "operation" in exposure:
                 lint.fail(path, f"{spot} declares operation_id on a non-operation surface")
             if not isinstance(schema_ref, str) or not schema_ref:
                 lint.fail(path, f"{spot}.schema_ref must be a non-empty string")

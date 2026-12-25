@@ -11,8 +11,8 @@ export function catalogRedirects() {
   const groups = {
     'event-kinds': read('registry/event-kind-registry.json').event_kinds.map(row => row.event_kind),
     errors: [...errors.codes, ...(errors.reason_codes ?? [])].map(row => row.code),
-    operations: read('registry/operation-registry.json').operations.map(row => row.operation_id),
-    schemas: read('registry/schema-registry.json').schemas.map(row => row.schema_id),
+    operations: read('registry/operation-registry.json').operations.map(row => row.operation),
+    schemas: read('registry/schema-registry.json').schemas.map(row => row.schema),
     profiles: ['implementation_profiles', 'deployment_profiles', 'vector_groups', 'hardening_profiles'].flatMap(key => profiles[key] ?? []),
   };
   const redirects = { '/openapi/': '/zh/openapi/', '/en/openapi/': '/zh/openapi/', '/guide/': '/zh/guide/', '/en/guide/': '/zh/guide/' };

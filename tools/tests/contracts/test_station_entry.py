@@ -44,7 +44,7 @@ class UploadLedger:
 class StationEntry(unittest.TestCase):
     def test_exchange_is_owned_by_station(self):
         registry = json.loads((ARTIFACTS / "registry/contract-registry.json").read_text("utf8"))["operation_registry"]
-        operations = {row["operation_id"]: row for row in registry["operations"]}
+        operations = {row["operation"]: row for row in registry["operations"]}
         self.assertEqual(len(operations), len(registry["operations"]))
         path = "/_arkret/gate/station/endpoint-reconfirmations/exchange"
         self.assertEqual([row["http"] for row in operations.values()
@@ -55,7 +55,7 @@ class StationEntry(unittest.TestCase):
         self.assertTrue(op["http_binding"]["x-arkret-auth"]["proof_in_body"])
         self.assertEqual(op["http_binding"]["security"], [])
         members = [bundle["operation_bundle_id"] for bundle in registry["operation_bundles"]
-                   for member in bundle["members"] if member["operation_id"] == EXCHANGE]
+                   for member in bundle["members"] if member["operation"] == EXCHANGE]
         self.assertEqual(members, ["ak.operation_bundle.station.core_base.v1"])
         for account in ("https://login.example", "https://host.example/auth"):
             station = "https://host.example/chat"

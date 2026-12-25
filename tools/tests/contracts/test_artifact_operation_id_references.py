@@ -21,14 +21,14 @@ from tools.artifact_lint.core import Lint
 
 REGISTRY = {
     "operations": [
-        {"operation_id": "ak.self.events.command.submit.v1"},
-        {"operation_id": "ak.server.read.describe.v1"},
+        {"operation": "ak.self.events.command.submit.v1"},
+        {"operation": "ak.server.read.describe.v1"},
     ],
 }
 
 FIXTURE = {
     "suite": "probe",
-    "cases": [{"operation_id": "ak.self.events.command.submit.v1"}],
+    "cases": [{"operation": "ak.self.events.command.submit.v1"}],
 }
 
 EMPTY_LEDGER: dict = {"references": []}
@@ -130,7 +130,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_an_unregistered_reference_turns_the_gate_red(self) -> None:
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(fixtures={"fixtures/probe-fixture.json": fixture})
         self.assertEqual(1, len(errors), errors)
@@ -170,7 +170,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_a_ledger_row_licenses_exactly_its_own_artifact(self) -> None:
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         self.assertEqual(
             [],
@@ -184,7 +184,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         """An exemption is per artifact, so it cannot shield a second reference."""
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={
@@ -201,7 +201,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row.pop("owner_report")
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -215,7 +215,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row.pop("case")
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.command.unregistered.v1"}],
+            "cases": [{"operation": "ak.self.events.command.unregistered.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -230,7 +230,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row["owner_report"] = "probe-operation-reference"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.command.unregistered.v1"}],
+            "cases": [{"operation": "ak.self.events.command.unregistered.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -244,7 +244,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row["kind"] = "historical"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -258,7 +258,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row["reason"] = "   "
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
+            "cases": [{"operation": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},

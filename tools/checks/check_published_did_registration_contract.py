@@ -74,7 +74,7 @@ class PublishedDidRegistrationContract(unittest.TestCase):
         for host in ('account_view', 'account_register_response_body'):
             self.assertEqual(self.account[host]['properties']['primary_handle_claim'],
                              {'$ref': '#/$defs/own_handle_status'})
-        self.assertTrue({'identity_creation_lease_id', 'lease_fence'} <= set(receipt['required']))
+        self.assertTrue({'identity_creation_lease_handle', 'lease_fence'} <= set(receipt['required']))
 
     def test_reservation_preserves_branch_and_validation_phase(self):
         reserved = self.account['reserved_identity_creation']

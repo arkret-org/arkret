@@ -169,7 +169,7 @@ class SessionGrantKatTests(unittest.TestCase):
         for row in self.fixture["accepted_vectors"]:
             with self.subTest(name=row["name"]):
                 self.assertEqual(list(check.iter_errors(row["metadata"])), [])
-        for field in ("holder_binding", "cnf_jkt", "account_id", "not_before", "session_id"):
+        for field in ("holder_binding", "cnf_jkt", "account_id", "not_before", "session_chain_handle"):
             changed = copy.deepcopy(self.vectors["issuer_a_standard"]["metadata"])
             changed.pop(field)
             self.assertFalse(check.is_valid(changed), field)
@@ -257,7 +257,7 @@ class SessionGrantKatTests(unittest.TestCase):
         self.assertEqual(len(ledger.records), 2)
 
     def test_refresh_cannot_widen_or_change_endpoint(self):
-        for field, value in (("scopes", ["ak.forbidden"]), ("session_id", "another-chain"),
+        for field, value in (("scopes", ["ak.forbidden"]), ("session_chain_handle", "another-chain"),
                              ("account_id", {"principal_id": "ak:did_core:webvh:other", "station_id": "ak:did_core:webvh:otherstation"})):
             with self.subTest(field=field):
                 ledger, _ = self._issue()

@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.identity.producer_allocated_collision.v1"
   },
-  "vector_id": "ak.vector.identity.producer_allocated_collision.v1",
+  "vector": "ak.vector.identity.producer_allocated_collision.v1",
   "driver": {
     "registry_ref": "registry/id-kind-registry.json#/id_kinds",
     "selector": {
@@ -14,7 +14,6 @@
       "applet",
       "backup",
       "backup_series",
-      "blob",
       "block",
       "consent",
       "device",

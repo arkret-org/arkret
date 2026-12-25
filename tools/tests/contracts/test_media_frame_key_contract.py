@@ -1,4 +1,4 @@
-"""Independently verify ak.rtc-frame-key-v1 exporter and participant_binding KATs."""
+"""Independently verify ak.rtc.frame_key.v1 exporter and participant_binding KATs."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def evaluate_frame_key_source(
     if branch == "focus":
         if (
             roster_entry is None
-            or context["focus_id"] != committed_focus_id
+            or context["focus_handle"] != committed_focus_id
             or context["participant_id"] != roster_entry["participant_id"]
             or context["endpoint"] != roster_entry["endpoint"]
         ):
@@ -99,7 +99,7 @@ def evaluate_frame_key_source(
 
     derived = mls_exporter_sha256(
         exporter_secret,
-        "ak.rtc-frame-key-v1",
+        "ak.rtc.frame_key.v1",
         canonical_jcs(context).encode("utf-8"),
         32,
     )
@@ -118,7 +118,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         cls.pb_validator = core.schema_validator(ARTIFACTS / pb_file, "#" + pb_pointer)
 
     def test_exporter_registry_binds_closed_rtc_frame_key_context_schema(self) -> None:
-        entry = next(row for row in self.registry["labels"] if row["label"] == "ak.rtc-frame-key-v1")
+        entry = next(row for row in self.registry["labels"] if row["label"] == "ak.rtc.frame_key.v1")
         self.assertEqual(entry["primitive"], "MLS-Exporter")
         self.assertEqual(entry["output_bytes"], 32)
         self.assertEqual(entry["context_schema_ref"], CONTEXT_SCHEMA_REF)
@@ -132,7 +132,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         wire = kat["wire_participant_binding"]
         self.assertEqual(sorted(wire.keys()), ["expires_at", "issuer_kid", "signature"])
         self.pb_validator.validate(wire)
-        self.assertFalse(self.pb_validator.is_valid({**wire, "focus_id": "fra-1"}))
+        self.assertFalse(self.pb_validator.is_valid({**wire, "focus_handle": "fra-1"}))
 
         reconstructed = {
             **kat["reconstructed_context"],
@@ -155,7 +155,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         substitutions = {
             "scope_ref": {"kind": "realm", "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"},
             "call_id": "ak:call:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P",
-            "focus_id": "us-east-2",
+            "focus_handle": "us-east-2",
             "actor_id": {
                 "kind": "account",
                 "account_id": {
@@ -208,7 +208,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
                 jcs_utf8 = canonical_jcs(ctx)
                 self.assertEqual(jcs_utf8, row["context_jcs_utf8"])
                 self.assertEqual(jcs_utf8.encode("utf-8").hex(), row["context_jcs_hex"])
-                recomputed = mls_exporter_sha256(secret, "ak.rtc-frame-key-v1", jcs_utf8.encode("utf-8"), 32).hex()
+                recomputed = mls_exporter_sha256(secret, "ak.rtc.frame_key.v1", jcs_utf8.encode("utf-8"), 32).hex()
                 self.assertEqual(recomputed, row["expected_frame_key_hex"])
                 derived_keys.add(recomputed)
         self.assertEqual(len(derived_keys), len(vectors))
@@ -226,7 +226,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
             },
             "direct_with_focus_id_or_participant_id_rejected": {
                 **base_direct,
-                "focus_id": "fra-1",
+                "focus_handle": "fra-1",
             },
             "focus_with_actor_id_rejected": {
                 **base_focus,

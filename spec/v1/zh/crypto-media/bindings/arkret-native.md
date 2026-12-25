@@ -33,7 +33,7 @@ sidebar:
   "verification_method": "did:webvh:zCxjAemtszNh7bTFGWFS4m8gv:media.example#key-1",
   "payload": {
     "call_id": "ak:call:...",
-    "focus_id": "fra-1",
+    "focus_handle": "fra-1",
     "participant_id": "ak:rtc_participant:...",
     "issued_at": "2026-05-27T12:29:56Z",
     "expires_at": "2026-05-27T12:34:56Z",
@@ -62,7 +62,7 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
 该对象直接作为 token-exchange response 的 `backend_token`；不得先 JSON 编码成 string。它与同级 `backend_kind="arkret_native"` 构成一个 closed branch，任意未知 member、缺字段或 string 形态均须在进入 backend 前拒绝。
 
 - `verification_method` 出现在当前 `realm_settings.media_service.service_id` 锚定的 DID 列表中（与 [`../media-service-binding.md` §3](../media-service-binding.md) issuer DID 锚定一致）；
-- `call_id` / `focus_id` 与 SFU 当前 session 一致；
+- `call_id` / `focus_handle` 与 SFU 当前 session 一致；
 - `expires_at` 未过期；
 - `participant_id` 唯一性（同 call、同 focus 内不复用）。
 
@@ -74,7 +74,7 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
 {
   "call_id": "ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL",
   "scope_ref": {"kind":"realm","realm_id":"ak:realm:..."},
-  "focus_id": "fra-1",
+  "focus_handle": "fra-1",
   "participant_binding": {
     "expires_at": "2026-05-27T12:34:56.000Z",
     "issuer_kid": "did:webvh:z6mkfixture:media.example#key-1",
@@ -111,7 +111,7 @@ SFU response：
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
-"ak.media.sfu_answer.v1" || 0x0A || canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})
+"ak.media.sfu_answer.v1" || 0x0A || canonical_json({call_id, focus_handle, participant_id, scope_ref, sdp})
 ```
 
 `sdp` 取该响应 `offer.sdp`（或 `answer.sdp`，取决于该轮协商方向）的逐字节原值；其余四项取该轮
@@ -158,7 +158,7 @@ Arkret-native reference impl **不实现** SFU-to-SFU cascading；同一 `cascad
 | 失败 | 拒绝行为 |
 | --- | --- |
 | 媒体凭据签名无效或过期 | 签名无效返回 `proof_invalid`。已过期凭据由媒体端拒绝。 |
-| `focus_id` mismatch | `focus_mismatch` |
+| `focus_handle` mismatch | `focus_mismatch` |
 | SDP 协商失败 | 媒体端结束本次协商并报告协商失败。 |
 | SFU 不在 `plaintext_visible_services` 但收到解密请求 | `media_plaintext_service_not_authorised` |
 | backend 试图用非 §5 key 源 | `e2ee_key_source_unauthorised` |

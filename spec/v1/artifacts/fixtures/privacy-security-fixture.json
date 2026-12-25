@@ -20,7 +20,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.directory.public_realm_search.v1",
+      "vector": "ak.vector.directory.public_realm_search.v1",
       "clause_id": "AK-NC-013",
       "decision_points": [
         {
@@ -75,7 +75,7 @@
     {
       "case_id": "plaintext_visible_service_required_for_private_body_processing",
       "name": "plaintext_visible_service_required_for_private_body_processing",
-      "operation_id": "ak.self.events.command.submit.v1",
+      "operation": "ak.self.events.command.submit.v1",
       "input": {
         "service_id": "ak:did_core:webvh:z6mkfixturesearchexample",
         "event_kind": "ak.message.create",
@@ -107,15 +107,15 @@
     {
       "case_id": "private_blob_head_range_anti_enumeration",
       "name": "private_blob_head_range_anti_enumeration",
-      "operation_id": "ak.self.blob.resource.head.v1",
+      "operation": "ak.self.blob.resource.head.v1",
       "inputs": [
         {
           "label": "missing",
-          "blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
         },
         {
           "label": "hidden",
-          "blob_ref": "ak:blob:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "blob_ref": "ak:blob:Abu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7"
         }
       ],
       "expected": {
@@ -338,7 +338,7 @@
     {
       "case_id": "push_blind_wakeup_payload",
       "name": "push_blind_wakeup_payload",
-      "operation_id": "ak.edge.push.command.notify.v1",
+      "operation": "ak.edge.push.command.notify.v1",
       "input": {
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "wakeup_kind": "message",
@@ -371,7 +371,7 @@
     },
     {
       "case_id": "blind_index_stale_posting_fail_closed",
-      "vector_id": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",
+      "vector": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",
       "name": "blind_index_stale_posting_fail_closed",
       "inputs": [
         {
@@ -407,7 +407,7 @@
     },
     {
       "case_id": "search_result_not_authorization_proof",
-      "vector_id": "ak.vector.search.result_not_authz_proof.v1",
+      "vector": "ak.vector.search.result_not_authz_proof.v1",
       "name": "search_result_not_authorization_proof",
       "profile": "ak.profile.search.client_index.v1",
       "input": {
@@ -437,7 +437,7 @@
     },
     {
       "case_id": "search_surface_separation_no_plaintext_leakage",
-      "vector_id": "ak.vector.search.surface_separation_no_plaintext_leakage.v1",
+      "vector": "ak.vector.search.surface_separation_no_plaintext_leakage.v1",
       "name": "search_surface_separation_no_plaintext_leakage",
       "covers_decision_points": [
         "AK-SDK-010/search_and_bridge_surfaces_receive_no_private_plaintext"
@@ -448,7 +448,7 @@
           {
             "surface": "directory_search",
             "profile": "ak.profile.directory_service.v1",
-            "operation_id": "ak.find.directory.realm.read.search.v1",
+            "operation": "ak.find.directory.realm.read.search.v1",
             "payload": {
               "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI",
               "title": "Launch calendar",
@@ -464,7 +464,7 @@
             "surface": "privacy_preserving_search",
             "profile": "ak.profile.search.client_index.v1",
             "payload": {
-              "blob_ref": "ak:blob:sha256:c1a203ecbaa3736eaa47eb7b75fa56601b1dcffdcc5a151bd13fb143ffd90d7b",
+              "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17",
               "storage_encryption": {
                 "encryption_profile": "ak.blob.whole_file_aead.v1"
               }
@@ -473,7 +473,7 @@
           {
             "surface": "bridge_interop",
             "profile": "ak.profile.mimi_interop.v1",
-            "operation_id": "ak.peer.mimi.strand.command.notify.v1",
+            "operation": "ak.peer.mimi.strand.command.notify.v1",
             "payload": {
               "room_id": "mimi-room-7d9e",
               "notification_kind": "message",
@@ -505,7 +505,7 @@
     },
     {
       "case_id": "prepare_and_validate_internationalized_identifiers",
-      "vector_id": "ak.vector.identity.internationalized_identifier_profiles.v1",
+      "vector": "ak.vector.identity.internationalized_identifier_profiles.v1",
       "name": "prepare_and_validate_internationalized_identifiers",
       "input": {
         "accepted_canonical_handles": [
@@ -574,7 +574,7 @@
     },
     {
       "case_id": "uts39_skeleton_is_authority_local_derived_state",
-      "vector_id": "ak.vector.identity.authority_local_skeleton_collision.v1",
+      "vector": "ak.vector.identity.authority_local_skeleton_collision.v1",
       "name": "uts39_skeleton_is_authority_local_derived_state",
       "input": {
         "registered": "paypal:example.com",
@@ -592,7 +592,7 @@
     },
     {
       "case_id": "actor_profile_accountability_grant_is_deterministic",
-      "vector_id": "ak.vector.actor.accountability_grant_required.v1",
+      "vector": "ak.vector.actor.accountability_grant_required.v1",
       "name": "actor_profile_accountability_grant_is_deterministic",
       "runner": "cotest::conformance::privacy_security::run_actor_accountability_grant_required_vector",
       "cases": [
@@ -660,9 +660,9 @@
     },
     {
       "case_id": "peer_device_directory_failure_blinding",
-      "vector_id": "ak.vector.device.peer_directory_lookup_blinding.v1",
+      "vector": "ak.vector.device.peer_directory_lookup_blinding.v1",
       "name": "peer_device_directory_failure_blinding",
-      "operation_id": "ak.peer.keys.read.lookup.v1",
+      "operation": "ak.peer.keys.read.lookup.v1",
       "inputs": [
         {
           "label": "target_absent",
@@ -773,7 +773,7 @@
     },
     {
       "case_id": "account_device_evidence_exact_closure",
-      "vector_id": "ak.vector.device.account_device_signer_evidence.v1",
+      "vector": "ak.vector.device.account_device_signer_evidence.v1",
       "name": "account_device_evidence_exact_closure",
       "evidence_schema": "account-device-signer-evidence.schema.json",
       "root_members": [
@@ -799,9 +799,9 @@
     },
     {
       "case_id": "remote_directory_unavailable_is_not_an_empty_device_list",
-      "vector_id": "ak.vector.device.directory_unavailable_not_empty.v1",
+      "vector": "ak.vector.device.directory_unavailable_not_empty.v1",
       "name": "remote_directory_unavailable_is_not_an_empty_device_list",
-      "operation_id": "ak.self.keys.read.lookup.v1",
+      "operation": "ak.self.keys.read.lookup.v1",
       "input": {
         "body": {
           "device_key_selectors": [
@@ -852,10 +852,10 @@
       "shards": [
         {
           "shard_key": "0123456789abcdef",
-          "format_id": "local.index.v1",
+          "format_name": "local.index.v1",
           "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
           "nonce_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
-          "blob_ref": "ak:blob:sha256:c1a203ecbaa3736eaa47eb7b75fa56601b1dcffdcc5a151bd13fb143ffd90d7b"
+          "blob_ref": "ak:blob:AcGiA-y6o3Nuqkfre3X6VmAbHc_9zFoVG9E_sUP_2Q17"
         }
       ],
       "updated_hlc": "fixture-1"

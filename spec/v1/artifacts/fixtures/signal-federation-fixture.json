@@ -20,7 +20,7 @@
     {
       "case_id": "accept_single_hop_encrypted_signal",
       "name": "accept_single_hop_encrypted_signal",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_request",
@@ -47,7 +47,7 @@
     {
       "case_id": "opaque_success_hides_recipient_existence",
       "name": "opaque_success_hides_recipient_existence",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_equivalence_pair",
@@ -84,7 +84,7 @@
     {
       "case_id": "reject_cross_realm_batch",
       "name": "reject_cross_realm_batch",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_request",
@@ -101,7 +101,7 @@
     {
       "case_id": "silently_drop_second_peer_hop",
       "name": "silently_drop_second_peer_hop",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_request",
@@ -119,7 +119,7 @@
     {
       "case_id": "reject_batch_count_and_body_overflow",
       "name": "reject_batch_count_and_body_overflow",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_limit_matrix",
@@ -166,7 +166,7 @@
     {
       "case_id": "uncertain_outcome_is_dropped",
       "name": "uncertain_outcome_is_dropped",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_uncertain_outcome",
@@ -184,7 +184,7 @@
     {
       "case_id": "reject_idempotency_key_and_envelope_rewrite",
       "name": "reject_idempotency_key_and_envelope_rewrite",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_peer_relay_mutations",
@@ -206,7 +206,7 @@
     {
       "case_id": "device_authorization_domain",
       "name": "device_authorization_domain",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "current_active": true,
         "directory_key_present": true,
@@ -232,7 +232,7 @@
     {
       "case_id": "agent_sender_branch",
       "name": "agent_sender_branch",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_agent_sender_admission",
@@ -254,7 +254,7 @@
     {
       "case_id": "agent_sender_branch_mutations",
       "name": "agent_sender_branch_mutations",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_agent_sender_mutations",
@@ -281,7 +281,7 @@
     {
       "case_id": "destination_without_remote_directory_relays",
       "name": "destination_without_remote_directory_relays",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission",
@@ -305,7 +305,7 @@
     {
       "case_id": "forged_signature_requires_recipient_authentication",
       "name": "forged_signature_requires_recipient_authentication",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission",
@@ -327,7 +327,7 @@
     {
       "case_id": "revoked_device_with_unremoved_leaf",
       "name": "revoked_device_with_unremoved_leaf",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission",
@@ -347,7 +347,7 @@
     {
       "case_id": "source_revalidates_queued_authority",
       "name": "source_revalidates_queued_authority",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission_mutations",
@@ -371,7 +371,7 @@
     {
       "case_id": "peer_schema_and_item_failure_boundary",
       "name": "peer_schema_and_item_failure_boundary",
-      "vector_id": "ak.vector.signal.peer_relay.v1",
+      "vector": "ak.vector.signal.peer_relay.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission_mutations",
@@ -403,7 +403,7 @@
     {
       "case_id": "recipient_exact_account_and_mls_binding",
       "name": "recipient_exact_account_and_mls_binding",
-      "vector_id": "ak.vector.signal.device_authorization_domain.v1",
+      "vector": "ak.vector.signal.device_authorization_domain.v1",
       "input": {
         "generator": {
           "kind": "signal_role_admission_mutations",
@@ -430,7 +430,7 @@
     {
       "case_id": "scope_authority_cuts",
       "name": "scope_authority_cuts",
-      "vector_id": "ak.vector.signal.scope_authority_cuts.v1",
+      "vector": "ak.vector.signal.scope_authority_cuts.v1",
       "input": {
         "generator": {
           "kind": "signal_scope_authority_cut_matrix",

@@ -23,14 +23,14 @@
       "description": "Closed user-level external bridge identity tuple. Unique mapping key within a Realm is (realm_id, protocol, instance_id, external_user_id), independent of applet_id.",
       "required": [
         "protocol",
-        "instance_id",
+        "external_instance_id",
         "external_user_id"
       ],
       "properties": {
         "protocol": {
           "$ref": "./applet-package.schema.json#/$defs/external_protocol"
         },
-        "instance_id": {
+        "external_instance_id": {
           "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         },
         "external_user_id": {
@@ -110,11 +110,16 @@
       "type": "object",
       "required": [
         "realm_ghost_id",
+        "expected_commit_id",
         "display_name"
       ],
       "properties": {
         "realm_ghost_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked realm_ghost_status row."
         },
         "display_name": {
           "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
@@ -137,11 +142,16 @@
       "type": "object",
       "required": [
         "realm_ghost_id",
+        "expected_commit_id",
         "status"
       ],
       "properties": {
         "realm_ghost_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked realm_ghost_status row."
         },
         "status": {
           "$ref": "#/$defs/realm_ghost_status"
@@ -177,14 +187,14 @@
       "type": "object",
       "required": [
         "protocol",
-        "instance_id"
+        "external_instance_id"
       ],
       "properties": {
         "protocol": {
           "$ref": "#/$defs/ghost_external_ref/properties/protocol"
         },
-        "instance_id": {
-          "$ref": "#/$defs/ghost_external_ref/properties/instance_id"
+        "external_instance_id": {
+          "$ref": "#/$defs/ghost_external_ref/properties/external_instance_id"
         }
       },
       "additionalProperties": false
@@ -194,14 +204,14 @@
       "description": "Closed exact Ghost lookup tuple used by ak.edge.applet.ghost.read.resolve.v1 hit responses. Lookup uses external_id, whereas Ghost creation uses external_user_id; alias cross-reads are forbidden.",
       "required": [
         "protocol",
-        "instance_id",
+        "external_instance_id",
         "external_id"
       ],
       "properties": {
         "protocol": {
           "$ref": "#/$defs/ghost_external_ref/properties/protocol"
         },
-        "instance_id": {
+        "external_instance_id": {
           "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
         },
         "external_id": {

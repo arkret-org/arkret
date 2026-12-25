@@ -34,7 +34,7 @@ updated: 2026-07-03
   "actor_kind": "user",
   "display_name": "Alice Chen",
   "handle": "alice:example.com",
-  "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "avatar_blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
   "profile_fields": {
     "status_message": "On vacation until May 5",
     "x_pronouns": "she/her",
@@ -104,7 +104,7 @@ ActorProfile 默认 active。擦除后 state=redacted，保留 state_changed_at�
     "principal_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
     "actor_kind": "user",
     "display_name": "Alice Chen",
-    "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "avatar_blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
     "profile_fields": {
       "x_timezone": "Asia/Shanghai",
       "x_locale": "zh-CN"
@@ -116,6 +116,7 @@ Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event �
 
 ```json schema=schemas/event-payload.schema.json#/$defs/actor_profile_update_payload
 {
+  "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
   "actor_profile_id": "ak:actor_profile:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
   "patch": {
     "display_name": "Alice C.",
@@ -127,11 +128,11 @@ Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event �
 - 其他参与者的客户端 MUST 通过授权面 `ak.self.actor_profile.read.resolve.v1` 获取该 actor 的最新全局 Profile：它以共享 Collaboration Realm 的 current effective joined membership 为授权基础，逐条返回 exact signed profile Event、接纳该 Event 的 exact StreamCommit 与该 Event 所支撑的当前显示投影。服务端 MUST 验证 Event／Commit／PCR stream／authority generation 的逐字绑定，缺少覆盖 Commit 时返回 `profile_unavailable`，不得把本地缓存或 account aggregate 冒充 accepted profile。全局 profile Event 落在其 owner 的 Principal Control Realm，因此 **MUST NOT** 通过对该 actor 做 actor-scoped `ak.self.committed_event.read.scan.v1` / `.stream.subscribe` 获取（见 [`../sync/service-http-binding.md` §3.3.1.1](../sync/service-http-binding.md)）；未知 actor、无 accepted profile、非成员 actor、缺失 committed provenance 与无权调用者一律 `profile_unavailable`，不可用于探测成员关系或账号存在性
 - 客户端 MAY 缓存 Profile 并在本地查询响应中内联展示，但 MUST 自行验证返回的 exact signed Event、covering StreamCommit 及其与该 actor 和其 Principal Control Realm stream 的绑定，不得把裸 `actor_profile` 当作证据；一条 patch Event 与其 Commit 不证明完整投影、无并发或全网新鲜，证明边界见 [`../sync/service-http-binding.md` §5.1](../sync/service-http-binding.md)
 
-`ak.actor_profile.create` 与 `ak.actor_profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.actor_profile.update` 的可选 `payload.expected_commit_id` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一规则核对当前行的 revision.commit_id，失配以 `cas_conflict` 零写入拒绝。
+`ak.actor_profile.create` 与 `ak.actor_profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.actor_profile.update` 的必填非空 `payload.expected_commit_id`（`StreamCommitId`）按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一规则精确核对当前 `actor_profile` 行的 `revision.commit_id`（首次创建仅由 `ak.actor_profile.create` 建立，update 不接受 `null` 或缺省），失配以 `failed_precondition` 零写入拒绝。
 
 ### 2.3.1 私有 Profile 字段
 
-账号自身 PCR 的 `ak.actor_profile.create` 与 `ak.actor_profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
+账号自身 PCR 的 `ak.actor_profile.create` 与 `ak.actor_profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载中必填且非空的 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
 作者 MUST NOT 将私有资料写入 PCR Event 或公开展示字段。
 

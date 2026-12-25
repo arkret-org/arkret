@@ -28,7 +28,7 @@
       "external_field_mentions": [
         "account_id",
         "device_id",
-        "push_route_id"
+        "push_route"
       ]
     },
     {
@@ -278,10 +278,6 @@
         "event_id"
       ],
       "materialized_id": true
-    },
-    {
-      "document": "spec/v1/zh/crypto-media/media-and-blob.md",
-      "schema_ref": "blob.schema.json#"
     },
     {
       "document": "spec/v1/zh/crypto-media/device-lifecycle.md",

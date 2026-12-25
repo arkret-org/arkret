@@ -91,12 +91,12 @@ def run(fault=""):
     for name in ("push_registration_handoff_active", "push_registration_handoff_revoked",
                  "push_registration_installation_receipt", "device_route", "push_gateway_submission_outcome"):
         assert "device_id" not in defs[name]["properties"]
-        assert "registration_id" in defs[name]["required"]
+        assert "push_registration_handle" in defs[name]["required"]
         assert defs[name]["additionalProperties"] is False
     receipt = defs["push_registration_installation_receipt"]
-    assert {"request_digest", "registration_id", "push_target_id", "state",
+    assert {"request_digest", "push_registration_handle", "push_target_id", "state",
             "source_station_id", "destination_gateway_id", "proof"} <= set(receipt["required"])
-    assert "supersedes_registration_id" in defs["push_registration_handoff_active"]["properties"]
+    assert "supersedes_push_registration_handle" in defs["push_registration_handoff_active"]["properties"]
     paths = explore(State(), lambda s: edges(s, fault), check)
     assert any(s.revision == 2 and not s.pending and s.failure == fault for s in paths)
     assert any(len(s.network) == 2 and s.network[0] == s.network[1] and

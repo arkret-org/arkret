@@ -52,7 +52,7 @@ SELF_SUBMISSION_RULE = {'coordinate_source': 'frozen_complete_signed_request_eve
                      'grants_pcr_history_or_membership': False,
                      'changes_ordinary_received_floor': False,
                      'missing_or_conflicting_fact': 'existing_unavailable_without_current_query_fallback'}}
-MEMBER_GENESIS_RULE = {'operation_id': 'ak.self.committed_event.resource.get.v1',
+MEMBER_GENESIS_RULE = {'operation': 'ak.self.committed_event.resource.get.v1',
  'carrier': 'authenticated_bound_full_committed_event_view_for_exact_realm_genesis',
  'realm_purposes': ['collaboration', 'direct_conversation'],
  'request_binding': 'same_persistently_bound_own_station_full_authenticated_recipient_and_request_epoch',
@@ -260,13 +260,13 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
     contract = load_json(lint, CONTRACT)
     registry = contract.get("operation_registry") if isinstance(contract, dict) else None
     operations = registry.get("operations") if isinstance(registry, dict) else None
-    operation = _find(operations, "operation_id", OPERATION_ID)
+    operation = _find(operations, "operation", OPERATION_ID)
     if (not operation or operation.get("http") != QUERY_HTTP
             or operation.get("request_schema_ref") != QUERY_SCHEMAS["request"]
             or operation.get("response_schema_ref") != QUERY_SCHEMAS["outcome"]):
         lint.fail(CONTRACT, f"{OPERATION_ID} must bind the signer query request and outcome schemas")
 
-    genesis = _find(operations, "operation_id", MEMBER_GENESIS_RULE["operation_id"])
+    genesis = _find(operations, "operation", MEMBER_GENESIS_RULE["operation"])
     if (not genesis or genesis.get("http") != "GET /_arkret/self/committed-events/{event_id}"
             or genesis.get("response_schema_ref") != QUERY_SCHEMAS["carrier"]):
         lint.fail(CONTRACT, "member Genesis must bind the exact committed-event GET and CommittedEventView")
@@ -280,18 +280,18 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
         lint.fail(CONTRACT, "self submission source must preserve exact binding, immutable authorization and restricted PCR rules")
 
     mappings = load_json(lint, ERROR_MAPPING)
-    error_row = _find(mappings.get("operations") if isinstance(mappings, dict) else None, "operation_id", OPERATION_ID)
+    error_row = _find(mappings.get("operations") if isinstance(mappings, dict) else None, "operation", OPERATION_ID)
     if (not error_row or error_row.get("http_alias") != QUERY_HTTP
             or set(error_row.get("operation_specific", [])) != {"not_found", "payload_too_large", "limit_exceeded"}
             or "schema_violation" not in mappings.get("http_projection", {}).get("json_request_body", [])):
         lint.fail(ERROR_MAPPING, f"{OPERATION_ID} must preserve its HTTP error mapping and JSON schema_violation")
 
     vectors = load_json(lint, VECTORS)
-    vector = _find(vectors.get("vectors") if isinstance(vectors, dict) else None, "vector_id", VECTOR_ID)
+    vector = _find(vectors.get("vectors") if isinstance(vectors, dict) else None, "vector", VECTOR_ID)
     if not isinstance(vector, dict) or vector.get("applies_to_fixtures") != [FIXTURE.name]:
         lint.fail(VECTORS, "historical signer vector must point to its dedicated fixture")
     fixture = load_json(lint, FIXTURE)
-    if not isinstance(fixture, dict) or fixture.get("vector_id") != VECTOR_ID:
+    if not isinstance(fixture, dict) or fixture.get("vector") != VECTOR_ID:
         lint.fail(FIXTURE, "historical signer fixture must bind the registered vector")
     else:
         if fixture.get("schema_refs") != QUERY_SCHEMAS:
@@ -371,7 +371,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     """Schema/registry closure only; this is not a signature/runtime proof."""
     authority = load_json(lint, AUTHORITY_SCHEMA)
     defs = _defs(authority)
-    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at", "endpoint_bundle_id"]
+    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at", "endpoint_bundle_ref"]
     fact = defs.get("account_device_historical_signer_fact", {})
     if fact.get("required") != expected or list(fact.get("properties", {})) != expected or fact.get("additionalProperties") is not False:
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must remain minimal, required and closed in exact field order")
@@ -394,7 +394,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
         lint.fail(CONTRACT, "Account Device sources must be exactly Human and accepted managed Device with independent native provenance")
     if rule.get("managed_device_source") != "accepted_managed_provision_and_exact_pcr_device_authorization_with_original_four_coordinates_revision_and_generation":
         lint.fail(CONTRACT, "managed Device source must retain exact accepted provenance and original coordinates")
-    op = _find(contract.get("operation_registry", {}).get("operations"), "operation_id", "ak.peer.committed_event.read.scan.v1")
+    op = _find(contract.get("operation_registry", {}).get("operations"), "operation", "ak.peer.committed_event.read.scan.v1")
     if not isinstance(op, dict) or op.get("response_schema_ref") != "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body":
         lint.fail(CONTRACT, "peer operation must select its fact-bearing scan response")
     fixture = load_json(lint, FIXTURE).get("foreign_human_historical_signer_delivery", {})
@@ -422,7 +422,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     keys = _defs(load_json(lint, keys_path))
     liveness = keys.get("endpoint_liveness_attestation", {})
     expected_liveness_props = [
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "device_authorize_event_id",
         "attested_at",
         "expires_at",
@@ -431,7 +431,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
         "signature",
     ]
     expected_liveness_required = [
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "device_authorize_event_id",
         "attested_at",
         "expires_at",
@@ -514,8 +514,8 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         alt,ab=verify_origin(transcript['alternate_authentic_origin_attestation'],station)
         check(transcript['alternate_origin_binding']==ab,'alternate_origin_binding_record')
         fact=transcript['fact']
-        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at','endpoint_bundle_id'},'fact_closed')
-        check(core['endpoint_bundle_id']==fact['endpoint_bundle_id'],'origin_bundle_binding')
+        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at','endpoint_bundle_ref'},'fact_closed')
+        check(core['endpoint_bundle_ref']==fact['endpoint_bundle_ref'],'origin_bundle_binding')
         check(fact['event_id']==event['event_id'] and fact['actor']==event['actor_id'],'fact_actual_producer')
         check(fact['verification_method']==proof['verification_method'] and fact['device_id']==proof['verification_method'].split('#')[1],'fact_device_method')
         check(fact['key']['public_key_base64url']==human,'fact_actual_key')

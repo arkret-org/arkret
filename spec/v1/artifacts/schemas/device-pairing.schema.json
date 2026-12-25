@@ -73,8 +73,7 @@
       "description": "Origin of the Account Authority gate surface (gate_account_base_url) this pairing request is bound to. Minted by the staging service; the target proof commits to it so a proof cannot be replayed against another Account Authority."
     },
     "device_pairing_request_id": {
-      "type": "string",
-      "pattern": "^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      "$ref": "./common-ids.schema.json#/$defs/device_pairing_request_id"
     },
     "device_pairing_code": {
       "type": "string",

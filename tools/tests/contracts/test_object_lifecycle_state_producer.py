@@ -123,16 +123,28 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
     # ---- the value is never authored -------------------------------------
 
     def test_the_payload_cannot_name_a_target_state(self) -> None:
-        """`target_state` is gone from the generic lifecycle payload.
+        """`target_state` is gone from the dedicated lifecycle transition payloads.
 
         It survives only where the kind genuinely cannot determine the terminal
         -- an FSM-shaped lifecycle -- and in v1 that is Invite alone. A generic
         archive payload carrying a target state hands the author the axis the
         kind already decides.
         """
-        payload = self.payloads["$defs"]["object_lifecycle_payload"]
-        self.assertNotIn("target_state", payload["properties"])
-        self.assertNotIn("state", payload["properties"])
+        defs = self.payloads["$defs"]
+        checked = [
+            name
+            for name in (
+                "strand_state_transition_payload",
+                "space_state_transition_payload",
+                "object_lifecycle_payload",
+            )
+            if name in defs
+        ]
+        self.assertTrue(checked, "no lifecycle state-transition payload definition found")
+        for name in checked:
+            payload = defs[name]
+            self.assertNotIn("target_state", payload["properties"], name)
+            self.assertNotIn("state", payload["properties"], name)
 
     def test_no_write_lets_a_patch_reach_the_member(self) -> None:
         universal = {

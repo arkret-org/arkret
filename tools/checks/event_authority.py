@@ -76,11 +76,24 @@ def allowed(event, cut, action):
             "applet_id": event.get("applet_id"),
             "executed_by": event.get("executed_by", event["actor_id"]),
             "registration_epoch": cut.get("registration_epoch"),
-            "ghost_external_namespace": p.get("external_ref", {}).get("instance_id"),
+            "ghost_external_namespace": p.get("external_ref", {}).get("external_instance_id"),
         }
         for name, value in constraints.items():
             if name == "allowed_write_fields":
-                if not set(p.get("patch", p)).issubset(value):
+                written = (
+                    p["patch"]
+                    if "patch" in p
+                    else (
+                        p["profile"]
+                        if kind == "ak.realm.profile" and isinstance(p.get("profile"), dict)
+                        else {
+                            k: v
+                            for k, v in p.items()
+                            if k not in ("expected_commit_id", "expected_lifecycle_commit_id")
+                        }
+                    )
+                )
+                if not set(written).issubset(value):
                     break
             elif name == "allowed_space_kinds":
                 if facts[name] not in value:
@@ -94,7 +107,7 @@ def allowed(event, cut, action):
 
 def pair_key(domain, members):
     data = {"trust_domain_id": domain, "participants": sorted(members, key=canonical)}
-    return "sha256:" + hashlib.sha256(b"ak.direct-conversation.pair-key.v1\n" + canonical(data)).hexdigest()
+    return "sha256:" + hashlib.sha256(b"ak.direct_conversation.pair_key.v1\n" + canonical(data)).hexdigest()
 
 
 def verify_link(event, link, committed_at):
@@ -133,7 +146,7 @@ def check_contact(event, row):
             and row["revision"] + 1 == p["revision"] and row["trust_domain"] == p["trust_domain_id"], "contact")
     if "predecessor_event_id" in p:
         require(row["head"] == p["predecessor_event_id"]
-                and row["round_id"] == p["initial_contact_round_id"] == p["contact_round_id"], "contact head")
+                and row["round_id"] == p["initial_contact_round_digest"] == p["contact_round_digest"], "contact head")
     if "request_event_id" in p:
         require(row["request"] == p["request_event_id"] and row["receipt"] == p["request_acceptance_receipt_digest"],
                 "request receipt")
@@ -142,7 +155,7 @@ def check_contact(event, row):
             body = dict(kind="normal", sorted_pair_member_ids=sorted(peers, key=canonical),
                         request_event_id=row["request"], request_acceptance_receipt_digest=row["receipt"])
             digest = hashlib.sha256(b"ak.contact.round.v1\n" + canonical(body)).hexdigest()
-            require("sha256:" + digest == p["contact_round_id"], "round digest")
+            require("sha256:" + digest == p["contact_round_digest"], "round digest")
 
 
 @cache
@@ -258,7 +271,14 @@ def check_context(event, cut):
     if kind == "ak.call.create":
         require(not cut["open_call"] and p["initial_state"] == "ringing", "call creation")
     if kind == "ak.realm.tombstone":
-        require(not cut["tombstoned"] and p["successor_realm_id"] != event["scope_ref"]["realm_id"], "successor")
+        require(
+            not cut["tombstoned"]
+            and p["successor_realm_id"] != event["scope_ref"]["realm_id"]
+            and p["expected_lifecycle_commit_id"] == cut["commit_id"],
+            "successor or lifecycle precondition",
+        )
+    if "commit_id" in cut and "expected_commit_id" in p:
+        require(p["expected_commit_id"] == cut["commit_id"], "commit precondition")
     if kind in ("ak.strand.move", "ak.strand.reorder"):
         require(p.get("space_id", p.get("target_space_id")) in cut["board_lists"], "board list")
 
@@ -351,9 +371,9 @@ def check_domain(event, cut):
     if kind in ("ak.space.create", "ak.strand.create"):
         require(p["object"]["realm_id"] == realm and p["object"]["created_by"] == actor, "object creator")
     if kind in ("ak.strand.archive", "ak.strand.restore", "ak.space.archive", "ak.space.restore"):
-        require(cut["archived"] == kind.endswith(".restore"), "archive lifecycle")
+        require(cut["archived"] == kind.endswith(".restore") and p["expected_commit_id"] == cut["commit_id"], "archive lifecycle")
         if kind.startswith("ak.strand."):
-            require(p["target_ref"].startswith("ak:strand:"), "strand target")
+            require(p["strand_id"].startswith("ak:strand:"), "strand target")
     if kind == "ak.space.parent":
         require(p["expected_parent_space_id"] == cut["parent"] and p["parent_space_id"] == cut["ancestors"][0]
                 and p["space_id"] not in cut["ancestors"], "parent predecessor or cycle")

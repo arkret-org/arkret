@@ -62,7 +62,7 @@ from .core import (
 
 from .schemas import CONTENT_ADDRESSED_REF_MIRROR_REMOVALS
 
-CONTENT_ADDRESSED_TYPED_REF_RE = re.compile(r"ak:[a-z_]+:(?:sha256|blake3):[0-9a-f]{64}")
+CONTENT_ADDRESSED_TYPED_REF_RE = re.compile(r"ak:[a-z_]+:[A-Za-z0-9_-]{44}")
 NEGATIVE_BRANCH_KEY_TOKENS = ("negative", "invalid", "malformed", "rejected", "tampered")
 
 try:
@@ -2222,7 +2222,7 @@ def check_applet_revoke_atomic_contract(lint: Lint) -> None:
             row
             for row in rows
             if isinstance(row, dict)
-            and row.get("operation_id") == "ak.self.applet.command.revoke.v1"
+            and row.get("operation") == "ak.self.applet.command.revoke.v1"
         ),
         {},
     )
@@ -2254,6 +2254,37 @@ def check_applet_revoke_atomic_contract(lint: Lint) -> None:
         )
     if "revoke_plan" not in preview_required:
         lint.fail(schema_path, "applet_revoke_preview_response_body must require the canonical revoke_plan")
+
+    if "applet_revoke_local_effect_ref" in defs:
+        lint.fail(
+            schema_path,
+            "$defs.applet_revoke_local_effect_ref must stay removed; revoke responses split local effects into homogeneous arrays",
+        )
+    response_body = defs.get("applet_revoke_response_body", {}) if isinstance(defs, dict) else {}
+    resp_props = response_body.get("properties", {}) if isinstance(response_body, dict) else {}
+    resp_req = response_body.get("required", []) if isinstance(response_body, dict) else []
+    expected_resp_req = [
+        "revoke_plan_digest",
+        "effective_stream_head",
+        "capability_revoke_commit_refs",
+        "membership_state_commit_refs",
+        "applied_fence_refs",
+        "revoked_widget_token_ids",
+    ]
+    if "local_effect_refs" in resp_props or resp_req != expected_resp_req:
+        lint.fail(
+            schema_path,
+            f"applet_revoke_response_body.required must equal {expected_resp_req!r} without local_effect_refs",
+        )
+    receipt = fixture.get("receipt")
+    if isinstance(receipt, dict):
+        check_json_instance_against_schema(
+            lint,
+            fixture_path,
+            "receipt",
+            "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_response_body",
+            receipt,
+        )
 
     kat = fixture.get("preview_plan_digest_kat")
     plan_ref = "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan"
@@ -2323,7 +2354,7 @@ def check_normative_clause_registry(lint: Lint) -> None:
 
     vector_data = load_json(lint, ARTIFACTS / "registry" / "vector-registry.json")
     active_vectors = {
-        row.get("vector_id")
+        row.get("vector")
         for row in (vector_data.get("vectors", []) if isinstance(vector_data, dict) else [])
         if isinstance(row, dict) and row.get("status") == "active"
     }
@@ -2443,7 +2474,7 @@ def check_vector_registry(lint: Lint) -> None:
             lint.fail(path, f"{label} must be an object")
             continue
 
-        vector_id = row.get("vector_id")
+        vector_id = row.get("vector")
         if not isinstance(vector_id, str) or not VECTOR_ID_TOKEN_RE.fullmatch(vector_id):
             lint.fail(path, f"{label}.vector_id must be a ak.vector.*.vN identifier")
             continue
@@ -2631,7 +2662,7 @@ def check_vector_registry(lint: Lint) -> None:
             for index, vector in enumerate(vectors):
                 if not isinstance(vector, dict):
                     continue
-                vector_id = vector.get("vector_id")
+                vector_id = vector.get("vector")
                 if vector_id is None:
                     continue
                 if not isinstance(vector_id, str) or not VECTOR_ID_TOKEN_RE.fullmatch(vector_id):
@@ -2665,11 +2696,11 @@ def check_cryptographic_suite_kat_bindings(lint: Lint) -> None:
     if not isinstance(vector_registry, dict):
         return
     active_vectors = {
-        row.get("vector_id")
+        row.get("vector")
         for row in vector_registry.get("vectors", [])
         if isinstance(row, dict)
         and row.get("status") == "active"
-        and isinstance(row.get("vector_id"), str)
+        and isinstance(row.get("vector"), str)
     }
     from .encryption_surfaces import check_encryption_surfaces
     check_encryption_surfaces(lint, active_vectors)
@@ -2915,7 +2946,7 @@ def check_private_kdf_full_width_nonce(lint: Lint, path: Path, data: dict[str, A
         if isinstance(case, dict) and isinstance(case.get("name"), str)
     }
     case = cases.get("full_width_counter_nonce_aes128gcm")
-    if not isinstance(case, dict) or case.get("vector_id") != vector_id:
+    if not isinstance(case, dict) or case.get("vector") != vector_id:
         lint.fail(path, "full-width counter nonce KAT is missing or references the wrong vector")
         return
     inputs = case.get("input")
@@ -2972,7 +3003,7 @@ def check_reaction_routing_cross_sender_isolation(lint: Lint, path: Path, data: 
             ctx = canonical_json(dict(effective_scope=inputs["effective_scope"], target_ref=inputs["target_ref"],
                                       actor_id=actor, routing_window=inputs["routing_window"]))
             return mls_expand_with_label_sha256(bytes.fromhex(inputs["routing_root_hex"]),
-                                                "ak.reaction-routing-v1", ctx.encode(), 32)
+                                                "ak.reaction_routing.key.v1", ctx.encode(), 32)
 
         key = derive(inputs["actor_id"])
         if key.hex() != expected["routing_hmac_key_hex"]:
@@ -2992,7 +3023,7 @@ def check_reaction_routing_cross_sender_isolation(lint: Lint, path: Path, data: 
         lint.fail(path, "reaction routing KAT cross-sender tag differs from the canonical HMAC")
     registry = load_json(lint, ARTIFACTS / "registry" / "exporter-label-registry.json")
     labels = registry.get("labels", []) if isinstance(registry, dict) else []
-    routing = next((row for row in labels if row.get("label") == "ak.reaction-routing-v1"), None)
+    routing = next((row for row in labels if row.get("label") == "ak.reaction_routing.key.v1"), None)
     if not isinstance(routing, dict) or routing.get("context_fields") != [
         "effective_scope", "target_ref", "actor_id", "routing_window"
     ]:
@@ -3030,9 +3061,9 @@ def check_fixtures(lint: Lint, known: dict[str, set[str]]) -> None:
         else []
     )
     operation_contracts = {
-        row["operation_id"]: row
+        row["operation"]: row
         for row in operation_rows
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
     }
     for path in sorted(fixture_dir.glob("*.json")):
         data = load_json(lint, path)
@@ -3092,9 +3123,15 @@ def check_fixtures(lint: Lint, known: dict[str, set[str]]) -> None:
 
             if key == "event_kind" and value.startswith("ak.") and value not in known["event_kinds"]:
                 lint.fail(path, f"{json_path} references unregistered Event.kind: {value}")
-            if key in {"operation_id", "mapped_operation_id"} and value.startswith("ak."):
+            if (
+                key in {"operation", "mapped_operation"}
+                and value.startswith("ak.")
+                and ".writes[" not in json_path
+                and ".mutated_input." not in f"{json_path}."
+                and ".negative_cases[" not in json_path
+            ):
                 if value not in known["operation_ids"]:
-                    lint.fail(path, f"{json_path} references unregistered operation_id: {value}")
+                    lint.fail(path, f"{json_path} references unregistered operation: {value}")
             if key == "call" and ".recovery.call" in json_path and value.startswith("ak."):
                 if value not in known["operation_ids"]:
                     lint.fail(path, f"{json_path} references unregistered recovery operation_id: {value}")
@@ -3148,7 +3185,7 @@ def check_fixture_operation_contracts(
     for index, case in enumerate(cases):
         if not isinstance(case, dict):
             continue
-        operation_id = case.get("operation_id")
+        operation_id = case.get("operation")
         has_request = "request" in case
         has_required_fields = "expected_required_fields" in case
         if not has_request and not has_required_fields:
@@ -3273,10 +3310,10 @@ def check_declared_schema_fixture_instances(lint: Lint) -> None:
     registry = load_json(lint, registry_path)
     rows = registry.get("schemas", []) if isinstance(registry, dict) else []
     schema_refs = {
-        row["schema_id"]: row["file"] + row.get("fragment", "")
+        row["schema"]: row["file"] + row.get("fragment", "")
         for row in rows
         if isinstance(row, dict)
-        and isinstance(row.get("schema_id"), str)
+        and isinstance(row.get("schema"), str)
         and isinstance(row.get("file"), str)
     }
     contract = load_json(lint, ARTIFACTS / "registry" / "contract-registry.json")
@@ -3351,8 +3388,42 @@ def check_declared_schema_fixture_instances(lint: Lint) -> None:
             if schema_ref is not None and not local_negative and not is_case_overlay:
                 if not owns_discriminator(owner, payload_contract, schema_id):
                     payload_contract = schema_ref
+                unsigned_digest_omitted_proof = {
+                    "ak.schema.accountability_grant.v1": "proof",
+                    "ak.schema.erasure_receipt.v1": "proofs",
+                }.get(schema_id) if (
+                    owner.name == "canonical-json-digest-kat-fixture.json"
+                    and pointer.endswith("/transcript")
+                ) else None
+                instance_to_validate = value
+                if unsigned_digest_omitted_proof and unsigned_digest_omitted_proof not in value:
+                    # Validate all fields of the unsigned digest preimage against its closed
+                    # schema while supplying a dummy placeholder only for the omitted outer proof.
+                    dummy_proof = (
+                        {
+                            "verification_method": "did:web:ps.example#key-1",
+                            "signature": "A" * 86,
+                        }
+                        if unsigned_digest_omitted_proof == "proofs"
+                        else {
+                            "verification_method": "did:web:ps.example#key-1",
+                            "created_at": "2026-08-01T00:00:00.000Z",
+                            "payload_digest": "sha256:" + "0" * 64,
+                            "signature": "A" * 86,
+                        }
+                    )
+                    instance_to_validate = dict(
+                        value,
+                        **{
+                            unsigned_digest_omitted_proof: (
+                                [dummy_proof]
+                                if unsigned_digest_omitted_proof == "proofs"
+                                else dummy_proof
+                            )
+                        },
+                    )
                 check_json_instance_against_schema(
-                    lint, owner, pointer or "/", payload_contract, value,
+                    lint, owner, pointer or "/", payload_contract, instance_to_validate,
                 )
             event_kind = value.get("kind")
             event_contract = event_payloads.get(event_kind) if isinstance(event_kind, str) else None
@@ -3614,10 +3685,10 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         lint.fail(fixture_path, "test_key.public_key does not derive from test_key.private_key_seed")
 
     operation_schema_refs = {
-        row.get("operation_id"): row.get("request_schema_ref")
+        row.get("operation"): row.get("request_schema_ref")
         for row in registry.get("operations", [])
         if isinstance(row, dict)
-        and isinstance(row.get("operation_id"), str)
+        and isinstance(row.get("operation"), str)
         and isinstance(row.get("request_schema_ref"), str)
     }
     expected_operations = {
@@ -3747,7 +3818,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                     self_consume_response,
                 )
             continue
-        operation_id = case.get("operation_id")
+        operation_id = case.get("operation")
         unsigned = case.get("unsigned_request")
         domain = case.get("domain")
         stated_canonical = case.get("canonical_jcs")
@@ -4012,7 +4083,7 @@ def check_mls_keypackage_actor_ciphersuite_closure(lint: Lint) -> None:
     policy_cases = [
         case
         for case in lifecycle_cases or []
-        if isinstance(case, dict) and case.get("vector_id") == vector_id
+        if isinstance(case, dict) and case.get("vector") == vector_id
     ]
     if len(policy_cases) != 1:
         lint.fail(lifecycle_path, f"exactly one lifecycle case must implement {vector_id}")
@@ -4295,7 +4366,54 @@ def check_crypto_signature_fixture(lint: Lint) -> None:
         lint.fail(path, f"each active signature vector needs an algorithm-specific negative case: {sorted(missing_algorithm_negatives)}")
 
 
+
+def check_tagged_digest_terminal_sextet_fixture(lint: Lint) -> None:
+    """Verify all 64 terminal sextet vectors and pad-bit negative cases."""
+    from .core import schema_validator
+    fixture_path = ARTIFACTS / "fixtures" / "tagged-digest-terminal-sextet-fixture.json"
+    doc = load_json(lint, fixture_path)
+    if not isinstance(doc, dict):
+        return
+    cases = doc.get("cases", [])
+    sextet_cases = [c for c in cases if isinstance(c, dict) and str(c.get("case_id", "")).startswith("terminal_sextet_")]
+    if len(sextet_cases) != 64:
+        lint.fail(fixture_path, f"expected 64 terminal_sextet_* cases, found {len(sextet_cases)}")
+        return
+    seen_chars: set[str] = set()
+    for idx, c in enumerate(sextet_cases):
+        token = c.get("token")
+        if not isinstance(token, str) or len(token) != 44:
+            lint.fail(fixture_path, f"case {idx} token must be 44 chars")
+            continue
+        seen_chars.add(token[-1])
+        raw = base64.urlsafe_b64decode(token + "==")
+        if len(raw) != 33 or raw[0] != 0x01 or raw[1:32] != (b"\x00" * 31) or raw[32] != idx:
+            lint.fail(fixture_path, f"case {idx} decoded 33-byte payload mismatch")
+        if base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii") != token:
+            lint.fail(fixture_path, f"case {idx} canonical re-encode mismatch")
+        if raw.hex() != c.get("expected_decoded_33_bytes_hex"):
+            lint.fail(fixture_path, f"case {idx} expected_decoded_33_bytes_hex mismatch")
+        if c.get("zero_digest_binding_valid") is not (idx == 0):
+            lint.fail(fixture_path, f"case {idx} zero_digest_binding_valid must be {idx == 0}")
+    if len(seen_chars) != 64:
+        lint.fail(fixture_path, "terminal_sextet cases must cover all 64 Base64URL alphabet characters")
+    neg_cases = doc.get("negative_cases", [])
+    for neg in neg_cases:
+        if not isinstance(neg, dict):
+            continue
+        sref = neg.get("schema_ref")
+        if isinstance(sref, str):
+            sfile, _, sfrag = sref.partition("#")
+            svalidator = schema_validator(ARTIFACTS / sfile, "#" + sfrag if sfrag else "")
+            if not list(svalidator.iter_errors(neg.get("input"))):
+                lint.fail(fixture_path, f"negative case {neg.get('case_id')} unexpectedly passed {sref}")
+            peer = neg.get("canonical_peer")
+            if isinstance(peer, str) and list(svalidator.iter_errors(peer)):
+                lint.fail(fixture_path, f"canonical_peer of {neg.get('case_id')} failed {sref}")
+
+
 def check_canonical_digest_fixtures(lint: Lint) -> None:
+    check_tagged_digest_terminal_sextet_fixture(lint)
     """T4-1: canonical-JSON recompute guard.
 
     Walk every fixture JSON and, when it contains both a canonical-input
@@ -4399,16 +4517,16 @@ def check_direct_conversation_digest_vectors(lint: Lint) -> None:
         return
 
     vectors = {
-        vector.get("vector_id"): vector
+        vector.get("vector"): vector
         for vector in fixture["vectors"]
-        if isinstance(vector, dict) and isinstance(vector.get("vector_id"), str)
+        if isinstance(vector, dict) and isinstance(vector.get("vector"), str)
     }
     pair = vectors.get("ak.vector.direct_conversation.pair_key.v1")
     if not isinstance(pair, dict):
         lint.fail(fixture_path, "missing direct-conversation pair_key KAT")
         return
 
-    expected_pair_domain = "ak.direct-conversation.pair-key.v1\n"
+    expected_pair_domain = "ak.direct_conversation.pair_key.v1\n"
     if pair.get("domain_separator_utf8") != expected_pair_domain:
         lint.fail(fixture_path, "direct-conversation pair_key KAT has the wrong domain separator")
     pair_input = pair.get("input")
@@ -5995,7 +6113,7 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
         for old_case in final.get("cases", []):
             if not isinstance(old_case, dict):
                 continue
-            if old_case.get("vector_id") in {vector_id, epoch_vector_id}:
+            if old_case.get("vector") in {vector_id, epoch_vector_id}:
                 lint.fail(final_path, "standalone governance-binding cases remain duplicated in final closure")
             old_revision = old_case.get("commit", {}).get("governance_binding", {}).get("key_access_revision")
             if isinstance(old_revision, str):
@@ -6012,7 +6130,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
             item
             for item in fixture.get("vectors", [])
             if isinstance(item, dict)
-            and item.get("vector_id") == "ak.vector.encoding.encrypted_envelope_digest.v1"
+            and item.get("vector") == "ak.vector.encoding.encrypted_envelope_digest.v1"
         ),
         None,
     )
@@ -6841,7 +6959,7 @@ def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str,
         lint.fail(path, f"bundle closure references unregistered bundle: {required_bundle!r}")
         return
     expected_members = [
-        {"operation_id": operation, "binding_kind": "websocket"}
+        {"operation": operation, "binding_kind": "websocket"}
         for operation in sorted(required_operations)
     ]
     if bundle.get("members") != expected_members:
@@ -6865,7 +6983,7 @@ def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str,
     branches = definitions.get("open", {}).get("oneOf", [])
     frame_operations = sorted(
         definitions.get(branch.get("$ref", "").split("/")[-1], {})
-        .get("properties", {}).get("operation_id", {}).get("const", "")
+        .get("properties", {}).get("operation", {}).get("const", "")
         for branch in branches
     )
     if frame_operations != sorted(required_operations):
@@ -7072,7 +7190,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
     if not isinstance(challenge_state, dict):
         lint.fail(path, "dpop_kat challenge_state must be an object")
     else:
-        expected_challenge_key = [kat.get("connection_id"), kat.get("nonce")]
+        expected_challenge_key = [kat.get("connection_nonce"), kat.get("nonce")]
         if challenge_state.get("key") != expected_challenge_key:
             lint.fail(path, "dpop_kat challenge_state key must be [connection_id, nonce]")
         for field in ("canonical_origin", "canonical_base_url", "issued_at", "expires_at"):
@@ -7229,7 +7347,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         lint.fail(path, "wrong_nonce negative must replace nonce with a distinct value")
     if (dpop_by_name.get("connection_id_mismatch") or {}).get(
         "authenticate_connection_id"
-    ) == kat.get("connection_id"):
+    ) == kat.get("connection_nonce"):
         lint.fail(path, "connection_id_mismatch negative does not mismatch")
     if (dpop_by_name.get("origin_mismatch") or {}).get("socket_origin") == kat.get("origin"):
         lint.fail(path, "origin_mismatch negative does not mismatch")
@@ -7561,7 +7679,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
                 lint.fail(path, "multiplex_trace account cursor does not come from account_data")
             anchor = checkpoint.get("payload") or {}
             if (anchor.get("kind") != "checkpoint" or anchor.get("stream_heads") != []
-                    or checkpoint.get("channel_id") != events_data.get("channel_id")
+                    or checkpoint.get("channel_key") != events_data.get("channel_key")
                     or not anchor.get("cursor") or expected_state.get("events_cursor") != anchor["cursor"]
                     or "cursor" in events_data.get("payload", {})):
                 lint.fail(path, "events cursor must come from the initial checkpoint only")

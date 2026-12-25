@@ -38,8 +38,8 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         self.assertEqual(set(runtime["required"]), set(fields))
         self.assertEqual(fields["current_key_authorization"]["$ref"],
                          defs["agent_issuer_view"]["properties"]["current_key_authorization"]["$ref"])
-        self.assertEqual(fields["endpoint_bundle_id"]["$ref"],
-                         "./common-ids.schema.json#/$defs/endpoint_bundle_id")
+        self.assertEqual(fields["endpoint_bundle_ref"]["$ref"],
+                         "./common-ids.schema.json#/$defs/endpoint_bundle_ref")
         bundles = fields["endpoint_auth_bundles"]
         self.assertEqual(bundles["$ref"], "./endpoint-auth-bundle.schema.json#/$defs/dictionary")
         self.assertEqual(bundles["maxItems"], 1)

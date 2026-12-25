@@ -60,7 +60,7 @@
       "type": "object",
       "required": [
         "item_kind",
-        "secret_id",
+        "secret_key",
         "secret_base64url"
       ],
       "properties": {
@@ -74,7 +74,7 @@
             "private_account_state"
           ]
         },
-        "secret_id": {
+        "secret_key": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_.-]+$",
           "maxLength": 256
@@ -108,8 +108,7 @@
           "then": {
             "properties": {
               "secret_base64url": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{43}$",
+                "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
                 "x-arkret-member-role": "binary_encoding"
               }
             },

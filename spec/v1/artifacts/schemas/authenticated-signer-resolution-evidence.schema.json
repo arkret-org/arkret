@@ -15,9 +15,10 @@
     }
   ],
   "$defs": {
-    "signer_evidence_id": {
+    "signer_evidence_ref": {
       "type": "string",
-      "pattern": "^ak:signer_evidence:sha256:[0-9a-f]{64}$"
+      "pattern": "^ak:signer_evidence:[A-Za-z0-9_-]{44}$",
+      "description": "Content-addressed reference to canonical authenticated signer-resolution evidence (33-octet fixed 0x01 SHA-256 suite-tagged digest in 44-character unpadded Base64URL)."
     },
     "public_key_jwk": {
       "type": "object",

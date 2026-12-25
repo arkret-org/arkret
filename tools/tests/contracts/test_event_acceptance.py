@@ -348,7 +348,7 @@ class EventAcceptance(unittest.TestCase):
         self.assertFalse(valid("current-state", "current_agent_action_request_decision", dict(current, value=approved)))
         self.assertTrue(valid("current-state", "current_agent_action_request_decision",
                               dict(current, value=approved, revision={"commit_id": commit_id, "stream_position": 1})))
-        lookup = {"agent_id": event["actor_id"]["account_id"]["principal_id"], "request_id": "pending"}
+        lookup = {"agent_id": event["actor_id"]["account_id"]["principal_id"], "request_id": "ak:request:01904100-0000-7000-8000-000000000001"}
         self.assertTrue(valid("agent-operations", "self_agent_action_request_settle_request_body", lookup))
         self.assertFalse(valid("agent-operations", "peer_agent_action_request_settle_request_body", lookup))
 
@@ -468,7 +468,7 @@ class EventAcceptance(unittest.TestCase):
                              request["sorted_pair_member_ids"][0]["account_id"])
             for field in ("request_event_id", "request_acceptance_receipt_digest"):
                 self.assertEqual(event["payload"][field], request[field])
-        self.assertEqual(events["ak.contact.accepted"]["payload"]["contact_round_id"],
+        self.assertEqual(events["ak.contact.accepted"]["payload"]["contact_round_digest"],
                          normal["expected_contact_round_id"])
 
     def observe(self, row):

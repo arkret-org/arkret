@@ -46,7 +46,7 @@
   ],
   "$defs": {
     "blob_ref": {
-      "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -164,7 +164,7 @@
     "contact_round_evidence_bundle": {
       "type": "object",
       "required": [
-        "contact_round_id",
+        "contact_round_digest",
         "contact_round",
         "request_receipts",
         "normal_response_receipt",
@@ -175,7 +175,7 @@
         "current_operations"
       ],
       "properties": {
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round": {
@@ -261,10 +261,10 @@
         "peer": {
           "$ref": "#/$defs/contact_peer"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issuer_id": {
@@ -416,10 +416,10 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issuer": {
@@ -665,12 +665,12 @@
     "contact_next_prepare_input": {
       "type": "object",
       "required": [
-        "contact_round_id",
+        "contact_round_digest",
         "revision",
         "predecessor_event_id"
       ],
       "properties": {
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -931,10 +931,10 @@
       "type": "object",
       "required": [
         "trust_domain_id",
-        "initial_contact_round_id",
+        "initial_contact_round_digest",
         "schema",
         "peer",
-        "contact_round_id",
+        "contact_round_digest",
         "revision",
         "predecessor_event_id",
         "granted_to_peer_scopes"
@@ -943,7 +943,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "schema": {
@@ -952,7 +952,7 @@
         "peer": {
           "$ref": "#/$defs/contact_peer"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -1117,7 +1117,7 @@
       "required": [
         "trust_domain_id",
         "revision",
-        "contact_round_id",
+        "contact_round_digest",
         "request_receipt",
         "response_event_id",
         "producer_signer",
@@ -1129,7 +1129,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -1140,7 +1140,7 @@
         "predecessor_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "request_receipt": {
@@ -1224,7 +1224,7 @@
         },
         "control_material_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "H('ak.peer-contact.control-result.v1',{request_digest,state_kind,current_proof?,material?}) over the exact closed successful result."
+          "description": "H('ak.peer_contact.control_result.v1',{request_digest,state_kind,current_proof?,material?}) over the exact closed successful result."
         },
         "recipient_id": {
           "$ref": "#/$defs/did_core_id"
@@ -1533,6 +1533,62 @@
               "$ref": "#/$defs/contact_current_material"
             }
           },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "accepted"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "control_receipt": {
+                    "properties": {
+                      "outcome": {
+                        "const": "accepted",
+                        "x-arkret-outcome-scope": "peer_contact_admission_attempt"
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "duplicate"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "control_receipt": {
+                    "properties": {
+                      "outcome": {
+                        "const": "duplicate",
+                        "x-arkret-outcome-scope": "peer_contact_admission_attempt"
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
           "additionalProperties": false
         },
         {
@@ -2263,7 +2319,7 @@
             "trust_domain_id": {
               "$ref": "./common-ids.schema.json#/$defs/trust_domain"
             },
-            "initial_contact_round_id": {
+            "initial_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "known_revision": {
@@ -2307,7 +2363,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2407,7 +2463,7 @@
         "peer": {
           "$ref": "#/$defs/contact_peer"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2489,10 +2545,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-          "minLength": 43,
-          "maxLength": 43,
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of the exact Ed25519 raw32 key independently verified by the source for this confirmed Contact Event.",
           "x-arkret-member-role": "binary_encoding"
         }
@@ -2512,10 +2565,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-          "minLength": 43,
-          "maxLength": 43,
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical unpadded base64url of the exact Ed25519 raw32 key independently verified by the source for this confirmed Contact Event.",
           "x-arkret-member-role": "binary_encoding"
         },
@@ -2547,13 +2597,13 @@
     "contact_round_basis": {
       "type": "object",
       "required": [
-        "contact_round_id",
+        "contact_round_digest",
         "contact_round",
         "request_receipts",
         "normal_response_receipt"
       ],
       "properties": {
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "contact_round": {
@@ -2797,11 +2847,11 @@
     "contact_round_closure": {
       "type": "object",
       "required": [
-        "contact_round_id",
+        "contact_round_digest",
         "operation"
       ],
       "properties": {
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "operation": {
@@ -3012,10 +3062,10 @@
             "head_event_id": {
               "$ref": "#/$defs/event_id"
             },
-            "first_round_id": {
+            "first_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
-            "current_round_id": {
+            "current_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
@@ -3034,7 +3084,7 @@
             "acceptance_receipt_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
-            "peer_round_id": {
+            "peer_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
@@ -3043,16 +3093,16 @@
         "active_relationship": {
           "type": "object",
           "required": [
-            "first_round_id",
-            "current_round_id",
+            "first_contact_round_digest",
+            "current_contact_round_digest",
             "granted_to_peer_scopes",
             "granted_by_peer_scopes"
           ],
           "properties": {
-            "first_round_id": {
+            "first_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
-            "current_round_id": {
+            "current_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "granted_to_peer_scopes": {
@@ -3079,7 +3129,7 @@
             "closed_event_id": {
               "$ref": "#/$defs/event_id"
             },
-            "first_round_id": {
+            "first_contact_round_digest": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },

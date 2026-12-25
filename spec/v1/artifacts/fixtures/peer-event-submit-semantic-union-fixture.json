@@ -2170,7 +2170,7 @@
     {
       "case_id": "authority_forward_producer_device_evidence",
       "name": "authority_forward_producer_device_evidence",
-      "vector_id": "ak.vector.federation.authority_forward_producer_device_evidence.v1",
+      "vector": "ak.vector.federation.authority_forward_producer_device_evidence.v1",
       "producer_resolution": "single_rule_for_every_event_kind",
       "signer_selector": "executed_by_when_present_else_actor_id; mls_submission uses its commit_event",
       "evidence_member": "producer_device_evidence",
@@ -2618,7 +2618,7 @@
     {
       "case_id": "non_governance_receiver_trusts_governance_commit",
       "name": "non_governance_receiver_trusts_governance_commit",
-      "vector_id": "ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1",
+      "vector": "ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1",
       "receivers": [
         "committed_replication_member_station",
         "invite_delivery_receiver"

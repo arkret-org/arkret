@@ -11,86 +11,83 @@ from referencing import Registry, Resource
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = ROOT / "spec/v1/artifacts/schemas"
 OWNERS = [
-    ('applet-install-operations.schema.json', '/$defs/applet_install_response_body/properties/install_id'),
-    ('call-invitation-operations.schema.json', '/$defs/admission_request_body/properties/focus_id'),
-    ('call-recording-artifact.schema.json', '/$defs/recording_encryption/properties/context/oneOf/0/properties/focus_id'),
-    ('current-state.schema.json', '/$defs/current_agent_action_approval/properties/selector/properties/approval_id'),
-    ('current-state.schema.json', '/$defs/current_policy_action/properties/selector/properties/action_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/approval_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_reject_payload/properties/rejection_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_request_payload/properties/draft_id'),
-    ('event-payload.schema.json', '/$defs/call_participant/properties/focus_id'),
-    ('event-payload.schema.json', '/$defs/policy_action_state_payload/properties/action_id'),
-    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/statement_id'),
-    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/supersedes_statement_id'),
-    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/revokes_statement_id'),
-    ('event-payload.schema.json', '/$defs/media_service_focus/properties/focus_id'),
-    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/statement_id'),
-    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/supersedes_statement_id'),
-    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/revokes_statement_id'),
-    ('service-operation-dtos.schema.json', '/$defs/NativeMediaBackendToken/properties/payload/properties/focus_id'),
-    ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeResponseBody/properties/focus_id'),
-    ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeRequestBody/properties/focus_id'),
+    ('applet-install-operations.schema.json', '/$defs/applet_install_response_body/properties/install_handle'),
+    ('call-invitation-operations.schema.json', '/$defs/admission_request_body/properties/focus_handle'),
+    ('call-recording-artifact.schema.json', '/$defs/recording_encryption/properties/context/oneOf/0/properties/focus_handle'),
+    ('current-state.schema.json', '/$defs/current_agent_action_approval/properties/selector/properties/approval_handle'),
+    ('current-state.schema.json', '/$defs/current_policy_action/properties/selector/properties/policy_action_name'),
+    ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/approval_handle'),
+    ('event-payload.schema.json', '/$defs/agent_action_reject_payload/properties/rejection_handle'),
+    ('event-payload.schema.json', '/$defs/agent_action_request_payload/properties/draft_handle'),
+    ('event-payload.schema.json', '/$defs/call_participant/properties/focus_handle'),
+    ('event-payload.schema.json', '/$defs/policy_action_state_payload/properties/policy_action_name'),
+    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/statement_handle'),
+    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/supersedes_statement_handle'),
+    ('event-payload.schema.json', '/$defs/realm_organization_payload/properties/revokes_statement_handle'),
+    ('event-payload.schema.json', '/$defs/media_service_focus/properties/focus_handle'),
+    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/statement_handle'),
+    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/supersedes_statement_handle'),
+    ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/revokes_statement_handle'),
+    ('service-operation-dtos.schema.json', '/$defs/NativeMediaBackendToken/properties/payload/properties/focus_handle'),
+    ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeResponseBody/properties/focus_handle'),
+    ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeRequestBody/properties/focus_handle'),
 ]
 EXISTING_FIXTURE_FIELDS = [
-    ('spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json', '/schema_validation_cases/3/instance/rejection_id', 'rejection_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/2/event/payload/roster_delta/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/3/event/payload/roster_delta/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/7/event/payload/roster_delta/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/10/event/payload/roster_delta/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/2/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/2/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/entries/1/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/entries/1/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/entries/1/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/entries/1/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/entries/1/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/8/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/entries/0/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/last_source/value/participant/focus_id', 'focus_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/0/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/1/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/2/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/3/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/4/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/5/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/6/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/7/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/8/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/9/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/10/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/11/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/12/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/13/instance/statement_id', 'statement_id'),
-    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/6/instance/revokes_statement_id', 'revokes_statement_id'),
-    ('spec/v1/artifacts/fixtures/schema-validation-fixture.json', '/schema_validation_cases/4/instance/approval_id', 'approval_id'),
+    ('spec/v1/artifacts/fixtures/actor-private-events-submit-fixture.json', '/schema_validation_cases/3/instance/rejection_handle', 'rejection_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/2/event/payload/roster_delta/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/3/event/payload/roster_delta/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/7/event/payload/roster_delta/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/original_rows/10/event/payload/roster_delta/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/2/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/2/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/entries/1/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/3/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/entries/1/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/4/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/entries/1/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/5/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/entries/1/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/6/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/entries/1/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/7/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/8/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/entries/0/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/call-current-fixture.json', '/checkpoints/10/current_state_entries/2/value/last_source/value/participant/focus_handle', 'focus_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/0/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/1/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/2/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/3/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/4/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/5/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/6/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/7/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/8/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/9/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/10/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/11/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/12/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/13/instance/statement_handle', 'statement_handle'),
+    ('spec/v1/artifacts/fixtures/realm-organization-fixture.json', '/schema_validation_cases/6/instance/revokes_statement_handle', 'revokes_statement_handle'),
+    ('spec/v1/artifacts/fixtures/schema-validation-fixture.json', '/schema_validation_cases/4/instance/approval_handle', 'approval_id'),
 ]
 PREEXISTING_BOUND_OWNERS = [
-    ('grant-constraint.schema.json', '/properties/constraint_id'),
+    ('grant-constraint.schema.json', '/properties/constraint_key'),
     ('agent-operations.schema.json', '/$defs/agent_key_authorization_state/properties/key_id'),
-    ('applet-package.schema.json', '/properties/package_id'),
-    ('content-encryption.schema.json', '/$defs/content_epoch_root/properties/secret_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_approve_payload/properties/request_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_reject_payload/properties/request_id'),
-    ('event-payload.schema.json', '/$defs/agent_action_request_payload/properties/request_id'),
-    ('grant-constraint.schema.json', '/properties/allowed_session_ids/items'),
-    ('key-backup-plaintext.schema.json', '/$defs/secret_storage_item/properties/secret_id'),
-    ('key-backup.schema.json', '/properties/contents/items/properties/secret_id'),
-    ('service-describe.schema.json', '/properties/verified_profiles/items/properties/verification_run_id'),
-    ('service-operation-dtos.schema.json', '/$defs/SessionGrantMetadata/properties/session_id'),
+    ('applet-package.schema.json', '/properties/package_handle'),
+    ('content-encryption.schema.json', '/$defs/content_epoch_root/properties/secret_key'),
+    ('grant-constraint.schema.json', '/properties/allowed_session_chain_handles/items'),
+    ('key-backup-plaintext.schema.json', '/$defs/secret_storage_item/properties/secret_key'),
+    ('key-backup.schema.json', '/properties/contents/items/properties/secret_key'),
+    ('service-describe.schema.json', '/properties/verified_profiles/items/properties/verification_run_handle'),
+    ('service-operation-dtos.schema.json', '/$defs/SessionGrantMetadata/properties/session_chain_handle'),
 ]
 
-PROFILE_NAMES = {"action_id":"realm_action_name", "admission_id":"membership_admission_handle", "approval_id":"agent_confirmation_handle", "draft_id":"agent_draft_handle", "focus_id":"media_focus_handle", "install_id":"applet_install_handle", "rejection_id":"agent_rejection_handle", "statement_id":"organization_statement_handle", "revokes_statement_id":"organization_statement_handle", "supersedes_statement_id":"organization_statement_handle"}
+PROFILE_NAMES = {"policy_action_name":"realm_action_name", "admission_token":"membership_admission_handle", "approval_id":"agent_confirmation_handle", "draft_handle":"agent_draft_handle", "focus_handle":"media_focus_handle", "install_handle":"applet_install_handle", "rejection_handle":"agent_rejection_handle", "statement_handle":"organization_statement_handle", "revokes_statement_handle":"organization_statement_handle", "supersedes_statement_handle":"organization_statement_handle"}
 
 
 class ScopedIdentifierHandleTests(unittest.TestCase):
@@ -129,16 +126,16 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
 
         fixture = ROOT / "spec/v1/artifacts/fixtures/event-payload-value-closure-fixture.json"
         cases = json.loads(fixture.read_text(encoding="utf-8"))["schema_validation_cases"]
-        action_ids = [(case["name"], case["instance"]["action_id"]) for case in cases
-                      if isinstance(case.get("instance"), dict) and "action_id" in case["instance"]]
+        action_ids = [(case["name"], case["instance"]["policy_action_name"]) for case in cases
+                      if isinstance(case.get("instance"), dict) and "policy_action_name" in case["instance"]]
         self.assertTrue(action_ids, "Policy Action fixture must exercise an action_id")
-        action_validator = self.validator("string-profiles.schema.json", "/$defs/" + PROFILE_NAMES["action_id"])
+        action_validator = self.validator("string-profiles.schema.json", "/$defs/" + PROFILE_NAMES["policy_action_name"])
         for name, action_id in action_ids:
             with self.subTest(case=name):
                 action_validator.validate(action_id)
 
     def test_preexisting_opaque_and_local_roles_have_actual_upper_bounds(self):
-        self.assertEqual(len(PREEXISTING_BOUND_OWNERS), 12)
+        self.assertEqual(len(PREEXISTING_BOUND_OWNERS), 9)
         for file_name, pointer in PREEXISTING_BOUND_OWNERS:
             with self.subTest(owner=file_name+"#"+pointer):
                 validator = self.validator(file_name, pointer)

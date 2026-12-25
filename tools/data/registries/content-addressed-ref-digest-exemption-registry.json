@@ -24,7 +24,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "keypackage_ref",
         "content_addressed_refs": [
-          "endpoint_bundle_id",
+          "endpoint_bundle_ref",
           "target_membership_commit_id"
         ]
       },
@@ -77,21 +77,6 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-and-blob.md#30-mls-per-object-内容密钥normative"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.blob_root_content_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/blob.schema.json",
-        "json_path": "$.properties",
-        "digest_field": "content_digest",
-        "content_addressed_refs": [
-          "thumbnail_blob_ref"
-        ]
-      },
-      "preimage": "Digest of the bytes owned by this Blob metadata resource; thumbnail_blob_ref addresses separately derived thumbnail bytes",
-      "spec_anchor": "spec/v1/zh/crypto-media/media-and-blob.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.event_payload_applet_registration_payload_registration_epoch.v1",
       "status": "active",
       "kind": "distinct_preimage",
@@ -130,7 +115,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "leaf_allocation_digest",
         "content_addressed_refs": [
-          "endpoint_bundle_id",
+          "endpoint_bundle_ref",
           "target_membership_commit_id"
         ]
       },
@@ -146,7 +131,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "request_digest",
         "content_addressed_refs": [
-          "endpoint_bundle_id",
+          "endpoint_bundle_ref",
           "target_membership_commit_id"
         ]
       },
@@ -424,10 +409,10 @@
         "json_path": "$.$defs.endpoint_liveness_attestation.properties",
         "digest_field": "owner_transfer_acceptance_intent_digest",
         "content_addressed_refs": [
-          "endpoint_bundle_id"
+          "endpoint_bundle_ref"
         ]
       },
-      "preimage": "SHA-256 of RFC 8785 JCS(realm_owner_transfer_acceptance_transcript) for successor device evidence; endpoint_bundle_id addresses the EndpointAuthBundle authorization chain.",
+      "preimage": "SHA-256 of RFC 8785 JCS(realm_owner_transfer_acceptance_transcript) for successor device evidence; endpoint_bundle_ref addresses the EndpointAuthBundle authorization chain.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     }
   ]

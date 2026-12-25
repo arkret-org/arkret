@@ -124,8 +124,7 @@
             "$ref": "./common-ids.schema.json#/$defs/did_url"
           },
           "signature": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
           }
         },
         "additionalProperties": false
@@ -360,7 +359,7 @@
     },
     "subject_ref": {
       "type": "string",
-      "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|relation):[A-Za-z0-9_-]{44}|ak:(blob|device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(?:sha256|blake3):[0-9a-f]{64}|sha256:[0-9a-f]{64})$"
+      "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|relation):[A-Za-z0-9_-]{44}|ak:(device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44}|sha256:[0-9a-f]{64})$"
     }
   }
 }

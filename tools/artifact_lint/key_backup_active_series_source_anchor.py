@@ -112,7 +112,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
             _fail(lint, CONTRACT_REGISTRY, "event contract must explicitly forbid the legacy alias and full committed-event shape")
 
     schema_registry = contract.get("schema_registry", {})
-    schema_row = _find(schema_registry.get("schemas"), "schema_id", SCHEMA_ID)
+    schema_row = _find(schema_registry.get("schemas"), "schema", SCHEMA_ID)
     if not isinstance(schema_row, dict) or "source_commit_ref" not in str(schema_row.get("description", "")):
         _fail(lint, CONTRACT_REGISTRY, "schema row must name the sole canonical source anchor")
 

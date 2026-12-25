@@ -50,7 +50,7 @@ def build():
         ('ak.call.voluntary_join.v1', 'schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody', {
             'scope_ref': {'kind': 'realm', 'realm_id': realm}, 'call_id': call, 'actor_id': actor,
             'endpoint': {'kind':'device', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000000'},
-            'focus_id': 'fra-1', 'delegated_grant_ids': [],
+            'focus_handle': 'fra-1', 'delegated_grant_ids': [],
             'desired_media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False},
             'join_context': {'kind': 'voluntary', 'created_at': start, 'expires_at': end, 'nonce': 'A' * 22},
         }, True),

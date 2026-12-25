@@ -96,7 +96,7 @@ def verify_binding(entry, realm_id, call_id):
             raise ValueError('P2P key')
         return
     binding = participant['participant_binding']
-    fields = {k: participant[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
+    fields = {k: participant[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_handle', 'media')}
     fields.update(scope_ref={'kind': 'realm', 'realm_id': realm_id}, call_id=call_id,
                   expires_at=binding['expires_at'], issuer_kid=binding['issuer_kid'])
     key = entry['participant_signing_key']['public_key_base64url']

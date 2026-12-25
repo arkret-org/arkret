@@ -30,14 +30,14 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
     def test_operation_rules_are_complete_and_closed(self):
         contract = json.loads((ART / 'registry/applet-managed-authority-registry.json').read_text(encoding='utf-8'))['device_authentication']
         rules = contract['operation_scope_rules']
-        self.assertEqual([r['operation_id'] for r in rules], contract['operations'])
+        self.assertEqual([r['operation'] for r in rules], contract['operations'])
         self.assertEqual(len(rules), 23)
         operations = json.loads((ART / "registry/operation-registry.json").read_text(encoding="utf-8"))["operations"]
-        self.assertEqual(set(contract["operations"]), {v["operation_id"] for v in operations
+        self.assertEqual(set(contract["operations"]), {v["operation"] for v in operations
                          if "managed_device_signature" in v.get("auth_requirements", {})})
-        self.assertEqual(set(contract["operations"]), {v["operation_id"] for v in operations
+        self.assertEqual(set(contract["operations"]), {v["operation"] for v in operations
                          if any("ManagedDeviceMetadata" in option for option in v["http_binding"]["security"])})
-        repair = next(r for r in rules if r['operation_id'] == 'ak.self.mls.removal_target.read.resolve.v1')
+        repair = next(r for r in rules if r['operation'] == 'ak.self.mls.removal_target.read.resolve.v1')
         self.assertEqual(repair['actions'], ['ak.event.read'])
         self.assertEqual(repair['mode'], 'all_actions')
         self.assertFalse(any(op.startswith("ak.self.keys.backup.") for op in contract["operations"]))
@@ -48,7 +48,7 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
             self.assertEqual(bool(r['actions']), r['mode'] == 'all_actions')
             self.assertEqual("control_rule" in r, r["mode"] == "device_control")
         self.assertEqual(sum(r["mode"] == "device_control" for r in rules), 5)
-        disposal = next(r for r in rules if r['operation_id'] == 'ak.self.keys.keypackage_disposal.read.resolve.v1')
+        disposal = next(r for r in rules if r['operation'] == 'ak.self.keys.keypackage_disposal.read.resolve.v1')
         self.assertEqual(disposal['control_rule'], 'own_exact_keypackage_disposal')
 
     def test_bot_endpoint_possession_is_required(self):
@@ -77,8 +77,8 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
         self.assertEqual(binding['governance_handoff'], 'complete_private_inventory_import')
         for key in ['new_wire_fields', 'new_permissions', 'new_approvals']:
             self.assertEqual(binding[key], [])
-        rule = next(r for r in contract['operation_scope_rules'] if r['operation_id'] == binding['operation_id'])
-        self.assertEqual(rule['actions'], [binding['operation_id']])
+        rule = next(r for r in contract['operation_scope_rules'] if r['operation'] == binding['operation'])
+        self.assertEqual(rule['actions'], [binding['operation']])
 
 
 if __name__ == '__main__':

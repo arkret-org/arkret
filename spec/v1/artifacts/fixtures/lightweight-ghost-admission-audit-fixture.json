@@ -46,7 +46,7 @@
         "registration_epoch": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "ghost_external_namespace": {
           "protocol": "slack",
-          "instance_id": "T123"
+          "external_instance_id": "T123"
         }
       },
       "grant_id": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
@@ -62,7 +62,7 @@
       "authorization_ref": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
       "external_ref": {
         "protocol": "slack",
-        "instance_id": "T123",
+        "external_instance_id": "T123",
         "external_user_id": "U123"
       },
       "display_name": "Ada"
@@ -178,7 +178,7 @@
       "case_id": "create_cases_wrong_instance",
       "name": "wrong_instance",
       "changes": {
-        "payload.external_ref.instance_id": "T999"
+        "payload.external_ref.external_instance_id": "T999"
       },
       "decision": "capability_denied"
     },
@@ -519,7 +519,7 @@
             "status": "paused",
             "external_ref": {
               "protocol": "slack",
-              "instance_id": "T123",
+              "external_instance_id": "T123",
               "external_user_id": "U123"
             },
             "display_name": "Ada",
@@ -541,7 +541,7 @@
     "signature": {
       "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#fixture",
       "created_at": "2026-11-08T00:00:00.000Z",
-      "signature": "s8JYKHfj1aRRW6YshmyKMT0-KNnacQ02dKJ50Upq6e-ufihJbWNr3bU1ug46Ol7IpqK5jg16V6yTc_S-CFpsCA"
+      "signature": "MA_Fgbu9wysq_Dwwug-KLH5S9tShs1BM55VVVvRGogkXCNnwA5RiTEWc1TqmBPhp7t1ixH2hEHY1F0OBSXR3Aw"
     }
   },
   "management_approval": {
@@ -576,7 +576,7 @@
           "authorization_ref": "ak:grant:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
           "external_ref": {
             "protocol": "slack",
-            "instance_id": "T123",
+            "external_instance_id": "T123",
             "external_user_id": "U123"
           },
           "display_name": "Ada"

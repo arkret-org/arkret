@@ -17,10 +17,8 @@
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "signature": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-      "description": "Unpadded Base64URL encoding of an Ed25519 signature.",
-      "maxLength": 86
+      "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
+      "description": "Unpadded Base64URL encoding of an Ed25519 signature."
     }
   },
   "additionalProperties": false,

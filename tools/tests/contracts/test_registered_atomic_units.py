@@ -45,7 +45,7 @@ def run_cases(catalog, schema):
     fixture = json.loads((CONTRACT.parent.parent / "fixtures/registered-atomic-units-fixture.json").read_bytes())
     direct = fixture["given"].pop("direct_founding")
     ids = direct["event_ids"]
-    preimage = b"ak.direct-conversation.founding-unit.v1\n" + jcs_bytes({"event_ids": ids})
+    preimage = b"ak.direct_conversation.founding_unit.v1\n" + jcs_bytes({"event_ids": ids})
     if len(set(ids)) != 5 or len(ids) != 5 or direct != {
         "event_ids": ids,
         "positions": list(range(5)),

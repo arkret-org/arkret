@@ -130,7 +130,7 @@ def contract_errors(contract, operations, typed):
             "event_kind": "ak.realm.governance_station.change", "error_code": "failed_precondition",
             "effect": "zero_writes_and_no_freeze"}:
         errors.append("Direct immutable governance qualification must precede profile admission")
-    op_ids = {row["operation_id"] for row in contract["operation_registry"]["operations"]}
+    op_ids = {row["operation"] for row in contract["operation_registry"]["operations"]}
     if "ak.self.messages.command.prepare.v1" in op_ids:
         errors.append("Ordinary message prepare is retired")
     message = contract.get("message_authoring_contract", {})

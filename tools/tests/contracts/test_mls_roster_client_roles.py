@@ -90,7 +90,7 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_self_cannot_use_unprojected_peer_result(self):
         def mutate(name, data):
             if name == "contract-registry.json":
-                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.roster_authority.read.resolve.v1")
+                row = next(x for x in data["operation_registry"]["operations"] if x["operation"] == "ak.self.mls.roster_authority.read.resolve.v1")
                 row["response_schema_ref"] = "schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body"
         self.assertTrue(self.run_gate(mutate))
 
@@ -109,7 +109,7 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_self_cannot_use_peer_selector(self):
         def mutate(name, data):
             if name == "contract-registry.json":
-                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.roster_authority.read.resolve.v1")
+                row = next(x for x in data["operation_registry"]["operations"] if x["operation"] == "ak.self.mls.roster_authority.read.resolve.v1")
                 row["request_schema_ref"] = "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body"
         self.assertTrue(self.run_gate(mutate))
 

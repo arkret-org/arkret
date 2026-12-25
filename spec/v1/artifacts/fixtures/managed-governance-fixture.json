@@ -56,7 +56,7 @@
     "policy_kind": "agent",
     "rules": [
       {
-        "rule_id": "alice",
+        "rule_key": "alice",
         "kind": "agent",
         "effect": "allow",
         "priority": 10,
@@ -72,7 +72,7 @@
         ]
       },
       {
-        "rule_id": "bob",
+        "rule_key": "bob",
         "kind": "agent",
         "effect": "require_review",
         "priority": 10,

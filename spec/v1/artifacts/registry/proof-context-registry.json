@@ -2,7 +2,7 @@
   "description": "Canonical security-domain labels for Arkret detached proofs and non-Event cryptographic transcripts. contexts remain schema-bound; domain_separations cover hash, signature, Merkle, HPKE-info and replay-cache-namespace separators and are not a general string registry. A replay_cache_namespace row separates replay-ledger partitions, never a signing transcript, and MUST NOT be carried by a wire or fixture field named proof_context.",
   "registry_rules": [
     "Native Ed25519 signatures cover UTF8(context + LF) || JCS(binding), as specified in encoding.md section 3.",
-    "Content commitments are sha256: plus lowercase SHA-256 hex of UTF8(domain + LF) || JCS(context) || raw 32-byte key. ak.file_transfer.key_commitment.v1 binds {transfer_id,blob_ref} on device_bound records. ak.call.recording.key_commitment.v1 and ak.call.transcript.key_commitment.v1 bind original artifact.encryption.context on Ready.",
+    "Content commitments are sha256: plus lowercase SHA-256 hex of UTF8(domain + LF) || JCS(context) || raw 32-byte key. ak.file_transfer.key_commitment.v1 binds {transfer_handle,blob_ref} on device_bound records. ak.call.recording.key_commitment.v1 and ak.call.transcript.key_commitment.v1 bind original artifact.encryption.context on Ready.",
     "context values and object_family values MUST be unique",
     "Every Arkret non-Event schema that uses event-envelope.schema.json#/$defs/proof MUST register an object-family context here",
     "contexts[] closure is triggered by a terminal use point of the shared event-envelope.schema.json#/$defs/proof leaf. A non-Event schema that declares its own local detached-proof or signature leaf instead of referencing the shared leaf is outside contexts[] by construction and MUST NOT be registered there",
@@ -29,7 +29,7 @@
   ],
   "digest_constructions": [
     {
-      "construction_id": "domain_prefixed_jcs_sha256",
+      "construction": "domain_prefixed_jcs_sha256",
       "applies_to_primitives": [
         "canonical_json_sha256"
       ],
@@ -43,7 +43,7 @@
       "defining_literal": "UTF8(label + \"\\n\") || RFC8785_JCS(x)"
     },
     {
-      "construction_id": "domain_prefixed_jcs_sha256_over_normalized_string_set",
+      "construction": "domain_prefixed_jcs_sha256_over_normalized_string_set",
       "applies_to_primitives": [
         "canonical_json_sha256"
       ],
@@ -306,7 +306,7 @@
         "source_format",
         "target_format",
         "original_envelope_digest",
-        "mapped_operation_id",
+        "mapped_operation",
         "mapped_event_id"
       ],
       "defined_in": "zh/extensions/mimi-interop.md#81-content-mapping-receipt",
@@ -342,7 +342,7 @@
       "binding_fields": [
         "payload_digest",
         "issuer",
-        "operation_id",
+        "operation",
         "holder_account_id",
         "purpose",
         "verification_method",
@@ -358,7 +358,7 @@
           "source": "request.requester_actor_id"
         },
         {
-          "field": "operation_id",
+          "field": "operation",
           "source": "constant ak.peer.mimi.consent.command.request.v1"
         },
         {
@@ -377,7 +377,7 @@
       "binding_fields": [
         "payload_digest",
         "issuer",
-        "operation_id",
+        "operation",
         "consent_id",
         "decision",
         "verification_method",
@@ -393,7 +393,7 @@
           "source": "request.actor_id"
         },
         {
-          "field": "operation_id",
+          "field": "operation",
           "source": "constant ak.peer.mimi.consent.command.update.v1"
         },
         {
@@ -499,7 +499,7 @@
       "object_family": "join_gate_proof",
       "binding_fields": [
         "payload_digest",
-        "gate_id",
+        "gate_key",
         "realm_id",
         "applicant_actor_id",
         "policy_digest",
@@ -622,7 +622,7 @@
       "object_family": "push_registration_installation_receipt",
       "binding_fields": [
         "payload_digest",
-        "registration_id",
+        "push_registration_handle",
         "push_target_id",
         "state",
         "request_digest",
@@ -1306,7 +1306,7 @@
         "founding_authorize_payload_digest",
         "initial_session_request_digest",
         "genesis_unit_kinds",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "dpop_jkt",
         "audience_id",
@@ -1600,7 +1600,7 @@
       "object_family": "realm_organization_statement",
       "primitive": "detached_signature",
       "binding_fields": [
-        "statement_id",
+        "statement_handle",
         "realm_id",
         "organization_id",
         "relationship",
@@ -1609,8 +1609,8 @@
         "issued_at",
         "not_before?",
         "expires_at?",
-        "supersedes_statement_id?",
-        "revokes_statement_id?",
+        "supersedes_statement_handle?",
+        "revokes_statement_handle?",
         "signed_at"
       ],
       "defined_in": "zh/models/realm-and-space.md",
@@ -1630,7 +1630,7 @@
           "/authorization/proof"
         ],
         "injected_context_bindings": {
-          "statement_id": "/statement_id",
+          "statement_handle": "/statement_handle",
           "realm_id": "@realm_id",
           "organization_id": "/organization_id",
           "relationship": "/relationship",
@@ -1639,8 +1639,8 @@
           "issued_at": "/issued_at",
           "not_before?": "/not_before",
           "expires_at?": "/expires_at",
-          "supersedes_statement_id?": "/supersedes_statement_id",
-          "revokes_statement_id?": "/revokes_statement_id",
+          "supersedes_statement_handle?": "/supersedes_statement_handle",
+          "revokes_statement_handle?": "/revokes_statement_handle",
           "signed_at": "/authorization/signed_at"
         },
         "preimage_encoding": "domain_prefixed_jcs",
@@ -2110,7 +2110,7 @@
         "call_id",
         "actor_id",
         "endpoint",
-        "focus_id",
+        "focus_handle",
         "delegated_grant_ids",
         "desired_media",
         "join_context"
@@ -2384,7 +2384,7 @@
         "founding_authorize_payload_digest",
         "initial_session_request_digest",
         "genesis_unit_kinds",
-        "identity_creation_lease_id",
+        "identity_creation_lease_handle",
         "lease_fence",
         "dpop_jkt",
         "audience_id",
@@ -2531,7 +2531,7 @@
       "object_family": "mls_join_keypackage_grant",
       "primitive": "detached_signature",
       "binding_fields": [
-        "admission_id",
+        "admission_token",
         "join_event_id",
         "join_event_envelope_digest",
         "realm_id",
@@ -3143,8 +3143,8 @@
         "trust_domain_id",
         "holder",
         "peer",
-        "initial_contact_round_id",
-        "contact_round_id",
+        "initial_contact_round_digest",
+        "contact_round_digest",
         "issuer_id",
         "head_event_id",
         "revision",
@@ -3182,8 +3182,8 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "trust_domain_id",
-        "initial_contact_round_id",
-        "contact_round_id",
+        "initial_contact_round_digest",
+        "contact_round_digest",
         "issuer",
         "peer",
         "revision",
@@ -3222,10 +3222,10 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "trust_domain_id",
-        "initial_contact_round_id",
+        "initial_contact_round_digest",
         "revision",
         "predecessor_event_id",
-        "contact_round_id",
+        "contact_round_digest",
         "request_receipt",
         "response_event_id",
         "producer_signer",
@@ -3261,7 +3261,7 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "trust_domain_id",
-        "initial_contact_round_id",
+        "initial_contact_round_digest",
         "revision",
         "predecessor_event_id",
         "request_receipt",
@@ -3591,7 +3591,7 @@
       "object_family": "endpoint_liveness_attestation",
       "primitive": "detached_signature",
       "binding_fields": [
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "device_authorize_event_id",
         "attested_at",
         "expires_at",
@@ -3777,7 +3777,7 @@
         "verification_method",
         "holder_jkt",
         "issuer_id",
-        "operation_id",
+        "operation",
         "http_method",
         "canonical_target_uri"
       ],
@@ -3857,7 +3857,7 @@
         "call_id",
         "endpoint",
         "expires_at",
-        "focus_id",
+        "focus_handle",
         "participant_id",
         "scope_ref",
         "media",
@@ -3881,8 +3881,8 @@
           "source": "Verified enclosing call and accepted participant leg: endpoint"
         },
         {
-          "field": "focus_id",
-          "source": "Verified enclosing call and accepted participant leg: focus_id"
+          "field": "focus_handle",
+          "source": "Verified enclosing call and accepted participant leg: focus_handle"
         },
         {
           "field": "media",
@@ -3911,11 +3911,11 @@
           "call_id": "@call_id",
           "endpoint": "@endpoint",
           "expires_at": "/expires_at",
-          "focus_id": "@focus_id",
           "participant_id": "@participant_id",
           "scope_ref": "@scope_ref",
           "media": "@media",
-          "issuer_kid": "/issuer_kid"
+          "issuer_kid": "/issuer_kid",
+          "focus_handle": "@focus_handle"
         },
         "preimage_encoding": "domain_prefixed_jcs",
         "allowed_algorithms": [
@@ -3964,7 +3964,7 @@
       "primitive": "detached_signature",
       "binding_fields": [
         "call_id",
-        "focus_id",
+        "focus_handle",
         "participant_id",
         "scope_ref",
         "sdp"
@@ -3991,6 +3991,164 @@
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.media.sfu_answer.v1"
         ]
       }
+    },
+    {
+      "domain": "ak.notification_projection.identity.v1",
+      "object_family": "notification_projection",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6e6f74696669636174696f6e5f70726f6a656374696f6e2e6964656e746974792e76310a",
+      "transcript_defined_in": "zh/discovery/read-receipts.md#63-notification-派生-projection",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/2",
+      "binding_fields": [
+        "recipient_account_id",
+        "scope_ref",
+        "source_event_id",
+        "notification_kind"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.accountability_grant.payload.v1",
+      "object_family": "accountability_grant_unsigned_payload",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6163636f756e746162696c6974795f6772616e742e7061796c6f61642e76310a",
+      "transcript_defined_in": "zh/models/actor.md#331-accountable_principal_ids-的可验证性normative",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/3",
+      "binding_fields": [
+        "schema",
+        "issuer_id",
+        "subject_id",
+        "accountability_scope",
+        "not_before",
+        "expires_at?",
+        "grant_status"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.erasure_receipt.payload.v1",
+      "object_family": "erasure_receipt_unsigned_payload",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e657261737572655f726563656970742e7061796c6f61642e76310a",
+      "transcript_defined_in": "zh/models/realm-and-space.md#262-跨-station-erasure-receipt-fanoutnormative",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/4",
+      "binding_fields": [
+        "schema",
+        "receipt_id",
+        "trigger",
+        "issuer_id",
+        "subject",
+        "scope",
+        "outcome",
+        "erased_classes",
+        "completed_at"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.peer_contact.control_result.v1",
+      "object_family": "peer_contact_control_result",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e706565725f636f6e746163742e636f6e74726f6c5f726573756c742e76310a",
+      "transcript_defined_in": "zh/identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/5",
+      "binding_fields": [
+        "request_digest",
+        "state_kind",
+        "current_proof?",
+        "material?"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.direct_conversation.pair_key.v1",
+      "object_family": "direct_conversation_pair",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6469726563745f636f6e766572736174696f6e2e706169725f6b65792e76310a",
+      "transcript_defined_in": "zh/identity/contact-and-direct-conversation.md#51-pair-identity",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/6",
+      "binding_fields": [
+        "trust_domain_id",
+        "participants"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.direct_conversation.founding_unit.v1",
+      "object_family": "direct_conversation_founding_unit",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6469726563745f636f6e766572736174696f6e2e666f756e64696e675f756e69742e76310a",
+      "transcript_defined_in": "zh/identity/contact-and-direct-conversation.md#55-caller-authored-founding-unitsource-唯一-slot-与-streamcommit-finality",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/7",
+      "binding_fields": [
+        "event_ids"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.contact.introduction_evidence.v1",
+      "object_family": "contact_introduction_evidence",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e636f6e746163742e696e74726f64756374696f6e5f65766964656e63652e76310a",
+      "transcript_defined_in": "zh/identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/8",
+      "binding_fields": [
+        "kind",
+        "realm_id",
+        "requester_member_event_id",
+        "target_member_event_id"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.device_pairing.challenge.v1",
+      "object_family": "device_pairing_challenge",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6465766963655f70616972696e672e6368616c6c656e67652e76310a",
+      "transcript_defined_in": "zh/crypto-media/device-lifecycle.md#212-pairing-challenge-digestnormative",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/9",
+      "binding_fields": [
+        "client_nonce",
+        "device_pairing_request_id",
+        "expires_at",
+        "gate_audience_uri",
+        "new_device_pubkey_digest",
+        "device_metadata_digest",
+        "pairing_code",
+        "server_nonce"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.account.subject.v1",
+      "object_family": "account_subject",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6163636f756e742e7375626a6563742e76310a",
+      "transcript_defined_in": "zh/identity/account-lifecycle.md#212-account-handoffpcr-genesis-与首次-standard-grantnormative",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/10",
+      "binding_fields": [
+        "authentication_row_key",
+        "issuer_id"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     }
   ]
 }

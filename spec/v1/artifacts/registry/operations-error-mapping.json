@@ -38,11 +38,20 @@
       "code": "unsupported_content_encoding",
       "problem_content_type": "application/problem+json",
       "side_effects": "none"
+    },
+    {
+      "predicate": "closed JSON request body or closed nested DTO contains an undeclared member",
+      "producer_stage": "body_validation_before_operation_dispatch",
+      "http_status": 422,
+      "code": "schema_violation",
+      "reason_code": "unknown_field",
+      "problem_content_type": "application/problem+json",
+      "side_effects": "none"
     }
   ],
   "operations": [
     {
-      "operation_id": "ak.edge.applet.actor.read.resolve.v1",
+      "operation": "ak.edge.applet.actor.read.resolve.v1",
       "http_alias": "POST /_arkret/edge/applets/actors/resolve",
       "operation_specific": [
         "not_found"
@@ -51,7 +60,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.transaction.command.submit.v1",
+      "operation": "ak.edge.applet.transaction.command.submit.v1",
       "http_alias": "POST /_arkret/edge/applets/transactions",
       "operation_specific": [
         "http_signature_required",
@@ -69,42 +78,42 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.read.describe.v1",
+      "operation": "ak.edge.applet.read.describe.v1",
       "http_alias": "GET /_arkret/edge/applets/describe",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.read.ping.v1",
+      "operation": "ak.edge.applet.read.ping.v1",
       "http_alias": "GET /_arkret/edge/applets/ping",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.protocol.resource.get.v1",
+      "operation": "ak.edge.applet.protocol.resource.get.v1",
       "http_alias": "GET /_arkret/edge/applets/protocols/{protocol}",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.realm.read.resolve.v1",
+      "operation": "ak.edge.applet.realm.read.resolve.v1",
       "http_alias": "GET /_arkret/edge/applets/realms/{realm_id_or_alias}",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.third_party_location.read.resolve.v1",
+      "operation": "ak.edge.applet.third_party_location.read.resolve.v1",
       "http_alias": "GET /_arkret/edge/applets/third-party-locations/resolve",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.ghost.read.resolve.v1",
+      "operation": "ak.edge.applet.ghost.read.resolve.v1",
       "http_alias": "GET /_arkret/edge/applets/ghosts/resolve",
       "operation_specific": [
         "not_found"
@@ -113,7 +122,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.capture_blob.command.upload.v1",
+      "operation": "ak.edge.capture_blob.command.upload.v1",
       "http_alias": "POST /_arkret/edge/capture-blobs/upload",
       "operation_specific": [
         "media_permission_denied",
@@ -125,12 +134,13 @@
         "transcription_artifact_pipeline_bypassed",
         "recording_consent_required",
         "transcription_denied",
-        "service_not_plaintext_visible"
+        "service_not_plaintext_visible",
+        "policy_revoked"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.edge.push.registration.command.apply.v1",
+      "operation": "ak.edge.push.registration.command.apply.v1",
       "http_alias": "POST /_arkret/edge/push/registrations/apply",
       "operation_specific": [
         "duplicate_conflict",
@@ -142,7 +152,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.push.command.notify.v1",
+      "operation": "ak.edge.push.command.notify.v1",
       "http_alias": "POST /_arkret/edge/push/notify",
       "operation_specific": [
         "push_gateway_unreachable",
@@ -157,7 +167,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.push.device_registration.command.register.v1",
+      "operation": "ak.edge.push.device_registration.command.register.v1",
       "http_alias": "POST /_arkret/edge/push/device-registrations/register",
       "operation_specific": [
         "push_gateway_unreachable",
@@ -168,7 +178,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.push.device_registration.command.unregister.v1",
+      "operation": "ak.edge.push.device_registration.command.unregister.v1",
       "http_alias": "POST /_arkret/edge/push/device-registrations/unregister",
       "operation_specific": [
         "duplicate_conflict",
@@ -178,14 +188,14 @@
       "description": "Absent, foreign or terminal registration: empty 204. A pending revocation resumes only the frozen original installation. Only a stale revision for the current active original installation returns cas_conflict. Never reveal a successor."
     },
     {
-      "operation_id": "ak.find.directory.read.describe.v1",
+      "operation": "ak.find.directory.read.describe.v1",
       "http_alias": "GET /_arkret/find/directory/describe",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.find.directory.realm.read.resolve.v1",
+      "operation": "ak.find.directory.realm.read.resolve.v1",
       "http_alias": "POST /_arkret/find/directory/realms/resolve",
       "operation_specific": [
         "not_found"
@@ -193,7 +203,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.find.directory.realm.read.search.v1",
+      "operation": "ak.find.directory.realm.read.search.v1",
       "http_alias": "POST /_arkret/find/directory/realms/search",
       "operation_specific": [
         "cursor_invalid",
@@ -203,7 +213,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.identity_creation.command.abandon.v1",
+      "operation": "ak.gate.account.identity_creation.command.abandon.v1",
       "http_alias": "POST /_arkret/gate/account/identity-creations/abandon",
       "operation_specific": [
         "proof_invalid",
@@ -216,7 +226,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "operation": "ak.gate.account.recovery_completion_grant.command.issue.v1",
       "http_alias": "POST /_arkret/gate/account/recovery-completion-grants/issue",
       "operation_specific": [
         "duplicate_conflict",
@@ -231,7 +241,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
       "http_alias": "POST /_arkret/gate/account/session-grants",
       "operation_specific": [
         "audience_unknown",
@@ -261,14 +271,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.command.logout.v1",
+      "operation": "ak.gate.account.command.logout.v1",
       "http_alias": "POST /_arkret/gate/account/logout",
       "operation_specific": [],
       "description": "Account Authority ordinary hard logout (account-lifecycle §4.1): the only client-visible logout entry. It validates the current ak.session.grant + DPoP, terminates the Auth-side auth session / grant rotation chain, and completes or durably schedules Principal-side local account/device session cleanup plus to-device/push removal. Does not create an AccountStatusRecord, emit ak.device.revoke, or erase durable device authorization. Idempotent — no domain-specific failure beyond the universal surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
+      "operation": "ak.gate.account.device_pairing.command.approve.v1",
       "http_alias": "POST /_arkret/gate/account/device-pairings/approve",
       "operation_specific": [
         "failed_precondition",
@@ -281,7 +291,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.recovery_policy_approval.command.issue.v1",
+      "operation": "ak.gate.account.recovery_policy_approval.command.issue.v1",
       "http_alias": "POST /_arkret/gate/account/recovery-policy-approvals",
       "operation_specific": [
         "proof_invalid",
@@ -291,7 +301,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.device_revoke_approval.command.issue.v1",
+      "operation": "ak.gate.account.device_revoke_approval.command.issue.v1",
       "http_alias": "POST /_arkret/gate/account/device-revoke-approvals",
       "operation_specific": [
         "proof_invalid",
@@ -301,7 +311,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.session_grant.command.refresh.v1",
+      "operation": "ak.gate.account.session_grant.command.refresh.v1",
       "http_alias": "POST /_arkret/gate/account/session-grants/refresh",
       "operation_specific": [
         "grant_already_consumed",
@@ -320,7 +330,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.command.register.v1",
+      "operation": "ak.gate.account.command.register.v1",
       "http_alias": "POST /_arkret/gate/account/register",
       "operation_specific": [
         "account_binding_principal_mismatch",
@@ -335,13 +345,20 @@
         "proof_invalid",
         "device_revoked",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Single-submit registration freezes canonical bytes before external work. Lease loss before freeze or takeover before completion yields failed_precondition with identity_creation_lease_fenced. Invalid control or anchor proof yields signature_invalid with proof_invalid. Different bytes for a reservation yield duplicate_conflict. A fresh valid same-holder handoff on the same live lease and fence requires no new root signature. The Account Authority verifies both signed Station commits over authenticated private handoff before binding. It obtains a fresh exact-intent current-device allow through the owning Station private TCB before issuing the first Standard grant from the durable issuer ledger. device_revoked and device_revoked create no grant or issuer-ledger outcome. Completed exact replay with fresh DPoP and a matching unexpired, unrevoked handoff (including the consumed original) returns only the recorded response.",
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+      "operation": "ak.gate.account.erasure_request.command.create.v1",
       "http_alias": "POST /_arkret/gate/account/erasure-requests",
       "operation_specific": [
         "reauthentication_required",
@@ -354,7 +371,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.session_grant.command.revoke.v1",
+      "operation": "ak.gate.account.session_grant.command.revoke.v1",
       "http_alias": "POST /_arkret/gate/account/session-grants/revoke",
       "operation_specific": [
         "session_grant_not_found",
@@ -367,7 +384,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.authentication_handoff.exchange.create.v1",
+      "operation": "ak.gate.account.authentication_handoff.exchange.create.v1",
       "http_alias": "POST /_arkret/gate/account/authentication-handoffs",
       "operation_specific": [
         "signature_invalid",
@@ -378,7 +395,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
+      "operation": "ak.gate.account.device_pairing.command.claim_code.v1",
       "http_alias": "POST /_arkret/gate/account/device-pairings/claim-code",
       "operation_specific": [
         "not_found",
@@ -388,14 +405,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.read.onboarding.v1",
+      "operation": "ak.gate.account.read.onboarding.v1",
       "http_alias": "GET /_arkret/gate/account/onboarding",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface. The live DPoP-bound handoff selects the account and holder; the response is a read-only projection of durable lease or binding state.",
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.create.v1",
+      "operation": "ak.gate.account.device_pairing.command.create.v1",
       "http_alias": "POST /_arkret/gate/account/device-pairings",
       "operation_specific": [
         "proof_invalid",
@@ -405,7 +422,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.device_pairing.read.resolve.v1",
+      "operation": "ak.open.device_pairing.read.resolve.v1",
       "http_alias": "POST /_arkret/open/device-pairings/resolve",
       "operation_specific": [
         "not_found"
@@ -414,7 +431,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.device_pairing.read.status.v1",
+      "operation": "ak.open.device_pairing.read.status.v1",
       "http_alias": "POST /_arkret/open/device-pairings/status",
       "operation_specific": [
         "not_found"
@@ -423,7 +440,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.principal.resolution.resource.get.v1",
+      "operation": "ak.open.principal.resolution.resource.get.v1",
       "http_alias": "GET /_arkret/open/principals/{principal_id}/resolution",
       "operation_specific": [
         "not_found"
@@ -432,14 +449,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.invite_locator.read.resolve.v1",
+      "operation": "ak.open.invite_locator.read.resolve.v1",
       "http_alias": "POST /_arkret/open/invite-locators/resolve",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.strand.command.notify.v1",
+      "operation": "ak.peer.mimi.strand.command.notify.v1",
       "http_alias": "POST /_arkret/peer/mimi/strands/{strand_id}/notify",
       "operation_specific": [
         "http_signature_required",
@@ -450,7 +467,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.media.command.proxy_download.v1",
+      "operation": "ak.peer.mimi.media.command.proxy_download.v1",
       "http_alias": "POST /_arkret/peer/mimi/media/proxy-download",
       "operation_specific": [
         "http_signature_required",
@@ -462,7 +479,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.consent.command.request.v1",
+      "operation": "ak.peer.mimi.consent.command.request.v1",
       "http_alias": "POST /_arkret/peer/mimi/consents/request",
       "operation_specific": [
         "duplicate_conflict",
@@ -475,7 +492,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.message.command.submit.v1",
+      "operation": "ak.peer.mimi.message.command.submit.v1",
       "http_alias": "POST /_arkret/peer/mimi/strands/{strand_id}/messages",
       "operation_specific": [
         "http_signature_required",
@@ -487,13 +504,14 @@
         "mimi_governance_binding_missing",
         "mimi_observer_write_forbidden",
         "mimi_policy_revision_mismatch",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "quarantined"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Rejects an E2EE MIMI plaintext projection without transcript_binding or an explicit e2ee_downgrade marker with HTTP 400 mimi_e2ee_boundary_unmarked.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.consent.command.update.v1",
+      "operation": "ak.peer.mimi.consent.command.update.v1",
       "http_alias": "POST /_arkret/peer/mimi/consents/update",
       "operation_specific": [
         "http_signature_invalid",
@@ -509,7 +527,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.strand.command.update.v1",
+      "operation": "ak.peer.mimi.strand.command.update.v1",
       "http_alias": "POST /_arkret/peer/mimi/strands/{strand_id}/update",
       "operation_specific": [
         "http_signature_invalid",
@@ -523,13 +541,16 @@
         "mimi_governance_binding_missing",
         "mimi_policy_revision_mismatch",
         "mimi_room_state_incompatible",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "mimi_room_binding_migration_proof_invalid",
+        "mimi_room_binding_status_transition_invalid",
+        "quarantined"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Missing, unexpected, kind-inconsistent and binding-mismatched room_binding_event inputs share one pre-admission failure envelope; the exact reason is audit-only.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mimi.key_material.exchange.request.v1",
+      "operation": "ak.peer.mimi.key_material.exchange.request.v1",
       "http_alias": "POST /_arkret/peer/mimi/key-material/request",
       "operation_specific": [
         "http_signature_required",
@@ -543,7 +564,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.mimi.identifier.read.lookup.v1",
+      "operation": "ak.open.mimi.identifier.read.lookup.v1",
       "http_alias": "POST /_arkret/open/mimi/identifiers/lookup",
       "operation_specific": [
         "http_signature_invalid",
@@ -555,14 +576,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.mimi.provider_directory.resource.get.v1",
+      "operation": "ak.open.mimi.provider_directory.resource.get.v1",
       "http_alias": "GET /_arkret/open/mimi/provider-directory",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+      "operation": "ak.open.realm_authority_bundle.read.resolve.v1",
       "http_alias": "POST /_arkret/open/realm-authority-bundles/resolve",
       "operation_specific": [
         "not_found"
@@ -571,7 +592,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.open.service.resolution.resource.get.v1",
+      "operation": "ak.open.service.resolution.resource.get.v1",
       "http_alias": "GET /_arkret/open/services/{service_id}/resolution",
       "operation_specific": [
         "service_route_fork"
@@ -580,7 +601,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.account_status.command.submit.v1",
+      "operation": "ak.peer.account_status.command.submit.v1",
       "http_alias": "POST /_arkret/peer/account-status",
       "operation_specific": [
         "duplicate_conflict",
@@ -595,7 +616,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.account_status.read.resolve.v1",
+      "operation": "ak.peer.account_status.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/account-status/resolve",
       "operation_specific": [
         "not_found"
@@ -604,19 +625,19 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.call.invitation.command.relay.v1",
+      "operation": "ak.peer.call.invitation.command.relay.v1",
       "http_alias": "POST /_arkret/peer/calls/invitations/relay",
       "operation_specific": [],
       "codes": []
     },
     {
-      "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
+      "operation": "ak.peer.call.invitation_admission.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/calls/invitations/admission/resolve",
       "operation_specific": [],
       "codes": []
     },
     {
-      "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
+      "operation": "ak.peer.call.media_token.exchange.issue.v1",
       "http_alias": "POST /_arkret/peer/calls/media-tokens/issue",
       "operation_specific": [
         "focus_mismatch",
@@ -633,19 +654,22 @@
         "call_participant_removed",
         "failed_precondition",
         "recording_consent_required",
-        "transcription_denied"
+        "transcription_denied",
+        "media_negotiation_timeout",
+        "media_plaintext_warning_required",
+        "policy_revoked"
       ],
       "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when settings.media_service does not declare explicit foci[].",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.committed_event.read.scan.v1",
+      "operation": "ak.peer.committed_event.read.scan.v1",
       "http_alias": "POST /_arkret/peer/streams/scan",
       "operation_specific": [],
       "codes": []
     },
     {
-      "operation_id": "ak.peer.contact.command.submit.v1",
+      "operation": "ak.peer.contact.command.submit.v1",
       "http_alias": "POST /_arkret/peer/contacts",
       "operation_specific": [
         "failed_precondition",
@@ -656,7 +680,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+      "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "http_alias": "POST /_arkret/peer/erasure-receipts",
       "operation_specific": [
         "duplicate_conflict",
@@ -667,7 +691,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.erasure_receipt.resource.get.v1",
+      "operation": "ak.peer.erasure_receipt.resource.get.v1",
       "http_alias": "GET /_arkret/peer/erasure-receipts/{receipt_id}",
       "operation_specific": [
         "not_found"
@@ -676,7 +700,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.events.command.submit.v1",
+      "operation": "ak.peer.events.command.submit.v1",
       "http_alias": "POST /_arkret/peer/events",
       "operation_specific": [
         "applet_e2ee_join_unauthorized",
@@ -741,13 +765,106 @@
         "mls_join_grant_required",
         "mls_join_grant_not_applicable",
         "recording_state_transition_invalid",
-        "scope_ref_mismatch"
+        "scope_ref_mismatch",
+        "unknown_field",
+        "event_id_digest_mismatch",
+        "object_id_not_event_derived",
+        "realm_id_not_event_derived",
+        "patch_path_invalid",
+        "patch_path_reducer_managed",
+        "patch_unset_redactable_field",
+        "redaction_preserve_invalid_path",
+        "space_not_active",
+        "space_not_archived",
+        "space_already_terminal",
+        "space_has_live_dependents",
+        "strand_not_active",
+        "strand_not_archived",
+        "strand_already_terminal",
+        "poll_already_closed",
+        "poll_immutable_field_modified",
+        "aead_nonce_counter_replay",
+        "agent_participation_ceiling_widen",
+        "agent_pcr_genesis_declaration_missing",
+        "agent_reply_not_permitted",
+        "approval_already_consumed",
+        "authority_expiry_widening",
+        "calendar_activation_mismatch",
+        "calendar_event_cancelled",
+        "calendar_schedule_unavailable",
+        "call_state_terminal",
+        "call_state_transition_invalid",
+        "cbor_bounds_invalid",
+        "cbor_not_deterministic",
+        "challenge_failed",
+        "claim_invalid",
+        "cross_realm_structural_relation",
+        "direct_conversation_binding_invalid",
+        "direct_conversation_invite_forbidden",
+        "direct_conversation_member_count_invalid",
+        "direct_conversation_root_mask_violation",
+        "direct_conversation_space_forbidden",
+        "direct_conversation_terminal_forbidden",
+        "direct_conversation_third_party_member_forbidden",
+        "effective_scope_reducer_managed",
+        "gate_check_failed",
+        "governance_binding_mismatch",
+        "grant_exceeds_issuer_authority",
+        "grant_relinquish_not_subject",
+        "grant_validity_window_empty",
+        "invite_already_terminal",
+        "invite_directed_invitee_mismatch",
+        "invite_live_target_occupied",
+        "join_policy_duplicate_gate_id",
+        "join_rule_policy_mismatch",
+        "media_negotiation_timeout",
+        "member_identity_proof_invalid",
+        "member_identity_state_mismatch",
+        "member_identity_unknown_segment",
+        "mimi_room_binding_migration_proof_invalid",
+        "mimi_room_binding_status_transition_invalid",
+        "mls_activation_irreversible",
+        "mls_activation_required",
+        "moderation_control_split",
+        "moderation_state_conflict",
+        "not_member",
+        "pin_target_not_pinned",
+        "policy_revision_gap",
+        "policy_revoked",
+        "poll_close_redaction_forbidden",
+        "principal_control_event_kind_forbidden",
+        "quarantined",
+        "rank_rebalance_not_needed",
+        "rank_rebalance_stale_snapshot",
+        "realm_authority_root_conflict",
+        "realm_link_invalid_transition",
+        "realm_link_self_reference",
+        "realm_organization_authorization_invalid",
+        "realm_organization_expired",
+        "reducer_projection_failed",
+        "relation_kind_contains_derived",
+        "relation_kind_watches_derived",
+        "relation_replace_cross_realm_forbidden",
+        "relation_replace_same_target",
+        "rsvp_basis_malformed",
+        "rsvp_occurrence_not_canonical",
+        "selector_actor_wildcard_forbidden",
+        "session_focus_already_committed",
+        "space_parent_mismatch",
+        "space_parent_unreadable",
+        "space_realm_mismatch",
+        "structure_depth_exceeded",
+        "test_signing_material_denied",
+        "unresolved_basis",
+        "unsupported_digest_algorithm",
+        "welcome_capability_mismatch",
+        "witness_disagreement"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked and fenced devices use device_revoked and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.invites.command.submit.v1",
+      "operation": "ak.peer.invites.command.submit.v1",
       "http_alias": "POST /_arkret/peer/invites",
       "operation_specific": [
         "failed_precondition",
@@ -759,7 +876,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
+      "operation": "ak.peer.keys.keypackages.command.claim.v1",
       "http_alias": "POST /_arkret/peer/keys/keypackages/claim",
       "operation_specific": [
         "claim_failed",
@@ -776,7 +893,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.keys.keypackage_claim.read.resolve.v1",
+      "operation": "ak.peer.keys.keypackage_claim.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/keys/keypackage-claims/resolve",
       "operation_specific": [
         "claim_failed",
@@ -786,14 +903,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.keys.read.lookup.v1",
+      "operation": "ak.peer.keys.read.lookup.v1",
       "http_alias": "POST /_arkret/peer/keys/lookup",
       "operation_specific": [],
       "description": "Read-only single-hop directory fetch with no durable effect. Absent, invisible, unrelated, revoked, fenced and policy-denied targets are indistinguishable inside the typed 200 outcome, so no target-specific error code is exposed; transport authentication failures are decided before any target read and are identical for every selector.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
+      "operation": "ak.peer.mls.group_state_material.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/mls/group-state-material/resolve",
       "operation_specific": [
         "dependency_missing",
@@ -808,7 +925,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.removal_target.read.resolve.v1",
+      "operation": "ak.peer.mls.removal_target.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/mls/removal-targets/resolve",
       "operation_specific": [
         "revision_unavailable",
@@ -818,7 +935,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
+      "operation": "ak.peer.mls.roster_authority.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/mls/roster-authority/resolve",
       "operation_specific": [
         "revision_unavailable",
@@ -831,7 +948,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+      "operation": "ak.peer.realm_authority.command.handoff.v1",
       "http_alias": "POST /_arkret/peer/realm-authority/handoff",
       "operation_specific": [
         "failed_precondition"
@@ -840,7 +957,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
+      "operation": "ak.peer.realm_join.read.bootstrap.v1",
       "http_alias": "POST /_arkret/peer/realm-joins/bootstrap",
       "operation_specific": [
         "not_found",
@@ -858,7 +975,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.realm_join.read.preview.v1",
+      "operation": "ak.peer.realm_join.read.preview.v1",
       "http_alias": "POST /_arkret/peer/realm-joins/preview",
       "operation_specific": [
         "not_found",
@@ -869,14 +986,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.signal.command.relay.v1",
+      "operation": "ak.peer.signal.command.relay.v1",
       "http_alias": "POST /_arkret/peer/signals/relay",
       "operation_specific": [],
       "description": "Optional encrypted-only single-hop Signal peer relay. Only outer peer authentication, trust-domain/destination-endpoint checks, cross-Realm batches and malformed/oversized requests use the universal minimally disclosing failure surface. Per-item unknown Realm/scope/sender, producer-proof, current joined-member ActorId routing authority, TTL, action-gate, visibility, duplication and recipient failures are silently dropped behind the opaque accepted=true request outcome.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.did_operation.command.submit.v1",
+      "operation": "ak.root.identity.did_operation.command.submit.v1",
       "http_alias": "POST /_arkret/root/identity/did-operations",
       "operation_specific": [
         "unsupported_did_method",
@@ -885,23 +1002,37 @@
         "handle_holder_acceptance_missing",
         "handle_homograph_forbidden",
         "service_prerotation_invalid",
-        "webvh_cache_too_stale"
+        "webvh_cache_too_stale",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.document.read.resolve.v1",
+      "operation": "ak.root.identity.document.read.resolve.v1",
       "http_alias": "GET /_arkret/root/identity/documents/resolve",
       "operation_specific": [
         "current_did_authority_unavailable",
         "did_not_found",
         "did_revoked",
-        "unsupported_did_method"
+        "unsupported_did_method",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.log.read.list.v1",
+      "operation": "ak.root.identity.log.read.list.v1",
       "http_alias": "GET /_arkret/root/identity/logs",
       "operation_specific": [
         "cursor_expired",
@@ -913,7 +1044,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.organization_registration.command.ensure.v1",
+      "operation": "ak.root.identity.organization_registration.command.ensure.v1",
       "http_alias": "POST /_arkret/root/identity/organization-registrations/ensure",
       "operation_specific": [
         "organization_registration_challenge_invalid",
@@ -923,32 +1054,53 @@
         "duplicate_conflict",
         "did_not_found",
         "organization_registration_revoked",
-        "organization_registration_stale"
+        "organization_registration_stale",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Establishes the local binding after verifying a method-native control or governance-quorum proof against a consumed challenge and a pinned resolved version. Every failure mode is a distinct registered code so a caller can tell a stale challenge from a bad proof from an insufficient quorum without parsing prose.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.organization_registration.command.prepare.v1",
+      "operation": "ak.root.identity.organization_registration.command.prepare.v1",
       "http_alias": "POST /_arkret/root/identity/organization-registrations/prepare",
       "operation_specific": [
         "did_not_found",
-        "unsupported_organization_registration_scope"
+        "unsupported_organization_registration_scope",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Issues a single-use control challenge for a resolvable external Organization DID. An unresolvable DID fails closed rather than yielding a challenge no proof could ever satisfy.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.organization_registration.command.revoke.v1",
+      "operation": "ak.root.identity.organization_registration.command.revoke.v1",
       "http_alias": "POST /_arkret/root/identity/organization-registrations/revoke",
       "operation_specific": [
-        "did_not_found"
+        "did_not_found",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Withdraws the local binding only. Revoking an already-revoked binding is idempotent and returns the existing terminal receipt rather than an error.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.organization_registration.resource.get.v1",
+      "operation": "ak.root.identity.organization_registration.resource.get.v1",
       "http_alias": "GET /_arkret/root/identity/organization-registrations/{organization_id}",
       "operation_specific": [
         "did_not_found"
@@ -957,19 +1109,26 @@
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.read.resolve.v1",
+      "operation": "ak.root.identity.read.resolve.v1",
       "http_alias": "POST /_arkret/root/identity/resolve",
       "operation_specific": [
         "current_did_authority_unavailable",
         "did_not_found",
         "did_revoked",
         "unsupported_did_method",
-        "webvh_cache_too_stale"
+        "webvh_cache_too_stale",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.receipt.read.list.v1",
+      "operation": "ak.root.identity.receipt.read.list.v1",
       "http_alias": "GET /_arkret/root/identity/receipts",
       "operation_specific": [
         "cursor_expired",
@@ -980,7 +1139,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.recovery_policy.resource.get.v1",
+      "operation": "ak.self.recovery_policy.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-policy",
       "operation_specific": [
         "recovery_evidence_unbound"
@@ -989,7 +1148,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.recovery_session.command.create.v1",
+      "operation": "ak.self.recovery_session.command.create.v1",
       "http_alias": "POST /_arkret/self/recovery-sessions",
       "operation_specific": [
         "recovery_evidence_unbound",
@@ -999,7 +1158,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
+      "operation": "ak.self.recovery_session.proof.command.submit.v1",
       "http_alias": "POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs",
       "operation_specific": [
         "failed_precondition",
@@ -1019,7 +1178,7 @@
       "description": "A session outside pending is rejected with recovery_session_not_pending; this is the machine carrier for the superseded terminal-session subreason."
     },
     {
-      "operation_id": "ak.self.recovery_session.resource.get.v1",
+      "operation": "ak.self.recovery_session.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-sessions/{recovery_session_id}",
       "operation_specific": [
         "not_found",
@@ -1028,34 +1187,48 @@
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.read.describe.v1",
+      "operation": "ak.root.identity.read.describe.v1",
       "http_alias": "GET /_arkret/root/identity/describe",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.service_registration.command.ensure.v1",
+      "operation": "ak.root.identity.service_registration.command.ensure.v1",
       "http_alias": "POST /_arkret/root/identity/service-registrations/ensure",
       "operation_specific": [
         "service_identity_provider_unavailable",
         "service_registration_denied",
-        "service_identity_conflict"
+        "service_identity_conflict",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "The Provider verifies a client-signed WebVH inception and returns the stable mapping for the canonical registration key. Conflicting control roots or hosted-document declarations fail closed.",
       "codes": []
     },
     {
-      "operation_id": "ak.root.identity.service_registration.read.resolve.v1",
+      "operation": "ak.root.identity.service_registration.read.resolve.v1",
       "http_alias": "POST /_arkret/root/identity/service-registrations/resolve",
       "operation_specific": [
         "service_identity_provider_unavailable",
-        "did_not_found"
+        "did_not_found",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.read.viewer.v1",
+      "operation": "ak.self.account.read.viewer.v1",
       "http_alias": "GET /_arkret/self/account/viewer",
       "operation_specific": [
         "source_refs_unverifiable"
@@ -1064,7 +1237,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.stream.subscribe.v1",
+      "operation": "ak.self.account.stream.subscribe.v1",
       "http_alias": "POST /_arkret/self/account/subscribe",
       "description": "A validated after whose accepted stream head is ahead of a provably recoverable verified serving prefix returns revision_stale before NDJSON begins, using schemas/account-subscribe-frame.schema.json#/$defs/account_revision_stale_problem. continuation_cursor is the exact original after, not a new installed cut. Unknown or unavailable authority is not recoverable lag; see client-sync section 12.3.2.",
       "operation_specific": [
@@ -1078,7 +1251,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account_data.read.list.v1",
+      "operation": "ak.self.account_data.read.list.v1",
       "http_alias": "GET /_arkret/self/account-data",
       "operation_specific": [
         "cursor_expired",
@@ -1088,7 +1261,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account_data.resource.get.v1",
+      "operation": "ak.self.account_data.resource.get.v1",
       "http_alias": "GET /_arkret/self/account-data/{account_data_key}",
       "operation_specific": [
         "not_found"
@@ -1097,7 +1270,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "operation": "ak.self.account_data.entry.command.dismiss.v1",
       "http_alias": "POST /_arkret/self/account-data/entries/dismiss",
       "operation_specific": [
         "cas_conflict"
@@ -1106,7 +1279,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "operation": "ak.self.actor_private_events.command.submit.v1",
       "http_alias": "POST /_arkret/self/actor-private-events",
       "operation_specific": [
         "duplicate_conflict",
@@ -1117,13 +1290,16 @@
         "push_route_registration_rate_limited",
         "account_data_key_not_backed_up",
         "push_route_limit_exceeded",
-        "push_route_inline_registration_required"
+        "push_route_inline_registration_required",
+        "aead_nonce_counter_replay",
+        "recovery_required",
+        "unknown_field"
       ],
       "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.actor_profile.read.resolve.v1",
+      "operation": "ak.self.actor_profile.read.resolve.v1",
       "http_alias": "POST /_arkret/self/actor-profiles/resolve",
       "operation_specific": [
         "not_found",
@@ -1133,7 +1309,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.command.provision.v1",
+      "operation": "ak.self.agent.command.provision.v1",
       "http_alias": "POST /_arkret/self/agents",
       "operation_specific": [
         "failed_precondition",
@@ -1150,7 +1326,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.participation.resource.get.v1",
+      "operation": "ak.self.agent.participation.resource.get.v1",
       "http_alias": "GET /_arkret/self/agents/{agent_id}/participation",
       "operation_specific": [
         "cursor_expired",
@@ -1160,7 +1336,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.read.list.v1",
+      "operation": "ak.self.agent.read.list.v1",
       "http_alias": "GET /_arkret/self/agents",
       "operation_specific": [
         "cursor_expired",
@@ -1170,7 +1346,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.resource.get.v1",
+      "operation": "ak.self.agent.resource.get.v1",
       "http_alias": "GET /_arkret/self/agents/{agent_id}",
       "operation_specific": [
         "not_found"
@@ -1179,7 +1355,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.sidecar.command.ensure.v1",
+      "operation": "ak.self.sidecar.command.ensure.v1",
       "http_alias": "POST /_arkret/self/sidecars/ensure",
       "operation_specific": [
         "sidecar_create_denied",
@@ -1193,7 +1369,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.sidecar.read.list.v1",
+      "operation": "ak.self.sidecar.read.list.v1",
       "http_alias": "GET /_arkret/self/sidecars",
       "operation_specific": [
         "cursor_expired",
@@ -1204,7 +1380,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.sidecar.resource.get.v1",
+      "operation": "ak.self.sidecar.resource.get.v1",
       "http_alias": "GET /_arkret/self/sidecars/{realm_id}",
       "operation_specific": [
         "not_found"
@@ -1213,14 +1389,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.authority_material.read.resolve.v1",
+      "operation": "ak.edge.applet.authority_material.read.resolve.v1",
       "http_alias": "POST /_arkret/edge/applets/{applet_id}/authority-material/resolve",
       "operation_specific": [],
       "description": "Current identity, scope, approval and install gates follow managed governance; universal failures are retained.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.command.install.v1",
+      "operation": "ak.self.applet.command.install.v1",
       "http_alias": "POST /_arkret/self/applets/install",
       "operation_specific": [
         "applet_e2ee_join_unauthorized",
@@ -1232,13 +1408,20 @@
         "approval_carrier_unregistered",
         "duplicate_conflict",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Applet install commit recomputes the exact Service InstallPlan, binds approval to plan_digest, persists idempotency state, and atomically accepts registration/grant facts. It rechecks the signed Service registration CAS, publisher/controller proof, Realm/handle namespace syntax and exclusive conflicts. Stale previews fail closed with the registered errors and zero effects. Installation creates no actor, Profile or membership.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.command.revoke.v1",
+      "operation": "ak.self.applet.command.revoke.v1",
       "http_alias": "POST /_arkret/self/applets/{applet_id}/revoke",
       "operation_specific": [
         "duplicate_conflict",
@@ -1252,19 +1435,26 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.install.read.preview.v1",
+      "operation": "ak.self.applet.install.read.preview.v1",
       "http_alias": "POST /_arkret/self/applets/install/preview",
       "operation_specific": [
         "applet_registration_epoch_evidence_deactivated",
         "applet_namespace_pattern_invalid",
         "applet_namespace_conflict",
-        "applet_registration_unauthorized"
+        "applet_registration_unauthorized",
+        "webvh_witness_parameter_malformed",
+        "webvh_witness_proof_invalid",
+        "webvh_witness_threshold_not_met",
+        "webvh_witness_proofs_unavailable",
+        "webvh_witness_evidence_stale",
+        "webvh_witness_controlling_organization_unverified",
+        "test_signing_material_denied"
       ],
       "description": "Applet install preview validates publisher/controller proof, closed package schema, exact Service DID/key binding, Realm/handle namespace syntax and conflicts, signed registration CAS, requested capabilities and Realm Policy. Actor DID patterns are not registered and never establish ownership. Invalid remaining namespace syntax is applet_namespace_pattern_invalid; exclusive conflicts with another Applet are applet_namespace_conflict.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.applet.revoke.read.preview.v1",
+      "operation": "ak.self.applet.revoke.read.preview.v1",
       "http_alias": "POST /_arkret/self/applets/{applet_id}/revoke/preview",
       "operation_specific": [
         "applet_registration_unauthorized",
@@ -1275,14 +1465,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
+      "operation": "ak.self.authz.effective_grant.read.resolve.v1",
       "http_alias": "POST /_arkret/self/authz/effective-grants/resolve",
       "operation_specific": [],
       "description": "Missing or malformed realm_id or subject_actor_id uses universal param_invalid; unknown or unauthorized exact actors remain non-enumerable.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.blob.command.presign.v1",
+      "operation": "ak.self.blob.command.presign.v1",
       "http_alias": "POST /_arkret/self/blobs/presign",
       "operation_specific": [
         "not_found",
@@ -1300,7 +1490,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.blob.resource.get.v1",
+      "operation": "ak.self.blob.resource.get.v1",
       "http_alias": "GET /_arkret/self/blobs/{blob_ref}",
       "operation_specific": [
         "not_found",
@@ -1314,7 +1504,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.blob.resource.head.v1",
+      "operation": "ak.self.blob.resource.head.v1",
       "http_alias": "HEAD /_arkret/self/blobs/{blob_ref}",
       "operation_specific": [
         "not_found",
@@ -1329,7 +1519,7 @@
       "description": "The authenticated probe discloses only metadata for a visible Blob. Hidden and missing Blobs share status and the same absence of Blob metadata headers. Errors carry status and applicable HTTP headers, without a response body."
     },
     {
-      "operation_id": "ak.self.blob.command.upload.v1",
+      "operation": "ak.self.blob.command.upload.v1",
       "http_alias": "POST /_arkret/self/blobs/upload",
       "operation_specific": [
         "blob_quota_exceeded",
@@ -1345,7 +1535,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.call.invitation.command.send.v1",
+      "operation": "ak.self.call.invitation.command.send.v1",
       "http_alias": "POST /_arkret/self/calls/invitations",
       "operation_specific": [
         "call_moderation_unauthorised",
@@ -1354,7 +1544,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.call.media_token.exchange.issue.v1",
+      "operation": "ak.self.call.media_token.exchange.issue.v1",
       "http_alias": "POST /_arkret/self/calls/media-tokens/issue",
       "operation_specific": [
         "call_expired",
@@ -1375,13 +1565,16 @@
         "call_participant_removed",
         "failed_precondition",
         "recording_consent_required",
-        "transcription_denied"
+        "transcription_denied",
+        "media_negotiation_timeout",
+        "media_plaintext_warning_required",
+        "policy_revoked"
       ],
       "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when settings.media_service does not declare explicit foci[].",
       "codes": []
     },
     {
-      "operation_id": "ak.self.committed_event.read.scan.v1",
+      "operation": "ak.self.committed_event.read.scan.v1",
       "http_alias": "POST /_arkret/self/streams/scan",
       "operation_specific": [
         "not_found"
@@ -1390,7 +1583,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.committed_event.resource.get.v1",
+      "operation": "ak.self.committed_event.resource.get.v1",
       "http_alias": "GET /_arkret/self/committed-events/{event_id}",
       "operation_specific": [
         "not_found"
@@ -1399,7 +1592,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.committed_event.stream.subscribe.v1",
+      "operation": "ak.self.committed_event.stream.subscribe.v1",
       "http_alias": "POST /_arkret/self/committed-events/subscribe",
       "operation_specific": [
         "stream_dropped",
@@ -1411,7 +1604,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.consent.command.request.v1",
+      "operation": "ak.self.consent.command.request.v1",
       "http_alias": "POST /_arkret/self/consents/request",
       "operation_specific": [
         "duplicate_conflict"
@@ -1420,7 +1613,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.consent.read.list.v1",
+      "operation": "ak.self.consent.read.list.v1",
       "http_alias": "GET /_arkret/self/consents",
       "operation_specific": [
         "cursor_expired",
@@ -1430,7 +1623,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.command.reject.v1",
+      "operation": "ak.self.contact.command.reject.v1",
       "http_alias": "POST /_arkret/self/contacts/reject",
       "operation_specific": [
         "not_found",
@@ -1444,7 +1637,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.command.request.v1",
+      "operation": "ak.self.contact.command.request.v1",
       "http_alias": "POST /_arkret/self/contacts/request",
       "operation_specific": [
         "failed_precondition",
@@ -1459,7 +1652,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.command.respond.v1",
+      "operation": "ak.self.contact.command.respond.v1",
       "http_alias": "POST /_arkret/self/contacts/respond",
       "operation_specific": [
         "not_found",
@@ -1473,7 +1666,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.scope.command.update.v1",
+      "operation": "ak.self.contact.scope.command.update.v1",
       "http_alias": "POST /_arkret/self/contacts/scope/update",
       "operation_specific": [
         "contact_lineage_conflict",
@@ -1485,7 +1678,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.command.tombstone.v1",
+      "operation": "ak.self.contact.command.tombstone.v1",
       "http_alias": "POST /_arkret/self/contacts/tombstone",
       "operation_specific": [
         "failed_precondition",
@@ -1498,7 +1691,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.read.list.v1",
+      "operation": "ak.self.contact.read.list.v1",
       "http_alias": "GET /_arkret/self/contacts",
       "operation_specific": [
         "cursor_invalid"
@@ -1507,14 +1700,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.contact.prestate.read.resolve.v1",
+      "operation": "ak.self.contact.prestate.read.resolve.v1",
       "http_alias": "POST /_arkret/self/contacts/prestate/resolve",
       "operation_specific": [],
       "description": "Exact same-cut Contact prestate query for single-shot command signing.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.account.current_principal.resource.get.v1",
+      "operation": "ak.self.account.current_principal.resource.get.v1",
       "http_alias": "GET /_arkret/self/account/current-principal",
       "operation_specific": [
         "not_found",
@@ -1525,7 +1718,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.current_state.read.exact.v1",
+      "operation": "ak.self.current_state.read.exact.v1",
       "http_alias": "POST /_arkret/self/current-state/exact",
       "operation_specific": [
         "not_found",
@@ -1535,7 +1728,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.device_messages.command.ack.v1",
+      "operation": "ak.self.device_messages.command.ack.v1",
       "http_alias": "POST /_arkret/self/device-messages/ack",
       "operation_specific": [
         "invalid_ack_token"
@@ -1544,7 +1737,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.device_messages.command.send.v1",
+      "operation": "ak.self.device_messages.command.send.v1",
       "http_alias": "POST /_arkret/self/device-messages",
       "operation_specific": [
         "device_revoked",
@@ -1556,7 +1749,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.device_messages.read.list.v1",
+      "operation": "ak.self.device_messages.read.list.v1",
       "http_alias": "GET /_arkret/self/device-messages",
       "operation_specific": [
         "cursor_invalid",
@@ -1567,17 +1760,18 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.direct_conversation.read.resolve.v1",
+      "operation": "ak.self.direct_conversation.read.resolve.v1",
       "http_alias": "POST /_arkret/self/direct-conversations/resolve",
       "operation_specific": [
         "failed_precondition",
-        "direct_conversation_unavailable"
+        "direct_conversation_unavailable",
+        "quarantined"
       ],
       "description": "Idempotent resolver for a pair's one stable conversation. Existing conversations return found or suspended without a KeyPackage lookup. All undisclosable no-binding, peer and directional Contact failures collapse to direct_conversation_unavailable; Consent is not queried. Typed success states are found, creation_required, suspended and temporarily_unavailable.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.events.command.submit.v1",
+      "operation": "ak.self.events.command.submit.v1",
       "http_alias": "POST /_arkret/self/events",
       "operation_specific": [
         "applet_e2ee_join_unauthorized",
@@ -1653,7 +1847,101 @@
         "mls_join_grant_required",
         "mls_join_grant_not_applicable",
         "recording_state_transition_invalid",
-        "scope_ref_mismatch"
+        "scope_ref_mismatch",
+        "unknown_field",
+        "event_id_digest_mismatch",
+        "object_id_not_event_derived",
+        "realm_id_not_event_derived",
+        "patch_path_invalid",
+        "patch_path_reducer_managed",
+        "patch_unset_redactable_field",
+        "redaction_preserve_invalid_path",
+        "space_not_active",
+        "space_not_archived",
+        "space_already_terminal",
+        "space_has_live_dependents",
+        "strand_not_active",
+        "strand_not_archived",
+        "strand_already_terminal",
+        "poll_already_closed",
+        "poll_immutable_field_modified",
+        "aead_nonce_counter_replay",
+        "agent_participation_ceiling_widen",
+        "agent_pcr_genesis_declaration_missing",
+        "agent_reply_not_permitted",
+        "approval_already_consumed",
+        "authority_expiry_widening",
+        "calendar_activation_mismatch",
+        "calendar_event_cancelled",
+        "calendar_schedule_unavailable",
+        "call_state_terminal",
+        "call_state_transition_invalid",
+        "cbor_bounds_invalid",
+        "cbor_not_deterministic",
+        "challenge_failed",
+        "claim_invalid",
+        "cross_realm_structural_relation",
+        "direct_conversation_binding_invalid",
+        "direct_conversation_invite_forbidden",
+        "direct_conversation_member_count_invalid",
+        "direct_conversation_root_mask_violation",
+        "direct_conversation_space_forbidden",
+        "direct_conversation_terminal_forbidden",
+        "direct_conversation_third_party_member_forbidden",
+        "effective_scope_reducer_managed",
+        "gate_check_failed",
+        "governance_binding_mismatch",
+        "grant_exceeds_issuer_authority",
+        "grant_relinquish_not_subject",
+        "grant_validity_window_empty",
+        "invite_already_terminal",
+        "invite_directed_invitee_mismatch",
+        "invite_live_target_occupied",
+        "join_policy_duplicate_gate_id",
+        "join_rule_policy_mismatch",
+        "media_negotiation_timeout",
+        "member_identity_proof_invalid",
+        "member_identity_state_mismatch",
+        "member_identity_unknown_segment",
+        "mimi_room_binding_migration_proof_invalid",
+        "mimi_room_binding_status_transition_invalid",
+        "mls_activation_irreversible",
+        "mls_activation_required",
+        "moderation_control_split",
+        "moderation_state_conflict",
+        "not_member",
+        "pin_target_not_pinned",
+        "policy_revision_gap",
+        "policy_revoked",
+        "poll_close_redaction_forbidden",
+        "principal_control_event_kind_forbidden",
+        "quarantined",
+        "rank_rebalance_not_needed",
+        "rank_rebalance_stale_snapshot",
+        "realm_authority_root_conflict",
+        "realm_link_invalid_transition",
+        "realm_link_self_reference",
+        "realm_organization_authorization_invalid",
+        "realm_organization_expired",
+        "reducer_projection_failed",
+        "relation_kind_contains_derived",
+        "relation_kind_watches_derived",
+        "relation_replace_cross_realm_forbidden",
+        "relation_replace_same_target",
+        "rsvp_basis_malformed",
+        "rsvp_occurrence_not_canonical",
+        "selector_actor_wildcard_forbidden",
+        "session_focus_already_committed",
+        "space_parent_mismatch",
+        "space_parent_unreadable",
+        "space_realm_mismatch",
+        "structure_depth_exceeded",
+        "test_signing_material_denied",
+        "unresolved_basis",
+        "unsupported_digest_algorithm",
+        "welcome_capability_mismatch",
+        "witness_disagreement",
+        "digest_mismatch"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly five ordered Events into five consecutive StreamCommits and returns no second receipt. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes.",
       "codes": [
@@ -1661,7 +1949,7 @@
       ]
     },
     {
-      "operation_id": "ak.self.committed_event.delivery_status.resource.get.v1",
+      "operation": "ak.self.committed_event.delivery_status.resource.get.v1",
       "http_alias": "GET /_arkret/self/committed-events/{event_id}/delivery-status",
       "operation_specific": [
         "not_found"
@@ -1670,7 +1958,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+      "operation": "ak.self.identity.resolution_audit.read.list.v1",
       "http_alias": "POST /_arkret/self/identity/resolution-audits/list",
       "operation_specific": [
         "param_invalid",
@@ -1681,7 +1969,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.invite_locator.command.issue.v1",
+      "operation": "ak.self.invite_locator.command.issue.v1",
       "http_alias": "POST /_arkret/self/invite-locators",
       "operation_specific": [
         "failed_precondition",
@@ -1691,7 +1979,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.invite_locator.command.revoke.v1",
+      "operation": "ak.self.invite_locator.command.revoke.v1",
       "http_alias": "POST /_arkret/self/invite-locators/revoke",
       "operation_specific": [
         "not_found"
@@ -1700,7 +1988,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.invite_locator.read.list.v1",
+      "operation": "ak.self.invite_locator.read.list.v1",
       "http_alias": "GET /_arkret/self/invite-locators",
       "operation_specific": [
         "cursor_expired",
@@ -1711,21 +1999,21 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.invite_receive_policy.resource.get.v1",
+      "operation": "ak.self.invite_receive_policy.resource.get.v1",
       "http_alias": "GET /_arkret/self/invite-receive-policy",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.invite_receive_policy.resource.replace.v1",
+      "operation": "ak.self.invite_receive_policy.resource.replace.v1",
       "http_alias": "PUT /_arkret/self/invite-receive-policy",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.invites.command.dispatch.v1",
+      "operation": "ak.self.invites.command.dispatch.v1",
       "http_alias": "POST /_arkret/self/invites/dispatch",
       "operation_specific": [
         "failed_precondition",
@@ -1733,7 +2021,7 @@
       ]
     },
     {
-      "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
+      "operation": "ak.self.keys.backup.delete_challenge.command.issue.v1",
       "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/delete-challenges",
       "operation_specific": [
         "not_found"
@@ -1741,14 +2029,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
+      "operation": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
       "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges",
       "operation_specific": [],
       "description": "Current-device authorization and durable exact challenge replay use the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backup.command.unlock.v1",
+      "operation": "ak.self.keys.backup.command.unlock.v1",
       "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/unlock",
       "operation_specific": [
         "not_found",
@@ -1756,12 +2044,13 @@
         "backup_revision_stale",
         "series_chain_broken",
         "signature_invalid",
-        "untrusted_backup_signature"
+        "untrusted_backup_signature",
+        "test_signing_material_denied"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backup.read.list.v1",
+      "operation": "ak.self.keys.backup.read.list.v1",
       "http_alias": "GET /_arkret/self/keys/backups",
       "operation_specific": [
         "revision_unavailable",
@@ -1774,18 +2063,20 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backup.command.erase.v1",
+      "operation": "ak.self.keys.backup.command.erase.v1",
       "http_alias": "POST /_arkret/self/keys/backups/erase",
       "operation_specific": [
         "not_found",
         "failed_precondition",
         "challenge_expired",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "backup_delete_breaks_live_key_coverage",
+        "backup_superseded_by_replacement"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backup.resource.replace.v1",
+      "operation": "ak.self.keys.backup.resource.replace.v1",
       "http_alias": "PUT /_arkret/self/keys/backups/{backup_id}",
       "operation_specific": [
         "key_backup_wire_schema_required",
@@ -1793,12 +2084,16 @@
         "series_predecessor_not_found",
         "series_seq_not_monotonic",
         "unsupported_aead_profile",
-        "unsupported_hpke_suite"
+        "unsupported_hpke_suite",
+        "backup_omits_in_use_secret",
+        "backup_superseded_by_replacement",
+        "secret_id_reused_for_different_key",
+        "recovery_required"
       ],
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackages.command.claim.v1",
+      "operation": "ak.self.keys.keypackages.command.claim.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/claim",
       "operation_specific": [
         "claim_failed",
@@ -1814,7 +2109,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+      "operation": "ak.self.keys.keypackages.command.consume.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/consume",
       "operation_specific": [
         "device_unauthorized",
@@ -1825,7 +2120,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+      "operation": "ak.self.keys.keypackages.command.revoke.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/revoke",
       "operation_specific": [
         "keypackage_already_consumed",
@@ -1834,7 +2129,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+      "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
       "http_alias": "POST /_arkret/self/keys/keypackage-claims/resolve",
       "operation_specific": [
         "keypackage_unknown"
@@ -1843,7 +2138,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+      "operation": "ak.self.keys.keypackages.command.upload.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/upload",
       "operation_specific": [
         "unsupported_ciphersuite"
@@ -1852,14 +2147,14 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.read.lookup.v1",
+      "operation": "ak.self.keys.read.lookup.v1",
       "http_alias": "POST /_arkret/self/keys/lookup",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
+      "operation": "ak.self.call.ice_configuration.read.resolve.v1",
       "http_alias": "POST /_arkret/self/calls/ice-configurations/resolve",
       "operation_specific": [
         "ice_config_denied",
@@ -1869,7 +2164,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.media_service_binding.read.resolve.v1",
+      "operation": "ak.self.media_service_binding.read.resolve.v1",
       "http_alias": "POST /_arkret/self/media-service-bindings/resolve",
       "operation_specific": [
         "not_found",
@@ -1880,7 +2175,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
+      "operation": "ak.self.mls.group_state_material.read.resolve.v1",
       "http_alias": "POST /_arkret/self/mls/group-state-material/resolve",
       "operation_specific": [
         "revision_unavailable",
@@ -1891,7 +2186,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.removal_target.read.resolve.v1",
+      "operation": "ak.self.mls.removal_target.read.resolve.v1",
       "http_alias": "POST /_arkret/self/mls/removal-targets/resolve",
       "operation_specific": [
         "revision_unavailable",
@@ -1901,7 +2196,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
+      "operation": "ak.self.mls.roster_authority.read.resolve.v1",
       "http_alias": "POST /_arkret/self/mls/roster-authority/resolve",
       "operation_specific": [
         "revision_unavailable",
@@ -1914,7 +2209,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.read_cursor.read.list.v1",
+      "operation": "ak.self.read_cursor.read.list.v1",
       "http_alias": "GET /_arkret/self/read-cursors",
       "operation_specific": [
         "cursor_expired",
@@ -1924,7 +2219,20 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_stream.read.list.v1",
+      "operation": "ak.self.realm.content.read.search.v1",
+      "http_alias": "POST /_arkret/self/realms/{realm_id}/search",
+      "operation_specific": [
+        "not_found",
+        "encrypted_scope_server_search_forbidden",
+        "cursor_invalid",
+        "cursor_expired",
+        "cursor_integrity_invalid"
+      ],
+      "description": "A nonexistent, hidden, or unauthorized Realm returns uniform 404 not_found. Invoking server-side content search on an encrypted Realm, Direct Conversation, or Sidecar where the executing Station is absent from current committed realm_settings.plaintext_visible_services returns 403 capability_denied with reason_code=encrypted_scope_server_search_forbidden and zero plaintext indexing. Continuation pages re-verify caller membership, readable Space/Strand scope, join-floor history visibility, moderation blocks, and redaction; malformed, expired, or cross-context cursors return cursor_invalid, cursor_expired, or cursor_integrity_invalid.",
+      "codes": []
+    },
+    {
+      "operation": "ak.self.realm_stream.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/streams",
       "operation_specific": [
         "cursor_invalid",
@@ -1936,7 +2244,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_join.command.prepare.v1",
+      "operation": "ak.self.realm_join.command.prepare.v1",
       "http_alias": "POST /_arkret/self/realm-joins/prepare",
       "operation_specific": [
         "not_found",
@@ -1949,7 +2257,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_join.read.preview.v1",
+      "operation": "ak.self.realm_join.read.preview.v1",
       "http_alias": "POST /_arkret/self/realm-joins/preview",
       "operation_specific": [
         "not_found",
@@ -1959,7 +2267,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_link.read.list.v1",
+      "operation": "ak.self.realm_link.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/links",
       "operation_specific": [
         "cursor_expired",
@@ -1970,7 +2278,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_organization.read.list.v1",
+      "operation": "ak.self.realm_organization.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/organizations",
       "operation_specific": [
         "cursor_expired",
@@ -1981,7 +2289,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
+      "operation": "ak.self.realm_state_snapshot.resource.get.v1",
       "http_alias": "GET /_arkret/self/realm-state-snapshots/{snapshot_id}",
       "operation_specific": [
         "realm_state_snapshot_unavailable",
@@ -1991,7 +2299,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
+      "operation": "ak.self.realm_state_snapshot.head.read.resolve.v1",
       "http_alias": "POST /_arkret/self/realm-state-snapshots/head/resolve",
       "operation_specific": [
         "realm_state_snapshot_unavailable",
@@ -2000,7 +2308,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.security_transaction.command.create.v1",
+      "operation": "ak.self.security_transaction.command.create.v1",
       "http_alias": "POST /_arkret/self/security-transactions",
       "operation_specific": [
         "device_reanchor_authority_mismatch",
@@ -2011,7 +2319,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.security_transaction.resource.get.v1",
+      "operation": "ak.self.security_transaction.resource.get.v1",
       "http_alias": "GET /_arkret/self/security-transactions/{transaction_id}",
       "operation_specific": [
         "not_found"
@@ -2019,7 +2327,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.signal.command.send.v1",
+      "operation": "ak.self.signal.command.send.v1",
       "http_alias": "POST /_arkret/self/signals",
       "operation_specific": [
         "signal_class_denied",
@@ -2030,7 +2338,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.signal.stream.subscribe.v1",
+      "operation": "ak.self.signal.stream.subscribe.v1",
       "http_alias": "GET /_arkret/self/signals/subscribe",
       "operation_specific": [
         "signal_rail_unavailable"
@@ -2038,7 +2346,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.signer_keys.read.resolve.v1",
+      "operation": "ak.self.signer_keys.read.resolve.v1",
       "http_alias": "POST /_arkret/self/signer-keys/resolve",
       "operation_specific": [
         "not_found",
@@ -2049,7 +2357,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.space.read.list.v1",
+      "operation": "ak.self.space.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/spaces",
       "operation_specific": [
         "cursor_expired",
@@ -2060,7 +2368,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.strand.read.list.v1",
+      "operation": "ak.self.strand.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/strands",
       "operation_specific": [
         "cursor_expired",
@@ -2071,26 +2379,26 @@
       "codes": []
     },
     {
-      "operation_id": "ak.server.read.describe.v1",
+      "operation": "ak.server.read.describe.v1",
       "http_alias": "GET /_arkret/describe",
       "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.consent.read.current.v1",
+      "operation": "ak.peer.consent.read.current.v1",
       "http_alias": "POST /_arkret/peer/consents/current",
       "operation_specific": [],
       "codes": []
     },
     {
-      "operation_id": "ak.self.consent.read.current.v1",
+      "operation": "ak.self.consent.read.current.v1",
       "http_alias": "POST /_arkret/self/consents/current",
       "operation_specific": [],
       "codes": []
     },
     {
-      "operation_id": "ak.peer.consent.command.proxy.v1",
+      "operation": "ak.peer.consent.command.proxy.v1",
       "http_alias": "POST /_arkret/peer/consents/proxy",
       "operation_specific": [
         "not_found"
@@ -2099,7 +2407,7 @@
       "description": "Unknown or unauthorized holder uses non-enumerating not_found. Frozen, incomplete or stale authority is temporarily_unavailable; altered nonce bytes or private CAS conflicts use existing conflict/failed_precondition. Canonical schema/auth/body-budget failures remain universal. Station admission branches preserve their original opaque outcomes."
     },
     {
-      "operation_id": "ak.peer.consent.command.request.v1",
+      "operation": "ak.peer.consent.command.request.v1",
       "http_alias": "POST /_arkret/peer/consents/request",
       "operation_specific": [
         "duplicate_conflict"
@@ -2108,7 +2416,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.consent.effect.command.publish.v1",
+      "operation": "ak.peer.consent.effect.command.publish.v1",
       "http_alias": "POST /_arkret/peer/consents/effects/publish",
       "operation_specific": [
         "not_found"
@@ -2117,7 +2425,7 @@
       "description": "Unknown or unauthorized holder/source is non-enumerating not_found. Frozen, unavailable or stale current authority/head is temporarily_unavailable; altered nonce, same-revision content fork and stale private revision use existing conflict/failed_precondition. No refusal mutates the projection or wakes a device. Canonical schema/auth/body-budget failures remain universal."
     },
     {
-      "operation_id": "ak.self.applet.configuration.command.submit.v1",
+      "operation": "ak.self.applet.configuration.command.submit.v1",
       "http_alias": "POST /_arkret/self/applets/{applet_id}/configurations",
       "operation_specific": [
         "duplicate_conflict",
@@ -2129,7 +2437,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.edge.applet.configuration.command.execute.v1",
+      "operation": "ak.edge.applet.configuration.command.execute.v1",
       "http_alias": "POST /_arkret/edge/applets/configurations/execute",
       "operation_specific": [
         "duplicate_conflict",
@@ -2141,7 +2449,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.realm_actor.material.read.resolve.v1",
+      "operation": "ak.self.realm_actor.material.read.resolve.v1",
       "http_alias": "POST /_arkret/self/realm-actors/material/resolve",
       "operation_specific": [
         "failed_precondition",
@@ -2154,7 +2462,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.realm_actor.material.read.resolve.v1",
+      "operation": "ak.peer.realm_actor.material.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/realm-actors/material/resolve",
       "operation_specific": [
         "failed_precondition",
@@ -2167,7 +2475,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.applet.configuration.command.submit.v1",
+      "operation": "ak.peer.applet.configuration.command.submit.v1",
       "http_alias": "POST /_arkret/peer/applets/{applet_id}/configurations",
       "operation_specific": [
         "duplicate_conflict",
@@ -2181,7 +2489,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
+      "operation": "ak.self.mls.content_recovery.resource.get.v1",
       "http_alias": "GET /_arkret/self/mls/content-recoveries/{authorization_event_id}",
       "operation_specific": [
         "not_found",
@@ -2191,7 +2499,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.first_leaf.command.reconcile.v1",
+      "operation": "ak.peer.mls.first_leaf.command.reconcile.v1",
       "http_alias": "POST /_arkret/peer/mls/first-leaves/reconcile",
       "operation_specific": [
         "claim_failed",
@@ -2203,7 +2511,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.recovery_scope.command.reconcile.v1",
+      "operation": "ak.peer.mls.recovery_scope.command.reconcile.v1",
       "http_alias": "POST /_arkret/peer/mls/recovery-scopes/reconcile",
       "operation_specific": [
         "not_found",
@@ -2219,7 +2527,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.first_leaf.command.reconcile.v1",
+      "operation": "ak.self.mls.first_leaf.command.reconcile.v1",
       "http_alias": "POST /_arkret/self/mls/first-leaves/reconcile",
       "operation_specific": [
         "claim_failed",
@@ -2231,7 +2539,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.mls.recovery_scope.command.reconcile.v1",
+      "operation": "ak.self.mls.recovery_scope.command.reconcile.v1",
       "http_alias": "POST /_arkret/self/mls/recovery-scopes/reconcile",
       "operation_specific": [
         "not_found",
@@ -2243,21 +2551,21 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.mls.claim_finality.read.resolve.v1",
+      "operation": "ak.peer.mls.claim_finality.read.resolve.v1",
       "http_alias": "POST /_arkret/peer/mls/claim-finality/resolve",
       "operation_specific": [],
       "description": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
+      "operation": "ak.self.keys.keypackage_disposal.read.resolve.v1",
       "http_alias": "POST /_arkret/self/keys/keypackage-disposals/resolve",
       "operation_specific": [],
       "description": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
       "codes": []
     },
     {
-      "operation_id": "ak.peer.current_state.read.exact.v1",
+      "operation": "ak.peer.current_state.read.exact.v1",
       "http_alias": "POST /_arkret/peer/current-state/exact",
       "operation_specific": [
         "not_found",
@@ -2267,7 +2575,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+      "operation": "ak.self.endpoint_reconfirmation.command.register.v1",
       "http_alias": "POST /_arkret/self/endpoint-reconfirmations/register",
       "operation_specific": [
         "not_found"
@@ -2276,7 +2584,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.station.endpoint_reconfirmation.command.exchange.v1",
+      "operation": "ak.gate.station.endpoint_reconfirmation.command.exchange.v1",
       "http_alias": "POST /_arkret/gate/station/endpoint-reconfirmations/exchange",
       "operation_specific": [
         "not_found"
@@ -2285,7 +2593,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "operation": "ak.gate.account.erasure_request.command.recover.v1",
       "http_alias": "POST /_arkret/gate/account/erasure-requests/recover",
       "operation_specific": [
         "unauthenticated",
@@ -2294,7 +2602,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "operation": "ak.gate.account.erasure_request.resource.get.v1",
       "http_alias": "GET /_arkret/gate/account/erasure-requests/{request_id}",
       "operation_specific": [
         "auth_expired",
@@ -2304,7 +2612,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.action_request.read.list.v1",
+      "operation": "ak.self.agent.action_request.read.list.v1",
       "http_alias": "GET /_arkret/self/agent-action-requests",
       "operation_specific": [
         "cursor_invalid",
@@ -2315,7 +2623,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "operation": "ak.self.agent.action_request.command.settle.v1",
       "http_alias": "POST /_arkret/self/agent-action-requests/settle",
       "operation_specific": [
         "failed_precondition",
@@ -2326,7 +2634,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "operation": "ak.peer.agent.action_request.command.settle.v1",
       "http_alias": "POST /_arkret/peer/agent-action-requests/settle",
       "operation_specific": [
         "failed_precondition",
@@ -2400,7 +2708,7 @@
   },
   "error_outcomes": [
     {
-      "operation_id": "ak.edge.push.device_registration.command.register.v1",
+      "operation": "ak.edge.push.device_registration.command.register.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2419,7 +2727,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.edge.push.device_registration.command.unregister.v1",
+      "operation": "ak.edge.push.device_registration.command.unregister.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2427,7 +2735,7 @@
       "reason_code": null,
       "visible_discriminator_fields": {},
       "request_inputs": [
-        "registration_id",
+        "push_registration_handle",
         "event"
       ],
       "response_required": [
@@ -2438,7 +2746,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.peer.mimi.message.command.submit.v1",
+      "operation": "ak.peer.mimi.message.command.submit.v1",
       "auth_branch": "service_signature",
       "client_selected_auth_mode": "service_signature",
       "status_context": "default",
@@ -2454,7 +2762,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "operation": "ak.self.actor_private_events.command.submit.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2478,7 +2786,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "operation": "ak.self.actor_private_events.command.submit.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2501,7 +2809,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "operation": "ak.self.actor_private_events.command.submit.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2523,7 +2831,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "operation": "ak.gate.account.erasure_request.resource.get.v1",
       "auth_branch": "erasure_status_token",
       "client_selected_auth_mode": "erasure_status_token",
       "status_context": "default",
@@ -2539,7 +2847,7 @@
       "recovery_class": "refresh_auth_and_retry"
     },
     {
-      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "operation": "ak.self.actor_private_events.command.submit.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2558,7 +2866,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.peer.mimi.message.command.submit.v1",
+      "operation": "ak.peer.mimi.message.command.submit.v1",
       "auth_branch": "http_signature",
       "client_selected_auth_mode": "http_signature",
       "status_context": "default",
@@ -2574,7 +2882,7 @@
       "recovery_class": "resync_state_and_rebase"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+      "operation": "ak.gate.account.erasure_request.command.create.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2590,7 +2898,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+      "operation": "ak.gate.account.erasure_request.command.create.v1",
       "auth_branch": "account_handoff",
       "client_selected_auth_mode": "account_handoff",
       "status_context": "default",
@@ -2606,7 +2914,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "operation": "ak.self.agent.action_request.command.settle.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2625,7 +2933,7 @@
       "recovery_class": "retry_exact_backoff"
     },
     {
-      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "operation": "ak.peer.agent.action_request.command.settle.v1",
       "auth_branch": "http_signature",
       "client_selected_auth_mode": "http_signature",
       "status_context": "default",
@@ -2643,7 +2951,7 @@
       "recovery_class": "retry_exact_backoff"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "operation": "ak.gate.account.erasure_request.command.recover.v1",
       "auth_branch": "body_recover_proof",
       "internal_condition": "missing_application",
       "client_selected_auth_mode": "none",
@@ -2660,7 +2968,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "operation": "ak.gate.account.erasure_request.command.recover.v1",
       "auth_branch": "body_recover_proof",
       "internal_condition": "expired_or_foreign_holder",
       "client_selected_auth_mode": "none",
@@ -2677,7 +2985,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "operation": "ak.gate.account.erasure_request.resource.get.v1",
       "auth_branch": "erasure_status_grant",
       "internal_condition": "missing_or_expired_retention",
       "client_selected_auth_mode": "erasure_status_grant",
@@ -2694,7 +3002,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
+      "operation": "ak.gate.account.device_pairing.command.claim_code.v1",
       "auth_branch": "session_grant",
       "internal_condition": "expired_code",
       "client_selected_auth_mode": "session_grant",
@@ -2711,7 +3019,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
+      "operation": "ak.gate.account.device_pairing.command.claim_code.v1",
       "auth_branch": "session_grant",
       "internal_condition": "foreign_or_consumed_code",
       "client_selected_auth_mode": "session_grant",
@@ -2728,7 +3036,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
+      "operation": "ak.gate.account.device_pairing.command.approve.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",
@@ -2745,7 +3053,7 @@
       "recovery_class": "fail_terminal_no_retry"
     },
     {
-      "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "operation": "ak.gate.account.recovery_completion_grant.command.issue.v1",
       "auth_branch": "account_handoff",
       "client_selected_auth_mode": "account_handoff",
       "status_context": "default",
@@ -2762,7 +3070,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "operation": "ak.gate.account.recovery_completion_grant.command.issue.v1",
       "auth_branch": "account_handoff",
       "client_selected_auth_mode": "account_handoff",
       "status_context": "default",
@@ -2779,7 +3087,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.self.account.read.viewer.v1",
+      "operation": "ak.self.account.read.viewer.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "protected_resource",
@@ -2793,7 +3101,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
       "auth_branch": "account_handoff",
       "client_selected_auth_mode": "account_handoff",
       "status_context": "session_issuance_or_refresh",
@@ -2807,7 +3115,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.self.account.read.viewer.v1",
+      "operation": "ak.self.account.read.viewer.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "protected_resource",
@@ -2821,7 +3129,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
       "auth_branch": "account_handoff",
       "client_selected_auth_mode": "account_handoff",
       "status_context": "session_issuance_or_refresh",
@@ -2835,7 +3143,7 @@
       "recovery_class": "reauthenticate_or_recover"
     },
     {
-      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "operation": "ak.self.account_data.entry.command.dismiss.v1",
       "auth_branch": "session_grant",
       "client_selected_auth_mode": "session_grant",
       "status_context": "default",

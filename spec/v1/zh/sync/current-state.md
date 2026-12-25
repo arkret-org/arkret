@@ -70,11 +70,11 @@ Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 pe
 - `policy`：以 `payload.policy_id` 选择一份 Policy 文档整体，由 `ak.policy.set` 单一写者整体置换
   （见 [`../models/governance-objects.md` §3.2](../models/governance-objects.md)）；
   `rules[]` 是该值的必填非空成员，优先级与 `default_effect` 求值全在这份文档内进行，
-  因此单条 rule **不是**自己的 subject——`PolicyRule.rule_id` 是文档内局部符号，不命名任何结果，
+  因此单条 rule **不是**自己的 subject——`PolicyRule.rule_key` 是文档内局部符号，不命名任何结果，
   改一条 rule 也是把整份被授权的 Policy 文档经 `ak.policy.set` 重新提交；
 - `policy_action`：`ak.policy.action` 的 action 审批**配置**，whole-value set。
-  selector 按 payload 顶层 `policy_id` / `action_id` 的 closed XOR 带标签分成两支：
-  `policy_ref` 取 `(policy_id, value.action)`，`realm_action` 取 `(action_id)`；
+  selector 按 payload 顶层 `policy_id` / `policy_action_name` 的 closed XOR 带标签分成两支：
+  `policy_ref` 取 `(policy_id, value.action)`，`realm_action` 取 `(policy_action_name)`；
   两支是两个命名空间，MUST NOT 无标签合并（见 [`../models/governance-objects.md` §3.4](../models/governance-objects.md)）；
 - `realm_link`：以 `(target_realm_id, link_kind)` 选择一条 Realm 间链接
   （见 [`../models/realm-links.md` §5](../models/realm-links.md)）；
@@ -96,10 +96,10 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `actor_profile_realm_override`：在目标 Realm 内以 `actor_profile_id` 选择一份显示字段覆写；
   目标 Realm 仅由 envelope 的 `scope_ref.realm_id` 提供，禁止在载荷和 selector 重复传输。value 是写时按提交顺序折叠的六个展示路径的子集，以
   `expected_commit_id` 对折叠后的当前覆写作 CAS；
-- `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
+- `agent_action_approval`：以 `approval_handle` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
 - `agent_action_request_decision`：以 `(controller_actor_id, realm_id, request_event_id)` 选择目标治理站 G 对一条带 `request_id` 的跨站／同站 Agent action request 的唯一权威终态裁决（`value` 引用 [`agent-operations.schema.json#/$defs/agent_action_request_decision`](../../artifacts/schemas/agent-operations.schema.json)，`decision ∈ {"approved", "closed_expired"}`），由首次胜出的带 `request_id` `ak.agent.action_approve`（写 `"approved"`）或过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（写 `"closed_expired"`）一次性写入；`ak.{self,peer}.current_state.read.exact.v1` 仅在调用方通过披露资格校验且当前 G 具备完整治理任期覆盖（含 `RealmAuthorityHandoff` 私态完整导入完毕）时返回 `present` 或 `never_written`（`G0 -> G1` 交接在途或覆盖不完整时返回 `revision_unavailable`，越权／不可见统一 `not_found`）。外层必须返回同切面的 `governance_generation` 和 `effective_stream_head`。present 的 selector.request_event_id 必须等于 value.request_event_id。仅 approved 必带 revision，commit_id、stream_position 同源于批准覆盖提交且 commit_id 与 value 相等。closed_expired 为仅含 request_event_id、decision、committed_at 的私账决定，禁止 revision。相同流头也可从 never_written 变为 closed_expired，禁止按流头缓存空态，须同切面核验原生终态表与 private_state_digest 完整导入证据。
-- `sidecar_exchange_controls` 按私人流、Strand 及控制 Event 唯一定位，value 直接保存 encrypted_payload，revision 为该事件的接纳修订。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
+- `sidecar_exchange_controls` 按私人流、Strand 及控制 Event 唯一定位，value 直接保存 encrypted_payload，revision 为该事件的接纳修订。原签控制按原保护方式验证，认证密文先解密，再按 exchange_handle、basis_event_ids 与 action 折叠。
 
 **群内资料覆盖精确读（`ak.vector.realm.profile_override_read.v1`）。** self 请求限定 `stream_ref={kind:"realm",realm_id}`，peer 沿用外层 `realm_id`。两者只用 `{kind:"actor_profile_realm_override",actor_profile_id}`。G 在同一切面先核调用账号当前有效成员读取权、资料归属及目标成员与资料的可见性。未知 Realm、未知资料、无权或不可见统一 `not_found`。已获权但任期、来源或覆盖不完整返回 `revision_unavailable`。确证该键从未写入才返回 `never_written`。已有写入必须返回 `present` 和完整 `current_actor_profile_realm_override` 行，保留物化值与最后影响该行的 revision。两种结果均绑定同一任期及有效流头，禁止从快照缺项推断未写入。展示直接读取物化值，条件更新绑定当前 revision。全部 unset 后与未写入时的摘要输入同为 `{}`，清空不删除已写入事实。历史原件留在权威日志。
 
@@ -120,7 +120,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
   由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取已验创建事实（可由改写的 creation_context 证明）、当前 carrier
   与独立的 `object_redaction`，不得把 redaction 伪装成 revision payload；
 - `realm_organization`：在 Realm 内以 `(organization_id, relationship)` 选择最新完整组织关系 statement；
-  `statement_id` 只承载审计/替换链，Realm-side 与 Organization-side 两层授权均在置换前验证；
+  `statement_handle` 只承载审计/替换链，Realm-side 与 Organization-side 两层授权均在置换前验证；
 - `realm_settings.search_policy`：Realm singleton，完整置换搜索 profile、服务 allowlist、数据类别与泄漏等级；
 - `rsvp`：以 `(event_id, canonical occurrence, responder_actor_id)` 选择一个响应，值为完整 `rsvp_entry`；
 - `schema_definition`：以稳定 JSON Schema `$id` 选择 create-once 定义；exact replay 幂等，异字节复用同 id 拒绝；

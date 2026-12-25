@@ -13,7 +13,7 @@
   "description": "Executable evidence for personal blocklist whole-value CAS, target closure, receive-before-filter, unblock projection rebuild and block-independent server submission. Holder-side automatic receipt differences are allowed and must be observed as a privacy limitation.",
   "security_evidence": [
     {
-      "vector_id": "ak.vector.account.blocklist_projection.v1",
+      "vector": "ak.vector.account.blocklist_projection.v1",
       "clause_id": "AK-NC-072",
       "decision_points": [
         {

@@ -219,13 +219,13 @@
           "type": "object",
           "required": [
             "kind",
-            "approval_id"
+            "approval_handle"
           ],
           "properties": {
             "kind": {
               "const": "agent_action_approval"
             },
-            "approval_id": {
+            "approval_handle": {
               "$ref": "./string-profiles.schema.json#/$defs/agent_confirmation_handle"
             }
           },
@@ -2045,7 +2045,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_tombstone_payload"
+          "$ref": "#/$defs/realm_tombstone_value"
         }
       },
       "additionalProperties": false,
@@ -2916,7 +2916,7 @@
               ],
               "not": {
                 "required": [
-                  "action_id"
+                  "policy_action_name"
                 ]
               }
             },
@@ -2927,7 +2927,7 @@
                 }
               },
               "required": [
-                "action_id"
+                "policy_action_name"
               ],
               "not": {
                 "anyOf": [
@@ -2962,7 +2962,7 @@
             "action": {
               "$ref": "./event-payload.schema.json#/$defs/policy_action_document/properties/action"
             },
-            "action_id": {
+            "policy_action_name": {
               "$ref": "./string-profiles.schema.json#/$defs/realm_action_name"
             }
           },
@@ -3502,13 +3502,13 @@
           "type": "object",
           "required": [
             "kind",
-            "schema_id"
+            "schema"
           ],
           "properties": {
             "kind": {
               "const": "schema_definition"
             },
-            "schema_id": {
+            "schema": {
               "type": "string",
               "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
             }
@@ -3986,8 +3986,7 @@
       ],
       "properties": {
         "public_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         }
       },
@@ -4310,15 +4309,15 @@
     "realm_organization_state_value": {
       "type": "object",
       "required": [
-        "statement_id",
+        "statement_handle",
         "status",
         "control_scopes",
         "issued_at",
         "authorization"
       ],
       "properties": {
-        "statement_id": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/statement_id"
+        "statement_handle": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/statement_handle"
         },
         "status": {
           "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/status"
@@ -4335,11 +4334,11 @@
         "expires_at": {
           "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/expires_at"
         },
-        "supersedes_statement_id": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/supersedes_statement_id"
+        "supersedes_statement_handle": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/supersedes_statement_handle"
         },
-        "revokes_statement_id": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_id"
+        "revokes_statement_handle": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_handle"
         },
         "stream_commit_ref": {
           "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/stream_commit_ref"
@@ -4574,6 +4573,9 @@
         },
         "source_realm_id": {
           "$ref": "./realm-genesis.schema.json#/properties/source_realm_id"
+        },
+        "historical_predecessor_ref": {
+          "$ref": "./realm-genesis.schema.json#/properties/historical_predecessor_ref"
         }
       },
       "additionalProperties": false
@@ -5543,6 +5545,27 @@
         },
         "redaction_revision": {
           "$ref": "#/$defs/revision"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_tombstone_value": {
+      "type": "object",
+      "required": [
+        "reason",
+        "successor_realm_id"
+      ],
+      "properties": {
+        "reason": {
+          "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
+        },
+        "successor_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id",
+          "description": "Required distinct successor. Compare against the accepted source Realm identity before admission."
+        },
+        "replacement_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         }
       },
       "additionalProperties": false

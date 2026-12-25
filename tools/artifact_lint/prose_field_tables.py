@@ -177,9 +177,9 @@ def operation_note_field_drift(
     errors: list[str] = []
     seen: set[str] = set()
     for operation in operations:
-        if not isinstance(operation, dict) or not isinstance(operation.get("operation_id"), str):
+        if not isinstance(operation, dict) or not isinstance(operation.get("operation"), str):
             continue
-        operation_id = operation["operation_id"]
+        operation_id = operation["operation"]
         seen.add(operation_id)
         notes = operation.get("notes")
         if not isinstance(notes, str):

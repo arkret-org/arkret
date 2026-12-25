@@ -83,7 +83,7 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_historical_device_requires_independent_authorization_and_revision(self):
         selector = self.request("historical_event", "account_device")["queries"][0]
-        result = {"endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "account", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER", "principal_kind": "account", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_account_device_signer_key_resolution")
         validator.validate(result)
         self.assertNotEqual(result["key"]["authorization_ref"], selector["committed_event_ref"])
@@ -91,12 +91,12 @@ class SelfSignerResultTests(unittest.TestCase):
             changed = copy.deepcopy(result)
             del changed["key"][field]
             self.assertFalse(validator.is_valid(changed))
-        result["signer_evidence_id"] = "ak:signer_evidence:sha256:" + "a" * 64
+        result["signer_evidence_ref"] = "ak:signer_evidence:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
         self.assertFalse(validator.is_valid(result))
 
     def test_historical_agent_retains_independent_authorization_coordinate(self):
         selector = self.request("historical_event")["queries"][0]
-        result = {"endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "agent", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER", "principal_kind": "agent", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_agent_signer_key_resolution")
         validator.validate(result)
         del result["key"]["authorization_ref"]
@@ -115,10 +115,10 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_human_current_requires_bundle_and_cannot_cross_branches(self):
         selector = self.request("current_admission", "account_device")["queries"][0]
-        result = {"endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "principal_kind": "current_device", "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
+        result = {"endpoint_bundle_ref": "ak:endpoint_bundle:ARERERERERERERERERERERERERERERERERERERERERER", "principal_kind": "current_device", "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
         self.validator("current_signer_key_resolution").validate(result)
         bare = dict(result)
-        del bare["endpoint_bundle_id"]
+        del bare["endpoint_bundle_ref"]
         self.assertFalse(self.validator("current_signer_key_resolution").is_valid(bare))
         for field, value in self.key().items():
             if field == "public_key_base64url":
@@ -137,7 +137,7 @@ class SelfSignerResultTests(unittest.TestCase):
     def test_contact_endpoint_is_closed_and_only_for_accepted_humans(self):
         row = {"peer": {"kind": "human", "account_id": self.request()["queries"][0]["actor"]["account_id"]},
                "state": "accepted", "granted_to_peer_scopes": [], "granted_by_peer_scopes": [], "bidirectional_scopes": [],
-               "next_prepare_input": {"contact_round_id": "sha256:" + "1" * 64, "revision": 2,
+               "next_prepare_input": {"contact_round_digest": "sha256:" + "1" * 64, "revision": 2,
                                       "predecessor_event_id": self.committed_ref()["event_id"]},
                "peer_endpoint": {"contact_event_id": self.committed_ref()["event_id"],
                                  "device_id": "ak:device:01964137-0000-7000-8000-000000000001"}}

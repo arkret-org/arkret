@@ -38,8 +38,18 @@ DISTINCT_PURPOSES = {
     }): 'Subject relinquishment and issuer revocation require different authority.',
     frozenset({
         'agent-requested-scope-disclosure.schema.json#/$defs/disclosure_proof',
+        'detached-object-signature.schema.json#',
         'principal-operations.schema.json#/$defs/signature',
-    }): 'Agent requested-scope disclosure proofs and principal resolution detached signatures bind distinct signers and registered domain-prefixed JCS transcripts.',
+    }): 'Agent requested-scope disclosure proofs, generic detached object signatures and principal resolution detached signatures bind distinct signers and registered domain-prefixed JCS transcripts.',
+    frozenset({
+        'contact-operations.schema.json#/$defs/contact_direct_producer_signer',
+        'media-service-binding-operations.schema.json#/$defs/service_signing_key',
+        'mls-roster-authority.schema.json#/$defs/roster_signing_key',
+    }): 'Contact direct-producer signers, media-service binding signers and MLS roster signers bind distinct protocol domains, key roles and trust roots.',
+    frozenset({
+        'current-state.schema.json#/$defs/call_participant_signing_key',
+        'signer-key-operations.schema.json#/$defs/current_device_signing_key',
+    }): 'Call participant signing keys in materialized Call state and resolved current device signing keys in signer-key operations describe distinct protocol carriers and lifecycle scopes.',
 }
 
 

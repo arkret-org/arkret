@@ -29,7 +29,7 @@
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
     },
     "recipient_endpoint": {
-      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+      "$ref": "./common-ids.schema.json#/$defs/endpoint"
     },
     "keypackage_claim_id": {
       "type": "string",

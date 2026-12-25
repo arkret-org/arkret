@@ -66,7 +66,7 @@
     {
       "case_id": "broadcast_mention_controls_authorized_audience_delivers",
       "name": "broadcast_mention_controls_authorized_audience_delivers",
-      "vector_id": "ak.vector.push.broadcast_mention_controls.v1",
+      "vector": "ak.vector.push.broadcast_mention_controls.v1",
       "watch_level": "mentions_only",
       "event": {
         "mentions_actor": true
@@ -92,7 +92,7 @@
     {
       "case_id": "strand_engaged_here_maps_to_receiver_side_mention",
       "name": "strand_engaged_here_maps_to_receiver_side_mention",
-      "vector_id": "ak.vector.push.strand_engaged_mention.v1",
+      "vector": "ak.vector.push.strand_engaged_mention.v1",
       "watch_level": "mentions_only",
       "event": {
         "mentions_actor": true

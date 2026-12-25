@@ -23,7 +23,7 @@
         1,
         "sent"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "edit_wins_before_lock",
@@ -39,7 +39,7 @@
         0,
         "obsolete"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "cancel_wins_before_lock",
@@ -55,7 +55,7 @@
         0,
         "obsolete"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "lost_lock_reply",
@@ -72,7 +72,7 @@
         1,
         "sent"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "lost_lock_before_edit",
@@ -89,7 +89,7 @@
         0,
         "obsolete"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "pending_takeover",
@@ -106,7 +106,7 @@
         1,
         "sent"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "lost_acceptance_revoked",
@@ -123,7 +123,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "confirmed_by_history",
@@ -140,7 +140,7 @@
         1,
         "cleared"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "lost_acceptance_retry",
@@ -158,7 +158,7 @@
         1,
         "sent"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "draft_merge_on_conflict",
@@ -179,7 +179,7 @@
         3,
         "newer"
       ],
-      "vector_id": "ak.vector.account.draft_conflict.v1"
+      "vector": "ak.vector.account.draft_conflict.v1"
     },
     {
       "case_id": "draft_preserves_local_newer",
@@ -200,7 +200,7 @@
         3,
         "local"
       ],
-      "vector_id": "ak.vector.account.draft_conflict.v1"
+      "vector": "ak.vector.account.draft_conflict.v1"
     },
     {
       "case_id": "reminder",
@@ -212,7 +212,7 @@
         "due_at": "2026-11-01T10:00:00.000Z"
       },
       "expected": true,
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "snooze",
@@ -224,7 +224,7 @@
         "snooze_expires_at": "2026-11-01T10:00:00.000Z"
       },
       "expected": true,
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "saved_item",
@@ -236,7 +236,7 @@
         "target_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
       },
       "expected": true,
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "delete_once",
@@ -253,7 +253,7 @@
         5,
         1
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "stale_register",
@@ -268,7 +268,7 @@
         5,
         0
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "future_register",
@@ -283,7 +283,7 @@
         4,
         0
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "remove_delegation",
@@ -295,7 +295,7 @@
         true
       ],
       "expected": 403,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "root_guard",
@@ -307,7 +307,7 @@
         true
       ],
       "expected": 403,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "allow_peer",
@@ -319,7 +319,7 @@
         true
       ],
       "expected": 200,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "bare_submission",
@@ -331,7 +331,7 @@
         false
       ],
       "expected": 409,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "mutual_revoke_loser",
@@ -343,7 +343,7 @@
         true
       ],
       "expected": 409,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "package_boundary",
@@ -355,7 +355,7 @@
         2592000
       ],
       "expected": true,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "package_over_limit",
@@ -367,7 +367,7 @@
         2
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "package_expired",
@@ -379,7 +379,7 @@
         2592001
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "refresh_does_not_extend",
@@ -391,7 +391,7 @@
         9000
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "unknown_origin",
@@ -403,7 +403,7 @@
         9000
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "independent_domain",
@@ -415,7 +415,7 @@
         null
       ],
       "expected": true,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "baseline_update",
@@ -431,7 +431,7 @@
         ]
       ],
       "expected": "live",
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "baseline_delete",
@@ -447,7 +447,7 @@
         ]
       ],
       "expected": null,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "permission_missing",
@@ -457,7 +457,7 @@
         "existing"
       ],
       "expected": "blocked",
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "permission_first",
@@ -467,7 +467,7 @@
         "new"
       ],
       "expected": null,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "permission_exact",
@@ -486,7 +486,7 @@
         "other"
       ],
       "expected": "c2",
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "participation_next_page",
@@ -496,7 +496,7 @@
         256
       ],
       "expected": 1,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "draft_untrusted_clock",
@@ -519,7 +519,7 @@
         "other",
         "mine"
       ],
-      "vector_id": "ak.vector.account.draft_conflict.v1"
+      "vector": "ak.vector.account.draft_conflict.v1"
     },
     {
       "case_id": "certificate_cutoff",
@@ -531,7 +531,7 @@
         5
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "disabled_deployment",
@@ -544,7 +544,7 @@
         false
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "allow_child",
@@ -556,7 +556,7 @@
         true
       ],
       "expected": 200,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "restricted_baseline",
@@ -575,7 +575,7 @@
         true,
         0
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "other_agent_cursor",
@@ -585,7 +585,7 @@
         "B"
       ],
       "expected": false,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "agent_generation",
@@ -614,7 +614,7 @@
           true
         ]
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "all_off_visible",
@@ -637,7 +637,7 @@
           false
         ]
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "dismiss_concurrent_insert",
@@ -667,7 +667,7 @@
         ],
         1
       ],
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "dismiss_agent",
@@ -677,7 +677,7 @@
         true
       ],
       "expected": 403,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "dismiss_bad_key",
@@ -687,7 +687,7 @@
         false
       ],
       "expected": 422,
-      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+      "vector": "ak.vector.account.private_state_boundaries.v1"
     },
     {
       "case_id": "lock_wins_edit_cancel",
@@ -704,7 +704,7 @@
         1,
         "sent"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_kind",
@@ -723,7 +723,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_realm",
@@ -742,7 +742,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_strand",
@@ -761,7 +761,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_actor",
@@ -780,7 +780,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_device",
@@ -799,7 +799,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_revision",
@@ -818,7 +818,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_window",
@@ -837,7 +837,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_content",
@@ -856,7 +856,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_signature",
@@ -875,7 +875,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_commit",
@@ -894,7 +894,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_decryption",
@@ -913,7 +913,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     },
     {
       "case_id": "history_mismatch_event_id",
@@ -932,7 +932,7 @@
         1,
         "unknown"
       ],
-      "vector_id": "ak.vector.account.private_dispatch.v1"
+      "vector": "ak.vector.account.private_dispatch.v1"
     }
   ]
 }

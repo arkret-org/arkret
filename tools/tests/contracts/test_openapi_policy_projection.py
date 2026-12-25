@@ -17,7 +17,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
                 'high_security_session_authentication_policy': {
                     'applies_to_operation_id_prefix': 'ak.self.', 'protected_operation_default': 'required'},
                 'operations': [{
-                    'operation_id': 'ak.self.example.command.submit.v1', 'http': 'POST /example',
+                    'operation': 'ak.self.example.command.submit.v1', 'http': 'POST /example',
                     'request_schema_ref': 'schemas/example.schema.json#/$defs/first',
                     'http_binding': {'requestBody': {'content': {
                         'application/json': {'operation_schema': 'request'}}}, 'responses': {'204': {'description': 'Done'}}},
@@ -43,7 +43,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
                 operations[0]['http'] = 'POST /example/{item_id}'
                 operations.append({
                     **operations[0],
-                    'operation_id': 'ak.self.example.command.replace.v1',
+                    'operation': 'ak.self.example.command.replace.v1',
                     'http': 'POST ' + duplicate_path,
                 })
                 with self.assertRaisesRegex(ValueError, 'ambiguous HTTP binding'):
@@ -57,7 +57,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
                     "protected_operation_default": "rfc9421_session_public_key_required",
                 },
                 "operations": [
-                    {"operation_id": "ak.self.example.read.list.v1", "http": "GET /_arkret/self/examples",
+                    {"operation": "ak.self.example.read.list.v1", "http": "GET /_arkret/self/examples", "body_class": "non_streaming_json", "body_class": "non_streaming_json",
                      "http_binding": {
                          "parameters": [{"name": "limit", "in": "query", "schema": {"type": "integer"}}],
                          "responses": {"200": {"openapi_reference": "#/components/responses/Result"}},
@@ -71,7 +71,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
         }
         error_mapping = {
             "http_projection": {"all_bindings": [], "issuance_operations": []},
-            "operations": [{"operation_id": "ak.self.example.read.list.v1",
+            "operations": [{"operation": "ak.self.example.read.list.v1",
                             "operation_specific": ["not_found", "audit_reason", "service_failure"]}],
         }
         error_registry = {"reason_codes": [], "codes": [

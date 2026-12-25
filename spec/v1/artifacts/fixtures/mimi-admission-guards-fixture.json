@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.mimi.admission_guards.v1"
   },
-  "operation_id": "ak.peer.mimi.message.command.submit.v1",
+  "operation": "ak.peer.mimi.message.command.submit.v1",
   "covers_vectors": [
     "ak.vector.mimi.admission_guards.v1"
   ],
@@ -63,25 +63,25 @@
       "id": "without_encrypted_slots",
       "additional_projected_members": {},
       "forward_body_digest": "sha256:0c4948d3ff3b9d55df34a843dabf983224f4967f9c0f443219734bba6be9f873",
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "origin_signature": "iNJat6ROL2Oes9sJ8ymYLxSAw1J_JtY_Dv6mpYLXdOseJZMTn39QYdpuxEst_1_iUDv_SuKefax5B6yScpCJCg",
       "version": "evidence"
     },
     {
       "id": "with_encrypted_slots",
       "additional_projected_members": {
-        "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p"
+        "mls_group_id": "4hjgt-DDsQ6zf_UXgEYj2iZ9SyyVTABVfqjste-bq4g"
       },
-      "forward_body_digest": "sha256:c1fb0b41de85f5890784bb7d8845903d5c17e875a7160088ed58579b2fdc7a73",
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "forward_body_digest": "sha256:043caf7f2024c902a7c73886ea5d0af8c31f69ec2f9a2b8fca2baae11f6300f8",
+      "origin_signature": "iNJat6ROL2Oes9sJ8ymYLxSAw1J_JtY_Dv6mpYLXdOseJZMTn39QYdpuxEst_1_iUDv_SuKefax5B6yScpCJCg",
       "version": "evidence"
     },
     {
       "id": "alternate_device_version",
       "additional_projected_members": {
-        "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p"
+        "mls_group_id": "4hjgt-DDsQ6zf_UXgEYj2iZ9SyyVTABVfqjste-bq4g"
       },
-      "forward_body_digest": "sha256:c1fb0b41de85f5890784bb7d8845903d5c17e875a7160088ed58579b2fdc7a73",
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "forward_body_digest": "sha256:043caf7f2024c902a7c73886ea5d0af8c31f69ec2f9a2b8fca2baae11f6300f8",
+      "origin_signature": "iNJat6ROL2Oes9sJ8ymYLxSAw1J_JtY_Dv6mpYLXdOseJZMTn39QYdpuxEst_1_iUDv_SuKefax5B6yScpCJCg",
       "version": "evidence"
     }
   ]

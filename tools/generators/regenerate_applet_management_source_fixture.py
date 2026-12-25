@@ -71,7 +71,7 @@ def governance_delivery_kats():
     authorization=qualified_ref('original_Human_Device_authorization',{'kind':'realm','realm_id':token('realm',{'qualified_source':'Human_PCR'})})
     parent_fact={'event_id':parent_event['event_id'],'actor':ids['alice'],'device_id':'ak:device:01904100-0000-7000-8000-000000000012','verification_method':parent_event['producer_proof']['verification_method'],
                  'key':{'public_key_base64url':public,'authorization_ref':authorization,'revision_anchor':{'commit_id':authorization['commit_id'],'stream_position':0},'governance_generation':'0'},'accepted_at':at}
-    parent_fact["endpoint_bundle_id"]="ak:endpoint_bundle:"+digest({"fixture_endpoint":parent_fact["device_id"]})
+    parent_fact["endpoint_bundle_ref"]="ak:endpoint_bundle:"+b64(b"\x01"+bytes.fromhex(digest({"fixture_endpoint":parent_fact["device_id"]})[7:]))
     parent_commit=commit(parent_event,1,token('stream_commit',{'source':'qualified_predecessor'}),parent_fact)
     parent_ref={'event_id':parent_event['event_id'],'commit_id':parent_commit['commit_id'],'stream_ref':stream,'stream_position':1}
     child_fact={'event_id':child_event['event_id'],'actor':service,'verification_method':old_vm,'accepted_at':at,
@@ -90,7 +90,7 @@ def governance_delivery_kats():
         params='('+' '.join('"'+x+'"' for x in covered)+');created='+str(created)+';expires='+str(expires)+';nonce="'+b64(hashlib.sha256(name.encode()).digest()[:16])+'";keyid="'+vm+'";alg="ed25519"'
         base='\n'.join('"'+k+'": '+components[k] for k in covered)+'\n"@signature-params": '+params
         public=Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
-        record={'operation_id':'ak.edge.applet.transaction.command.submit.v1','direction':'applet_to_arkret_inbound','source_id':service['service_id'],'destination_id':components['destination-service-id'],'signature_label':'sig1','verification_method':vm,'verification_key_digest':'sha256:'+hashlib.sha256(public).hexdigest(),'signature_algorithm':'ed25519','registration_epoch':epoch,'idempotency_key':key,'content_digest':exact_content_digest,'covered_components':covered,'created':created,'expires':expires}
+        record={'operation':'ak.edge.applet.transaction.command.submit.v1','direction':'applet_to_arkret_inbound','source_id':service['service_id'],'destination_id':components['destination-service-id'],'signature_label':'sig1','verification_method':vm,'verification_key_digest':'sha256:'+hashlib.sha256(public).hexdigest(),'signature_algorithm':'ed25519','registration_epoch':epoch,'idempotency_key':key,'content_digest':exact_content_digest,'covered_components':covered,'created':created,'expires':expires}
         stable={k:v for k,v in record.items() if k not in {'created','expires'}}
         return {'name':name,'components':components,'signature_params':params,'signature_base_utf8':base,'public_key_base64url':b64(public),'signature_base64url':b64(Ed25519PrivateKey.from_private_bytes(seed).sign(base.encode())),'record':record,'stable_canonical_utf8':canonical(stable).decode(),'stable_digest':'sha256:'+hashlib.sha256(b'ak.applet.delivery_authentication_record.v1\n'+canonical(stable)).hexdigest()}
     first_current_revoke=event('ak.capability.revoke',{'grant_id':child_id,'expected_commit_id':child_commit['commit_id']},service,parent_id,

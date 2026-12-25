@@ -42,7 +42,7 @@ class FoundingAndWelcome(unittest.TestCase):
         self.assertEqual(ids[3].replace("ak:event:", "ak:strand:"), given["main_strand_id"])
 
         def commitment(events):
-            data = b"ak.direct-conversation.founding-unit.v1\n" + jcs_bytes({"event_ids": events})
+            data = b"ak.direct_conversation.founding_unit.v1\n" + jcs_bytes({"event_ids": events})
             return "sha256:" + hashlib.sha256(data).hexdigest()
 
         self.assertEqual(commitment(ids), given["founding_unit_digest"])
@@ -86,7 +86,7 @@ class FoundingAndWelcome(unittest.TestCase):
 
     def test_signed_lookup(self):
         operations = artifact("registry/operation-registry.json")["operations"]
-        get = next(op for op in operations if op["operation_id"] == "ak.self.committed_event.resource.get.v1")
+        get = next(op for op in operations if op["operation"] == "ak.self.committed_event.resource.get.v1")
         query = {p["name"] for p in get["http_binding"]["parameters"] if p["in"] == "query"}
         self.assertTrue({"include_payload", "include_authority_signatures"} <= query)
         before = self.defs["stream_scan_request_body"]["properties"]["before_position"]
@@ -113,7 +113,7 @@ class FoundingAndWelcome(unittest.TestCase):
         reasons = {row["code"]: row for row in artifact("registry/error-code-registry.json")["reason_codes"]}
         mappings = artifact("registry/operations-error-mapping.json")["operations"]
         for op in ("ak.self.events.command.submit.v1", "ak.peer.events.command.submit.v1"):
-            allowed = next(row["operation_specific"] for row in mappings if row["operation_id"] == op)
+            allowed = next(row["operation_specific"] for row in mappings if row["operation"] == op)
             for reason in ("mls_join_grant_required", "mls_join_grant_not_applicable"):
                 self.assertIn(reason, allowed)
                 self.assertEqual(reasons[reason]["problem_code"], "failed_precondition")

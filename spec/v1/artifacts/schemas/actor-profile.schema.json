@@ -50,8 +50,7 @@
       "description": "Projection hint for a controller-scoped Agent label backed by the current agent_selector_claim current state written by ak.agent.provision. Only valid when actor_kind=agent under ak.profile.agent_provisioning.v1; it is not a global handle, free-text mention address, authorization subject, attribution key, or Directory discovery key. A client may verify this label only after obtaining the exact full Agent AccountId from an authorized source."
     },
     "avatar_blob_ref": {
-      "type": "string",
-      "pattern": "^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|(?:sha256|blake3):[0-9a-f]{64})$"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "accountable_principal_ids": {
       "type": "array",
@@ -165,8 +164,7 @@
           "description": "Projection hint for a controller-scoped Agent label backed by the current agent_selector_claim current state written by ak.agent.provision. Only valid when actor_kind=agent under ak.profile.agent_provisioning.v1; it is not a global handle, free-text mention address, authorization subject, attribution key, or Directory discovery key. A client may verify this label only after obtaining the exact full Agent AccountId from an authorized source."
         },
         "avatar_blob_ref": {
-          "type": "string",
-          "pattern": "^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|(?:sha256|blake3):[0-9a-f]{64})$"
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         },
         "accountable_principal_ids": {
           "type": "array",

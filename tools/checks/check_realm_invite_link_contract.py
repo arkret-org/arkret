@@ -42,7 +42,7 @@ def verify_binding(proof, public_key, binding):
 
 def matches_claim_gate(policy, event, gates):
     rule, = policy['gates']
-    return (len(gates) == 1 and gates[0]['gate_id'] == rule['gate_id']
+    return (len(gates) == 1 and gates[0]['gate_key'] == rule['gate_key']
             and gates[0]['kind'] == rule['kind'] and gates[0]['realm_id'] == event['scope_ref']['realm_id']
             and gates[0]['policy_digest'] == sha256(policy)
             and gates[0]['applicant_actor_id'] == event['actor_id']
@@ -69,7 +69,7 @@ def check_restricted_acceptance(case, registry, link_key):
 
     gate, = payload['gate_proofs']
     rule, = case['policy']['gates']
-    assert gate['gate_id'] == rule['gate_id'] and gate['kind'] == rule['kind']
+    assert gate['gate_key'] == rule['gate_key'] and gate['kind'] == rule['kind']
     assert set(rule['required_claims']) <= set(gate['claims'])
     assert gate['issuer_id'] in rule['trusted_issuer_ids']
     assert gate['policy_digest'] == sha256(case['policy']) and gate['realm_id'] == event['scope_ref']['realm_id']
@@ -89,7 +89,7 @@ def check_restricted_acceptance(case, registry, link_key):
     proof, = gate['proofs']
     assert proof['verification_method'] == case['issuer_verification_method']
     assert proof['payload_digest'] == sha256({k: v for k, v in gate.items() if k != 'proofs'})
-    gate_binding = {k: gate[k] for k in ('gate_id', 'realm_id', 'applicant_actor_id', 'policy_digest')}
+    gate_binding = {k: gate[k] for k in ('gate_key', 'realm_id', 'applicant_actor_id', 'policy_digest')}
     gate_binding.update(context='ak.join_gate_proof.v1', **{k: proof[k] for k in
                         ('payload_digest', 'verification_method', 'created_at')})
     verify_binding(proof, Ed25519PublicKey.from_public_bytes(decode(case['issuer_public_key'])), gate_binding)

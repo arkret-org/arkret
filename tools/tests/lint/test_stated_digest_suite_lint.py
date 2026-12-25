@@ -65,12 +65,13 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
 
     def test_mls_blob_sha256_narrowing_fails(self) -> None:
         def mutate(schema) -> None:
-            schema["$defs"]["mls_genesis_payload"]["properties"]["group_info_ref"]["pattern"] = (
-                "^ak:blob:sha256:[0-9a-f]{64}$"
-            )
+            schema["$defs"]["mls_genesis_payload"]["properties"]["group_info_ref"] = {
+                "type": "string",
+                "pattern": "^ak:blob:[A-Za-z0-9_-]{44}$",
+            }
 
         errors = self._lint("event-payload.schema.json", mutate)
-        self.assertTrue(any("admit sha256 and blake3" in error for error in errors), errors)
+        self.assertTrue(any("must reference ./common-ids.schema.json#/$defs/blob_ref" in error for error in errors), errors)
 
     def test_founding_descriptor_digest_restore_fails(self) -> None:
         def mutate(schema) -> None:

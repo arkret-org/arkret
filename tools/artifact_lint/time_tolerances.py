@@ -17,6 +17,27 @@ EXPECTED_TOLERANCE_NAMES = {
     "ak.time_tolerance.authorization_start.v1": "authorization_start_ms",
     "ak.time_tolerance.stream_monotonic.v1": "stream_monotonic_ms",
 }
+EXPECTED_CLOCK_TIERS = frozenset(
+    {
+        "exact_monotonic_cut",
+        "subsecond_handshake_burst",
+        "short_liveness_attestation",
+        "interactive_assertion_lease",
+        "standard_single_use_proof",
+        "extended_exchange_session",
+        "bounded_future_skew_open_expiry",
+    }
+)
+CLOCK_TIER_ENTRY_KEYS = frozenset(
+    {
+        "description",
+        "allowed_tolerance_ids",
+        "allowed_directions",
+        "max_future_skew_ms",
+        "min_window_ms",
+        "max_window_ms",
+    }
+)
 EXPECTED_SCENARIOS = {}
 DIRECTION_EDGES = {
     "not_after_cut": ("future",),
@@ -115,6 +136,139 @@ def _validate_window(lint, row, tolerance):
     if not _non_empty_strings(row.get("prose_bindings")) or len(row["prose_bindings"]) < 2 or PAGE not in row["prose_bindings"] or not row.get("failure"):
         lint.fail(CONTRACT, f"{sid}: missing domain reference, table or failure")
     return True
+
+
+def _scenario_window_span(row: dict[str, Any]) -> tuple[int | None, bool]:
+    """Return (primary_span_ms, uses_remaining_ceiling) for a scenario window."""
+    window = row.get("window")
+    if not isinstance(window, dict):
+        return None, False
+    direction = row.get("direction")
+    if direction == "not_after_cut":
+        return None, False
+    if direction == "not_applicable":
+        max_elapsed = window.get("max_elapsed_ms")
+        if type(max_elapsed) is int:
+            return max_elapsed, False
+        max_remaining = window.get("max_remaining_ms")
+        if type(max_remaining) is int:
+            return max_remaining, True
+        return None, False
+    max_lifetime = window.get("max_lifetime_ms")
+    if type(max_lifetime) is int:
+        return max_lifetime, False
+    min_delta = window.get("min_delta_ms")
+    if type(min_delta) is int:
+        return -min_delta, False
+    return None, False
+
+
+def clock_tier_errors(
+    registry: dict[str, Any], tolerances: dict[str, dict[str, Any]]
+) -> list[str]:
+    """Validate the closed clock_tiers dictionary and every scenario's clock_tier binding."""
+    errors: list[str] = []
+    tiers = registry.get("clock_tiers")
+    if not isinstance(tiers, dict):
+        return [f"{REGISTRY_KEY}.clock_tiers must be an object"]
+    if set(tiers) != EXPECTED_CLOCK_TIERS:
+        missing = sorted(EXPECTED_CLOCK_TIERS - set(tiers))
+        extra = sorted(set(tiers) - EXPECTED_CLOCK_TIERS)
+        errors.append(
+            f"{REGISTRY_KEY}.clock_tiers must match the closed tier set "
+            f"(missing={missing}, extra={extra})"
+        )
+
+    valid_tiers: dict[str, dict[str, Any]] = {}
+    for tier_name, tier in tiers.items():
+        label = f"{REGISTRY_KEY}.clock_tiers.{tier_name}"
+        if not isinstance(tier, dict) or set(tier) != CLOCK_TIER_ENTRY_KEYS:
+            errors.append(
+                f"{label} must declare exact keys {sorted(CLOCK_TIER_ENTRY_KEYS)}"
+            )
+            continue
+        if not isinstance(tier.get("description"), str) or not tier["description"].strip():
+            errors.append(f"{label}.description must be a non-empty string")
+        allowed_tols = tier.get("allowed_tolerance_ids")
+        if (
+            not _non_empty_strings(allowed_tols)
+            or len(allowed_tols) != len(set(allowed_tols))
+            or any(tol not in tolerances for tol in allowed_tols)
+        ):
+            errors.append(
+                f"{label}.allowed_tolerance_ids must be a non-empty unique list of registered tolerance_ids"
+            )
+        allowed_dirs = tier.get("allowed_directions")
+        if (
+            not _non_empty_strings(allowed_dirs)
+            or len(allowed_dirs) != len(set(allowed_dirs))
+            or any(direction not in ALLOWED_DIRECTIONS for direction in allowed_dirs)
+        ):
+            errors.append(
+                f"{label}.allowed_directions must be a non-empty unique subset of {sorted(ALLOWED_DIRECTIONS)}"
+            )
+        max_skew = tier.get("max_future_skew_ms")
+        if type(max_skew) is not int or max_skew < 0:
+            errors.append(f"{label}.max_future_skew_ms must be a non-negative integer")
+        min_win = tier.get("min_window_ms")
+        max_win = tier.get("max_window_ms")
+        if (min_win is None) != (max_win is None):
+            errors.append(f"{label}.min_window_ms and max_window_ms must both be null or both be integers")
+        elif min_win is not None and (
+            type(min_win) is not int
+            or type(max_win) is not int
+            or min_win <= 0
+            or max_win < min_win
+        ):
+            errors.append(f"{label} must satisfy 0 < min_window_ms <= max_window_ms")
+        else:
+            valid_tiers[tier_name] = tier
+
+    scenario_rows = registry.get("scenarios")
+    if not isinstance(scenario_rows, list):
+        return errors
+    for index, row in enumerate(scenario_rows):
+        if not isinstance(row, dict):
+            continue
+        sid = row.get("scenario_id", f"scenarios[{index}]")
+        tier_name = row.get("clock_tier")
+        if not isinstance(tier_name, str) or tier_name not in valid_tiers:
+            errors.append(f"{sid}: missing or unregistered clock_tier {tier_name!r}")
+            continue
+        tier = valid_tiers[tier_name]
+        tol_id = row.get("tolerance_id")
+        direction = row.get("direction")
+        if tol_id not in tier["allowed_tolerance_ids"]:
+            errors.append(f"{sid}: tolerance_id {tol_id!r} not permitted by clock_tier {tier_name!r}")
+        if direction not in tier["allowed_directions"]:
+            errors.append(f"{sid}: direction {direction!r} not permitted by clock_tier {tier_name!r}")
+        tol_row = tolerances.get(tol_id) if isinstance(tol_id, str) else None
+        effective_future_skew = (
+            0
+            if direction in {"not_after_cut", "not_applicable"}
+            else int(tol_row["value"]) if isinstance(tol_row, dict) and type(tol_row.get("value")) is int else 0
+        )
+        if effective_future_skew > tier["max_future_skew_ms"]:
+            errors.append(
+                f"{sid}: effective future skew {effective_future_skew}ms exceeds "
+                f"{tier_name}.max_future_skew_ms ({tier['max_future_skew_ms']}ms)"
+            )
+        span, is_remaining_ceiling = _scenario_window_span(row)
+        min_win = tier["min_window_ms"]
+        max_win = tier["max_window_ms"]
+        if min_win is None:
+            if span is not None:
+                errors.append(
+                    f"{sid}: declares finite window span {span}ms under unbounded clock_tier {tier_name!r}"
+                )
+        else:
+            upper = max_win + (tier["max_future_skew_ms"] if is_remaining_ceiling else 0)
+            if span is None or not (min_win <= span <= upper):
+                errors.append(
+                    f"{sid}: window span {span!r}ms falls outside clock_tier {tier_name!r} "
+                    f"bounds [{min_win}, {upper}]"
+                )
+    return errors
 
 
 def _non_empty_strings(value: Any) -> bool:
@@ -278,6 +432,9 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
     if set(scenarios) != set(EXPECTED_SCENARIOS):
         lint.fail(CONTRACT, f"{REGISTRY_KEY}.scenarios must be the closed protocol set")
 
+    for error in clock_tier_errors(registry, tolerances):
+        lint.fail(CONTRACT, error)
+
     fixture_ref = registry.get("fixture")
     if not isinstance(fixture_ref, str):
         lint.fail(CONTRACT, f"{REGISTRY_KEY}.fixture must be a path")
@@ -330,4 +487,4 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
         lint.fail(fixture_path, f"missing conjunctive boundary cases: {sorted(missing)}")
 
 
-__all__ = ["check_protocol_time_tolerance_closure"]
+__all__ = ["check_protocol_time_tolerance_closure", "clock_tier_errors"]

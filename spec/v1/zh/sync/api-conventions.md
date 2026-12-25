@@ -83,7 +83,7 @@ Blob 上传、媒体下载和二进制 stream MAY 使用其他 content type，�
 
 ### 2.4 Operation ID kind/action taxonomy
 
-标准 `operation_id` 是跨 transport 的语义操作名，不是 HTTP method 的派生名。Operation ID MUST 使用可变长度主题前缀、固定的 kind/action 与版本后缀：
+标准 `operation` 是跨 transport 的语义操作名，不是 HTTP method 的派生名。Operation ID MUST 使用可变长度主题前缀、固定的 kind/action 与版本后缀：
 
 ```text
 ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
@@ -91,13 +91,13 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 
 `<surface>` MUST 是 `self`、`gate`、`root`、`find`、`peer`、`open`、`edge` 之一；主题至少占一段，每段 MUST 使用 [`common-fields.md` 的 symbol segment 词法](../models/common-fields.md#2-类型记法)。唯一的根元数据 operation 是 `ak.server.read.describe.v1`，其唯一 HTTP binding 为 `GET /_arkret/describe`；其中 `server` 不是第八个 URL trust surface，URL trust surface 不得使用 `server`。
 
-`<kind>` MUST 取下表固定集合。`<action>` 是该 kind 内的业务动作，MUST 描述协议效果，不得为表达 transport binding 而采用只描述传输、不描述协议效果的纯 HTTP method 名称 `post` / `put` / `patch`。`get` / `delete` 作为 `resource` kind 下的 canonical action，描述的是读取 / 删除这一**协议效果**（其 HTTP method 由 `kind` 钉死，见下表），不在此限。
+`<kind>` MUST 取下表固定集合。`<action>` 是该 kind 内的业务动作，MUST 描述协议效果，不得为表达 transport binding 而采用只描述传输、不描述协议效果的纯 HTTP method 名称 `post` / `put` / `patch`。`get` / `delete` 作为 `resource` kind 下的协议动作词保留语义合法性，但当前 v1 公开 HTTP 绑定仅登记 `resource.get`（`GET`）、`resource.head`（`HEAD`）与 `resource.replace`（`PUT`），不注册任何 HTTP `DELETE` 或 `PATCH` 绑定。
 
 | kind | 语义边界 | HTTP/JSON binding 关系 |
 | --- | --- | --- |
-| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载 typed request body 时使用 `POST`；唯一 binding 由 operation registry 固定。 |
+| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization、受权检索。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载复杂 JCS typed request body 时使用 `POST`（此类只读 `POST` 请求严禁被 HTTP 中间层或 CDN 按 URL 缓存，同时保持协议层零副作用与客户端安全重放）；唯一 binding 由 operation registry 固定。 |
 | `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 核心 HTTP 流使用 `GET` 与登记的 NDJSON framing；可选实时 WebSocket 按信号绑定。 |
-| `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`；`resource.head` 使用 `HEAD`，返回同一资源表示的元数据且无正文；`resource.replace` 使用 `PUT`；`resource.delete` 使用 `DELETE`。 |
+| `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`；`resource.head` 使用 `HEAD`，返回同一资源表示的元数据且无正文；`resource.replace` 使用 `PUT`。当前 v1 不登记任何 `resource.delete`（HTTP `DELETE`）或 HTTP `PATCH` 操作。 |
 | `command` | 触发协议动作、状态推进、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
 | `upload` | 上传 blob、KeyPackage、密钥材料或可续传 artifact。 | 通常 `POST`；若某 binding 定义客户端指定对象 URI 的完整内容替换，才可单独使用 `PUT`。 |
 | `exchange` | token、OIDC callback、媒体凭证、MIMI key material 等握手或跨系统交换。 | 通常 `POST`，并由请求体或 HTTP Message Signature 绑定 proof / audience / digest。 |
@@ -113,9 +113,9 @@ HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.rea
 ### 2.4.1 HTTP 操作标识（normative）
 
 接收方 MUST 在读取或解析请求体前，按 HTTP 方法和请求路径匹配已登记的 canonical 路由，
-取得唯一的 exact versioned `operation_id`。当前 v1 对每个方法和路径模板只登记一个操作；
+取得唯一的 exact versioned `operation`。当前 v1 对每个方法和路径模板只登记一个操作；
 工件生成和校验 MUST 拒绝重复或无法唯一匹配的绑定。OpenAPI `operationId` MUST 与
-注册表的 `operation_id` 逐字相同，包括 `.v1` 后缀。
+注册表的 `operation` 逐字相同，包括 `.v1` 后缀。
 
 业务操作仍受本服务已广告的 operation bundle 和 binding kind 约束。注册但未广告的业务
 操作 MUST 在请求体解析和业务处理前拒绝。根 Describe 的发现绑定固定，调用 Describe
@@ -123,9 +123,9 @@ HTTP method 不是 operation action 的来源。以 `ak.self.committed_event.rea
 未知路径和错误方法按本页路由错误合同处理。
 
 canonical HTTP 请求不携带 `Arkret-Operation`，响应不回显该字段。授权、幂等和审计
-MUST 使用由接收方确定的 exact `operation_id`。要求 RFC 9421 签名时，`@method` 与
+MUST 使用由接收方确定的 exact `operation`。要求 RFC 9421 签名时，`@method` 与
 `@target-uri` 通过唯一的路由绑定约束同一个操作。WebSocket open frame 仍使用其登记的
-`operation_id` 字段。
+`operation` 字段。
 
 ### 2.4.2 写操作的 durable Event authorship 闭包（normative）
 
@@ -184,7 +184,7 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 <!-- rule_id: NC-HTTP-001 --> **HTTP binding 命名合同（normative）**：HTTP binding 的名称 MUST 按各自的语法层解释，不得把 JSON 字段、registry symbol、外部 URL 与 HTTP header 的规则互相套用：
 
 - **路径模板**：除唯一根元数据路径 `/_arkret/describe` 外，canonical Arkret 路径 MUST 使用 `/_arkret/<surface>/<resource...>`，其中 `<surface>` 使用 §2.4 的七值集合。所有字面路径段（含资源段与命令动作段）MUST 使用独立的小写 kebab-case 斜杠段（`[a-z][a-z0-9]*(?:-[a-z0-9]+)*`），MUST NOT 包含冒号（`:`）；模板参数 MUST 以 `{snake_case_name}` 表达。路径模板 MUST NOT 包含协议版本段、空段、尾 `/`、query、fragment、percent-encoded 字面替身或未登记 route alias。运行时参数值仍按各自 schema 校验和 URL percent encoding 规则编码，不受字面路径段的 kebab-case 判据约束。
-- **命令动作段与路由边界**：命令动作 MUST 作为独立的小写 kebab-case 斜杠路径段表达，禁止在路径末段或中间段使用 `<resource>:<action>` 冒号语法。命令可作用于资源、集合或服务能力，其目标、HTTP method 与唯一映射由 canonical operation 行固定；HTTP 动作段名不自动派生 `operation_id`，也不要求逐词相同（例如 `POST /_arkret/edge/push/registrations/apply` 对应 `ak.edge.push.registration.command.apply.v1`）。同一 HTTP method 下，canonical 路径 MUST 唯一，且字面段与 `{param}` 模板段之间 MUST 具有无歧义匹配边界：若同一 method 下两条路径段数相同且不存在互相排斥的字面段，则所有与另一路径字面段对齐的 `{param}` 模板中至少有一项的 canonical schema MUST 在词法上排除对应字面段，确保具体请求路径及 HTTP 签名／DPoP 目标 URI 不会产生路由歧义或将带签命令交给另一个操作。
+- **命令动作段与路由边界**：命令动作 MUST 作为独立的小写 kebab-case 斜杠路径段表达，禁止在路径末段或中间段使用 `<resource>:<action>` 冒号语法。命令可作用于资源、集合或服务能力，其目标、HTTP method 与唯一映射由 canonical operation 行固定；HTTP 动作段名不自动派生 `operation`，也不要求逐词相同（例如 `POST /_arkret/edge/push/registrations/apply` 对应 `ak.edge.push.registration.command.apply.v1`）。同一 HTTP method 下，canonical 路径 MUST 唯一，且字面段与 `{param}` 模板段之间 MUST 具有无歧义匹配边界：若同一 method 下两条路径段数相同且不存在互相排斥的字面段，则所有与另一路径字面段对齐的 `{param}` 模板中至少有一项的 canonical schema MUST 在词法上排除对应字面段，确保具体请求路径及 HTTP 签名／DPoP 目标 URI 不会产生路由歧义或将带签命令交给另一个操作。
 - **path / query 参数**：参数名 MUST 使用与 JSON 字段相同的严格 snake_case 词法。每个路径占位符 MUST 恰好出现一次，并由每个绑定操作的必填 path 参数精确覆盖；不得多声明或少声明。query 中的许可／拒绝集合 MUST 使用 `allowed_`／`denied_` 前缀，包含编码为逗号分隔字符串的集合；不得使用 `*_allow`、`*_deny`、`allow_*`、`deny_*`、`permitted_*`、`forbidden_*`、`blocked_*` 或 `banned_*` 作为同义形态。
 - **身份参数 terminal**：路径和查询参数只能使用已登记的单态标量类型或其明确允许的重复项。禁止 JSON 对象、对象数组、把 JSON 编成字符串以及 `deepObject`。复合身份在 POST 的 canonical JSON body 中传递，必须按完整闭合类型校验后再授权。备份列表的设备分支以配对标量重建完整 RealmActorId，禁止补全缺失分量。
 - **公共类型镜像**：OpenAPI schema component 直接引用 canonical 公共 DTO 时，component 名 MUST 与该 DTO 的 canonical 类型名逐字相同；不得为同一领域合同另造镜像别名。
@@ -202,22 +202,21 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 
 ### 2.5 HTTP method 语义
 
-HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id` 的最后一个词：
+HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation` 的最后一个词。当前 v1 公开 HTTP 绑定闭合在 `GET`、`HEAD`、`POST`、`PUT` 四种业务方法（外加浏览器 CORS preflight 的 `OPTIONS`），**不注册任何 HTTP `DELETE` 或 `PATCH` 绑定**：
 
 - `GET` / `HEAD`：只读、无 server-side mutation；可用 path/query 定位资源、projection 或分页读取位置。读取 cursor 不得触发队列删除或 ack。
-- `POST`：提交 command、batch、proof、搜索/复杂查询 body、入队、fanout、创建服务端分配 id 的资源，或执行由签名/admission 决定效果的操作。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash、protocol sequence 或下述两项 Consent 专属 nonce。确实无法提供稳定 identity 的 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
+- `POST`：提交 command、batch、proof、入队、fanout、创建服务端分配 id 的资源、执行由签名/admission 决定效果的操作，以及承载复杂 JCS typed 请求体的只读 `read` 查询（如批量解析、单流扫描与受权明文搜索）。只读 `read` 类的 `POST` 操作在 HTTP 传输层 **MUST NOT** 被代理网关、中间层或 CDN 按 URL 缓存（响应 SHOULD 声明 `Cache-Control: no-store` 或 `private, no-store`），但在协议层保证零持久化写入与零副作用，客户端与 SDK 可安全按只读查询重放。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash、protocol sequence 或下述两项 Consent 专属 nonce，**严禁对写操作声明 `idempotency_mechanism="none"` 且 `retry_safe=true`**。确实无法提供稳定 identity 的写 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
 - `PUT`：仅用于“客户端对一个已知 URI 表达完整目标表示或当前 slot 值”的创建/替换/设置。重复发送同一 URI 和同一表示 MUST 不产生额外副作用；同一 URI 上不同表示按该 slot 的覆盖、版本或 precondition 规则处理。
-- `DELETE`：删除一个已知 URI 表示的资源、binding 或 slot；重复删除必须有定义良好的幂等结果。
-- `PATCH`：仅在规范显式定义 patch document 语义、冲突检测和幂等边界时使用；否则 partial update 使用 `POST` command 或 `PUT` slot replacement。
+- **零 `DELETE` / 零 `PATCH` 闭合原则（normative）**：当前 v1 公开 HTTP 绑定不使用 `DELETE` 或 `PATCH`（未知方法在路由层按 `405 method_not_allowed` 拒绝）。对象归档/恢复/墓碑化、内容涂黑、条目撤除（dismiss）、推送解绑、能力撤销及字段级 patch 更新，全部通过调用方原签 `Event` 提交或带显式 CAS / 幂等身份的闭合 `POST` `command` 操作表达；单槽完整覆盖统一使用 `PUT`。每条已登记 operation 还 MUST 在 `contract-registry.json#operation_registry` 显式声明闭合三值之一的 `body_class`（`non_streaming_json`、`streaming_ndjson` 或 `binary_stream`），不得缺省或填 `none`。
 
 因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backup.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 与 `ak.agent.participation.set` 统一使用 `POST /_arkret/self/actor-private-events`。
 
 ## 3. 认证
 
-受保护 endpoint 的请求 MUST 携带可验证且 sender-constrained 的认证材料。`ak.session.grant` 是 RFC 9449 DPoP-bound token，current-v1 的唯一 HTTP Authorization scheme 固定为 `DPoP`；`Bearer` 不属于该 credential 的合法出示形态，即使请求同时携带 `DPoP` proof header 也 MUST 拒绝。高安全 profile 可在此基础上叠加 RFC 9421 HTTP Message Signature，但不得改回或协商其它 SessionGrant scheme。
+受保护 endpoint 的请求 MUST 携带可验证且 sender-constrained 的认证材料。Account Authority 始终签发单一统一格式、绑定短期 `session_public_key` / `cnf_jkt` 的 `ak.session.grant`；`Bearer` 在任何部署与任何入口下都不属于该凭据的合法出示形态，即使请求同时附带 `DPoP` 或 HTTP Message Signature 证明头也 MUST 拒绝。按已信部署策略与目标操作面，会话凭据的 HTTP 出示严格分为以下两种排他模式（详见 §3.2）：
 
-1. **默认会话出示**：`Authorization: DPoP <ak.session.grant>` 加匹配 RFC 9449 DPoP proof；认证、JKT、audience、method/URI、时间与重放检查全部执行。
-2. **高安全追加层**：仅在已登记高安全 profile 中追加 RFC 9421 HTTP Message Signature 绑定 transcript/body；它不替代 DPoP，也不是第二种默认会话 scheme。Ed25519 裸签名 不作为 SessionGrant fallback；其它独立登记的业务 proof 保持原合同。
+1. **默认部署与 Account Authority gate 出示**：默认部署下的 `/_arkret/self/*` 以及所有部署下的 Account Authority `/_arkret/gate/account/*` 会话入口 MUST 使用 `Authorization: DPoP <ak.session.grant>` 加匹配的 RFC 9449 `DPoP` proof header（不得混用 `Arkret-Session`）；认证、JKT、audience、method/URI、时间与重放检查全部执行。
+2. **高安全部署受保护 `ak.self.*` 单签排他模式**：仅在已登记高安全 profile（`ak.profile.sovereign_deployment.v1`、`ak.profile.high_security_organization.v1` 及其继承者）中，所有受保护的 `ak.self.*` HTTP operation MUST 排他切换为单签 `Authorization: Arkret-Session <ak.session.grant>` 配合 RFC 9421 `ak.http_signature.scenario.client_session_pop.v1`（覆盖 `authorization` 及 §3.2 所列全部必需组件），且 **MUST NOT** 混带 `DPoP` header 或按缺头降级。Ed25519 裸签名不作为 SessionGrant fallback；其它独立登记的业务 proof 保持原合同。
 
 无论采用哪种传输认证方式，协议层权限判断最终 MUST 回到：
 
@@ -255,7 +254,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
         "method": "oidc",
         "issuer_uri": "https://auth.example.com",
         "openid_configuration_url": "https://auth.example.com/.well-known/openid-configuration",
-        "client_id": "ak.example-client",
+        "client_id": "example_web_client",
         "scopes": ["openid", "profile"],
         "grant_exchange": {"kind": "account_handoff"}
       },
@@ -349,7 +348,7 @@ DPoP: <DPoP proof JWT>
 
 **SessionGrant exact-token 内省权威（normative）**：`ak.session.grant` 的状态与权威元数据只有一个来源——签发它的 Account Authority 的 issuer ledger，经 [`service-http-binding.md` §2.2.3](./service-http-binding.md) 的部署内认证通道以 exact-token 内省取得。
 
-- **权威判定分支**：用于请求准入的内省 MUST 使用 `session_grant` 分支提交本次出示的**完整 token 字节**，并携带本 Station 的 `audience_id`；Account Authority MUST 在 ledger 中定位该 exact credential 后判定状态，并在 `active` 时返回本次准入所需的全部权威元数据（`issuer_id`、完整 `account_id`、`audience_id`、`credential_class`、`holder_binding`、`scopes`、`session_anchor_at`、`not_before`、`expires_at`、`session_id`、`cnf_jkt`、`session_public_key`）。
+- **权威判定分支**：用于请求准入的内省 MUST 使用 `session_grant` 分支提交本次出示的**完整 token 字节**，并携带本 Station 的 `audience_id`；Account Authority MUST 在 ledger 中定位该 exact credential 后判定状态，并在 `active` 时返回本次准入所需的全部权威元数据（`issuer_id`、完整 `account_id`、`audience_id`、`credential_class`、`holder_binding`、`scopes`、`session_anchor_at`、`not_before`、`expires_at`、`session_chain_handle`、`cnf_jkt`、`session_public_key`）。
 - **内省采样。** 对 `session_grant` 分支的 `active` 结果，签发方 MUST 在同次账本判定点采样毫秒 UTC，在部署内认证响应顶层 `status` 后、布尔字段 `response.proof_required` 前返回必填 `evaluated_at`。它不进入不可变的 `SessionGrantMetadata`、客户端凭据、管理 `id` 查询或非活跃结果。签发方须确认 `not_before ≤ evaluated_at < expires_at`。响应签名覆盖正文摘要并以 `"signature";req` 绑定本次已认证请求和同一凭据、受众。调用方在发起请求前及验收时记录本机单调时刻，按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 使用采样。重试、转发、命中缓存不得刷新采样或借用别的请求起点。
 - **跨机起点。** 对已由签发方确认当前生效且可证即签即用的凭据，资源站按 `ak.time_tolerance.session_grant.v1` 检查 `not_before`，另验当前时刻严格早于 `expires_at`。不得提前启用排期凭据、未生效父授权或无法区分排期的材料。适用 `max_session_duration_ms` 时还须满足 `ak.time_tolerance.session_budget.v1`。
 - **会话起点。** `session_anchor_at <= not_before < expires_at`。签发方在首次标准会话建立时固定起点，同一 refresh 链、断线重连和重启逐字保留。不可续期的 `recovery_session` 使用自身 `not_before`。完整元数据由现有认证响应保护，跨机响应签名覆盖起点；可选请求 JWS 声明不变。管理查询及客户端时间均不得替代 exact-token 结果。对受限授权，所有读写和每次后续交付均须处于 `[session_anchor_at, session_anchor_at + max_session_duration_ms)`。缓存与短期令牌有效性不延长时限。到期即停止依赖该授权的交付，独立授权另行求值。
@@ -480,13 +479,13 @@ CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字
 
 每个写接口 MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 中声明幂等机制与重试安全性。只有 `retry_safe=true` 的 operation 承诺可对逐字节相同的完整请求执行自动幂等重试；`retry_safe=false` 的 operation 不作该承诺，客户端必须走 operation-specific outcome 查询、恢复流程或人工确认。
 
-`retry_safe=true` 且 `idempotency_mechanism != "none"` 的写入请求 MUST 携带或内生由 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 同行声明的稳定 request identity；`retry_safe=false` 的 operation 仅在其 registry 行声明了对应机制时才使用该机制。少数使用 command binding 但语义为纯计算 / 只读判定的 operation MAY 声明 `none/true`，前提是任何重复执行都不持久化状态、不消费一次性材料且不产生外部副作用。
+`retry_safe=true` 的写入请求 MUST 声明非 `"none"` 的 `idempotency_mechanism`，并携带或内生由 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 同行声明的稳定 request identity；`retry_safe=false` 的 operation 仅在其 registry 行声明了对应机制时才使用该机制。任何写 operation 都 **MUST NOT** 同时声明 `idempotency_mechanism="none"` 与 `retry_safe=true`（纯只读判定必须建模为 `read` / `resource.get` / `resource.head` 并省略写幂等字段；工件生成与 `tools/artifact_lint` 对写操作的 `none` + `retry_safe=true` 组合直接 fail-closed 拒绝）。
 
 **机读真相源（normative）**：每个 operation 实际采用哪种幂等机制（§2.5 所列 `idempotency_key` / `object_id` / `request_id` / `canonical_hash` / `protocol_sequence` / `nonce` / `none`），以 operation registry 的 `idempotency_mechanism` 字段为准；配套 `retry_safe` 布尔字段声明"逐字节相同的全量重试是否不产生重复副作用"（`true` = 重试返回原 outcome、等价幂等 no-op 或确定性冲突；`false` = 盲目重试可能重复副作用或消费一次性材料）。客户端 MUST NOT 对 `retry_safe=false` 的 operation 在未带外确认首次请求效果的情况下自动重试。
 
-`canonical_hash` 的默认 identity 是 `sha256:` 加 `canonical_json(完整请求体)` 的小写十六进制摘要，去重作用域是 `(authenticated principal, operation_id, canonical_hash)`。若 operation registry 同行声明 `canonical_hash_input="full_body"`，仍使用上述完整body默认值（peer 普通复制仅用于本批传输绑定，业务重试按下文逐项判定）；其它显式取值 MUST 是 RFC 6901 JSON Pointer；接收方以该 pointer 选中的值计算 identity，同时仍须保存完整请求体的 canonical hash。同一 identity 对应不同完整请求体 MUST 返回 `duplicate_conflict`。因此 pointer 只能指向内容派生且协议定义为稳定身份的字段，不能把可碰撞的客户端标签当成内容摘要。
+`canonical_hash` 的默认 identity 是 `sha256:` 加 `canonical_json(完整请求体)` 的小写十六进制摘要，去重作用域是 `(authenticated principal, operation, canonical_hash)`。若 operation registry 同行声明 `canonical_hash_input="full_body"`，仍使用上述完整body默认值（peer 普通复制仅用于本批传输绑定，业务重试按下文逐项判定）；其它显式取值 MUST 是 RFC 6901 JSON Pointer；接收方以该 pointer 选中的值计算 identity，同时仍须保存完整请求体的 canonical hash。同一 identity 对应不同完整请求体 MUST 返回 `duplicate_conflict`。因此 pointer 只能指向内容派生且协议定义为稳定身份的字段，不能把可碰撞的客户端标签当成内容摘要。
 
-对请求级 identity 机制（`idempotency_key` / `request_id` / `canonical_hash`）适用以下规则。self 面的 `Idempotency-Key` 去重作用域 MUST 至少绑定 `(authenticated principal, operation_id, Idempotency-Key)`；不同 principal 或不同 operation 复用同一字符串不构成重复：
+对请求级 identity 机制（`idempotency_key` / `request_id` / `canonical_hash`）适用以下规则。self 面的 `Idempotency-Key` 去重作用域 MUST 至少绑定 `(authenticated principal, operation, Idempotency-Key)`；不同 principal 或不同 operation 复用同一字符串不构成重复：
 
 KeyPackage upload 使用 canonical_hash / full_body / retry_safe=true；按[设备生命周期](../crypto-media/device-lifecycle.md)绑定当前端点授权实例并至少保留原批回执 24 小时。
 
@@ -500,7 +499,7 @@ KeyPackage upload 使用 canonical_hash / full_body / retry_safe=true；按[设�
 - **Event submit 的两层 identity**：`ak.self.events.command.submit.v1` 与 `ak.peer.events.command.submit.v1` 均登记为 `canonical_hash / full_body / retry_safe=true`，不得解释成 `protocol_sequence` 或把 `event_id` 当作 request identity。对 self、peer `authority_forward` 与 `registered_atomic_unit`，外层 request replay identity 是完整 `submit_request_body` canonical body 的 SHA-256；普通 Event 分支即完整 `EventAdmissionSubmission`，包括 Event 之外的 `approval_signatures`。它服从本节的 principal／operation 作用域、至少 24 小时记录下限与同 identity 异完整 body 的 `duplicate_conflict`。内层 `event_id` 只是不变 Event 内容身份：接收方仍 MUST 从当前 canonical Event bytes 重算 EventId；carried ID 不匹配是 `event_id_digest_mismatch` 且零副作用。只有不同 digest-preimage canonical bytes 各自重算为同一个完整 EventId 时，才 MUST 按 operations-sync §12／event-auth-state-resolution §15 整组 quarantine，并返回登记的 `witness_disagreement` reason。任何被外层 full-body hash 覆盖但不进入 EventId preimage 的字段变化都会形成不同外层请求；仅 excluded envelope 字段不同本身不构成 EventId 碰撞，也不得弱化内层重算与见证分歧规则。
 - **恢复scope收尾的两层身份**：`ak.self.mls.recovery_scope.command.reconcile.v1`和`ak.peer.mls.recovery_scope.command.reconcile.v1`同样使用canonical_hash／full_body／retry_safe=true。外层完整body与至少24小时记录不省略；刷新来源、路由或delivery challenge形成新的外层身份。隔离暂存页只确认页收存，按 content-history §10.1 核验当前暂存存在性，到期补传不得以旧缓存代替实际暂存。内层按content-history §10.1的subject／episode／稳定nonce与closed I永久对账业务意图，随机nonce不是canonical_hash_input；同内层身份异I冲突，来源更新不得造成重复fence／终局。pending为本次观察，不冻结内层终局；后继观察使用fresh challenge，外层exact retry不能改写原缓存响应。原证明与native fence保留独立于24小时请求缓存，不以delivery TTL建立全账号恢复lease。
 - **普通复制逐项幂等**。首次转发的完整请求包括所带审批证据。普通复制仅发送已获授权的原件，省略私密审批材料，不改动原 Event、Commit 或首次准入结果。`committed_replication` 只有外层传输摘要按整包计算，接收方 MUST 按 [联邦 §4.1.1](./federation.md) 的 `K_item` 与 `item_canonical_hash` 记录每项首次成功终局和收存类型，同项异附属材料为 `duplicate_conflict`，有效同位异文优先冻结。逐项适用 §6.1 保留下限，不以批次缓存覆盖逐项状态。
-- `idempotency_mechanism="none"` 与 `retry_safe=false` 同时出现时，该 operation MUST 在 binding 文档中给出超时后的 outcome 查询、一次性材料重新签发或人工确认路径；客户端 MUST NOT 把传输失败解释为“服务端未执行”并盲目重放。`none/true` 只表示重复执行纯计算等价，不产生需要去重的 write outcome。
+- `idempotency_mechanism="none"` 与 `retry_safe=false` 同时出现时，该 operation MUST 在 binding 文档中给出超时后的 outcome 查询、一次性材料重新签发或人工确认路径；客户端 MUST NOT 把传输失败解释为“服务端未执行”并盲目重放。写操作不得声明 `idempotency_mechanism="none"` 且 `retry_safe=true`。
 
 上述恢复路径的机读真相源是 operation registry 同行 `uncertain_outcome`：`query_operation` 必须引用 outcome/read operation；`reissue_material` 必须引用重新签发入口并要求 fresh request identity；`revoke_then_reissue` 必须分别引用幂等 revoke 与 fresh-material issue operation，并要求 fresh request identity，客户端只有在 revoke 已达可确认终态后才可 issue；`manual_confirmation` 明确进入 uncertain 人工确认；`drop_unconfirmed` 仅允许不持久化、可安全丢弃的 ephemeral/fanout signal。`none/false` 缺该字段、引用未知 operation、或任何重新签发策略未要求 fresh identity 时，artifact lint MUST 失败。
 
@@ -516,7 +515,7 @@ Applet transaction push 的幂等记录（[`applet-integration.md` §7.3](../ext
 
 ### 6.2 客户端重试义务（normative）
 
-- **安全全量重试同 identity**：仅当 registry 声明 `retry_safe=true` 时，语义上同一请求的全量重试才允许自动执行。若 `idempotency_mechanism != "none"`，重试 MUST 复用 registry 所声明的同一稳定 request identity（`Idempotency-Key` / request id / object id / canonical hash / protocol sequence），且 canonical form 的 request body MUST 逐字节相同；若为纯计算 `none/true`，请求体仍 MUST 逐字节相同，但不虚构 idempotency key。`event_id` 仍只按上文承担 Event 内容身份，不因出现在请求内就成为未登记的第六种 request mechanism。
+- **安全全量重试同 identity**：仅当 registry 声明 `retry_safe=true` 时，语义上同一请求的全量重试才允许自动执行。重试 MUST 复用 registry 所声明的同一稳定 request identity（`Idempotency-Key` / request id / object id / canonical hash / protocol sequence / 已登记 Consent nonce），且 canonical form 的 request body MUST 逐字节相同（写操作严禁声明 `idempotency_mechanism="none"` 且 `retry_safe=true`）。`event_id` 仍只按上文承担 Event 内容身份，不因出现在请求内就成为未登记的额外 request mechanism。
 - **不安全 operation 禁止自动重放**：`retry_safe=false` 时，客户端 MUST NOT 自动全量重试；必须先执行该 operation 的 outcome 查询或恢复流程。若没有机器可调用的恢复路径，调用方只能把结果标为 uncertain 并请求人工确认，不能生成新的 key 盲目再发。
 - **改内容必换 request key**：采用请求级 identity 的请求修改内容后重交 MUST 换新幂等键，MUST NOT 以旧幂等键携带新 canonical body 重交（服务端按上文规则返回 `duplicate_conflict`）。`object_id` / `protocol_sequence` 不适用本条。
 - **Event submit 重试**。两项 Event submit 的具体 request／outcome shape 只由 operation registry 同行的 `request_schema_ref`／`response_schema_ref` 决定。不存在顶层 `accepted[]`／`duplicate[]`。所有 self submit、peer `authority_forward` 与 `registered_atomic_unit` 均按完整请求幂等，失答后逐字节重放完整请求，在同一 24 小时保留窗口内返回原 branch outcome 或等价幂等结果。不得拆分原子单元。
@@ -561,7 +560,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `cursor_kind=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
-- 标准会话（见 [`client-sync.md` §12.2.1](./client-sync.md)）的续传与分页隔离由私有 `(issuer_id, session_id)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。
+- 标准会话（见 [`client-sync.md` §12.2.1](./client-sync.md)）的续传与分页隔离由私有 `(issuer_id, session_chain_handle)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。
 
 ### 7.1 列表分页（normative）
 
@@ -601,7 +600,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 2. Signal 批处理结果：严格等长同序并逐项核对冻结请求摘要后省略可派生的 `scope_ref`，保留 `envelope_digest`；
 3. 私有提交与媒体交换：请求已冻结且响应唯一关联时可省略 `accepted_event_id`（保留 `event_kind`、胜出 marker 与独立 revision）；媒体坐标仅省略同一请求已固定且可唯一还原 `participant_binding` 九字段原签的外部镜像；
 4. Agent scope：以 `resources` 内两个数组为唯一值，去除相等的顶层副本（保持 issuer 原始冻结、内省完整、签名、授权上限与当前门独立）；
-5. FileTransfer：由两常量及 `transfer_id`、`origin_device_id`、`created_at` 重建完全相同的 AAD，省略 `encryption.aad`（分段仍承诺其余参数，禁止加入 `blob_ref`）；
+5. FileTransfer：由两常量及 `transfer_handle`、`origin_device_id`、`created_at` 重建完全相同的 AAD，省略 `encryption.aad`（分段仍承诺其余参数，禁止加入 `blob_ref`）；
 6. `ak.strand.watch.set`：仅写 payload 省略 `watcher_actor_id`，由完整 `envelope.actor_id` 唯一重建（普通与 Direct 规则、Event ID、签名、current 键与 CAS 同步生效）。
 
 ### 7.2 单 stream 扫描用位置，不用 cursor（normative）
@@ -643,7 +642,7 @@ X-Arkret-Wait-For: <cursor>
 
 如果服务在超时前到达该 cursor 描述的 authority stream position，则返回正常结果；否则，已证明可追赶的本地前沿落后使用 `revision_stale`／409，服务故障或无法证明可追赶使用 `temporarily_unavailable`／503，上游依赖超时可使用 `timeout`。不得任意附加未登记的 stream head／frontier 扩展。Account subscribe 的有效 `after` 恢复 carrier 与安装屏障按 [`client-sync.md` §12.3.2](./client-sync.md)；它不让 barrier cursor 成为 Account continuation。stream cursor 不得用于 wait-for header；服务端遇到 `cursor_kind=stream` 的 cursor 出现在 wait-for 上下文 MUST 返回 `param_invalid`。
 
-**Wait-for 唯一载体（normative）**：每个 `(operation_id, binding)` 只能有一个登记载体；机器合同为 operation registry 的 `wait_for_bindings`。HTTP Account subscribe 与 Blob GET/HEAD 使用一个 `X-Arkret-Wait-For` header；Account WebSocket open 使用每个 channel 的 `parameters.wait_for`，不是连接级 header。重复 header（即使值相同）、未登记载体、`consistency.wait_for` 及同请求多载体均 MUST 以 `param_invalid` 拒绝，不选择优先级、不忽略等待目标。未登记 binding 不因本节取得等待能力。复用 query request schema 的 operation 只有显式登记后才能使用 body 顶层 `wait_for`；当前没有已登记的通用 query operation。
+**Wait-for 唯一载体（normative）**：每个 `(operation, binding)` 只能有一个登记载体；机器合同为 operation registry 的 `wait_for_bindings`。HTTP Account subscribe 与 Blob GET/HEAD 使用一个 `X-Arkret-Wait-For` header；Account WebSocket open 使用每个 channel 的 `parameters.wait_for`，不是连接级 header。重复 header（即使值相同）、未登记载体、`consistency.wait_for` 及同请求多载体均 MUST 以 `param_invalid` 拒绝，不选择优先级、不忽略等待目标。未登记 binding 不因本节取得等待能力。复用 query request schema 的 operation 只有显式登记后才能使用 body 顶层 `wait_for`；当前没有已登记的通用 query operation。
 
 两种 Account binding 共享 barrier 类型、当前读取权限、有效绑定与撤销校验、相关投影耐久覆盖和有界等待语义。HTTP 首帧前失败返回登记 Problem；WebSocket 按 channel 的正式错误投影关闭该 channel，不影响其它 channel。通知须先注册再检查或提供等价无丢唤醒保证；返回数据前重新核对权限和投影。已提交不等于本地投影完成；多 stream 没有共同全局进度。Account 可恢复落后只按 §12.3.2 的条件逐字回显原 `after`，重试同时保留原等待目标；任意等待超时不得制造 continuation。
 
@@ -666,13 +665,13 @@ X-Arkret-Wait-For: <cursor>
 限流配置 MUST 使用必填的闭合内联 `rate_limit_policy` 对象。策略至少包含：
 
 - `policy_tag`（发布者作用域内的不透明策略标记，只做精确字符串相等比较；日期形与数字形字符串均保持不透明，不做大小排序）。
-- `entries[]`，每项绑定 `endpoint` 或 `operation_id`。
+- `entries[]`，每项绑定 `endpoint` 或 `operation`。
 - 适用范围：`rate_limit_scope`，例如 actor DID、service DID、device id、source IP、Realm id 或 blob quota。
 - 窗口与额度：`window_ms`、`max_request_count`、`burst_request_count`；若是字节或批量限制，使用 `max_bytes`、`max_event_count_per_batch`、`max_body_bytes`。
 - 重试提示：`retry_after_ms`、`backoff_hint` 或 `next_retry_at` 的语义。
 - `effective_at` / `expires_at` 或缓存 TTL。若这些时间界限未知，客户端 MUST 把该策略视为最多缓存 60 秒，并按默认退避重试：首次重试间隔 ≥ 1,000 ms，随后指数倍增（factor=2）到 ≥ 60,000 ms 上限，加入 0-20% jitter，且同一 `(endpoint, scope)` 在 5 分钟内最多重试 5 次。
 
-公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带必填的闭合内联 `rate_limit_policy`（含非空 `policy_tag` 与 `entries` 数组）；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空数组（`entries: []`），不得以空对象、缺省或 `null` 代替。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation_id`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。仅 `burst_request_count` 不能充当基本额度。公开 coarse policy 不免除以下 HTTP 或非 HTTP 的限流响应义务。
+公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带必填的闭合内联 `rate_limit_policy`（含非空 `policy_tag` 与 `entries` 数组）；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空数组（`entries: []`），不得以空对象、缺省或 `null` 代替。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。仅 `burst_request_count` 不能充当基本额度。公开 coarse policy 不免除以下 HTTP 或非 HTTP 的限流响应义务。
 
 触发限流时 MUST 返回 `rate_limited`，并 SHOULD 附带：
 
@@ -714,7 +713,7 @@ profile 的 `retry_cadence_padding` 约束。
 
 ```text
 Access-Control-Allow-Origin: https://app.example
-Access-Control-Allow-Methods: GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Methods: GET, HEAD, POST, PUT, OPTIONS
 Access-Control-Allow-Headers: Authorization, Content-Type, Content-Digest, Digest, Idempotency-Key, X-Arkret-Wait-For, X-Arkret-Request-Id
 Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disposition, Content-Range, Location, X-Arkret-Request-Id
 ```
@@ -723,7 +722,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 规则：
 
-- `Access-Control-Allow-Methods` SHOULD 反映该服务实际支持的 method 集合；支持 `HEAD` 或 `PATCH` 的服务必须把它们列入 CORS。
+- `Access-Control-Allow-Methods` SHOULD 反映该服务实际支持的 method 集合；支持 `HEAD` 或 `PUT` 的服务必须把它们列入 CORS（当前 v1 公开 HTTP 绑定不使用 `DELETE` 或 `PATCH`）。
 - 服务端 MUST NOT 在 CORS 中允许 `CONNECT` 或 `TRACE`。
 - 浏览器可访问的私有 endpoint 不得依赖 cookie 作为唯一认证方式；推荐使用 `Authorization` header 或 device-bound proof。
 - 需要 credentialed CORS 或任何带 Authorization / device proof / session 语义的 endpoint MUST 回显明确 allowlisted origin，并继续按 §3 要求校验 header / proof / capability，不得把 cookie 当作协议层 principal。
@@ -732,7 +731,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 ## 11. 版本与 feature discovery
 
-**path 不含版本段。** 所有 HTTP path 都是 `/_arkret/<信任段>/...` 形态的绝对路径，URL 只编码信任拓扑，版本是元数据，绝不放进 path（不存在 `/v1/`、`/api/v1`、`/arkret/v1`）。契约版本的唯一真相源是 `contract-registry.json` 与 `protocol_version`（固定 `"1.0"`）；wire 级版本由 schema id（`ak.schema.*.v1`）和 `operation_id` 版本后缀（`ak.<surface>.<subject>.<kind>.<action>.v1`）承载（标准 `event_kind` 不带版本后缀，见 [`../conformance/schema-registry.md` §3.1](../conformance/schema-registry.md)）。
+**path 不含版本段。** 所有 HTTP path 都是 `/_arkret/<信任段>/...` 形态的绝对路径，URL 只编码信任拓扑，版本是元数据，绝不放进 path（不存在 `/v1/`、`/api/v1`、`/arkret/v1`）。契约版本的唯一真相源是 `contract-registry.json` 与 `protocol_version`（固定 `"1.0"`）；wire 级版本由 schema id（`ak.schema.*.v1`）和 `operation` 版本后缀（`ak.<surface>.<subject>.<kind>.<action>.v1`）承载（标准 `event_kind` 不带版本后缀，见 [`../conformance/schema-registry.md` §3.1](../conformance/schema-registry.md)）。
 
 版本与能力发现走 **`*.describe` 协商**：调用方 MUST 先精确比较 `describe.protocol_version`；与本地支持的 `"1.0"` 不等时 MUST 以 `unsupported_protocol_version` fail closed，不得解释或缓存其它声明。版本匹配后，调用方再用 `describe.supported_operation_bundles` 的精确 carrier/schema 交集与 `supported_profiles`（而非 path 里写死的版本）判断对端支持什么。传输层版本使用请求/响应 header（`Arkret-Protocol-Version: 1.0`）或 media-type 参数做 content negotiation，**绝不放 path**。选择支持该请求 header 或等价 media-type 参数的 binding，对不支持的形状合法版本 MUST 返回 `unsupported_protocol_version`，不得猜测或回退。
 
@@ -780,6 +779,14 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 - **出站联邦 / 媒体 / snapshot fetch 的两层校验为合取（normative）**：出站联邦 push / pull / checkpoint probe、媒体抓取、以及 current authority 的 Realm Snapshot 获取，MUST **同时**满足 (a) 本节 §11.2 的地址分类 fail-closed 检查，与 (b) [`federation.md` §3.4`](./federation.md) 的 federation peer policy（`deny` 先于 `allow` 评估，且 peer policy 只能收紧不能放宽地址分类）。两层是**合取**：任一层拒绝即 fail closed，不存在"地址分类通过即放行而跳过 peer policy"或"peer policy allow 即跳过地址分类"的旁路。`realm_state_snapshot_bootstrap` 的 endpoint 和任何其它已登记的出站 Blob/Media 目标 host MUST 同样纳入这两层校验；任一层拒绝即拒绝该 fetch。v1 Realm Snapshot 是单个 closed inline 对象，没有 `chunks[].chunk_ref` 或另一个 snapshot chunk fetch URL；不得凭未登记的 chunk 字段创造出站例外。
 
 服务 MAY 在 `ServiceDescribe.egress_network_policy` 暴露粗粒度出站策略，供 peer 和客户端理解是否支持安全的外部 URL 解析。公开 describe 不应暴露敏感私网 allowlist；认证后的 operator describe MAY 返回完整策略。
+
+### 11.3 `v1.0.0` 冻结后的不可变 `.v1` 符号与零例外闭合 Schema 演进合同（normative）
+
+一旦 `v1.0.0` 通过发布门槛正式冻结，线上协议演进 MUST 同时遵守**不可变 `.v1` 符号律**与**全量 DTO 零例外闭合律**：
+
+- **已发布 `.v1` 符号不可原地改写**：所有已随 `v1.0.0` 发布的 `.v1` 符号（`operation`、`schema`、`profile`、`operation_bundle_id`、`feature` 以及已发布 `event_kind` 绑定的 payload schema）及其字段集合、类型、必填性、枚举闭集、摘要原像与错误投影均永久冻结，**MUST NOT** 在已发布的 `.v1` schema 上原地增删字段、放宽未知字段或改变语义（该 `.v1` schema 在冻结前已显式声明的 `x_*` 扩展槽除外）。
+- **零例外 `additionalProperties: false`（含全部只读视图与响应体）**：所有 wire JSON Schema 对象——不仅包括写入请求、Event Envelope 与签名凭证，也**无例外包括**所有只读投影、分页容器与 HTTP 响应体（`*View`、`*Page`、`*ResponseBody`、`*Snapshot`、`ServiceDescribe` 等）——均 **MUST** 维持 `additionalProperties: false`。规范严禁采用“响应体允许未知字段并由旧客户端静默忽略”的宽松兼容模式，以保证强类型生成 SDK 反序列化、跨实现 canonical JSON 摘要与投影审计在任何节点间零歧义闭合。
+- **能力协商驱动的增量演进**：`v1.0.0` 之后的任何增量能力或扩展视图，**MUST** 注册新的独立符号（新的 capability-gated `operation`、`operation_bundle_id`、`profile`、`feature`、`schema` 或新的可选 `event_kind`），并经 `ServiceDescribe`（`supported_operation_bundles`、`supported_profiles`、`supported_features`）显式发现与协商启用。未声明或未请求新符号的既有 `v1.0.0` 客户端与对端节点始终接收严格符合原 `.v1` 闭合 schema 的字节，绝不会遭遇未知响应成员导致的反序列化拒绝。
 
 ## 12. 安全要求
 

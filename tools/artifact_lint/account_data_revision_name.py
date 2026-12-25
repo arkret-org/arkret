@@ -120,7 +120,7 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, CONTRACT_REGISTRY, "private effect contract uses the shared revision field")
 
     operation_rows = contract.get("operation_registry", {}).get("operations")
-    row = _find(operation_rows, "operation_id", OPERATION)
+    row = _find(operation_rows, "operation", OPERATION)
     submit = submit_schema.get("$defs", {}).get("ActorPrivateEventSubmitRequestBody", {})
     event = submit
     kinds = event.get("properties", {}).get("kind", {}).get("enum")
@@ -139,12 +139,12 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, KEY_REGISTRY, "key rules must reference server_revision_cas and expected_server_revision")
 
     error_rows = error_mapping.get("operations")
-    row = _find(error_rows, "operation_id", OPERATION)
+    row = _find(error_rows, "operation", OPERATION)
     description = str(row.get("description", "")) if isinstance(row, dict) else ""
     if "expected_server_revision" not in description or "account_data_revision_problem_extensions" not in description:
         _fail(lint, ERROR_MAPPING, f"{OPERATION} error mapping omits the CAS field or typed extensions")
 
-    vector = _find(vector_registry.get("vectors"), "vector_id", VECTOR_ID)
+    vector = _find(vector_registry.get("vectors"), "vector", VECTOR_ID)
     if not vector or vector.get("status") != "active" or FIXTURE.name not in vector.get("applies_to_fixtures", []):
         _fail(lint, VECTOR_REGISTRY, f"{VECTOR_ID} must exercise {FIXTURE.name}")
 

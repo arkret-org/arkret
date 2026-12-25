@@ -14,8 +14,8 @@ from tools.generators.lib.native_proof import Ed25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-ROOT_LABEL = "ak.epoch-content-root-v1"
-CONTENT_LABEL = "ak.content-v1"
+ROOT_LABEL = "ak.content.epoch_root.v1"
+CONTENT_LABEL = "ak.content.key.v1"
 SCHEME = "ak.encryption.epoch_content_aead.v1"
 STRATEGY = "ak.encryption_backup.epoch_content_roots.v1"
 
@@ -364,7 +364,7 @@ def verify_root_index(envelope, plaintext):
         if envelope[field] != plaintext[field]:
             raise ValueError("backup identity mismatch")
     items = plaintext["secret_entries"]
-    if len({x["secret_id"] for x in items}) != len(items):
+    if len({x["secret_key"] for x in items}) != len(items):
         raise ValueError("duplicate secret id")
     projection = []
     for item in items:

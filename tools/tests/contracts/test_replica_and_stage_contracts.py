@@ -76,7 +76,7 @@ class ReplicaAndStageContracts(unittest.TestCase):
         strand = example("### 3.1")
         payload = example("### 9.4")[0]["payload"]
         validator("event-payload", "strand_create_payload").validate(payload)
-        view = dict(realm_id=strand["realm_id"], strand_id=strand["id"], state="active", is_default_strand=False)
+        view = dict(realm_id=strand["realm_id"], strand_id=strand["id"], state="active")
         current = {k: strand[k] for k in ("created_at", "created_by", "tracks")}
         for check, obj in ((validator("strand"), strand), (validator("current-state", "strand_state_value"), current),
                            (validator("service-operation-dtos", "StrandView"), view)):

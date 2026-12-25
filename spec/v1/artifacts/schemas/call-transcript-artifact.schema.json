@@ -36,7 +36,7 @@
       "x-arkret-preimage-commitment": "fixed_event"
     },
     "blob_ref": {
-      "$ref": "./call-recording-artifact.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "size_bytes": {
       "type": "integer",
@@ -113,7 +113,7 @@
           "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/encryption_algorithm"
         },
         "exporter_label": {
-          "const": "ak.rtc-transcript-key-v1",
+          "const": "ak.rtc.transcript_key.v1",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
             "authority": "../registry/exporter-label-registry.json#/labels/6/label"
@@ -126,7 +126,7 @@
               "required": [
                 "scope_ref",
                 "call_id",
-                "focus_id",
+                "focus_handle",
                 "recording_id",
                 "media_service_id",
                 "transcript_start_event_id"
@@ -138,7 +138,7 @@
                 "call_id": {
                   "$ref": "./call-recording-artifact.schema.json#/$defs/call_id"
                 },
-                "focus_id": {
+                "focus_handle": {
                   "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
                 },
                 "recording_id": {
@@ -182,7 +182,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/account_actor"
                 },
                 "producer_endpoint": {
-                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint"
                 },
                 "transcript_start_event_id": {
                   "$ref": "./call-recording-artifact.schema.json#/$defs/event_id",

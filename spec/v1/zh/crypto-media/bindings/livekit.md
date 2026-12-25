@@ -30,7 +30,7 @@ sidebar:
 | `nbf` / `iat` | token 签发时刻 | — |
 | `exp` | `expires_at` Unix epoch | MUST ≤ 600s after `iat`（media-service-binding §3 TTL 上限） |
 | `name` | optional display label | MUST NOT 携带可关联 actor 身份信息（与 [`../media-service-binding.md` §3](../media-service-binding.md) pairwise pseudonym 对齐）；推荐留空或使用 `participant_id` |
-| `video.room` | `backend_room_id` | MUST 是 issuer 从 `(scope_ref, call_id, focus_id)` 派生的稳定后端 room handle；MUST 与请求的 `call_id` 唯一绑定，但 MUST NOT 等于 raw `call_id` 或暴露 raw Realm/call id（建议 `ak_call_<sha256(scope_ref \|\| 0x00 \|\| call_id \|\| 0x00 \|\| focus_id)>` 的短截断形式） |
+| `video.room` | `backend_room_id` | MUST 是 issuer 从 `(scope_ref, call_id, focus_handle)` 派生的稳定后端 room handle；MUST 与请求的 `call_id` 唯一绑定，但 MUST NOT 等于 raw `call_id` 或暴露 raw Realm/call id（建议 `ak_call_<sha256(scope_ref \|\| 0x00 \|\| call_id \|\| 0x00 \|\| focus_handle)>` 的短截断形式） |
 | `video.roomJoin` | `true` | join 权限 |
 | `video.canPublish` | `desired_media.audio ∨ video ∨ screen` | issuer 按 capability 派生 |
 | `video.canPublishSources[]` | `["microphone","camera","screen_share"]` 子集 | 与 `ak.call.screen_share` 等子 capability 对齐 |
@@ -90,10 +90,10 @@ Arkret-LiveKit 部署 MAY 使用 LiveKit Egress 触发录制，但 Egress endpoi
 任何 backend-generated recording 或 transcript 都意味着 media service 获得明文媒体。其启动与产物发布 MUST 以 `media_service_decryption_allowed=true` 为前置，并完整通过 [`../media-service-binding.md` §8.2](../media-service-binding.md) 的三层校验（policy component、`plaintext_visible_services` 授权、MLS governance binding 覆盖）；缺任一条件 MUST fail closed。该明文可见事实 MUST 进入 governance binding 覆盖的成员可见 metadata。
 
 - Egress destination MUST 是 Arkret media service 的 authenticated upload endpoint；不得 LiveKit Cloud 直传 S3 / GCS。
-- 录制加密 key 来自 MLS exporter，label 固定为 ASCII 字符串 `"ak.rtc-recording-key-v1"`（与 SFrame `"ak.rtc-frame-key-v1"` 区分；`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id})`，`KDF.Nh=32`）。实现若复用 SFrame label、空 Context，或接受 LiveKit/KMS 自行生成的 recording key，MUST fail closed `e2ee_key_source_unauthorised`；LiveKit 不持久化明文。独立执行服务的原段 DEK 交付仅按 [call-state.md §5.3.1.1](../call-state.md#5311-指派媒体服务的单段密钥交付normative)，不得使用 frame key 注入代替。
+- 录制加密 key 来自 MLS exporter，label 固定为 ASCII 字符串 `"ak.rtc.recording_key.v1"`（与 SFrame `"ak.rtc.frame_key.v1"` 区分；`Context=canonical_json({scope_ref, call_id, focus_handle, recording_id, media_service_id, recording_start_event_id})`，`KDF.Nh=32`）。实现若复用 SFrame label、空 Context，或接受 LiveKit/KMS 自行生成的 recording key，MUST fail closed `e2ee_key_source_unauthorised`；LiveKit 不持久化明文。独立执行服务的原段 DEK 交付仅按 [call-state.md §5.3.1.1](../call-state.md#5311-指派媒体服务的单段密钥交付normative)，不得使用 frame key 注入代替。
 - 录制完成后通过 `ak.call.state` 发布 `recording_transition.to="ready"` 及 `recording_transition.capture_metadata` content digest。
 - 客户端检测到 LiveKit Egress 配置指向非 Arkret endpoint → fail closed `recording_artifact_pipeline_bypassed`。
-- 转写(`capture_kind="transcript"`)走同一 Egress / Arkret blob 路径，但加密 key label 固定为 `"ak.rtc-transcript-key-v1"`(`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, transcript_start_event_id})`,`KDF.Nh=32`),与录制 / SFrame label 区分；复用其它 label 或空 Context MUST fail closed `e2ee_key_source_unauthorised`；backend 自生成 transcript key 或绕过 Arkret artifact pipeline 才使用 `transcription_artifact_pipeline_bypassed`。转写完成后通过 `ak.call.state` 发布 `transcript_transition.to="ready"` 及独立 result。见 [`../call-state.md` §5.1](../call-state.md)。
+- 转写(`capture_kind="transcript"`)走同一 Egress / Arkret blob 路径，但加密 key label 固定为 `"ak.rtc.transcript_key.v1"`(`Context=canonical_json({scope_ref, call_id, focus_handle, recording_id, media_service_id, transcript_start_event_id})`,`KDF.Nh=32`),与录制 / SFrame label 区分；复用其它 label 或空 Context MUST fail closed `e2ee_key_source_unauthorised`；backend 自生成 transcript key 或绕过 Arkret artifact pipeline 才使用 `transcription_artifact_pipeline_bypassed`。转写完成后通过 `ak.call.state` 发布 `transcript_transition.to="ready"` 及独立 result。见 [`../call-state.md` §5.1](../call-state.md)。
 
 ## 7. Cascading
 
@@ -104,7 +104,7 @@ LiveKit Cloud SFU mesh 是 backend-internal 概念；Arkret 通过 `foci[].casca
 | LiveKit 失败 | Arkret 错误码 |
 | --- | --- |
 | LiveKit JWT 签名无效或过期 | 签名无效时 token exchange 返回 `proof_invalid`。已过期凭据由 LiveKit 拒绝。 |
-| `video.room` mismatch | `focus_mismatch`（issuer 派生出的 `backend_room_id` 与该 `(scope_ref, call_id, focus_id)` 不一致时返回；否则客户端在 connect 阶段 fail closed） |
+| `video.room` mismatch | `focus_mismatch`（issuer 派生出的 `backend_room_id` 与该 `(scope_ref, call_id, focus_handle)` 不一致时返回；否则客户端在 connect 阶段 fail closed） |
 | LiveKit `ConnectionState.Disconnected` (auth) | 客户端 MUST 重新走 media-service-binding §3 token exchange，不得复用旧 token |
 | LiveKit SFU not reachable | 按 [`../media-service-binding.md` §5](../media-service-binding.md) `session_focus` 持久化规则，**不静默切 focus**；暴露为 `focus_unavailable_for_client` |
 

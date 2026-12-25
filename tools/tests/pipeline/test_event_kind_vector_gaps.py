@@ -36,8 +36,8 @@ class EventKindVectorGapTest(unittest.TestCase):
                 "vectors": vectors
                 if vectors is not None
                 else [
-                    {"vector_id": ACTIVE_VECTOR, "status": "active"},
-                    {"vector_id": INACTIVE_VECTOR, "status": "retired"},
+                    {"vector": ACTIVE_VECTOR, "status": "active"},
+                    {"vector": INACTIVE_VECTOR, "status": "retired"},
                 ]
             },
             artifacts / "registry/event-kind-registry.json": {

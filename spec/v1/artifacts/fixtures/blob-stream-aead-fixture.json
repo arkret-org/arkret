@@ -15,7 +15,7 @@
     {
       "case_id": "stream_aead_roundtrip",
       "name": "stream_aead_roundtrip",
-      "vector_id": "ak.vector.blob.stream_aead_roundtrip.v1",
+      "vector": "ak.vector.blob.stream_aead_roundtrip.v1",
       "runner": "cotest::conformance::blob_stream_aead::run_stream_aead_roundtrip_vector",
       "assertions": [
         "multi-segment plaintext with a short final segment decrypts byte-for-byte",
@@ -29,7 +29,7 @@
     {
       "case_id": "stream_aead_truncation_rejected",
       "name": "stream_aead_truncation_rejected",
-      "vector_id": "ak.vector.blob.stream_aead_truncation_rejected.v1",
+      "vector": "ak.vector.blob.stream_aead_truncation_rejected.v1",
       "runner": "cotest::conformance::blob_stream_aead::run_stream_aead_truncation_rejected_vector",
       "assertions": [
         "dropping the final legal segment fails finish with segment_stream_truncated",
@@ -40,7 +40,7 @@
     {
       "case_id": "stream_aead_reorder_rejected",
       "name": "stream_aead_reorder_rejected",
-      "vector_id": "ak.vector.blob.stream_aead_reorder_rejected.v1",
+      "vector": "ak.vector.blob.stream_aead_reorder_rejected.v1",
       "runner": "cotest::conformance::blob_stream_aead::run_stream_aead_reorder_rejected_vector",
       "assertions": [
         "out-of-order segment_index fails with segment_sequence_invalid",
@@ -51,7 +51,7 @@
     {
       "case_id": "stream_aead_scheme_closure",
       "name": "stream_aead_scheme_closure",
-      "vector_id": "ak.vector.blob.stream_aead_scheme_closure.v1",
+      "vector": "ak.vector.blob.stream_aead_scheme_closure.v1",
       "runner": "cotest::conformance::blob_stream_aead::run_stream_aead_scheme_closure_vector",
       "assertions": [
         "unknown stream attachment schemes fail closed with unsupported_attachment_scheme",
@@ -62,7 +62,7 @@
     {
       "case_id": "stream_aead_bounds_rejected",
       "name": "stream_aead_bounds_rejected",
-      "vector_id": "ak.vector.blob.stream_aead_bounds_rejected.v1",
+      "vector": "ak.vector.blob.stream_aead_bounds_rejected.v1",
       "runner": "cotest::conformance::blob_stream_aead::run_stream_aead_bounds_rejected_vector",
       "declared_only": true,
       "cases": [

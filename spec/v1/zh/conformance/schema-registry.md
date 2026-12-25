@@ -33,14 +33,14 @@ sidebar:
 其中 `error-code-registry.json` 是标准 service error code 与批处理逐项 `reason_code` 的 canonical registry；本文后续 event/schema 表只提供文档视图，不重复维护错误码全集。
 
 `contract-registry.json#/track_name_registry/track_names` 唯一定义 TrackName。`Strand.tracks`、track-scoped constraint、正文与 conformance
-vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` 必须可解析，未登记名称
+vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile` 必须可解析，未登记名称
 一律 fail closed。
 
 各 registry（schema / event kind / typed ID / operation / profile）的**当前 registered 计数及其 CI 门禁**（由 `tools/artifact_lint` 的 `check_release_readiness_counts` 对照 Canonical registry 自动校验）集中登记在 [`overview/release-readiness.md` §2](../overview/release-readiness.md) 的计数表；本文不重复维护计数，引用时以该表与各 Canonical JSON registry 为权威来源。
 
 ### 1.1 schema id ↔ 文件名映射例外（normative）
 
-下游 SDK / IDE 插件不得用 "schema id 去掉前缀 + 换分隔符" 这种机械推导拿文件名；MUST 从 `schema-registry.json` 读取每条 `{schema_id, file, 可选 fragment}` 三元组。**effective schema reference = `file` + 可选 `fragment` 的逐字拼接**：`fragment` 自身已带前导 `#`，消费者不得再插入分隔符。例如 `file="schemas/agent-operations.schema.json"` 与 `fragment="#/$defs/agent_runtime_key_claim"` 的结果精确为 `schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim`。`fragment` 是 RFC 6901 JSON Pointer 的 URI-fragment 表示；消费者 MUST 解析其指向的子 schema，MUST NOT 把该 `schema_id` 绑定到 `file` 的顶层文档。`fragment` 省略时 effective reference 即 `file` 顶层文档。两个 `schema_id` 映射同一 `file` 时 MUST 靠 `fragment` 区分（或其一省略 `fragment` 表示整包）；忽略 `fragment`、对带 fragment 的行加载顶层文档的实现**不合规**。`fragment` 不可解析、或共用同一 `file` 的多行都省略 `fragment`（整包映射歧义）时，消费者 MUST fail closed，不得静默择一。该规则的机读声明见 `schema-registry.json` 的 `registry_rules`。下表仅举例说明文件异名及叠加层，不穷举映射。
+下游 SDK / IDE 插件不得用 "schema id 去掉前缀 + 换分隔符" 这种机械推导拿文件名；MUST 从 `schema-registry.json` 读取每条 `{schema, file, 可选 fragment}` 三元组。**effective schema reference = `file` + 可选 `fragment` 的逐字拼接**：`fragment` 自身已带前导 `#`，消费者不得再插入分隔符。例如 `file="schemas/agent-operations.schema.json"` 与 `fragment="#/$defs/agent_runtime_key_claim"` 的结果精确为 `schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim`。`fragment` 是 RFC 6901 JSON Pointer 的 URI-fragment 表示；消费者 MUST 解析其指向的子 schema，MUST NOT 把该 `schema` 绑定到 `file` 的顶层文档。`fragment` 省略时 effective reference 即 `file` 顶层文档。两个 `schema` 映射同一 `file` 时 MUST 靠 `fragment` 区分（或其一省略 `fragment` 表示整包）；忽略 `fragment`、对带 fragment 的行加载顶层文档的实现**不合规**。`fragment` 不可解析、或共用同一 `file` 的多行都省略 `fragment`（整包映射歧义）时，消费者 MUST fail closed，不得静默择一。该规则的机读声明见 `schema-registry.json` 的 `registry_rules`。下表仅举例说明文件异名及叠加层，不穷举映射。
 
 | schema id | canonical effective reference | 说明 |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.event_admission_overlay.v1` | `schemas/event-admission-overlay.schema.json` | Event 准入分支约束由 Event kind 注册表生成。完整 Event 校验必须解析 `event-envelope.schema.json` 到该叠加层的 `$ref`。 |
 | `ak.schema.capability.v1` | `schemas/capability-grant.schema.json` | id 简化为 `capability`，文件保留 `capability-grant` 以区别于其他 capability 相关 schema（grant-constraint、resource-selector 等）。 |
 
-唯一维护入口为 `contract-registry.json#/schema_registry/schemas`，`schema-registry.json#/schemas` 为生成视图。二者逐行一致，schema_id 唯一。新增或修改映射只维护规范源，禁止从名称推导文件或手工维护第二份完整清单。
+唯一维护入口为 `contract-registry.json#/schema_registry/schemas`，`schema-registry.json#/schemas` 为生成视图。二者逐行一致，schema 唯一。新增或修改映射只维护规范源，禁止从名称推导文件或手工维护第二份完整清单。
 
 **登记范围（normative）**：`schemas[]` 只登记 **wire schema**——被签名、被传输、或被 `payload.schema` / DTO `$ref` 按 id 引用的对象。current state 的 **value 形状**不在范围内：它是 reducer 的输出，唯一的登记读取路径是该 family 写入行的 `value_schema_ref` JSON Pointer，**MUST NOT** 为它单独发 `ak.schema.*` id（见 [`../sync/current-state.md` §1](../sync/current-state.md)）。文件整体仍可有 id——例如 `ak.schema.current_state.v1` 覆盖 `current-state.schema.json` 顶层文档——但 `fragment` 指向某一个 value `$defs` 成员的行不予登记。
 
@@ -82,7 +82,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | Event、Action、Operation、Schema、符合性 Profile | `ak.event.read` 是动作，不是 Event kind | 各自登记表或 profile 矩阵。登记、端点资格和资源授权分别检查。 |
 | Feature 协商 | `ak.feature.identity.webvh_native_log.v1` | MUST 在 [feature registry](../../artifacts/registry/contract-registry.json) 登记，并满足所需 operation 与 binding。不能扩大响应 schema。 |
 | Proof context 与独立域分隔 | `ak.realm_invite_link.accept_proof.v1`、`ak.realm_invite_link.preview_proof.v1` | 两个邀请值是已登记的 `contexts[]`，不能互换；独立签名域按 [proof-context registry](../../artifacts/registry/proof-context-registry.json) 的 `domain_separations[]` 核验，两个集合不得重叠。 |
-| 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc-frame-key-v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
+| 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc.frame_key.v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
 | client-local scheme 与非互操作编码 | `ak.secret_storage.v1`、`ak.rank.lexofractional.v1` | 由各自定义文档或 schema 常量确定，不进入符合性 profile 表。 |
 | Signal plaintext payload kind | `ak.presence`、`ak.typing`、`ak.receipt.read`、`ak.call.signal`、`ak.message.stream` | [`../sync/signal.md` §1.1](../sync/signal.md) 的封闭登记表；每个 kind 的 closed plaintext schema 仍 MUST 注册（`ak.schema.signal_presence.v1` / `ak.schema.signal_typing.v1` / `ak.schema.read_receipt.v1` / `ak.schema.call_signal_plaintext.v1` / `ak.schema.signal_message_stream.v1`），kind 本身位于 ciphertext、不进 event-kind registry，也不分配 `wire_scope` |
 | 标准 account-data tag 词表 | `ak.favorite` | client-preferences.md §3.1（标准 tag 词表；tag 是加密 account data 内的私有分组标签，不进 wire registry） |
@@ -131,7 +131,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.realm_join_candidate.v1` | Realm join candidate routing hint |
 | `ak.schema.media_metadata.v1` | Media Metadata |
 | `ak.schema.read_receipt.v1` | Read Receipt Signal plaintext（`ak.receipt.read`；见 [`../sync/signal.md` §1.1](../sync/signal.md)） |
-| `ak.schema.blob.v1` | Blob Metadata |
+| `ak.schema.blob_encryption.v1` | Shared Blob Attachment and Storage Encryption Descriptors（defs-only） |
 | `ak.schema.encrypted_envelope.v1` | MLS Encrypted Payload Envelope |
 | `ak.schema.account_data_encrypted_value.v1` | Principal-private Account Data AEAD envelope |
 | `ak.schema.key_backup.v1` | Encrypted Key Backup |

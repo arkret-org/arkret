@@ -119,7 +119,7 @@
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "blob_ref": {
-      "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "grant_ref": {
       "$ref": "./agent-operations.schema.json#/$defs/grant_id"
@@ -149,7 +149,7 @@
           "const": "mls_exporter_aead_xchacha20poly1305_stream"
         },
         "exporter_label": {
-          "const": "ak.rtc-recording-key-v1",
+          "const": "ak.rtc.recording_key.v1",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
             "authority": "../registry/exporter-label-registry.json#/labels/5/label"
@@ -162,7 +162,7 @@
               "required": [
                 "scope_ref",
                 "call_id",
-                "focus_id",
+                "focus_handle",
                 "recording_id",
                 "media_service_id",
                 "recording_start_event_id"
@@ -174,7 +174,7 @@
                 "call_id": {
                   "$ref": "#/$defs/call_id"
                 },
-                "focus_id": {
+                "focus_handle": {
                   "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
                 },
                 "recording_id": {
@@ -218,7 +218,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/account_actor"
                 },
                 "producer_endpoint": {
-                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint"
                 },
                 "recording_start_event_id": {
                   "$ref": "#/$defs/event_id",
@@ -238,9 +238,8 @@
           "description": "ak.call.recording.key_commitment.v1 over the original context and raw segment key."
         },
         "nonce_prefix": {
-          "pattern": "^[A-Za-z0-9_-]{8,32}$",
-          "description": "Canonical base64url-no-pad of exactly 19 CSPRNG octets, frozen with one encryption attempt. Reuse only for byte-identical ciphertext replay.",
-          "type": "string"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_19_bytes",
+          "description": "Canonical base64url-no-pad of exactly 19 CSPRNG octets, frozen with one encryption attempt. Reuse only for byte-identical ciphertext replay."
         },
         "segment_bytes": {
           "$ref": "./blob.schema.json#/$defs/encrypted_attachment/oneOf/1/properties/segment_bytes"
@@ -386,7 +385,7 @@
               "$ref": "./common-ids.schema.json#/$defs/account_actor"
             },
             "endpoint": {
-              "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+              "$ref": "./common-ids.schema.json#/$defs/endpoint"
             }
           },
           "additionalProperties": false

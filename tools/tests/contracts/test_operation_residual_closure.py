@@ -27,7 +27,7 @@ class OperationResidualClosureTest(unittest.TestCase):
     def setUp(self) -> None:
         self.contract = load("registry/contract-registry.json")
         self.operations = {
-            row["operation_id"]: row
+            row["operation"]: row
             for row in self.contract["operation_registry"]["operations"]
         }
 
@@ -84,21 +84,16 @@ class OperationResidualClosureTest(unittest.TestCase):
             readiness,
         )
 
-    def test_delivery_target_id_is_classified_as_an_opaque_correlation(self) -> None:
+    def test_delivery_target_key_replaces_non_typed_target_id(self) -> None:
         registry = json.loads(
             (ROOT / "tools" / "data/naming/identifier-classification-registry.json").read_text(
                 encoding="utf-8"
             )
         )
-        rows = [
-            row
-            for row in registry["classifications"]
-            if row["name"] == "target_id"
-            and "A-Za-z0-9_-]{15,127}" in row["terminal_signature"]
-        ]
-        self.assertEqual(1, len(rows))
-        self.assertEqual("opaque_correlation", rows[0]["category"])
-        self.assertEqual(1, rows[0]["occurrences"])
+        rows = [row for row in registry["classifications"] if row["name"] == "target_id"]
+        self.assertEqual([], rows)
+        target = load("schemas/service-operation-dtos.schema.json")["$defs"]["EventDeliveryTargetStatus"]
+        self.assertIn("delivery_target_key", target["required"])
 
     def test_delivery_status_response_is_closed(self) -> None:
         defs = load("schemas/service-operation-dtos.schema.json")["$defs"]
@@ -133,7 +128,7 @@ class OperationResidualClosureTest(unittest.TestCase):
         for artifact in (fixture, mappings, errors):
             self.assertNotIn("identity_creation_challenge_", json.dumps(artifact))
         saga_vector = next(row for row in load("registry/vector-registry.json")["vectors"]
-                           if row["vector_id"] == "ak.vector.identity.registration_saga.v1")
+                           if row["vector"] == "ak.vector.identity.registration_saga.v1")
         self.assertNotIn("challenge", saga_vector["description"].lower())
         self.assertNotIn("challenge_issuance_contract", fixture)
         cases = {row["name"]: row for row in fixture["registration_saga_cases"]}
@@ -169,7 +164,7 @@ class OperationResidualClosureTest(unittest.TestCase):
             fixture["atomic_writes"],
         )
         error_rows = {
-            row["operation_id"]: row
+            row["operation"]: row
             for row in load("registry/operations-error-mapping.json")["operations"]
         }
         abandonment = error_rows["ak.gate.account.identity_creation.command.abandon.v1"]
@@ -185,7 +180,7 @@ class OperationBundleInclusionTest(unittest.TestCase):
         row = {
             "operation_bundle_id": f"ak.operation_bundle.{role}.{name}.v1",
             "service_kind": role,
-            "members": [{"operation_id": operation, "binding_kind": "http_json"} for operation in operations],
+            "members": [{"operation": operation, "binding_kind": "http_json"} for operation in operations],
         }
         if included is not None:
             row["included_operation_bundle_ids"] = included

@@ -314,7 +314,7 @@ class EndpointAuthTest(unittest.TestCase):
         fact = document("fixtures/signer-key-historical-coordinate-fixture.json")[
             "foreign_human_historical_signer_delivery"]["crypto_transcript"]["fact"]
         validator.validate(fact)
-        del fact["endpoint_bundle_id"]
+        del fact["endpoint_bundle_ref"]
         self.assertFalse(validator.is_valid(fact))
 
     def test_three_successive_recoveries_and_missing_prefix(self):

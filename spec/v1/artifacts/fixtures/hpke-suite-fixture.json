@@ -19,7 +19,7 @@
   "vectors": [
     {
       "case_id": "vectors_ak_vector_hpke_x25519_chacha20poly1305_base_v1",
-      "vector_id": "ak.vector.hpke.x25519_chacha20poly1305_base.v1",
+      "vector": "ak.vector.hpke.x25519_chacha20poly1305_base.v1",
       "suite": "ak.hpke_x25519_aead_chacha20poly1305.v1",
       "mode": "base",
       "kem": "dhkem_x25519_hkdf_sha256",
@@ -88,7 +88,7 @@
     },
     {
       "case_id": "vectors_ak_vector_hpke_x25519_aes256gcm_base_v1",
-      "vector_id": "ak.vector.hpke.x25519_aes256gcm_base.v1",
+      "vector": "ak.vector.hpke.x25519_aes256gcm_base.v1",
       "suite": "ak.hpke_x25519_aead_aes256gcm.v1",
       "mode": "base",
       "kem": "dhkem_x25519_hkdf_sha256",
@@ -157,7 +157,7 @@
     },
     {
       "case_id": "vectors_ak_vector_hpke_p256_aes256gcm_base_v1",
-      "vector_id": "ak.vector.hpke.p256_aes256gcm_base.v1",
+      "vector": "ak.vector.hpke.p256_aes256gcm_base.v1",
       "suite": "ak.hpke_p256_aead_aes256gcm.v1",
       "mode": "base",
       "kem": "dhkem_p256_hkdf_sha256",
@@ -289,9 +289,9 @@
         },
         "recipient_device_id": "recipient-device",
         "expires_at": "2026-12-22T00:00:00.000Z",
-        "transfer_id": "transfer"
+        "transfer_handle": "transfer"
       },
-      "sealed_hex": "1afa08d3dec047a643885163f1180476fa7ddb54c6a8029ea33f95796bf2ac4a3088ecca976286e87055cbaa0170e668a31ff5530067f8126fe52b2db73e256566a8dfca495a871de8813f8b349fedcb"
+      "sealed_hex": "8f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285fcb3e89f7c003a10edb2333c7bdc4a4c3912f3bcc95384d0b4ebb4eb39583e6bc96a930315f9584e8d330faeb2fa40663"
     },
     "split_inputs_required": [
       "key_backup_recovery_public_key"

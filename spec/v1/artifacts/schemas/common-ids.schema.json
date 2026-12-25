@@ -20,6 +20,10 @@
       "pattern": "^ak:realm:[A-Za-z0-9_-]{44}$",
       "description": "Retyped ak.realm.create Event token. It therefore carries the same fixed current-v1 0x01/SHA-256 content-address identity and is not selected by Realm state."
     },
+    "space_id": {
+      "type": "string",
+      "pattern": "^ak:space:[A-Za-z0-9_-]{44}$"
+    },
     "strand_id": {
       "type": "string",
       "pattern": "^ak:strand:[A-Za-z0-9_-]{44}$"
@@ -48,8 +52,7 @@
       "pattern": "^ak:mls_welcome_delivery:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "mls_group_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "RFC 9420 group_id as base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), so exactly 43 characters. Omitted from requests/short responses where a verified effective_scope (or intended_scope/parent Sidecar binding) uniquely derives it; retained on standalone uploads without same-level scope, native MLS bytes, and independent signed evidence (receipts, manifests, reservations). The v1 formula is the only one: the earlier reversible base64url of the scope key bytes MUST NOT be accepted alongside it. See zh/models/realm-and-space.md section 2.2."
     },
     "device_id": {
@@ -64,7 +67,7 @@
     "push_target_id": {
       "type": "string",
       "pattern": "^ak:pseudonym:push:[A-Za-z0-9_-]{42}[048AEIMQUYcgkosw]$",
-      "description": "Canonical typed pairwise push pseudonym. The suffix is the unpadded Base64URL encoding of the complete 32-octet HMAC-SHA256 output for one (account_id, device_id, push_route_id, salt_epoch_id) tuple under the registering Station private secret. account_id is the complete closed AccountId. The route binds the selected Gateway and device channel. Receivers MUST decode exactly 32 octets and require canonical re-encoding. The same route/epoch target is reused across Realms and is linkable within that window; it is not an identity or authorization proof and does not prevent provider-token, device-id or timing correlation."
+      "description": "Canonical typed pairwise push pseudonym. The suffix is the unpadded Base64URL encoding of the complete 32-octet HMAC-SHA256 output for one (account_id, device_id, push_route, salt_epoch_id) tuple under the registering Station private secret. account_id is the complete closed AccountId. The route binds the selected Gateway and device channel. Receivers MUST decode exactly 32 octets and require canonical re-encoding. The same route/epoch target is reused across Realms and is linkable within that window; it is not an identity or authorization proof and does not prevent provider-token, device-id or timing correlation."
     },
     "grant_id": {
       "type": "string",
@@ -198,15 +201,10 @@
       "description": "Canonical HTTP(S) Web Origin: lowercase scheme/host plus an optional valid non-default effective port. Userinfo, path (including a trailing slash), query, fragment, explicit :80 on HTTP, and explicit :443 on HTTPS are forbidden.",
       "maxLength": 272
     },
-    "blob_id": {
-      "type": "string",
-      "pattern": "^ak:blob:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "Producer-allocated identity of one Blob metadata resource. A blob_id never commits to content bytes and MUST NOT be used where a content-addressed blob_ref is required."
-    },
     "blob_ref": {
       "type": "string",
-      "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
-      "description": "Content-addressed reference to exact Blob bytes. The embedded suite and digest are the sole wire commitment to those bytes; sibling content/ciphertext digest mirrors are forbidden."
+      "pattern": "^ak:blob:[A-Za-z0-9_-]{44}$",
+      "description": "Content-addressed reference to exact Blob bytes. The 44-character unpadded Base64URL suffix encodes 33 octets: active digest-suite wire code (0x01 SHA-256 or 0x02 BLAKE3) followed by all 32 digest octets; sibling content/ciphertext digest mirrors are forbidden."
     },
     "trust_domain": {
       "type": "string",
@@ -303,10 +301,7 @@
       ]
     },
     "session_grant_secret": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
-      "minLength": 43,
-      "maxLength": 43,
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "Secret opaque SessionGrant: canonical unpadded Base64URL of exactly 32 CSPRNG octets. Consumers decode/reencode to require canonical pad bits. It has no JWT claims, prefix or embedded issuer."
     },
     "session_grant_ref": {
@@ -338,15 +333,15 @@
     },
     "event_payload_object_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[a-z0-9]+:[A-Za-z0-9._:%-]+|(sha256|blake3):[0-9a-f]{64})$",
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44}|did:[a-z0-9]+:[A-Za-z0-9._:%-]+|(sha256|blake3):[0-9a-f]{64})$",
       "maxLength": 512
     },
     "relation_endpoint_object_ref": {
       "type": "string",
-      "pattern": "^((?:ak:(realm|space|actor_profile|strand|message|relation|event):[A-Za-z0-9_-]{44}|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$",
-      "description": "Typed canonical object reference. Allowed kinds: realm, space, actor_profile, strand, message, relation, event, blob metadata ID and content-addressed blob ref (sha256 / blake3). Actor endpoints use the structured ActorId branch of relation_endpoint, never a DID or serialized JSON string."
+      "pattern": "^(ak:(realm|space|actor_profile|strand|message|relation|event):[A-Za-z0-9_-]{44}|ak:blob:[A-Za-z0-9_-]{44})$",
+      "description": "Typed canonical object reference. Allowed kinds: realm, space, actor_profile, strand, message, relation, event and content-addressed blob ref (sha256 / blake3). Actor endpoints use the structured ActorId branch of relation_endpoint, never a DID or serialized JSON string."
     },
-    "endpoint_id": {
+    "endpoint": {
       "oneOf": [
         {
           "type": "object",
@@ -381,7 +376,7 @@
           "additionalProperties": false
         }
       ],
-      "description": "EndpointId is stable within the exact Actor. It identifies the native device or Agent runtime method only. The accepted authorization Event, its active generation, effective rights and current public key must be verified separately at the required cut."
+      "description": "Endpoint is stable within the exact Actor. It identifies the native device or Agent runtime method only. The accepted authorization Event, its active generation, effective rights and current public key must be verified separately at the required cut."
     },
     "ghost_actor": {
       "allOf": [
@@ -400,9 +395,10 @@
         }
       ]
     },
-    "endpoint_bundle_id": {
+    "endpoint_bundle_ref": {
       "type": "string",
-      "pattern": "^ak:endpoint_bundle:sha256:[0-9a-f]{64}$"
+      "pattern": "^ak:endpoint_bundle:[A-Za-z0-9_-]{44}$",
+      "description": "Content-addressed reference to a canonical EndpointAuthBundle (33-octet fixed 0x01 SHA-256 suite-tagged digest in 44-character unpadded Base64URL)."
     },
     "device_key_did": {
       "type": "string",
@@ -418,6 +414,11 @@
       "type": "string",
       "pattern": "^ak:widget_token:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "maxLength": 52
+    },
+    "device_pairing_request_id": {
+      "type": "string",
+      "pattern": "^ak:device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Issuer-allocated typed UUIDv7 device pairing request identifier (id:device_pairing_request)."
     }
   }
 }

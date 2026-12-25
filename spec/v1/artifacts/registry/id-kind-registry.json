@@ -31,7 +31,7 @@
     "atomic_reservation_required": true,
     "signature_binding_required": true,
     "conformance_suite": {
-      "vector_id": "ak.vector.object_identity.producer_allocated_collision.v1",
+      "vector": "ak.vector.object_identity.producer_allocated_collision.v1",
       "fixture": "producer-allocated-identity-collision-fixture.json",
       "parameter_source": "id_kind_registry.id_kinds[id_form=producer_allocated]"
     },
@@ -70,7 +70,7 @@
     "metadata_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantMetadata",
     "credential_lookup": "sha256(ASCII(exact_opaque_credential))_then_exact_secret_comparison",
     "metadata_immutability": "binding_changes_allocate_a_new_id_and_secret_never_mutate_an_issued_record",
-    "session_chain_rule": "session_id is independently allocated before first issuance, refresh inherits it, and it MUST NOT equal or derive from grant_id",
+    "session_chain_rule": "session_chain_handle is independently allocated before first issuance, refresh inherits it, and it MUST NOT equal or derive from grant_id",
     "durable_replay": {
       "key": [
         "issuer_id",
@@ -100,7 +100,7 @@
       "introspection": "read_current_issuer_ledger_state_with_authenticated_request_binding"
     },
     "conformance_suite": {
-      "vector_id": "ak.vector.auth.session_grant_issuer_record.v1",
+      "vector": "ak.vector.auth.session_grant_issuer_record.v1",
       "fixture": "session-grant-issuance-fixture.json"
     }
   },
@@ -148,12 +148,12 @@
   "special_forms": [
     {
       "kind": "blob",
-      "wire_form": "ak:blob:<digest-suite>:<digest>",
-      "payload_pattern": "(?:sha256|blake3):[0-9a-f]{64}",
+      "wire_form": "ak:blob:<44-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
-      "storage_recommendation": "Store digest bytes/hex separately from any logical blob row ID.",
-      "description": "Content-addressed blob reference using an active digest-suite id (v1: sha256 or profile-gated blake3); distinct from ak:blob:<uuid> blob metadata IDs. The embedded digest is the sole wire carrier of the referenced bytes' digest; same-carrier sibling digest mirrors are forbidden (encoding.md 4.0.1)."
+      "storage_recommendation": "Store the decoded 33-byte suite-tagged digest as the sole canonical Blob identity.",
+      "description": "Content-addressed Blob reference encoding 33 octets (active digest-suite wire code 0x01 SHA-256 or 0x02 BLAKE3 followed by 32 digest octets) as 44-character unpadded Base64URL. This content-addressed form is the sole wire carrier of Blob identity and referenced bytes' digest; UUID Blob metadata IDs and sibling digest mirrors are forbidden (encoding.md 4.0.1)."
     },
     {
       "kind": "cursor",
@@ -181,15 +181,15 @@
     },
     {
       "kind": "organization_registration_challenge",
-      "wire_form": "ak:organization_registration_challenge:<64-lowercase-hex>",
-      "payload_pattern": "[0-9a-f]{64}",
+      "wire_form": "ak:organization_registration_challenge:<43-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]",
       "status": "active",
       "storage_recommendation": "Store the 32 raw challenge octets together with the challenge consumption ledger row; it is registry-local single-use state, never a federated object ID and never a native UUID column.",
       "description": "Single-use Organization registration control challenge identifier issued by ak.root.identity.organization_registration.command.prepare.v1. It is registry-allocated, neither content-addressed nor Event-derived, and it never denotes a durable protocol object.",
       "allocation": {
         "method": "registry_csprng_random",
         "entropy_bits": 256,
-        "payload_encoding": "32 octets rendered as exactly 64 lowercase hexadecimal characters",
+        "payload_encoding": "32 random octets rendered as 43-character unpadded Base64URL with zero terminal pad bits",
         "derivation_from_request_forbidden": true,
         "uniqueness_scope": [
           "issuing_registry_id"
@@ -208,12 +208,12 @@
     },
     {
       "kind": "organization_registration_receipt",
-      "wire_form": "ak:organization_registration_receipt:<64-lowercase-hex>",
-      "payload_pattern": "[0-9a-f]{64}",
+      "wire_form": "ak:organization_registration_receipt:<44-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
-      "storage_recommendation": "Store the 32-byte receipt-claims digest or the complete typed content-addressed identifier.",
-      "description": "Content-addressed OrganizationRegistrationReceipt identifier. The lowercase hexadecimal suffix MUST equal SHA-256(canonical_json(receipt_claims)), where receipt_claims is exactly the receipt object with registration_receipt_id and proof both omitted; it is the same content-addressed family as service_registration_receipt and MUST NOT be reused as a Realm capability, membership, governance-Station designation or service delegation."
+      "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
+      "description": "Content-addressed OrganizationRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt_claims)) as 44-character unpadded Base64URL, where receipt_claims omits registration_receipt_id and proof."
     },
     {
       "kind": "pseudonym",
@@ -252,21 +252,21 @@
     },
     {
       "kind": "service_registration_receipt",
-      "wire_form": "ak:service_registration_receipt:<sha256-hex>",
-      "payload_pattern": "[0-9a-f]{64}",
+      "wire_form": "ak:service_registration_receipt:<44-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
-      "storage_recommendation": "Store the 32-byte receipt-claims digest or the complete typed content-addressed identifier.",
-      "description": "Content-addressed ServiceRegistrationReceipt identifier derived from canonical receipt claims. The lowercase hexadecimal suffix MUST equal SHA-256(canonical_json(receipt claims))."
+      "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
+      "description": "Content-addressed ServiceRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt claims)) as 44-character unpadded Base64URL."
     },
     {
       "kind": "signer_evidence",
-      "wire_form": "ak:signer_evidence:sha256:<64-lowercase-hex>",
-      "payload_pattern": "sha256:[0-9a-f]{64}",
+      "wire_form": "ak:signer_evidence:<44-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
-      "storage_recommendation": "Store the complete typed content-addressed identifier together with the exact canonical signer-evidence bytes.",
-      "description": "Content-addressed authenticated signer-resolution evidence reference. The suffix is the SHA-256 digest of the complete canonical evidence object under its registered digest rule."
+      "storage_recommendation": "Store the decoded 33-byte suite-tagged digest together with the exact canonical signer-evidence bytes.",
+      "description": "Content-addressed authenticated signer-resolution evidence reference encoding 0x01 || SHA-256(canonical_signer_evidence) as 44-character unpadded Base64URL."
     },
     {
       "kind": "trust_domain",
@@ -278,20 +278,12 @@
     },
     {
       "kind": "endpoint_bundle",
-      "wire_form": "ak:endpoint_bundle:sha256:<digest>",
-      "payload_pattern": "sha256:[0-9a-f]{64}",
+      "wire_form": "ak:endpoint_bundle:<44-char-base64url-no-pad>",
+      "payload_pattern": "[A-Za-z0-9_-]{44}",
       "status": "active",
       "content_addressed": true,
-      "storage_recommendation": "Store canonical bundle bytes by digest.",
-      "description": "SHA-256 of JCS EndpointAuthBundle, excluding the dictionary wrapper."
-    },
-    {
-      "kind": "applet_fence",
-      "wire_form": "ak:applet_fence:ak:event:<registration-event-token>:<scope>",
-      "payload_pattern": "ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)",
-      "status": "active",
-      "storage_recommendation": "Derive from the installation registration Event ID and the runtime or widget fence.",
-      "description": "Installation-specific local fence reference for Applet atomic revoke. The embedded EventId must be the complete canonical registration_event_id."
+      "storage_recommendation": "Store the decoded 33-byte suite-tagged digest together with the canonical EndpointAuthBundle bytes.",
+      "description": "Content-addressed EndpointAuthBundle reference encoding 0x01 || SHA-256(RFC8785_JCS(bundle)) as 44-character unpadded Base64URL."
     }
   ],
   "id_kinds": [
@@ -353,19 +345,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "blob",
-      "category": "core_object",
-      "status": "active",
-      "wire_form": "ak:blob:<uuidv7>",
-      "referenceability": [
-        "relation_endpoint",
-        "notification_source"
-      ],
-      "description": "Blob metadata row ID; content-addressed blobs use the special digest form",
-      "id_form": "producer_allocated",
-      "identity_authority": "producer_signature"
-    },
-    {
       "kind": "block",
       "category": "account_private",
       "status": "active",
@@ -373,6 +352,18 @@
       "description": "Actor-private blocklist entry ID",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
+    },
+    {
+      "kind": "bot",
+      "category": "actor",
+      "status": "active",
+      "wire_form": "ak:bot:<44-char-event-token>",
+      "description": "Managed Bot derived from ak.realm.actor.create Event.",
+      "id_form": "event_derived",
+      "identity_authority": "event",
+      "genesis_event_kinds": [
+        "ak.realm.actor.create"
+      ]
     },
     {
       "kind": "call",
@@ -412,6 +403,19 @@
       "description": "To-device message queue ID",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
+    },
+    {
+      "kind": "device_pairing_request",
+      "category": "identity",
+      "status": "active",
+      "wire_form": "ak:device_pairing_request:<uuidv7>",
+      "id_form": "issuer_allocated",
+      "identity_authority": "issuer_record",
+      "storage_identity_key": [
+        "account_authority_id",
+        "typed_id"
+      ],
+      "description": "Account-Authority-allocated typed UUIDv7 device pairing request record identifier. Scoped to the issuing Account Authority ledger; never a bare pseudo-prefixed string."
     },
     {
       "kind": "event",
@@ -554,6 +558,18 @@
       "id_form_note": "All Realm IDs are 33-byte Event tokens (encoding.md section 4.1): reserved-zero high nibble, uint4 digest suite, then all 32 digest octets, encoded as 44 unpadded Base64URL characters. The token is byte-identical to its ak.realm.create Event token; retyping only swaps the typed prefix."
     },
     {
+      "kind": "realm_invite_link",
+      "category": "authz",
+      "status": "active",
+      "wire_form": "ak:realm_invite_link:<44-char-event-token>",
+      "id_form": "event_derived",
+      "identity_authority": "event",
+      "genesis_event_kinds": [
+        "ak.realm_invite_link.create"
+      ],
+      "description": "Client-shared Realm invitation authorization ID derived only from the accepted ak.realm_invite_link.create Event."
+    },
+    {
       "kind": "receipt",
       "category": "receipt",
       "status": "active",
@@ -602,7 +618,7 @@
       "category": "media",
       "status": "active",
       "wire_form": "ak:rtc_participant:<uuidv7>",
-      "description": "SFU-local participant handle. Scope limited to `(call_id, focus_id, sfu_did)`; derived from `(realm_id, call_id, focus_id, device_id, issuer_id, ice_bucket(issued_at))` by the media service token issuer, where v1 ice_bucket is the fixed 300-second UTC bucket. MUST NOT carry any actor-identifying material; only appears in an `ak.call.state.roster_delta` join participant value and in `participant_binding`. The wire value MUST use the canonical UUIDv7-shaped `ak:rtc_participant:<uuid>` form; implementations MAY derive the random bits from the media-service token input, but the version and variant nibbles MUST satisfy the UUIDv7 pattern.",
+      "description": "SFU-local participant handle. Scope limited to `(call_id, focus_handle, sfu_did)`; derived from `(realm_id, call_id, focus_handle, device_id, issuer_id, ice_bucket(issued_at))` by the media service token issuer, where v1 ice_bucket is the fixed 300-second UTC bucket. MUST NOT carry any actor-identifying material; only appears in an `ak.call.state.roster_delta` join participant value and in `participant_binding`. The wire value MUST use the canonical UUIDv7-shaped `ak:rtc_participant:<uuid>` form; implementations MAY derive the random bits from the media-service token input, but the version and variant nibbles MUST satisfy the UUIDv7 pattern.",
       "id_form": "producer_allocated",
       "identity_authority": "producer_signature"
     },
@@ -672,30 +688,6 @@
       "identity_authority": "producer_signature"
     },
     {
-      "kind": "realm_invite_link",
-      "category": "authz",
-      "status": "active",
-      "wire_form": "ak:realm_invite_link:<44-char-event-token>",
-      "id_form": "event_derived",
-      "identity_authority": "event",
-      "genesis_event_kinds": [
-        "ak.realm_invite_link.create"
-      ],
-      "description": "Client-shared Realm invitation authorization ID derived only from the accepted ak.realm_invite_link.create Event."
-    },
-    {
-      "kind": "bot",
-      "category": "actor",
-      "status": "active",
-      "wire_form": "ak:bot:<44-char-event-token>",
-      "description": "Managed Bot derived from ak.realm.actor.create Event.",
-      "id_form": "event_derived",
-      "identity_authority": "event",
-      "genesis_event_kinds": [
-        "ak.realm.actor.create"
-      ]
-    },
-    {
       "kind": "widget_token",
       "category": "extension",
       "status": "active",
@@ -721,7 +713,7 @@
     "authority": "verified_source_event_and_recipient_context",
     "canonicalization": "json_jcs",
     "digest_suite_wire_code": 1,
-    "domain_separator": "ak.notification-projection.v1\n",
+    "domain_separator": "ak.notification_projection.identity.v1\n",
     "preimage_schema_ref": "schemas/notification.schema.json#/$defs/projection_preimage",
     "digest_input": "SHA-256(UTF8(domain_separator) || RFC8785_JCS(projection_preimage))",
     "token_layout": "0x01 || complete 32-byte SHA-256 digest",
@@ -742,7 +734,7 @@
         "source_event_id": "ak:event:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
         "notification_kind": "message"
       },
-      "notification_id": "ak:notification_projection:ARb9hm0FB-v02RhQsGoivvsiaqDpxXbN1LK_Z7FZ1Kya"
+      "notification_id": "ak:notification_projection:AdtdsCNUG5x7yuvYkQIrwEwAb-4NTN_b1lOq3sQjiN5N"
     },
     "notes": "The ID is not a signature or read capability. Verify the original source Event and applicable acceptance evidence, bind the complete recipient AccountId, and rederive the ID. Never rewrite the source Event into account_data.",
     "immutable_input_fields": [
@@ -753,7 +745,7 @@
     ],
     "excluded_input_fields": [
       "device_id",
-      "rule_id",
+      "rule_key",
       "rule_revision",
       "read_cursor",
       "preview",

@@ -132,8 +132,7 @@
               ]
             },
             "salt": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{22}$",
+              "$ref": "./string-profiles.schema.json#/$defs/base64url_16_bytes",
               "description": "Canonical unpadded base64url of exactly 16 KDF salt bytes; decoders MUST check the decoded length and canonical re-encoding."
             },
             "parameters": {
@@ -450,7 +449,7 @@
           "item_kind": {
             "$ref": "./key-backup-plaintext.schema.json#/$defs/backup_item_kind"
           },
-          "secret_id": {
+          "secret_key": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.-]+$",
             "maxLength": 256
@@ -605,7 +604,7 @@
                 "anyOf": [
                   {
                     "required": [
-                      "secret_id"
+                      "secret_key"
                     ]
                   },
                   {
@@ -628,7 +627,7 @@
             },
             "else": {
               "required": [
-                "secret_id"
+                "secret_key"
               ],
               "not": {
                 "anyOf": [
@@ -690,7 +689,7 @@
           "type": "boolean"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "expires_at": {
       "$ref": "./time.schema.json#/$defs/timestamp"
@@ -738,8 +737,7 @@
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "base64url-encoded signature over UTF8(ak.key_backup_signature.v1 + LF) || RFC 8785 JCS(envelope without signature_proof.signature). Every present closed envelope member, including optional and x_* members, is authenticated; no wire field list selects the projection."
         }
       },

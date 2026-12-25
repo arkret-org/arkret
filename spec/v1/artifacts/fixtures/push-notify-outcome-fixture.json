@@ -36,10 +36,10 @@
       "wakeup_kind": "message",
       "devices": [
         {
-          "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
+          "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
         },
         {
-          "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU"
+          "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU"
         }
       ]
     }
@@ -56,11 +56,11 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "accepted"
           }
         ]
@@ -77,11 +77,11 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "rejected",
             "reason_code": "push_token_unknown"
           }
@@ -99,12 +99,12 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "rejected",
             "reason_code": "push_target_unknown"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "rejected",
             "reason_code": "push_target_unknown"
           }
@@ -122,11 +122,11 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "rejected",
             "reason_code": "push_gateway_unreachable",
             "retry_after_ms": 2000
@@ -145,11 +145,11 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "duplicate"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "duplicate"
           }
         ]
@@ -158,11 +158,11 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "duplicate"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "duplicate"
           }
         ]
@@ -178,7 +178,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "reason_code is REQUIRED when gateway_status=rejected; without it the caller cannot tell a terminal rejection from a retryable one.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "rejected"
       }
     },
@@ -192,7 +192,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "A durably accepted route has no rejection reason. Allowing one would reintroduce the ambiguity between acceptance and failure that the closed gateway_status enum exists to remove.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "accepted",
         "reason_code": "rate_limited"
       }
@@ -207,7 +207,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "The gateway retries what it accepted. A backoff on an accepted route would invite the caller to resend and produce duplicate provider delivery.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "accepted",
         "retry_after_ms": 2000
       }
@@ -222,7 +222,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "push_token_unknown is terminal: the caller must drop the registration, not retry it. Only push_gateway_unreachable and rate_limited may carry retry_after_ms.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "rejected",
         "reason_code": "push_token_unknown",
         "retry_after_ms": 2000
@@ -238,7 +238,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "reason_code is a closed enum whose members are all registered in error-code-registry.json. A free-form string would let each gateway invent its own failure vocabulary.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "rejected",
         "reason_code": "push_key_expired"
       }
@@ -253,7 +253,7 @@
       "expected_reason_code": "schema_violation",
       "notes": "The outcome object is closed. Returning the raw provider token would contradict the opaque-routing obligation in push-notifications.md §5.1 / §6.2, and the composite identity already addresses registration cleanup.",
       "instance": {
-        "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+        "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
         "gateway_status": "rejected",
         "reason_code": "push_token_invalid",
         "push_key": "fcm:eJx9k2-example"
@@ -285,7 +285,7 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           }
         ]
@@ -304,16 +304,16 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "rejected",
             "reason_code": "push_token_unknown"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "accepted"
           }
         ]
@@ -332,15 +332,15 @@
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "DfF19_nzb49TXqhUeZIbbz3pYHEiVk6LvBGK9mpRd_A",
+            "push_registration_handle": "DfF19_nzb49TXqhUeZIbbz3pYHEiVk6LvBGK9mpRd_A",
             "gateway_status": "accepted"
           }
         ]
@@ -359,11 +359,11 @@
         "push_target_id": "ak:pseudonym:push:UexBBxDU_HwM4WRtsyOi991M5L1tvE3wxicZW-gZeSg",
         "outcomes": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E",
             "gateway_status": "accepted"
           },
           {
-            "registration_id": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
+            "push_registration_handle": "Wc7bpuMbxnrSciSkEZEOiMGBi8NsrFv_9hItRtmh3gU",
             "gateway_status": "accepted"
           }
         ]
@@ -383,10 +383,10 @@
         "wakeup_kind": "message",
         "devices": [
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
           },
           {
-            "registration_id": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
+            "push_registration_handle": "PqBTUFBOEJQxAMPtRLKnjs9FEgJHpwee83CAwXavp_E"
           }
         ]
       },
@@ -422,7 +422,7 @@
       "expect_valid": true,
       "semantic_outcome": "accept",
       "instance": {
-        "registration_id": "station-a-public-reg-0001",
+        "push_registration_handle": "station-a-public-reg-0001",
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "state": "active",
         "push_key": "fcm:eJx9k2-example",
@@ -440,7 +440,7 @@
       "semantic_outcome": "accept",
       "instance": {
         "receipt": {
-          "registration_id": "station-a-public-reg-0001",
+          "push_registration_handle": "station-a-public-reg-0001",
           "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
           "state": "active",
           "request_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -466,7 +466,7 @@
       "expected_reason_code": "schema_violation",
       "first_expected_error": "contains:not valid under any",
       "instance": {
-        "registration_id": "station-a-public-reg-0001",
+        "push_registration_handle": "station-a-public-reg-0001",
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "state": "revoked",
         "push_key": "fcm:eJx9k2-example"
@@ -481,7 +481,7 @@
       "expected_reason_code": "schema_violation",
       "first_expected_error": "contains:not valid under any",
       "instance": {
-        "registration_id": "station-a-public-reg-0001",
+        "push_registration_handle": "station-a-public-reg-0001",
         "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "state": "active",
         "push_key": "fcm:eJx9k2-example",
@@ -769,7 +769,7 @@
       "case_id": "device_route_cases_first_target_bound",
       "derivation": "push-target-boundary-fixture.json#/derivations/0",
       "active_registration": {
-        "registration_id": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
+        "push_registration_handle": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
         "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
       },
       "idempotency_key": "notify-base",
@@ -778,7 +778,7 @@
         "wakeup_kind": "message",
         "devices": [
           {
-            "registration_id": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o"
+            "push_registration_handle": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o"
           }
         ]
       },
@@ -786,7 +786,7 @@
         "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
         "outcomes": [
           {
-            "registration_id": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
+            "push_registration_handle": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
             "gateway_status": "accepted"
           }
         ]
@@ -795,7 +795,7 @@
         "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
         "outcomes": [
           {
-            "registration_id": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
+            "push_registration_handle": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
             "gateway_status": "accepted"
           }
         ]
@@ -806,7 +806,7 @@
       "case_id": "device_route_cases_alternate_target_bound",
       "derivation": "push-target-boundary-fixture.json#/derivations/4",
       "active_registration": {
-        "registration_id": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
+        "push_registration_handle": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
         "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY"
       },
       "idempotency_key": "notify-other_device",
@@ -815,7 +815,7 @@
         "wakeup_kind": "message",
         "devices": [
           {
-            "registration_id": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg"
+            "push_registration_handle": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg"
           }
         ]
       },
@@ -823,7 +823,7 @@
         "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
         "outcomes": [
           {
-            "registration_id": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
+            "push_registration_handle": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
             "gateway_status": "duplicate"
           }
         ]
@@ -832,7 +832,7 @@
         "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
         "outcomes": [
           {
-            "registration_id": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
+            "push_registration_handle": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",
             "gateway_status": "duplicate"
           }
         ]

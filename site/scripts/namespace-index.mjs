@@ -28,15 +28,15 @@ export function namespaceIndex(read) {
   }));
   const operationDoc = read(registry("operation"));
   const surfaceByOperation = new Map(operationDoc.surface_groups.flatMap((g) => g.operations.map((id) => [id, g.surface])));
-  add("Operation", registry("operation"), "operations", "operation_id", (e) => ({
-    status: e.status, domain: surfaceByOperation.get(e.operation_id), carrier: e.http,
+  add("Operation", registry("operation"), "operations", "operation", (e) => ({
+    status: e.status, domain: surfaceByOperation.get(e.operation), carrier: e.http,
     related: [e.request_schema_ref, e.response_schema_ref].filter(Boolean),
-    href: `/zh/catalog/operations/${encodeURIComponent(e.operation_id)}/`,
+    href: `/zh/catalog/operations/${encodeURIComponent(e.operation)}/`,
   }), operationDoc);
-  add("Schema", registry("schema"), "schemas", "schema_id", (e) => ({
+  add("Schema", registry("schema"), "schemas", "schema", (e) => ({
     status: e.status ?? "active", carrier: e.consumer_binding?.kind,
     related: [e.file, e.consumer_binding?.selector].filter(Boolean),
-    href: `/zh/catalog/schemas/${encodeURIComponent(e.schema_id)}/`,
+    href: `/zh/catalog/schemas/${encodeURIComponent(e.schema)}/`,
   }));
   const profiles = "profiles/conformance-profiles.json";
   const profileDoc = read(profiles);
@@ -44,9 +44,9 @@ export function namespaceIndex(read) {
     add(field === "vector_groups" ? "Vector group" : "Profile", profiles, field, null, (e) => ({
       domain: field, href: `/zh/catalog/profiles/${encodeURIComponent(e)}/`,
     }), profileDoc);
-  add("Feature", registry("contract"), "feature_registry/features", "feature_id", (e) => ({ status: e.status }));
-  add("Vector", registry("vector"), "vectors", "vector_id", (e) => {
-    if (e.vector_id.split(".")[2] !== e.domain) throw new Error(`Vector ID and domain disagree: ${e.vector_id}`);
+  add("Feature", registry("contract"), "feature_registry/features", "feature", (e) => ({ status: e.status }));
+  add("Vector", registry("vector"), "vectors", "vector", (e) => {
+    if (e.vector.split(".")[2] !== e.domain) throw new Error(`Vector ID and domain disagree: ${e.vector}`);
     return {
       status: e.status, domain: e.domain, related: e.source_refs,
       carrier: e.scope ?? (e.applies_to_fixtures ? "fixture" : e.applies_to_profiles ? "profile" : e.applies_to_vector_groups ? "vector group" : undefined),

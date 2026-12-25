@@ -71,6 +71,11 @@
       "$ref": "#/$defs/trust_domain",
       "description": "Immutable deployment trust domain captured by ak.realm.create. Receivers MUST require this to match the current Realm trust domain before accepting cross-domain replay-sensitive proofs."
     },
+    "historical_predecessor_ref": {
+      "$ref": "./realm-genesis.schema.json#/$defs/historical_predecessor_ref",
+      "readOnly": true,
+      "description": "Immutable read-only non-authoritative provenance projection copied verbatim from the verified signed RealmGenesis.historical_predecessor_ref when present on an ordinary collaboration Realm. Confers zero authority, membership, capability, stream-position or MLS inheritance."
+    },
     "owning_organization_ids": {
       "type": "array",
       "items": {
@@ -187,8 +192,7 @@
       "pattern": "^ak:policy:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "avatar_blob_ref": {
-      "type": "string",
-      "pattern": "^ak:blob:(?:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|(?:sha256|blake3):[0-9a-f]{64})$"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "created_by": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -227,5 +231,31 @@
       "description": "Complete activated registered schema ids. The core singleton is a read default only when complete authority coverage establishes no realm_schema write. Preserve accepted array order. Structural role comes only from signed genesis purpose."
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "principal_control",
+              "agent_control",
+              "direct_conversation",
+              "sidecar"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "historical_predecessor_ref"
+          ]
+        }
+      }
+    }
+  ],
   "unevaluatedProperties": false
 }

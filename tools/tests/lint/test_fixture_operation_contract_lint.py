@@ -28,7 +28,7 @@ class FixtureOperationContractLintTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         registry = load(CONTRACT_REGISTRY)
         cls.operations = {
-            row["operation_id"]: row
+            row["operation"]: row
             for row in registry["operation_registry"]["operations"]
         }
 

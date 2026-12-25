@@ -79,7 +79,7 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
         source = json.loads((SCHEMA_REGISTRY.parent / "contract-registry.json").read_text(encoding="utf-8"))
         rows = json.loads(SCHEMA_REGISTRY.read_text(encoding="utf-8"))["schemas"]
         self.assertEqual(source["schema_registry"]["schemas"], rows)
-        by_id = {row["schema_id"]: row for row in rows}
+        by_id = {row["schema"]: row for row in rows}
         self.assertEqual(len(by_id), len(rows))
         for name, stem in (("device_pairing_operations", "device-pairing"),
                            ("realm_actor_create", "realm-actor")):
@@ -91,9 +91,9 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
         registry = json.loads(SCHEMA_REGISTRY.read_text(encoding="utf-8"))
         root = next(row for row in registry["schemas"] if "fragment" not in row)
         registry["schemas"].extend([
-            dict(root, schema_id="ak.schema.duplicate_root.v1"),
-            dict(root, schema_id="ak.schema.null_fragment.v1", fragment=None),
-            dict(root, schema_id="ak.schema.missing_fragment.v1", fragment="#/$defs/missing_fragment_probe"),
+            dict(root, schema="ak.schema.duplicate_root.v1"),
+            dict(root, schema="ak.schema.null_fragment.v1", fragment=None),
+            dict(root, schema="ak.schema.missing_fragment.v1", fragment="#/$defs/missing_fragment_probe"),
         ])
         original = foundation.load_json
 

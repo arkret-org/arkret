@@ -47,7 +47,7 @@
       "required": [
         "shard_key",
         "blob_ref",
-        "format_id",
+        "format_name",
         "key_base64url",
         "nonce_base64url"
       ],
@@ -60,13 +60,12 @@
         "blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         },
-        "format_id": {
+        "format_name": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9._-]{0,63}$"
         },
         "key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "nonce_base64url": {
           "type": "string",
@@ -89,7 +88,8 @@
           "items": {
             "type": "string",
             "enum": [
-              "ak.profile.search.client_index.v1"
+              "ak.profile.search.client_index.v1",
+              "ak.profile.search.authorized_plaintext.v1"
             ]
           },
           "uniqueItems": true

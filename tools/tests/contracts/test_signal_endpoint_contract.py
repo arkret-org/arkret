@@ -84,7 +84,7 @@ class SignalEndpointContractTest(unittest.TestCase):
                 sender_domain(domain)
         domain = self.endpoint()
         domain["signature_key_base64url"] = "A" * 42 + "B"
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValidationError):
             sender_domain(domain)
 
     def test_legacy_actor_only_bare_device_and_wrapped_contexts_rejected(self):
@@ -151,14 +151,14 @@ class SignalEndpointContractTest(unittest.TestCase):
         secret, root = bytes.fromhex(given["exporter_secret_hex"]), bytes.fromhex(expected["signal_root_hex"])
         domain = sender_domain(self.endpoint())
         accepted = bytes.fromhex(expected["signal_key_hex"])
-        for label, context in (("ak.content-v1", domain), ("ak.signal-v1", b""),
-                               ("ak.signal-v1", hashlib.sha256(domain).digest()),
-                               ("ak.signal-v1", jcs(domain.decode()))):
+        for label, context in (("ak.content.key.v1", domain), ("ak.signal.key.v1", b""),
+                               ("ak.signal.key.v1", hashlib.sha256(domain).digest()),
+                               ("ak.signal.key.v1", jcs(domain.decode()))):
             self.assertNotEqual(derive(root, label, context, 16), accepted)
         for epoch_secret, scope in ((bytes([secret[0] ^ 1]) + secret[1:], given["realm_id_utf8"].encode()),
                                     (secret, (given["realm_id_utf8"] + "/different-scope").encode())):
-            altered_root = derive(derive(epoch_secret, "ak.signal-root-v1", b"", 32), "exported", hashlib.sha256(scope).digest(), 32)
-            self.assertNotEqual(derive(altered_root, "ak.signal-v1", domain, 16), accepted)
+            altered_root = derive(derive(epoch_secret, "ak.signal.root.v1", b"", 32), "exported", hashlib.sha256(scope).digest(), 32)
+            self.assertNotEqual(derive(altered_root, "ak.signal.key.v1", domain, 16), accepted)
         self.assertNotEqual(nonce_scope("g", 1, self.endpoint()), nonce_scope("g", 2, self.endpoint()))
 
     def test_reservations_burn_gaps_and_restart_uses_durable_highwater(self):
@@ -201,7 +201,7 @@ class SignalEndpointContractTest(unittest.TestCase):
         self.assertEqual(lint.errors, [])
         for mutation in ("actor_only_registry", "wrong_encoding", "wrong_schema", "key", "context", "missing_case", "aead"):
             registry, fixture = copy.deepcopy(self.registry), copy.deepcopy(self.fixture)
-            entry = next(row for row in registry["labels"] if row["label"] == "ak.signal-v1")
+            entry = next(row for row in registry["labels"] if row["label"] == "ak.signal.key.v1")
             if mutation == "actor_only_registry":
                 entry["context_fields"] = ["sender_domain"]
             elif mutation == "wrong_encoding":

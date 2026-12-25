@@ -51,7 +51,7 @@ class NativeEncodingTest(unittest.TestCase):
     def test_device_bound_key(self):
         kat = fixture("file-transfer-stream-aead")["kat"]
         record = json.loads(kat["record_json"])
-        context = {k: record[k] for k in ("transfer_id", "blob_ref")}
+        context = {k: record[k] for k in ("transfer_handle", "blob_ref")}
         key = unb64(kat["content_key_b64u"])
         expected = kat["device_bound_commitment"]
         self.assertEqual(key_commitment("file_transfer", context, key), expected)

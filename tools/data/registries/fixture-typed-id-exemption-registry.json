@@ -27,9 +27,58 @@
     {
       "pointer": "long-text-content-fixture.json#/cases/5/expected/valid_blob_ref_shape",
       "position": "value",
-      "value": "ak:blob:(sha256|blake3):<64 lowercase hex>",
+      "value": "ak:blob:<44-char-base64url-no-pad>",
       "category": "wire_form_template",
       "reason": "The field states the accepted blob-ref shape rather than one blob ref; the alternation and the <64 lowercase hex> placeholder are template syntax, and the registered value space it restates is special_forms[blob].payload_pattern."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/0/input",
+      "position": "value",
+      "value": "ak:event:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_truncated_43_chars deliberately exercises lexical_and_decode rejection (invalid_token_length) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/1/input",
+      "position": "value",
+      "value": "ak:event:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_overlong_45_chars deliberately exercises lexical_and_decode rejection (invalid_token_length) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/2/input",
+      "position": "value",
+      "value": "ak:event:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_padded_equals deliberately exercises lexical_and_decode rejection (invalid_base64url_character) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/3/input",
+      "position": "value",
+      "value": "ak:event:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_non_url_plus deliberately exercises lexical_and_decode rejection (invalid_base64url_character) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/4/input",
+      "position": "value",
+      "value": "ak:event:EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_nonzero_reserved_high_nibble deliberately exercises suite_header rejection (nonzero_reserved_header_nibble) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/5/input",
+      "position": "value",
+      "value": "ak:event:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector tagged_digest_unassigned_suite_zero deliberately exercises suite_header rejection (unsupported_digest_algorithm) on a malformed typed-ID token."
+    },
+    {
+      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/10/input",
+      "position": "value",
+      "value": "ak:organization_registration_challenge:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF",
+      "category": "deliberate_negative_vector",
+      "reason": "The negative vector pad_bits_32_byte_43_char_challenge_nonzero_low_2_bits_f deliberately exercises canonical_pad_bits rejection (non_canonical_base64url_pad_bits) on a malformed typed-ID token."
     }
   ]
 }

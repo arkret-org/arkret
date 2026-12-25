@@ -62,7 +62,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -70,8 +70,7 @@
           "description": "Exact native Device or Agent runtime endpoint authorization Event. This establishes the endpoint key instance, not scope read or disclosure permission."
         },
         "signature_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding",
           "description": "MLS endpoint signature key bound by the applicable original creator, Add or recovery authority. An Event producer key may differ only with an independently verified native endpoint-to-leaf binding; equating the two keys or trusting caller-supplied leaf ownership is forbidden."
         }
@@ -106,8 +105,7 @@
           "$ref": "#/$defs/endpoint"
         },
         "content_key_salt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         }
       },
       "additionalProperties": false
@@ -116,7 +114,7 @@
       "type": "object",
       "required": [
         "item_kind",
-        "secret_id",
+        "secret_key",
         "root_context",
         "root_ref",
         "root_base64url"
@@ -125,7 +123,7 @@
         "item_kind": {
           "const": "content_epoch_root"
         },
-        "secret_id": {
+        "secret_key": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_.-]+$",
           "maxLength": 256
@@ -138,8 +136,7 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "root_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         }
       },
@@ -253,8 +250,7 @@
           "$ref": "#/$defs/endpoint"
         },
         "recipient_hpke_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "recipient_key_event_id": {
@@ -493,8 +489,7 @@
           "$ref": "#/$defs/endpoint"
         },
         "recipient_hpke_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "history_cut": {
@@ -711,8 +706,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -758,8 +752,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "nonce_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         }
       },
@@ -800,13 +793,11 @@
           "$ref": "#/$defs/recovery_census_commitment"
         },
         "nonce_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "delivery_challenge_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "verification_method": {
@@ -819,8 +810,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -863,7 +853,7 @@
                 ],
                 "properties": {
                   "endpoint": {
-                    "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                    "$ref": "./common-ids.schema.json#/$defs/endpoint"
                   },
                   "authorization_event_id": {
                     "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -926,8 +916,7 @@
                   "$ref": "#/$defs/recovery_inventory_entry"
                 },
                 "nonce_base64url": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                  "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
                   "x-arkret-member-role": "binary_encoding"
                 }
               },
@@ -998,8 +987,7 @@
                   "$ref": "#/$defs/recovery_inventory_entry"
                 },
                 "nonce_base64url": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                  "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
                   "x-arkret-member-role": "binary_encoding"
                 }
               },
@@ -1037,7 +1025,7 @@
                 ],
                 "properties": {
                   "endpoint": {
-                    "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                    "$ref": "./common-ids.schema.json#/$defs/endpoint"
                   },
                   "authorization_event_id": {
                     "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -1117,8 +1105,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "nonce_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "attested_at": {
@@ -1132,8 +1119,7 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -1236,8 +1222,7 @@
               "$ref": "./common-ids.schema.json#/$defs/did_url"
             },
             "public_key_base64url": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+              "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
               "x-arkret-member-role": "binary_encoding"
             }
           },
@@ -1311,13 +1296,11 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "nonce_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "delivery_challenge_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "attested_at": {
@@ -1330,8 +1313,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -1386,8 +1368,7 @@
           "$ref": "./blob.schema.json#/$defs/encrypted_attachment/properties/key_ref/properties/group_state_ref"
         },
         "sealed_dek_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "One 32-byte segment DEK inside the encrypted KeyBackup plaintext. Never serialized in the public item index."
         }
       },

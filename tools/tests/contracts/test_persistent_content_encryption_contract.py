@@ -50,7 +50,7 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
     def test_persistent_content_and_space_metadata_require_epoch_content_aead_and_event_body_purpose(self) -> None:
         # Valid persistent envelope for ordinary Realm, Direct Conversation, and Space encrypted_metadata.
         msg_env = self.sample_envelope(content_type="application/json", salt_char="A")
-        space_env = self.sample_envelope(content_type="application/json", salt_char="B")
+        space_env = self.sample_envelope(content_type="application/json", salt_char="E")
         self.assertTrue(self.envelope_validator.is_valid(msg_env))
         self.assertTrue(self.envelope_validator.is_valid(space_env))
         self.assertNotEqual(
@@ -76,7 +76,7 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
             "purpose": "event_body",
             "encryption_profile": "ak.encryption.epoch_content_aead.v1",
             "encryption_algorithm": "aes128_gcm",
-            "content_key_salt": "B" * 43,
+            "content_key_salt": "E" * 43,
             "producer": {
                 "actor_id": {
                     "kind": "account",

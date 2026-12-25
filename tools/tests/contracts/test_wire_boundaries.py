@@ -1,3 +1,4 @@
+import base64
 """Cross-check published examples and operation-specific v1 boundaries."""
 
 import json
@@ -23,7 +24,7 @@ class WireBoundaries(unittest.TestCase):
         cls.registry = Registry().with_resources(
             (doc["$id"], Resource.from_contents(doc)) for doc in cls.docs.values() if "$id" in doc
         )
-        cls.ops = {op["operation_id"]: op for op in load("registry/operation-registry.json")["operations"]}
+        cls.ops = {op["operation"]: op for op in load("registry/operation-registry.json")["operations"]}
 
     def validator(self, ref):
         path, _, pointer = ref.partition("#")
@@ -74,7 +75,7 @@ class WireBoundaries(unittest.TestCase):
         rooms = {"strand.command.update", "strand.command.notify", "message.command.submit",
                  "key_material.exchange.request"}
         writes = (rooms - {"strand.command.notify"}) | {"consent.command.request", "consent.command.update"}
-        errors = {r["operation_id"]: r["operation_specific"]
+        errors = {r["operation"]: r["operation_specific"]
                   for r in load("registry/operations-error-mapping.json")["operations"]}
         seen = set()
         for key, op in self.ops.items():
@@ -177,9 +178,9 @@ class WireBoundaries(unittest.TestCase):
         key = urlsafe_b64decode(shard["key_base64url"] + "=")
         nonce = urlsafe_b64decode(shard["nonce_base64url"])
         ciphertext = bytes.fromhex(kat["ciphertext_hex"])
-        self.assertEqual("ak:blob:sha256:" + sha256(ciphertext).hexdigest(), shard["blob_ref"])
+        self.assertEqual("ak:blob:" + base64.urlsafe_b64encode(b"\x01" + sha256(ciphertext).digest()).rstrip(b"=").decode("ascii"), shard["blob_ref"])
         aad = ["ak.search.index_manifest.v1", kat["account_id"], manifest["scope_ref"],
-               manifest["index_generation"], shard["shard_key"], shard["format_id"]]
+               manifest["index_generation"], shard["shard_key"], shard["format_name"]]
         self.assertEqual(jcs_bytes(aad).hex(), kat["aad_utf8_hex"])
         decrypt = crypto_aead_xchacha20poly1305_ietf_decrypt
         self.assertEqual(decrypt(ciphertext, jcs_bytes(aad), nonce, key).hex(), kat["plaintext_hex"])

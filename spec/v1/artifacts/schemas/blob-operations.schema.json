@@ -16,7 +16,7 @@
   ],
   "$defs": {
     "blob_ref": {
-      "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
+      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
     },
     "media_type": {
       "type": "string",

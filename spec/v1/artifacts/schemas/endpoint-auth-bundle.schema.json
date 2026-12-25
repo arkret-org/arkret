@@ -22,12 +22,10 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "signing_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "hpke_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "algorithms": {
           "type": "array",
@@ -66,8 +64,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signing_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "agent_key_scope_digest": {
           "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
@@ -91,8 +88,7 @@
           "$ref": "./identity-resolution.schema.json#/$defs/sha256_digest"
         },
         "signing_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "allowed_scopes": {
           "type": "array",
@@ -284,8 +280,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{86}$"
+            "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
           },
           "uniqueItems": true
         }
@@ -349,8 +344,7 @@
           "maxItems": 2
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -422,12 +416,10 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "anchor_signing_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "anchor_hpke_key": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "anchor_algorithms": {
           "type": "array",
@@ -467,8 +459,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "anchor_device_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         },
         "authority_proof": {
           "$ref": "#/$defs/authority_proof"
@@ -622,12 +613,12 @@
       "x-arkret-max-canonical-bytes": 262144,
       "type": "object",
       "required": [
-        "endpoint_bundle_id",
+        "endpoint_bundle_ref",
         "bundle"
       ],
       "properties": {
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
+        "endpoint_bundle_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"
         },
         "bundle": {
           "$ref": "#/$defs/endpoint_auth_bundle"
@@ -704,8 +695,7 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "holder_signature": {
           "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"

@@ -60,7 +60,7 @@ export interface ErrorCode {
 }
 
 export interface Operation {
-  operation_id: string;
+  operation: string;
   http: string;
   /** For interop_bridge surface-class ops, the in-spec operation this bridge mirrors. */
   bridges_to?: string;
@@ -75,7 +75,7 @@ export interface SurfaceGroup {
 }
 
 export interface SchemaEntry {
-  schema_id: string;
+  schema: string;
   file: string;
   fragment?: string;
 }
@@ -148,14 +148,14 @@ export const errorCodes: ErrorCode[] = [
 );
 
 export const operations: Operation[] = operationRegistry.operations.slice().sort((a, b) =>
-  a.operation_id.localeCompare(b.operation_id)
+  a.operation.localeCompare(b.operation)
 );
 
 export const surfaceGroups: SurfaceGroup[] = operationRegistry.surface_groups;
 export const surfaceClasses: Record<string, string> = operationRegistry.surface_classes;
 
 export const schemaEntries: SchemaEntry[] = schemaRegistry.schemas.slice().sort((a, b) =>
-  a.schema_id.localeCompare(b.schema_id)
+  a.schema.localeCompare(b.schema)
 );
 
 export const profileMatrix = conformanceProfiles;
@@ -164,8 +164,8 @@ export const profileMatrix = conformanceProfiles;
 
 const eventByKind = new Map(eventKinds.map((row) => [row.event_kind, row]));
 const errorByCode = new Map(errorCodes.map((row) => [`${row.kind}:${row.code}`, row]));
-const operationById = new Map(operations.map((row) => [row.operation_id, row]));
-const schemaById = new Map(schemaEntries.map((row) => [row.schema_id, row]));
+const operationById = new Map(operations.map((row) => [row.operation, row]));
+const schemaById = new Map(schemaEntries.map((row) => [row.schema, row]));
 
 const surfaceByOperation = new Map<string, SurfaceGroup>();
 for (const group of surfaceGroups) {
@@ -192,13 +192,13 @@ export function schemaCatalogUrl(reference: string): string {
   const [file, fragment = ""] = reference.replace(/^\.\.\//, "").split("#");
   const entry = schemaEntries.find(row => row.file === file && (row.fragment ?? "").replace(/^#/, "") === fragment)
     ?? schemaEntries.find(row => row.file === file);
-  return entry ? `/zh/catalog/schemas/${encodeURIComponent(entry.schema_id)}/` : `/artifacts/${reference}`;
+  return entry ? `/zh/catalog/schemas/${encodeURIComponent(entry.schema)}/` : `/artifacts/${reference}`;
 }
 
 // --- schema document loading -------------------------------------------------
 
 /**
- * Load a JSON Schema document by either its registered schema_id or its
+ * Load a JSON Schema document by either its registered schema or its
  * artifact-relative file path (`schemas/<name>.schema.json`). Returns the
  * raw schema object — composition / $ref resolution is the caller's concern,
  * see lib/schema/deref.ts.

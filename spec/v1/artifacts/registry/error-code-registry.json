@@ -833,7 +833,7 @@
       "applies_to": [
         "service_call"
       ],
-      "description": "A backend media SDK supplied an SFrame / frame encryption key from a source other than the Arkret MLS exporter (label `ak.rtc-frame-key-v1`). Clients MUST reject and refuse to publish / subscribe media. Closes the attack where backend cloud key escrow could intercept ostensibly-E2EE media. See zh/crypto-media/media-service-binding.md §8.1.",
+      "description": "A backend media SDK supplied an SFrame / frame encryption key from a source other than the Arkret MLS exporter (label `ak.rtc.frame_key.v1`). Clients MUST reject and refuse to publish / subscribe media. Closes the attack where backend cloud key escrow could intercept ostensibly-E2EE media. See zh/crypto-media/media-service-binding.md §8.1.",
       "status": "active"
     },
     {
@@ -853,6 +853,19 @@
       ],
       "description": "An outbound Applet, MIMI, or federation transfer would emit plaintext or derived content without the egress grant, data-class allowance, or destination policy required for that transfer. It also covers SSRF address-class denial: a server-side fetch whose resolved target (after redirect / Alt-Svc) hits a forbidden address class such as cloud metadata, internal, or loopback is rejected with this reason, for example MIMI proxy_download. The sender MUST reject the transfer before releasing content. See zh/sync/api-conventions.md §11.2 and zh/extensions/mimi-interop.md §11.",
       "status": "active"
+    },
+    {
+      "code": "encrypted_scope_server_search_forbidden",
+      "scope": "endpoint",
+      "applies_to": [
+        "service_call",
+        "auth_decision"
+      ],
+      "description": "Server-side content search (ak.self.realm.content.read.search.v1) was invoked against an encrypted Realm, Direct Conversation, or Sidecar where the executing Station service identity is not currently authorized for plaintext search in the Realm's committed realm_settings.plaintext_visible_services. The service MUST perform zero plaintext indexing and deterministically reject with HTTP 403 capability_denied and this reason_code.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "epoch_update_required",
@@ -2576,7 +2589,7 @@
       "applies_to": [
         "service_call"
       ],
-      "description": "A backend attempted to deliver a transcription artifact outside the Arkret-side blob pipeline, or used a key not derived from the MLS-Exporter label `ak.rtc-transcript-key-v1` (e.g. reused the SFrame / recording label or an empty Context). Clients MUST fail closed. See zh/crypto-media/call-state.md §5.1 and zh/crypto-media/media-service-binding.md §8.1.",
+      "description": "A backend attempted to deliver a transcription artifact outside the Arkret-side blob pipeline, or used a key not derived from the MLS-Exporter label `ak.rtc.transcript_key.v1` (e.g. reused the SFrame / recording label or an empty Context). Clients MUST fail closed. See zh/crypto-media/call-state.md §5.1 and zh/crypto-media/media-service-binding.md §8.1.",
       "status": "active"
     },
     {
@@ -2599,7 +2612,8 @@
     {
       "code": "unknown_field",
       "applies_to": [
-        "event_envelope"
+        "event_envelope",
+        "schema_validation"
       ],
       "description": "Current parser rejected an Event carrying a top-level or payload field not declared by the closed schema for its kind. Distinct from `schema_violation` in that it pinpoints an unrecognized field rather than a constraint violation on a known field. See zh/overview/current-contract.md §1.",
       "status": "active"

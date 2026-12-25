@@ -188,8 +188,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

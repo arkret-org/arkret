@@ -25,7 +25,7 @@ Arkret/1 管理三个互相独立的维度：
 | 维度 | Wire 表达 | 作用 |
 | --- | --- | --- |
 | 协议族 | `protocol_version="1.0"` | 标识 Arkret/1 的签名域、核心对象与认证规则。 |
-| Wire schema | `schema_id`、带 `.vN` 的 Event kind 与 operation schema | 定义单个 Event、DTO、证明或持久对象的 closed shape。 |
+| Wire schema | `schema`、带 `.vN` 的 Event kind 与 operation schema | 定义单个 Event、DTO、证明或持久对象的 closed shape。 |
 | 服务能力 | `ServiceDescribe` 的 operation、feature 与 conformance profile 集合 | 决定可选功能是否可用。 |
 
 current-v1 的 canonical schema、registry、正文与 conformance vectors 共同构成唯一合同。规范发布前的修订直接替换这些真源并同步 SDK 与实现；不得增加别名、双读路径、第二套解释器或由 Realm 选择的状态语义。

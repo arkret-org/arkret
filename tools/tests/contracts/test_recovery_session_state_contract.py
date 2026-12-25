@@ -141,13 +141,13 @@ class RecoverySessionStateContractTest(unittest.TestCase):
         registry = SCHEMA.parents[1] / "registry/operation-registry.json"
         operations = json.loads(registry.read_text(encoding="utf-8"))["operations"]
         submit, = (op for op in operations if
-                   op["operation_id"] == "ak.self.recovery_session.proof.command.submit.v1")
+                   op["operation"] == "ak.self.recovery_session.proof.command.submit.v1")
         self.assertEqual(submit["idempotency_mechanism"], "canonical_hash")
         self.assertEqual(submit["canonical_hash_input"], "full_body")
         self.assertTrue(submit["retry_safe"])
         self.assertEqual(submit["uncertain_outcome"], {
             "strategy": "replay_same_operation",
-            "operation_id": submit["operation_id"],
+            "operation": submit["operation"],
             "requires_same_request_identity_and_canonical_intent": True,
         })
         self.assertEqual(submit["http_binding"]["x-arkret-session-grant-kind"], "recovery_session")
@@ -237,7 +237,7 @@ class RecoverySessionStateContractTest(unittest.TestCase):
             for kind, methods_for_kind in sorted(methods.items()):
                 quorum = kind == "device_quorum"
                 rules.append({
-                    "rule_id": kind,
+                    "rule_key": kind,
                     "issuer_role": "accepted_device" if quorum else "identity_recovery",
                     "allowed_actions": actions,
                     "issuers": [{"verification_method": key} for key in sorted(set(methods_for_kind))],
@@ -249,7 +249,7 @@ class RecoverySessionStateContractTest(unittest.TestCase):
                 "allowed_actions": actions,
                 "authority_set_policy": {
                     "schema": "ak.schema.authority_set_policy.v1",
-                    "authority_set_id": "ak.authority_set.recovery.identity_reanchor.v1",
+                    "authority_set": "ak.authority_set.recovery.identity_reanchor.v1",
                     "policy_kind": "principal_control",
                     "scope_ref": scope,
                     "source_commit_id": basis,
@@ -260,13 +260,13 @@ class RecoverySessionStateContractTest(unittest.TestCase):
             return hashlib.sha256(encoded).hexdigest()
 
         methods = {"recovery_unlock": [did + "recovery-key-1"]}
-        self.assertEqual(digest(methods), "1771dadf5e8cb3164a8491407957a186583f7be61060f27b0e6ca13e7a655782")
+        self.assertEqual(digest(methods), "031053db7fda37d537e63a41c888fce03ebc9338cc20f7c08c1270bf9a80eeb9")
         methods.update({
             "trusted_recovery_service": ["did:web:b.example#recovery", "did:web:a.example#recovery"],
             "did_root": [did + "root"],
             "device_quorum": [did + "ak:device:0198ff00-0000-7000-8000-00000000000" + n for n in "ba"],
         })
-        self.assertEqual(digest(methods), "801ae609bce3b548943c24afcec45272f3b6f76d99f1cfa1c548fa0a34eec8d5")
+        self.assertEqual(digest(methods), "be0998591fe33fe2a34dac7e59f4bcc7583422aae7b7c8e3150f6b9012dba5eb")
 
 
 if __name__ == "__main__":

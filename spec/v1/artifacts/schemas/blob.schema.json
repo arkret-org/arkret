@@ -1,10 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/blob.schema.json",
+  "title": "Arkret Blob Encryption Profiles",
+  "description": "Defs-only shared attachment and storage encryption descriptors referenced across Arkret v1 media, message, history-key, and Account Data schemas.",
+  "type": "object",
+  "maxProperties": 0,
+  "additionalProperties": false,
   "$defs": {
-    "timestamp": {
-      "$ref": "./time.schema.json#/$defs/timestamp"
-    },
     "encrypted_attachment": {
       "type": "object",
       "required": [
@@ -75,8 +77,7 @@
           "additionalProperties": false
         },
         "content_key_salt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "description": "Canonical base64url-no-pad encoding of a fresh 32-octet CSPRNG per-object salt. MLS-Exporter and immutable AAD binding are defined in zh/crypto-media/media-and-blob.md section 3.0; this is public input, never the content key."
         },
         "size_bytes": {
@@ -169,100 +170,5 @@
         }
       ]
     }
-  },
-  "title": "Arkret Blob Metadata",
-  "type": "object",
-  "required": [
-    "blob_id",
-    "schema",
-    "content_digest",
-    "size_bytes",
-    "media_type",
-    "encryption",
-    "created_by",
-    "created_at"
-  ],
-  "allOf": [
-    {
-      "not": {
-        "required": [
-          "size"
-        ],
-        "$comment": "byte counts use size_bytes"
-      }
-    },
-    {
-      "not": {
-        "required": [
-          "sha256"
-        ],
-        "$comment": "content hashes use content_digest with an algorithm prefix"
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "encryption"
-        ],
-        "properties": {
-          "encryption": {
-            "type": "object"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "media_type": {
-            "const": "application/octet-stream"
-          }
-        }
-      }
-    }
-  ],
-  "properties": {
-    "blob_id": {
-      "$ref": "./common-ids.schema.json#/$defs/blob_id"
-    },
-    "schema": {
-      "const": "ak.schema.blob.v1"
-    },
-    "scope_ref": {
-      "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
-    },
-    "content_digest": {
-      "type": "string",
-      "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
-    },
-    "size_bytes": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991
-    },
-    "media_type": {
-      "type": "string",
-      "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
-    },
-    "filename": {
-      "type": "string"
-    },
-    "encryption": {
-      "$ref": "#/$defs/storage_encryption"
-    },
-    "thumbnail_blob_ref": {
-      "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-    },
-    "created_by": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-    },
-    "created_at": {
-      "$ref": "#/$defs/timestamp"
-    },
-    "updated_by": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-    },
-    "updated_at": {
-      "$ref": "#/$defs/timestamp"
-    }
-  },
-  "unevaluatedProperties": false
+  }
 }

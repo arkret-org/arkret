@@ -87,7 +87,7 @@ def check_agent_initial_proof() -> list[str]:
     thumbprint = hashlib.sha256(jcs_text(row["holder_public_jwk"]).encode()).digest()
     if proof["holder_jkt"] != base64.urlsafe_b64encode(thumbprint).decode().rstrip("="):
         errors.append("long-term Agent proof must bind the HTTP holder")
-    for field in ("holder_jkt", "operation_id", "http_method", "canonical_target_uri", "issuer_id", "audience_id"):
+    for field in ("holder_jkt", "operation", "http_method", "canonical_target_uri", "issuer_id", "audience_id"):
         changed = dict(proof, **{field: proof[field] + "x"})
         try:
             public.verify(signature, prefix + jcs_text(changed).encode())

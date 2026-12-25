@@ -183,10 +183,10 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
         if marker not in str(mapping.get("retry_rule", "")):
             lint.fail(CONTRACT, f"Direct Conversation retry rule is missing {marker!r}")
 
-    operation = _find(operation_registry.get("operations"), "operation_id", OPERATION_ID)
+    operation = _find(operation_registry.get("operations"), "operation", OPERATION_ID)
     if not isinstance(operation, dict) or operation.get("response_schema_ref") != "schemas/authority-commit-operations.schema.json#/$defs/self_submit_response_body":
         lint.fail(CONTRACT, "ordinary self Event submit operation must retain its canonical response carrier")
-    resolve_operation = _find(operation_registry.get("operations"), "operation_id", RESOLVE_OPERATION_ID)
+    resolve_operation = _find(operation_registry.get("operations"), "operation", RESOLVE_OPERATION_ID)
     if not isinstance(resolve_operation, dict) or resolve_operation.get("response_schema_ref") != "schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body":
         lint.fail(CONTRACT, "member-count read-side suspension must use the existing resolver")
 
@@ -224,7 +224,7 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
 
     member_rule = rule_by_reason.get("direct_conversation_member_count_invalid", {})
     read_projection = member_rule.get("read_projection") if isinstance(member_rule, dict) else None
-    if not isinstance(read_projection, dict) or read_projection.get("operation_id") != RESOLVE_OPERATION_ID or read_projection.get("state") != "suspended" or read_projection.get("blocker") != "member_count_invalid" or "no durable write" not in str(read_projection.get("rule", "")):
+    if not isinstance(read_projection, dict) or read_projection.get("operation") != RESOLVE_OPERATION_ID or read_projection.get("state") != "suspended" or read_projection.get("blocker") != "member_count_invalid" or "no durable write" not in str(read_projection.get("rule", "")):
         lint.fail(CONTRACT, "member_count_invalid must separate read-only suspended projection from write rejection")
 
     participant_rule = rule_by_reason.get("direct_conversation_participant_authority_denied", {})
@@ -290,10 +290,10 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
     vectors = load_json(lint, VECTORS)
     vector_rows = vectors.get("vectors", []) if isinstance(vectors, dict) else []
     for reason, vector_id in VECTOR_IDS.items():
-        row = _find(vector_rows, "vector_id", vector_id)
+        row = _find(vector_rows, "vector", vector_id)
         if not isinstance(row, dict) or row.get("status") != "active" or row.get("applies_to_fixtures") != [FIXTURE.name]:
             lint.fail(VECTORS, f"{reason} must have one active dedicated vector bound to the fixture")
-    participant_vector = _find(vector_rows, "vector_id", VECTOR_IDS["direct_conversation_participant_authority_denied"])
+    participant_vector = _find(vector_rows, "vector", VECTOR_IDS["direct_conversation_participant_authority_denied"])
     if not isinstance(participant_vector, dict) or "spec/v1/artifacts/fixtures/" + RUNTIME_FIXTURE.name not in participant_vector.get("source_refs", []):
         lint.fail(VECTORS, "participant authority vector must retain the runtime endpoint repair fixture")
 
@@ -326,7 +326,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
         ("destination_peer_ingress", "recipient_account_station", "read_only_verified_governance_projection", "opaque_per_item_relay_or_drop"),
         ("recipient_delivery", "recipient_account_station", "read_only_refreshed_governance_projection_plus_current_recipient_and_sender_gate", "authenticated_frame_or_no_frame"),
     ]
-    if mapping.get("profile") != "ak.profile.direct_conversation_realm.v1" or mapping.get("operation_id") != "ak.self.signal.command.send.v1":
+    if mapping.get("profile") != "ak.profile.direct_conversation_realm.v1" or mapping.get("operation") != "ak.self.signal.command.send.v1":
         lint.fail(CONTRACT, "Signal admission must bind the Direct Conversation profile and self Signal operation")
     for field, expected in {
         "governance_writer": "current_governance_station_only",
@@ -376,7 +376,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     authority_cases = {row.get("case_id"): row for row in fixture.get("event_authority_role_cases", []) if isinstance(row, dict)}
     if fixture.get("event_semantic_owner") != "current_governance_station" or authority_cases.get("edge_forwards_without_profile_admission", {}).get("profile_admission_count") != 0 or authority_cases.get("authority_evaluates_once", {}).get("profile_admission_count") != 1 or authority_cases.get("replica_materializes_without_readmission", {}).get("profile_admission_count") != 0 or authority_cases.get("replica_materializes_without_readmission", {}).get("stream_commit_sign_count") != 0:
         lint.fail(SIGNAL_FIXTURE, "self edge and replica must not repeat current-governance admission")
-    if fixture.get("operation_id") != mapping.get("operation_id") or set(fixture.get("encrypted_product_actions", [])) != expected_actions:
+    if fixture.get("operation") != mapping.get("operation") or set(fixture.get("encrypted_product_actions", [])) != expected_actions:
         lint.fail(SIGNAL_FIXTURE, "Signal fixture must bind the operation and all encrypted product actions")
     for product, prefix in (("ak.typing.broadcast", "typing"), ("ak.receipt.broadcast", "receipt"), ("ak.call.signal.send", "call")):
         positive = cases.get(f"{prefix}_outer_valid", {})
@@ -389,7 +389,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
         if case_id not in cases:
             lint.fail(SIGNAL_FIXTURE, f"Signal freshness case missing: {case_id}")
     vectors = load_json(lint, VECTORS)
-    vector = _find(vectors.get("vectors") if isinstance(vectors, dict) else None, "vector_id", "ak.vector.direct_conversation.signal_admission.v1") or {}
+    vector = _find(vectors.get("vectors") if isinstance(vectors, dict) else None, "vector", "ak.vector.direct_conversation.signal_admission.v1") or {}
     if vector.get("status") != "active" or vector.get("applies_to_fixtures") != [SIGNAL_FIXTURE.name]:
         lint.fail(VECTORS, "Signal admission vector must bind its fixture")
     if "四个 Station 时间边界" not in read_text(SIGNAL_PROSE) or "recipient_after_decryption" not in str(mapping):

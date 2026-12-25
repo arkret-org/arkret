@@ -6,7 +6,7 @@
   "type": "object",
   "required": [
     "schema",
-    "authority_set_id",
+    "authority_set",
     "policy_kind",
     "scope_ref",
     "source_commit_id",
@@ -16,7 +16,7 @@
     "schema": {
       "const": "ak.schema.authority_set_policy.v1"
     },
-    "authority_set_id": {
+    "authority_set": {
       "type": "string",
       "pattern": "^ak\\.authority_set\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v1$"
     },
@@ -40,14 +40,14 @@
       "items": {
         "type": "object",
         "required": [
-          "rule_id",
+          "rule_key",
           "issuer_role",
           "allowed_actions",
           "issuers",
           "min_signature_count"
         ],
         "properties": {
-          "rule_id": {
+          "rule_key": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{0,63}$"
           },

@@ -35,7 +35,7 @@ def _schema_row(document: dict) -> dict:
     return next(
         row
         for row in document["schemas"]
-        if row.get("schema_id") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
+        if row.get("schema") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
     )
 
 
@@ -43,7 +43,7 @@ def _contract_schema_row(document: dict) -> dict:
     return next(
         row
         for row in document["schema_registry"]["schemas"]
-        if row.get("schema_id") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
+        if row.get("schema") == gate.REALM_JOIN_CANDIDATE_SCHEMA_ID
     )
 
 
@@ -230,7 +230,7 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
             lambda d: d["schema_registry"]["schemas"].remove(
                 _schema_row(d["schema_registry"])
             ),
-            "expected exactly one schema_id='ak.schema.realm_join_candidate.v1' row",
+            "expected exactly one schema='ak.schema.realm_join_candidate.v1' row",
         )
 
     def test_service_kind_context_must_exist_once(self) -> None:
@@ -243,7 +243,7 @@ class RealmJoinCandidateLocatorGateTest(unittest.TestCase):
         self.assert_red(
             lambda d: next(
                 row for row in d["vector"]["vectors"]
-                if row.get("vector_id") == gate.REALM_JOIN_CANDIDATE_VECTOR_ID
+                if row.get("vector") == gate.REALM_JOIN_CANDIDATE_VECTOR_ID
             ).__setitem__("applies_to_fixtures", []),
             "must be active and bind its sole fixture",
         )

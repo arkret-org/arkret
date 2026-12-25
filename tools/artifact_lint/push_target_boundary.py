@@ -10,7 +10,7 @@ from .core import ARTIFACTS, Lint, canonical_json, load_json, schema_validator
 
 FIXTURE = ARTIFACTS / "fixtures/push-target-boundary-fixture.json"
 DESCRIBE = ARTIFACTS / "schemas/service-describe.schema.json"
-FIELDS = {"account_id", "device_id", "push_route_id", "salt_epoch_id"}
+FIELDS = {"account_id", "device_id", "push_route", "salt_epoch_id"}
 CASES = {"base", "same_context_replay", "other_principal", "other_station", "other_device", "other_gateway", "other_channel", "other_epoch", "other_secret"}
 
 

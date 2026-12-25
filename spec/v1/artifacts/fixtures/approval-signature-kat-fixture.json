@@ -225,7 +225,7 @@
     }
   ],
   "event_id_invariance": {
-    "vector_id": "ak.vector.authz.approval_signature_bytes.v1",
+    "vector": "ak.vector.authz.approval_signature_bytes.v1",
     "description": "Attaching approval_signatures[] to EventAdmissionSubmission MUST NOT change the Event. The Event digest preimage omits event_id, producer_proof and unsigned, and the evidence is not an Event member at all, so both the preimage bytes and the derived id are byte-identical before and after. The HTTP Content-Digest over the transmitted body does change, which is why zh/authz/constraint-schema.md section 9.2.3 calls the two checks independent.",
     "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.strand.create\",\"payload\":{\"object\":{\"created_at\":\"2026-08-06T00:00:00.000Z\",\"created_by\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"realm_id\":\"ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J\",\"schema\":\"ak.schema.strand.v1\",\"tracks\":{\"discussion\":{\"enabled\":true}}}},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J\"}}",
     "event_digest": "sha256:fe1211e8d213c8b66f8d8418a0eaa94580209d94ddadc250af9d49a785a0738d",
@@ -348,7 +348,7 @@
       "reject_if_event_bytes_are_rewritten_to_absorb_the_evidence": true
     }
   },
-  "negative_cases_vector_id": "ak.vector.authz.approval_signature_negative.v1",
+  "negative_cases_vector": "ak.vector.authz.approval_signature_negative.v1",
   "negative_cases": [
     {
       "case_id": "negative_cases_reject_substituted_request_canonical_digest",
@@ -1536,7 +1536,7 @@
           "target_kind": "event",
           "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
         },
-        "request_canonical_digest": "sha256:0c28b7a2b7ca9ae21b51db51a4a731626c7436072b5640b78185b5d0a78c4b18",
+        "request_canonical_digest": "sha256:4f93e410d1b75057af7ed6ab0a835dff8c2fe57e0484f13ebbe0e5c8b5409180",
         "operation": "ak.self.events.command.submit.v1",
         "action": "ak.mls.commit",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -1553,7 +1553,7 @@
       },
       "proof": {
         "verification_method": "did:webvh:z6mkfixturemanager:manager.example#ed25519-2026-09-fixture",
-        "signature": "oju0gxcl9XXPs59ABWWL-auktDV2LE7yguEK_V4ga3YTMTmcOKjR0Zko2_VKutXVlnk1bsGKvq382d0pYIrSAA"
+        "signature": "X0ymaLSjU1iaR4eA50_0oTCbb_lDDMX1pIkk_3QXcPJ2rOeaHf6FDO46eAhf6Gu_FlMu7afa1HLFHcI0DrrZCQ"
       }
     },
     "short_key": "019aa000-0000-7000-8000-000000000123",
@@ -1562,9 +1562,9 @@
       "group_info_base64url": "Z3JvdXBfaW5mbw",
       "ratchet_tree_base64url": "cmF0Y2hldF90cmVl"
     },
-    "retry_comparison_digest": "sha256:30f44feda22e0b887464bca06e3eb456da097b3e00dbd930131526fa6846ec41",
-    "short_unit_digest": "sha256:30f44feda22e0b887464bca06e3eb456da097b3e00dbd930131526fa6846ec41",
-    "accepted_unit_digest": "sha256:adce7de814383d9d3fd150317eafecb626201945e535f77b525d8174da04c68d",
+    "retry_comparison_digest": "sha256:ff45195ee113f0f03384274a2f542151a02980c832a38aec0281897aa1004a9c",
+    "short_unit_digest": "sha256:ff45195ee113f0f03384274a2f542151a02980c832a38aec0281897aa1004a9c",
+    "accepted_unit_digest": "sha256:43c34f0ceacdc48b02e299c4484adae46f4719d7e1d058965ea8b3af59b17ea8",
     "quorum": 1,
     "attempts": [
       {

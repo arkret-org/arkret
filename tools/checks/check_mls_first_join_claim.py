@@ -267,7 +267,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         agent = dict(verification_mode='current_admission', sender_kind='agent',
                      actor=device['actor'], verification_method='did:web:agent.example#runtime')
         current = dict(status='resolved', principal_kind='current_agent', key=answer['key'],
-                       endpoint_bundle_id=answer['endpoint_bundle_id'])
+                       endpoint_bundle_ref=answer['endpoint_bundle_ref'])
         missing = {'status': 'unavailable'}
         realm = dict(verification_mode='current', sender_kind='realm_device',
                      device_id=device['device_id'], verification_method=device['verification_method'],
@@ -276,7 +276,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                          bot_id='ak:bot:' + 'A' * 44)))
         native = dict(status='resolved', principal_kind='current_realm_device',
                       key=dict(public_key_base64url=answer['key']['public_key_base64url']))
-        for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_bundle_id=current['endpoint_bundle_id']),
+        for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_bundle_ref=current['endpoint_bundle_ref']),
                       dict(principal_kind='current_device'), dict(principal_kind='current_agent')]:
             self.assertFalse(self.accepts('signer-key-operations', 'current_realm_device_signer_key_resolution', native | extra))
         queries = [device, agent, realm, historical, dict(agent, verification_method='did:web:agent.example#other')]
@@ -286,7 +286,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertTrue(self.accepts('signer-key-operations', 'query_response_body', response))
         for wrong in [dict(current, accepted_at=answer['accepted_at']), dict(current, selector=agent),
                       dict(current, principal_kind='current_device'), dict(current, principal_kind='agent'),
-                      {k:v for k,v in current.items() if k != 'endpoint_bundle_id'}]:
+                      {k:v for k,v in current.items() if k != 'endpoint_bundle_ref'}]:
             self.assertFalse(self.accepts('signer-key-operations', 'query_response_body',
                                           dict(response, resolutions=[missing, wrong, native, answer, missing])))
 

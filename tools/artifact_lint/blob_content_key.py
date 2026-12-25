@@ -10,7 +10,7 @@ from .core import ARTIFACTS, ROOT, load_json, schema_validator
 
 FIELDS = ["effective_scope", "genesis_event_id", "epoch", "encryption_profile",
           "encryption_algorithm", "content_key_salt", "producer"]
-LABEL = "ak.blob-content-key-v1"
+LABEL = "ak.blob.content_key.v1"
 
 
 def jcs(value):
@@ -43,7 +43,7 @@ def check(lint, registry):
     path = ARTIFACTS / "fixtures/blob-content-key-fixture.json"
     try:
         entry = next(row for row in registry["labels"] if row["label"] == LABEL)
-        assert entry["primitive"] == "ExpandWithLabel" and entry["parent_secret"] == "ak.epoch-content-root-v1"
+        assert entry["primitive"] == "ExpandWithLabel" and entry["parent_secret"] == "ak.content.epoch_root.v1"
         assert entry["context_fields"] == FIELDS and entry["output_bytes"] == 32
         assert entry["empty_context_forbidden"] is True
         fixture = load_json(lint, path)
@@ -90,7 +90,15 @@ def check(lint, registry):
         schema = load_json(lint, ARTIFACTS / "schemas/blob.schema.json")
         descriptor = schema["$defs"]["encrypted_attachment"]
         assert "content_key_salt" in descriptor["required"]
-        pattern = descriptor["properties"]["content_key_salt"]["pattern"]
+        salt_schema = descriptor["properties"]["content_key_salt"]
+        if "$ref" in salt_schema:
+            ref_file, _, ref_ptr = salt_schema["$ref"].removeprefix("./").partition("#/")
+            target_doc = load_json(lint, ARTIFACTS / "schemas" / ref_file)
+            for token in ref_ptr.split("/"):
+                target_doc = target_doc[token]
+            pattern = target_doc["pattern"]
+        else:
+            pattern = salt_schema["pattern"]
         for case in fixture["salt_cases"]:
             salt = case["value"]
             valid = re.fullmatch(pattern, salt) is not None

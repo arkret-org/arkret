@@ -54,13 +54,13 @@ def build(source):
     }
     exporter_secret = bytes.fromhex(given["exporter_secret_hex"])
     scope = given["realm_id_utf8"].encode()
-    derived = expand(exporter_secret, "ak.signal-root-v1", b"", 32)
+    derived = expand(exporter_secret, "ak.signal.root.v1", b"", 32)
     root = expand(derived, "exported", hashlib.sha256(scope).digest(), 32)
-    key = lambda context: expand(root, "ak.signal-v1", context, given["aead_nk"])
+    key = lambda context: expand(root, "ak.signal.key.v1", context, given["aead_nk"])
     given["verified_endpoint"] = phone
     given["verified_sender_domain_utf8"] = jcs(phone).decode()
     given["verified_sender_domain_hex"] = jcs(phone).hex()
-    label = b"MLS 1.0 ak.signal-v1"
+    label = b"MLS 1.0 ak.signal.key.v1"
     expected["signal_root_hex"] = root.hex()
     expected["signal_expand_with_label_info_hex"] = (
         given["aead_nk"].to_bytes(2, "big") + vector_prefix(len(label)) + label

@@ -47,7 +47,7 @@ Station、session audience 或裸 principal 补造另一账号。完整 ActorId 
 producer signature；recipient 的端到端验证义务见 §3，治理准入由其自己的 Station 执行。
 
 Signal 的 raw key MUST 按已验证端点实例派生；所有 MLS scope 都使用当前 epoch、不可交付的
-`ak.signal-root-v1` exporter root。`SignalSenderDomain` 复用
+`ak.signal.root.v1` exporter root。`SignalSenderDomain` 复用
 [`content-encryption.schema.json#/$defs/endpoint`](../../artifacts/schemas/content-encryption.schema.json#/$defs/endpoint)
 的闭合形状，按下列顺序定义四个必填成员，不允许额外成员：
 
@@ -69,13 +69,13 @@ current accepted runtime binding 与 proof method，且外层 MUST 省略 `sende
 在使用该 context 和推进接收状态前拒绝。调用者自报的四字段、未验证 proof、UI 字段和 leaf index
 均不构成端点权威。
 
-`sender_domain` MUST 直接作为 `ak.signal-v1` context 的字节输入，不先散列，不把它再编码为 JSON
+`sender_domain` MUST 直接作为 `ak.signal.key.v1` context 的字节输入，不先散列，不把它再编码为 JSON
 字符串。BasicCredential.identity 仍唯一为完整 ActorId 的 JCS，不承担端点区分；Actor-only identity、
 裸 DeviceId／principal、leaf index 或任意拼接串 MUST NOT 作为 Signal context。
 Nonce 使用该 `(MLS group,epoch,exact sender_domain bytes)` 域的 durable `u64` counter：
 
 ```text
-K_signal = ExpandWithLabel(signal_root[N], "ak.signal-v1", sender_domain, AEAD.Nk)
+K_signal = ExpandWithLabel(signal_root[N], "ak.signal.key.v1", sender_domain, AEAD.Nk)
 nonce = I2OSP(counter, AEAD.Nn)
 ```
 
@@ -147,6 +147,7 @@ v1 已登记的 plaintext payload profile 是封闭集合：
 | `ak.receipt.read` | `ak.schema.read_receipt.v1` | [`../discovery/read-receipts.md` §2.1](../discovery/read-receipts.md) |
 | `ak.call.signal` | `ak.schema.call_signal_plaintext.v1` | [`../crypto-media/webrtc-signaling.md` §5](../crypto-media/webrtc-signaling.md) |
 | `ak.message.stream` | `ak.schema.signal_message_stream.v1` | §7 |
+| `cursor_presence` / `incremental_update` | `ak.schema.synthesis_collab_signal_plaintext.v1` | [`../models/strand-and-message.md` §4.2.1](../models/strand-and-message.md) |
 
 recipient 客户端 MUST 先按 §3 的客户端角色执行端到端校验并解密，再按 `kind` 选中对应 closed schema 校验；
 未登记的 `kind`、未通过对应 closed schema 的 plaintext MUST 以 `schema_violation` 丢弃，

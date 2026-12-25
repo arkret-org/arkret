@@ -14,7 +14,7 @@
     {
       "case_id": "schema_cases_disclosure_required",
       "name": "disclosure_required",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "required"
@@ -24,7 +24,7 @@
     {
       "case_id": "schema_cases_disclosure_optional",
       "name": "disclosure_optional",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "optional"
@@ -34,7 +34,7 @@
     {
       "case_id": "schema_cases_disclosure_disabled",
       "name": "disclosure_disabled",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "disabled"
@@ -44,7 +44,7 @@
     {
       "case_id": "schema_cases_visibility_public",
       "name": "visibility_public",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "public"
@@ -54,7 +54,7 @@
     {
       "case_id": "schema_cases_visibility_members",
       "name": "visibility_members",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "members"
@@ -64,7 +64,7 @@
     {
       "case_id": "schema_cases_visibility_private",
       "name": "visibility_private",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "private"
@@ -74,7 +74,7 @@
     {
       "case_id": "schema_cases_empty",
       "name": "empty",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {},
       "expected_valid": false
@@ -82,7 +82,7 @@
     {
       "case_id": "schema_cases_explicit_null",
       "name": "explicit_null",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": null
@@ -92,7 +92,7 @@
     {
       "case_id": "schema_cases_unknown_visibility",
       "name": "unknown_visibility",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "realm_members"
@@ -102,7 +102,7 @@
     {
       "case_id": "schema_cases_removed_override",
       "name": "removed_override",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "visibility": "members",
@@ -113,7 +113,7 @@
     {
       "case_id": "schema_cases_payload_scope",
       "name": "payload_scope",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "optional",
@@ -127,7 +127,7 @@
     {
       "case_id": "schema_cases_removed_parent_bypass",
       "name": "removed_parent_bypass",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_settings/properties/read_receipt_policy",
       "instance": {
         "disclosure": "disabled",
@@ -138,7 +138,7 @@
     {
       "case_id": "schema_cases_scope_realm",
       "name": "scope_realm",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm",
@@ -149,7 +149,7 @@
     {
       "case_id": "schema_cases_private_control_stream_is_not_a_receipt_scope",
       "name": "private_control_stream_is_not_a_receipt_scope",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm_control",
@@ -160,7 +160,7 @@
     {
       "case_id": "schema_cases_second_realm",
       "name": "second_realm",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm",
@@ -171,7 +171,7 @@
     {
       "case_id": "schema_cases_scope_genesis",
       "name": "scope_genesis",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm_genesis"
@@ -181,7 +181,7 @@
     {
       "case_id": "schema_cases_scope_sidecar",
       "name": "scope_sidecar",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "sidecar",
@@ -193,7 +193,7 @@
     {
       "case_id": "schema_cases_scope_missing_realm_id",
       "name": "scope_missing_realm_id",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm"
@@ -203,7 +203,7 @@
     {
       "case_id": "schema_cases_scope_extra_property",
       "name": "scope_extra_property",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/event-envelope.schema.json#/$defs/read_receipt_policy_scope_ref",
       "instance": {
         "kind": "realm",
@@ -215,7 +215,7 @@
     {
       "case_id": "schema_cases_realm_current",
       "name": "realm_current",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings",
       "instance": {
         "selector": {
@@ -289,7 +289,7 @@
     {
       "case_id": "schema_cases_selector_cannot_carry_second_coordinate",
       "name": "selector_cannot_carry_second_coordinate",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings",
       "instance": {
         "selector": {
@@ -367,7 +367,7 @@
     {
       "case_id": "schema_cases_old_selector",
       "name": "old_selector",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings/properties/selector",
       "instance": {
         "kind": "realm_read_receipt_policy"
@@ -377,7 +377,7 @@
     {
       "case_id": "schema_cases_singleton_selector",
       "name": "singleton_selector",
-      "vector_id": "ak.vector.read_receipt.scope_policy.schema.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.schema.v1",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_realm_settings/properties/selector",
       "instance": {
         "kind": "realm_settings"
@@ -389,7 +389,7 @@
     {
       "case_id": "decision_cases_realm_base",
       "name": "realm_base",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -517,7 +517,7 @@
     {
       "case_id": "decision_cases_foreign_disabled_does_not_disable_target",
       "name": "foreign_disabled_does_not_disable_target",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -712,7 +712,7 @@
     {
       "case_id": "decision_cases_foreign_required_does_not_override_disabled",
       "name": "foreign_required_does_not_override_disabled",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -907,7 +907,7 @@
     {
       "case_id": "decision_cases_foreign_private_does_not_override_members",
       "name": "foreign_private_does_not_override_members",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1102,7 +1102,7 @@
     {
       "case_id": "decision_cases_disabled_policy_is_local_to_its_realm",
       "name": "disabled_policy_is_local_to_its_realm",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1297,7 +1297,7 @@
     {
       "case_id": "decision_cases_third_realm_policy_is_isolated",
       "name": "third_realm_policy_is_isolated",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1492,7 +1492,7 @@
     {
       "case_id": "decision_cases_foreign_policy_does_not_fill_verified_absence",
       "name": "foreign_policy_does_not_fill_verified_absence",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1619,7 +1619,7 @@
     {
       "case_id": "decision_cases_verified_realm_absence_uses_own_defaults",
       "name": "verified_realm_absence_uses_own_defaults",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1746,7 +1746,7 @@
     {
       "case_id": "decision_cases_required_overrides_send_preference",
       "name": "required_overrides_send_preference",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -1873,7 +1873,7 @@
     {
       "case_id": "decision_cases_optional_respects_send_preference",
       "name": "optional_respects_send_preference",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2001,7 +2001,7 @@
     {
       "case_id": "decision_cases_display_preference_is_independent",
       "name": "display_preference_is_independent",
-      "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.independent.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2129,7 +2129,7 @@
     {
       "case_id": "decision_cases_missing_current",
       "name": "missing_current",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2187,7 +2187,7 @@
     {
       "case_id": "decision_cases_unverified_absence",
       "name": "unverified_absence",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2245,7 +2245,7 @@
     {
       "case_id": "decision_cases_incomplete_absence",
       "name": "incomplete_absence",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2303,7 +2303,7 @@
     {
       "case_id": "decision_cases_unavailable_current",
       "name": "unavailable_current",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2431,7 +2431,7 @@
     {
       "case_id": "decision_cases_wrong_basis_scope",
       "name": "wrong_basis_scope",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2559,7 +2559,7 @@
     {
       "case_id": "decision_cases_wrong_signal_scope",
       "name": "wrong_signal_scope",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2687,7 +2687,7 @@
     {
       "case_id": "decision_cases_wrong_target_scope",
       "name": "wrong_target_scope",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2815,7 +2815,7 @@
     {
       "case_id": "decision_cases_unauthorized_reader",
       "name": "unauthorized_reader",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -2943,7 +2943,7 @@
     {
       "case_id": "decision_cases_missing_target_author",
       "name": "missing_target_author",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3071,7 +3071,7 @@
     {
       "case_id": "decision_cases_duplicate_selector_rows",
       "name": "duplicate_selector_rows",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3266,7 +3266,7 @@
     {
       "case_id": "decision_cases_presence_contradicts_never_written",
       "name": "presence_contradicts_never_written",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3394,7 +3394,7 @@
     {
       "case_id": "decision_cases_private_author_allowed",
       "name": "private_author_allowed",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3521,7 +3521,7 @@
     {
       "case_id": "decision_cases_private_reader_is_not_author",
       "name": "private_reader_is_not_author",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3648,7 +3648,7 @@
     {
       "case_id": "decision_cases_private_same_principal_other_station",
       "name": "private_same_principal_other_station",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3775,7 +3775,7 @@
     {
       "case_id": "decision_cases_public_still_requires_scope_access",
       "name": "public_still_requires_scope_access",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -3902,7 +3902,7 @@
     {
       "case_id": "decision_cases_members_excludes_nonmember_observer",
       "name": "members_excludes_nonmember_observer",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -4030,7 +4030,7 @@
     {
       "case_id": "decision_cases_public_includes_authorized_scope_observer",
       "name": "public_includes_authorized_scope_observer",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -4157,7 +4157,7 @@
     {
       "case_id": "decision_cases_public_excludes_unqualified_observer",
       "name": "public_excludes_unqualified_observer",
-      "vector_id": "ak.vector.read_receipt.scope_policy.isolation.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.isolation.v1",
       "input": {
         "scope_ref": {
           "kind": "realm",
@@ -4286,7 +4286,7 @@
     {
       "case_id": "update_cases_disable_removes_existing_hint",
       "name": "disable_removes_existing_hint",
-      "vector_id": "ak.vector.read_receipt.scope_policy.updates.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.updates.v1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
@@ -4322,7 +4322,7 @@
     {
       "case_id": "update_cases_private_removes_third_party_hint",
       "name": "private_removes_third_party_hint",
-      "vector_id": "ak.vector.read_receipt.scope_policy.updates.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.updates.v1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
@@ -4357,7 +4357,7 @@
     {
       "case_id": "update_cases_whole_value_replacement_does_not_merge_old_disabled",
       "name": "whole_value_replacement_does_not_merge_old_disabled",
-      "vector_id": "ak.vector.read_receipt.scope_policy.updates.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.updates.v1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
@@ -4394,7 +4394,7 @@
     {
       "case_id": "update_cases_explicit_default_reset",
       "name": "explicit_default_reset",
-      "vector_id": "ak.vector.read_receipt.scope_policy.updates.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.updates.v1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"
@@ -4431,7 +4431,7 @@
     {
       "case_id": "update_cases_disabled_hint_does_not_revive_without_new_receipt",
       "name": "disabled_hint_does_not_revive_without_new_receipt",
-      "vector_id": "ak.vector.read_receipt.scope_policy.updates.v1",
+      "vector": "ak.vector.read_receipt.scope_policy.updates.v1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AVtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb"

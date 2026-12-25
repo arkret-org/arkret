@@ -129,7 +129,7 @@ def context_preimage(row, carrier, index=0):
             binding[key] = "sha256:" + hashlib.sha256(canonical(unsigned)).hexdigest()
         elif key == "issuer":
             binding[key] = unsigned[sources[key].removeprefix("request.")]
-        elif key == "operation_id":
+        elif key == "operation":
             binding[key] = sources[key].removeprefix("constant ")
         elif key in ("verification_method", "created_at", "domain", "audience"):
             if key in proof or not name.endswith("?"):

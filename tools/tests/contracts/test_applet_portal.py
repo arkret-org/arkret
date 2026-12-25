@@ -8,7 +8,7 @@ from tools.tests.contracts.test_event_acceptance import ART, document, validator
 
 def response(name):
     op = next(row for row in document("registry/operation-registry.json")["operations"]
-              if row["operation_id"] == f"ak.edge.applet.{name}.read.resolve.v1")
+              if row["operation"] == f"ak.edge.applet.{name}.read.resolve.v1")
     path, pointer = op["response_schema_ref"].split("#")
     schema = document(path)
     return validator().evolve(schema={"$ref": schema["$id"] + "#" + pointer})
@@ -35,13 +35,13 @@ class PortalContracts(unittest.TestCase):
                         self.assertFalse(response("third_party_location").is_valid(
                             {"exists": True, "realm_id": example["realm_id"]}))
                         schema.validate({"realm_id": example["realm_id"], "exists": True})
-                        del example["external_ref"]["instance_id"]
+                        del example["external_ref"]["external_instance_id"]
                         self.assertFalse(schema.is_valid(example))
 
     def test_portal_envelope_has_exact_signed_channel(self):
         events = document("fixtures/event-acceptance-fixture.json")["event_cases"]
         event = next(row["input"] for row in events if row["case_id"] == "strand_create")
-        origin = {"protocol": "slack", "instance_id": "T1", "location_id": "C1"}
+        origin = {"protocol": "slack", "external_instance_id": "T1", "external_location_id": "C1"}
         event.update(applet_id="ak:applet:01904100-0000-7000-8000-bbbbbbbbbbbb",
                      authorization_ref="ak:grant:AdIAmf-J5rIPxEomGXwJblJdhNg-TllVN8uRTI85EUIM",
                      external_ref=origin)

@@ -85,7 +85,7 @@ def _service_signature(contract: dict[str, Any]) -> tuple[dict[str, Any], list[s
     matches = [
         operation
         for operation in operations
-        if isinstance(operation, dict) and operation.get("operation_id") == OPERATION_ID
+        if isinstance(operation, dict) and operation.get("operation") == OPERATION_ID
     ]
     if len(matches) != 1:
         errors.append(
@@ -120,7 +120,7 @@ def check_projection(contract: dict[str, Any], generated: dict[str, Any]) -> lis
     matches = [
         operation
         for operation in generated.get("operations", [])
-        if isinstance(operation, dict) and operation.get("operation_id") == OPERATION_ID
+        if isinstance(operation, dict) and operation.get("operation") == OPERATION_ID
     ]
     if len(matches) != 1:
         errors.append(
@@ -170,7 +170,7 @@ def _derived_expectations(transaction: dict[str, Any], case: dict[str, Any]) -> 
     """
     install = case.get("active_install", {})
     expected = {
-        "operation_id": OPERATION_ID if (transaction.get("method"), transaction.get("path"))
+        "operation": OPERATION_ID if (transaction.get("method"), transaction.get("path"))
         == ("POST", "/_arkret/edge/applets/transactions") else None,
         "source_id": transaction.get("source_id_header"),
         "destination_id": transaction.get("destination_id_header"),
@@ -321,7 +321,7 @@ def check_fixture(
     cases = [
         case
         for case in fixture.get("cases", [])
-        if isinstance(case, dict) and case.get("vector_id") == VECTOR_ID
+        if isinstance(case, dict) and case.get("vector") == VECTOR_ID
     ]
     if len(cases) != 1:
         return errors + [f"{FIXTURE_PATH.name} must carry exactly one {VECTOR_ID} case"]
@@ -332,11 +332,11 @@ def check_fixture(
         if isinstance(transaction, dict)
     }
     valid = transactions.get("valid_inbound", {})
-    if _derived_expectations(valid, case).get("operation_id") != OPERATION_ID:
+    if _derived_expectations(valid, case).get("operation") != OPERATION_ID:
         errors.append("valid_inbound: method and path must identify the registered Applet operation")
     unsigned_target = transactions.get("target_uri_not_covered", {})
     if (
-        _derived_expectations(unsigned_target, case).get("operation_id") != OPERATION_ID
+        _derived_expectations(unsigned_target, case).get("operation") != OPERATION_ID
         or "@target-uri" in unsigned_target.get("covered_components", [])
         or unsigned_target.get("expected", {}).get("reason") != "http_signature_invalid"
     ):

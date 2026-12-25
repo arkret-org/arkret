@@ -40,7 +40,7 @@ ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 VECTOR_REGISTRY = ARTIFACTS / "registry" / "vector-registry.json"
 FIXTURE_PREFIX = "spec/v1/artifacts/fixtures/"
 ARTIFACT_PREFIX = "spec/v1/artifacts/"
-EVIDENCE_MEMBERS = ("vector_id", "negative_cases_vector_id", "name")
+EVIDENCE_MEMBERS = ("vector", "negative_cases_vector", "name")
 NON_GATING_STATUSES = ("reserved", "unsupported")
 
 
@@ -80,7 +80,7 @@ def row_errors(
     digests: dict[str, str],
     fixture_cache: dict[str, Any],
 ) -> list[str]:
-    vector_id = row.get("vector_id")
+    vector_id = row.get("vector")
     status = row.get("status")
     source_refs = row.get("source_refs") if isinstance(row.get("source_refs"), list) else []
     fixture_refs = [ref for ref in source_refs if isinstance(ref, str) and ref.startswith(FIXTURE_PREFIX)]
@@ -138,10 +138,10 @@ def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str
             continue
         declared = set(fixture.get("covers_vectors", []))
         cases = fixture.get("cases", [])
-        if not cases or not all(isinstance(case, dict) and isinstance(case.get("vector_id"), str) for case in cases):
+        if not cases or not all(isinstance(case, dict) and isinstance(case.get("vector"), str) for case in cases):
             errors.append(f"{fixture_ref}: each generated limit case needs a vector_id")
             continue
-        executed = {case["vector_id"] for case in cases}
+        executed = {case["vector"] for case in cases}
         if declared != executed:
             errors.append(f"{fixture_ref}: covers_vectors must equal the vector IDs of its generated cases")
     return errors

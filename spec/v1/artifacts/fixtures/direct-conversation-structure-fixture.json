@@ -1,6 +1,6 @@
 {
   "description": "Executed flat Topic, whole-field CAS and encrypted metadata schema vectors. They do not attest live device, authority or MLS acceptance.",
-  "vector_id": "ak.vector.direct_conversation.chat_topic_structure.v1",
+  "vector": "ak.vector.direct_conversation.chat_topic_structure.v1",
   "cases": [
     {
       "case_id": "encrypted_root_topic",
@@ -159,7 +159,7 @@
           }
         },
         "created_at": "2026-10-04T00:00:00.000Z",
-        "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "avatar_blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
       },
       "expect_valid": false
     },

@@ -84,8 +84,8 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
         def mutate(documents: dict) -> None:
             contract = documents[gate.CONTRACT_REGISTRY]
             event = gate._find(contract["event_kind_registry"]["event_kinds"], "event_kind", gate.EVENT_KIND)
-            operation = gate._find(contract["operation_registry"]["operations"], "operation_id", gate.OPERATION)
-            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector_id", gate.VECTOR_ID)
+            operation = gate._find(contract["operation_registry"]["operations"], "operation", gate.OPERATION)
+            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector", gate.VECTOR_ID)
             payload = documents[gate.EVENT_SCHEMA]["$defs"]["account_data_set_payload"]
             text = "Only expected_server_revision is valid for server_revision_cas. See zh/models/account-data.md."
             event["payload"] = operation["notes"] = vector["description"] = payload["description"] = text
@@ -110,7 +110,7 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
 
     def test_vector_cannot_detach_fixture(self) -> None:
         def mutate(documents: dict) -> None:
-            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector_id", gate.VECTOR_ID)
+            vector = gate._find(documents[gate.VECTOR_REGISTRY]["vectors"], "vector", gate.VECTOR_ID)
             vector["applies_to_fixtures"] = []
 
         self.assert_red(mutate, "must exercise")

@@ -32,7 +32,6 @@
     "provider_directory": {
       "type": "object",
       "x-arkret-proof-context": "ak.mimi_provider_directory_proof.v1",
-      "$comment": "The Arkret facade's outbound self-declaration (service_kind is a single-role const). The security core (schema discriminator, service_id, proof) and the complete capability declaration are all required so the signed unsigned projection (extensions/mimi-interop.md section 3.1) covers everything a consumer routes or negotiates on. Top-level and mimi-subtree extension openness is retained for draft evolution, but unknown fields MUST NOT change endpoint derivation, capability negotiation, authorization, routing or signature verification, and never enter the v1 transcript.",
       "required": [
         "schema",
         "service_id",
@@ -180,22 +179,22 @@
               "uniqueItems": true
             }
           },
-          "additionalProperties": true
+          "additionalProperties": false
         },
         "proof": {
           "$ref": "#/$defs/provider_directory_proof"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "provider_directory_endpoint": {
       "type": "object",
       "required": [
-        "endpoint_id",
+        "endpoint_kind",
         "relative_path"
       ],
       "properties": {
-        "endpoint_id": {
+        "endpoint_kind": {
           "type": "string",
           "enum": [
             "key_material",
@@ -246,7 +245,7 @@
         "source_format",
         "target_format",
         "original_envelope_digest",
-        "mapped_operation_id"
+        "mapped_operation"
       ],
       "properties": {
         "schema": {
@@ -287,7 +286,7 @@
         "original_envelope_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/mimi_envelope_digest"
         },
-        "mapped_operation_id": {
+        "mapped_operation": {
           "type": "string",
           "pattern": "^(?!ak:)"
         },

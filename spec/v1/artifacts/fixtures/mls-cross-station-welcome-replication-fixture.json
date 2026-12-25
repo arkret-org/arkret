@@ -211,8 +211,8 @@
                 "next_epoch": "1",
                 "key_access_revision": "0"
               },
-              "group_info_ref": "ak:blob:sha256:3333333333333333333333333333333333333333333333333333333333333333",
-              "ratchet_tree_ref": "ak:blob:sha256:4444444444444444444444444444444444444444444444444444444444444444"
+              "group_info_ref": "ak:blob:ATMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMz",
+              "ratchet_tree_ref": "ak:blob:AURERERERERERERERERERERERERERERERERERERERERE"
             },
             "scope_ref": {
               "kind": "realm",
@@ -504,7 +504,7 @@
         {
           "variant_id": "later_epoch_signed_ref_installs_attestation",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "commit_previous_epoch": 2,
@@ -532,7 +532,7 @@
         {
           "variant_id": "wrong_genesis_ref_conflicts_with_held_group",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "commit_previous_epoch": 2,
@@ -556,7 +556,7 @@
         {
           "variant_id": "replay_changes_genesis_ref",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "commit_previous_epoch": 2,
@@ -586,7 +586,7 @@
         {
           "variant_id": "add_local_and_remote_recipients",
           "station": "governance",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
           "committer": "alice",
           "adds": [
@@ -620,7 +620,7 @@
         {
           "variant_id": "add_remote_recipients_only",
           "station": "governance",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
           "committer": "alice",
           "adds": [
@@ -652,7 +652,7 @@
         {
           "variant_id": "welcome_for_a_station_that_is_no_target",
           "station": "governance",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
           "committer": "alice",
           "adds": [
@@ -672,7 +672,7 @@
         {
           "variant_id": "same_commit_without_that_recipient",
           "station": "governance",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
           "committer": "alice",
           "adds": [
@@ -702,7 +702,7 @@
         {
           "variant_id": "mls_commit_item_with_its_welcomes",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -739,7 +739,7 @@
         {
           "variant_id": "member_state_item_with_welcomes",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.member.state",
           "welcomes": [
@@ -760,7 +760,7 @@
         {
           "variant_id": "mls_commit_item_with_empty_welcomes",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [],
@@ -785,7 +785,7 @@
         {
           "variant_id": "both_claims_live",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -822,7 +822,7 @@
         {
           "variant_id": "claim_absent_from_the_destination_ledger",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -857,7 +857,7 @@
         {
           "variant_id": "claim_expired",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -893,7 +893,7 @@
         {
           "variant_id": "claim_already_consumed",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -928,7 +928,7 @@
         {
           "variant_id": "claim_bound_to_another_welcome",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -963,7 +963,7 @@
         {
           "variant_id": "claim_names_another_endpoint",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -998,7 +998,7 @@
         {
           "variant_id": "no_welcome_passes",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -1029,7 +1029,7 @@
         {
           "variant_id": "replica_after_expiry_original_winner",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -1076,7 +1076,7 @@
         {
           "variant_id": "commit_held_through_scan",
           "station": "member_y",
-          "operation_id": "ak.peer.committed_event.read.scan.v1",
+          "operation": "ak.peer.committed_event.read.scan.v1",
           "claims": {
             "bob": "live",
             "carol": "expired"
@@ -1091,7 +1091,7 @@
         {
           "variant_id": "item_replay_queues_the_welcomes",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -1122,7 +1122,7 @@
         {
           "variant_id": "second_replay_queues_nothing",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -1159,7 +1159,7 @@
         {
           "variant_id": "local_first_admission_at_capacity",
           "station": "governance",
-          "operation_id": "ak.self.events.command.submit.v1",
+          "operation": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
           "committer": "alice",
           "adds": [
@@ -1180,7 +1180,7 @@
         {
           "variant_id": "replicated_welcome_at_capacity",
           "station": "member_y",
-          "operation_id": "ak.peer.events.command.submit.v1",
+          "operation": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
           "item_event_kind": "ak.mls.commit",
           "welcomes": [
@@ -1216,7 +1216,7 @@
         {
           "variant_id": "only_ack_removes_the_replicated_welcome",
           "station": "member_y",
-          "operation_id": "ak.self.device_messages.command.ack.v1",
+          "operation": "ak.self.device_messages.command.ack.v1",
           "ack_through": "bob",
           "expected": {
             "decision": "accept",
@@ -1231,7 +1231,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.mls.cross_station_welcome_replication.v1",
+      "vector": "ak.vector.mls.cross_station_welcome_replication.v1",
       "clause_id": "AK-NC-134",
       "decision_points": [
         {

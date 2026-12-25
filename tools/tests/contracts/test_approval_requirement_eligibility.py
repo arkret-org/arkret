@@ -90,7 +90,7 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
                 if change == "drop":
                     rows.clear()
                 elif change == "wrong_operation":
-                    rows[0]["operation_id"] = "ak.self.applet.command.install.v1"
+                    rows[0]["operation"] = "ak.self.applet.command.install.v1"
                 else:
                     rows[0]["action"] = "ak.realm.owner"
             errors = self._new_errors(mutate)

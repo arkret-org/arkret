@@ -92,7 +92,7 @@
     "applet_install_response_body": {
       "type": "object",
       "required": [
-        "install_id",
+        "install_handle",
         "applet_id",
         "service_id",
         "registration_event_id",
@@ -101,7 +101,7 @@
         "effective_status"
       ],
       "properties": {
-        "install_id": {
+        "install_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/applet_install_handle"
         },
         "applet_id": {
@@ -601,10 +601,9 @@
           "maxItems": 2,
           "uniqueItems": true,
           "items": {
-            "pattern": "^ak:applet_fence:ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)$",
-            "type": "string"
+            "$ref": "#/$defs/applet_fence_ref"
           },
-          "description": "New installation fences, sorted by UTF-8 bytes, each naming registration_event_id."
+          "description": "New installation fences, sorted ascending by (registration_event_id, fence_scope) without duplicates, each naming registration_event_id."
         }
       },
       "additionalProperties": false,
@@ -722,7 +721,8 @@
         "effective_stream_head",
         "capability_revoke_commit_refs",
         "membership_state_commit_refs",
-        "local_effect_refs"
+        "applied_fence_refs",
+        "revoked_widget_token_ids"
       ],
       "properties": {
         "revoke_plan_digest": {
@@ -747,28 +747,48 @@
             "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
           }
         },
-        "local_effect_refs": {
+        "applied_fence_refs": {
           "type": "array",
-          "maxItems": 258,
+          "maxItems": 2,
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/applet_revoke_local_effect_ref"
+            "$ref": "#/$defs/applet_fence_ref"
           },
-          "description": "Sorted union of planned_fence_refs and widget_token_refs, with no duplicates."
+          "description": "Applied installation fences matching the recomputed plan's planned_fence_refs, sorted ascending by (registration_event_id, fence_scope) without duplicates."
+        },
+        "revoked_widget_token_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/widget_token_id"
+          },
+          "description": "Revoked widget tokens matching the recomputed plan's widget_token_refs, sorted ascending by UTF-8 bytes without duplicates."
         }
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "applet_revoke_local_effect_ref": {
-      "oneOf": [
-        {
-          "$ref": "./common-ids.schema.json#/$defs/widget_token_id"
+    "applet_fence_ref": {
+      "type": "object",
+      "description": "Closed installation-specific local fence reference for Applet atomic revoke.",
+      "required": [
+        "registration_event_id",
+        "fence_scope"
+      ],
+      "properties": {
+        "registration_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        {
-          "$ref": "#/$defs/applet_revoke_plan/properties/planned_fence_refs/items"
+        "fence_scope": {
+          "type": "string",
+          "enum": [
+            "runtime",
+            "widget"
+          ]
         }
-      ]
+      },
+      "additionalProperties": false
     }
   }
 }

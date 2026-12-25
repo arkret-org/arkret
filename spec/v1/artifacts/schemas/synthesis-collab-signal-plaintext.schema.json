@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/synthesis-collab-signal-plaintext.schema.json",
+  "title": "Arkret Synthesis Realtime Collaboration Signal Plaintext",
+  "description": "Closed end-to-end encrypted Signal plaintext payload profile for Synthesis track realtime cursor presence and deterministic Yjs v2 incremental updates (ak.profile.synthesis_realtime_collab.v1), carried exclusively inside ak.schema.signal_envelope.v1 with signal_class=session. Stations never decrypt, aggregate, or materialize these frames; durable truth remains producer-signed ak.strand.update Events carrying expected_synthesis_commit_id.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/cursor_presence"
+    },
+    {
+      "$ref": "#/$defs/incremental_update"
+    }
+  ],
+  "$defs": {
+    "base_synthesis_commit_id": {
+      "description": "Exact StreamCommitId of the authoritative Strand synthesis_revision this realtime collaboration session is anchored to, or explicit null when authoritative state confirms tracks.synthesis has never been written.",
+      "oneOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cursor_presence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "strand_id",
+        "base_synthesis_commit_id",
+        "payload_sequence",
+        "anchor_offset",
+        "head_offset"
+      ],
+      "properties": {
+        "kind": {
+          "const": "cursor_presence"
+        },
+        "strand_id": {
+          "$ref": "./common-ids.schema.json#/$defs/strand_id"
+        },
+        "base_synthesis_commit_id": {
+          "$ref": "#/$defs/base_synthesis_commit_id"
+        },
+        "payload_sequence": {
+          "description": "Strictly increasing non-contiguous u64 within the verified Signal endpoint domain.",
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "anchor_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "incremental_update": {
+      "type": "object",
+      "required": [
+        "kind",
+        "strand_id",
+        "base_synthesis_commit_id",
+        "payload_sequence",
+        "crdt_format",
+        "update_base64url"
+      ],
+      "properties": {
+        "kind": {
+          "const": "incremental_update"
+        },
+        "strand_id": {
+          "$ref": "./common-ids.schema.json#/$defs/strand_id"
+        },
+        "base_synthesis_commit_id": {
+          "$ref": "#/$defs/base_synthesis_commit_id"
+        },
+        "payload_sequence": {
+          "description": "Strictly increasing non-contiguous u64 within the verified Signal endpoint domain.",
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "crdt_format": {
+          "const": "yjs_update_v2",
+          "description": "Sole v1 deterministic CRDT incremental binary format (byte-compatible across Rust yrs and Web/TS yjs v2)."
+        },
+        "state_vector_base64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 1,
+          "x-arkret-member-role": "binary_encoding",
+          "description": "Optional canonical unpadded Base64URL Yjs v2 state vector for peer delta synchronization."
+        },
+        "update_base64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 1,
+          "x-arkret-member-role": "binary_encoding",
+          "description": "Canonical unpadded Base64URL Yjs v2 incremental update bytes."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

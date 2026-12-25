@@ -83,7 +83,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/actor_id"
               },
               "target_endpoint": {
-                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                "$ref": "./common-ids.schema.json#/$defs/endpoint"
               },
               "reason": {
                 "type": "string",
@@ -494,10 +494,10 @@
     "call_signal_focus_data": {
       "type": "object",
       "required": [
-        "focus_id"
+        "focus_handle"
       ],
       "properties": {
-        "focus_id": {
+        "focus_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle"
         }
       },
@@ -641,7 +641,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "target_endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         }
       },
       "additionalProperties": false,

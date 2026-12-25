@@ -22,7 +22,7 @@ def simulate_push_unregister_sequence(
     """Return (call_sequence, target_registration_or_object, write_side_effect_count)."""
     original_reg = "reg_A"
     calls = [f"unregister({original_reg}@rev1)"]
-    request = {"registration_id": original_reg, "event": {"revision": "1"}}
+    request = {"push_registration_handle": original_reg, "event": {"revision": "1"}}
     if server_outcome == "settled_204":
         return (tuple(calls), original_reg, 0)
     if server_outcome == "inflight_handoff_continue_A":
@@ -72,7 +72,7 @@ class OutcomeTests(unittest.TestCase):
 
     def test_backup_switch_inventory_limits_are_recoverable_not_query_limits(self) -> None:
         reasons = {r["code"]: r for r in self.registry["reason_codes"]}
-        operations = {r["operation_id"]: r for r in self.mapping["operations"]}
+        operations = {r["operation"]: r for r in self.mapping["operations"]}
         inventory = ("superseded_series_limit_exceeded", "backup_revision_stale")
         for code in inventory:
             reason = reasons[code]
@@ -101,7 +101,7 @@ class OutcomeTests(unittest.TestCase):
         recover_404 = [
             r
             for r in self.rows
-            if r["operation_id"] == "ak.gate.account.erasure_request.command.recover.v1"
+            if r["operation"] == "ak.gate.account.erasure_request.command.recover.v1"
             and r["error_code"] == "not_found"
         ]
         self.assertEqual(len(recover_404), 1)
@@ -125,12 +125,12 @@ class OutcomeTests(unittest.TestCase):
         viewer_locked = next(
             r
             for r in self.rows
-            if r["operation_id"] == "ak.self.account.read.viewer.v1" and r["reason_code"] == "account_locked"
+            if r["operation"] == "ak.self.account.read.viewer.v1" and r["reason_code"] == "account_locked"
         )
         issue_locked = next(
             r
             for r in self.rows
-            if r["operation_id"] == "ak.gate.account.session_grant.command.issue.v1"
+            if r["operation"] == "ak.gate.account.session_grant.command.issue.v1"
             and r["reason_code"] == "account_locked"
         )
         self.assertEqual(viewer_locked["http_status"], 401)
@@ -168,7 +168,7 @@ class OutcomeTests(unittest.TestCase):
             "cas_conflict",
             None,
         )
-        request = {"registration_id": "original", "event": {}}
+        request = {"push_registration_handle": "original", "event": {}}
         response = {"current_revision": "0"}
         self.assertEqual(select_recovery(*args, request, response, 0), "resync_state_and_rebase")
         self.assertIsNone(select_recovery(*args, request, response, 1))

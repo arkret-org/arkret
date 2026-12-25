@@ -110,18 +110,18 @@ def operation_closures(catalog: dict[str, Any]) -> list[dict[str, str]]:
         if isinstance(row, dict) and isinstance(row.get("code"), str)
     }
     mapping_rows = {
-        row.get("operation_id"): row
+        row.get("operation"): row
         for row in mapping.get("operations", [])
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("operation"), str)
     }
-    ids = [op["operation_id"] for op in catalog["operation_registry"]["operations"]]
+    ids = [op["operation"] for op in catalog["operation_registry"]["operations"]]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate operation identity")
     if len(mapping_rows) != len(mapping["operations"]) or set(mapping_rows) != set(ids):
         raise ValueError("error mappings must cover each current operation exactly once")
     result: list[dict[str, str]] = []
     for operation in catalog["operation_registry"]["operations"]:
-        operation_id = operation["operation_id"]
+        operation_id = operation["operation"]
         schemas: dict[str, Any] = {}
         for key in ("request_schema_ref", "response_schema_ref", "error_schema_ref"):
             ref = operation.get(key)
@@ -138,8 +138,8 @@ def operation_closures(catalog: dict[str, Any]) -> list[dict[str, str]]:
                 code: error_rows[code] for code in sorted(operation_specific)
             },
         }
-        result.append({"operation_id": operation_id, "sha256": digest(closure)})
-    return sorted(result, key=lambda row: row["operation_id"])
+        result.append({"operation": operation_id, "sha256": digest(closure)})
+    return sorted(result, key=lambda row: row["operation"])
 
 
 def bundle_closures(catalog: dict[str, Any]) -> list[dict[str, str]]:

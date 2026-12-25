@@ -20,7 +20,7 @@ from tools.artifact_lint.fixtures import content_addressed_sibling_digest_violat
 
 REMOVALS = (("file-transfer.schema.json", (), "blob_ref", "content_digest"),)
 HEX64 = "0a864a277e1ab492e45fb633188b9a934afd51804b7ac22279bea9f117bc95f8"
-CONTENT_ADDRESSED_REF = f"ak:blob:sha256:{HEX64}"
+CONTENT_ADDRESSED_REF = "ak:blob:AQqGSid-GrSS5F-2MxiLmpNK_VGAS3rCInm-qfEXvJX4"
 
 
 class FixtureContentAddressedSiblingDigestLintTest(unittest.TestCase):
@@ -59,7 +59,7 @@ class FixtureContentAddressedSiblingDigestLintTest(unittest.TestCase):
         # A union-shaped ref may hold a branch that carries no digest, so its
         # neighbour is not a mirror and this gate must stay silent about it.
         instance = {
-            "blob_ref": "ak:blob:01964137-0000-7000-8000-000000000000",
+            "object_ref": "ak:policy:01964137-0000-7000-8000-000000000000",
             "content_digest": f"sha256:{HEX64}",
         }
         self.assertEqual(content_addressed_sibling_digest_violations(instance, REMOVALS), [])

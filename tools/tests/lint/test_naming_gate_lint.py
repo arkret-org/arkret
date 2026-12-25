@@ -129,7 +129,7 @@ class DirectNamingBranchTest(MutationHarness):
         from tools.artifact_lint.http_naming import check_http_naming
 
         def mutate(document):
-            row = next(row for row in document["operations"] if ".resource.get." in row["operation_id"])
+            row = next(row for row in document["operations"] if ".resource.get." in row["operation"])
             row["http"] = "POST " + row["http"].split(" ", 1)[1]
 
         errors = self.lint_with_file(ARTIFACTS / "registry/operation-registry.json", mutate, check_http_naming)
@@ -926,7 +926,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "blob.schema.json",
+            SCHEMA_DIR / "sidecar.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
@@ -939,7 +939,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "blob.schema.json",
+            SCHEMA_DIR / "sidecar.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
@@ -965,7 +965,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             }
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "blob.schema.json",
+            SCHEMA_DIR / "sidecar.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )

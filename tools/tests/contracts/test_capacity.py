@@ -40,7 +40,7 @@ def request(agent):
                 mls_group_state_material=dict(group_info_base64url="YQ", ratchet_tree_base64url="Yg"))
     if agent:
         body["producer_agent_evidence"] = dict(
-            endpoint_bundle_id=controller["endpoint"]["endpoint_bundle_id"],
+            endpoint_bundle_ref=controller["endpoint"]["endpoint_bundle_ref"],
             authenticated_signer_evidence=case["authenticated_signer_evidence"],
             agent_authority_state_evidence=case["evidence"],
             controller_account_gate_attestation=case["controller_account_gate_attestation"],

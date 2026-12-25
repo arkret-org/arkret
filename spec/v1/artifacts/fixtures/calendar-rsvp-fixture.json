@@ -1144,7 +1144,7 @@
     {
       "case_id": "semantic_cases_activation_removing_schema_ref_but_keeping_subtree_rejected",
       "name": "activation_removing_schema_ref_but_keeping_subtree_rejected",
-      "vector_id": "ak.vector.calendar.profile_activation.v1",
+      "vector": "ak.vector.calendar.profile_activation.v1",
       "precondition": "Strand carries ak.schema.calendar_event.v1 and metadata.fields.calendar",
       "action": "ak.strand.update removes only the schema ref",
       "semantic_outcome": "reject",
@@ -1153,7 +1153,7 @@
     {
       "case_id": "semantic_cases_schedule_shape_end_not_after_start_rejected",
       "name": "schedule_shape_end_not_after_start_rejected",
-      "vector_id": "ak.vector.calendar.schedule_shape.v1",
+      "vector": "ak.vector.calendar.schedule_shape.v1",
       "precondition": "all_day=true single-day event authored as end equal to start",
       "action": "ak.strand.create with start=2026-06-22 and end=2026-06-22",
       "semantic_outcome": "reject",
@@ -1162,7 +1162,7 @@
     {
       "case_id": "semantic_cases_recurrence_expansion_base_start_is_first_occurrence",
       "name": "recurrence_expansion_base_start_is_first_occurrence",
-      "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
+      "vector": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "weekly recurrence whose by_day does not contain the base weekday",
       "action": "expand [start, start+8 weeks) with limit 100",
       "semantic_outcome": "accept",
@@ -1171,7 +1171,7 @@
     {
       "case_id": "semantic_cases_recurrence_expansion_scan_budget_returns_continuation",
       "name": "recurrence_expansion_scan_budget_returns_continuation",
-      "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
+      "vector": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "rule that matches no candidate period inside the requested range",
       "action": "expand with the registered candidate-period scan budget",
       "semantic_outcome": "accept",
@@ -1180,7 +1180,7 @@
     {
       "case_id": "semantic_cases_recurrence_expansion_continuation_invalid_after_schedule_change",
       "name": "recurrence_expansion_continuation_invalid_after_schedule_change",
-      "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
+      "vector": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "a continuation issued against schedule revision R1",
       "action": "resume expansion after an accepted schedule revision R2",
       "semantic_outcome": "reject",
@@ -1189,7 +1189,7 @@
     {
       "case_id": "semantic_cases_recurrence_dst_gap_uses_pre_transition_offset",
       "name": "recurrence_dst_gap_uses_pre_transition_offset",
-      "vector_id": "ak.vector.calendar.recurrence_dst.v1",
+      "vector": "ak.vector.calendar.recurrence_dst.v1",
       "precondition": "daily 02:30 local event in America/Los_Angeles crossing the spring-forward gap",
       "action": "expand across the transition",
       "semantic_outcome": "accept",
@@ -1198,7 +1198,7 @@
     {
       "case_id": "semantic_cases_recurrence_dst_fold_uses_pre_transition_offset",
       "name": "recurrence_dst_fold_uses_pre_transition_offset",
-      "vector_id": "ak.vector.calendar.recurrence_dst.v1",
+      "vector": "ak.vector.calendar.recurrence_dst.v1",
       "precondition": "daily 01:30 local event in America/Los_Angeles crossing the fall-back overlap",
       "action": "expand across the transition",
       "semantic_outcome": "accept",
@@ -1207,7 +1207,7 @@
     {
       "case_id": "semantic_cases_tzdb_identity_alias_must_be_canonicalized_before_signing",
       "name": "tzdb_identity_alias_must_be_canonicalized_before_signing",
-      "vector_id": "ak.vector.calendar.tzdb_identity.v1",
+      "vector": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "producer input timezone is the UTC alias",
       "action": "ak.strand.create carrying timezone=UTC on the wire",
       "semantic_outcome": "reject",
@@ -1216,7 +1216,7 @@
     {
       "case_id": "semantic_cases_tzdb_identity_unknown_release_fails_closed",
       "name": "tzdb_identity_unknown_release_fails_closed",
-      "vector_id": "ak.vector.calendar.tzdb_identity.v1",
+      "vector": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "schedule pins a tzdb_version outside ServiceDescribe.calendar_tzdb_versions",
       "action": "derive occurrence instants",
       "semantic_outcome": "reject",
@@ -1225,7 +1225,7 @@
     {
       "case_id": "semantic_cases_tzdb_identity_version_bump_preserves_local_keys",
       "name": "tzdb_identity_version_bump_preserves_local_keys",
-      "vector_id": "ak.vector.calendar.tzdb_identity.v1",
+      "vector": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "schedule updated from one release to a later release",
       "action": "recompute the projection",
       "semantic_outcome": "accept",
@@ -1234,7 +1234,7 @@
     {
       "case_id": "semantic_cases_recurrence_unsupported_rdate_exdate_fail_closed",
       "name": "recurrence_unsupported_rdate_exdate_fail_closed",
-      "vector_id": "ak.vector.calendar.recurrence_unsupported.v1",
+      "vector": "ak.vector.calendar.recurrence_unsupported.v1",
       "precondition": "client attempts per-instance reschedule or cancellation",
       "action": "author RDATE / EXDATE style members",
       "semantic_outcome": "reject",
@@ -1243,7 +1243,7 @@
     {
       "case_id": "semantic_cases_schedule_revision_identity_edit_orphans_instance_rsvp",
       "name": "schedule_revision_identity_edit_orphans_instance_rsvp",
-      "vector_id": "ak.vector.calendar.schedule_revision.v1",
+      "vector": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "instance RSVP exists for a timed occurrence",
       "action": "organizer patches calendar.start",
       "semantic_outcome": "accept",
@@ -1252,7 +1252,7 @@
     {
       "case_id": "semantic_cases_schedule_revision_concurrent_writes_choose_one_winner",
       "name": "schedule_revision_concurrent_writes_choose_one_winner",
-      "vector_id": "ak.vector.calendar.schedule_revision.v1",
+      "vector": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "two accepted schedule updates on the same authoritative stream produce different canonical calendar bytes",
       "action": "compute the schedule current-value projection and author ak.rsvp.set against its current source",
       "semantic_outcome": "accept",
@@ -1261,7 +1261,7 @@
     {
       "case_id": "semantic_cases_schedule_revision_unreadable_winner_blocks_local_authoring",
       "name": "schedule_revision_unreadable_winner_blocks_local_authoring",
-      "vector_id": "ak.vector.calendar.schedule_revision.v1",
+      "vector": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "the current schedule revision is encrypted and the authoring client lacks a valid scope key",
       "action": "authoring client attempts to construct ak.rsvp.set",
       "semantic_outcome": "reject",
@@ -1271,7 +1271,7 @@
     {
       "case_id": "semantic_cases_schedule_revision_equal_value_writes_still_choose_one_identity",
       "name": "schedule_revision_equal_value_writes_still_choose_one_identity",
-      "vector_id": "ak.vector.calendar.schedule_revision.v1",
+      "vector": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "two accepted schedule writes on the same authoritative stream decrypt to identical canonical calendar bytes",
       "action": "compute schedule_revision_source",
       "semantic_outcome": "accept",
@@ -1280,7 +1280,7 @@
     {
       "case_id": "semantic_cases_schedule_revision_non_calendar_update_is_not_a_revision",
       "name": "schedule_revision_non_calendar_update_is_not_a_revision",
-      "vector_id": "ak.vector.calendar.schedule_revision.v1",
+      "vector": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "an ak.strand.update that only changes metadata.title",
       "action": "recompute the schedule revision winner",
       "semantic_outcome": "accept",
@@ -1289,7 +1289,7 @@
     {
       "case_id": "semantic_cases_rsvp_reducer_projection_value_must_equal_payload_entry",
       "name": "rsvp_reducer_projection_value_must_equal_payload_entry",
-      "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares state_projection set(payload.entry), and the submitted Event contains only kind plus its typed payload rather than producer-selected writes",
       "action": "mutate the reducer implementation so the projected set value differs from payload.entry",
       "semantic_outcome": "reject",
@@ -1298,7 +1298,7 @@
     {
       "case_id": "semantic_cases_rsvp_reducer_projection_missing_write_rejected",
       "name": "rsvp_reducer_projection_missing_write_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares exactly one current state write for ak.rsvp.set",
       "action": "mutate the reducer implementation so it omits the registered RSVP current state write",
       "semantic_outcome": "reject",
@@ -1307,7 +1307,7 @@
     {
       "case_id": "semantic_cases_rsvp_reducer_projection_extra_target_rejected",
       "name": "rsvp_reducer_projection_extra_target_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares exactly one RSVP current state target for ak.rsvp.set",
       "action": "mutate the reducer implementation so it also projects an unregistered current state write",
       "semantic_outcome": "reject",
@@ -1316,7 +1316,7 @@
     {
       "case_id": "semantic_cases_rsvp_effective_projection_instance_overrides_series",
       "name": "rsvp_effective_projection_instance_overrides_series",
-      "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "same responder has a series-current state winner and an instance-current state winner for the same occurrence",
       "action": "compute the effective response",
       "semantic_outcome": "accept",
@@ -1325,7 +1325,7 @@
     {
       "case_id": "semantic_cases_rsvp_effective_projection_causal_successor_dominates",
       "name": "rsvp_effective_projection_causal_successor_dominates",
-      "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "the same responder rewrites an earlier RSVP on the authoritative stream",
       "action": "reduce the typed RSVP current state in either arrival order",
       "semantic_outcome": "accept",
@@ -1334,7 +1334,7 @@
     {
       "case_id": "semantic_cases_rsvp_effective_projection_missing_key_is_not_a_status",
       "name": "rsvp_effective_projection_missing_key_is_not_a_status",
-      "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "reader lacks the scope key for an encrypted response winner",
       "action": "render the effective response",
       "semantic_outcome": "accept",
@@ -1343,7 +1343,7 @@
     {
       "case_id": "semantic_cases_rsvp_effective_projection_ciphertext_difference_is_not_conflict",
       "name": "rsvp_effective_projection_ciphertext_difference_is_not_conflict",
-      "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
+      "vector": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "two accepted RSVP writes for the same responder and target whose plaintext responses and basis are identical",
       "action": "reduce the typed RSVP current state after decryption",
       "semantic_outcome": "accept",
@@ -1352,7 +1352,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_non_attendee_with_capability_accepted",
       "name": "rsvp_admission_non_attendee_with_capability_accepted",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "actor is absent from attendees but holds ak.rsvp.set over the exact Strand",
       "action": "submit ak.rsvp.set",
       "semantic_outcome": "accept",
@@ -1361,7 +1361,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_attendee_without_capability_rejected",
       "name": "rsvp_admission_attendee_without_capability_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "actor appears in attendees but holds no capability covering the Strand",
       "action": "submit ak.rsvp.set",
       "semantic_outcome": "reject",
@@ -1370,7 +1370,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_cancelled_event_rejected",
       "name": "rsvp_admission_cancelled_event_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "calendar.status is cancelled; the authoring client can decrypt the schedule",
       "action": "authoring client attempts to construct a new ak.rsvp.set",
       "semantic_outcome": "reject",
@@ -1380,7 +1380,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_basis_not_typed_event_id_rejected",
       "name": "rsvp_admission_basis_not_typed_event_id_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and accepted same-Realm schedule revision, except entry.schedule_basis_event_ids holds one bare sha256 digest instead of an ak:event: typed id (shape admission, decidable without resolving anything).",
       "action": "submit ak.rsvp.set carrying [sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
       "input": {
@@ -1399,7 +1399,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_basis_pending_dependency",
       "name": "rsvp_admission_basis_pending_dependency",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "basis passes shape admission with one well-formed ak:event: typed id, but the referenced Event has not arrived yet",
       "action": "submit ak.rsvp.set",
       "input": {
@@ -1419,7 +1419,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_missing_target_is_not_an_oracle",
       "name": "rsvp_admission_missing_target_is_not_an_oracle",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "event_id is absent, invisible, cross-Realm, or not a calendar Strand",
       "action": "submit ak.rsvp.set",
       "semantic_outcome": "reject",
@@ -1428,7 +1428,7 @@
     {
       "case_id": "semantic_cases_attendee_roster_duplicate_actor_rejected",
       "name": "attendee_roster_duplicate_actor_rejected",
-      "vector_id": "ak.vector.calendar.attendee_roster.v1",
+      "vector": "ak.vector.calendar.attendee_roster.v1",
       "precondition": "roster lists the same actor_id twice with different roles",
       "action": "ak.strand.update",
       "semantic_outcome": "reject",
@@ -1437,7 +1437,7 @@
     {
       "case_id": "semantic_cases_attendee_roster_does_not_widen_access",
       "name": "attendee_roster_does_not_widen_access",
-      "vector_id": "ak.vector.calendar.attendee_roster.v1",
+      "vector": "ak.vector.calendar.attendee_roster.v1",
       "precondition": "an actor without Realm read access is added to attendees",
       "action": "recompute effective access",
       "semantic_outcome": "accept",
@@ -1446,7 +1446,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_rejected_after_mls_genesis",
       "name": "rsvp_privacy_plaintext_branch_rejected_after_mls_genesis",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The actor can respond to an active Calendar Strand. The Realm policy and ServiceDescribe both allow the rsvp_response plaintext data class, and the target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut.",
       "action": "Submit a schema-valid ak.rsvp.set with occurrence=null, one valid schedule basis and entry.response in plaintext.",
       "input": {
@@ -1464,7 +1464,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_encrypted_branch_rejected_before_mls_genesis",
       "name": "rsvp_privacy_encrypted_branch_rejected_before_mls_genesis",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The actor can respond to an active Calendar Strand with a valid target and single ak:event: basis, and the target Strand effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut.",
       "action": "Submit a shape-valid ak.rsvp.set carrying entry.encrypted_response.",
       "input": {
@@ -1484,7 +1484,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_encrypted_branch_accepted_after_mls_genesis",
       "name": "rsvp_privacy_encrypted_branch_accepted_after_mls_genesis",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut, and entry.encrypted_response binds an accepted epoch of that effective scope with content_type application/vnd.arkret.calendar-rsvp-response+json.",
       "action": "Submit ak.rsvp.set carrying entry.encrypted_response.",
       "input": {
@@ -1501,7 +1501,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_foreign_scope_epoch_rejected",
       "name": "rsvp_privacy_foreign_scope_epoch_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis, but entry.encrypted_response borrows an MLS epoch from a different Realm or scope.",
       "action": "Submit ak.rsvp.set carrying the foreign-scope entry.encrypted_response.",
       "input": {
@@ -1519,7 +1519,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_unknown_activation_state_defers",
       "name": "rsvp_privacy_unknown_activation_state_defers",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "Target Strand effective scope ak.mls.genesis activation state cannot yet be confirmed at the admission cut.",
       "action": "Submit ak.rsvp.set carrying either response or encrypted_response.",
       "input": {
@@ -1537,7 +1537,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_concurrent_genesis_revalidates_at_admission_cut",
       "name": "rsvp_privacy_concurrent_genesis_revalidates_at_admission_cut",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "Authoring client constructs a dual-authorized plaintext ak.rsvp.set before genesis, but a concurrent ak.mls.genesis is accepted on the target effective scope before this RSVP reaches its serialized admission cut.",
       "action": "Evaluate ak.rsvp.set at the post-genesis admission cut.",
       "input": {
@@ -1557,7 +1557,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_historical_pre_genesis_plaintext_replays_at_original_cut",
       "name": "rsvp_privacy_historical_pre_genesis_plaintext_replays_at_original_cut",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "A dual-authorized plaintext ak.rsvp.set was durably accepted when the target effective scope had no accepted ak.mls.genesis, and the scope later accepts ak.mls.genesis.",
       "action": "Replay the historical stream including the pre-genesis plaintext RSVP and subsequent ak.mls.genesis.",
       "input": {
@@ -1575,7 +1575,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_no_silent_plaintext_downgrade",
       "name": "rsvp_privacy_no_silent_plaintext_downgrade",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has an accepted ak.mls.genesis but the authoring client has no scope encryption key.",
       "action": "attempt ak.rsvp.set",
       "input": {
@@ -1590,7 +1590,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_routing_metadata_is_disclosed",
       "name": "rsvp_privacy_routing_metadata_is_disclosed",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "encrypted response branch",
       "action": "enumerate service-visible RSVP metadata",
       "semantic_outcome": "accept",
@@ -1599,7 +1599,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_basis_validity_is_projection_only",
       "name": "rsvp_admission_basis_validity_is_projection_only",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "basis passes shape and target admission with a single valid ak:event: typed id on the same Calendar Strand, while decryption later shows the referenced update did not touch the calendar subtree",
       "action": "Compare admission of the same RSVP with the same public inputs, including response branch, accepted scope activation and authorization, with and without access to the schedule plaintext.",
       "input": {
@@ -1619,7 +1619,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_basis_multiple_refs_rejected",
       "name": "rsvp_admission_basis_multiple_refs_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revisions, except entry.schedule_basis_event_ids holds two distinct well-formed ak:event: typed ids in ascending lexical order.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB]",
       "input": {
@@ -1641,7 +1641,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_basis_multiple_refs_descending_also_rejected",
       "name": "rsvp_admission_basis_multiple_refs_descending_also_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and the same two visible accepted same-Realm schedule revisions in descending lexical order.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
       "input": {
@@ -1663,7 +1663,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_single_typed_basis_ref_accepted",
       "name": "rsvp_admission_single_typed_basis_ref_accepted",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revision, with entry.schedule_basis_event_ids carrying exactly that single valid ak:event: typed id.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
       "input": {
@@ -1682,7 +1682,7 @@
     {
       "case_id": "semantic_cases_rsvp_admission_invalid_timed_gregorian_date_rejected",
       "name": "rsvp_admission_invalid_timed_gregorian_date_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_admission.v1",
+      "vector": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "payload.occurrence is 2026-02-30T09:00:00[America/Los_Angeles], which matches the timed digit pattern but contains a nonexistent Gregorian date",
       "action": "submit ak.rsvp.set",
       "semantic_outcome": "reject",
@@ -1692,7 +1692,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_requires_dual_authorization",
       "name": "rsvp_privacy_plaintext_branch_requires_dual_authorization",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
       "input": {
@@ -1709,7 +1709,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_realm_only_rejected",
       "name": "rsvp_privacy_plaintext_branch_realm_only_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis; Realm policy declares rsvp_response but the receiving service does not.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
       "input": {
@@ -1727,7 +1727,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_service_only_rejected",
       "name": "rsvp_privacy_plaintext_branch_service_only_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis; the service declares rsvp_response but the Realm policy enum does not grant it.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
       "input": {
@@ -1745,7 +1745,7 @@
     {
       "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_undeclared_rejected",
       "name": "rsvp_privacy_plaintext_branch_undeclared_rejected",
-      "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
+      "vector": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis and neither side declares rsvp_response.",
       "action": "submit ak.rsvp.set carrying entry.response in plaintext",
       "input": {

@@ -551,7 +551,7 @@
     "signature_omitted_object": {
       "proof_kind": "did_webvh_inception_update_key",
       "purpose": "account_binding_and_pcr_genesis",
-      "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
+      "account_subject": "sha256:d5bd32eebb4741a611e3b7f16b366baaeb71166278df2539883ff27dba300c2a",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
       "did": "did:webvh:z6mkfixture:alice.example",
       "registration_anchor_digest": "sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea",
@@ -566,7 +566,7 @@
         "ak.device.authorize",
         "ak.policy.set"
       ],
-      "identity_creation_lease_id": "genesis-lease-fence-0001",
+      "identity_creation_lease_handle": "genesis-lease-fence-0001",
       "lease_fence": 1,
       "dpop_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
       "audience_id": "ak:did_core:webvh:z6mkfixturestationexample",
@@ -575,8 +575,8 @@
       "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
       "signature_algorithm": "Ed25519"
     },
-    "canonical_json": "{\"account_subject\":\"sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467\",\"audience_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"control_key_digest\":\"sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028\",\"did\":\"did:webvh:z6mkfixture:alice.example\",\"did_version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\",\"dpop_jkt\":\"RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI\",\"founding_authorize_payload_digest\":\"sha256:4251f0b9c5205af6c2b00acc76fedb8ba99f66e0bade622ded018682bc6f05da\",\"genesis_unit_kinds\":[\"ak.realm.create\",\"ak.device.authorize\",\"ak.policy.set\"],\"identity_creation_lease_id\":\"genesis-lease-fence-0001\",\"initial_session_request_digest\":\"sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24\",\"lease_fence\":1,\"origin\":\"https://account.example\",\"pcr_realm_id\":\"ak:realm:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS\",\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"proof_kind\":\"did_webvh_inception_update_key\",\"purpose\":\"account_binding_and_pcr_genesis\",\"realm_create_payload_digest\":\"sha256:51f8f4e936bbb5bda15a1d7ba04947f9caa46dcc5803e977c840b01ecd4fa4ca\",\"registration_anchor_digest\":\"sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea\",\"signature_algorithm\":\"Ed25519\",\"trust_domain\":\"ak:trust_domain:fixture.example\",\"verification_key_multibase\":\"z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
-    "canonical_json_sha256": "sha256:e8e705f2185e22fccee9a15fcca04c058b58d427b85eaa4a9a9a3f6b76a2271c",
+    "canonical_json": "{\"account_subject\":\"sha256:d5bd32eebb4741a611e3b7f16b366baaeb71166278df2539883ff27dba300c2a\",\"audience_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"control_key_digest\":\"sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028\",\"did\":\"did:webvh:z6mkfixture:alice.example\",\"did_version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\",\"dpop_jkt\":\"RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI\",\"founding_authorize_payload_digest\":\"sha256:4251f0b9c5205af6c2b00acc76fedb8ba99f66e0bade622ded018682bc6f05da\",\"genesis_unit_kinds\":[\"ak.realm.create\",\"ak.device.authorize\",\"ak.policy.set\"],\"identity_creation_lease_handle\":\"genesis-lease-fence-0001\",\"initial_session_request_digest\":\"sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24\",\"lease_fence\":1,\"origin\":\"https://account.example\",\"pcr_realm_id\":\"ak:realm:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS\",\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"proof_kind\":\"did_webvh_inception_update_key\",\"purpose\":\"account_binding_and_pcr_genesis\",\"realm_create_payload_digest\":\"sha256:51f8f4e936bbb5bda15a1d7ba04947f9caa46dcc5803e977c840b01ecd4fa4ca\",\"registration_anchor_digest\":\"sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea\",\"signature_algorithm\":\"Ed25519\",\"trust_domain\":\"ak:trust_domain:fixture.example\",\"verification_key_multibase\":\"z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+    "canonical_json_sha256": "sha256:926fa7878a02360c1036ecc4db28caef777b1b87708ab72b565f72f26dedf85e",
     "forbidden_fields": [
       "audience",
       "challenge",
@@ -592,11 +592,11 @@
     ],
     "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_creation_control_proof",
     "signing_input": "UTF-8(\"ak.identity_creation_control_proof.v1\" || 0x0A) || JCS(signature_omitted_object)",
-    "signature": "NtNrQUwswzeCnzChTLgOHKUOqBNlIO7pcxZq1Mg48nbgMCLxyEqZHwRCD7i5JV3Jn0lPf_enSxpaAJQ-CGhjCA",
+    "signature": "2FZXCzzZ9q1ZVNPrxRerUf-dBsXHFUhXhgXkcQW9yl-x3DUDx-xn3lDYlYptGm3IuqaeEFB0TuOAnGfZymdwDw",
     "signed_object": {
       "proof_kind": "did_webvh_inception_update_key",
       "purpose": "account_binding_and_pcr_genesis",
-      "account_subject": "sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467",
+      "account_subject": "sha256:d5bd32eebb4741a611e3b7f16b366baaeb71166278df2539883ff27dba300c2a",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
       "did": "did:webvh:z6mkfixture:alice.example",
       "registration_anchor_digest": "sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea",
@@ -611,7 +611,7 @@
         "ak.device.authorize",
         "ak.policy.set"
       ],
-      "identity_creation_lease_id": "genesis-lease-fence-0001",
+      "identity_creation_lease_handle": "genesis-lease-fence-0001",
       "lease_fence": 1,
       "dpop_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
       "audience_id": "ak:did_core:webvh:z6mkfixturestationexample",
@@ -619,10 +619,10 @@
       "trust_domain": "ak:trust_domain:fixture.example",
       "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
       "signature_algorithm": "Ed25519",
-      "signature": "NtNrQUwswzeCnzChTLgOHKUOqBNlIO7pcxZq1Mg48nbgMCLxyEqZHwRCD7i5JV3Jn0lPf_enSxpaAJQ-CGhjCA"
+      "signature": "2FZXCzzZ9q1ZVNPrxRerUf-dBsXHFUhXhgXkcQW9yl-x3DUDx-xn3lDYlYptGm3IuqaeEFB0TuOAnGfZymdwDw"
     },
     "account_subject_preimage": {
-      "domain": "ak.account-subject.v1",
+      "domain": "ak.account.subject.v1",
       "canonical_json": "{\"authentication_row_key\":\"01J9A0000000000000000ALICE\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureaccountexample\"}",
       "value": {
         "authentication_row_key": "01J9A0000000000000000ALICE",
@@ -669,7 +669,7 @@
     }
   },
   "provisional_identity_abandonment": {
-    "vector_id": "ak.vector.identity.provisional_identity_abandonment.v1",
+    "vector": "ak.vector.identity.provisional_identity_abandonment.v1",
     "credential": "account_handoff_grant",
     "credential_rationale": "The PCR was never accepted, so the holder has no principal and no principal-bound ak.session.grant can exist.",
     "confirm_operation": "ak.gate.account.identity_creation.command.abandon.v1",
@@ -677,7 +677,7 @@
       "request_id": "abandonment-request-000001",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
       "did_version_id": "1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut",
-      "identity_creation_lease_id": "genesis-lease-fence-0001",
+      "identity_creation_lease_handle": "genesis-lease-fence-0001",
       "lease_fence": 1
     },
     "atomic_writes": [
@@ -752,7 +752,7 @@
     ]
   },
   "founding_device_key_digest_kat": {
-    "vector_id": "ak.vector.identity.pcr_genesis.v1",
+    "vector": "ak.vector.identity.pcr_genesis.v1",
     "rule": "SHA-256(UTF-8(canonical multikey)); fixed at SHA-256 independently of every domain-selectable Blob or KDF digest suite",
     "device_key_digest": {
       "expected": "sha256:7826c7b7b276671e4e5c5c3bc07f7baf97b4f3bd6c46f89a389c9abb391aef96",
@@ -772,7 +772,7 @@
     "carrier_rule": "the descriptor carries the keys and MUST NOT carry either digest; both digests are derived locally from the original keys"
   },
   "principal_registration_anchor_evidence": {
-    "vector_id": "ak.vector.identity.pcr_genesis.v1",
+    "vector": "ak.vector.identity.pcr_genesis.v1",
     "schema_ref": "schemas/principal-registration-anchor.schema.json",
     "anchor": {
       "anchor_kind": "webvh_registration",

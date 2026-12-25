@@ -67,7 +67,7 @@ def main() -> int:
         "backup_kind": "secret_storage",
         "secret_entries": [{
             "item_kind": "private_account_state",
-            "secret_id": "account.state",
+            "secret_key": "account.state",
             "secret_base64url": "c2VjcmV0LW9uZQ",
             "secret_generation": 3,
         }],
@@ -129,7 +129,7 @@ def main() -> int:
     case = {
         "case_id": "passphrase_kdf_kat",
         "name": "passphrase_kdf_kat",
-        "vector_id": VECTOR_ID,
+        "vector": VECTOR_ID,
         "kind": "passphrase_kdf_crypto",
         "passphrase_utf8": passphrase,
         "binding": binding,
@@ -146,13 +146,13 @@ def main() -> int:
         ],
     }
     if args.check:
-        actual = [row for row in fixture["cases"] if row.get("vector_id") == VECTOR_ID]
+        actual = [row for row in fixture["cases"] if row.get("vector") == VECTOR_ID]
         if actual != [case]:
             print("passphrase key-backup KAT drift; regenerate with tools/generators/generate_key_backup_passphrase_kat.py")
             return 1
         print("passphrase key-backup KAT: independent KDF, keys, nonce, plaintext and ciphertext exact")
         return 0
-    fixture["cases"] = [row for row in fixture["cases"] if row.get("vector_id") != VECTOR_ID]
+    fixture["cases"] = [row for row in fixture["cases"] if row.get("vector") != VECTOR_ID]
     fixture["cases"].append(case)
     fixture["generated_by"] = "generate_key_backup_passphrase_kat"
     FIXTURE.write_text(json.dumps(fixture, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

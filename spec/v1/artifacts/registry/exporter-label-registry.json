@@ -2,7 +2,7 @@
   "description": "Canonical registry of all normative MLS-Exporter and MLS ExpandWithLabel domain-separation labels in Arkret v1. Each label is a wire-breaking security parameter: implementations MUST use the exact label string, primitive, and Context field shape, and MUST NOT migrate or reuse keys across distinct labels without a new profile. MLS-Exporter entries MUST NOT derive with an empty Context; an ExpandWithLabel entry follows its registered context_encoding, including an explicitly registered empty context. Domain separation is defined by exact label inequality; forbid_reuse_with is a non-exhaustive human/tooling hint and MUST NOT be interpreted as an allow-list or require symmetric closure. Per-entry defined_in points to the normative source. See zh/crypto-media/media-service-binding.md §8.",
   "labels": [
     {
-      "label": "ak.reaction-routing-root-v1",
+      "label": "ak.reaction_routing.root.v1",
       "primitive": "MLS-Exporter",
       "purpose": "Non-deliverable standard-MLS reaction routing root",
       "defined_in": "zh/crypto-media/encryption-and-audit.md §2.8",
@@ -16,13 +16,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_exporter_context_invalid",
       "forbid_reuse_with": [
-        "ak.signal-root-v1"
+        "ak.signal.root.v1"
       ]
     },
     {
-      "label": "ak.reaction-routing-v1",
+      "label": "ak.reaction_routing.key.v1",
       "primitive": "ExpandWithLabel",
-      "parent_secret": "ak.reaction-routing-root-v1",
+      "parent_secret": "ak.reaction_routing.root.v1",
       "purpose": "One-hour actor- and target-bound reaction routing HMAC key",
       "defined_in": "zh/crypto-media/encryption-and-audit.md §2.8",
       "context_fields": [
@@ -38,11 +38,11 @@
       "empty_context_forbidden": true,
       "empty_context_error": "reaction_routing_context_invalid",
       "forbid_reuse_with": [
-        "ak.signal-v1"
+        "ak.signal.key.v1"
       ]
     },
     {
-      "label": "ak.signal-root-v1",
+      "label": "ak.signal.root.v1",
       "primitive": "MLS-Exporter",
       "purpose": "Non-deliverable standard-MLS Signal root",
       "defined_in": "zh/sync/signal.md §1",
@@ -56,13 +56,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_exporter_context_invalid",
       "forbid_reuse_with": [
-        "ak.reaction-routing-root-v1"
+        "ak.reaction_routing.root.v1"
       ]
     },
     {
-      "label": "ak.signal-v1",
+      "label": "ak.signal.key.v1",
       "primitive": "ExpandWithLabel",
-      "parent_secret": "ak.signal-root-v1",
+      "parent_secret": "ak.signal.root.v1",
       "purpose": "Per-verified-endpoint-instance Signal AEAD key",
       "defined_in": "zh/sync/signal.md §1",
       "context_fields": [
@@ -79,11 +79,11 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_sender_domain_invalid",
       "forbid_reuse_with": [
-        "ak.reaction-routing-v1"
+        "ak.reaction_routing.key.v1"
       ]
     },
     {
-      "label": "ak.rtc-frame-key-v1",
+      "label": "ak.rtc.frame_key.v1",
       "primitive": "MLS-Exporter",
       "purpose": "SFrame per-sender media frame key (E2EE media frames)",
       "defined_in": "zh/crypto-media/media-service-binding.md §8.1",
@@ -94,7 +94,7 @@
         "epoch_id",
         "endpoint"
       ],
-      "context_encoding": "RFC 8785 JCS of the selected closed oneOf sender context in the winning Call MLS epoch (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`), with `epoch_id` encoded as `uint64_decimal`. Direct SFrame without a focus uses the six-field `direct` branch (`frame_key_kind`, `scope_ref`, `call_id`, `epoch_id`, `actor_id`, `endpoint`); SFU, MCU, or a committed focus uses the seven-field `focus` branch (`frame_key_kind`, `scope_ref`, `call_id`, `focus_id`, `epoch_id`, `participant_id`, `endpoint`). The shared `context_fields` list alone is not a complete exportable object, branch switching within one epoch is forbidden, and empty Context is forbidden.",
+      "context_encoding": "RFC 8785 JCS of the selected closed oneOf sender context in the winning Call MLS epoch (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`), with `epoch_id` encoded as `uint64_decimal`. Direct SFrame without a focus uses the six-field `direct` branch (`frame_key_kind`, `scope_ref`, `call_id`, `epoch_id`, `actor_id`, `endpoint`); SFU, MCU, or a committed focus uses the seven-field `focus` branch (`frame_key_kind`, `scope_ref`, `call_id`, `focus_handle`, `epoch_id`, `participant_id`, `endpoint`). The shared `context_fields` list alone is not a complete exportable object, branch switching within one epoch is forbidden, and empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.webrtc_media.v1",
@@ -104,13 +104,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-recording-key-v1",
-        "ak.rtc-transcript-key-v1"
+        "ak.rtc.recording_key.v1",
+        "ak.rtc.transcript_key.v1"
       ],
       "context_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context"
     },
     {
-      "label": "ak.rtc-recording-key-v1",
+      "label": "ak.rtc.recording_key.v1",
       "primitive": "MLS-Exporter",
       "purpose": "Encryption key for a single recording segment produced by the original participating endpoint or assigned media service",
       "defined_in": "zh/crypto-media/call-state.md §5 and zh/crypto-media/media-service-binding.md §8.1",
@@ -120,7 +120,7 @@
         "recording_id",
         "recording_start_event_id"
       ],
-      "context_encoding": "RFC 8785 JCS of the complete selected context. The shared fields are extended with focus_id and media_service_id for service production, or epoch_id, producer_actor_id and producer_endpoint for participant production. Empty Context is forbidden.",
+      "context_encoding": "RFC 8785 JCS of the complete selected context. The shared fields are extended with focus_handle and media_service_id for service production, or epoch_id, producer_actor_id and producer_endpoint for participant production. Empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.webrtc_media.v1",
@@ -130,13 +130,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-frame-key-v1",
-        "ak.rtc-transcript-key-v1"
+        "ak.rtc.frame_key.v1",
+        "ak.rtc.transcript_key.v1"
       ],
       "context_schema_ref": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context"
     },
     {
-      "label": "ak.rtc-transcript-key-v1",
+      "label": "ak.rtc.transcript_key.v1",
       "primitive": "MLS-Exporter",
       "purpose": "Encryption key for a single transcript segment produced by the original participating endpoint or assigned media service",
       "defined_in": "zh/crypto-media/call-state.md §5.1",
@@ -146,7 +146,7 @@
         "recording_id",
         "transcript_start_event_id"
       ],
-      "context_encoding": "RFC 8785 JCS of the complete selected context. The shared fields are extended with focus_id and media_service_id for service production, or epoch_id, producer_actor_id and producer_endpoint for participant production. Empty Context is forbidden.",
+      "context_encoding": "RFC 8785 JCS of the complete selected context. The shared fields are extended with focus_handle and media_service_id for service production, or epoch_id, producer_actor_id and producer_endpoint for participant production. Empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.webrtc_media.v1",
@@ -156,13 +156,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-frame-key-v1",
-        "ak.rtc-recording-key-v1"
+        "ak.rtc.frame_key.v1",
+        "ak.rtc.recording_key.v1"
       ],
       "context_schema_ref": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/context"
     },
     {
-      "label": "ak.blob-content-key-v1",
+      "label": "ak.blob.content_key.v1",
       "primitive": "ExpandWithLabel",
       "purpose": "Independently salted, endpoint-bound recoverable encrypted attachment key",
       "defined_in": "zh/crypto-media/media-and-blob.md §3.0",
@@ -184,14 +184,14 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_exporter_context_invalid",
       "forbid_reuse_with": [
-        "ak.reaction-routing-root-v1",
-        "ak.signal-root-v1",
-        "ak.rtc-frame-key-v1"
+        "ak.reaction_routing.root.v1",
+        "ak.signal.root.v1",
+        "ak.rtc.frame_key.v1"
       ],
-      "parent_secret": "ak.epoch-content-root-v1"
+      "parent_secret": "ak.content.epoch_root.v1"
     },
     {
-      "label": "ak.epoch-content-root-v1",
+      "label": "ak.content.epoch_root.v1",
       "primitive": "MLS-Exporter",
       "purpose": "Recoverable application content only; never live MLS, Signal or RTC state",
       "defined_in": "zh/crypto-media/content-history.md",
@@ -211,12 +211,12 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_exporter_context_invalid",
       "forbid_reuse_with": [
-        "ak.signal-root-v1",
-        "ak.reaction-routing-root-v1"
+        "ak.signal.root.v1",
+        "ak.reaction_routing.root.v1"
       ]
     },
     {
-      "label": "ak.content-v1",
+      "label": "ak.content.key.v1",
       "primitive": "ExpandWithLabel",
       "purpose": "Recoverable application content only; never live MLS, Signal or RTC state",
       "defined_in": "zh/crypto-media/content-history.md",
@@ -235,10 +235,10 @@
       "empty_context_forbidden": true,
       "empty_context_error": "mls_exporter_context_invalid",
       "forbid_reuse_with": [
-        "ak.signal-root-v1",
-        "ak.reaction-routing-root-v1"
+        "ak.signal.root.v1",
+        "ak.reaction_routing.root.v1"
       ],
-      "parent_secret": "ak.epoch-content-root-v1"
+      "parent_secret": "ak.content.epoch_root.v1"
     }
   ]
 }

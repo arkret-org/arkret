@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.authority_commit.v1"
   },
-  "vector_id": "ak.vector.authority_commit.independent_streams.v1",
+  "vector": "ak.vector.authority_commit.independent_streams.v1",
   "independent_streams": [
     {
       "stream_ref": {
@@ -92,7 +92,7 @@
     "missing_welcome_writes_nothing": true
   },
   "cross_stream_saga": {
-    "vector_id": "ak.vector.authority_commit.cross_stream_saga.v1",
+    "vector": "ak.vector.authority_commit.cross_stream_saga.v1",
     "streams_share_governance_station": true,
     "streams_share_serializable_store": true,
     "protocol_atomicity_scope": "one_authority_stream",
@@ -161,7 +161,7 @@
     {
       "case_id": "predecessor_from_another_stream_is_rejected",
       "name": "predecessor_from_another_stream_is_rejected",
-      "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
+      "vector": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -183,7 +183,7 @@
     {
       "case_id": "broken_predecessor_within_the_same_stream_is_rejected",
       "name": "broken_predecessor_within_the_same_stream_is_rejected",
-      "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
+      "vector": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -205,7 +205,7 @@
     {
       "case_id": "position_gap_is_rejected",
       "name": "position_gap_is_rejected",
-      "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
+      "vector": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
@@ -227,7 +227,7 @@
     {
       "case_id": "nonzero_position_with_null_predecessor_is_rejected",
       "name": "nonzero_position_with_null_predecessor_is_rejected",
-      "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
+      "vector": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
@@ -249,7 +249,7 @@
   ],
   "equivocation_freeze": {
     "name": "two_valid_commits_on_one_coordinate_freeze_the_stream",
-    "vector_id": "ak.vector.authority_commit.equivocation_freeze.v1",
+    "vector": "ak.vector.authority_commit.equivocation_freeze.v1",
     "coordinate": {
       "stream_ref": {
         "kind": "realm",
@@ -281,7 +281,7 @@
   },
   "post_handoff_write_rejected": {
     "name": "old_station_write_after_planned_handoff_is_rejected",
-    "vector_id": "ak.vector.authority_commit.post_handoff_write_rejected.v1",
+    "vector": "ak.vector.authority_commit.post_handoff_write_rejected.v1",
     "handoff": {
       "from_generation": "1",
       "to_generation": "2",
@@ -313,7 +313,7 @@
     {
       "case_id": "ordinary_event_without_a_covering_commit_has_no_shared_effect",
       "name": "ordinary_event_without_a_covering_commit_has_no_shared_effect",
-      "vector_id": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
+      "vector": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
       "covers_decision_points": [
         "AK-SDK-004/ordinary_event_has_no_shared_effect_before_its_commit",
         "AK-SDK-011/an_ordinary_event_is_not_admitted_from_a_local_projection_either"
@@ -353,7 +353,7 @@
     {
       "case_id": "ordinary_event_becomes_committed_under_its_own_commit",
       "name": "ordinary_event_becomes_committed_under_its_own_commit",
-      "vector_id": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
+      "vector": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
       "covers_decision_points": [
         "AK-SDK-004/ordinary_event_has_no_shared_effect_before_its_commit"
       ],
@@ -401,7 +401,7 @@
     {
       "case_id": "state_changing_event_waits_without_a_covering_commit",
       "name": "state_changing_event_waits_without_a_covering_commit",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/state_change_waits_locally_until_a_covering_commit",
         "AK-SDK-011/the_client_waits_or_fails_closed_rather_than_deciding_locally"
@@ -446,7 +446,7 @@
     {
       "case_id": "state_changing_event_commits_under_a_valid_commit",
       "name": "state_changing_event_commits_under_a_valid_commit",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/state_change_waits_locally_until_a_covering_commit"
       ],
@@ -500,7 +500,7 @@
     {
       "case_id": "a_commit_for_another_event_does_not_admit_this_one",
       "name": "a_commit_for_another_event_does_not_admit_this_one",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/state_change_waits_locally_until_a_covering_commit"
       ],
@@ -554,7 +554,7 @@
     {
       "case_id": "a_commit_on_another_stream_does_not_admit_this_one",
       "name": "a_commit_on_another_stream_does_not_admit_this_one",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/state_change_waits_locally_until_a_covering_commit"
       ],
@@ -608,7 +608,7 @@
     {
       "case_id": "expected_revision_is_required_only_where_the_kind_defines_cas",
       "name": "expected_revision_is_required_only_where_the_kind_defines_cas",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/expected_revision_is_scoped_to_kinds_that_define_cas"
       ],
@@ -657,7 +657,7 @@
     {
       "case_id": "a_top_level_expected_revision_is_still_a_schema_violation",
       "name": "a_top_level_expected_revision_is_still_a_schema_violation",
-      "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
+      "vector": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
         "AK-SDK-004/expected_revision_is_scoped_to_kinds_that_define_cas"
       ],
@@ -693,7 +693,7 @@
     {
       "case_id": "same_batch_uncommitted_projection_is_not_an_authorization_basis",
       "name": "same_batch_uncommitted_projection_is_not_an_authorization_basis",
-      "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
+      "vector": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
         "AK-SDK-004/same_batch_projection_is_not_an_authorization_basis",
         "AK-SDK-011/an_earlier_events_projection_is_not_the_later_events_authority"
@@ -744,7 +744,7 @@
     {
       "case_id": "the_same_dependent_request_is_admitted_after_the_predecessor_commits",
       "name": "the_same_dependent_request_is_admitted_after_the_predecessor_commits",
-      "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
+      "vector": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
         "AK-SDK-004/same_batch_projection_is_not_an_authorization_basis"
       ],
@@ -800,7 +800,7 @@
     {
       "case_id": "a_registered_staged_founding_unit_is_admitted_atomically",
       "name": "a_registered_staged_founding_unit_is_admitted_atomically",
-      "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
+      "vector": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
         "AK-SDK-004/a_registered_staged_founding_unit_is_still_admitted"
       ],
@@ -862,7 +862,7 @@
     {
       "case_id": "a_founding_unit_with_slot_or_actor_drift_is_rejected_atomically",
       "name": "a_founding_unit_with_slot_or_actor_drift_is_rejected_atomically",
-      "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
+      "vector": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
         "AK-SDK-004/a_registered_staged_founding_unit_is_still_admitted"
       ],
@@ -910,7 +910,7 @@
     {
       "case_id": "an_unresolvable_causal_predecessor_fails_closed",
       "name": "an_unresolvable_causal_predecessor_fails_closed",
-      "vector_id": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
+      "vector": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
       "covers_decision_points": [
         "AK-SDK-004/causal_predecessor_unavailable_fails_closed"
       ],
@@ -956,7 +956,7 @@
     {
       "case_id": "the_dependant_is_admitted_once_its_causal_predecessor_commits",
       "name": "the_dependant_is_admitted_once_its_causal_predecessor_commits",
-      "vector_id": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
+      "vector": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
       "covers_decision_points": [
         "AK-SDK-004/causal_predecessor_unavailable_fails_closed"
       ],
@@ -1012,7 +1012,7 @@
     {
       "case_id": "authorization_revoked_during_the_wait_still_rejects",
       "name": "authorization_revoked_during_the_wait_still_rejects",
-      "vector_id": "ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1",
+      "vector": "ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1",
       "covers_decision_points": [
         "AK-SDK-004/revoked_authorization_fails_closed",
         "AK-SDK-008/authorization_revoked_during_the_wait_still_rejects"
@@ -1065,7 +1065,7 @@
     {
       "case_id": "an_invalid_commit_signature_leaves_dependent_state_unchanged",
       "name": "an_invalid_commit_signature_leaves_dependent_state_unchanged",
-      "vector_id": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
+      "vector": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
       "covers_decision_points": [
         "AK-SDK-004/invalid_proof_fails_closed"
       ],
@@ -1120,7 +1120,7 @@
     {
       "case_id": "a_commit_bound_to_the_wrong_governance_generation_is_rejected",
       "name": "a_commit_bound_to_the_wrong_governance_generation_is_rejected",
-      "vector_id": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
+      "vector": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
       "covers_decision_points": [
         "AK-SDK-004/invalid_proof_fails_closed"
       ],
@@ -1174,7 +1174,7 @@
     {
       "case_id": "an_exact_retry_preserves_the_authorization_ref_and_the_cas",
       "name": "an_exact_retry_preserves_the_authorization_ref_and_the_cas",
-      "vector_id": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
+      "vector": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
       "covers_decision_points": [
         "AK-SDK-008/exact_retry_preserves_the_authorization_ref_and_the_cas",
         "AK-SDK-008/expected_revision_and_commit_requirements_survive_retry"
@@ -1229,7 +1229,7 @@
     {
       "case_id": "a_stale_cas_retry_still_rejects_and_writes_nothing",
       "name": "a_stale_cas_retry_still_rejects_and_writes_nothing",
-      "vector_id": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
+      "vector": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
       "covers_decision_points": [
         "AK-SDK-008/exact_retry_preserves_the_authorization_ref_and_the_cas"
       ],

@@ -27,7 +27,7 @@ def observe(case, given):
                     or case["event_kinds"] != ["ak.realm.ghost.create", "ak.message.create"]
                     or case["mls_epoch_advanced"]):
                 raise ValueError("invalid creation binding")
-            ref = {"protocol": external["protocol"], "instance_id": external["instance_id"],
+            ref = {"protocol": external["protocol"], "external_instance_id": external["external_instance_id"],
                    "external_id": external["external_user_id"]}
             if any(query[key] != value for key, value in ref.items()):
                 raise ValueError("lookup tuple mismatch")
@@ -51,7 +51,7 @@ def observe(case, given):
                 "historical_attribution_preserved": len(set(case["history"])) == 2}
     if "mapping_key" in case:
         same = case["replacement"]["same_external_user"] and case["mapping_key"] == [
-            "realm_id", "protocol", "instance_id", "external_user_id"]
+            "realm_id", "protocol", "external_instance_id", "external_user_id"]
         return {"ghost_id_preserved": same, "ban_status_inherited": same and case["previous"]["ghost_status"] == "paused",
                 "old_gateway_authority_inherited": case["previous"]["applet"] == case["replacement"]["applet"]}
     if "current_status" in case:

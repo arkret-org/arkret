@@ -32,7 +32,7 @@
       "hpke_info": "RFC8785_JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_id,history_cut,expires_at,selector})",
       "hpke_aad": "RFC8785_JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_id,history_cut,expires_at,selector})",
       "info_equals_aad": true,
-      "vector_id": "ak.vector.crypto.content_history.v1",
+      "vector": "ak.vector.crypto.content_history.v1",
       "encoding": "canonical base64url(enc[32] || ciphertext || tag[16]); decoded length 64 or 80"
     },
     {
@@ -48,7 +48,7 @@
       "hpke_info": "RFC8785_JCS(file_transfer_key_aad) per file-transfer.md section 4 (exact sender branch, no sent_at)",
       "hpke_aad": "RFC8785_JCS(file_transfer_key_aad) per file-transfer.md section 4 (exact sender branch, no sent_at)",
       "info_equals_aad": true,
-      "vector_id": "ak.vector.hpke.x25519_chacha20poly1305_base.v1"
+      "vector": "ak.vector.hpke.x25519_chacha20poly1305_base.v1"
     },
     {
       "surface_id": "key_backup_recovery_public_key",
@@ -64,7 +64,7 @@
       "hpke_info": "RFC8785_JCS({backup_id,series_id,series_sequence,actor_id,backup_kind,backup_version,created_at})",
       "hpke_aad": "RFC8785_JCS(base) per key-management.md section 7.2 including capture_segment iff call_capture_segment_key",
       "info_equals_aad": false,
-      "vector_id": "ak.vector.crypto.content_history.v1",
+      "vector": "ak.vector.crypto.content_history.v1",
       "recipient_kind": "recovery_public_key",
       "authorization": "Intersect with the selected accepted recovery method backup_hpke.hpke_suites, including for omitted selector."
     }

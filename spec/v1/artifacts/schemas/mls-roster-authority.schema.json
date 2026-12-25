@@ -5,8 +5,7 @@
   "description": "Station-signed historical Add authority and complete member-authorized roster read. Leaf indices and MLS secrets are never carried.",
   "$defs": {
     "signature_key": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$"
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
     },
     "mls_member_group_state_material_read_request_body": {
       "type": "object",
@@ -144,7 +143,7 @@
           "x-arkret-member-role": "binary_encoding"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -620,7 +619,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -686,7 +685,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",

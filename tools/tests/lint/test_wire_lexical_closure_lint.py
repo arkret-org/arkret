@@ -233,14 +233,14 @@ class NamespaceDisjointnessAnalyzerTest(unittest.TestCase):
 class NamespaceDisjointnessGateTest(MutationHarness):
     def test_reopening_the_colon_class_on_an_opaque_correlation_fails(self) -> None:
         def mutate(document):
-            document["$defs"]["registration_id"]["pattern"] = "^[A-Za-z0-9._:-]{1,128}$"
+            document["$defs"]["push_registration_handle"]["pattern"] = "^[A-Za-z0-9._:-]{1,128}$"
 
         errors = self.errors_with(PUSH_SCHEMA, mutate)
         self.assertAnyContains(errors, "typed-ID namespace")
 
     def test_an_explicitly_typed_prefix_on_a_non_typed_field_fails(self) -> None:
         def mutate(document):
-            document["$defs"]["registration_id"]["pattern"] = "^ak:pushreg:[A-Za-z0-9]{1,64}$"
+            document["$defs"]["push_registration_handle"]["pattern"] = "^ak:pushreg:[A-Za-z0-9]{1,64}$"
 
         errors = self.errors_with(PUSH_SCHEMA, mutate)
         # `pushreg` is not a registered kind, so the type system cannot derive a

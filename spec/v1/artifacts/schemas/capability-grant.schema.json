@@ -168,7 +168,7 @@
               "$ref": "./grant-constraint.schema.json#/properties/required_claims"
             }
           },
-          "additionalProperties": true
+          "additionalProperties": false
         }
       ]
     },

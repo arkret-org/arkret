@@ -114,7 +114,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                 continue
             role = case.get("signer_role", "endpoint")
             _, signing_key = key_for_role(document, role)
-            if group == "cases" and case.get("operation_id") == "ak.self.keys.keypackages.command.upload.v1":
+            if group == "cases" and case.get("operation") == "ak.self.keys.keypackages.command.upload.v1":
                 for entry in case["unsigned_request"].get("keypackages", []):
                     raw = b64u_decode(entry["keypackage"])
                     expected_ref = "sha256:" + hashlib.sha256(raw).hexdigest()
@@ -122,7 +122,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                         raise ValueError(
                             f"{case.get('name')}: keypackage_ref {entry.get('keypackage_ref')} != {expected_ref}"
                         )
-            if case.get("operation_id", "").endswith((".upload.v1", ".revoke.v1")):
+            if case.get("operation", "").endswith((".upload.v1", ".revoke.v1")):
                 continue
             # Intentionally invalid cases still need current canonical bytes and
             # signing input after a field rename. Preserve only their broken

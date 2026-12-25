@@ -68,7 +68,7 @@ updated: 2026-11-15
 
 > **`registration_epoch`（registration epoch hash）**：对该 registration 的 canonical security transcript（不含 `proof` 与 `registration_epoch` 自身）取的稳定 epoch hash，唯一标识本次 registration 的安全版本。它用于 [`applet-integration.md` §11](./applet-integration.md) 的 delegated-agent grant 绑定：grant constraint MUST 绑定 `registration_epoch`。transcript MUST 通过 [`ak.schema.applet_registration_epoch_transcript.v1`](../../artifacts/schemas/applet-registration-epoch-transcript.schema.json) 校验，并按下方 §1.0.1 的唯一算法计算。registration 首次接受、renew / key 变更或 binding invalidation 时，verifier MUST 展开 transcript evidence，按 method-specific version evidence 读取 service DID Document，并确认 DID Document digest、accepted signing key set 与 epoch 捕获值一致。Applet service 必须能为所有 creation / Event 提供可历史复验的 `AuthenticatedSignerResolutionEvidence::Service`，因此 v1 registration epoch 只接受 `did:webvh` 与 `did:key`；无历史版本证明的 `did:web` 必须 fail closed，不能以 current snapshot、HTTP 来源签名或 registration epoch hash替代。普通 grant 存储、匹配与 reducer replay 只绑定已接受的该 epoch，不得逐次 re-fetch。该字段 required。
 
-**包摘要与原签的计算顺序（normative）**。先冻结发布者分配的 `package_id` 和包原文，应排序的集合先完成排序。仅删除顶层 `proof`、`package_digest`、`registration_epoch` 三项，计算 `package_digest = "sha256:" + lowercase_hex(SHA-256(JCS(剩余包)))`。再由派生注册和已核实的服务材料计算下节的 `registration_epoch`。最后对仅删除 `proof` 的完整包（已含两个摘要）计算签名输入中的 `payload_digest`。三者不得互代，接收方按相同顺序逐项重算和核对。原签输入为 `UTF8("ak.applet_package_proof.v1" + LF) || JCS({context, payload_digest, applet_id, controller_principal_id, verification_method, created_at, domain?, audience?})`，context 取此前缀名。接收方必须核对发布主体有权使用该方法以及适用的域和受众。
+**包摘要与原签的计算顺序（normative）**。先冻结发布者分配的 `package_handle` 和包原文，应排序的集合先完成排序。仅删除顶层 `proof`、`package_digest`、`registration_epoch` 三项，计算 `package_digest = "sha256:" + lowercase_hex(SHA-256(JCS(剩余包)))`。再由派生注册和已核实的服务材料计算下节的 `registration_epoch`。最后对仅删除 `proof` 的完整包（已含两个摘要）计算签名输入中的 `payload_digest`。三者不得互代，接收方按相同顺序逐项重算和核对。原签输入为 `UTF8("ak.applet_package_proof.v1" + LF) || JCS({context, payload_digest, applet_id, controller_principal_id, verification_method, created_at, domain?, audience?})`，context 取此前缀名。接收方必须核对发布主体有权使用该方法以及适用的域和受众。
 
 ### 1.0.1 `registration_epoch` transcript 与计算算法（normative）
 
@@ -104,7 +104,7 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
 | `schema` | yes | 固定 `ak.schema.applet_package.v1`。 |
-| `package_id` | yes | 仅用于 package 分发的非 typed identifier：1–256 个 Unicode code points，MUST NOT 以 `ak:` 开头；不表示 Applet identity、Grant subject 或 authority。DID URL 字面量也须满足同一上界。 |
+| `package_handle` | yes | 仅用于 package 分发的非 typed identifier：1–256 个 Unicode code points，MUST NOT 以 `ak:` 开头；不表示 Applet identity、Grant subject 或 authority。DID URL 字面量也须满足同一上界。 |
 | `applet_id` | yes | 唯一合法形态为 `ak:applet:<uuidv7>`；其它形态均不合法。 |
 | `service_id` | yes | Applet runtime 的稳定 service `did_core_id`。 |
 | `controller_principal_id` | yes | 对 package 负责的 controller `did_core_id`；package proof VM 的 bare `did` 必须经 adapter 投影到该值。 |
@@ -184,11 +184,11 @@ Service 返回唯一原签 create_event，其中候选的控制签名与外层 S
 
 卸载计划必含创世 `registration_event_id` 和 `planned_fence_refs`（至多 2 项，见 [§4b](./applet-integration.md)）。授权和退群清单各限 64 项，活跃 Widget 令牌限 256 项。每个卸载项只含 event 和可选 approval_signatures，最多 16 条，详见 [§7](./applet-integration.md)。令牌引用是签发站以 `(station_id, typed_id)` 绑定的 `ak:widget_token:<uuidv7>`，固定 52 字节，不能用作持有者凭证。
 
-安装成功仅返回 `install_id, applet_id, service_id, registration_event_id, registration_epoch, capability_grant_ids, effective_status`。状态固定为 `installed`，覆盖全部原签 Grant，失败零写。
+安装成功仅返回 `install_handle, applet_id, service_id, registration_event_id, registration_epoch, capability_grant_ids, effective_status`。状态固定为 `installed`，覆盖全部原签 Grant，失败零写。
 
 ## 1c. Applet Revoke Operation Objects
 
-[§4b](./applet-integration.md) 的原子终局只返回 `revoke_plan_digest, effective_stream_head, capability_revoke_commit_refs, membership_state_commit_refs, local_effect_refs`。两组 CommittedEventRef 与请求逐项同序，最后一项对应事务完成时的 Realm 流头；无 Event 时返回未变流头。本地引用 MUST 精确等于计划的 `planned_fence_refs` 与 `widget_token_refs` 的并集，按 UTF-8 字节升序去重，至多 258 项，仅允许前述新建围栏及令牌引用，围栏在前。禁止用裸 AppletId、EventId 或 Commit 标识替代。三数组均必填，缺项用空数组，空计划无效果时全部为空。不得返回中间进度或部分成功。
+[§4b](./applet-integration.md) 的原子终局只返回 `revoke_plan_digest, effective_stream_head, capability_revoke_commit_refs, membership_state_commit_refs, applied_fence_refs, revoked_widget_token_ids`。两组 `CommittedEventRef` 与请求逐项同序，最后一项对应事务完成时的 Realm 流头；无 Event 时返回未变流头。两类本地效果采用同构强类型字段分离承载：`applied_fence_refs`（至多 2 项闭合 `AppletFenceRef` 对象 `{registration_event_id, fence_scope}`，按 `(registration_event_id, fence_scope)` 字典序升序去重）MUST 精确等于重算计划的 `planned_fence_refs`；`revoked_widget_token_ids`（至多 256 项 `ak:widget_token:<uuidv7>` 字符串，按 UTF-8 字节升序去重）MUST 精确等于重算计划的 `widget_token_refs`。禁止用异构联合数组或裸 AppletId、EventId、Commit 标识替代。四个数组均必填，缺项用空数组，空计划无效果时全部为空。不得返回中间进度或部分成功。
 
 ## 2. Namespace Pattern
 
@@ -233,7 +233,7 @@ Idempotency-Key: <opaque-string>
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
-| `Idempotency-Key` | header | `string` | required | 发送方生成的幂等 / nonce 键，长度 1..128；接收方 MUST 以 `(operation_id, direction, applet_id, Source-Service-ID, Destination-Service-ID, Idempotency-Key)` 定位幂等记录，并绑定 canonical body digest 与 `delivery_authentication_record`；重复键但 body digest 或投递认证记录不同 MUST fail closed。 |
+| `Idempotency-Key` | header | `string` | required | 发送方生成的幂等 / nonce 键，长度 1..128；接收方 MUST 以 `(operation, direction, applet_id, Source-Service-ID, Destination-Service-ID, Idempotency-Key)` 定位幂等记录，并绑定 canonical body digest 与 `delivery_authentication_record`；重复键但 body digest 或投递认证记录不同 MUST fail closed。 |
 | `Source-Service-ID` | header | `did_core_id` | required | 推送来源 service `did_core_id`；MUST 等于 body `source_id`，并进入 HTTP Message Signature transcript。来源 VM 的 bare `did` 必须经 adapter 投影到该值。 |
 | `Destination-Service-ID` | header | `did_core_id` | required | 接收方 service `did_core_id`；MUST 等于实际接收服务 identity，并进入 HTTP Message Signature transcript。 |
 | `Content-Digest` | header | `sha-256=:...:` | required | 按 [`../sync/service-http-binding.md` §8.2](../sync/service-http-binding.md) 覆盖 exact canonical HTTP content bytes；接收方 MUST 在 JSON 业务解析与验签前对 exact bytes 重算，拒绝 `sha256=:` alias、非 canonical JSON wire 与 parse-then-canonicalize verification。 |
@@ -324,7 +324,7 @@ POST /_arkret/edge/applets/actors/resolve
 GET /_arkret/edge/applets/realms/{realm_id_or_alias}
 ```
 
-`exists: true` 必须携带 `realm_id`，可附 `title`。唯一位置必须返回含 `protocol`、`instance_id`、`external_id` 的 `external_ref`，未唯一确定时必须省略。精确位置查询与歧义拒绝见 [Applet 集成 §7.5](applet-integration.md#75-query-realm)。否定分支只能是 `{"exists":false}`。
+`exists: true` 必须携带 `realm_id`，可附 `title`。唯一位置必须返回含 `protocol`、`external_instance_id`、`external_id` 的 `external_ref`，未唯一确定时必须省略。精确位置查询与歧义拒绝见 [Applet 集成 §7.5](applet-integration.md#75-query-realm)。否定分支只能是 `{"exists":false}`。
 
 响应示例（非完整 schema）：
 
@@ -333,7 +333,7 @@ GET /_arkret/edge/applets/realms/{realm_id_or_alias}
   "exists": true,
   "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
   "title": "#general",
-  "external_ref": {"protocol":"slack","instance_id":"T123","external_id":"C456"}
+  "external_ref": {"protocol":"slack","external_instance_id":"T123","external_id":"C456"}
 }
 ```
 ## 6. Protocol Metadata
@@ -366,7 +366,7 @@ GET /_arkret/edge/applets/protocols/{protocol}
   "error_code": "external_rate_limited",
   "retriable": true,
   "visibility_scope": "realm_admins",
-  "external_ref": {"protocol":"slack","instance_id":"T123","external_id":"C456"},
+  "external_ref": {"protocol":"slack","external_instance_id":"T123","external_id":"C456"},
   "message": "external network rejected the message",
   "retry_after_ms": 1000
 }

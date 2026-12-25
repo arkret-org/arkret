@@ -156,13 +156,13 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "subject_endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "nonce": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{22,64}$"
         },
-        "focus_id": {
+        "focus_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
           "maxLength": 64
         },
@@ -186,7 +186,7 @@
           },
           "then": {
             "required": [
-              "focus_id",
+              "focus_handle",
               "desired_media"
             ]
           },
@@ -195,7 +195,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "focus_id"
+                    "focus_handle"
                   ]
                 },
                 {
@@ -270,8 +270,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -287,8 +286,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -362,8 +360,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

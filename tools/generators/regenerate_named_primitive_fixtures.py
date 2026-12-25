@@ -174,7 +174,7 @@ def build(name, source):
         frame['delivery_authority']['key']['public_key_base64url'] = b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
         proof['signature'] = b64(signer.sign(b'ak.signal_proof.v1\n' + canonical(transcript).encode()))
         case['wire_utf8'] = canonical(frame)
-        from tools.generators.lib.recovery_commit_kat import SEED, digest, jcs
+        from tools.generators.lib.recovery_commit_kat import SEED, digest, jcs, sign_commit, typed
         row = next(r for r in result['frame_schema_cases'] if r['name'] == 'events_data')
         original = row['wire_utf8']
         frame = json.loads(original)
@@ -188,9 +188,17 @@ def build(name, source):
                        actor_id=body['actor_id'], verification_method=proof['verification_method'],
                        created_at=proof['created_at'])
         proof['signature'] = b64(key.sign(b'ak.event_proof.v1\n' + jcs(binding)))
+        event['event_id'] = typed('event', body)
+        fact = result['event_filter_basis']['verified_account_device_fact']
+        fact['event_id'] = event['event_id']
+        commit = frame['payload']['payload']['commit']
+        commit['event_id'] = event['event_id']
+        commit['producer_signer_fact_digest'] = digest(fact)
+        commit['signature'] = sign_commit(commit)
+        commit['commit_id'] = typed('stream_commit', {k: v for k, v in commit.items() if k not in ('commit_id', 'signature')})
         row['wire_utf8'] = canonical(frame)
         for negative in result['wire_negative_cases']:
-            if negative.get('wire_utf8') == original:
+            if negative.get('wire_utf8') == original or negative.get('name') == 'events_data_unselected_stream_rejected':
                 negative['wire_utf8'] = row['wire_utf8']
     return result
 

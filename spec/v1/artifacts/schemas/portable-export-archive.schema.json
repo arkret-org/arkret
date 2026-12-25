@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkret.org/v1/schemas/portable-export-archive.schema.json",
+  "title": "Arkret Portable Export Archive",
+  "description": "Self-contained offline portable export archive manifest carrying verified RealmAuthorityBundle certificates, latest verified RealmStateSnapshot manifests, contiguous StreamCommit-ordered signed Events with historical producer signer facts, content-addressed Blobs, and strictly isolated non-authoritative local decrypted convenience views.",
+  "type": "object",
+  "required": [
+    "schema",
+    "exported_by_account_id",
+    "exported_at",
+    "scopes",
+    "blobs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ak.schema.portable_export_archive.v1"
+    },
+    "exported_by_account_id": {
+      "$ref": "./common-ids.schema.json#/$defs/account_id"
+    },
+    "exported_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exported_scope"
+      }
+    },
+    "blobs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/exported_blob"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "exported_scope": {
+      "type": "object",
+      "required": [
+        "authority_bundle",
+        "committed_events",
+        "historical_signer_facts"
+      ],
+      "properties": {
+        "authority_bundle": {
+          "$ref": "./realm-authority-bundle.schema.json"
+        },
+        "latest_snapshot": {
+          "$ref": "./realm-state-snapshot.schema.json"
+        },
+        "committed_events": {
+          "type": "array",
+          "description": "Contiguous original producer-signed Events paired with authority-signed StreamCommit records ordered by stream_position.",
+          "items": {
+            "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView"
+          }
+        },
+        "historical_signer_facts": {
+          "type": "array",
+          "description": "Original Commit-bound historical producer signer facts verifying every digest-bearing committed Event in committed_events.",
+          "items": {
+            "$ref": "./authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact"
+          }
+        },
+        "local_decrypted_views": {
+          "type": "array",
+          "description": "Optional isolated client-decrypted convenience copies explicitly marked non-authoritative; never mixed into or substituted for signed Event envelopes.",
+          "items": {
+            "$ref": "#/$defs/local_decrypted_view"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "local_decrypted_view": {
+      "type": "object",
+      "required": [
+        "authoritative",
+        "event_id",
+        "commit_id"
+      ],
+      "properties": {
+        "authoritative": {
+          "type": "boolean",
+          "const": false,
+          "description": "Hard invariant: client-decrypted export views are strictly non-authoritative and carry zero protocol authority."
+        },
+        "object_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
+        },
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "decrypted_content": {
+          "type": "object"
+        },
+        "decrypted_metadata": {
+          "type": "object"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "decrypted_content"
+          ]
+        },
+        {
+          "required": [
+            "decrypted_metadata"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "x-arkret-name-role": "view"
+    },
+    "exported_blob": {
+      "type": "object",
+      "required": [
+        "blob_ref",
+        "size_bytes",
+        "archive_path"
+      ],
+      "properties": {
+        "blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "archive_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+          "description": "Normalized archive-relative POSIX path without leading slash or parent-directory traversal segments. Offline verifiers MUST recompute the content-addressed blob_ref digest and verify exact size_bytes."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

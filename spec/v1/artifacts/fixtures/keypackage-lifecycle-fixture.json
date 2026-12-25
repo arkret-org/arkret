@@ -663,7 +663,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
+      "vector": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
       "clause_id": "AK-NC-065",
       "decision_points": [
         {
@@ -725,7 +725,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
+      "vector": "ak.vector.mls.welcome_keypackage_hash.v1",
       "clause_id": "AK-NC-066",
       "decision_points": [
         {
@@ -766,7 +766,7 @@
       ]
     },
     {
-      "vector_id": "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1",
+      "vector": "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1",
       "clause_id": "AK-NC-057",
       "decision_points": [
         {
@@ -804,7 +804,7 @@
     {
       "case_id": "group_capability_floor",
       "name": "group_capability_floor",
-      "vector_id": "ak.vector.keypackage.group_capability_floor.v1",
+      "vector": "ak.vector.keypackage.group_capability_floor.v1",
       "kind": "mls_leaf_and_group_context_capability_floor",
       "registered_capabilities": [
         "ak.content.v1",
@@ -906,7 +906,7 @@
     {
       "case_id": "exhaustion_claim_limits",
       "name": "exhaustion_claim_limits",
-      "vector_id": "ak.vector.keypackage.exhaustion_claim_limits.v1",
+      "vector": "ak.vector.keypackage.exhaustion_claim_limits.v1",
       "kind": "claim_pool_limits",
       "target_account_id": {
         "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -968,7 +968,7 @@
     {
       "case_id": "last_resort_claim_and_reuse",
       "name": "last_resort_claim_and_reuse",
-      "vector_id": "ak.vector.keypackage.last_resort_claim_and_reuse.v1",
+      "vector": "ak.vector.keypackage.last_resort_claim_and_reuse.v1",
       "kind": "last_resort_claim_reuse",
       "feature": "ak.feature.mls_last_resort_keypackage.v1",
       "target_account_id": {
@@ -1005,7 +1005,7 @@
     {
       "case_id": "last_resort_forced_rotation",
       "name": "last_resort_forced_rotation",
-      "vector_id": "ak.vector.keypackage.last_resort_forced_rotation.v1",
+      "vector": "ak.vector.keypackage.last_resort_forced_rotation.v1",
       "kind": "last_resort_rotation",
       "feature": "ak.feature.mls_last_resort_keypackage.v1",
       "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
@@ -1033,7 +1033,7 @@
     {
       "case_id": "last_resort_affinity_and_optionality",
       "name": "last_resort_affinity_and_optionality",
-      "vector_id": "ak.vector.keypackage.last_resort_affinity_and_optionality.v1",
+      "vector": "ak.vector.keypackage.last_resort_affinity_and_optionality.v1",
       "kind": "last_resort_affinity_optionality",
       "feature": "ak.feature.mls_last_resort_keypackage.v1",
       "realm_r1": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -1062,7 +1062,7 @@
     {
       "case_id": "peer_claim_atomic_idempotency",
       "name": "peer_claim_atomic_idempotency",
-      "vector_id": "ak.vector.keypackage.peer_claim_atomic_idempotency.v1",
+      "vector": "ak.vector.keypackage.peer_claim_atomic_idempotency.v1",
       "kind": "peer_claim_linearization_and_recovery",
       "source_id": "ak:did_core:webvh:z6mkfixtureserveralphaexample",
       "destination_id": "ak:did_core:webvh:z6mkfixtureserverbetaexample",
@@ -1099,7 +1099,7 @@
     {
       "case_id": "self_claim_authorization_idempotency",
       "name": "self_claim_authorization_idempotency",
-      "vector_id": "ak.vector.keypackage.self_claim_authorization_idempotency.v1",
+      "vector": "ak.vector.keypackage.self_claim_authorization_idempotency.v1",
       "kind": "unified_local_claim_authorization_and_linearization",
       "authority_id": "ak:did_core:webvh:z6mkfixturepsexample",
       "requester_device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
@@ -1174,7 +1174,7 @@
     {
       "case_id": "peer_claim_double_authorization_privacy",
       "name": "peer_claim_double_authorization_privacy",
-      "vector_id": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
+      "vector": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
       "kind": "peer_claim_authorization_and_anti_enumeration",
       "claim_kind": "direct_conversation",
       "source_id": "ak:did_core:webvh:z6mkfixtureserveralphaexample",
@@ -1235,7 +1235,7 @@
     {
       "case_id": "welcome_keypackage_hash",
       "name": "welcome_keypackage_hash",
-      "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
+      "vector": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_delivery_claim_ledger_binding",
       "keypackage_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
       "keypackage_digest": "sha256:039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81",
@@ -1278,7 +1278,7 @@
     {
       "case_id": "welcome_capabilities_digest_mismatch",
       "name": "welcome_capabilities_digest_mismatch",
-      "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
+      "vector": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_claimed_leaf_capability_binding",
       "claim_ref": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
       "required_capabilities": [
@@ -1300,7 +1300,7 @@
     {
       "case_id": "last_resort_expiry_blocks_new_claim_not_old_decryption",
       "name": "last_resort_expiry_blocks_new_claim_not_old_decryption",
-      "vector_id": "ak.vector.keypackage.last_resort_forced_rotation.v1",
+      "vector": "ak.vector.keypackage.last_resort_forced_rotation.v1",
       "kind": "last_resort_expiry_security",
       "created_day": 0,
       "welcome_day": 1,
@@ -1322,7 +1322,7 @@
     {
       "case_id": "peer_claim_response_verification_before_install",
       "name": "peer_claim_response_verification_before_install",
-      "vector_id": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
+      "vector": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
       "kind": "peer_claim_requester_side_response_verification",
       "claim_kind": "direct_conversation",
       "source_id": "ak:did_core:webvh:z6mkfixtureserveralphaexample",
@@ -1389,7 +1389,7 @@
         "the wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history"
       ],
       "peer_device_directory_lookup": {
-        "operation_id": "ak.peer.keys.read.lookup.v1",
+        "operation": "ak.peer.keys.read.lookup.v1",
         "purpose": "mls_group_admission",
         "row_type": "peer_device_key_view",
         "verification": "device-lifecycle.md section 8.2 four rules",
@@ -1401,7 +1401,7 @@
     {
       "case_id": "welcome_add_commit_and_claim_record_binding",
       "name": "welcome_add_commit_and_claim_record_binding",
-      "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
+      "vector": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_accepted_lineage_and_claim_record_binding",
       "claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
       "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
@@ -1474,7 +1474,7 @@
     {
       "case_id": "welcome_consume_only_after_durable_group_state",
       "name": "welcome_consume_only_after_durable_group_state",
-      "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
+      "vector": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_consume_ordering",
       "claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
       "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
@@ -1509,7 +1509,7 @@
     {
       "case_id": "mls_keypackage_actor_and_ciphersuite_closure",
       "name": "mls_keypackage_actor_and_ciphersuite_closure",
-      "vector_id": "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1",
+      "vector": "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1",
       "kind": "keypackage_actor_and_ciphersuite_policy",
       "registry_ref": "registry/mls-ciphersuite-registry.json",
       "endpoint_kat_refs": [

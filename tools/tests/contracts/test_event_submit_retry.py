@@ -42,7 +42,7 @@ class EventSubmitRetry(unittest.TestCase):
     def setUpClass(cls):
         registry = ARTIFACTS / "registry"
         cls.signatures = json.loads((registry / "contract-registry.json").read_text("utf8"))["http_signature_contract_registry"]
-        cls.operations = {op["operation_id"]: op for op in json.loads(
+        cls.operations = {op["operation"]: op for op in json.loads(
             (registry / "operation-registry.json").read_text("utf8"))["operations"]}
 
     def test_branch_key_matrix(self):

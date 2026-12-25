@@ -698,6 +698,8 @@ components:
       $ref: ../schemas/query.schema.json#/$defs/relation_query
     SearchRequestBody:
       $ref: ../schemas/query.schema.json#/$defs/search_request_body
+    SearchResponseBody:
+      $ref: ../schemas/query.schema.json#/$defs/search_response_body
     SelfInviteDispatchRequestBody:
       $ref: ../schemas/invite-delivery-request.schema.json#/$defs/self_invite_dispatch_request_body
     ServiceDescribe:
@@ -1305,7 +1307,7 @@ paths:
         schema:
           $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
       - in: query
-        name: instance_id
+        name: external_instance_id
         required: true
         schema:
           $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
@@ -1545,7 +1547,7 @@ paths:
         schema:
           $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
       - in: query
-        name: instance_id
+        name: external_instance_id
         required: false
         schema:
           $ref: ../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier
@@ -15182,8 +15184,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation (avatar_blob_ref_invalid), schema_violation,
-            schema_violation (unsupported_profile_patch_path).
+          description: Possible registered errors include schema_violation (avatar_blob_ref_invalid), schema_violation
+            (digest_mismatch), schema_violation, schema_violation (unsupported_profile_patch_path).
           content:
             application/problem+json:
               schema:
@@ -18792,6 +18794,114 @@ paths:
               $ref: '#/components/headers/RetryAfter'
       description: Order by organization ID then relationship as unsigned UTF-8 byte strings. Unknown or inaccessible
         Realm returns 404.
+  /_arkret/self/realms/{realm_id}/search:
+    post:
+      operationId: ak.self.realm.content.read.search.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      summary: Search authorized plaintext content within one Realm.
+      description: Execute a bounded read-only content query within one plaintext or explicitly authorized plaintext-visible
+        Realm, re-evaluating caller disclosure gates on every page and refusing unauthorized encrypted scopes with
+        403 encrypted_scope_server_search_forbidden.
+      parameters:
+      - name: realm_id
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequestBody'
+      responses:
+        '200':
+          description: Authorized Realm content search page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponseBody'
+        '400':
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (json_invalid), invalid_request (param_invalid), invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
+            (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
+            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
+            capability_denied (encrypted_scope_server_search_forbidden).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
+            (cursor_expired).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include invalid_request (unsupported_content_encoding).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
   /_arkret/self/realms/{realm_id}/spaces:
     get:
       operationId: ak.self.space.read.list.v1

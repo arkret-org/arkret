@@ -30,8 +30,7 @@
       ]
     },
     "genesis_salt": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "x-arkret-preimage-commitment": "no_event_identity",
       "description": "Canonical unpadded Base64URL encoding of exactly 32 CSPRNG octets. It distinguishes event-derived creation intents and has no replay, ordering, authorization, freshness, or winner semantics."
     },
@@ -67,6 +66,9 @@
     },
     "source_realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "historical_predecessor_ref": {
+      "$ref": "#/$defs/historical_predecessor_ref"
     }
   },
   "allOf": [
@@ -202,10 +204,55 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "principal_control",
+              "agent_control",
+              "direct_conversation",
+              "sidecar"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "historical_predecessor_ref"
+          ]
+        }
+      },
+      "description": "Only an ordinary collaboration Realm genesis (purpose == 'collaboration') may declare historical_predecessor_ref; PCR, Agent PCR, Direct Conversation, and Sidecar Realms MUST omit it."
     }
   ],
   "additionalProperties": false,
   "$defs": {
+    "historical_predecessor_ref": {
+      "type": "object",
+      "description": "Creator-signed non-authoritative provenance declaration for an explicit successor ordinary collaboration Realm created after permanent loss of a prior governance Station without handoff. Grants zero membership, capability, stream-position or MLS group inheritance; predecessor_realm_id MUST differ from the newly derived RealmId.",
+      "required": [
+        "predecessor_realm_id",
+        "frozen_at_commit_id"
+      ],
+      "properties": {
+        "predecessor_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "frozen_at_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "predecessor_snapshot_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id"
+        }
+      },
+      "additionalProperties": false
+    },
     "founding_device_descriptor": {
       "type": "object",
       "description": "Closed founding-device commitment embedded in the root-signed human Principal Control Realm genesis payload and required by pcr_genesis_unit. It is not an independent signed object. Agent PCR creation omits this human-device descriptor.",
@@ -243,7 +290,7 @@
         },
         "hpke_key": {
           "type": "string",
-          "pattern": "^z6LS[1-9A-HJ-NP-Za-km-z]+$",
+          "pattern": "^z6LS[1-9A-HJ-NP-Za-km-z]{44}$",
           "description": "Founding device X25519 HPKE public key as the canonical multibase base58btc multikey of the X25519 multicodec (0xec), always starting with z6LS. It is the same encoding discipline as device_public_key_did without the did:key: prefix and the same value the founding ak.device.authorize payload carries; the receipt pcr_genesis_scope.hpke_key_digest is SHA-256(UTF-8(this exact string))."
         },
         "hpke_key_algorithm": {

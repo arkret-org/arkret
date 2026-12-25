@@ -26,7 +26,7 @@ def _build_inputs() -> dict:
     round_id=round_fixture['cases'][0]['expected_contact_round_id']
     ref = source['core']['request_event_id']
     proof=signed_fact({'trust_domain_id':'ak:trust_domain:fixture','holder':holder,'peer':peer,
-        'initial_contact_round_id':round_id,'contact_round_id':round_id,
+        'initial_contact_round_digest':round_id,'contact_round_digest':round_id,
         'issuer_id':source['core']['issuer_id'],'head_event_id':ref,'revision':12,
         'scope_instances':[{'contact_scope':'direct_message','grant_event_id':ref}],
         'issued_at':at,'cache_expires_at':'2026-10-21T23:59:59.000Z'},source['signature']['verification_method'],at,'contact_current_proof')

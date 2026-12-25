@@ -18,7 +18,13 @@ class CollaborationRulingContractsTest(unittest.TestCase):
         missing = copy.deepcopy(body)
         missing.pop('expected_synthesis_commit_id')
         self.assertFalse(self.valid('event-payload', pointer, missing))
-        unrelated = {'strand_id': body['strand_id'], 'patch': {'content': {'$op': 'unset'}}}
+        unrelated_missing_cas = {'strand_id': body['strand_id'], 'patch': {'content': {'$op': 'unset'}}}
+        self.assertFalse(self.valid('event-payload', pointer, unrelated_missing_cas))
+        unrelated = {
+            'strand_id': body['strand_id'],
+            'expected_commit_id': 'ak:stream_commit:AQ' + 'A' * 42,
+            'patch': {'content': {'$op': 'unset'}},
+        }
         self.assertTrue(self.valid('event-payload', pointer, unrelated))
         unrelated['expected_synthesis_commit_id'] = None
         self.assertFalse(self.valid('event-payload', pointer, unrelated))

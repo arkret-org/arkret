@@ -300,7 +300,7 @@
     {
       "case_id": "agent_provision",
       "name": "agent_provision",
-      "vector_id": "ak.vector.agent.provision.v1",
+      "vector": "ak.vector.agent.provision.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_provision_vector",
       "requested_scope_commitment": {
         "agent_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
@@ -349,7 +349,7 @@
     {
       "case_id": "agent_pcr_genesis_forward_declaration",
       "name": "agent_pcr_genesis_forward_declaration",
-      "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
+      "vector": "ak.vector.agent.pcr_genesis_declaration.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_genesis_declaration_vector",
       "frozen_genesis": {
         "purpose": "agent_control",
@@ -377,14 +377,14 @@
     {
       "case_id": "agent_pcr_genesis_same_batch_rejected",
       "name": "agent_pcr_genesis_same_batch_rejected",
-      "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
+      "vector": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "a raw JSON object with an events array containing controller-signed ak.agent.provision and its frozen agent_control create, sent as the body of ak.self.events.command.submit.v1",
       "expected": {
         "outcome": "rejected",
         "error": "schema_violation",
         "writes": 0
       },
-      "operation_id": "ak.self.events.command.submit.v1",
+      "operation": "ak.self.events.command.submit.v1",
       "assertions": [
         "v1 self_submit_request_body has no generic Agent provision/genesis batch branch; an arbitrary events array cannot authorize a self submit",
         "a canonical typed batch with valid frozen Event bytes is rejected as schema_violation with complete accepted and Agent state unchanged",
@@ -394,7 +394,7 @@
     {
       "case_id": "agent_pcr_genesis_without_declaration_rejected",
       "name": "agent_pcr_genesis_without_declaration_rejected",
-      "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
+      "vector": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "agent_control ak.realm.create whose retyped event_id no accepted ak.agent.provision declares",
       "expected": {
         "outcome": "rejected",
@@ -406,7 +406,7 @@
     {
       "case_id": "two_provisions_declaring_one_realm_id_rejected",
       "name": "two_provisions_declaring_one_realm_id_rejected",
-      "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
+      "vector": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "second ak.agent.provision declaring an already claimed principal_control_realm_id",
       "claim_result": {
         "state_family": "agent_principal_control_realm_claim"
@@ -422,7 +422,7 @@
     {
       "case_id": "agent_requested_scope_privacy",
       "name": "agent_requested_scope_privacy",
-      "vector_id": "ak.vector.agent.requested_scope_privacy.v1",
+      "vector": "ak.vector.agent.requested_scope_privacy.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_requested_scope_privacy_vector",
       "disclosure": {
         "schema": "ak.schema.agent_requested_scope_disclosure.v1",
@@ -476,7 +476,7 @@
     {
       "case_id": "agent_pcr_separation",
       "name": "agent_pcr_separation",
-      "vector_id": "ak.vector.agent.pcr_separation.v1",
+      "vector": "ak.vector.agent.pcr_separation.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_separation_vector",
       "assertions": [
         "the accepted provision and genesis bind a distinct same-Station Agent PCR",
@@ -492,7 +492,7 @@
     {
       "case_id": "agent_longevity_no_expiry",
       "name": "agent_longevity_no_expiry",
-      "vector_id": "ak.vector.agent.longevity_no_expiry.v1",
+      "vector": "ak.vector.agent.longevity_no_expiry.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_longevity_no_expiry_vector",
       "assertions": [
         "agent key authorization without expires_at is accepted and remains valid until revoked",
@@ -508,7 +508,7 @@
     {
       "case_id": "agent_controller_lifecycle",
       "name": "agent_controller_lifecycle",
-      "vector_id": "ak.vector.agent.controller_lifecycle.v1",
+      "vector": "ak.vector.agent.controller_lifecycle.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_controller_lifecycle_vector",
       "assertions": [
         "agent lifecycle operation ids retain canonical namespaces",
@@ -526,6 +526,7 @@
           "current": "active",
           "kind": "ak.agent.pause",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": true
@@ -534,6 +535,7 @@
           "current": "active",
           "kind": "ak.agent.resume",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": false
@@ -542,6 +544,7 @@
           "current": "active",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "active"
           },
@@ -551,6 +554,7 @@
           "current": "active",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "paused"
           },
@@ -560,6 +564,7 @@
           "current": "paused",
           "kind": "ak.agent.pause",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": false
@@ -568,6 +573,7 @@
           "current": "paused",
           "kind": "ak.agent.resume",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": true
@@ -576,6 +582,7 @@
           "current": "paused",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "active"
           },
@@ -585,6 +592,7 @@
           "current": "paused",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "paused"
           },
@@ -594,6 +602,7 @@
           "current": "deactivated",
           "kind": "ak.agent.pause",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": false
@@ -602,6 +611,7 @@
           "current": "deactivated",
           "kind": "ak.agent.resume",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z"
           },
           "accepted": false
@@ -610,6 +620,7 @@
           "current": "deactivated",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "active"
           },
@@ -619,6 +630,7 @@
           "current": "deactivated",
           "kind": "ak.agent.deactivate",
           "payload": {
+            "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
             "status_changed_at": "2026-01-01T00:00:00.000Z",
             "expected_status": "paused"
           },
@@ -629,7 +641,7 @@
     {
       "case_id": "agent_act_on_behalf",
       "name": "agent_act_on_behalf",
-      "vector_id": "ak.vector.agent.acting_on_behalf_allowed.v1",
+      "vector": "ak.vector.agent.acting_on_behalf_allowed.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_act_on_behalf_vector",
       "assertions": [
         "controller approvals are single-use",
@@ -641,7 +653,7 @@
     {
       "case_id": "agent_session_grant_replay",
       "name": "agent_session_grant_replay",
-      "vector_id": "ak.vector.agent.session_grant.replay.v1",
+      "vector": "ak.vector.agent.session_grant.replay.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_session_grant_replay_vector",
       "assertions": [
         "session grant issue operation id remains ak.gate.account.session_grant.command.issue.v1",
@@ -653,10 +665,10 @@
     {
       "case_id": "agent_human_approval_required",
       "name": "agent_human_approval_required",
-      "vector_id": "ak.vector.agent_auth.human_approval_required.v1",
+      "vector": "ak.vector.agent_auth.human_approval_required.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_human_approval_required_vector",
       "request": {
-        "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+        "operation": "ak.gate.account.session_grant.command.issue.v1",
         "proof_kind": "agent_key_proof",
         "requested_content_action": "ak.message.create",
         "authority_state": "only_missing_explicit_owned_agent_grant_with_all_other_current_gates_satisfied",
@@ -669,7 +681,7 @@
         "status": 403,
         "detail": "controller approval required",
         "reason_code": "human_approval_required",
-        "approval_request_id": "approval-opaque-01"
+        "approval_request_handle": "approval-opaque-01"
       },
       "forbidden_runtime_challenges": [
         "captcha",
@@ -688,7 +700,7 @@
     {
       "case_id": "agent_runtime_key_authorization",
       "name": "agent_runtime_key_authorization",
-      "vector_id": "ak.vector.agent.runtime_key_authorization.v1",
+      "vector": "ak.vector.agent.runtime_key_authorization.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_runtime_key_authorization_vector",
       "claim": {
         "agent_account_id": {
@@ -895,7 +907,7 @@
   ],
   "vectors": [],
   "session_content_authority_contract": {
-    "vector_id": "ak.vector.agent.session_content_authority.v1",
+    "vector": "ak.vector.agent.session_content_authority.v1",
     "registry_ref": "registry/owned-agent-authority-registry.json#/session_content_authority_contract",
     "input_semantics": "Verified authority predicates and symbolic resource labels, not wire proofs or runtime acceptance evidence. Each case overlays defaults.",
     "defaults": {

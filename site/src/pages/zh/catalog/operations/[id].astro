@@ -6,7 +6,7 @@ import CatalogSource from "~/components/CatalogSource.astro";
 import { operations } from "~/lib/artifacts";
 
 export function getStaticPaths() {
-  return operations.map((row) => ({ params: { id: row.operation_id } }));
+  return operations.map((row) => ({ params: { id: row.operation } }));
 }
 
 const { id } = Astro.params as { id: string };

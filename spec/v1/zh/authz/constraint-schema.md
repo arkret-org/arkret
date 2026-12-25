@@ -36,14 +36,14 @@ updated: 2026-11-15
 
 ```json schema=schemas/grant-constraint.schema.json
 {
-  "constraint_id": "string",
+  "constraint_key": "string",
   "constraint_kind": "temporal",
   "effect": "allow"
 }
 ```
 字段语义：
 
-- `constraint_id`：可选稳定标识，用于审计、UI diff 和局部更新；未提供时，评估器可用 constraint 在 grant 内的数组位置和 canonical hash 作为诊断标识。
+- `constraint_key`：可选稳定标识，用于审计、UI diff 和局部更新；未提供时，评估器可用 constraint 在 grant 内的数组位置和 canonical hash 作为诊断标识。
 - `effect`：封闭枚举，取值 ∈ `{allow, deny, quarantine, require_review}`。`allow` 声明约束满足时的允许条件；`deny` / `quarantine` / `require_review` 声明命中即生效的拒绝 / 隔离 / 待审条件。未注册的 `effect` 值 MUST fail closed。完整求值规则（任一 deny / quarantine / require_review 命中即生效，所有 allow 命中才 ALLOWED）见 §15。
 - 评估类别由验证方按 §2.3 推导。发送方不得指定求值依赖或缓存策略。
 
@@ -170,7 +170,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `max_duration_ms` | 承载本约束的原授权被权威正式接受的时间，加固定毫秒数 | Realm grant 取原接受 `StreamCommit.committed_at`；issuer 自身的 session 授权策略取其原 durable issuance acceptance。Event.created_at、not_before、首次使用与内省时间均不是起点。原授权更新／重放不得刷新；新的独立授权才有新起点。 |
 | `max_session_duration_ms` | 当前认证会话首次成功建立的时间，加固定毫秒数 | Account Authority 的 issuer ledger；不是当前短期 token 的 not_before／签发时间。同一 refresh 链、重连、进程重启沿用原起点。 |
 
-Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）、audience、holder 与会话 lineage。Human holder 使用真实 accepted Device／授权 generation；Agent 使用实际 runtime holder／key authorization，不伪造 Device。轮换沿用既有 `session_id`，但不能只按同名 session_id 或 device_id 跨账号、issuer、audience、holder／generation 合并。新认证会话必须经现有正式 issue 与 proof 流程；普通 refresh 或换一张 grant 不能建立新起点，Agent 重新 issue 仍须当前 controller、key 与授权上限，不得重置父授权预算。
+Account Authority MUST 绑定 exact issuer、完整 AccountId（含 Station）、audience、holder 与会话 lineage。Human holder 使用真实 accepted Device／授权 generation；Agent 使用实际 runtime holder／key authorization，不伪造 Device。轮换沿用既有 `session_chain_handle`，但不能只按同名 session_chain_handle 或 device_id 跨账号、issuer、audience、holder／generation 合并。新认证会话必须经现有正式 issue 与 proof 流程；普通 refresh 或换一张 grant 不能建立新起点，Agent 重新 issue 仍须当前 controller、key 与授权上限，不得重置父授权预算。
 
 授权接受事实由原授权权威验证；会话事实只由 issuer ledger 拥有，经已有认证验证上下文供给 evaluator。Station 不另建本地 session 授权记录，客户端不提交计时锚点。内省认证响应中的 `SessionGrantMetadata.session_anchor_at` 是会话起点的权威来源，禁止另发预算查询。独立请求证明不承载该字段。缺少供给的角色 MUST 返回 unknown，不能从本地 token 解析、presence、其它 session 或签名有效性补造事实。
 
@@ -411,7 +411,7 @@ Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约�
 ```
 `applet_id`、`executed_by`、`registration_epoch` 三个字段 MUST 同时出现；缺少任一字段或把字段放入其他 family / subkind 均为 `schema_violation`。grant 的 `resources[]` MUST 精确覆盖单次 install 的 `effective_scope`，并作为 `(applet_id, service_id, effective_scope, registration_epoch)` 中 scope 的唯一 wire 表达；constraint 不重复存储 `effective_scope`。 该资源 scope 是安装效果坐标，不是治理 Event／Commit 的位置：安装的 Grant／Revoke 原件仍属于 Realm stream。Service terminal child 的来源只按 [managed-governance §4](./managed-governance.md#4-applet-授权来源与持续上界) 从实际贡献的 accepted parent、唯一 Applet／Service／epoch 绑定及冻结 registration 实例导出；不能从本次 child.resources、单例安装或最新登记猜测来源。`executed_by` MUST 是完整的 `ActorId`：registration 接受的 `ActorId.service`，或已按 Applet profile 独立 provision 的具体 Bot 或受管网关的 `ActorId.realm`（完整 Realm／Principal pair）。registration 不声明 `bot_actor_id`，不得从安装推定 Bot 身份。控制证明中的 DID URL 必须经 adapter 投影到该 ActorId 的 principal component，并用 accepted authorization evidence 验证完整 ActorId；不得仅凭 namespace wildcard 签发代表 native principal 的 grant。
 
-轻量 Ghost 创建 Grant 的 `authority_control.applet_authority` 还必须携闭合 `ghost_external_namespace`，逐字绑定 `protocol` 和 `instance_id`；子授权不得放宽该绑定。创建 Event 自身以 Service `actor_id` 执行，Grant 的 `executed_by` 约束与该 Service 比较。
+轻量 Ghost 创建 Grant 的 `authority_control.applet_authority` 还必须携闭合 `ghost_external_namespace`，逐字绑定 `protocol` 和 `external_instance_id`；子授权不得放宽该绑定。创建 Event 自身以 Service `actor_id` 执行，Grant 的 `executed_by` 约束与该 Service 比较。
 
 该约束只表达 grant-local 绑定，所以 推导出的评估类别为 `grant_local`。授权 verifier 仍 MUST 解析 `applet_id` 指向的 accepted registration，展开 `registration_epoch` evidence，并验证 grant resource selector、Event `scope_ref`、Event `executed_by` 与 registration 的当前有效 key/material 一致；这一步不得因 grant-local 分类而跳过或缓存为永远有效。未登记的 `constraint_kind` MUST fail closed。
 
@@ -477,7 +477,7 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
   "constraint_scope": "per_space"
 }
 ```
-`constraint_scope` 是封闭 v1 枚举，取值 MUST 属于 `{per_actor, per_space, per_realm, global}`；未注册值是 `schema_violation`，接收方 MUST fail closed。`quota` 计数器始终按 actor 绑定，并以 `grant_id` + `constraint_id`（缺失时用该 constraint 的 canonical hash）区分不同授权约束；`constraint_scope` 只选择额外切片维度：
+`constraint_scope` 是封闭 v1 枚举，取值 MUST 属于 `{per_actor, per_space, per_realm, global}`；未注册值是 `schema_violation`，接收方 MUST fail closed。`quota` 计数器始终按 actor 绑定，并以 `grant_id` + `constraint_key`（缺失时用该 constraint 的 canonical hash）区分不同授权约束；`constraint_scope` 只选择额外切片维度：
 
 自有 Agent 的持续父上界求值按 [owned-agent-authority.md](./owned-agent-authority.md) 使用主人来源的原 grant/constraint 与 controller ActorId counter，同主人和其它自有 Agent 共享原子扣减；Agent 自身更严 counter 仍独立满足。不能把父 quota 复制为每个 Agent 一份或按新授权重置；下面的 actor/slice/window 规则在父 counter 上同样适用。
 
@@ -492,7 +492,7 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 
 `constraint_subkind=rate` MUST 同时携带 `max_operation_count`、`period_ms` 与 `constraint_scope`；任一缺失均为 `schema_violation`。`max_operation_count=0` 是合法的显式全拒绝窗口。`burst_operation_count` 不得脱离 `max_operation_count` / `period_ms` 单独出现。
 
-**权威 counter 与多节点原子性（normative）**：每个 `(grant_id, constraint_id-or-canonical-hash, counter key, window_id)` 只能有一个**逻辑 quota authority**。这里“一个”指可由共识 / 事务数据库复制的单一线性化写入点，不要求单进程。执行该 operation 的 service 是 quota domain 的 owner；同一 service 的所有副本、region 与 worker MUST 在产生业务副作用前，对该 authority 执行原子的 `read current → verify limit → reserve/increment`，隔离级别必须保证两个并发请求不可能都观察同一个剩余额度后同时越界提交。按节点维护互不协调的本地 counter、异步汇总后容忍 overshoot、或把 `max_operation_count` 完整复制给每个节点均不符合 v1 hard-quota 语义。
+**权威 counter 与多节点原子性（normative）**：每个 `(grant_id, constraint_key-or-canonical-hash, counter key, window_id)` 只能有一个**逻辑 quota authority**。这里“一个”指可由共识 / 事务数据库复制的单一线性化写入点，不要求单进程。执行该 operation 的 service 是 quota domain 的 owner；同一 service 的所有副本、region 与 worker MUST 在产生业务副作用前，对该 authority 执行原子的 `read current → verify limit → reserve/increment`，隔离级别必须保证两个并发请求不可能都观察同一个剩余额度后同时越界提交。按节点维护互不协调的本地 counter、异步汇总后容忍 overshoot、或把 `max_operation_count` 完整复制给每个节点均不符合 v1 hard-quota 语义。
 
 quota authority MUST 同时满足：
 
@@ -637,7 +637,7 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 | `management` | `{context_kind, management_operation, effective_scope, expected_commit_id, issued_at, expires_at}` | [管理审批 §3](./managed-governance.md) 的操作、实际作用域、Policy 版本与候选有效期。 |
 
 
-`realm_governance` 支 MUST NOT 携带 `policy_id` / `action_id` 一类治理配置标识：
+`realm_governance` 支 MUST NOT 携带 `policy_id` / `policy_action_name` 一类治理配置标识：
 本 Realm 对该动作的审批要求由 `realm_id` + `action` + `approval_target` 已经完整确定，
 而私密治理配置标识 MUST NOT 被搭载进一份可能流出的证据。
 
@@ -788,7 +788,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 | 对象 | 是什么 | 绑定 | 职责 |
 | --- | --- | --- | --- |
 | 本节 approval signature（`ak.schema.approval_signature.v1`） | detached 签名证据，非 Event | `approval_context` + `approval_target` + 原请求摘要 + 投票资格 | grant 层（§9.1）与 Realm 治理层（§9.3）的通用审批 quorum 证据 |
-| `ak.agent.action_approve` | 已登记的 **Event kind**，写 `agent_action_approval`（携 `request_id` 时同事务写 `agent_action_request_decision`） | exact Agent、可选 `request_id`（关联 H 原签 `request_attestation`）、完整 `approved_event_id`、私有 confirmation nonce | controller 对 exact Agent 预写 Event 的**安全确认命令**；`approval_id` 选择不可变记录，`(controller ActorId, approval_nonce)` 一次性分配 |
+| `ak.agent.action_approve` | 已登记的 **Event kind**，写 `agent_action_approval`（携 `request_id` 时同事务写 `agent_action_request_decision`） | exact Agent、可选 `request_id`（关联 H 原签 `request_attestation`）、完整 `approved_event_id`、私有 confirmation nonce | controller 对 exact Agent 预写 Event 的**安全确认命令**；`approval_handle` 选择不可变记录，`(controller ActorId, approval_nonce)` 一次性分配 |
 | `agent_key_approval_evidence` | `ak.agent.key.*` payload 内的 **tagged 引用** | `evidence_ref` 指向一条已接纳 Event 或 grant | 授权 **provenance** 的可解析引用 |
 
 - 已接纳的私有 request 或 controller 对 exact 预写 Event 的确认选择对应 confirmation gate；act-on-behalf attribution
@@ -1118,7 +1118,7 @@ function evaluate_constraints(operation, grant_constraints):
     if any(matches(operation, c) for c in review):
         return REQUIRES_REVIEW
     if all(matches(operation, c) for c in allow):
-        return ALLOWED  # diagnostic: matching constraint_id/array index explains the outcome
+        return ALLOWED  # diagnostic: matching constraint_key/array index explains the outcome
     return DENIED
 ```
 

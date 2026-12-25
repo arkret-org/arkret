@@ -193,7 +193,7 @@
         "epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "confirmed_transcript_hash": {
+        "confirmed_transcript_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "sender_actor_id": {

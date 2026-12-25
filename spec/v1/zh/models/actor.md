@@ -209,7 +209,7 @@ provision 原子投影问责事实，**后续独立变更仍使用通用 account
 | `grant_status` | enum(active, revoked) | issuer 主动 revoke 改为 `revoked` |
 | `proof` | object | 普通 issuer 由 PCR 同 cut active 设备 key 签发；Applet closed creation 使用 exact registration epoch service key；均与 producer proof 同一 verification method |
 
-完整机读形态由 [`accountability-grant.schema.json`](../../artifacts/schemas/accountability-grant.schema.json) 权威定义；payload 的 `schema` MUST 为 `ak.schema.accountability_grant.v1`。`proof.payload_digest` MUST 覆盖 `utf8("ak.accountability-grant-v1\n") || canonical_json(payload with proof omitted)`，此处前缀仅用于计算摘要。签名输入为按 ak.accountability_grant_proof.v1 登记的平铺 JCS 对象，包含 context、payload_digest、issuer_id、subject_id、verification_method、created_at 以及实际存在的 domain 和 audience。禁止直接签署带前缀的载荷。verification method controller MUST 等于 `issuer`。
+完整机读形态由 [`accountability-grant.schema.json`](../../artifacts/schemas/accountability-grant.schema.json) 权威定义；payload 的 `schema` MUST 为 `ak.schema.accountability_grant.v1`。`proof.payload_digest` MUST 覆盖 `utf8("ak.accountability_grant.payload.v1\n") || canonical_json(payload with proof omitted)`，此处前缀仅用于计算摘要。签名输入为按 ak.accountability_grant_proof.v1 登记的平铺 JCS 对象，包含 context、payload_digest、issuer_id、subject_id、verification_method、created_at 以及实际存在的 domain 和 audience。禁止直接签署带前缀的载荷。verification method controller MUST 等于 `issuer`。
 
 `accountability_scope` 的 array 顺序不表达优先级、时间或授权强度；receiver MUST 接受合法 singleton array 与任意合法排列，且只在 current state subject 派生、领域相等比较和 projection 聚合时按 [`encoding.md` §9.5.1](../conformance/encoding.md) 的 canonical string-set 规则规范化，不得重写已签名 payload bytes。Canonical authoring API 对新 Event MUST 将单元素集合输出为 string，多元素集合按原始 UTF-8 bytes 升序输出为 array。
 

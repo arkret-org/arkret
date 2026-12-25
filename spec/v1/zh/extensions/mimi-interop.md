@@ -110,7 +110,7 @@ SHA-256 typed digest；proof 自身与任何未登记扩展字段都不进入 pr
     "protocol_draft": ..., "content_draft": ...,
     "room_policy_draft": ..., "identifier_draft": ...,
     "base_url": ..., "provider_id": ...,
-    "endpoints": <sorted by endpoint_id>,
+    "endpoints": <sorted by endpoint_kind>,
     "features": <sorted unique>,
     "mls_cipher_suites": <sorted unique>,
     "content_profiles": <sorted unique>,
@@ -123,7 +123,7 @@ draft extension 的开放性保留在 wire 层，但未知字段 MUST NOT 改变
 协商、授权、路由或验签结果，也不得进入 v1 transcript；新增安全语义必须先登记进 profile
 schema 与本 projection，不能靠未签名 extension 暗中生效。
 
-**endpoint 行**。`endpoints[]` 的每行是闭合 `{endpoint_id, relative_path}`；`endpoint_id`
+**endpoint 行**。`endpoints[]` 的每行是闭合 `{endpoint_kind, relative_path}`；`endpoint_kind`
 取值集合与 `features` 同一封闭枚举且每个 id 至多出现一次。`relative_path` MUST 是以 `/`
 开头、不含 scheme、authority、query、fragment、空白与反斜杠的规范化相对路径；
 percent-decoding 后出现 `.` / `..` 段、编码的 `/` 或 `\` 一律拒绝。effective URL 只能通过
@@ -271,7 +271,7 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 
 MIMI facade 至少定义以下 canonical operation：
 
-| operation_id | HTTP binding | 语义 |
+| operation | HTTP binding | 语义 |
 | --- | --- | --- |
 | `ak.open.mimi.provider_directory.resource.get.v1` | `GET /_arkret/open/mimi/provider-directory` | 返回 MIMI provider feature profile。 |
 | `ak.peer.mimi.key_material.exchange.request.v1` | `POST /_arkret/peer/mimi/key-material/request` | 现有 KeyPackage claim 的 MIMI 适配入口，复用原生请求、领取账本和带状态结果（§6）。 |
@@ -316,7 +316,7 @@ decoded kind 不一致或 Event 绑定不一致，MUST 对外合并为同一个
 
 **MIMI 五项写操作的两层幂等模型（normative）**：五项跨服务 MIMI 写操作——`ak.peer.mimi.strand.command.update.v1`（`update_room`）、`ak.peer.mimi.message.command.submit.v1`（`submit_message`）、`ak.peer.mimi.key_material.exchange.request.v1`（`request_key_material`）、`ak.peer.mimi.consent.command.request.v1`（`request_consent`）与 `ak.peer.mimi.consent.command.update.v1`（`update_consent`）——统一采用**外层传输幂等键 ＋ 内层领域唯一键**的两层正交模型：
 
-1. **外层传输重试层**：每次请求 MUST 携带 `Idempotency-Key` 请求头，并由下文 RFC 9421 `Signature-Input` 签名覆盖。接收方以 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 为外层幂等键，原子绑定请求的 canonical body digest（或已登记的规范化同意核心摘要）与终态响应：同键且摘要完全一致的网络重试在重验当前来源认证与重试披露资格后直接返回已存响应，不重复触发领域状态迁移、通知或回执签发；同键但 canonical body digest 不一致 MUST 以 HTTP `409 duplicate_conflict` 零写入拒绝。准入前可恢复的依赖缺失拒绝（如 `submit_message` 未命中 `endpoint_auth_bundles` 缓存返回 `409 dependency_missing`）**不占用**终态成功槽位，调用方补齐原件并重新签名后可安全重交；针对同一内层业务原件并发到达的两份合格证据重试按内层锁串行线性化，保证底层领域写入至多生效一次。
+1. **外层传输重试层**：每次请求 MUST 携带 `Idempotency-Key` 请求头，并由下文 RFC 9421 `Signature-Input` 签名覆盖。接收方以 `(authenticated_caller_service_id, operation, Idempotency-Key)` 为外层幂等键，原子绑定请求的 canonical body digest（或已登记的规范化同意核心摘要）与终态响应：同键且摘要完全一致的网络重试在重验当前来源认证与重试披露资格后直接返回已存响应，不重复触发领域状态迁移、通知或回执签发；同键但 canonical body digest 不一致 MUST 以 HTTP `409 duplicate_conflict` 零写入拒绝。准入前可恢复的依赖缺失拒绝（如 `submit_message` 未命中 `endpoint_auth_bundles` 缓存返回 `409 dependency_missing`）**不占用**终态成功槽位，调用方补齐原件并重新签名后可安全重交；针对同一内层业务原件并发到达的两份合格证据重试按内层锁串行线性化，保证底层领域写入至多生效一次。
 2. **内层领域唯一层**（整洁叠放在外层传输键之下，互不混淆）：
    - `update_room`：receipt-only 分支不写 Arkret Event；binding 分支（`update.kind == "ak.mimi.room_binding"`）在内层以 `room_binding_event.event.event_id` 执行 Event 准入唯一性；
    - `submit_message`：在内层以 `event_submission.event.event_id` 执行 Event 准入唯一性，并与 `content_mapping_receipt` 同事务落盘（§7）；
@@ -401,7 +401,7 @@ MIMI DTO 中名为 `signature` 或 `proofs[]` 的字段是 Actor DID/device 对�
   "context": "<该对象族在 proof-context-registry 中登记的 context>",
   "payload_digest": "sha256:<lowercase-hex>",
   "issuer": "<request.actor_id | request.requester | request.requester_actor_id>",
-  "operation_id": "<由 schema ref 在 operation-registry 中连接到的 operation>",
+  "operation": "<由 schema ref 在 operation-registry 中连接到的 operation>",
   "verification_method": "<proof.verification_method>",
   "created_at": "<proof.created_at>",
   "domain": "<destination trust_domain>",
@@ -410,7 +410,7 @@ MIMI DTO 中名为 `signature` 或 `proofs[]` 的字段是 Actor DID/device 对�
 ```
 transcript 的完整 binding fields 逐族列在 registry 的 `binding_fields`：`issuer` 只在该对象族的 wire 形态定义了发起方字段时出现（`mimi_request_consent_request_body.requester_actor_id`、`mimi_update_consent_request_body.actor_id` MUST 出现），outcome 族的签发方身份只由 `verification_method` 承载。除公共字段外还 MUST 逐字加入该族的目标标识：`mimi_request_consent_request_body` 加 `holder_account_id` 与 `purpose`；`mimi_update_consent_request_body` 加 `consent_id` 与 `decision`。
 
-字段顺序不影响 canonical JSON；`audience` 也可为至少覆盖目标 service DID 的非空无重复字符串数组。接收方 MUST 重算 unsigned body digest，验证 `issuer` 等于该族的发起方字段、下述当前权威来源授权的 `verification_method`、精确的 context/operation/domain/audience 绑定和 Ed25519 原签。**接收方 MUST 拒绝 context 与本 operation 对象族不一致的 proof**：在一个族下有效的签名不得被另一个族接受，跨 operation 与 request/outcome 方向的重放由 context 本身阻断，不依赖 `operation_id` 是否被某个实现纳入 transcript。`created_at` MUST 满足 `ak.time_tolerance.mimi_proof.v1` 的双向窗口。proof 失败 MUST 在写 consent state 之前拒绝；同一 proof 只能随其已绑定的完整 body 使用。相同 `consent_event.event.event_id` 与 byte-identical Event 的请求重放是 §10 定义的 retry-safe 例外，MUST 返回原 accepted Event ref；若 carried Event ID 不等于当前 canonical Event bytes 的重算值，MUST 以 `event_id_digest_mismatch` 拒绝且不得提前泄露 holder state；只有不同 canonical preimage 各自重算为同一个完整 EventId 时才按 `witness_disagreement` 隔离。
+字段顺序不影响 canonical JSON；`audience` 也可为至少覆盖目标 service DID 的非空无重复字符串数组。接收方 MUST 重算 unsigned body digest，验证 `issuer` 等于该族的发起方字段、下述当前权威来源授权的 `verification_method`、精确的 context/operation/domain/audience 绑定和 Ed25519 原签。**接收方 MUST 拒绝 context 与本 operation 对象族不一致的 proof**：在一个族下有效的签名不得被另一个族接受，跨 operation 与 request/outcome 方向的重放由 context 本身阻断，不依赖 `operation` 是否被某个实现纳入 transcript。`created_at` MUST 满足 `ak.time_tolerance.mimi_proof.v1` 的双向窗口。proof 失败 MUST 在写 consent state 之前拒绝；同一 proof 只能随其已绑定的完整 body 使用。相同 `consent_event.event.event_id` 与 byte-identical Event 的请求重放是 §10 定义的 retry-safe 例外，MUST 返回原 accepted Event ref；若 carried Event ID 不等于当前 canonical Event bytes 的重算值，MUST 以 `event_id_digest_mismatch` 拒绝且不得提前泄露 holder state；只有不同 canonical preimage 各自重算为同一个完整 EventId 时才按 `witness_disagreement` 隔离。
 
 **密钥权威来源（normative）**：完整身份参与 transcript 与 authority lookup，两者缺一不可。
 
@@ -429,7 +429,7 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 目标只由标准 claim 的 closed selector 确定，不从 provider 身份、自由 DID、MIMI identifier 或相似标识猜测。请求 MUST 通过原生 current membership／policy／endpoint gates，`required_capabilities` MUST 包含 `mimi.content.v1`，`last_resort_allowed` MUST 缺省或为 `false`，返回包 MUST 为 single-use。能力与 cipher suite 验证沿用原生 KeyPackage／LeafNode 和 MLS group 规则，不另设能力镜像。请求 MUST 携带 §5 已签覆盖的 `MIMI-Room-URI`；接收 authority MUST 在 claim CAS 的同一接受边界核对该 URI 的 current accepted room binding、`intended_scope`、`mls_group_id` 与实际 effective scope，错 room／Realm／group 或失效 binding 均不得领取。room URI 只定位既存 binding，不授予权限，也不加入第二套 participant transcript。
 
-**唯一账本与结果恢复**：适配入口遵循 §5 的两层幂等合同，且强制 `Idempotency-Key` 逐字等于 `claim_request_token`，在外层 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 校验 canonical request digest（同键异体返回 `409 duplicate_conflict`）的同时，直接落入原生 destination authority 的同一 `(source_id, claim_request_token)` ledger；MIMI／原生接口不得按 URL 或 operation id 分出第二个领取域。HTTP signature 除 §5 的 provider 覆盖项外还 MUST 覆盖 `idempotency-key` header，以及跨 trust domain 时原生 service-to-service 合同要求的两个 trust-domain header。首次成功与 exact replay 均返回原生带状态结果及原签 `claim_outcome`；其中 `claims[]` 已含 `claim_id`、KeyPackage bytes／ref、endpoint binding、expiry 与 capabilities，`claim_receipt` 负责原生签名归责。不得另外要求 MIMI outcome `signature` 或重新签发领取收据。响应丢失后只能按原生规则重放同一 canonical request，或以原 source 身份使用既有 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询；不得换领取身份、改请求或另领替代包。
+**唯一账本与结果恢复**：适配入口遵循 §5 的两层幂等合同，且强制 `Idempotency-Key` 逐字等于 `claim_request_token`，在外层 `(authenticated_caller_service_id, operation, Idempotency-Key)` 校验 canonical request digest（同键异体返回 `409 duplicate_conflict`）的同时，直接落入原生 destination authority 的同一 `(source_id, claim_request_token)` ledger；MIMI／原生接口不得按 URL 或 operation id 分出第二个领取域。HTTP signature 除 §5 的 provider 覆盖项外还 MUST 覆盖 `idempotency-key` header，以及跨 trust domain 时原生 service-to-service 合同要求的两个 trust-domain header。首次成功与 exact replay 均返回原生带状态结果及原签 `claim_outcome`；其中 `claims[]` 已含 `claim_id`、KeyPackage bytes／ref、endpoint binding、expiry 与 capabilities，`claim_receipt` 负责原生签名归责。不得另外要求 MIMI outcome `signature` 或重新签发领取收据。响应丢失后只能按原生规则重放同一 canonical request，或以原 source 身份使用既有 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询；不得换领取身份、改请求或另领替代包。
 
 成功领取正文仅从已验证的批签回执读取令牌，并按 device-lifecycle §9 核对冻结请求和每条签章的令牌、请求摘要。外层查询关联与 pending 令牌不变。
 
@@ -439,7 +439,7 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 ## 7. Message Submission
 
-`ak.peer.mimi.message.command.submit.v1` 与 §5 `update_room`、§6 `request_key_material`、§10 `request_consent`／`update_consent` 采用同一原签透传与 §5 两层幂等模型：外层以 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 绑定完整 canonical request body digest（`retry_safe = true`，同键异体返回 `409 duplicate_conflict`），叠放在内层 `event_submission.event.event_id` 领域唯一键之上。接收 MIMI 房间提交与参与者原签 `event_submission`（`EventAdmissionSubmission`，允许种类仅限 `ak.message.create`、`ak.message.revise`、`ak.message.redact`、`ak.reaction.add`、`ak.reaction.remove`、`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone`）后，facade MUST：
+`ak.peer.mimi.message.command.submit.v1` 与 §5 `update_room`、§6 `request_key_material`、§10 `request_consent`／`update_consent` 采用同一原签透传与 §5 两层幂等模型：外层以 `(authenticated_caller_service_id, operation, Idempotency-Key)` 绑定完整 canonical request body digest（`retry_safe = true`，同键异体返回 `409 duplicate_conflict`），叠放在内层 `event_submission.event.event_id` 领域唯一键之上。接收 MIMI 房间提交与参与者原签 `event_submission`（`EventAdmissionSubmission`，允许种类仅限 `ak.message.create`、`ak.message.revise`、`ak.message.redact`、`ak.reaction.add`、`ak.reaction.remove`、`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone`）后，facade MUST：
 
 1. 验证 provider RFC 9421 来源签名（覆盖 `MIMI-Room-URI`）、room binding、destination、body digest 和重放窗口，并校验 `Provider-ID == Source-Service-ID`。在任何提交、持久化 replay/delivery 状态或 fanout 前，MUST 从当前 accepted room binding 检查 `local_provider_role ∈ { hub, follower }`；若为 `observer`，整项 `submit_message` MUST 以 `mimi_observer_write_forbidden` 拒绝，且 Event、StreamCommit、current state、outbox、receipt、fanout 均为零。该 reason 的唯一生产路径是 `ak.peer.mimi.message.command.submit.v1` 的 `mimi.submit_message.observer_role_guard`，由 operation registry 登记。
 2. 对已激活 MLS 的 E2EE room，请求 MUST 携带 `mls_group_id`；facade MUST 验证已认证 GroupInfo／GroupContext group id、`ak.mimi.room_binding.mls_group_id` 与当前 accepted `MlsGroupValue.effective_scope` 的唯一派生 group id 均逐字匹配，并核对当前 `key_access_revision`；任一不符按 §4.1 fail closed。明文 room MUST 省略 `mls_group_id`、`epoch`、`ciphertext`。
@@ -447,8 +447,8 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
    - **Account Device**（Human／Organization `ActorId::account`）：`sender_endpoint = {kind: "device", device_id}`，来源 provider MUST 等于 `sender_actor_id.account_id.station_id`，且 `event.producer_proof.verification_method` 的设备片段精确匹配 `device_id`；同站（`H == G`）核本地 PCR 设备同 cut 有效，跨站（`H != G`）MUST 携带 `producer_device_evidence`（禁带 `producer_agent_evidence`）。无论 `P` 是否为空，签入的 `event_authorization.forward_body_digest` 都 MUST 等于 `sha256(JCS(完整 request 仅删除顶层 producer_device_evidence))`。治理站验证该 MIMI 专用投影，并逐字核对请求中的 event、实际签名端点、来源与目的站。
    - **Personal Agent Runtime**（自有 Agent `ActorId::account`）：`sender_endpoint = {kind: "agent_runtime", verification_method}`（严禁伪造 `device_id`），来源 provider MUST 等于 `sender_actor_id.account_id.station_id`，且 `event.producer_proof.verification_method` 逐字等于 `verification_method`；同站（`H == G`）核本地 Agent PCR active lifecycle 与当前 `ak.agent.key.authorize`，跨站（`H != G`）MUST 携带 `producer_agent_evidence`（禁带 `producer_device_evidence`）。
    - **Realm Actor Device**（受管 Bot 或桥接网关 `ActorId::realm`）：`sender_endpoint = {kind: "device", device_id}`；因其控制流与原生根保管均在治理站 G 本地、无跨站来源包，**仅允许同站（`Provider-ID == Source-Service-ID == G`）本地核验准入，跨站（`Provider-ID != G`）MUST 零写入拒绝**，且严禁携带 `producer_device_evidence`、`producer_agent_evidence`。
-   - **用户端点原件**：按 [设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md) 独立验证用户授权链。跨站 Human Account Device 的 `producer_device_evidence.endpoint_liveness_attestation.endpoint_bundle_id` 与跨站 Personal Agent 的 `producer_agent_evidence.endpoint_bundle_id` 在各自分支始终必填。Agent 必须将原件最后一张能力证书与恢复完整状态后的 `agent_authority_state_evidence.state.key_authorization_event.payload.endpoint_capability_certificate` 逐字节比对，并核准控制者和运行端。第一次交付或 G 未明确缓存该 ID 时，H MUST 在顶层 `endpoint_auth_bundles` 交付唯一所需原件，按 ID 升序且无重复。已明确缓存时仅可省略字典。同站、Realm Actor Device 与 Service 禁带，夹带或无关原件以 `schema_violation` 拒绝。
-   - **摘要与两层幂等重试**：H 必须先冻结事件、解析表及用户端点字典。Human 仅移除顶层 `producer_device_evidence` 后计算转发摘要，字典参与摘要。Agent 和 Human 的 Provider HTTP 签名均覆盖含字典的完整正文摘要、`Idempotency-Key` 与规定头。外层按 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 绑定完整 canonical 请求哈希执行传输重试幂等（精确重试保持原字节并返回原响应；同键异体返回 `409 duplicate_conflict`），内层按 `event_submission.event.event_id` 保证同一参与者原签 Event 至多准入一次。省略字典但 G 未命中缓存时以 `409 dependency_missing` 拒绝且不占用终态成功槽位，H 补全字典并重新签署所有受影响的证明和 HTTP 请求后重交。身份错配、摘要冲突、证书篡改、旧代回滚与缓存未命中均不得写入业务状态、签发回执或推进游标。
+   - **用户端点原件**：按 [设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md) 独立验证用户授权链。跨站 Human Account Device 的 `producer_device_evidence.endpoint_liveness_attestation.endpoint_bundle_ref` 与跨站 Personal Agent 的 `producer_agent_evidence.endpoint_bundle_ref` 在各自分支始终必填。Agent 必须将原件最后一张能力证书与恢复完整状态后的 `agent_authority_state_evidence.state.key_authorization_event.payload.endpoint_capability_certificate` 逐字节比对，并核准控制者和运行端。第一次交付或 G 未明确缓存该 ID 时，H MUST 在顶层 `endpoint_auth_bundles` 交付唯一所需原件，按 ID 升序且无重复。已明确缓存时仅可省略字典。同站、Realm Actor Device 与 Service 禁带，夹带或无关原件以 `schema_violation` 拒绝。
+   - **摘要与两层幂等重试**：H 必须先冻结事件、解析表及用户端点字典。Human 仅移除顶层 `producer_device_evidence` 后计算转发摘要，字典参与摘要。Agent 和 Human 的 Provider HTTP 签名均覆盖含字典的完整正文摘要、`Idempotency-Key` 与规定头。外层按 `(authenticated_caller_service_id, operation, Idempotency-Key)` 绑定完整 canonical 请求哈希执行传输重试幂等（精确重试保持原字节并返回原响应；同键异体返回 `409 duplicate_conflict`），内层按 `event_submission.event.event_id` 保证同一参与者原签 Event 至多准入一次。省略字典但 G 未命中缓存时以 `409 dependency_missing` 拒绝且不占用终态成功槽位，H 补全字典并重新签署所有受影响的证明和 HTTP 请求后重交。身份错配、摘要冲突、证书篡改、旧代回滚与缓存未命中均不得写入业务状态、签发回执或推进游标。
    - **跨站设备的请求级解析证明**：顶层 `producer_service_resolution` 与 `producer_device_evidence` MUST 同现同缺，限跨站 Account Device，明文也必带。本站、Personal Agent 和 Realm Actor 禁带。服务解析必须证明生产者的原站历史。
    - H MUST 先固定原签 Event、设备证明使用的服务版本及整张表，再从完整请求仅删除顶层 `producer_device_evidence` 计算 `SHA-256(JCS(...))` 并签入 `event_authorization.forward_body_digest`。表在摘要内，设备索引在摘要外且 MUST 独立复核。H 最后以 Provider HTTP 签名覆盖最终请求的 `Content-Digest` 和规定头。G 在写入前 MUST 依次验证完整请求签名、表与引用、转发摘要、设备证明与 Event 原签；缺表、多余项、重复、乱序、越界、错站、版本替换和任何不可验证引用均零写入拒绝。
 4. **按实际加密槽分流密文比对（normative）**：按 `content-history.md` §3，令 `P` 为 `event_submission.event` 实际出现的已登记 `EpochContentAead` 槽投影集合：
@@ -493,7 +493,7 @@ MIMI facade MUST 支持接收：
 
 ### 8.1 Content Mapping Receipt
 
-facade 在 Arkret ↔ MIMI 之间转换一条内容时，SHOULD 生成 **Content Mapping Receipt**（`receipt_kind="content_mapping_receipt"`，schema `ak.schema.mimi_interop.v1`，见 [`mimi-interop.schema.json`](../../artifacts/schemas/mimi-interop.schema.json)），作为该次格式映射的可审计证据。它记录 `mimi_room_uri`、`source_format` → `target_format`、被映射源信封摘要 `original_envelope_digest` 与目标 `mapped_operation_id`（可选携带 `mimi_message_id` / `mapped_event_id` / `accepted_at`），使双向投递的内容转换可被追溯与对账。该回执是 facade 本地或受控 interop-audit store 中的 signed metadata，**不是 Event Envelope、`receipt_kind` 不是 event kind、不得以裸 `kind` 写入 Realm history，也不在 event-kind-registry 登记**。需要把回执锚定到 durable history 时，facade MUST 另发已注册的 audit Event，并只引用 receipt digest；回执本体仍留在受控审计存储。该回执是 EXTENSION 范围对象，不进入 v1 core 互操作必需集。
+facade 在 Arkret ↔ MIMI 之间转换一条内容时，SHOULD 生成 **Content Mapping Receipt**（`receipt_kind="content_mapping_receipt"`，schema `ak.schema.mimi_interop.v1`，见 [`mimi-interop.schema.json`](../../artifacts/schemas/mimi-interop.schema.json)），作为该次格式映射的可审计证据。它记录 `mimi_room_uri`、`source_format` → `target_format`、被映射源信封摘要 `original_envelope_digest` 与目标 `mapped_operation`（可选携带 `mimi_message_id` / `mapped_event_id` / `accepted_at`），使双向投递的内容转换可被追溯与对账。该回执是 facade 本地或受控 interop-audit store 中的 signed metadata，**不是 Event Envelope、`receipt_kind` 不是 event kind、不得以裸 `kind` 写入 Realm history，也不在 event-kind-registry 登记**。需要把回执锚定到 durable history 时，facade MUST 另发已注册的 audit Event，并只引用 receipt digest；回执本体仍留在受控审计存储。该回执是 EXTENSION 范围对象，不进入 v1 core 互操作必需集。
 
 **生成强度（normative）**：Content Mapping Receipt 是跨协议内容映射的唯一可审计证据。`ak.peer.mimi.message.command.submit.v1` 每次成功接纳原签入站 Event 时，facade MUST 在同一接纳事务内生成并持久化由自身服务密钥签署的 Content Mapping Receipt（绑定 `mimi_room_uri`、`original_envelope_digest` 与 `mapped_event_id`）。对于出站及其它转换，在 E2EE Realm、regulated-audit Realm（Realm policy 声明合规审计要求），或本地 binding `local_provider_role="hub"`（本地 facade 即拥有该 room URI、对外承担 room 真相投影责任）时，facade 在每次 Arkret ↔ MIMI 内容转换时亦 MUST 生成 Content Mapping Receipt；这些场景下缺失 receipt 的映射 MUST 被视为不可审计而拒绝或 quarantine。其余普通出站场景仍为 SHOULD。
 
@@ -568,7 +568,7 @@ MIMI identifier MUST NOT 被直接作为 Arkret actor。映射规则：
 
 current-v1 不提供 private-contact discovery／PSI（见 [`discovery/discovery-directory.md` §1／§6](../discovery/discovery-directory.md)）。`ak.open.mimi.identifier.read.lookup.v1` 保留已登记的闭合 facade DTO，但没有可产生匹配的发现来源：按操作认证矩阵校验后必须对每个 commitment 返回 `matched=false`，不得返回 `mimi_uri`、`subject_id`、invite handoff 或 reachability proof；MUST NOT 调用未登记 operation、索引或轮转，也不得用 Consent 或 provider assertion 推导命中。`ak.peer.mimi.consent.command.request.v1` / `ak.peer.mimi.consent.command.update.v1` MUST 映射为 Arkret 的 holder-private consent state（`ak.consent.replace`，详见 [`identity/consent-model.md`](../identity/consent-model.md)）。Consent 不授予 Realm read/write 权限；加入和发消息仍需 membership、capability 和 policy checks。Facade 在两侧 round-trip 时 MUST 保留 `consent_id` 作为 inter-protocol correlation。
 
-**`request_consent` 的不确定结果恢复（normative）**。请求遵循 §5 两层幂等模型，MUST 携带由来源 Provider 在首次发送前持久化的 `Idempotency-Key`，并按服务间签名场景覆盖该头。接收方以外层 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 原子保存规范化请求摘要与内层私有 `consent_id` 受理结果，禁止先投递再登记。超时仅允许同键同正文重试，重试须重新验签及核权：相同摘要返回原结果且原 `consent_id` 保持不变，不重复通知或延长有效期；同键异体返回 HTTP `409 duplicate_conflict` 且零写入。旧结果不得赋予新的联系许可。未写入 Event 的私有 correlation 不在 `ak.self.consent.read.list.v1` 中，禁止以该列表推断投递结果。幂等记录至少保留到请求过期并越过允许的重试窗口；过期请求不得重新创建 correlation。
+**`request_consent` 的不确定结果恢复（normative）**。请求遵循 §5 两层幂等模型，MUST 携带由来源 Provider 在首次发送前持久化的 `Idempotency-Key`，并按服务间签名场景覆盖该头。接收方以外层 `(authenticated_caller_service_id, operation, Idempotency-Key)` 原子保存规范化请求摘要与内层私有 `consent_id` 受理结果，禁止先投递再登记。超时仅允许同键同正文重试，重试须重新验签及核权：相同摘要返回原结果且原 `consent_id` 保持不变，不重复通知或延长有效期；同键异体返回 HTTP `409 duplicate_conflict` 且零写入。旧结果不得赋予新的联系许可。未写入 Event 的私有 correlation 不在 `ak.self.consent.read.list.v1` 中，禁止以该列表推断投递结果。幂等记录至少保留到请求过期并越过允许的重试窗口；过期请求不得重新创建 correlation。
 
 `holder_account_id` 是 requester 签名选择的收件对象，**不是** holder 已同意、存在或可见的证明。
 创建 correlation 不查询也不公开 holder consent current state：对语法合法且 requester 已认证的请求，
@@ -606,7 +606,7 @@ event.payload.peer == {kind:"actor",actor_id:correlation.requester_actor_id}
 - deny／revoke 的签名前态必须已有该项（可以已过期），目标仅移除该项，删除最后一项形成 empty；从未写入或该项缺失时零写入拒绝，不合成“拒绝成功”Event。
 - 其它 scope 的完整条目、窗口、约束及 optional 成员存在性必须保持。比较使用 Event 签入的 exact 前态；facade 只比较已认证的完整 exact 前态；最终 current authority 必须在同一 PCR 接受事务验证该 exact revision／never_written 谓词并执行完整替换。仅历史差异比较不能代替最终 current CAS。已验证非 Human 分离 governor 时，hosting facade 经原获准完整读取验证前态后转交同一原签 Event；authority 的 exact CAS 保证接受的前态仍是那一份，不新增 correlation 跨站披露载体或假定分布式事务。跨 scope 修改走原生显式完整替换。
 
-无效／过期／错来源／错身份／不可见 correlation、decision 差异不符或新的 stale CAS 都沿原同形 not_found 隐私边界拒绝，不披露 holder／current 是否存在；通用 schema／签名失败保留原分类。`update_consent` 同样遵循 §5 两层幂等：外层以 `(authenticated_caller_service_id, operation_id, Idempotency-Key)`（由 RFC 9421 `Signature-Input` 覆盖）绑定 canonical request body digest（同键异体返回 HTTP `409 duplicate_conflict` 且零写入），内层以 `consent_event.event.event_id` 结合已冻结的 `(correlation.consent_id, decision)` 绑定保证唯一准入；exact 已接纳重试重验当前重试披露权后返回原 outcome／`event_id`，不以之后 current 重算旧差异、不重复写入或回滚其它 scope。不同 correlation 不得拿同一 accepted Event 冒充另一操作。首次提交前 facade 必须耐久冻结该 correlation／decision／exact Event 绑定；unknown 保持这同一绑定并沿原 Event 终局恢复，不构造新替换。成功返回原 closed `mimi_update_consent_response_body`，不添加 status 或其它未登记字段。
+无效／过期／错来源／错身份／不可见 correlation、decision 差异不符或新的 stale CAS 都沿原同形 not_found 隐私边界拒绝，不披露 holder／current 是否存在；通用 schema／签名失败保留原分类。`update_consent` 同样遵循 §5 两层幂等：外层以 `(authenticated_caller_service_id, operation, Idempotency-Key)`（由 RFC 9421 `Signature-Input` 覆盖）绑定 canonical request body digest（同键异体返回 HTTP `409 duplicate_conflict` 且零写入），内层以 `consent_event.event.event_id` 结合已冻结的 `(correlation.consent_id, decision)` 绑定保证唯一准入；exact 已接纳重试重验当前重试披露权后返回原 outcome／`event_id`，不以之后 current 重算旧差异、不重复写入或回滚其它 scope。不同 correlation 不得拿同一 accepted Event 冒充另一操作。首次提交前 facade 必须耐久冻结该 correlation／decision／exact Event 绑定；unknown 保持这同一绑定并沿原 Event 终局恢复，不构造新替换。成功返回原 closed `mimi_update_consent_response_body`，不添加 status 或其它未登记字段。
 
 ## 11. Proxy Download
 

@@ -96,7 +96,7 @@ class CallCurrentGenesisSchemaTest(unittest.TestCase):
             with self.subTest(member=member), self.assertRaises(ValueError):
                 open_recording(ciphertext, wrong, start, source)
         with self.assertRaises(ValueError):
-            open_recording(ciphertext, {**artifact, "blob_ref": "ak:blob:sha256:" + "0" * 64}, start, source)
+            open_recording(ciphertext, {**artifact, "blob_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, start, source)
 
     def test_call_service_fact_is_not_an_applet_installation_fact(self):
         schema = json.loads((SCHEMAS / "authority-commit-operations.schema.json").read_text(encoding="utf-8"))
@@ -164,7 +164,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
                       {**binding, "invitation_digest": "sha256:" + "A" * 64}]:
             self.assertFalse(valid({**participant, "answer_invitation": wrong}))
         self.assertFalse(valid({**participant, "media": {"audio_enabled": True}}))
-        self.assertFalse(valid({**participant, "focus_id": "sfu"}))
+        self.assertFalse(valid({**participant, "focus_handle": "sfu"}))
 
     def test_join_and_leave_use_complete_actor_and_real_device(self):
         join = {"operation": "join", "participant": {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device}}}
@@ -225,8 +225,8 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
             "mute_state": {"audio_muted": True, "video_muted": False, "by": "self"},
             "media_state": {"screen": {"enabled": True}},
             "speaking": {"speaking": True, "audio_level": 0.4},
-            "focus_join": {"focus_id": "fra-1"},
-            "focus_leave": {"focus_id": "fra-1"},
+            "focus_join": {"focus_handle": "fra-1"},
+            "focus_leave": {"focus_handle": "fra-1"},
             "moderation": {"action": "end_for_all"},
             "error": {"code": "turn_credential_expired"},
         }
@@ -258,7 +258,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
 
         fields = {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device},
                   "scope_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}, "call_id": "ak:call:" + "A" * 44,
-                  "focus_id": "fra-1", "participant_id": "ak:rtc_participant:01964137-0000-7000-8000-000000000001",
+                  "focus_handle": "fra-1", "participant_id": "ak:rtc_participant:01964137-0000-7000-8000-000000000001",
                   "expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key",
                   "media": {"audio_enabled": True, "video_enabled": False, "screen_share_enabled": False}}
         def transcript(value):

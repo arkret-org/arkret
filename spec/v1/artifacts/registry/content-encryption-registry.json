@@ -17,8 +17,8 @@
       "schemes": [
         "ak.encryption.epoch_content_aead.v1"
       ],
-      "root_label": "ak.epoch-content-root-v1",
-      "content_label": "ak.content-v1",
+      "root_label": "ak.content.epoch_root.v1",
+      "content_label": "ak.content.key.v1",
       "backup_item_schema_ref": "schemas/content-encryption.schema.json#/$defs/content_epoch_root",
       "history_grant_schema_ref": "schemas/content-encryption.schema.json#/$defs/history_grant",
       "mutation": "create_locked",

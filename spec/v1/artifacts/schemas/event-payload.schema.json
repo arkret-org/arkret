@@ -154,10 +154,15 @@
       "type": "object",
       "description": "Actor Profile patch payload. resolution and every resolution.* descendant path are reducer-managed projections of the PCR resolution current state. principal_id and actor_kind are create-locked by ak.actor_profile.create: zh/discovery/profiles-presence.md section 2.3 decides which principal a profile is for at create, and nothing said an update could not move it, so this surface could rebind a profile to another principal or retype a user as an agent. All three are forbidden here; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
       "required": [
+        "expected_commit_id",
         "actor_profile_id",
         "patch"
       ],
       "properties": {
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked ActorProfile row."
+        },
         "actor_profile_id": {
           "$ref": "#/$defs/actor_profile_id"
         },
@@ -195,18 +200,6 @@
               }
             }
           ]
-        },
-        "expected_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "x-arkret-presence-semantics": "distinct",
-          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -219,7 +212,7 @@
       "type": "object",
       "description": "Controller-signed security command binding one complete pre-authored Event by content-derived EventId. The canonical Event bytes exist before approval, avoiding any digest or StreamCommit self-reference. Confirmation atomically consumes the nonce and authorizes only that exact Event.",
       "required": [
-        "approval_id",
+        "approval_handle",
         "agent_id",
         "proposed_action",
         "target",
@@ -228,19 +221,11 @@
         "expires_at"
       ],
       "properties": {
-        "approval_id": {
+        "approval_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/agent_confirmation_handle"
         },
         "request_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
@@ -271,25 +256,17 @@
       "type": "object",
       "description": "Payload for ak.agent.action_reject. Controller rejection terminates one actor-private action request, named by request_id, without shared Realm side effects. A draft is not a rejection target: its workflow_state is controller-encrypted Account Data (zh/models/actor-private-effects.md section 3.2).",
       "required": [
-        "rejection_id",
+        "rejection_handle",
         "request_id",
         "agent_id",
         "rejected_at"
       ],
       "properties": {
-        "rejection_id": {
+        "rejection_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/agent_rejection_handle"
         },
         "request_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
@@ -317,17 +294,9 @@
       ],
       "properties": {
         "request_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "maxLength": 256
+          "$ref": "./common-ids.schema.json#/$defs/request_id"
         },
-        "draft_id": {
+        "draft_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/agent_draft_handle"
         },
         "agent_id": {
@@ -370,7 +339,7 @@
         },
         {
           "required": [
-            "operation_id"
+            "operation"
           ]
         },
         {
@@ -398,7 +367,7 @@
         "object_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
-        "operation_id": {
+        "operation": {
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -418,10 +387,15 @@
       "type": "object",
       "description": "Payload for the single terminal ak.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted StreamCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
       "required": [
+        "expected_commit_id",
         "expected_status",
         "status_changed_at"
       ],
       "properties": {
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked agent_status row in this Agent PCR."
+        },
         "expected_status": {
           "type": "string",
           "description": "Controller lifecycle intent at deactivation time. Generic Agent status has only lifecycle, readiness and presence; pairing-poll runtime_state is operation-local and never appears here (key-management.md §3.6.1).",
@@ -817,9 +791,14 @@
       "type": "object",
       "description": "Payload for ak.agent.pause. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject and moves from active to paused; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state; the reducer accepts the transition only under the accepted current authority-committed results.",
       "required": [
+        "expected_commit_id",
         "status_changed_at"
       ],
       "properties": {
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked agent_status row in this Agent PCR."
+        },
         "status_changed_at": {
           "$ref": "#/$defs/timestamp"
         },
@@ -833,9 +812,14 @@
       "type": "object",
       "description": "Payload for ak.agent.resume. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. The target must be the Agent PCR. Require current controller write authority, a nonterminal Agent and a valid controller/accountability parent gate. Resume grants no child authority. Independently check keys, sessions, capabilities, Realm policy and membership, KeyPackage and MLS readiness at action time. Sidecar desired membership is derived afterward and is not carried in this payload.",
       "required": [
+        "expected_commit_id",
         "status_changed_at"
       ],
       "properties": {
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked agent_status row in this Agent PCR."
+        },
         "status_changed_at": {
           "$ref": "#/$defs/timestamp"
         },
@@ -987,7 +971,7 @@
         "claimed_profiles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/profile_id"
+            "$ref": "#/$defs/profile"
           },
           "minItems": 1,
           "uniqueItems": true,
@@ -1041,7 +1025,7 @@
             "claimed_profiles": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/profile_id"
+                "$ref": "#/$defs/profile"
               },
               "minItems": 1,
               "uniqueItems": true,
@@ -1203,7 +1187,7 @@
           "description": "Exact complete ActorId of the authenticated participant; account identity includes both principal_id and station_id. No anonymous DID or device alias."
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "joined_at": {
           "$ref": "#/$defs/timestamp"
@@ -1238,7 +1222,7 @@
           },
           "additionalProperties": false
         },
-        "focus_id": {
+        "focus_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
           "description": "Required with an SFU/MCU participant binding, absent for P2P/mesh. Freeze the selected focus in this roster entry so later focus changes cannot alter its signature input.",
           "maxLength": 64
@@ -1266,14 +1250,14 @@
       "dependentRequired": {
         "participant_binding": [
           "participant_id",
-          "focus_id",
+          "focus_handle",
           "media"
         ],
         "participant_id": [
           "participant_binding",
-          "focus_id"
+          "focus_handle"
         ],
-        "focus_id": [
+        "focus_handle": [
           "participant_binding",
           "participant_id"
         ],
@@ -1634,9 +1618,7 @@
               "type": "string",
               "enum": [
                 "recording",
-                "stopped",
-                "ready",
-                "failed"
+                "stopped"
               ]
             },
             "to": {
@@ -1830,9 +1812,7 @@
               "type": "string",
               "enum": [
                 "transcribing",
-                "stopped",
-                "ready",
-                "failed"
+                "stopped"
               ]
             },
             "to": {
@@ -2048,7 +2028,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/actor_id"
                 },
                 "endpoint": {
-                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint"
                 },
                 "expected_commit_id": {
                   "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -2087,7 +2067,7 @@
                       "$ref": "./common-ids.schema.json#/$defs/actor_id"
                     },
                     "endpoint": {
-                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                      "$ref": "./common-ids.schema.json#/$defs/endpoint"
                     },
                     "action": {
                       "type": "string",
@@ -2180,7 +2160,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/actor_id"
                 },
                 "endpoint": {
-                  "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  "$ref": "./common-ids.schema.json#/$defs/endpoint"
                 },
                 "track_id": {
                   "type": "string",
@@ -2503,7 +2483,7 @@
         "trust_domain_id",
         "revision",
         "peer",
-        "contact_round_id",
+        "contact_round_digest",
         "request_event_id",
         "request_acceptance_receipt_digest",
         "granted_to_peer_scopes"
@@ -2512,7 +2492,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2527,7 +2507,7 @@
         "peer": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "request_event_id": {
@@ -2583,7 +2563,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2651,7 +2631,7 @@
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2713,17 +2693,17 @@
       "description": "Holder-signed exact Contact operation; revision is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
       "required": [
         "trust_domain_id",
-        "initial_contact_round_id",
+        "initial_contact_round_digest",
         "revision",
         "predecessor_event_id",
         "peer",
-        "contact_round_id"
+        "contact_round_digest"
       ],
       "properties": {
         "trust_domain_id": {
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
-        "initial_contact_round_id": {
+        "initial_contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "revision": {
@@ -2738,7 +2718,7 @@
         "peer": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
-        "contact_round_id": {
+        "contact_round_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "reason": {
@@ -2810,8 +2790,7 @@
               "x-arkret-member-role": "count"
             },
             "blob_ref": {
-              "type": "string",
-              "pattern": "^ak:blob:(sha256|blake3):[0-9a-f]{64}$",
+              "$ref": "./common-ids.schema.json#/$defs/blob_ref",
               "description": "Hash-addressed Blob ref for the full normalized UTF-8 body. UUID blob refs are forbidden here because they carry no digest commitment."
             },
             "size_bytes": {
@@ -2892,8 +2871,7 @@
                   ],
                   "properties": {
                     "blob_ref": {
-                      "type": "string",
-                      "pattern": "^ak:blob:(sha256|blake3):[0-9a-f]{64}$",
+                      "$ref": "./common-ids.schema.json#/$defs/blob_ref",
                       "description": "Long text MUST use a content-addressed Blob ref; its embedded <suite>:<hex> is the attachment's only ciphertext digest carrier and MUST equal the independent Blob metadata content_digest."
                     },
                     "encryption_algorithm": {
@@ -2958,7 +2936,7 @@
     },
     "cross_object_redaction_target_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[a-z0-9]+:[A-Za-z0-9._:%-]+|(sha256|blake3):[0-9a-f]{64})$",
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44}|did:[a-z0-9]+:[A-Za-z0-9._:%-]+|(sha256|blake3):[0-9a-f]{64})$",
       "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2).",
       "maxLength": 512
     },
@@ -3590,7 +3568,7 @@
         "pair_key": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "Canonical unordered pair key: SHA-256(UTF8(ak.direct-conversation.pair-key.v1 followed by LF) || JCS({participants:[p0,p1],trust_domain_id})) where p0/p1 are exact ActorIds sorted by their RFC 8785 JCS bytes. Receivers MUST recompute it exactly as contact-and-direct-conversation.md section 5.1 defines; handles, bare principal IDs and unresolved pairwise DIDs are forbidden inputs."
+          "description": "Canonical unordered pair key: SHA-256(UTF8(ak.direct_conversation.pair_key.v1 followed by LF) || JCS({participants:[p0,p1],trust_domain_id})) where p0/p1 are exact ActorIds sorted by their RFC 8785 JCS bytes. Receivers MUST recompute it exactly as contact-and-direct-conversation.md section 5.1 defines; handles, bare principal IDs and unresolved pairwise DIDs are forbidden inputs."
         },
         "unordered_participant_ids": {
           "type": "array",
@@ -3805,7 +3783,7 @@
       "description": "Closed applicant-supplied proof for one automatic join gate (zh/governance/join-policy.md section 4 rule 4). The binding tuple gate_id / realm_id / applicant_actor_id / policy_digest / created_at is carried as wire members and covered by the detached proof, so a proof replayed across Realms, applicants or policy revisions fails by field comparison before any signature is checked. realm_id MUST equal the enclosing membership_payload.realm_id and applicant_actor_id MUST equal member_actor_id; policy_digest is sha256 over the canonical JSON of the accepted join_policy component the reducer evaluates against. Freshness is judged against the enclosing Event's signed created_at, never a receiver clock: created_at + max_proof_age_ms < event created_at is challenge_expired, created_at > event created_at is challenge_proof_invalid. Time checks: ak.time_tolerance.join_gate.v1, ak.time_tolerance.join_gate_event.v1.",
       "$comment": "proofs[] is the shared detached-proof leaf under the registered context ak.join_gate_proof.v1 (proof-context-registry.json); payload_digest is sha256 over this object without proofs. For kind=challenge_response the signing verification_method MUST resolve, through the registered DID method adapter, to a key controlled by the gate's provider_did; for kind=claim_required it MUST resolve to a key controlled by issuer_id, and issuer_id MUST be listed in the gate's trusted_issuer_ids. parent_membership, principal_admission and cooldown gates take no proof item; a proof whose kind differs from the referenced gate's kind, or whose gate_id names no gate in the accepted policy, fails as gate_check_failed for a non-member caller.",
       "required": [
-        "gate_id",
+        "gate_key",
         "kind",
         "realm_id",
         "applicant_actor_id",
@@ -3814,8 +3792,8 @@
         "proofs"
       ],
       "properties": {
-        "gate_id": {
-          "$ref": "#/$defs/join_policy_gate_id"
+        "gate_key": {
+          "$ref": "#/$defs/join_policy_gate_key"
         },
         "kind": {
           "type": "string",
@@ -3952,12 +3930,12 @@
     "join_policy_gate_common": {
       "type": "object",
       "required": [
-        "gate_id",
+        "gate_key",
         "kind"
       ],
       "properties": {
-        "gate_id": {
-          "$ref": "#/$defs/join_policy_gate_id"
+        "gate_key": {
+          "$ref": "#/$defs/join_policy_gate_key"
         },
         "kind": {
           "type": "string"
@@ -4273,7 +4251,7 @@
       },
       "additionalProperties": false
     },
-    "join_policy_gate_id": {
+    "join_policy_gate_key": {
       "type": "string",
       "pattern": "^(?!ak:)[A-Za-z0-9._:-]{1,64}$",
       "description": "Stable gate identifier, unique within one join policy gates[]. Both the definition site and the reference site join_gate_proof.gate_id MUST use this one definition so the two lexical spaces cannot drift; a proof's gate_id MUST equal the gate_id of a gate in the accepted policy. The pattern is the document_local_symbol floor of common-fields.md 2.1: it mechanically excludes the ak: namespace that typed_object_id and responsibility_did own exclusively. See zh/governance/join-policy.md 3.1."
@@ -4784,6 +4762,7 @@
       "description": "Payload for ak.message.revise. Revisions that introduce new direct mentions MAY generate mention notifications only when the implementation can compare against the previous accepted visible revision. Revisions that introduce an audience_mention AST node (including @all / @here mappings) MUST satisfy the same ak.message.mention.broadcast and policy gates as create.",
       "required": [
         "message_id",
+        "expected_commit_id",
         "creation_context"
       ],
       "allOf": [
@@ -4815,6 +4794,10 @@
       "properties": {
         "message_id": {
           "$ref": "#/$defs/message_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked current Message revision (or creation commit when never revised)."
         },
         "creation_context": {
           "type": "object",
@@ -5073,12 +5056,11 @@
       ],
       "properties": {
         "leaf_signature_key_base64url": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
           "x-arkret-member-role": "binary_encoding"
         },
         "endpoint": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "authorization_event_id": {
           "$ref": "#/$defs/event_id",
@@ -5101,13 +5083,11 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "group_info_ref": {
-          "type": "string",
-          "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref",
           "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/StreamCommit identity suite."
         },
         "ratchet_tree_ref": {
-          "type": "string",
-          "pattern": "^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$",
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref",
           "description": "Content-addressed Blob ref. Its embedded suite prefix selects the Blob digest independently of the fixed SHA-256 Event/StreamCommit identity suite."
         },
         "creator_leaf_authority": {
@@ -5311,15 +5291,19 @@
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
-    "object_lifecycle_payload": {
+    "strand_state_transition_payload": {
       "type": "object",
-      "description": "Generic lifecycle payload for the Strand archive-restore-tombstone kinds. The target object is single-sourced by target_ref. The payload does NOT carry the target state: zh/models/common-fields.md section 5.2 maps the event kind itself to the state -- archive -> archived, restore -> active, tombstone -> tombstoned -- and the reducer produces it through the object_lifecycle_state derivation. An author-suppliable target state would put the object's `state` member, which universal_forbidden_patch_paths reserves for the reducer, back inside the author region through a second door, and would make ak.strand.archive able to spell a restore.",
+      "description": "Payload for ak.strand.archive and ak.strand.restore. The target Strand is single-sourced by payload.strand_id, and expected_commit_id MUST equal the current strand row revision.commit_id. The payload does NOT carry the target state: zh/models/common-fields.md section 5.2 maps the event kind itself to the state -- archive -> archived, restore -> active -- and the reducer produces it through the object_lifecycle_state derivation.",
       "required": [
-        "target_ref"
+        "strand_id",
+        "expected_commit_id"
       ],
       "properties": {
-        "target_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "reason": {
           "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
@@ -5344,8 +5328,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -5532,13 +5515,13 @@
           ],
           "not": {
             "required": [
-              "action_id"
+              "policy_action_name"
             ]
           }
         },
         {
           "required": [
-            "action_id"
+            "policy_action_name"
           ],
           "not": {
             "required": [
@@ -5552,7 +5535,7 @@
           "type": "string",
           "pattern": "^ak:policy:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
-        "action_id": {
+        "policy_action_name": {
           "$ref": "./string-profiles.schema.json#/$defs/realm_action_name"
         },
         "value": {
@@ -5688,8 +5671,8 @@
         }
       ]
     },
-    "profile_id": {
-      "$ref": "./applet-package.schema.json#/$defs/profile_id"
+    "profile": {
+      "$ref": "./applet-package.schema.json#/$defs/profile"
     },
     "profile_realm_override_payload": {
       "type": "object",
@@ -5776,7 +5759,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/message_id"
               },
               "key": {
-                "pattern": "^[A-Za-z0-9_-]{43}$"
+                "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
               },
               "encrypted_payload": {
                 "properties": {
@@ -5804,7 +5787,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,actor_id,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
+          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction_routing.root.v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction_routing.key.v1\", JCS({effective_scope,target_ref,actor_id,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
         },
         "annotation": {
           "type": "string",
@@ -5880,8 +5863,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -5929,7 +5911,28 @@
       }
     },
     "realm_profile_payload": {
-      "$ref": "./realm-profile.schema.json"
+      "type": "object",
+      "required": [
+        "expected_commit_id",
+        "profile"
+      ],
+      "properties": {
+        "expected_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact revision.commit_id of the locked realm_profile singleton, or null when realm_profile has never been written."
+        },
+        "profile": {
+          "$ref": "./realm-profile.schema.json"
+        }
+      },
+      "additionalProperties": false
     },
     "realm_ghost_create_payload": {
       "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_create_payload"
@@ -5999,7 +6002,7 @@
       "type": "object",
       "description": "Organization-side endorsement or revocation for a Realm relationship. Reducer validation MUST require realm_id to match the top-level Event.realm_id, organization_id to identify an Organization principal in accepted registration state, the Realm-side writer to hold ak.realm.admin, and authorization to verify against current organization DID control evidence or a delegated service whose purpose covers this relationship and control_scopes. The stable organization_id is not itself resolvable DID material.",
       "required": [
-        "statement_id",
+        "statement_handle",
         "organization_id",
         "relationship",
         "status",
@@ -6008,7 +6011,7 @@
         "authorization"
       ],
       "properties": {
-        "statement_id": {
+        "statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle",
           "description": "Stable id of this organization statement. It is audit identity, not the reducer current state subject; the reducer current state subject is (organization_id, relationship)."
         },
@@ -6061,10 +6064,10 @@
           "$ref": "#/$defs/timestamp",
           "description": "Administrative review/renewal hint only. It does not auto-transition account status; a later AccountStatusRecord is required and remains subject to sequence and terminal rules."
         },
-        "supersedes_statement_id": {
+        "supersedes_statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
-        "revokes_statement_id": {
+        "revokes_statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
         "stream_commit_ref": {
@@ -6159,7 +6162,7 @@
           },
           "then": {
             "required": [
-              "revokes_statement_id"
+              "revokes_statement_handle"
             ]
           }
         }
@@ -6245,10 +6248,22 @@
     "realm_tombstone_payload": {
       "type": "object",
       "required": [
+        "expected_lifecycle_commit_id",
         "reason",
         "successor_realm_id"
       ],
       "properties": {
+        "expected_lifecycle_commit_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact revision.commit_id of the locked realm_lifecycle singleton, or null when realm_lifecycle has never been written."
+        },
         "reason": {
           "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
         },
@@ -6715,7 +6730,7 @@
                   "ak.schema.authenticated_signer_resolution_evidence.v1",
                   "ak.schema.authority_commit_operations.v1",
                   "ak.schema.authority_set_policy.v1",
-                  "ak.schema.blob.v1",
+                  "ak.schema.blob_encryption.v1",
                   "ak.schema.blob_operations.v1",
                   "ak.schema.calendar_event.v1",
                   "ak.schema.call_invitation_operations.v1",
@@ -6807,6 +6822,7 @@
                   "ak.schema.pin_note_plaintext.v1",
                   "ak.schema.policy.v1",
                   "ak.schema.poll_close_plaintext.v1",
+                  "ak.schema.portable_export_archive.v1",
                   "ak.schema.presence_preference.v1",
                   "ak.schema.presence_visibility.v1",
                   "ak.schema.principal_locator.v1",
@@ -6889,6 +6905,7 @@
                   "ak.schema.strand.v1",
                   "ak.schema.stream_commit.v1",
                   "ak.schema.string_profiles.v1",
+                  "ak.schema.synthesis_collab_signal_plaintext.v1",
                   "ak.schema.time.v1",
                   "ak.schema.transport_binding.v1",
                   "ak.schema.websocket_authenticate_frame.v1",
@@ -7053,11 +7070,16 @@
       "type": "object",
       "description": "Payload for ak.space.tombstone. Realm tombstone uses its separate Realm lifecycle payload; Space tombstone targets payload.space_id.",
       "required": [
-        "space_id"
+        "space_id",
+        "expected_commit_id"
       ],
       "properties": {
         "space_id": {
           "$ref": "#/$defs/space_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked Space row."
         },
         "reason": {
           "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
@@ -7143,11 +7165,16 @@
       "description": "Space metadata update. The patch names at least one registered metadata path.",
       "required": [
         "space_id",
+        "expected_commit_id",
         "patch"
       ],
       "properties": {
         "space_id": {
           "$ref": "#/$defs/space_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked Space row."
         },
         "patch": {
           "allOf": [
@@ -7202,31 +7229,23 @@
               }
             }
           ]
-        },
-        "expected_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "x-arkret-presence-semantics": "distinct",
-          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
     },
     "space_state_transition_payload": {
       "type": "object",
-      "description": "Payload for ak.space.archive and ak.space.restore. The target Space is expressed on payload.space_id; top-level target_ref is a rejected field on Event envelopes.",
+      "description": "Payload for ak.space.archive and ak.space.restore. The target Space is expressed on payload.space_id, and expected_commit_id MUST equal the current space row revision.commit_id; top-level target_ref is a rejected field on Event envelopes.",
       "required": [
-        "space_id"
+        "space_id",
+        "expected_commit_id"
       ],
       "properties": {
         "space_id": {
           "$ref": "#/$defs/space_id"
+        },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "reason": {
           "$ref": "./string-profiles.schema.json#/$defs/audit_reason_text"
@@ -7241,13 +7260,13 @@
       "$comment": "One backend focus. focus_id and focus_kind identify it; token_endpoint and connect_url are what a client actually needs to join, so both are required rather than optional -- a focus a client cannot exchange a token at, or cannot connect to, is not a usable focus and must fail schema validation instead of failing at join time. See zh/crypto-media/media-service-binding.md section 2.",
       "type": "object",
       "required": [
-        "focus_id",
+        "focus_handle",
         "focus_kind",
         "token_endpoint",
         "connect_url"
       ],
       "properties": {
-        "focus_id": {
+        "focus_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/media_focus_handle",
           "description": "Stable focus id inside this Realm media service. It enters the signed canonical bytes and the session_focus election (call-state.md section 4.1)."
         },
@@ -7598,43 +7617,24 @@
           "x-arkret-presence-semantics": "distinct"
         },
         "expected_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "x-arkret-presence-semantics": "distinct",
-          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked Strand row when patch touches any ordinary Strand property outside tracks.synthesis.{content, encrypted_content}."
         }
       },
       "additionalProperties": false,
       "allOf": [
         {
           "if": {
-            "properties": {
-              "patch": {
-                "required": [
-                  "topic"
-                ]
-              }
-            }
-          },
-          "then": {
             "required": [
-              "expected_commit_id"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "patch": {
-                "required": [
-                  "chat_rank"
-                ]
+              "patch"
+            ],
+            "not": {
+              "properties": {
+                "patch": {
+                  "propertyNames": {
+                    "pattern": "^tracks\\.synthesis\\.(?:content|encrypted_content)$"
+                  }
+                }
               }
             }
           },
@@ -7981,29 +7981,22 @@
       "description": "Closed configuration-only payload for ak.strand.tracks.update; content writes use ak.strand.update.",
       "required": [
         "strand_id",
+        "expected_commit_id",
         "patch"
       ],
       "properties": {
         "strand_id": {
           "$ref": "#/$defs/strand_id"
         },
+        "expected_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Exact revision.commit_id of the locked Strand row."
+        },
         "patch": {
           "$ref": "#/$defs/patch",
           "propertyNames": {
             "pattern": "^tracks\\.(?:discussion|synthesis)\\.(?:(?:enabled|primary|profile)|metadata(?:\\.[a-z][a-z0-9_]{0,63})*)$"
           }
-        },
-        "expected_commit_id": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "x-arkret-presence-semantics": "distinct",
-          "description": "Null matches only never-written. Otherwise require the locked row revision.commit_id, including after a clear."
         }
       },
       "additionalProperties": false
@@ -8146,7 +8139,7 @@
                 "$ref": "./common-ids.schema.json#/$defs/message_id"
               },
               "key": {
-                "pattern": "^[A-Za-z0-9_-]{43}$"
+                "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
               },
               "encrypted_payload": {
                 "properties": {
@@ -9183,7 +9176,15 @@
               },
               "service_kind": {
                 "type": "string",
-                "minLength": 1
+                "enum": [
+                  "station",
+                  "identity_registry",
+                  "directory_service",
+                  "push_gateway",
+                  "applet_service",
+                  "blob_node",
+                  "media_service"
+                ]
               },
               "purposes": {
                 "type": "array",
@@ -9213,7 +9214,7 @@
                 "$ref": "#/$defs/timestamp"
               }
             },
-            "additionalProperties": true
+            "additionalProperties": false
           }
         },
         "media_service": {

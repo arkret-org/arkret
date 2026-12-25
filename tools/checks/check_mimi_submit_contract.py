@@ -62,7 +62,7 @@ class MimiSubmitContract(unittest.TestCase):
                          './endpoint-auth-bundle.schema.json#/$defs/dictionary')
         agent = json.loads((ART / 'schemas/agent-authority-evidence.schema.json').read_text(
             encoding='utf-8'))['$defs']['agent_producer_evidence']
-        self.assertIn('endpoint_bundle_id', agent['required'])
+        self.assertIn('endpoint_bundle_ref', agent['required'])
         rules = [r for r in contract['allOf'] if 'endpoint_auth_bundles' in str(r)]
         self.assertTrue(rules)
         validator = Draft202012Validator({'allOf': rules})
@@ -73,8 +73,8 @@ class MimiSubmitContract(unittest.TestCase):
         # are exercised separately in test_endpoint_auth.
         bundle = {'account_id': anchor['account_id'], 'generation_entries': [
             {'certificate': anchor, 'policy_updates': []}], 'capability_certificates': []}
-        identity = 'ak:endpoint_bundle:' + sha(bundle)
-        entry = {'endpoint_bundle_id': identity, 'bundle': bundle}
+        identity = 'ak:endpoint_bundle:' + b64u(b'\x01' + bytes.fromhex(sha(bundle)[7:]))
+        entry = {'endpoint_bundle_ref': identity, 'bundle': bundle}
         projection = dict(self.projection(self.vectors[0]), endpoint_auth_bundles=[entry])
         auth_event_id = self.transcript['origin_attestation']['device_authorize_event_id']
         attestation, _ = origin_signed(identity, auth_event_id)
@@ -84,7 +84,7 @@ class MimiSubmitContract(unittest.TestCase):
         }
         original = dict(projection, producer_device_evidence=evidence)
         self.assertTrue(validator.is_valid(original))
-        self.assertTrue(validator.is_valid({'producer_agent_evidence': {'endpoint_bundle_id': identity},
+        self.assertTrue(validator.is_valid({'producer_agent_evidence': {'endpoint_bundle_ref': identity},
                                             'endpoint_auth_bundles': [entry]}))
         self.assertFalse(validator.is_valid(projection))
         self.assertFalse(validator.is_valid(dict(original, endpoint_auth_bundles=[entry, entry])))
@@ -96,8 +96,8 @@ class MimiSubmitContract(unittest.TestCase):
                 return 'schema_violation'
             row = rows[0] if rows else cache[identity]
             item = row['bundle']
-            if (row['endpoint_bundle_id'] != identity or
-                    'ak:endpoint_bundle:' + sha(item) != identity or
+            if (row['endpoint_bundle_ref'] != identity or
+                    'ak:endpoint_bundle:' + b64u(b'\x01' + bytes.fromhex(sha(item)[7:])) != identity or
                     item['account_id'] != bundle['account_id'] or
                     item['generation_entries'][-1]['certificate']['device_generation'] < minimum):
                 return 'invalid'
@@ -111,7 +111,7 @@ class MimiSubmitContract(unittest.TestCase):
         for change in ('id', 'account', 'certificate'):
             altered = deepcopy(entry)
             if change == 'id':
-                altered['endpoint_bundle_id'] = 'ak:endpoint_bundle:' + sha({})
+                altered['endpoint_bundle_ref'] = 'ak:endpoint_bundle:' + b64u(b'\x01' + bytes.fromhex(sha({})[7:]))
             elif change == 'account':
                 altered['bundle']['account_id'] = {}
             else:
@@ -161,7 +161,7 @@ class MimiSubmitContract(unittest.TestCase):
                 for changed in mutations:
                     self.assertNotEqual(sha(changed), vector['forward_body_digest'])
                 for field, value in [
-                    ('endpoint_bundle_id', 'ak:endpoint_bundle:' + sha({})),
+                    ('endpoint_bundle_ref', 'ak:endpoint_bundle:' + b64u(b'\x01' + bytes.fromhex(sha({})[7:]))),
                     ('device_authorize_event_id', self.transcript['alternate_authentic_origin_attestation']['device_authorize_event_id']),
                 ]:
                     wrong_attestation = dict(attestation, **{field: value})
@@ -177,7 +177,7 @@ class MimiSubmitContract(unittest.TestCase):
             'source_format': 'application/vnd.arkret.content+json',
             'target_format': 'ak.message.create',
             'original_envelope_digest': sha({'event_submission': {'event': event}}),
-            'mapped_operation_id': 'example',
+            'mapped_operation': 'example',
             'mapped_event_id': event['event_id'],
         }
         binding = {'context': 'ak.mimi_content_mapping_receipt_proof.v1', **receipt}
@@ -196,6 +196,6 @@ class MimiSubmitContract(unittest.TestCase):
         with self.assertRaises(InvalidSignature):
             verify_signature(self.public_key, proof['signature'],
                              {'context': binding['context'], 'receipt': receipt})
-        changed = dict(receipt, mapped_operation_id='substitute')
+        changed = dict(receipt, mapped_operation='substitute')
         with self.assertRaises(InvalidSignature):
-            verify_signature(self.public_key, proof['signature'], dict(binding, mapped_operation_id=changed['mapped_operation_id']))
+            verify_signature(self.public_key, proof['signature'], dict(binding, mapped_operation_id=changed['mapped_operation']))

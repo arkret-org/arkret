@@ -74,7 +74,7 @@
     {
       "case_id": "semantic_cases_notification_single_notification_per_patch",
       "name": "notification_single_notification_per_patch",
-      "vector_id": "ak.vector.calendar.notification.v1",
+      "vector": "ak.vector.calendar.notification.v1",
       "precondition": "one ak.strand.update changes start, end and location together",
       "action": "derive schedule notifications",
       "semantic_outcome": "accept",
@@ -83,7 +83,7 @@
     {
       "case_id": "semantic_cases_notification_receiver_set_is_pre_and_post_roster",
       "name": "notification_receiver_set_is_pre_and_post_roster",
-      "vector_id": "ak.vector.calendar.notification.v1",
+      "vector": "ak.vector.calendar.notification.v1",
       "precondition": "a patch removes one attendee and adds another",
       "action": "derive the receiver candidate set",
       "semantic_outcome": "accept",
@@ -92,7 +92,7 @@
     {
       "case_id": "semantic_cases_notification_encrypted_schedule_uses_blind_wakeup",
       "name": "notification_encrypted_schedule_uses_blind_wakeup",
-      "vector_id": "ak.vector.calendar.notification.v1",
+      "vector": "ak.vector.calendar.notification.v1",
       "precondition": "schedule metadata is encrypted and the server cannot read attendees",
       "action": "derive notifications",
       "semantic_outcome": "accept",
@@ -101,7 +101,7 @@
     {
       "case_id": "semantic_cases_notification_rsvp_change_does_not_emit_schedule_notification",
       "name": "notification_rsvp_change_does_not_emit_schedule_notification",
-      "vector_id": "ak.vector.calendar.notification.v1",
+      "vector": "ak.vector.calendar.notification.v1",
       "precondition": "an accepted ak.rsvp.set",
       "action": "derive schedule notifications",
       "semantic_outcome": "accept",

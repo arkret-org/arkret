@@ -100,8 +100,8 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
     def test_case_cannot_switch_operation(self) -> None:
         def mutate(fixture):
             case = self._case(fixture, "consume_single_claim")
-            case["operation_id"] = "ak.self.keys.keypackages.command.revoke.v1"
-            case["domain"] = case["operation_id"] + "\n"
+            case["operation"] = "ak.self.keys.keypackages.command.revoke.v1"
+            case["domain"] = case["operation"] + "\n"
             self._resign(fixture, case)
 
         errors = self._lint_mutation(mutate)

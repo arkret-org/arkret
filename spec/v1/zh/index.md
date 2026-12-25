@@ -90,7 +90,7 @@ Arkret v1 明确不把以下内容作为基础互操作必需项：
 1. 完成 DID 与服务发现，建立 principal/service 绑定。
 2. Realm 创建后锁定 schema 与策略基线。
 3. Event-first 写入并做初始 auth state 校验。
-4. 客户端执行 `event-auth-state-resolution` 收敛。
+4. 治理站在单权威流按位置顺序执行准入归约并签发 `StreamCommit`，客户端消费已验证 `RealmStateSnapshot` 与流尾提交序列。
 5. 使用 snapshot / checkpoint 建立快速重建路径。
 6. 讨论类空间先验 MLS state，再决定是否解密展示。
 7. reducer 产出 canonical projection，UI 只消费 projection。

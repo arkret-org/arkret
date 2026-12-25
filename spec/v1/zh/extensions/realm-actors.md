@@ -19,15 +19,15 @@ Bot 与受管桥接网关均由已安装 Applet Service 背书。仅 Service 使
 
 Ghost 业务代发同时适用 Applet §4b、§9.1、§16 及本章 §8。每次接纳须冻结唯一安装、唯一网关及 Ghost 状态来源，不能以外部用户映射或当前网关代替。
 
-**身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
+**身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`；两类既有行更新载荷均 **MUST** 携带必填且非空的 `expected_commit_id` 并精确匹配目标 `realm_ghost_status` 当前行的 `revision.commit_id`（失配返回 `failed_precondition` 并零写入）。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
 
 **显示名。** Bot 预览的可选 display_name 和签名请求、Ghost 创建、资料更新和当前状态统一按 display_text_256 验证。省略保持省略。非 NFC、U+FEFF、空串、全空白、换行、控制符、禁止的双向控制符及超过 256 码点均非法。Bot 构造端本地拒绝且不发送。Bot 签名预览的非规范字节按 [服务 HTTP §8.2](../sync/service-http-binding.md) 返回 401 http_signature_invalid，只有通过前置认证和安装门的显示名违规才在签发或占用请求槽前返回 422 schema_violation。其它入口按各自传输门和业务 Schema 拒绝，不裁剪、不自动规范化。
 
-**唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
+**唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, external_instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`external_instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
 
 **持钥与入群。** 不得为单个 Ghost 签发 DID／SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶。每个获准 Bridge 安装在每个目标加密作用域仅使用一个明确授权的受管网关主体、一台设备和一个活跃叶。须验证该安装与网关的确切绑定，不能凭 Bot 身份、Service 签名或相同 AppletId 推断。网关是独立 provision 的受管 `bot` 角色，Ghost 的外部作者身份不进入受管角色集合。同一安装和作用域存在多个候选网关、已撤权或缺少确切换绑证据时，必须拒绝接纳；仅能使用经当前安装及独立授权验证得出的唯一网关、Device 和活跃叶。独立 E2EE 加入授权、入群证明、Device 持钥证明、MLS Add、Welcome 与消费、队列和恢复均针对该网关，沿用受管主体分支。不得要求 Ghost 本人签署加入或将其显示为独立持钥成员。
 
-**代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, instance_id, location_id, strand_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
+**代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, external_instance_id, external_location_id, strand_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
 
 **撤销。** 单个 Ghost 暂停或退役立即阻断该身份的新代发，保留其他合法 Ghost 的代发和历史归因。安装撤销或网关失权立即阻断该路径，在实际持钥范围移除网关叶并换钥，不为每个 Ghost 分别生成 Remove。已交付的密文和密钥不能因此收回。
 
@@ -64,14 +64,14 @@ Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 向已接纳且明确请求该动作的 Bridge Service 签发具体 Grant。Grant subject 是完整 Service ActorId，
 资源是该安装的精确 `{kind:"realm",realm_id}`。同一 `authority_control.applet_authority` 约束
 MUST 绑定 `applet_id`、`executed_by`（该 Service）、`registration_epoch` 和
-`ghost_external_namespace:{protocol,instance_id}`。禁止通配或跨安装复用。单纯 owner/admin 聚合、
+`ghost_external_namespace:{protocol,external_instance_id}`。禁止通配或跨安装复用。单纯 owner/admin 聚合、
 注册声明、业务代发权限或 Bot 创建许可均不替代此 Grant。持续许可在其有效期及适用配额内逐次求值。
 
 治理站 MUST 验证原签 Event 的 producer 是该 Service，验签方法来自当前 accepted registration。
 payload 的 applet_id 和 authorization_ref MUST 分别等于 envelope 对应值，Grant 必须精确是
 该 Event 引用的 Grant；不存在其他 Grant 搜索或 fallback。目标 Realm、Event 的
 `{kind:"realm_control",realm_id}` 与 Grant 安装的 Realm 一致，外部身份的 protocol 和
-instance_id 必须分别与 namespace 精确相等。Event 由 Service 自身签发，MUST NOT 携
+external_instance_id 必须分别与 namespace 精确相等。Event 由 Service 自身签发，MUST NOT 携
 `executed_by`；Grant 约束内仍必须携该字段。账号、Bot、Ghost、网关 Device 原签均不能代替 Service。
 不得要求 Ghost 提供受管主体候选、DID 控制者证明或独立设备。此创建动作不授代发、资料更新或状态管理。
 

@@ -117,7 +117,7 @@ def case_input(fixture: dict, case: dict) -> dict:
 
 def contract_errors(catalog: dict, fixture: dict) -> list[str]:
     errors = []
-    operations = {row["operation_id"]: row for row in catalog["operation_registry"]["operations"]}
+    operations = {row["operation"]: row for row in catalog["operation_registry"]["operations"]}
     peer = operations.get(PEER, {})
     own = operations[SELF]
     if peer.get("http") != "POST /_arkret/peer/current-state/exact":
@@ -174,7 +174,7 @@ def check_peer_watch_current(lint: Lint) -> None:
         if "$id" in schema:
             resources.append((schema["$id"], resource))
     registry = Registry().with_resources(resources)
-    ref = next(op["response_schema_ref"] for op in catalog["operation_registry"]["operations"] if op["operation_id"] == SELF)
+    ref = next(op["response_schema_ref"] for op in catalog["operation_registry"]["operations"] if op["operation"] == SELF)
     file, fragment = ref.split("#")
     schema = load_json(lint, ARTIFACTS / file)
     validator = Draft202012Validator({"$ref": schema["$id"] + "#" + fragment}, registry=registry)

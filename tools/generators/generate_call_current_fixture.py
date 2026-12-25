@@ -88,9 +88,9 @@ def project(prior, row, axis, index, issuer_key):
 def participant(call_id, actor, serial):
     value = {'actor_id': copy.deepcopy(actor), 'endpoint': {'kind': 'device', 'device_id': DEVICE}, 'joined_at': T,
              'participant_id': 'ak:rtc_participant:01964137-0000-7000-8000-' + f'{serial:012d}',
-             'focus_id': 'fra-1', 'media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False}}
+             'focus_handle': 'fra-1', 'media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False}}
     binding = {'expires_at': '2026-09-20T00:10:00.000Z', 'issuer_kid': ISSUER_VM}
-    fields = {k: value[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
+    fields = {k: value[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_handle', 'media')}
     fields.update(scope_ref=STREAM, call_id=call_id, **binding)
     binding['signature'] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(
         b'ak.media.participant_binding.v1\n' + jcs(fields)))
@@ -144,7 +144,7 @@ def capture_fixture(call_id, previous):
         'effective_scope': call_scope,
         'genesis_event_id': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': call_scope}),
         'group_state_event_ref': typed_id('event', {'fixture': 'recording_winning_mls_state', 'scope_ref': call_scope, 'epoch': '7'}),
-        'epoch': '7', 'focus_id': 'fra-1', 'exporter_secret': b64u(bytes(range(80, 112))),
+        'epoch': '7', 'focus_handle': 'fra-1', 'exporter_secret': b64u(bytes(range(80, 112))),
     }
     key_ref = {'algorithm': 'MLS', 'group_state_ref': recording_source['group_state_event_ref']}
     recording_kat = None
@@ -223,11 +223,11 @@ def capture_fixture(call_id, previous):
         if capture == 'recording':
             artifact = {'schema': 'ak.schema.call_recording_artifact.v1', 'scope_ref': STREAM, 'call_id': call_id,
                 'recording_id': segment, 'recording_start_event_id': opening['event']['event_id'],
-                'blob_ref': 'ak:blob:sha256:' + hashlib.sha256(b'encrypted capture fixture').hexdigest(),
+                'blob_ref': 'ak:blob:' + b64u(b'\x01' + hashlib.sha256(b'encrypted capture fixture').digest()),
                 'size_bytes': len(b'encrypted capture fixture'), 'duration_ms': 12, 'media_type': 'audio/ogg',
                 'encryption': {'encryption_algorithm': ALGORITHM,
                     'exporter_label': LABEL, 'context': {'scope_ref': STREAM, 'call_id': call_id,
-                    'focus_id': 'fra-1', 'recording_id': segment, 'media_service_id': 'ak:did_core:web:media.example',
+                    'focus_handle': 'fra-1', 'recording_id': segment, 'media_service_id': 'ak:did_core:web:media.example',
                     'recording_start_event_id': opening['event']['event_id']},
                     'key_ref': copy.deepcopy(key_ref), 'nonce_prefix': b64u(bytes(range(19))), 'segment_bytes': 1024},
                 'retention': copy.deepcopy(opening['event']['payload']['capture_metadata']['retention']),
@@ -253,7 +253,7 @@ def capture_fixture(call_id, previous):
                 'call_id': call_id, 'recording_id': segment, 'transcript_start_event_id': start_id,
                 'media_type': 'text/plain', 'language': 'en',
                 'encryption': {'encryption_algorithm': ALGORITHM, 'exporter_label': TRANSCRIPT_LABEL,
-                    'context': {'scope_ref': STREAM, 'call_id': call_id, 'focus_id': 'fra-1',
+                    'context': {'scope_ref': STREAM, 'call_id': call_id, 'focus_handle': 'fra-1',
                            'recording_id': segment, 'media_service_id': 'ak:did_core:web:media.example',
                            'transcript_start_event_id': start_id},
                     'key_ref': copy.deepcopy(key_ref),
@@ -370,7 +370,7 @@ def build_fixture():
         'original_rows': rows, 'checkpoints': checkpoints, 'followup_rows': followup_rows,
         'capture_transcripts': capture_fixture(call_id, rows[-1]['commit']['commit_id']),
         'cases': [
-            {'case_id': name, 'name': name, 'vector_id': VECTOR, 'expected': outcome, **({'checkpoint': 7, 'omit_entry': 'non_last_source'} if name in ('omission_unsigned', 'omission_resigned_ordinary_trust_boundary', 'omission_resigned_complete_replica') else {})}
+            {'case_id': name, 'name': name, 'vector': VECTOR, 'expected': outcome, **({'checkpoint': 7, 'omit_entry': 'non_last_source'} if name in ('omission_unsigned', 'omission_resigned_ordinary_trust_boundary', 'omission_resigned_complete_replica') else {})}
             for name, outcome in [
                 ('complete_cold_recovery', 'accept'), ('empty_roster_latest_leave', 'accept'),
                 ('empty_moderation_latest_restore', 'accept'), ('unwritten_axis_absent', 'accept'),

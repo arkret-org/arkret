@@ -54,7 +54,7 @@ def load(name):
 
 def validate_advertisement(value):
     supported = set(value['supported_profiles'])
-    verified = [x['profile_id'] for x in value['verified_profiles']]
+    verified = [x['profile'] for x in value['verified_profiles']]
     if len(set(verified)) != len(verified) or not set(verified) <= supported:
         raise ValueError('verified profile relationship')
     registered = {x['tzdb_version'] for x in load('registry/contract-registry.json')['calendar_timezone_registry']['releases']}
@@ -98,7 +98,7 @@ class ResidualSimplificationTests(unittest.TestCase):
                 value['supported_profiles']=[profile]
                 value['verified_profiles']=[]
                 if verified:
-                    value['verified_profiles']=[{'profile_id':profile,'claim_kind':'conformance_verified','verification_run_id':'test-run','artifact_digest':'sha256:'+'a'*64,'artifact_ref':'https://verifier.example/run','verifier_id':'ak:did_core:web:verifier.example','signature':'AA','verified_at':'2026-09-12T00:00:00.000Z'}]
+                    value['verified_profiles']=[{'profile':profile,'claim_kind':'conformance_verified','verification_run_handle':'test-run','artifact_digest':'sha256:'+'a'*64,'artifact_ref':'https://verifier.example/run','verifier_id':'ak:did_core:web:verifier.example','signature':'A'*86,'verified_at':'2026-09-12T00:00:00.000Z'}]
                 value['calendar_tzdb_versions']=['2025a']
                 self.describe.validate(value)
                 validate_advertisement(value)

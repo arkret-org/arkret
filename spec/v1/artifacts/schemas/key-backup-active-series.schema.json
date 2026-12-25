@@ -89,8 +89,7 @@
           "description": "Accepted current-generation ak.device.authorize Event anchoring the human device that signed this active-series selection."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "base64url signature over UTF8(ak.key_backup_active_series_signature.v1 + LF) || RFC 8785 JCS(record without signature_proof.signature). The closed record shape fixes the authenticated projection."
         }
       },

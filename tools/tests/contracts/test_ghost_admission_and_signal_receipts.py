@@ -220,7 +220,7 @@ class SignalBatchResultVectors(unittest.TestCase):
 
     def test_outer_failure_and_opaque_peer_results(self):
         fixture = load("fixtures/signal-batch-results-fixture.json")
-        ops = {row["operation_id"]: row["http_binding"]["responses"]
+        ops = {row["operation"]: row["http_binding"]["responses"]
                for row in load("registry/operation-registry.json")["operations"]}
         submit = ops["ak.self.signal.command.send.v1"]
         relay = ops["ak.peer.signal.command.relay.v1"]

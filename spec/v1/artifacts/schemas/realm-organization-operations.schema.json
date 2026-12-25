@@ -66,7 +66,7 @@
     "realm_organization_relationship_view": {
       "type": "object",
       "required": [
-        "statement_id",
+        "statement_handle",
         "organization_id",
         "relationship",
         "status",
@@ -76,7 +76,7 @@
         "lifecycle_phase"
       ],
       "properties": {
-        "statement_id": {
+        "statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
         "organization_id": {
@@ -105,10 +105,10 @@
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "supersedes_statement_id": {
+        "supersedes_statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
-        "revokes_statement_id": {
+        "revokes_statement_handle": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
         "stream_commit_ref": {

@@ -36,7 +36,7 @@ const old = vector.envelope;
 // The fixed vector is a genesis envelope: plaintext metadata must agree with it.
 vector.plaintext.series_sequence = 0;
 const item = vector.plaintext.secret_entries[0];
-const contents = [{ item_kind: item.item_kind, secret_id: item.secret_id }];
+const contents = [{ item_kind: item.item_kind, secret_key: item.secret_key }];
 const encryption = { recipient_kind: 'secret_storage_key', recipient_key_ref: 'ak.secret_storage.v1', aead: { name: 'chacha20_poly1305', nonce: vector.crypto_transcript.nonce_b64u } };
 const envelope = {
   backup_id: old.backup_id, actor_id: old.actor_id,
@@ -70,7 +70,7 @@ if (vector.plaintext.backup_kind !== 'secret_storage') throw Error('wrong backup
 for (const field of ['backup_id', 'series_id', 'series_sequence']) {
   if (envelope[field] !== vector.plaintext[field]) throw Error(`plaintext/envelope ${field} mismatch`);
 }
-if (canonical(contents) !== canonical(vector.plaintext.secret_entries.map(({ item_kind, secret_id }) => ({ item_kind, secret_id })))) {
+if (canonical(contents) !== canonical(vector.plaintext.secret_entries.map(({ item_kind, secret_key }) => ({ item_kind, secret_key })))) {
   throw Error('plaintext/public contents mismatch');
 }
 const envelopeUnsigned = structuredClone(envelope);
@@ -279,7 +279,7 @@ if (wrongContextSigned.payloadDigest === ruSigned.payloadDigest) {
 
 Object.assign(deleteVector, {
   name: 'delete_authority',
-  vector_id: 'ak.vector.key_backup.delete_authority.v1',
+  vector: 'ak.vector.key_backup.delete_authority.v1',
   kind: 'active_series_tail_delete_authority',
   proof_context: 'ak.key_backup_delete_proof.v1',
   consumer_operation: 'ak.self.keys.backup.command.erase.v1',

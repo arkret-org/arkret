@@ -46,12 +46,12 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 | 形态 | 语义 | 示例 |
 | --- | --- | --- |
 | `ak.<symbol-path>` | **符号名称 / 注册表词汇**。`.` 只表达命名空间与分类层级；值命名一种 event、operation、schema、profile、capability action、content kind 或 namespaced key，不直接充当某个协议对象实例的 typed reference。 | `ak.message.create`、`ak.self.events.command.submit.v1`、`ak.schema.event.v1` |
-| `ak:<kind>:<payload>` | **具体实例或引用**。第一个 `:` 把 Arkret namespace 与 ref kind 分开，第二个 `:` 开始该 kind 的实例载荷；载荷由 `id-kind-registry.json` 对应 kind 的 wire form 决定。 | `ak:message:<44-char-event-token>`、`ak:strand:<44-char-event-token>`、`ak:stream_commit:sha256:<digest>`、`ak:trust_domain:<scope>` |
+| `ak:<kind>:<payload>` | **具体实例或引用**。第一个 `:` 把 Arkret namespace 与 ref kind 分开，第二个 `:` 开始该 kind 的实例载荷；载荷由 `id-kind-registry.json` 对应 kind 的 wire form 决定。 | `ak:message:<44-char-event-token>`、`ak:strand:<44-char-event-token>`、`ak:stream_commit:<44-char-base64url>`、`ak:trust_domain:<scope>` |
 | `{kind, ...identity}` | **领域 current-state selector**。`kind` 与其身份字段由 `current-state.schema.json` 的 closed branch 定义；它是 JSON typed object，不拼接字符串 ID。 | `{ "kind": "strand", "strand_id": "ak:strand:..." }` |
 
 <!-- rule_id: NC-NAMESPACE-001 --> 因此，看到 `ak:` 先按“typed ref / special-form ref”解析，对声明为 registry symbol / namespaced key 的 `ak.` 值按所属符号词法解析。领域 current-state selector 始终按其 closed JSON schema 解析，不编码成第三种字符串命名空间。完整 typed-ref special forms 以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 和 [`encoding.md` §4](../conformance/encoding.md) 为准；缺席于当前 registry/schema 的前缀、selector kind 或拼写都不是 alias，parser MUST fail closed。
 
-<!-- rule_id: NC-SYMBOLLIT-001 --> 需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol。既有 exporter label、account-data HMAC domain、device-pairing digest domain 与 account-authority subject domain 可有其专属的 hyphen、slash 或 framing 语法，MUST 原样使用 owning registry／规范 preimage，不能按通用 symbol 词法重命名或正规化；涉及安全域变更须按所属 profile 合同处理并重建相应KAT，而不是增加别名。`proof-context-registry.json` 的 `contexts[].context` 与 `domain_separations[].domain` 统一使用 `ak.<symbol-path>.v1`：`.` 分隔命名层级、层级内复合词使用 snake_case。两类 label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员。不承载 authority 引用数组。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
+<!-- rule_id: NC-SYMBOLLIT-001 --> 需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节，并统一采用 `ak.<symbol-path>.v1` 词法（`.` 分隔命名层级、层级内复合词使用 snake_case，禁止连字符 `-` 或斜杠 `/`）；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol，仍 MUST 原样使用 owning registry／规范 preimage 并按所属 profile 合同维护对应 KAT，禁止接受任何历史连字符拼写作为 alias。`proof-context-registry.json` 的 `contexts[].context`、`domain_separations[].domain` 与 `exporter-label-registry.json` 的 `labels[].label` 统一使用 `ak.<symbol-path>.v1`。两类 proof/domain label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-v1` 或 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员。不承载 authority 引用数组。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
 
 字段默认规则：
 
@@ -117,15 +117,29 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   | `ak.contact.rejected` | Contact round 已进入拒绝终态的通告。 |
   | `ak.contact.requested` | Contact round 已进入请求状态的通告。 |
 
-- <!-- rule_id: NC-FACETEVENT-001 --> **Facet 值设置事件的命名形态（normative）**：写入单个状态切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.profile`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记中提供可核的职责说明以举证适用 (a) 或 (b)。
+- <!-- rule_id: NC-FACETEVENT-001 --> **Facet 值设置事件的命名形态（normative）**：写入单个状态切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.profile`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形，当前全协议共 **11** 条 active `.set` 事件并逐条闭合归类如下：
+  - **(a) 需要与通用 `.update` 补丁路径解耦并隔离字段写门（1 条）**：
+    - `ak.strand.stage.set`：专门推进 `Strand.stage` 业务进度轴（`ak.strand.update` 的 patch 路径禁止触及 `stage`），使推进进度的低风险授权无需授予正文或元数据编辑权。
+  - **(b) 具有独立 capability 切分、专用准入边界或私有流写门（10 条）**：
+    - `ak.account_data.set`：写入 `actor_private_event` 账号私有键值槽，绑定按 key 单调递增的 `expected_server_revision`，与共享 Realm 流完全隔离；
+    - `ak.agent.interaction.set`：由 Agent 控制者独立设定自有 Agent 在目标 Realm 内的交互模式（`public` / `private`），具有专属控制者准入门；
+    - `ak.agent.participation.set`：控制者在 `actor_private_event` 私流上设定自有 Agent 的五位参与许可选择，不进入共享 Realm reducer；
+    - `ak.policy.set`：受独立 `ak.policy.set` 治理能力与管理策略链完整性门禁保护的整值策略定义与版本替换；
+    - `ak.realm.actor.status.set`：在 `realm_control` 控制流上受 `ak.realm.actor.manage` 保护地切换受管 Realm Actor（Bot）运行状态；
+    - `ak.realm.ghost.status.set`：受专属 `ak.realm.ghost.status.set` 能力与桥接网关绑定校验保护的外部桥接 Ghost 状态设置；
+    - `ak.realm.lifecycle.set`：受 `ak.realm.owner` / 专属归档与冻结写门保护地设置 `realm_lifecycle`（`archived` / `frozen`），与 `ak.realm.settings.update` 的常规配置替换严格分离；
+    - `ak.rsvp.set`：受专属 `ak.rsvp.set` 能力与参会者自身身份约束保护的日历日程单人回执断言；
+    - `ak.sidecar.permission.set`：仅限个人 Sidecar 主人在自有私人流上整值替换 Agent 动作与捕获许可；
+    - `ak.strand.watch.set`：受专属 `ak.strand.watch.set` 与本人 `watch_must_be_self` 约束保护的个人通知订阅级别设置。
+  两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记与本清单中同步提供可核的职责说明以举证适用 (a) 或 (b)。
 - <!-- rule_id: NC-ACTION-001 --> Capability action 命名约定：
   - **`ak.<entity>.<verb>` 是默认形态**，对应 `target_event_kinds` 中的一个或多个 reducer-input event kind。新增 action 默认 MUST 与被授权 event kind 同名；只有 [`authz/capabilities.md` §5.0](../authz/capabilities.md#50-action--event-kind-偏离类别normative-reference) 登记的偏离类别允许不同名。授权、IAM 工具、SDK 生成和 audit 解析 MUST 读取 capability-action-registry 的 `target_event_kinds`，不得从 action 字符串拆解推断 event kind。
   - **通用 `ak.object.<verb>`**（如 `ak.object.read` / `ak.object.archive` / `ak.object.restore` / `ak.object.stage.set`) 只允许在 Realm-wide admin 或跨实体审计 grant 中使用 (选择器不限定单一实体 ID); 对单一实体的常规授权 MUST 使用专属 `ak.<entity>.<verb>` (例如 `ak.strand.archive`)。这是为了让 grant author 在最小作用域内表达意图, 同时保留 admin 路径使用通用 action 的能力。
   - **后缀 `.own` / `.others`**: 不带后缀的 action 默认作用域不限定 "creator = grantee"; 加 `.own` 表示 "仅 actor 自己创建的对象" (例如 `ak.message.revise.own`, `ak.message.redact.own`); 加 `.others` 表示 "允许操作他人创建的对象", 通常 action_risk_tier=high。三种形态 MUST 在 capability-action-registry 中分别登记, 不得当作通配等价。
 
-**EndpointId（normative）。** 端点统一取 common-ids 的 endpoint_id 闭合联合，并与完整 ActorId 一起比较。设备是 `{kind:"device",device_id}`，自有 Agent 运行端是 `{kind:"agent_runtime",verification_method}`，不得互换、据设备名推导或给运行端合成 DeviceId。每个承载面仍限其既有主体范围。当前设备须核真实有效的 ak.device.authorize，Agent 须核[运行端授权](../identity/key-management.md)及生命周期。端点本身不携授权事件，不证明有权收件、调用或持钥。历史原签按原时点冻结的实例验证，当前动作另验当下实例。
+**Endpoint（normative）。** 端点统一取 common-ids 的 endpoint 闭合联合，并与完整 ActorId 一起比较。设备是 `{kind:"device",device_id}`，自有 Agent 运行端是 `{kind:"agent_runtime",verification_method}`，不得互换、据设备名推导或给运行端合成 DeviceId。每个承载面仍限其既有主体范围。当前设备须核真实有效的 ak.device.authorize，Agent 须核[运行端授权](../identity/key-management.md)及生命周期。端点本身不携授权事件，不证明有权收件、调用或持钥。历史原签按原时点冻结的实例验证，当前动作另验当下实例。
 
-Welcome、KeyPackage、名册、加密内容及跨站提交逐字复用此联合。仅准设备的分支仍只取 device。内容的完整端点证据另含 Actor、签名公钥和授权 Event，不能缩减成 EndpointId。相同端点续权仍须重核本次允许的动作与范围，不得把旧签名或旧授权实例重写为新授权。
+Welcome、KeyPackage、名册、加密内容及跨站提交逐字复用此联合。仅准设备的分支仍只取 device。内容的完整端点证据另含 Actor、签名公钥和授权 Event，不能缩减成 Endpoint。相同端点续权仍须重核本次允许的动作与范围，不得把旧签名或旧授权实例重写为新授权。
 
 ### 2.0 命名域、词法与判定顺序（normative）
 
@@ -234,21 +248,18 @@ Realm Actor current 材料中，present 项携带 `current_state` 与匹配同�
 
 本节适用所有持有 protocol identifier、DID material 或 reference material 的 wire 字段。Arkret-owned identifier 字段名按 §2.1.3 由**语义角色、可验证主体类别与 carrier 后缀**共同确定；字段名必须如实表达已由 schema/registry/admission evidence 闭合的类别，但不能代替这些约束或证据，也不表达"硬归属 vs 软导航"、权限传播、同步传播、retention 级联或 E2EE key 级联。后者 MUST 由 role、JSON Schema `description`、subject-class 约束和对象专属章节共同定义。
 
-<!-- rule_id: NC-IDENTIFIER-001 --> **Identifier value category 表（normative，有限且互斥）**：每个 identifier 字段 MUST 恰好属于下表九类之一。类别的真源是 schema 解析后的 terminal 约束（递归展开本地与跨文件 `$ref`、`oneOf` / `anyOf` 分支与 `pattern`）；字段名只负责如实表达该类别，MUST NOT 反过来决定类别，实现也 MUST NOT 仅凭字段名推断值的种类。
+<!-- rule_id: NC-IDENTIFIER-001 --> **Identifier value category 表（normative，有限且互斥）**：每个标识类或摘要／局部句柄类 wire 字段 MUST 恰好属于下表六类之一，并遵守字段后缀与值域命名空间的双射约束。类别的真源是 schema 解析后的 terminal 约束（递归展开本地与跨文件 `$ref`、`oneOf` / `anyOf` 分支与 `pattern`）；字段名只负责如实表达该类别，MUST NOT 反过来决定类别，实现也 MUST NOT 仅凭字段名推断值的种类。
 
 | 类别 | 值形态与类型来源 | 允许的字段名形态 | 可否作为 identity / authorization key |
 | --- | --- | --- | --- |
-| `typed_object_id` <!-- identifier_category: typed_object_id --> | `ak:<kind>:<payload>`，其中 kind 或 special form 已登记于 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)；schema 以指向 `common-ids.schema.json` 的 `$ref` 或等价 anchored pattern 声明 | 对象自身使用 `id`；引用他者使用 `<kind>_id` / `<role>_<kind>_id` / `expected_<role>_<kind>_id`（详见 §2.1.1） | 是。它是协议对象主键，可直接作为授权主体、去重键与签名 transcript 中的身份 |
-| `responsibility_identity_material` <!-- identifier_category: responsibility_identity_material --> | Arkret 的 `did_core_id`、由两个 core 组成的 closed `AccountId`、以 discriminator 封闭的 `ActorId`，或注册、resolution、method evidence 中使用的 W3C DID / DID URL；DID 的具体表示由下方正交 profile 表决定 | 稳定主体使用 `_id`；DID 使用 `did` / `<role>_did(s)`；DID URL key selector 使用 `verification_method` / `<role>_verification_method` | `did_core_id`、AccountId 与 ActorId 可以。DID 必须先经 adapter 投影并绑定 expected core；DID URL 只选择 key |
-| `registry_catalog_symbol` <!-- identifier_category: registry_catalog_symbol --> | 命名某个 registry 条目的符号，canonical 形态通常是 `ak.<symbol-path>`；schema 以 anchored `^ak\.` pattern、`const` 或该 registry 的闭合枚举声明 | 保留各 registry 的 canonical 字段名，例如 `operation_id`、`profile_id`、`schema_id`；新增 catalog 字段 SHOULD 使用 registry 自有名或 `*_symbol` | 否。它命名目录条目而不是对象实例，MUST NOT 作为授权主体或对象主键使用 |
-| `opaque_correlation` <!-- identifier_category: opaque_correlation --> | 有界 opaque 字符串（MUST 由 `pattern` 或 `maxLength` 限定上界），由某一方铸造用于关联一次请求、挑战、传输、租约或 transcript 位置；MUST NOT 复用 typed-ID 词法空间，即值 MUST NOT 以 `ak:` 开头 | 保留领域既有名，例如 `claim_request_token`、`challenge_token`、`*_handle` | 否。它只承载关联语义，MUST NOT 单独决定授权、身份归属或 envelope 去重 |
-| `transport_idempotency_key` <!-- identifier_category: transport_idempotency_key --> | 传输层重复提交坐标，有界 opaque 字符串；不指向任何协议对象，也不进入对象身份 | HTTP 传输使用 `Idempotency-Key` 头，内部转录字段为 `idempotency_key`，MUST NOT 使用 `_id` 后缀，MUST NOT 复用 typed-ID 词法空间 | 否。只用于同一请求的重复提交判定，MUST NOT 进入身份、授权或因果判定 |
-| `external_system_identifier` <!-- identifier_category: external_system_identifier --> | 词法空间由外部标准或外部系统拥有并逐字保留的标识符，例如 RFC 9420 MLS group id、did:webvh `versionId`、OAuth/OIDC `client_id`、MIMI / Matrix 与媒体后端句柄 | 保留外部原名，MUST NOT 改写为 Arkret typed-ID 形态，也 MUST NOT 追加 `ak:` 前缀 | 否。只在该外部绑定内部有效，Arkret MUST NOT 把它解析成 typed ID 或授权主体 |
-| `document_local_symbol` <!-- identifier_category: document_local_symbol --> | 只在明确的逻辑 owner（对象、策略或 registry 行）内可解析的符号；schema 以有界 pattern 或闭合枚举声明；MUST NOT 复用 typed-ID 词法空间，即值 MUST NOT 以 `ak:` 开头 | `rule_id`、`gate_id`、`question_id`、`entry_id`、`widget_id` 等 | 否。离开逻辑 owner 即无意义，MUST NOT 作为授权主体或跨 owner 引用；同一 owner 的不同 Event carrier 不产生新 scope |
-| `unregistered_object_identifier` <!-- identifier_category: unregistered_object_identifier --> | **待收敛类别**：字段确实标识一个持久 Arkret 对象，但该对象 kind 尚未登记于 `id-kind-registry.json`，schema 也未固定 typed pattern；收敛完成前值 MUST NOT 以 `ak:` 开头，其载荷段也 MUST NOT 内嵌 `ak:` | 现状字段名保留；收敛方向 MUST 是登记 kind 并改用 typed 形态，或改判为上述某个已闭合类别 | 否。收敛完成前 MUST NOT 作为授权主体 |
-| `non_identifier` <!-- identifier_category: non_identifier --> | **待收敛类别**：字段值根本不是标识符（模式枚举、描述性 object、计数器等），`_id` 后缀是命名缺陷 | 无允许形态；收敛方向 MUST 是改名为如实表达语义的字段名 | 否 |
+| `typed_object_id` <!-- identifier_category: typed_object_id --> | `ak:<kind>:<payload>`，其中 kind 或 special form 已登记于 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)；schema 以指向 `common-ids.schema.json` 的 `$ref` 或等价 anchored pattern 声明 | 对象自身使用 `id` / `<artifact>_id`；单态引用他者使用 `<kind>_id` / `<role>_<kind>_id` / `expected_<role>_<kind>_id`（详见 §2.1.1）；内容寻址或多态引用按 §2.1.2 使用 `*_ref(s)` | 是。它是协议对象主键或精确内容地址，可直接作为授权主体、去重键与签名 transcript 中的身份 |
+| `responsibility_identity_material` <!-- identifier_category: responsibility_identity_material --> | Arkret 的 `did_core_id`、由两个 core 组成的 closed `AccountId`、closed `RealmActorId`、以 discriminator 封闭的 `ActorId`，或注册、resolution、method evidence 中使用的 W3C DID / DID URL；DID 的具体表示由下方正交 profile 表决定 | 稳定主体使用 `_id` / `_ids`；DID 使用 `did` / `<role>_did(s)`；DID URL key selector 使用 `verification_method` / `<role>_verification_method` / `_kid(s)` | `did_core_id`、`AccountId`、`RealmActorId` 与 `ActorId` 可以。DID 必须先经 adapter 投影并绑定 expected core；DID URL 只选择 key |
+| `registry_catalog_symbol` <!-- identifier_category: registry_catalog_symbol --> | 命名某个 registry 目录条目的符号，canonical 形态为 `ak.<symbol-path>`（不含连字符 `-`）；schema 以 anchored `^ak\.` pattern、`const` 或闭合枚举声明 | 使用裸目录名词或语义前缀 + 名词（如 `operation`、`mapped_operation`、`profile`、`schema`、`authority_set`、`freshness_profile`、`feature`、`vector`、`construction`），**MUST NOT** 使用 `_id` / `_ids` 后缀 | 否。它命名目录条目而不是对象实例，MUST NOT 作为授权主体或对象主键使用 |
+| `cryptographic_digest` <!-- identifier_category: cryptographic_digest --> | 自描述摘要 `<suite>:<64-lowercase-hex>`（`suite` 已登记于 [`digest-suite-registry.json`](../../artifacts/registry/digest-suite-registry.json)） | 使用 `*_digest(s)`、`*_root`、`*_commitment`、`commitment` 或已登记的精确承诺字段（`*_head`、`*_epoch`、`*_subject`、`*_key`），**MUST NOT** 使用 `id` 或 `_id` / `_ids` 后缀 | 否。它承诺字节或 transcript 输出，本身不命名可授权对象主键 |
+| `local_correlation_handle` <!-- identifier_category: local_correlation_handle --> | 封闭 owner 或单次传输作用域内的有界局部句柄、单次随机数、文档内局部键或传输层幂等键；schema MUST 以 `pattern` / 闭合 `enum` 显式排除 `ak:` 命名空间 | 使用 `*_handle(s)`、`*_nonce`、`*_token`、`*_key`、`*_name` 或 `idempotency_key`（仅 §2 `NC-SIGNER-001` 协议密钥选择器保留 `key_id` / `agent_key_id`），**MUST NOT** 使用通用 `_id` / `_ids` 后缀 | 否。离开外层已验证 owner / 传输作用域即无独立意义，MUST NOT 单独决定授权、身份归属或 envelope 去重 |
+| `external_system_identifier` <!-- identifier_category: external_system_identifier --> | 词法空间由外部标准或外部系统拥有并逐字保留的标识符（如 RFC 9420 `mls_group_id`、`did:webvh` `version_id`、OAuth/OIDC `client_id`、`external_event_id` / `external_instance_id` / `external_location_id`、MIMI 与媒体后端句柄）；值 MUST NOT 以 `ak:` 开头 | 仅在逐路径登记到 `tools/data/naming/identifier-classification-registry.json` 的前提下保留外部 `_id` 后缀；MUST NOT 改写为 `ak:` typed-ID 形态 | 否。只在该外部绑定内部有效，Arkret MUST NOT 把它解析成 typed ID 或授权主体 |
 
-新增或修改 identifier 字段时：类别 MUST 能由 schema terminal 约束唯一判定；只有类型无法唯一判定的路径才逐条登记到 `tools/data/naming/identifier-classification-registry.json`，MUST NOT 为已由 `$ref` 明确的字段再复制一份人工登记。`unregistered_object_identifier` 与 `non_identifier` 不能用于新增字段；canonical wire 每个语义只允许一个字段名与一个 schema terminal。
+新增或修改 identifier 字段时：类别 MUST 能由 schema terminal 约束唯一判定；只有类型无法唯一判定的 `_id` / `_ids` 路径才逐条登记到 `tools/data/naming/identifier-classification-registry.json`，MUST NOT 为已由 `$ref` 明确的字段再复制一份人工登记。本规范不存在任何“待收敛”过渡类别；canonical wire 每个语义只允许一个字段名与一个 schema terminal。
 
 有界 opaque handle MAY 在其已声明的 scope 与 proof 约束下选择操作记录，例如控制者私有 pending intent 或一次 confirmation；这不赋予 handle 独立身份或授权语义。调用方 MUST 同时满足 owning profile 的主体、作用域、签名与当前状态检查，MUST NOT 以裸 handle 替代 principal identity、授权凭据或 Event content identity／去重。局部符号同样按逻辑 owner 解析，而不是按携带它的某一个 Event envelope 另起命名域。各 scope 的精确合同以 [`string-profiles.schema.json`](../../artifacts/schemas/string-profiles.schema.json) 中的 owning profile 与领域正文为准。
 
@@ -266,12 +277,11 @@ Realm Actor current 材料中，present 项携带 `current_state` 与匹配同�
 
 **词法下界（normative）**：上一段的"MUST 使值不可能以 `ak:` 开头"是一条对 terminal 约束的要求，
 不是对散文的要求。每个**不拥有 `ak:` 命名空间**的类别（`registry_catalog_symbol`、
-`opaque_correlation`、`transport_idempotency_key`、`external_system_identifier`、
-`document_local_symbol`、`unregistered_object_identifier`）的 identifier terminal MUST 提供
+`cryptographic_digest`、`local_correlation_handle`、`external_system_identifier`）的 identifier terminal MUST 提供
 `pattern`、`const` 或闭合 `enum`，使"拒绝 `ak:` 前缀"可以**逐 occurrence 机械证明**。
 `maxLength` 只限制长度，MUST NOT 单独作为词法下界——它对命名空间不作任何断言。
 裸 `type: "string"`（无 pattern / const / enum）判不出类别：按 §2.1 表的判据它同时满足
-`opaque_correlation`、`document_local_symbol` 与 `unregistered_object_identifier` 的描述，
+`local_correlation_handle` 与 `external_system_identifier` 的描述，
 也不排除 `typed_object_id` 的值形态，因此本表自称的"有限且互斥"对它不成立。
 
 共享下界是
@@ -322,13 +332,13 @@ reference material 仅限 Typed ID 字符串（`ak:<kind>:...`）、套件标记
 
 新增字段若只允许一个具体 canonical materialized object kind，且不是上述因果、proof、schema/profile、content-addressed 或 profile-scoped reference，MUST 使用 `_id` 而不是 `_ref`。
 
-**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 使用 `actor_profile_id`，每个字段只允许其登记的名称。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
+**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update`、`ak.strand.tracks.update` 以及生命周期转换 `ak.strand.archive` / `ak.strand.restore`（`strand_state_transition_payload`）均使用单态 `strand_id`；`ak.space.archive` / `ak.space.restore`（`space_state_transition_payload`）使用单态 `space_id`；`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 使用 `actor_profile_id`，每个字段只允许其登记的名称。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
 
-共享 `object_lifecycle_payload`、audit 的多类目标与 Watch audit 的 Strand 局部约束继续使用同一多态字段；Reaction 保留 §9.8.2 的 Profile 扩展目标合同（见 [strand-and-message.md](./strand-and-message.md)），EncryptedPayload routing context 的 Event 目标仍属于 Event reference。`object_target_naming` 门禁从 canonical registry 的 typed state selector 推导操作目标角色，检查其 canonical payload 类型与具体 kind／后缀；未由该角色覆盖的字段仍须按本节逐项语义复审，不能把这道门禁视为所有 `_ref` 的通用裁决。
+`ak.redaction`、audit 的多类目标与 Watch audit 的 Strand 局部约束继续使用真正多态的 `target_ref` 字段；Reaction 保留 §9.8.2 的 Profile 扩展目标合同（见 [strand-and-message.md](./strand-and-message.md)），EncryptedPayload routing context 的 Event 目标仍属于 Event reference。`object_target_naming` 门禁从 canonical registry 的 typed state selector 推导操作目标角色，检查其 canonical payload 类型与具体 kind／后缀；未由该角色覆盖的字段仍须按本节逐项语义复审，不能把这道门禁视为所有 `_ref` 的通用裁决。
 
 #### 2.1.3 角色、表示后缀与主体类别
 
-<!-- rule_id: NC-IDROLE-001 --> **角色 + 主体类别 + carrier 后缀（normative）**：Arkret-owned identifier 字段由三个不可互相替代的轴组成：responsibility role 回答“承担什么职责”，subject class 回答“已验证为何种主体”，carrier 回答“以何种精度标识”。`DidCoreId` 的 principal/service/Station/hardware-module 形态分别为 `<role>_principal_id` / `<role>_service_id` / `<role>_station_id` / `<role>_hardware_module_id`；closed compound carrier 为 `AccountId`、`ActorId` 与 `RealmActorId`，其 carrier-explicit 字段形态分别为 `account_id` / `<role>_account_id`、`actor_id` / `<role>_actor_id` 与 `realm_actor_id` / `<role>_realm_actor_id`，数组使用对应复数后缀。`RealmActorId` 必须精确复用 `common-ids.schema.json#/$defs/realm_actor_id` 的 closed `{realm_id,principal_id}`；它是完整的主体身份载体，`realm_actor` 不是 `ActorId` 的 responsibility role。命名解析必须先匹配完整的最长 carrier 后缀，不能把 `_realm_actor_id` 截为 `_actor_id`。单一 Realm-native DTO／operation 分支可独立携该完整 pair；通用多主体入口仍使用 tagged `ActorId`。裸 DID、AccountId、tagged ActorId 或缺分量／额外分量的对象均不能冒充 RealmActorId；也不能只靠 `x-arkret-composite-identifier` 标注另造 carrier。已有完整 identity role（例如 `member_actor_id`、`issuer_actor_id`、`actor_ids`）可保留通用 `_id` / `_ids`，但 schema terminal 必须机器可判定为单一 scalar/array identifier carrier；同名字段在不同上下文使用多个 carrier 时，必须登记精确 carrier 集合及每种 carrier 的语义。W3C DID、generic URI identity/reference、HTTP(S)/WS(S) network locator 与 key selector 分别使用 `<role>_did`、`<role>_uri`、`<role>_url`、`<role>_kid`。carrier 与可验证主体类别共同决定后缀，与对象内是否并列其它形态无关；字段名不得替代 schema/registry/admission evidence 来推断类别。`holder` / `controller` 不适用通用 `_id` 规则，必须使用与合同一致的显式形态，裸 identity 字段在 Arkret-owned v1 中无条件禁用。多主体类别必须使用 discriminator 驱动、branch-specific 字段互斥的 closed union。
+<!-- rule_id: NC-IDROLE-001 --> **角色 + 主体类别 + carrier 后缀（normative）**：Arkret-owned identifier 字段由三个不可互相替代的轴组成：responsibility role 回答“承担什么职责”，subject class 回答“已验证为何种主体”，carrier 回答“以何种精度标识”。`DidCoreId` 的 principal/service/Station/hardware-module 形态分别为 `<role>_principal_id` / `<role>_service_id` / `<role>_station_id` / `<role>_hardware_module_id`；closed compound carrier 为 `AccountId`、`ActorId` 与 `RealmActorId`，其 carrier-explicit 字段形态分别为 `account_id` / `<role>_account_id`、`actor_id` / `<role>_actor_id` 与 `realm_actor_id` / `<role>_realm_actor_id`，数组使用对应复数后缀。`RealmActorId` 必须精确复用 `common-ids.schema.json#/$defs/realm_actor_id` 的 closed `{realm_id,bot_id}`；它是完整的主体身份载体，`realm_actor` 不是 `ActorId` 的 responsibility role。命名解析必须先匹配完整的最长 carrier 后缀，不能把 `_realm_actor_id` 截为 `_actor_id`。单一 Realm-native DTO／operation 分支可独立携该完整 pair；通用多主体入口仍使用 tagged `ActorId`。裸 DID、AccountId、tagged ActorId 或缺分量／额外分量的对象均不能冒充 RealmActorId；也不能只靠 `x-arkret-composite-identifier` 标注另造 carrier。已有完整 identity role（例如 `member_actor_id`、`issuer_actor_id`、`actor_ids`）可保留通用 `_id` / `_ids`，但 schema terminal 必须机器可判定为单一 scalar/array identifier carrier；同名字段在不同上下文使用多个 carrier 时，必须登记精确 carrier 集合及每种 carrier 的语义。W3C DID、generic URI identity/reference、HTTP(S)/WS(S) network locator 与 key selector 分别使用 `<role>_did`、`<role>_uri`、`<role>_url`、`<role>_kid`。carrier 与可验证主体类别共同决定后缀，与对象内是否并列其它形态无关；字段名不得替代 schema/registry/admission evidence 来推断类别。`holder` / `controller` 不适用通用 `_id` 规则，必须使用与合同一致的显式形态，裸 identity 字段在 Arkret-owned v1 中无条件禁用。多主体类别必须使用 discriminator 驱动、branch-specific 字段互斥的 closed union。
 
 唯一的词类级裸名规则是已登记的 provenance/byline 角色：`<past-participle>_by` 整体是完整角色词，而不是“角色 + 被遗漏的 identifier 后缀”。`created_by`、`updated_by`、`executed_by`、`generated_by` 等登记字段永远保持裸名，MUST NOT 改成 `*_by_id`、`*_by_did` 或 `*_by_verification_method`；其值仍须按该字段的真实职责精确登记为 `ActorId`、W3C `did`、DID URL，或其它词法互斥的闭合 identifier union。字段名绝不为了保留裸 byline 而降级为 `string`，类型也绝不为了统一而强制成裸 `did_core_id`。该规则不构成任意裸角色白名单：只有 `tools/data/naming/identifier-role-suffix-registry.json#registered_provenance_byline_fields` 中登记的精确字段名可使用此形态；新增词必须证明它表达 durable provenance/byline、声明 terminal profile，并通过 mutation gate。查询或索引函数中的 `get_by_id` / `*_by_id` 局部变量不属于 wire 字段命名合同。
 
@@ -418,21 +428,21 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 - **Lifecycle**：物理生命周期（active / archived / tombstoned / ...），与 `ak.<kind>.archive` / `restore` / `tombstone` 系列 event 配对。
 - **Progress**：业务进度（v1 仅 Strand），与 `ak.<kind>.stage.set` event 配对。
 
-| 字段 | 组 | Realm | Space | Strand | Message | Relation | Policy | Blob meta | Capability Grant | Invite | Read Cursor | Notification | Actor Profile | Sidecar |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | Universal | O | O | O | Y | O | Y | — | Y | Y | — | Y | O | Y |
-| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | — | Y | Y | Y |
-| `realm_id` | Universal | — | Y | Y | — | Y | O | — | O | Y | — | — | O | — |
-| `created_by` | Authorship | Y | O | O | O | O | Y | Y | — | — | — | — | — | — |
-| `created_at` | Authorship | Y | O | O | O | O | Y | Y | — | Y | — | Y | O | Y |
-| `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | — | — | O | — |
-| `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | — | O | O | O |
-| `state` | Lifecycle | — | O | O | Y | O | — | — | — | Y | — | Y | O | Y |
-| `state_changed_at` | Lifecycle | — | O | O | O | O | — | — | — | — | — | — | O | O |
-| `stage` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
-| `stage_changed_at` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
-| `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — | — |
-| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O | — | — | — | — | — | — | — | — |
+| 字段 | 组 | Realm | Space | Strand | Message | Relation | Policy | Capability Grant | Invite | Read Cursor | Notification | Actor Profile | Sidecar |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | Universal | O | O | O | Y | O | Y | Y | Y | — | Y | O | Y |
+| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | — | Y | Y | Y |
+| `realm_id` | Universal | — | Y | Y | — | Y | O | O | Y | — | — | O | — |
+| `created_by` | Authorship | Y | O | O | O | O | Y | — | — | — | — | — | — |
+| `created_at` | Authorship | Y | O | O | O | O | Y | — | Y | — | Y | O | Y |
+| `updated_by` | Authorship | O | O | O | O | O | O | O | O | — | — | O | — |
+| `updated_at` | Authorship | O | O | O | O | O | O | O | O | — | O | O | O |
+| `state` | Lifecycle | — | O | O | Y | O | — | — | Y | — | Y | O | Y |
+| `state_changed_at` | Lifecycle | — | O | O | O | O | — | — | — | — | — | O | O |
+| `stage` | Progress | — | — | O | — | — | — | — | — | — | — | — | — |
+| `stage_changed_at` | Progress | — | — | O | — | — | — | — | — | — | — | — | — |
+| `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — |
+| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O | — | — | — | — | — | — | — |
 
 附注：
 
@@ -718,8 +728,8 @@ Event 只扣留原件，不改变对象状态。首次擦除和历次合法收�
 
 reducer 按 §3.3 的 `object_lifecycle_state` 产出该值，同时按 `object_state_transition_time` 产出
 `state_changed_at`；两者 MUST 在同一次写入内一起产出。作者 MUST NOT 在 payload 里携带目标 state：
-通用生命周期 payload 只指名目标对象与可选理由。前态不符（same-state archive、restore 一个 `tombstoned` 对象、
-对已 `tombstoned` 对象的任何 lifecycle 写入）MUST 以 `failed_precondition` 拒绝并零写入。
+单态生命周期转换 payload（`strand_state_transition_payload` 携带 `{strand_id, expected_commit_id, reason?}`，`space_state_transition_payload` 与 `space_object_tombstone_payload` 携带 `{space_id, expected_commit_id, reason?}`）均 **MUST** 显式携带必填且非空的 `expected_commit_id` 并精确匹配目标对象当前行 `revision.commit_id`（遵循单权威流 `CurrentState` 单值／生命周期变更统一以 `expected_commit_id` 作为唯一默认并发 CAS 前置条件的通则；失配返回 `failed_precondition` 且零写入）。前态不符（same-state archive、restore 一个 `tombstoned` / `redacted` 对象、
+对已终态对象的任何 lifecycle 写入）同样 MUST 以 `failed_precondition` 拒绝并零写入。
 Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.lifecycle.set`
 不产出本派生，它们按 [`realm-and-space.md` §2](./realm-and-space.md) 的既有合同写 per-Realm 的
 `realm_lifecycle.archived` facet。Realm freeze/unfreeze 是独立写 gate，解冻不解除 archive、终止标记或权限限制。每个 effect/FSM 保留其现有 projection、冲突策略与 plane；对象定义负责组合这些事实，不建立通用对象总状态机。
@@ -819,8 +829,7 @@ ak:policy:<uuid>
 ak:grant:<44-char-event-token>
 ak:invite:<44-char-event-token>
 ak:applet:<uuid>
-ak:blob:<uuid>                 # blob metadata row id
-ak:blob:sha256:...             # content-addressed special form（sha256:<hex>，digest-suite 见 digest-suite-registry.json）
+ak:blob:<44-char-base64url>    # content-addressed special form（33-octet suite_wire_code || 32-byte digest）
 ak:receipt:<uuid>
 ak:trust_domain:<trust_domain_label>   # 非 UUID 形态，见下方说明
 ```

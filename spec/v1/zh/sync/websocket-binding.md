@@ -53,7 +53,7 @@ transport descriptor 只承载连接坐标与传输 limit，**MUST NOT** 携带�
 authentication，descriptor 不回显这三项固定参数；任一参数变化必须发布新的 binding profile。
 它由 [`service-describe.schema.json`](../../artifacts/schemas/service-describe.schema.json)
 的 `transport_binding_websocket` 闭合（`additionalProperties: false`）。operation 可达性的唯一真源是
-同一 `ServiceDescribe` 的 `supported_operation_bundles` 展开后的 `(operation_id, binding_kind)` union
+同一 `ServiceDescribe` 的 `supported_operation_bundles` 展开后的 `(operation, binding_kind)` union
 （见 [`service-surface.md` §3.0](./service-surface.md)）。
 
 `base_url` **MUST** 使用下面的 canonical `wss` URI 形态：
@@ -77,7 +77,7 @@ authentication，descriptor 不回显这三项固定参数；任一参数变化�
 也不得用其它 bundle 组合等价替代。
 
 客户端遇到未知 kind/profile、缺字段、非 `wss` URL、超出自身 limit，或该 `ServiceDescribe` 的
-bundle 展开缺少上述任一 `(operation_id, websocket)` 配对时，**MUST** 忽略该条 binding 并回退
+bundle 展开缺少上述任一 `(operation, websocket)` 配对时，**MUST** 忽略该条 binding 并回退
 mandatory HTTP binding；不得猜测 endpoint，也不得按 descriptor 单独推断 operation 支持集。
 
 ## 3. Origin 与认证
@@ -95,7 +95,7 @@ Upgrade 成功不表示 authenticated。服务端首先发送：
 ```json fragment
 {
   "kind": "challenge",
-  "connection_id": "opaque-random",
+  "connection_nonce": "opaque-random",
   "nonce": "base64url-random",
   "expires_at": "2026-07-28T12:00:30.000Z"
 }
@@ -105,7 +105,7 @@ Upgrade 成功不表示 authenticated。服务端首先发送：
 ```json fragment
 {
   "kind": "authenticate",
-  "connection_id": "opaque-random",
+  "connection_nonce": "opaque-random",
   "session_grant": "opaque-session-grant",
   "dpop_proof": "compact-jws"
 }
@@ -148,17 +148,17 @@ Ed25519，第三段是 64-byte signature 的无 padding base64url。`websocket-b
 服务发送 challenge 前，必须在当前连接所有者唯一的待验 challenge 槽 原子写入：
 
 ```text
-(connection_id, nonce) ->
+(connection_nonce, nonce) ->
   {canonical_origin, canonical_base_url, issued_at, expires_at, monotonic_start, consumed=false}
 ```
 
-`connection_id` 与 `nonce` 各至少含 128 bit 随机熵；连接所有者在签发挑战时同时记录本机单调起点和 UTC 签发时刻。
+`connection_nonce` 与 `nonce` 各至少含 128 bit 随机熵；连接所有者在签发挑战时同时记录本机单调起点和 UTC 签发时刻。
 按 `ak.time_tolerance.websocket_challenge.v1`，`challenge_ttl_ms = expires_at - issued_at`（毫秒）须为正且不超过登记上限。
 连接所有者在原子消费点 MUST 重核 `0 ≤ elapsed_ms < challenge_ttl_ms`，包括异步验签、排队和等锁耗时。
 收件时有效不保证消费成功。恰好到期、无法证明单调计时连续或连接所有者变更均须销毁旧槽。
 不得对挑战时限另加容差，也不得要求 `iat` 落在挑战票面区间内。客户端不得凭本机墙钟对比挑战截止自行断开。
-`connection_id` 和 Origin **不进入私有 JWT claim**：它们由该 server-side record 间接绑定。
-服务验证 `authenticate.connection_id`、claim `nonce`、当前 socket 的 canonical Origin 与
+`connection_nonce` 和 Origin **不进入私有 JWT claim**：它们由该 server-side record 间接绑定。
+服务验证 `authenticate.connection_nonce`、claim `nonce`、当前 socket 的 canonical Origin 与
 claim `htu` 全部等于 record 后，才验证 grant active、audience、device binding、expiry、
 scope、JWK thumbprint 等于 grant `cnf.jkt`，以及 `ath` 等于当前 frame 中
 `session_grant` 的 hash。任一失败不得消费为成功或建立部分 session。
@@ -200,7 +200,7 @@ point，不替代上述 UTF-8 byte gate。
 frame，不依赖 WebSocket reason string 传递完整诊断。
 
 `data`、channel-scoped `control` / `error`、`close`、`closed`、`open` 与 `opened` 必须带
-`channel_id`；connection-scoped `control` / `error` 禁止带该字段。该值是单连接内客户端生成
+`channel_key`；connection-scoped `control` / `error` 禁止带该字段。该值是单连接内客户端生成
 的 1..64 字符 opaque token；一旦用于 `open`，即使 channel 已失败或关闭也不得在同连接复用。
 连接层 challenge/welcome/ping/pong/reauth frame 禁止 channel field。
 
@@ -211,8 +211,8 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 ```json fragment
 {
   "kind": "open",
-  "channel_id": "account-1",
-  "operation_id": "ak.self.account.stream.subscribe.v1",
+  "channel_key": "account-1",
+  "operation": "ak.self.account.stream.subscribe.v1",
   "parameters": {
     "after": "ak:cursor:opaque",
     "catchup_requested": true
@@ -231,15 +231,15 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 重新执行 session、device、scope、Realm selector 与 capability authorization，不能因为连接
 已认证而跳过 operation authorization。
 
-`open.operation_id` 是 WebSocket 的强制 operation selector：缺失时 channel-scoped
+`open.operation` 是 WebSocket 的强制 operation selector：缺失时 channel-scoped
 `error.code` MUST 为 `operation_selector_required`；值未注册、未公告为 exact
-`(operation_id, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation），或与该 channel 的
+`(operation, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation），或与该 channel 的
 frame/parameter family 不匹配时 MUST 为
 `unsupported_operation_version`。这两项检查 MUST 先于 `parameters` 解码和业务授权；服务端
 不得从参数 shape、无版本别名或相邻版本推导。连接级 challenge/welcome 不选择业务
 operation，不适用该字段。
 
-成功后返回 `opened`，由当前连接唯一的 `channel_id` 关联未决 open，安装冻结的操作与过滤器。未请求、重复或已关闭的 id 不得恢复旧状态。重复 id 返回
+成功后返回 `opened`，由当前连接唯一的 `channel_key` 关联未决 open，安装冻结的操作与过滤器。未请求、重复或已关闭的 id 不得恢复旧状态。重复 id 返回
 channel-scoped `error(code="conflict")`；该 id 仍永久占用。超过 `max_channel_count` 返回
 `rate_limited`，不得驱逐现有 channel。
 
@@ -254,7 +254,7 @@ limit 内一致执行。
 ```json fragment
 {
   "kind": "data",
-  "channel_id": "account-1",
+  "channel_key": "account-1",
   "payload": {}
 }
 ```
@@ -267,7 +267,7 @@ limit 内一致执行。
 | `ak.self.signal.stream.subscribe.v1` | `data.payload` 直接承载 `SignalEnvelope`，同帧必须同时携带 `delivery_authority` |
 
 `data.payload` 只接受 account `delta`、events `committed_event` 或 Signal 原始信封。仅 Signal 分支必须有同级 `delivery_authority`，按同一可信投递切点逐条核验，禁止独立缓存或跨帧借用。物理连接从 challenge 建立并保存标识，welcome 和续认证挑战不回显标识，续认证严格复用该连接标识配合新 nonce，禁止跨连接移植。
-由 `channel_id` 是否存在区分 channel 和 connection 控制或错误。带该字段的 control 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync_required/unauthorized/
+由 `channel_key` 是否存在区分 channel 和 connection 控制或错误。带该字段的 control 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync_required/unauthorized/
 checkpoint/catchup_complete/epoch_rotation/quarantined（仅影响可披露的确切流）/call_media_lease（仅内存使用）等 control payload，均不得推进无关位置。接收方先由 channel state 取得 operation，再用该
 operation 的 canonical payload schema 与已打开的订阅过滤验证；仅仅匹配其它 operation 的 union branch 或不属于已选流的事件仍必须
 拒绝并关闭该 channel。connection-scoped `control` 只接受 closed drain payload
@@ -316,7 +316,7 @@ channel-scoped `control(kind="drain")`，不得删除 durable account/events fra
 WebSocket `error.error` 使用本 binding 的 closed transport error body
 `{code,message,retry_after_ms?}`，不是 HTTP `RFC 9457 Problem Details`；`code` 必须是
 `error-code-registry.json` 的 `codes[]` 中已登记的 code，未知 code fail closed。Channel-scoped `error`
-另带 `channel_id`；connection-scoped `error` 禁止该字段。`closed` 表示该 channel 终止，
+另带 `channel_key`；connection-scoped `error` 禁止该字段。`closed` 表示该 channel 终止，
 不等于 cursor checkpoint或Signal delivery receipt。
 
 服务部署 drain 时应先停止接受新 channel，发送 connection-scoped drain control，并在

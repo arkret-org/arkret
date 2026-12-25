@@ -445,7 +445,7 @@ def check_event_admission_paths(lint: Lint) -> None:
     """Join active Event declarations to producer, ingress and durable effect."""
     contract = load_json(lint, CONTRACT_REGISTRY)
     registry = contract["event_kind_registry"]
-    operations = {op["operation_id"]: op for op in contract["operation_registry"]["operations"]}
+    operations = {op["operation"]: op for op in contract["operation_registry"]["operations"]}
     actions = {kind for action in contract["capability_action_registry"]["actions"]
                for kind in action.get("target_event_kinds", [])}
     schemas = ARTIFACTS / "schemas"

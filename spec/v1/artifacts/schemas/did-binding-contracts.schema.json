@@ -496,14 +496,14 @@
       "type": "object",
       "description": "One registered freshness profile row (did-usage-and-verification.md section 5.4). Every DID authority call site references exactly one freshness_profile_id through its operation/action registration; natural-language tier guessing is forbidden. Deployments declare their rows in machine-readable form and the declared snapshot enters profile_policy of the resolver policy snapshot, so changing any number structurally invalidates existing bindings. Tier constraints (finite windows, ordering, stale behavior) are normative in section 5.4.",
       "required": [
-        "freshness_profile_id",
+        "freshness_profile",
         "freshness_risk_tier",
         "did_method_selector",
         "fresh_for_ms",
         "hard_ttl_ms"
       ],
       "properties": {
-        "freshness_profile_id": {
+        "freshness_profile": {
           "type": "string",
           "pattern": "^ak\\.did_freshness\\.[a-z0-9_]+\\.v[0-9]+$"
         },

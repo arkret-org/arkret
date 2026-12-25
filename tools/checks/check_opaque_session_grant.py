@@ -40,7 +40,7 @@ REQUIRED_CASES = {
 }
 REQUIRED_METADATA = {
     "id", "issuer_id", "account_id", "audience_id", "scopes", "not_before", "expires_at",
-    "session_anchor_at", "session_id", "session_public_key", "cnf_jkt", "credential_class", "holder_binding",
+    "session_anchor_at", "session_chain_handle", "session_public_key", "cnf_jkt", "credential_class", "holder_binding",
 }
 
 

@@ -167,15 +167,19 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
     def test_registered_commit_digest_form_is_accepted(self) -> None:
         self.assertEqual(self._run({"value": REGISTERED_COMMIT}), [])
 
-    def test_both_registered_blob_forms_are_accepted(self) -> None:
+    def test_content_addressed_blob_form_is_accepted_and_uuid_blob_is_rejected(self) -> None:
         self.assertEqual(
             self._run(
                 {
-                    "metadata_row": "ak:blob:0110c853-1d09-7044-b214-c74240110c85",
-                    "content_addressed": "ak:blob:sha256:" + "c" * 64,
+                    "policy_row": "ak:policy:0110c853-1d09-7044-b214-c74240110c85",
+                    "content_addressed": "ak:blob:AczMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
                 }
             ),
             [],
+        )
+        self._assert_rejected(
+            self._run({"legacy": "ak:blob:0110c853-1d09-7044-b214-c74240110c85"}),
+            "ships ak:blob value",
         )
 
     def test_typed_id_used_as_a_map_key_is_accepted(self) -> None:
@@ -300,8 +304,9 @@ class TypedIdFixtureClosureLintTest(unittest.TestCase):
         forms = lint_artifacts.registered_typed_id_value_forms(lint, registry, path)
         self.assertEqual(list(lint.errors), [])
         self.assertIn(lint_artifacts.EVENT_TOKEN_PAYLOAD_REGEX, forms["event"])
-        self.assertIn(lint_artifacts.PRODUCER_UUID_PAYLOAD_REGEX, forms["blob"])
-        self.assertIn("(?:sha256|blake3):[0-9a-f]{64}", forms["blob"])
+        self.assertIn(lint_artifacts.PRODUCER_UUID_PAYLOAD_REGEX, forms["policy"])
+        self.assertNotIn("blob_record", forms)
+        self.assertIn("[A-Za-z0-9_-]{44}", forms["blob"])
         self.assertTrue(
             lint_artifacts.payload_matches_registered_form(EVENT_TOKEN, forms["event"])
         )

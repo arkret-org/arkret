@@ -476,7 +476,7 @@ def http_naming_errors(document: Any, operation_rows: Any) -> list[str]:
         if not isinstance(row, dict):
             errors.append(f"{where}: operation row must be an object")
             continue
-        value = row.get("operation_id")
+        value = row.get("operation")
         errors.extend(f"{where}: {error}" for error in operation_id_errors(value))
         if not isinstance(value, str):
             continue
@@ -665,8 +665,8 @@ def http_index_errors(text: str, operation_rows: list) -> list[str]:
         if operation_id in observed:
             errors.append(f"{operation_id}: duplicate operation index row")
         observed[operation_id] = binding
-    expected = {row["operation_id"]: row["http"] for row in operation_rows
-                if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+    expected = {row["operation"]: row["http"] for row in operation_rows
+                if isinstance(row, dict) and isinstance(row.get("operation"), str)
                 and isinstance(row.get("http"), str)}
     for operation_id in sorted(expected.keys() | observed.keys()):
         if expected.get(operation_id) != observed.get(operation_id):
@@ -678,7 +678,7 @@ def route_contract_errors(rows):
     """Check native resource/collection semantics separately from explicit action paths."""
     pairs = {}
     for row in rows:
-        name = row.get("operation_id", "")
+        name = row.get("operation", "")
         parts = name.split(".")
         method, _, path = row.get("http", "").partition(" ")
         if len(parts) < 5:
@@ -734,7 +734,7 @@ def operation_value_ownership_errors(operations: list[Any]) -> list[str]:
 
     for row in operations:
         if isinstance(row, dict) and isinstance(row.get("http_binding"), dict):
-            walk(row["http_binding"], str(row.get("operation_id", "<unknown>")), "/http_binding")
+            walk(row["http_binding"], str(row.get("operation", "<unknown>")), "/http_binding")
     return errors
 
 

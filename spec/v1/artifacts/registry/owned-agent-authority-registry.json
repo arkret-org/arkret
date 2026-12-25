@@ -75,9 +75,9 @@
     "source_controller_is_not_agent": true
   },
   "fixture_ref": "fixtures/agent-participation-fixture.json#/owned_agent_authority_contract",
-  "vector_id": "ak.vector.agent.interaction_mode.v1",
+  "vector": "ak.vector.agent.interaction_mode.v1",
   "session_content_authority_contract": {
-    "vector_id": "ak.vector.agent.session_content_authority.v1",
+    "vector": "ak.vector.agent.session_content_authority.v1",
     "fixture_ref": "fixtures/agent-vectors-fixture.json#/session_content_authority_contract",
     "authority_paths": [
       "capability_grant",
@@ -129,7 +129,7 @@
     "keypackage_ledger_gate": "service_exact_endpoint_and_profile_not_content_write"
   },
   "session_human_approval_contract": {
-    "vector_id": "ak.vector.agent_auth.human_approval_required.v1",
+    "vector": "ak.vector.agent_auth.human_approval_required.v1",
     "request_schema": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionGrantRequestBody",
     "evidence_member": "approval_evidence_event_ids",
     "evidence_event_kind": "ak.capability.grant",
@@ -164,7 +164,7 @@
       "status": 403,
       "code": "claim_required",
       "reason_code": "human_approval_required",
-      "correlation_member": "approval_request_id"
+      "correlation_member": "approval_request_handle"
     },
     "correlation_confers_authority": false,
     "correlation_resolves_private_intent": false,

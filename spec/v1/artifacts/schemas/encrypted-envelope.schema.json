@@ -43,8 +43,7 @@
           "$ref": "./common-ids.schema.json#/$defs/message_id"
         },
         "routing_tag": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         }
       },
       "additionalProperties": false,
@@ -71,8 +70,7 @@
           "$ref": "#/$defs/routing_context"
         },
         "content_key_salt": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$"
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"
         },
         "root_ref": {
           "type": "string",

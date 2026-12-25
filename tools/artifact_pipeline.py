@@ -270,7 +270,7 @@ GRANT_SCHEMA = ARTIFACTS / "schemas" / "capability-grant.schema.json"
 
 def content_grant_actions(catalog: dict[str, Any]) -> list[str]:
     """Endpoint invocation scopes are orthogonal to Realm content authority."""
-    operations = {row["operation_id"] for row in catalog["operation_registry"]["operations"]}
+    operations = {row["operation"] for row in catalog["operation_registry"]["operations"]}
     return sorted(
         row["action"] for row in capability_action_rows(catalog)
         if row["action"] not in operations
@@ -919,11 +919,11 @@ def operation_schema_index_payload(catalog: dict[str, Any]) -> dict[str, Any]:
     for row in operation_registry.get("operations", []):
         if not isinstance(row, dict):
             continue
-        operation_id = row.get("operation_id")
+        operation_id = row.get("operation")
         if not isinstance(operation_id, str) or not operation_id:
             continue
         entry: dict[str, Any] = {
-            "operation_id": operation_id,
+            "operation": operation_id,
             "success_shape_kind": row.get("success_shape_kind"),
         }
         request_schema_ref = row.get("request_schema_ref")

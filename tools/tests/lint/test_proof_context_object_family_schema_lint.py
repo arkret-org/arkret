@@ -83,7 +83,7 @@ def registry(*rows: dict) -> dict:
 
 
 def schema_registry(*, fragment: str | None = None, file: str = SCHEMA_FILE) -> dict:
-    row = {"schema_id": "ak.schema.probe.v1", "file": file, "status": "active"}
+    row = {"schema": "ak.schema.probe.v1", "file": file, "status": "active"}
     if fragment is not None:
         row["fragment"] = fragment
     return {"schemas": [row]}

@@ -15,11 +15,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:gxdmIdzTYvx6qs78BJ2IY3ay_xzuDuyKr6ZMQLUO0Ts"
     },
     {
       "case_id": "derivations_same_context_replay",
@@ -31,11 +31,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:gxdmIdzTYvx6qs78BJ2IY3ay_xzuDuyKr6ZMQLUO0Ts"
     },
     {
       "case_id": "derivations_other_principal",
@@ -47,11 +47,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:bob.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:AwH4DmDQhgDSQK6a-Ux9qNRg0d0RzkDF42SCAl26y74"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:bob.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:1k2flSjUYV0LW-omBiXzgG9YEVSTApdR10pFns9dJWo"
     },
     {
       "case_id": "derivations_other_station",
@@ -63,11 +63,11 @@
           "station_id": "ak:did_core:web:other-station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:other-station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:p0eJ2KhrQwdA-vu5syIXrYOjQqLylp_c1yPGY5TcuFk"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:other-station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:bX7C5NLwbP5vyO8Jl1kgOvMcyvaKzRt0l0eZsTkdWJI"
     },
     {
       "case_id": "derivations_other_device",
@@ -79,11 +79,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000001\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000001\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:mLS3HrkRy-Ul0YvyYQqFSbIubmMfTqYYjNFVTuCuzvM"
     },
     {
       "case_id": "derivations_other_gateway",
@@ -95,11 +95,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:other-push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:other-push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:other-push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:OVjSsrJjh7p6Db8SF0rNebwTZZptHIdpm3Nbn2L-a6I"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:other-push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:MidJWeI2d8Ze2c-4ofD5cYmodCXsZ87p-atlTu9osFc"
     },
     {
       "case_id": "derivations_other_channel",
@@ -111,11 +111,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_voip",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_voip",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_voip\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:bBTeFMhV03FnIUUZFK1jA_l7zAt0dswq1-0utCw_9yg"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_voip\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:HgbhmLL3nBY6LTKsgOj1Im_QeDuklNJtiZ_cXOtGhfs"
     },
     {
       "case_id": "derivations_other_epoch",
@@ -127,11 +127,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-2"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-2\"}",
-      "expected_push_target_id": "ak:pseudonym:push:c8wY2c0mbhVNn2CX0x9mb4gzmScAV0Wt30wiXxKlhgQ"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-2\"}",
+      "expected_push_target_id": "ak:pseudonym:push:YdRy0gIJKu3eQFiJc06GPo3yEY0_iQe0MUjKGRFg3Ns"
     },
     {
       "case_id": "derivations_other_secret",
@@ -143,11 +143,11 @@
           "station_id": "ak:did_core:web:station.example"
         },
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-        "push_route_id": "gateway=ak:did_core:web:push.example;channel=apns_main",
+        "push_route": "gateway=ak:did_core:web:push.example;channel=apns_main",
         "salt_epoch_id": "test-epoch-1"
       },
-      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route_id\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
-      "expected_push_target_id": "ak:pseudonym:push:wJp3QiJuCVwGR-nxPJwMuO0ErKmziItGT_J4T4p9qzs"
+      "expected_canonical_input": "{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"device_id\":\"ak:device:01964137-0000-7000-8000-000000000000\",\"push_route\":\"gateway=ak:did_core:web:push.example;channel=apns_main\",\"salt_epoch_id\":\"test-epoch-1\"}",
+      "expected_push_target_id": "ak:pseudonym:push:M8oVmTmQwMo0DwYE7vTgd1GasJWIVsZaR9MS-4bXMzs"
     }
   ],
   "schema_validation_cases": [

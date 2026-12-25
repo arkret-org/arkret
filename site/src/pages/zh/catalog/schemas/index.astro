@@ -8,14 +8,14 @@ import { schemaEntries } from "~/lib/artifacts";
     canonical: <code>spec/v1/artifacts/registry/schema-registry.json</code> +
     <code>spec/v1/artifacts/schemas/*.schema.json</code>
   </p>
-  <section class="ak-schema-index"><label>搜索 Schema 标识或文件名<input class="ak-schema-index-search" type="search" placeholder="schema_id 或 .schema.json" /></label><p role="status" data-index-count>{schemaEntries.length} 个 Schema</p>
+  <section class="ak-schema-index"><label>搜索 Schema 标识或文件名<input class="ak-schema-index-search" type="search" placeholder="schema 或 .schema.json" /></label><p role="status" data-index-count>{schemaEntries.length} 个 Schema</p>
   <table class="ak-table">
-    <thead><tr><th>schema_id</th><th>file</th></tr></thead>
+    <thead><tr><th>schema</th><th>file</th></tr></thead>
     <tbody>
       {
         schemaEntries.map((row) => (
-          <tr data-schema-entry={`${row.schema_id} ${row.file}`.toLowerCase()}>
-            <td><a href={`/zh/catalog/schemas/${encodeURIComponent(row.schema_id)}/`}><code>{row.schema_id}</code></a></td>
+          <tr data-schema-entry={`${row.schema} ${row.file}`.toLowerCase()}>
+            <td><a href={`/zh/catalog/schemas/${encodeURIComponent(row.schema)}/`}><code>{row.schema}</code></a></td>
             <td><code>{row.file}</code></td>
           </tr>
         ))

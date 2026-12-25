@@ -243,7 +243,7 @@ class RedactableFieldLintTest(unittest.TestCase):
 
         payload = "event-payload.schema.json#/$defs/schema_define_state_payload"
         reserved = _load(base / "schemas/event-payload.schema.json")["$defs"]["schema_define_state_payload"]["properties"]["value"]["properties"]["$id"]["not"]["enum"]
-        self.assertEqual(reserved, sorted(x["schema_id"] for x in _load(base / "registry/schema-registry.json")["schemas"]))
+        self.assertEqual(reserved, sorted(x["schema"] for x in _load(base / "registry/schema-registry.json")["schemas"]))
         calendar = "ak.schema.calendar_event.v1"
         custom = "ak.schema.test_custom.v1"
         for schema_id, valid in [(calendar, False), ("ak.schema.strand.v1", False), (custom, True)]:

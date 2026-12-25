@@ -16,7 +16,7 @@ DEST='ak:did_core:webvh:z6mkfixturegovernor'
 def sha(v):return 'sha256:'+hashlib.sha256(jcs(v)).hexdigest()
 def typed_id(kind,v):return 'ak:'+kind+':'+b64u(b'\x01'+hashlib.sha256(jcs(v)).digest())
 def origin_signed(endpoint_bundle_id, device_authorize_event_id, attested_at=AT, expires_at='2026-09-20T00:00:30.000Z'):
- unsigned={'endpoint_bundle_id':endpoint_bundle_id,'device_authorize_event_id':device_authorize_event_id,'attested_at':attested_at,'expires_at':expires_at,'verification_method':ORIGIN_VM}
+ unsigned={'endpoint_bundle_ref':endpoint_bundle_id,'device_authorize_event_id':device_authorize_event_id,'attested_at':attested_at,'expires_at':expires_at,'verification_method':ORIGIN_VM}
  sig=b64u(sign_ed25519(b64u(KEY_A_SEED),b'ak.endpoint_liveness_attestation.v1\n'+jcs(unsigned)))
  return dict(unsigned,signature=sig),unsigned
 def build_transcript():
@@ -26,8 +26,8 @@ def build_transcript():
  binding={'context':'ak.event_proof.v1','event_digest':digest,'actor_id':body['actor_id'],'verification_method':HUMAN_VM,'created_at':T}
  event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':b64u(sign_ed25519(b64u(KEY_B_SEED),b"ak.event_proof.v1\n" + jcs(binding)))})
  old=json.loads(FIXTURE.read_text())['positive_case']['resolved_key'];key=copy.deepcopy(old);key['public_key_base64url']=public_key(KEY_B_SEED)
- bundle_id='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
- fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z','endpoint_bundle_id':bundle_id}
+ bundle_id=typed_id('endpoint_bundle', {'fixture_endpoint':HUMAN_VM})
+ fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z','endpoint_bundle_ref':bundle_id}
  origin,ob=origin_signed(bundle_id,key['authorization_ref']['event_id'])
  alt_auth_event=typed_id('event',{'alternate_authorization':HUMAN_VM})
  alternate,ab=origin_signed(bundle_id,alt_auth_event,'2026-09-20T00:00:01.000Z','2026-09-20T00:00:31.000Z')

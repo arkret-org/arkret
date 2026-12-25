@@ -20,10 +20,10 @@ class DeviceHistoryEvidenceSchemaTest(unittest.TestCase):
         for name in DEVICE_RECORDS:
             record = self.keys["$defs"][name]
             if name == "peer_device_key_view":
-                self.assertIn("signer_evidence_id", record["required"], name)
+                self.assertIn("signer_evidence_ref", record["required"], name)
             self.assertEqual(
-                record["properties"]["signer_evidence_id"]["$ref"],
-                "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
+                record["properties"]["signer_evidence_ref"]["$ref"],
+                "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
                 name,
             )
 

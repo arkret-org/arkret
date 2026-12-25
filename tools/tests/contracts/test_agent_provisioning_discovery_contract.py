@@ -13,7 +13,7 @@ def expand_profile_operations(profiles: dict, profile_id: str) -> set[str]:
         ops |= expand_profile_operations(profiles, parent)
     for req in row.get("operation_requirements", []):
         if req["direction"] == "provide":
-            ops.add(req["operation_id"])
+            ops.add(req["operation"])
     return ops
 
 
@@ -49,7 +49,7 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
             (ARTIFACTS / "profiles" / "conformance-profiles.json").read_text(encoding="utf-8")
         )["profile_requirements"]
         cls.operations = {
-            row["operation_id"]
+            row["operation"]
             for row in json.loads(
                 (ARTIFACTS / "registry" / "contract-registry.json").read_text(encoding="utf-8")
             )["operation_registry"]["operations"]
@@ -69,7 +69,7 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
         ):
             self.assertIn(required, features)
 
-        runtime_ops = {r["operation_id"] for r in runtime["operation_requirements"]}
+        runtime_ops = {r["operation"] for r in runtime["operation_requirements"]}
         self.assertIn("ak.self.agent.resource.get.v1", runtime_ops)
         expanded_ops = expand_profile_operations(self.profiles, "ak.profile.agent_provisioning.v1")
         self.assertIn("ak.self.agent.read.list.v1", expanded_ops)

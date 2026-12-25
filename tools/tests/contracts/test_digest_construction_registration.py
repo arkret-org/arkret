@@ -88,9 +88,9 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_construction_ids_are_unique(self) -> None:
         def mutate(document: dict) -> None:
-            document["digest_constructions"][1]["construction_id"] = document[
+            document["digest_constructions"][1]["construction"] = document[
                 "digest_constructions"
-            ][0]["construction_id"]
+            ][0]["construction"]
 
         self.assert_red(mutate, "duplicate digest construction")
 

@@ -35,7 +35,7 @@
           "policy_kind": "access",
           "rules": [
             {
-              "rule_id": "allow_read",
+              "rule_key": "allow_read",
               "kind": "action",
               "effect": "allow",
               "actions": [
@@ -114,7 +114,7 @@
           "policy_kind": "access",
           "rules": [
             {
-              "rule_id": "allow_read",
+              "rule_key": "allow_read",
               "kind": "action",
               "effect": "allow",
               "actions": [
@@ -151,7 +151,7 @@
           "policy_kind": "access",
           "rules": [
             {
-              "rule_id": "allow_read",
+              "rule_key": "allow_read",
               "kind": "action",
               "effect": "allow",
               "actions": [
@@ -179,7 +179,7 @@
       "expect_valid": true,
       "semantic_outcome": "accept",
       "instance": {
-        "action_id": "approval-realm-admin-001",
+        "policy_action_name": "approval-realm-admin-001",
         "value": {
           "action": "ak.realm.admin",
           "approval_required": true,
@@ -197,7 +197,7 @@
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
       "instance": {
-        "action_id": "approval-realm-admin-001"
+        "policy_action_name": "approval-realm-admin-001"
       }
     },
     {
@@ -209,7 +209,7 @@
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
       "instance": {
-        "action_id": "approval-realm-admin-001",
+        "policy_action_name": "approval-realm-admin-001",
         "value": {
           "action_family": "custom",
           "action": "ak.realm.admin",
@@ -228,7 +228,7 @@
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
       "instance": {
-        "action_id": "approval-realm-admin-001",
+        "policy_action_name": "approval-realm-admin-001",
         "value": {
           "action": "ak.realm.admin",
           "approval_required": true,
@@ -245,7 +245,7 @@
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
       "instance": {
-        "action_id": "approval-realm-admin-001",
+        "policy_action_name": "approval-realm-admin-001",
         "value": {
           "action": "ak.realm.admin",
           "approval_required": true,
@@ -271,7 +271,7 @@
           "policy_kind": "access",
           "rules": [
             {
-              "rule_id": "allow_read",
+              "rule_key": "allow_read",
               "kind": "action",
               "effect": "allow",
               "actions": [

@@ -128,7 +128,7 @@ DID route 只是 authority locator 信号；权威身份仍由 genesis 和 old�
 
 本节逐条定义 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 登记的一致性向量。
 每条给出该向量 MUST 证明的判定点；适用面、profile、状态与正文依据以 registry 行为准。`status=active` 的向量
-MUST 由 `spec/v1/artifacts/fixtures/` 下的 fixture 以 `vector_id`／`negative_cases_vector_id`／`name`／`covers_vectors`
+MUST 由 `spec/v1/artifacts/fixtures/` 下的 fixture 以 `vector`／`negative_cases_vector`／`name`／`covers_vectors`
 可追溯地承载，`tools/checks/check_vector_registry_traceability.py` 与 Cotest strict vector registry gate 执行同一判定；
 尚无 fixture 的现行义务登记为 `reserved`，registry 行写明原因与激活条件，其判定点仍按本节定义，但在激活前
 不构成认证证据，任何实现不得声称已通过。
@@ -275,7 +275,7 @@ v1 不登记通用 identity-link 当前查询或披露操作，因此原四层 d
 
 `ak.vector.contact.next_prepare_input.v1` MUST 证明：`ak.self.contact.read.list.v1` 投影携带封闭的
 `next_prepare_input` 后继游标——accepted 行 MUST 携带它，五个不可作者化的 `contact_state` 值 MUST NOT 携带；
-其 `contact_round_id`、`revision` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
+其 `contact_round_digest`、`revision` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
 `revision` 是下一条 Event 的 revision，`predecessor_event_id` 是当前谱系头而不是该头的前驱；
 过期游标以 `contact_lineage_conflict` 或 `contact_scope_stale` 拒绝，且 MUST 重新读取而不是猜测或原样重试。
 founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 revision 1；normal requester
@@ -629,7 +629,7 @@ creator 设备只从该 genesis Event 唯一 producer proof 的 `verification_me
 资格、重启去重门、协调者完成策略、因果 request refs、controller 校验、非回显情形的 fail-closed 处理，
 以及 controller 作者化的 durable 关闭控制。
 
-`ak.vector.sidecar.exchange_binding_containment.v1` MUST 证明：交换绑定或控制 schema id、以及 `exchange_id`
+`ak.vector.sidecar.exchange_binding_containment.v1` MUST 证明：交换绑定或控制 schema id、以及 `exchange_handle`
 仅可出现在本流获准的明文表示或认证密文内部，任何共享作用域均不得承载；publish 输出、Account Data 与公开或共享面都不携带任何交换材料。
 
 `ak.vector.sidecar.exchange_projection_recovery.v1` MUST 证明：从已接纳的私有历史重建 Event 折叠与本地缓存恢复；

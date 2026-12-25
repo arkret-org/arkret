@@ -17,7 +17,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
+      "vector": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "clause_id": "AK-NC-061",
       "decision_points": [
         {
@@ -46,7 +46,7 @@
   "cases": [
     {
       "case_id": "applet_transaction_delivery_authentication_record_digest",
-      "vector_id": "ak.vector.applet.transaction_delivery_authentication_record_digest.v1",
+      "vector": "ak.vector.applet.transaction_delivery_authentication_record_digest.v1",
       "assertions": [
         "valid_transaction_requires_delivery_authentication_record",
         "delivery_authentication_record_is_closed_and_receiver_derived",
@@ -112,7 +112,7 @@
             "decision": "accept",
             "delivery_authentication_record_persisted": true,
             "delivery_authentication_record": {
-              "operation_id": "ak.edge.applet.transaction.command.submit.v1",
+              "operation": "ak.edge.applet.transaction.command.submit.v1",
               "direction": "applet_to_arkret_inbound",
               "source_id": "ak:did_core:webvh:z6mkfixturebridgeexample",
               "destination_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -135,8 +135,8 @@
               "created": 1786550400,
               "expires": 1786550700
             },
-            "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
-            "delivery_authentication_record_digest": "sha256:f19db3612c41cd1730dfc37f65d9545d21aabc0eb4f779561cb052cf700bfee0",
+            "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
+            "delivery_authentication_record_digest": "sha256:6ff81649d4657a80fd2465d0108ac85c6075a4d610232312359b6af0c2f2f633",
             "side_effects_applied": true
           },
           "actor_id": {
@@ -205,7 +205,7 @@
           "replay_of": "valid_inbound",
           "idempotency_key": "tx-001",
           "body_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "delivery_authentication_record_digest": "sha256:f19db3612c41cd1730dfc37f65d9545d21aabc0eb4f779561cb052cf700bfee0",
+          "delivery_authentication_record_digest": "sha256:6ff81649d4657a80fd2465d0108ac85c6075a4d610232312359b6af0c2f2f633",
           "expected": {
             "decision": "accept_cached",
             "side_effects_applied": false
@@ -218,7 +218,7 @@
           "body_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
           "content_digest": "sha-256=:3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d0=:",
           "delivery_authentication_record": {
-            "operation_id": "ak.edge.applet.transaction.command.submit.v1",
+            "operation": "ak.edge.applet.transaction.command.submit.v1",
             "direction": "applet_to_arkret_inbound",
             "source_id": "ak:did_core:webvh:z6mkfixturebridgeexample",
             "destination_id": "ak:did_core:webvh:z6mkfixtureprincipalexample",
@@ -241,8 +241,8 @@
             "created": 1786550400,
             "expires": 1786550700
           },
-          "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d0=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation_id\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
-          "delivery_authentication_record_digest": "sha256:63e3494ae20e4e44460d31fb60d9f503694f60aa062180f4563883242ac85202",
+          "delivery_authentication_record_canonical_bytes_utf8": "{\"content_digest\":\"sha-256=:3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d0=:\",\"covered_components\":[\"@method\",\"@target-uri\",\"@authority\",\"content-digest\",\"source-service-id\",\"destination-service-id\",\"idempotency-key\"],\"destination_id\":\"ak:did_core:webvh:z6mkfixtureprincipalexample\",\"direction\":\"applet_to_arkret_inbound\",\"idempotency_key\":\"tx-001\",\"operation\":\"ak.edge.applet.transaction.command.submit.v1\",\"registration_epoch\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"signature_algorithm\":\"ed25519\",\"signature_label\":\"sig1\",\"source_id\":\"ak:did_core:webvh:z6mkfixturebridgeexample\",\"verification_key_digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"verification_method\":\"did:webvh:z6mkfixturebridgeexample:bridge.example#tx-1\"}",
+          "delivery_authentication_record_digest": "sha256:a6bf772fee2fa63bd78c647d598c42ce1b79d58384d31aa5ed3bd11f6375e77e",
           "expected": {
             "decision": "reject",
             "reason": "duplicate_conflict"
@@ -297,7 +297,7 @@
     },
     {
       "case_id": "calendar_rsvp_occurrence_key",
-      "vector_id": "ak.vector.calendar.rsvp_occurrence_key.v1",
+      "vector": "ak.vector.calendar.rsvp_occurrence_key.v1",
       "assertions": [
         "instance_key_uses_event_timezone_local_wall_clock",
         "non_all_day_key_uses_iana_zone_suffix",
@@ -365,7 +365,7 @@
     },
     {
       "case_id": "federation_timing_bucket",
-      "vector_id": "ak.vector.federation.timing_bucket.v1",
+      "vector": "ak.vector.federation.timing_bucket.v1",
       "assertions": [
         "auth_failure_family_uses_same_public_status_reason_and_shape",
         "true_failure_reason_is_audit_only",
@@ -416,7 +416,7 @@
     },
     {
       "case_id": "mls_key_access_revision_key_access_only",
-      "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
+      "vector": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "assertions": [
         "commit_binds_rederived_key_access_revision",
         "unrelated_governance_does_not_change_key_access_revision",
@@ -554,7 +554,7 @@
     },
     {
       "case_id": "mls_proposal_producer_binding",
-      "vector_id": "ak.vector.mls.proposal_producer_binding.v1",
+      "vector": "ak.vector.mls.proposal_producer_binding.v1",
       "assertions": [
         "member_sender_leaf_is_occupied_in_exact_accepted_base",
         "member_leaf_credential_and_signature_key_equal_verified_event_producer",
@@ -686,7 +686,7 @@
     },
     {
       "case_id": "moderation_review_resolution_fold",
-      "vector_id": "ak.vector.moderation.review_resolution_fold.v1",
+      "vector": "ak.vector.moderation.review_resolution_fold.v1",
       "assertions": [
         "multiple_active_decisions_use_strictest_fold_not_split",
         "require_review_add_is_pending_state_carrier",
@@ -777,7 +777,7 @@
     },
     {
       "case_id": "relation_reference_projection_indistinguishable",
-      "vector_id": "ak.vector.relation.reference_projection_indistinguishable.v1",
+      "vector": "ak.vector.relation.reference_projection_indistinguishable.v1",
       "assertions": [
         "locked_existing_target_and_nonexistent_target_have_identical_shape",
         "raw_backfill_and_federation_views_are_redacted_equally",
@@ -837,7 +837,7 @@
     {
       "case_id": "key_access_revision_decides_no_authorization_or_membership",
       "name": "key_access_revision_decides_no_authorization_or_membership",
-      "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
+      "vector": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "assertions": [
         "membership_change_without_key_access_effect_leaves_the_revision_alone",
         "a_current_revision_does_not_authorize_a_non_member_producer",
@@ -881,7 +881,7 @@
     {
       "case_id": "permanently_invalidated_join_cleanup",
       "name": "permanently_invalidated_join_cleanup",
-      "vector_id": "ak.vector.realm.member_cleanup_basis.v1",
+      "vector": "ak.vector.realm.member_cleanup_basis.v1",
       "assertions": [
         "same_join_only",
         "first_permanent_disposition_survives_handoff",
@@ -1038,7 +1038,7 @@
     {
       "case_id": "direct_revision_device_recognition",
       "name": "direct_revision_device_recognition",
-      "vector_id": "ak.vector.message.direct_revision_device.v1",
+      "vector": "ak.vector.message.direct_revision_device.v1",
       "assertions": [
         "actual_body_signer_only",
         "verified_strict_successor_only",
@@ -1245,7 +1245,7 @@
     {
       "case_id": "independent_comparison_and_one_introduction",
       "name": "independent_comparison_and_one_introduction",
-      "vector_id": "ak.vector.contact.device_verification.v1",
+      "vector": "ak.vector.contact.device_verification.v1",
       "assertions": [
         "independent_reader_and_peer",
         "original_approver_only",
@@ -1259,7 +1259,7 @@
             "core": {
               "request": {
                 "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
-                "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "contact_round_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
                 "reader": {
                   "account_id": {
                     "principal_id": "ak:did_core:web:alice.example",
@@ -1287,15 +1287,15 @@
               },
               "peer_challenge": "EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA"
             },
-            "reader_signature": "VzAqhkiuFbLmH74yPckJ7Imp7AL4ofLla7Uba3LlddNOdlecuNv7sIV9ypJ7zG1YJI_SWRXOKPIc_tg1Jv0YCA",
-            "peer_signature": "6RxWFl-BRjFdWTSEzRNwZUSMiEtnehK7RcMRtmjXARiwZv8gP17WTpsRsnbLcoXgvMospVcFGvtpIE3X_NKCAA"
+            "reader_signature": "SofiMnvdZokB2-cSOuH_Hinc5LJBhcC4vwbT2uZ38S6iKuiyTGSPfTk5vjUH7WEVi9nNJ2NXzUF3xWs9r-caBg",
+            "peer_signature": "cR4n-MVjhwJQvSirMfKMNmPE97dIMOajB2aqAYHVUIexoZejJyqX-793rQlnepXFtol00QO2Gx0pOm2miin0Cw"
           },
           "request": {
             "kind": "ak.content.contact_verification",
             "body": "",
             "verification": {
               "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
-              "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "contact_round_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
               "reader": {
                 "account_id": {
                   "principal_id": "ak:did_core:web:alice.example",
@@ -1329,7 +1329,7 @@
               "core": {
                 "request": {
                   "realm_id": "ak:realm:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
-                  "contact_round_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                  "contact_round_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
                   "reader": {
                     "account_id": {
                       "principal_id": "ak:did_core:web:alice.example",
@@ -1367,8 +1367,8 @@
                   "authorized_device_generation": 1
                 }
               },
-              "approver_signature": "kLllmlyQFCs5hUNtKIG4Fgg2DNAFCk6EnuBY0K6ELwwzEumolnmYglQ1M3sHgdvvsGMbSv5_bbiAnfTmLnPMAg",
-              "candidate_signature": "7ZGjdWW_VOPg5yfmQPY1-vTMAQ8wq4vVWbZrWHqxdmSFZ2WLByEUOZmLnx2ghHdetYKDisuWrUGGwkmtMa1CCQ"
+              "approver_signature": "rgpfQohkMA88QSlGAS_Fjz7v7972xam5Z4KzX8kUP_YBMo8XvBdJSzHBb9FXa7i7LrJCn51nBlgyagLXP-uMAA",
+              "candidate_signature": "QxSgH6DUbBxYiWXVUwy8s1YYvgrZSawSuOusY97KDktCnBIyK-ZGl2UCSQi8ryxDjIrtEtM6g6W1hlOJgR5rAg"
             }
           },
           "expected": {

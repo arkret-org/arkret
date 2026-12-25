@@ -165,7 +165,7 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
 def controller_evidence() -> dict:
     at = "2026-09-24T00:00:20.000Z"
     att_unsigned = {
-        "endpoint_bundle_id": CONTROLLER["endpoint"]["endpoint_bundle_id"],
+        "endpoint_bundle_ref": CONTROLLER["endpoint"]["endpoint_bundle_ref"],
         "device_authorize_event_id": CONTROLLER["authorize_event"]["event_id"],
         "attested_at": at,
         "expires_at": "2026-09-24T00:00:50.000Z",
@@ -341,6 +341,7 @@ def build_states(key_id: str) -> dict:
         "authorization_ref": genesis_event_id,
         "created_at": t2,
         "payload": {
+            "expected_commit_id": commit_0["commit_id"],
             "status_changed_at": t2,
             "reason": "maintenance",
         },
@@ -359,6 +360,7 @@ def build_states(key_id: str) -> dict:
         "authorization_ref": genesis_event_id,
         "created_at": t3,
         "payload": {
+            "expected_commit_id": commit_2["commit_id"],
             "status_changed_at": t3,
         },
     }
@@ -402,8 +404,8 @@ def build_states(key_id: str) -> dict:
 
     authority_bundle = {"realm_id": pcr_realm_id, "signer_histories": [STATION_RESOLUTION]}
     device = controller_evidence()
-    controller_signer_ref = "ak:signer_evidence:" + sha256_jcs(device)
-    dependencies = [{"signer_resolution_evidence_id": controller_signer_ref,
+    controller_signer_ref = "ak:signer_evidence:" + b64u(b"\x01" + hashlib.sha256(jcs(device)).digest())
+    dependencies = [{"signer_resolution_evidence_ref": controller_signer_ref,
                      "account_device_signer_evidence": device}]
 
     def make_bindings(events_and_commits: list[tuple[dict, dict]]) -> list[dict]:
@@ -411,7 +413,7 @@ def build_states(key_id: str) -> dict:
             {
                 "event_id": ev["event_id"],
                 "accepted_commit_id": cm["commit_id"],
-                "signer_resolution_evidence_id": controller_signer_ref,
+                "signer_resolution_evidence_ref": controller_signer_ref,
             }
             for ev, cm in events_and_commits
         ]
@@ -510,14 +512,14 @@ def build_fixture() -> dict:
                                       attestation["issued_at"], attestation["expires_at"])
 
     def rejected(name: str, evidence: dict, reason: str) -> dict:
-        return {"case_id": name, "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+        return {"case_id": name, "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(evidence), "expected": reason, **signed_producer(evidence)}
 
     empty = copy.deepcopy(genesis_evidence)
     empty["state"]["signer_dependencies"] = []
     wrong = copy.deepcopy(genesis_evidence)
-    wrong["state"]["producer_bindings"][0]["signer_resolution_evidence_id"] = (
-        "ak:signer_evidence:sha256:" + "0" * 64)
+    wrong["state"]["producer_bindings"][0]["signer_resolution_evidence_ref"] = (
+        "ak:signer_evidence:" + b64u(b"\x01" + (b"\x00" * 32)))
     default_fragment = build_states(AGENT_DID.removeprefix("did:key:"))["genesis"]
     bad_event = copy.deepcopy(genesis_evidence)
     proof = bad_event["state"]["key_authorization_event"]["producer_proof"]
@@ -525,7 +527,7 @@ def build_fixture() -> dict:
 
     historical_case = {
         "case_id": "historical_materialization_accept",
-        "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
+        "vector": "ak.vector.agent.historical_evidence_materialization.v1",
         "verification_mode": "historical_event",
         **signed_producer(resume_evidence),
         "verifier_now": "2026-12-15T00:00:00.000Z",
@@ -597,14 +599,14 @@ def build_fixture() -> dict:
         "cases": [
             {
                 "case_id": "genesis_lifecycle_accept",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": genesis_evidence,
                 **signed_producer(genesis_evidence),
                 "expected": {"accepted": True, "derived_lifecycle_commit_position": 0},
             },
             {
                 "case_id": "pause_resume_lifecycle_accept",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": resume_evidence,
                 **signed_producer(resume_evidence),
                 "expected": {"accepted": True, "derived_lifecycle_commit_position": 3},
@@ -620,37 +622,37 @@ def build_fixture() -> dict:
             rejected("deactivated_cannot_sign", states["deactivate"], "inactive"),
             {
                 "case_id": "genesis_with_accepted_status_event_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(genesis_with_status_event),
                 "expected": "schema_violation",
             },
             {
                 "case_id": "non_genesis_missing_accepted_status_event_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(resume_missing_status_event),
                 "expected": "schema_violation",
             },
             {
                 "case_id": "witness_embedded_commit_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(witness_with_commit),
                 "expected": "schema_violation",
             },
             {
                 "case_id": "state_commit_lineages_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(state_with_lineages),
                 "expected": "schema_violation",
             },
             {
                 "case_id": "bundle_genesis_duplicate_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(bundle_with_genesis_dup),
                 "expected": "schema_violation",
             },
             {
                 "case_id": "tampered_state_digest_rejected",
-                "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
+                "vector": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": tampered_digest,
                 "expected": "state_digest_mismatch",
             },

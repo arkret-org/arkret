@@ -9,7 +9,7 @@ def authentication_errors(operations, schemes, domains, payload, cert, inventory
                        for group in inventory["transport"] for op in group["operations"])
     actual = Counter()
     for operation in operations:
-        name = operation["operation_id"]
+        name = operation["operation"]
         for branch in operation["http_binding"]["security"] or [{}]:
             key = name, tuple(sorted(branch))
             actual[key] += 1

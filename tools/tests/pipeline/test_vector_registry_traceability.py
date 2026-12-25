@@ -30,11 +30,11 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
 
     def test_generated_limit_declaration_needs_an_executable_case(self):
         fixture = {"runner": {"kind": "generated_limit_cases"}, "covers_vectors": [VECTOR],
-                   "cases": [{"vector_id": "ak.vector.example.other.v1"}]}
+                   "cases": [{"vector": "ak.vector.example.other.v1"}]}
         digests = self._fixture(fixture)
-        row = {"status": "active", "vector_id": VECTOR, "source_refs": [FIXTURE_REF]}
+        row = {"status": "active", "vector": VECTOR, "source_refs": [FIXTURE_REF]}
         self.assertTrue(gate.registry_errors({"vectors": [row]}, self.root, digests))
-        fixture["cases"] = [{"vector_id": VECTOR}]
+        fixture["cases"] = [{"vector": VECTOR}]
         self.assertFalse(gate.registry_errors({"vectors": [row]}, self.root, self._fixture(fixture)))
 
     def tearDown(self) -> None:
@@ -50,7 +50,7 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
         return gate.registry_errors({"vectors": [row]}, self.root, digests)
 
     def _active(self, source_refs: list[str]) -> dict:
-        return {"vector_id": VECTOR, "status": "active", "description": "x", "source_refs": source_refs}
+        return {"vector": VECTOR, "status": "active", "description": "x", "source_refs": source_refs}
 
     def test_committed_registry_is_traceable(self) -> None:
         registry = json.loads(gate.VECTOR_REGISTRY.read_text(encoding="utf-8"))
@@ -64,8 +64,8 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
 
     def test_each_evidence_member_is_accepted(self) -> None:
         for document in (
-            {"cases": [{"vector_id": VECTOR}]},
-            {"negative_cases_vector_id": VECTOR},
+            {"cases": [{"vector": VECTOR}]},
+            {"negative_cases_vector": VECTOR},
             {"vectors": [{"name": VECTOR}]},
             {"covers_vectors": [VECTOR]},
         ):
@@ -96,13 +96,13 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
     def test_non_gating_rows_need_a_reason(self) -> None:
         for status in ("reserved", "unsupported"):
             with self.subTest(status=status):
-                row = {"vector_id": VECTOR, "status": status, "description": "  ", "source_refs": []}
+                row = {"vector": VECTOR, "status": status, "description": "  ", "source_refs": []}
                 self.assertTrue(self._run(row, {}))
                 row["description"] = "Reserved until a fixture exists."
                 self.assertEqual(self._run(row, {}), [])
 
     def test_other_status_is_rejected(self) -> None:
-        row = {"vector_id": VECTOR, "status": "deprecated", "description": "x", "source_refs": []}
+        row = {"vector": VECTOR, "status": "deprecated", "description": "x", "source_refs": []}
         errors = self._run(row, {})
         self.assertTrue(any("unsupported registry status" in error for error in errors), errors)
 

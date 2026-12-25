@@ -684,7 +684,7 @@ DID Document 缺失 `alsoKnownAs` 单独**不**构成"受限 handle 无效"的�
 `ak.verifier.handle.public_reverse_binding.v1`，使用 `current_external_claim` 与
 `ak.did_freshness.current_external_claim.v1`；§3.2.1 的 historical primary selection 则登记为
 `ak.verifier.handle.primary_selection_at_as_of.v1`，使用 `accepted_at_history` 且
-`freshness_profile_id=null`。两行由
+`freshness_profile=null`。两行由
 [`did-freshness-profile-registry.json`](../../artifacts/registry/did-freshness-profile-registry.json)
 双向关闭；其它 handle action 不得自行调用 authority resolver。
 

@@ -174,7 +174,7 @@ class CapabilityGrantLifecycleTest(unittest.TestCase):
             for row in registry["event_kind_registry"]["event_kinds"]
         }
         operation_ids = {
-            row["operation_id"]
+            row["operation"]
             for row in registry["operation_registry"]["operations"]
         }
         state_kinds = {

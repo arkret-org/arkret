@@ -70,18 +70,18 @@ class TranscriptTests(unittest.TestCase):
         def digest(value):
             return "sha256:" + hashlib.sha256(canonical(value)).hexdigest()
 
-        package = dict(applet_id="A", controller_principal_id="B", package_id="release")
+        package = dict(applet_id="A", controller_principal_id="B", package_handle="release")
         package.update(package_digest=digest(package), registration_epoch=digest("epoch"))
         for name, field, unsigned, extra in [
             ("applet_package", "proof", package, dict(applet_id="A", controller_principal_id="B")),
             ("mimi_request_consent_request", "proofs",
              dict(requester_actor_id="A", holder_account_id="B", purpose="C"),
              dict(issuer="A", holder_account_id="B", purpose="C",
-                  operation_id="ak.peer.mimi.consent.command.request.v1")),
+                  operation="ak.peer.mimi.consent.command.request.v1")),
             ("mimi_update_consent_request", "signature",
              dict(actor_id="A", consent_id="B", decision="C", consent_event="D"),
              dict(issuer="A", consent_id="B", decision="C",
-                  operation_id="ak.peer.mimi.consent.command.update.v1")),
+                  operation="ak.peer.mimi.consent.command.update.v1")),
         ]:
             domain = "ak." + name + "_proof.v1"
             binding = dict(context=domain, payload_digest=digest(unsigned), **proof, **extra)
@@ -100,7 +100,7 @@ class TranscriptTests(unittest.TestCase):
                 Ed25519PrivateKey.from_private_bytes(bytes(32)).public_key().verify(signature, expected)
             if field == "proof":
                 with self.assertRaises(ValueError):
-                    context_preimage(row, dict(wire, package_id="other"))
+                    context_preimage(row, dict(wire, package_handle="other"))
 
     def test_all_registered_domains(self):
         self.assertEqual(self.rows.keys(), self.fixture["transcript_kats"].keys())

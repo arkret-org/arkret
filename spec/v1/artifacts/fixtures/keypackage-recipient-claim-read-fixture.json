@@ -131,7 +131,7 @@
       "variants": [
         {
           "variant_id": "device_reads_its_claim",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
           "expected": {
@@ -144,7 +144,7 @@
         },
         {
           "variant_id": "device_reads_its_claim_again",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
           "expected": {
@@ -157,7 +157,7 @@
         },
         {
           "variant_id": "agent_reads_under_its_current_authorization",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "agent_current",
           "claim": "agent_claim",
           "expected": {
@@ -176,7 +176,7 @@
       "variants": [
         {
           "variant_id": "requester_reads_the_claim",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "alice_device",
           "claim": "bob_claim",
           "expected": {
@@ -189,7 +189,7 @@
         },
         {
           "variant_id": "other_device_of_the_claimed_account",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_other_device",
           "claim": "bob_claim",
           "expected": {
@@ -202,7 +202,7 @@
         },
         {
           "variant_id": "unknown_claim_id",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "unknown_claim",
           "expected": {
@@ -215,7 +215,7 @@
         },
         {
           "variant_id": "agent_after_its_authorization_was_replaced",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "agent_replaced",
           "claim": "agent_claim",
           "expected": {
@@ -228,7 +228,7 @@
         },
         {
           "variant_id": "claim_after_final_unused_proof_and_gc",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
           "clock": "after_retention",
@@ -244,7 +244,7 @@
         },
         {
           "variant_id": "claimed_device_after_the_refusals",
-          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
+          "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
           "expected": {
@@ -654,7 +654,7 @@
   ],
   "security_evidence": [
     {
-      "vector_id": "ak.vector.keypackage.recipient_claim_read.v1",
+      "vector": "ak.vector.keypackage.recipient_claim_read.v1",
       "clause_id": "AK-NC-134",
       "decision_points": [
         {

@@ -117,6 +117,15 @@ Station-to-Station binding。
 机器门禁：`tools/artifact_lint` 的 `request_material_supply` 与 `fsm_reachability`，
 随 release gate `--strict` 强制执行；例外表与本节双向绑定（门禁查表 + 反向校验行未失效）。
 
+#### 2.2.5 跨持久服务协调关系登记与闭合演进边界（normative）
+
+当一个已登记公开 `/_arkret/*` 入口操作（`entry_operation`）在服务端处理或后台耐久收敛过程中，需要跨越独立持久服务角色与身份边界调用一个或多个已登记公开 `/_arkret/*` 下游操作（`sub_operations`）时，该跨服务协调边 **MUST** 在 `contract-registry.json#/operation_registry/coordination_relations` 中闭合登记（并原样投影至 `operation-registry.json`）：
+
+- **必须登记的跨持久服务协调范围**：凡跨越独立持久服务职责的 `/_arkret/*` 服务端协调边——包括 `Account Authority ↔ Identity Registry`（注册期 DID 创世提交）、`Account Authority ↔ Station`（PCR 创世准入、配对批准 Event 提交、`AccountStatusRecord` 与物理擦除回执收敛）、`Station ↔ Account Authority`（恢复安全事务完结时的权威账号状态校验）、`Station ↔ Push Gateway`（推送安装交接与盲化唤醒派发）、`Station ↔ Applet Service`（受管配置同步执行与撤销/事务耐久外发）、`Station ↔ Media Service`（通话媒体焦点凭证签发中继）以及 `Station ↔ Peer Station`（跨站治理转发、已提交复制、入群准备预览与 Agent 动作结算）——无论是请求内同步联调（`execution_coupling: "synchronous_inline"`）还是本地事务落盘后的耐久 outbox 异步收敛（`execution_coupling: "durable_outbox_async"`），均 MUST 逐条登记唯一 `ak.coordination_relation.<domain>.<action>.v1` 记录。
+- **单条记录的闭合字段与错误翻译**：每条 `coordination_relations` 记录 MUST 闭合声明 `relation`、`entry_service_kind`、`target_service_kind`、`entry_operation`、`sub_operations[]`、`execution_coupling`、`request_receipt_binding`、`durable_owner`、`fence_transition`、`crash_recovery_owner`、`terminal_success_boundary` 与非空 `error_translations[]`。其中 `entry_operation` 与 `sub_operations[]` MUST 分别属于 `entry_service_kind` 与 `target_service_kind` 已登记提供的 `/_arkret/*` 操作；每条 `error_translations[]` 的下游与入口 `(HTTP status, error_code, reason_code?)` 及 `recovery_class` 均 MUST 在 `error-code-registry.json` 与 `operations-error-mapping.json` 中真实可达，由 `tools/artifact_lint` 机械核验。
+- **严格排除的内部通道与客户端编排边界**：§2.2.3 所述的同一 TCB 内部函数、私有存储事务以及不暴露为公开 `/_arkret/*` 操作的部署内认证内省通道，**MUST NOT** 混入 `coordination_relations`；由客户端 SDK 自行串联多次独立 HTTP 请求的多步流程属于客户端编排，也不登记为服务端 `coordination_relations`。
+- **闭合 `body_class` 与不可变 `.v1` 演进**：每条公开 operation 均 MUST 声明闭合 `body_class`（`non_streaming_json` / `streaming_ndjson` / `binary_stream`），且所有请求体与只读响应/视图 DTO（`*View`、`*Page`、`*ResponseBody`）均无例外执行 `additionalProperties: false`；`v1.0.0` 冻结后的增量能力演进严格遵循 [`api-conventions.md` §11.3](./api-conventions.md#113-v100-冻结后的不可变-v1-符号与零例外闭合-schema-演进合同normative)，通过 `ServiceDescribe` 能力协商引入新符号而非原地改写已发布的 `.v1` DTO。
+
 ### 2.3 幂等与不确定结果
 
 exact Event retry 必须返回同一 committed outcome；同 Event ID 但 canonical bytes 不同必须
@@ -168,7 +177,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   forwarding Station 调用 exact current governance Station；仅后者执行首次 admission 并签发新
   `StreamCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`forward_account_device_signer_evidence`，内含闭合 6+1 字段 `endpoint_liveness_attestation`），其有无由
   Event 决定：实际签名方是 Account 且 proof fragment 为 `ak:device:` 时必带，其它情况禁带，MLS 以 Commit Event
-  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_id, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
+  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_ref, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
   其它两支不得携带它。`event_submission`的Event是`ak.mls.genesis`时及每份Commit `mls_submission`均必带
   `mls_group_state_material`（原签Event所引两个Blob的原始字节），其它Event／atomic／replication禁带；
   治理Station核对内容寻址、RFC GroupInfo签名／external_pub及exact post-context／tree后在接纳事务内保存
@@ -316,7 +325,7 @@ Typed current operation 只接受封闭 selector union。响应中的 revision �
 该 Event 资源读取相同的可见性判定；未知与不可见统一返回 `not_found`。读取 MUST NOT 解析新 route、
 推进 retry、改变 intent 状态或创建第二轮 fanout。
 
-响应 `targets[]` 按唯一 `target_id` 的字节序严格递增。`target_id` 是 16–128 字符的稳定 opaque id，
+响应 `targets[]` 按唯一 `delivery_target_key` 的字节序严格递增。`delivery_target_key` 是 16–128 字符的稳定 opaque id，
 MUST NOT 编码 service DID。状态封闭为 `pending_route`、`pending_delivery`、`delivered` 与
 `cancelled_authority_lost`；前两者计入 consumer 派生的 pending count，后两者不计入。aggregate state
 由 consumer 派生为“pending count 非零即 pending，否则 complete”，不得另设可漂移的服务端汇总字段。
@@ -401,7 +410,7 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 各绑定仍执行各自登记的帧和传输限额。扩展绑定不得创造 HTTP 不具有的 accepted 状态、跨 stream
 总序或更弱的 proof 验证。适用范围见 [Transport Bindings §3](./transport-bindings.md#3-binding-requirements)。
 
-扩展 transport profile 负责定义其 method 或 topic 与已登记 `operation_id` 的映射。HTTP 专属操作仅通过 HTTP 提供。生成器和 lint 内部的 operation 集合必须是 canonical operation 集的子集。
+扩展 transport profile 负责定义其 method 或 topic 与已登记 `operation` 的映射。HTTP 专属操作仅通过 HTTP 提供。生成器和 lint 内部的 operation 集合必须是 canonical operation 集的子集。
 
 ## 8. HTTP Message Signature
 
@@ -558,12 +567,12 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.edge.applet.actor.read.resolve.v1` | `POST /_arkret/edge/applets/actors/resolve` | - | - | request_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_actor_resolve_request_body; response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_actor_view |
 | `ak.edge.applet.authority_material.read.resolve.v1` | `POST /_arkret/edge/applets/{applet_id}/authority-material/resolve` | `applet_id` (path) | - | request_schema_ref=schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body; response_schema_ref=schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_response_body |
 | `ak.edge.applet.configuration.command.execute.v1` | `POST /_arkret/edge/applets/configurations/execute` | - | - | request_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body; response_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body |
-| `ak.edge.applet.ghost.read.resolve.v1` | `GET /_arkret/edge/applets/ghosts/resolve` | `applet_id` (query), `realm_id` (query), `protocol` (query), `external_id` (query), `instance_id` (query) | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body |
+| `ak.edge.applet.ghost.read.resolve.v1` | `GET /_arkret/edge/applets/ghosts/resolve` | `applet_id` (query), `realm_id` (query), `protocol` (query), `external_id` (query), `external_instance_id` (query) | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_ghost_lookup_response_body |
 | `ak.edge.applet.protocol.resource.get.v1` | `GET /_arkret/edge/applets/protocols/{protocol}` | `protocol` (path) | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_protocol_metadata |
 | `ak.edge.applet.read.describe.v1` | `GET /_arkret/edge/applets/describe` | - | - | response_schema_ref=schemas/service-describe.schema.json |
 | `ak.edge.applet.read.ping.v1` | `GET /_arkret/edge/applets/ping` | - | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_ping_response_body |
 | `ak.edge.applet.realm.read.resolve.v1` | `GET /_arkret/edge/applets/realms/{realm_id_or_alias}` | `realm_id_or_alias` (path) | - | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_realm_view |
-| `ak.edge.applet.third_party_location.read.resolve.v1` | `GET /_arkret/edge/applets/third-party-locations/resolve` | `protocol` (query), `external_id` (query) | `instance_id` (query) | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_location_view |
+| `ak.edge.applet.third_party_location.read.resolve.v1` | `GET /_arkret/edge/applets/third-party-locations/resolve` | `protocol` (query), `external_id` (query) | `external_instance_id` (query) | response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_location_view |
 | `ak.edge.applet.transaction.command.submit.v1` | `POST /_arkret/edge/applets/transactions` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_request_body; response_schema_ref=schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body |
 | `ak.edge.capture_blob.command.upload.v1` | `POST /_arkret/edge/capture-blobs/upload` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/blob-operations.schema.json#/$defs/capture_blob_upload_request_body; response_schema_ref=schemas/blob-operations.schema.json#/$defs/blob_upload_response_body |
 | `ak.edge.push.command.notify.v1` | `POST /_arkret/edge/push/notify` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_request_body; response_schema_ref=schemas/push-operations.schema.json#/$defs/push_notify_response_body |
@@ -726,6 +735,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.mls.removal_target.read.resolve.v1` | `POST /_arkret/self/mls/removal-targets/resolve` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_removal_targets_read_response_body |
 | `ak.self.mls.roster_authority.read.resolve.v1` | `POST /_arkret/self/mls/roster-authority/resolve` | - | - | request_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body; response_schema_ref=schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body |
 | `ak.self.read_cursor.read.list.v1` | `GET /_arkret/self/read-cursors` | - | `realm_id` (query), `cursor` (query), `limit` (query) | response_schema_ref=schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page |
+| `ak.self.realm.content.read.search.v1` | `POST /_arkret/self/realms/{realm_id}/search` | `realm_id` (path) | - | request_schema_ref=schemas/query.schema.json#/$defs/search_request_body; response_schema_ref=schemas/query.schema.json#/$defs/search_response_body |
 | `ak.self.realm_actor.material.read.resolve.v1` | `POST /_arkret/self/realm-actors/material/resolve` | - | - | request_schema_ref=schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_request_body; response_schema_ref=schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body |
 | `ak.self.realm_join.command.prepare.v1` | `POST /_arkret/self/realm-joins/prepare` | - | - | request_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_prepare_request_body; response_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_prepare_response_body |
 | `ak.self.realm_join.read.preview.v1` | `POST /_arkret/self/realm-joins/preview` | - | - | request_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_preview_request_body; response_schema_ref=schemas/realm-join-intake.schema.json#/$defs/self_preview_response_body |

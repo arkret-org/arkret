@@ -148,14 +148,14 @@ class CeremonyComposition(unittest.TestCase):
                            "producer_proof": {"verification_method": "owner#device"}}} for n in range(5)]
         attached = {"unit": {"events": rows}, "founding_authority_evidence": {"round": 3}}
         request = {"submission_kind": "authority_forward", forward: attached,
-                   "endpoint_auth_bundles": [{"endpoint_bundle_id": "owner-bundle"}]}
+                   "endpoint_auth_bundles": [{"endpoint_bundle_ref": "owner-bundle"}]}
         station_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         seen = []
 
         def check_original(event, proof):
             seen.append(event["event_id"])
             if "endpoint_liveness_attestation" not in proof:
-                return proof["endpoint_bundle_id"] == "agent-bundle"
+                return proof["endpoint_bundle_ref"] == "agent-bundle"
             signed = proof["endpoint_liveness_attestation"]
             unsigned = {k: v for k, v in signed.items() if k != "signature"}
             try:
@@ -176,7 +176,7 @@ class CeremonyComposition(unittest.TestCase):
         body["producer_service_resolution"] = {"service_id": "H", "version_id": 1}
         expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
         liveness_unsigned = {
-            "endpoint_bundle_id": "owner-bundle",
+            "endpoint_bundle_ref": "owner-bundle",
             "device_authorize_event_id": "auth-device-0",
             "attested_at": "2026-09-20T00:00:00.000Z",
             "expires_at": "2026-09-20T00:00:30.000Z",
@@ -218,7 +218,7 @@ class CeremonyComposition(unittest.TestCase):
             lambda x: x.update(producer_service_resolution=[x["producer_service_resolution"]]),
             swap,
             lambda x: x[forward][devices]["founding_unit_device_authorization"]["event_ids"].pop(),
-            lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_id="other"),
+            lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_ref="other"),
             lambda x: x[forward]["founding_authority_evidence"].update(round=4),
         ):
             changed = deepcopy(body)
@@ -226,9 +226,9 @@ class CeremonyComposition(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(changed)
 
-        request["endpoint_auth_bundles"][0]["endpoint_bundle_id"] = "agent-bundle"
+        request["endpoint_auth_bundles"][0]["endpoint_bundle_ref"] = "agent-bundle"
         attached["producer_agent_evidence"] = {
-            "endpoint_bundle_id": "agent-bundle",
+            "endpoint_bundle_ref": "agent-bundle",
             "authenticated_signer_evidence": {"verification_method": "owner#device", "subject_id": "agent"}}
         seen.clear()
         verify(request)
@@ -326,7 +326,7 @@ class CeremonyComposition(unittest.TestCase):
     def test_creation_preserves_claims_and_replay_does_not_replace_a_successor(self):
         operations = artifact("registry/operation-registry.json")["operations"]
         for suffix in ("device_pairing.command.create", "invite_locator.command.issue"):
-            row = next(o for o in operations if o["operation_id"].endswith(suffix + ".v1"))
+            row = next(o for o in operations if o["operation"].endswith(suffix + ".v1"))
             self.assertEqual(row["idempotency_mechanism"], "idempotency_key")
             self.assertTrue(row["uncertain_outcome"]["requires_same_request_identity_and_canonical_intent"])
         states, replay = {}, {}

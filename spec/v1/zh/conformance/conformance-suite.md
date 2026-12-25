@@ -16,7 +16,7 @@ sidebar:
 
 把 Arkret v1 规范转化为可复现的实现标准。本套件以 profile 为测试入口，强制验证：
 
-- canonical `Event.kind` 与服务 `operation_id` 语义
+- canonical `Event.kind` 与服务 `operation` 语义
 - reducer 一致性（特别是 auth/state 重算）
 - redaction 与隐私字段保留规则
 - capability 与授权派生规则
@@ -28,7 +28,7 @@ Schema 依赖由注册 Event kind 与 closed payload schema 决定；Realm 与 S
 
 完整 profile 集合、角色分类和 requirement blocks 的机器真相源是 [`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json)。本节只列首轮 release gate / 文档阅读优先子集；测试 runner MUST 枚举 JSON 中的 `implementation_profiles`、`deployment_profiles` 与 `hardening_profiles`(capability-negotiation profile)，并单独枚举 `vector_groups`(conformance 向量分组，`ak.vector_group.*` 命名空间，非可协商能力)，不得把下列清单解释为穷尽集合。
 
-**向量适用性闭包（normative）**：[`vector-registry.json`](../../artifacts/registry/vector-registry.json) 中每个 active vector MUST 恰好声明一个适用性 selector：`scope="universal"`、`applies_to_profiles[]`、`applies_to_vector_groups[]` 或 `applies_to_fixtures[]`。单值 `profile` 字段禁止出现。某 profile 的认证集合等于：（a）`scope="universal"`；（b）直接列出该 profile 的向量；（c）仅在 claim 显式选组时，直接点名该组的向量及其 required_fixtures 命中的向量；（d）该 profile 及其全部 `inherits[]` 的 `required_fixtures[]` 所映射向量的并集。runner MUST 先计算继承后的 fixture closure，再按集合去重；未命中该闭包的 vector 不得被实现或认证器自行猜测为必测或免测。未选组不得沿组扩张，按 vector_id 去重。角色声明必须来自已登记且有可执行要求的 profile；仅引用其名称不形成选择。required_vectors 是必须由该选择算法覆盖的断言，不是额外选择入口。对每个选中向量，由实际声明的角色在 source_refs 指向的夹具及 runner 逐项执行并留证。Account Data CAS 的 Station 核原子版本推进、冲突和精确重放，客户端核重读、重合并、重封和收敛，双方独立留证。
+**向量适用性闭包（normative）**：[`vector-registry.json`](../../artifacts/registry/vector-registry.json) 中每个 active vector MUST 恰好声明一个适用性 selector：`scope="universal"`、`applies_to_profiles[]`、`applies_to_vector_groups[]` 或 `applies_to_fixtures[]`。单值 `profile` 字段禁止出现。某 profile 的认证集合等于：（a）`scope="universal"`；（b）直接列出该 profile 的向量；（c）仅在 claim 显式选组时，直接点名该组的向量及其 required_fixtures 命中的向量；（d）该 profile 及其全部 `inherits[]` 的 `required_fixtures[]` 所映射向量的并集。runner MUST 先计算继承后的 fixture closure，再按集合去重；未命中该闭包的 vector 不得被实现或认证器自行猜测为必测或免测。未选组不得沿组扩张，按 vector 去重。角色声明必须来自已登记且有可执行要求的 profile；仅引用其名称不形成选择。required_vectors 是必须由该选择算法覆盖的断言，不是额外选择入口。对每个选中向量，由实际声明的角色在 source_refs 指向的夹具及 runner 逐项执行并留证。Account Data CAS 的 Station 核原子版本推进、冲突和精确重放，客户端核重读、重合并、重封和收敛，双方独立留证。
 
 仅限 SDK 的向量以 execution 明示非部署范围、入口、断言集合及证据责任人，其 fixture selector 只指定该专项输入。发布时须能从每个 active 向量反查合法声明或独立执行入口，并从每项 required_vectors 反查本声明可选的证据。可达不等于已经执行。fixture selector 只是适用性索引，`source_refs[]` 仍必须包含同一 fixture，二者由 lint 逐字校验。
 
@@ -81,7 +81,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 每个实现必须通过以下验收：
 
 - `/_arkret/` 下公开至少包含 `service/identity/events/account/snapshot/blob/authz` 关键 operation。
-- 服务 `operation_id` MUST 以 `artifacts/registry/contract-registry.json#operation_registry` 为 canonical source，并通过生成的 `artifacts/registry/operation-registry.json` 供实现消费；operation DTO 字段集合 MUST 按注册表引用的 JSON Schema 解析；标准 `Event.kind` MUST 以 `artifacts/registry/event-kind-registry.json` 为唯一 generated registry view，并遵守其 `wire_scope` / `reducer_input` 分类；协议 typed ID 前缀 MUST 以 `artifacts/registry/id-kind-registry.json` 为唯一 generated registry view；标准 Event payload class MUST 以 `artifacts/schemas/event-payload.schema.json` 的 `$defs` 为唯一 source of truth，但完整 payload validation MUST 通过 `event-envelope.schema.json` 的 Event.kind dispatch 或等价 registry dispatch 执行，不得直接把 `event-payload.schema.json` 定义包根 schema 当作接受条件。OpenAPI、非 HTTP binding 与说明性 `service-api-schema.mdx` 不得声明 catalog / registry 中不存在的 operation；Event validator、reducer 与 fixture 不得声明 registry 中不存在的标准 `ak.*` event kind，也不得把 `actor_private_event` 当作共享 durable reducer input；Signal 与 DeviceMessage kind 不得登记成 Event.kind；schema、fixture、文档示例和 DTO 不得使用未注册的 `ak:<kind>:` typed ID 前缀。
+- 服务 `operation` MUST 以 `artifacts/registry/contract-registry.json#operation_registry` 为 canonical source，并通过生成的 `artifacts/registry/operation-registry.json` 供实现消费；operation DTO 字段集合 MUST 按注册表引用的 JSON Schema 解析；标准 `Event.kind` MUST 以 `artifacts/registry/event-kind-registry.json` 为唯一 generated registry view，并遵守其 `wire_scope` / `reducer_input` 分类；协议 typed ID 前缀 MUST 以 `artifacts/registry/id-kind-registry.json` 为唯一 generated registry view；标准 Event payload class MUST 以 `artifacts/schemas/event-payload.schema.json` 的 `$defs` 为唯一 source of truth，但完整 payload validation MUST 通过 `event-envelope.schema.json` 的 Event.kind dispatch 或等价 registry dispatch 执行，不得直接把 `event-payload.schema.json` 定义包根 schema 当作接受条件。OpenAPI、非 HTTP binding 与说明性 `service-api-schema.mdx` 不得声明 catalog / registry 中不存在的 operation；Event validator、reducer 与 fixture 不得声明 registry 中不存在的标准 `ak.*` event kind，也不得把 `actor_private_event` 当作共享 durable reducer input；Signal 与 DeviceMessage kind 不得登记成 Event.kind；schema、fixture、文档示例和 DTO 不得使用未注册的 `ak:<kind>:` typed ID 前缀。
 - 相同操作在 gRPC/WebSocket/SSE 等替代 transport 下，语义输入输出一致（可通过对同一 fixture 做幂等重放对比）。
 
 ### 3.2 Canonical envelope tests
@@ -221,10 +221,10 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 
 **Conformance Verifier** 是协议定义的中立角色：运行本 conformance suite（按 §2 的 profile 入口与 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 注册的向量集合），并对**通过**结果签发 verification artifact 的机构。verification artifact MUST 至少包含：
 
-- `verification_run_id` — 本次 suite 运行的标识；
+- `verification_run_handle` — 本次 suite 运行的标识；
 - `artifact_digest` — artifact 内容 hash（`sha256:<hex>`）；
 - `artifact_ref` — artifact 的检索引用（URI 或 transparency-log 引用）；
-- verifier 的 DID（`verifier_id`）与其对 `profile_id`、`verification_run_id`、`artifact_digest`、`artifact_ref`、verifier 与时间戳的签名；
+- verifier 的 DID（`verifier_id`）与其对 `profile`、`verification_run_handle`、`artifact_digest`、`artifact_ref`、verifier 与时间戳的签名；
 - 验证时间戳（与可选 `expires_at`）。
 
 `ServiceDescribe.verified_profiles` 的每个条目（`claim_kind="conformance_verified"`）引用一个这样的 verification artifact；字段约束与客户端校验义务见 [`service-surface.md`](../sync/service-surface.md) §3.0 与 `ak.schema.service_describe.v1`。协议只绑定本节定义的角色与 artifact 形态，不绑定任何具体验证工具或机构名。

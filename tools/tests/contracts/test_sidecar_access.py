@@ -53,7 +53,7 @@ def run_named_suite(fixture, catalog=None):
     errors = []
     results = {v: set() for v in fixture["covers_vectors"]}
     for case in fixture["cases"]:
-        vector = case["vector_id"]
+        vector = case["vector"]
         decision = decide(vector, case["input"])
         results[vector].add(next(iter(decision.values())))
         if decision != case["expected"]:
@@ -122,7 +122,7 @@ class SidecarAccess(unittest.TestCase):
             result = {}
             for row in sorted(rows, key=lambda r: r["revision"]["stream_position"]):
                 control = decrypted[row["selector"]["control_event_id"]]
-                result[control["exchange_id"]] = (control["action"], control["sidecar_exchange_ref"],
+                result[control["exchange_handle"]] = (control["action"], control["sidecar_exchange_ref"],
                                                    control["response_event_ids"])
             return result
 
@@ -131,7 +131,7 @@ class SidecarAccess(unittest.TestCase):
             row = make_row(i)
             self.assertEqual(accept(row, 1 << 30), "accepted")
             exchange = i % 3
-            decrypted[row["selector"]["control_event_id"]] = dict(exchange_id=exchange, action=action,
+            decrypted[row["selector"]["control_event_id"]] = dict(exchange_handle=exchange, action=action,
                 sidecar_exchange_ref=("source", exchange), response_event_ids=[i] if action == "close" else [])
         self.assertEqual(len(stored), scenario["accepted_rows"])
         validator.validate("current-state.schema.json#/$defs/current_sidecar_exchange_controls", row)

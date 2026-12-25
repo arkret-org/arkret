@@ -702,7 +702,6 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
     if "prepared_event_draft" in principal.get("$defs", {}):
         lint.fail(principal_path, "principal-operations.schema.json must not retain retired prepared_event_draft")
 
-    realm_ref_pattern = r"^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$"
     mls_fields = (
         (event_payload_path, event_payload, "mls_genesis_payload"),
         (dto_path, dto, "MlsGroupStateMaterialRequestBody"),
@@ -712,14 +711,14 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
         properties = document.get("$defs", {}).get(def_name, {}).get("properties", {})
         for field in ("group_info_ref", "ratchet_tree_ref"):
             node = properties.get(field, {}) if isinstance(properties, dict) else {}
-            if node.get("pattern") != realm_ref_pattern:
-                lint.fail(path, f"$defs/{def_name}.{field} must admit sha256 and blake3 Blob refs")
+            if node.get("$ref") != "./common-ids.schema.json#/$defs/blob_ref":
+                lint.fail(path, f"$defs/{def_name}.{field} must reference ./common-ids.schema.json#/$defs/blob_ref")
             if "x-arkret-digest-suite-source" in node:
                 lint.fail(path, f"$defs/{def_name}.{field} must not restore a Realm-selected digest suite source")
 
     subject_ref = erasure.get("$defs", {}).get("subject_ref", {})
-    if "ak:blob:(?:sha256|blake3):" not in str(subject_ref.get("pattern", "")):
-        lint.fail(erasure_path, "subject_ref blob branch must admit both active Blob digest suites")
+    if "ak:blob:[A-Za-z0-9_-]{44}" not in str(subject_ref.get("pattern", "")):
+        lint.fail(erasure_path, "subject_ref blob branch must use the 44-char suite-tagged Blob ref")
 
     founding = genesis.get("$defs", {}).get("founding_device_descriptor", {})
     founding_members = _members(founding)
@@ -974,7 +973,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     profiles = load_json(lint, profiles_path) or {}
     requirements = profiles.get("profile_requirements") or {}
     core_endpoints = {
-        row.get("operation_id")
+        row.get("operation")
         for row in (requirements.get("ak.profile.core_event_store.v1") or {}).get("operation_requirements", [])
         if isinstance(row, dict)
     }
@@ -984,12 +983,12 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     if child_endpoints != []:
         lint.fail(profiles_path, "station_events_api must inherit the parent endpoint set without duplicating it")
     runtime_endpoints = {
-        row.get("operation_id")
+        row.get("operation")
         for row in (requirements.get("ak.profile.agent_runtime.v1") or {}).get("operation_requirements", [])
         if isinstance(row, dict)
     }
     media_endpoints = {
-        row.get("operation_id")
+        row.get("operation")
         for profile in ("ak.profile.webrtc_media.v1", "ak.profile.media_service_binding.v1")
         for row in requirements[profile]["operation_requirements"]
     }
@@ -1004,7 +1003,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     mapping_path = ARTIFACTS / "registry" / "operations-error-mapping.json"
     mapping = load_json(lint, mapping_path) or {}
     mapped_reasons = {
-        row.get("operation_id"): set(row.get("operation_specific") or [])
+        row.get("operation"): set(row.get("operation_specific") or [])
         for row in mapping.get("operations", [])
         if isinstance(row, dict)
     }
@@ -1061,9 +1060,9 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
     vector_registry = load_json(lint, ARTIFACTS / "registry" / "vector-registry.json")
     feature_registry = (load_json(lint, ARTIFACTS / "registry" / "contract-registry.json") or {}).get("feature_registry", {})
     registered_features = {
-        row.get("feature_id")
+        row.get("feature")
         for row in (feature_registry or {}).get("features", [])
-        if isinstance(row, dict) and isinstance(row.get("feature_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("feature"), str)
     }
     event_payload_schema_path = ARTIFACTS / "schemas" / "event-payload.schema.json"
     event_payload_schema = load_json(lint, event_payload_schema_path)
@@ -1073,9 +1072,9 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
         else {}
     )
     vector_ids = {
-        row.get("vector_id")
+        row.get("vector")
         for row in (vector_registry or {}).get("vectors", [])
-        if isinstance(row, dict) and isinstance(row.get("vector_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("vector"), str)
     }
     required_keys = {
         "enforcement_phases",
@@ -1135,13 +1134,13 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
             label = f"{profile_id}.operation_requirements[{index}]"
             if not isinstance(operation_requirement, dict) or set(operation_requirement) != {
                 "direction",
-                "operation_id",
+                "operation",
                 "binding_kind",
             }:
                 lint.fail(path, f"{label} must use the closed direction/operation_id/binding_kind shape")
                 continue
             direction = operation_requirement.get("direction")
-            operation_id = operation_requirement.get("operation_id")
+            operation_id = operation_requirement.get("operation")
             binding_kind = operation_requirement.get("binding_kind")
             if direction not in {"provide", "consume"}:
                 lint.fail(path, f"{label}.direction must be provide or consume")
@@ -1456,7 +1455,7 @@ CLAUSE_SELECTORS = {
 def _operation_sets(rows: list, *, canonical: bool) -> dict[str, set[str]]:
     sets = {kind: set() for kind in CLAUSE_SELECTORS.values()}
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(op := row.get("operation_id"), str):
+        if not isinstance(row, dict) or not isinstance(op := row.get("operation"), str):
             continue
         sets["all_operations"].add(op)
         if row.get("http"):
@@ -1504,8 +1503,8 @@ def check_operation_clause_registry(lint: Lint) -> None:
     required = _operation_sets(source, canonical=True)
     selected = _operation_sets(operations, canonical=False)
     retry_ids = {
-        row["operation_id"] for row in operations
-        if isinstance(row, dict) and isinstance(row.get("operation_id"), str) and "retry_safe" in row
+        row["operation"] for row in operations
+        if isinstance(row, dict) and isinstance(row.get("operation"), str) and "retry_safe" in row
     }
     for op in sorted(retry_ids ^ selected["write_operations"]):
         lint.fail(operation_path, f"AK-OP-003 {op} has incomplete idempotency and retry declarations")
@@ -1629,14 +1628,14 @@ def check_vector_group_requirements(lint: Lint, known: dict[str, set[str]]) -> N
             label = f"{gid}.operation_requirements[{index}]"
             if not isinstance(operation_requirement, dict) or set(operation_requirement) != {
                 "direction",
-                "operation_id",
+                "operation",
                 "binding_kind",
             }:
                 lint.fail(path, f"{label} must use the closed operation requirement shape")
                 continue
             if operation_requirement.get("direction") != "consume":
                 lint.fail(path, f"{label}.direction must be consume for a vector runner")
-            if operation_requirement.get("operation_id") not in known["operation_ids"]:
+            if operation_requirement.get("operation") not in known["operation_ids"]:
                 lint.fail(path, f"{label} requires unknown operation_id")
             if operation_requirement.get("binding_kind") != "http_json":
                 lint.fail(path, f"{label}.binding_kind must be http_json")
@@ -3000,7 +2999,7 @@ def load_preimage_identity_exemptions(lint: Lint) -> dict[tuple[str, str, str], 
     vectors = load_json(lint, ARTIFACTS / "registry" / "vector-registry.json")
     vector_rows = vectors.get("vectors", []) if isinstance(vectors, dict) else []
     vector_status = {
-        row.get("vector_id"): row.get("status") for row in vector_rows if isinstance(row, dict)
+        row.get("vector"): row.get("status") for row in vector_rows if isinstance(row, dict)
     }
 
     indexed: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -3284,12 +3283,75 @@ def check_reducer_payload_closure(lint: Lint) -> None:
 # historical authority digest). check_content_addressed_ref_sibling_digests
 # is the pattern-driven gate; this tuple only pins that a deleted field never returns
 # under its old name.
+_BANNED_UNCONSTRAINED_FIXED_BASE64URL_RE = re.compile(
+    r"\[A-Za-z0-9_-\]\{(?:22|26|43|86)\}\$"
+)
+
+
+def check_fixed_length_base64url_pad_bit_closure(lint: Lint) -> None:
+    """Reject unconstrained fixed-length Base64URL patterns and enforce canonical pad-bit defs."""
+    schema_dir = ARTIFACTS / "schemas"
+    profiles_path = schema_dir / "string-profiles.schema.json"
+    genesis_path = schema_dir / "realm-genesis.schema.json"
+    profiles = load_json(lint, profiles_path)
+    if isinstance(profiles, dict):
+        defs = profiles.get("$defs", {})
+        expected_defs = {
+            "ed25519_signature": r"^[A-Za-z0-9_-]{85}[AQgw]$",
+            "base64url_32_bytes": r"^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "base64url_19_bytes": r"^[A-Za-z0-9_-]{25}[AQgw]$",
+            "base64url_16_bytes": r"^[A-Za-z0-9_-]{21}[AQgw]$",
+        }
+        for name, expected_pattern in expected_defs.items():
+            actual = defs.get(name, {}).get("pattern") if isinstance(defs, dict) else None
+            if actual != expected_pattern:
+                lint.fail(
+                    profiles_path,
+                    f"$defs.{name}.pattern must equal {expected_pattern!r}, got {actual!r}",
+                )
+
+    genesis = load_json(lint, genesis_path)
+    if isinstance(genesis, dict):
+        hpke_pat = (
+            genesis.get("$defs", {})
+            .get("founding_device_descriptor", {})
+            .get("properties", {})
+            .get("hpke_key", {})
+            .get("pattern")
+        )
+        if hpke_pat != r"^z6LS[1-9A-HJ-NP-Za-km-z]{44}$":
+            lint.fail(
+                genesis_path,
+                "$defs.founding_device_descriptor.properties.hpke_key.pattern must equal "
+                "'^z6LS[1-9A-HJ-NP-Za-km-z]{44}$'",
+            )
+
+    for schema_path in sorted(schema_dir.glob("*.schema.json")):
+        doc = load_json(lint, schema_path)
+        if doc is None:
+            continue
+        for json_path, value, key in walk_json(doc):
+            if (
+                key == "pattern"
+                and isinstance(value, str)
+                and _BANNED_UNCONSTRAINED_FIXED_BASE64URL_RE.search(value)
+            ):
+                lint.fail(
+                    schema_path,
+                    f"{json_path}: unconstrained fixed-length Base64URL pattern {value!r} "
+                    "admits non-zero pad bits; $ref string-profiles.schema.json instead",
+                )
+
+
 def check_blob_identifier_form_closure(lint: Lint) -> None:
-    """Keep metadata Blob identity and content-addressed Blob references disjoint."""
+    """Enforce content-addressed-only BlobRef identity and retire UUID Blob metadata contracts."""
+    check_fixed_length_base64url_pad_bit_closure(lint)
     schema_dir = ARTIFACTS / "schemas"
     common_path = schema_dir / "common-ids.schema.json"
     blob_path = schema_dir / "blob.schema.json"
     recording_path = schema_dir / "call-recording-artifact.schema.json"
+    id_registry_path = ARTIFACTS / "registry" / "id-kind-registry.json"
+    schema_registry_path = ARTIFACTS / "registry" / "schema-registry.json"
     common = load_json(lint, common_path)
     blob = load_json(lint, blob_path)
     recording = load_json(lint, recording_path)
@@ -3297,21 +3359,43 @@ def check_blob_identifier_form_closure(lint: Lint) -> None:
         return
 
     defs = common.get("$defs", {})
-    expected_blob_id = r"^ak:blob:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-    expected_blob_ref = r"^ak:blob:(?:sha256|blake3):[0-9a-f]{64}$"
-    if defs.get("blob_id", {}).get("pattern") != expected_blob_id:
-        lint.fail(common_path, "$defs.blob_id must be the metadata UUIDv7 form only")
+    expected_blob_ref = r"^ak:blob:[A-Za-z0-9_-]{44}$"
+    if "blob_id" in defs or "blob_record_id" in defs:
+        lint.fail(
+            common_path,
+            "$defs must not define UUID blob_id or blob_record_id; Blob identity is content-addressed only",
+        )
     if defs.get("blob_ref", {}).get("pattern") != expected_blob_ref:
-        lint.fail(common_path, "$defs.blob_ref must be the content-addressed form only")
+        lint.fail(common_path, "$defs.blob_ref must be the 44-char suite-tagged content-addressed form only")
 
-    root_properties = blob.get("properties", {})
-    root_required = set(blob.get("required", []))
-    if "blob_id" not in root_properties or "blob_id" not in root_required:
-        lint.fail(blob_path, "Blob metadata must require blob_id as its resource identity")
-    if "blob_ref" in root_properties or "blob_ref" in root_required:
-        lint.fail(blob_path, "Blob metadata must not restore the content-addressed blob_ref as its identity")
-    if "content_digest" not in root_properties or "content_digest" not in root_required:
-        lint.fail(blob_path, "Blob metadata must retain content_digest beside non-content-addressed blob_id")
+    if "properties" in blob or "required" in blob or blob.get("maxProperties") != 0:
+        lint.fail(
+            blob_path,
+            "blob.schema.json must stay a defs-only shared encryption schema without top-level Blob metadata properties",
+        )
+
+    id_registry = load_json(lint, id_registry_path)
+    if isinstance(id_registry, dict):
+        id_kinds = {
+            row.get("kind")
+            for row in id_registry.get("id_kinds", [])
+            if isinstance(row, dict)
+        }
+        if "blob" in id_kinds or "blob_record" in id_kinds:
+            lint.fail(
+                id_registry_path,
+                "id_kinds must not register UUID blob or blob_record; ak:blob:<44-char> belongs exclusively to special_forms",
+            )
+
+    schema_registry = load_json(lint, schema_registry_path)
+    if isinstance(schema_registry, dict):
+        schema_ids = {
+            row.get("schema")
+            for row in schema_registry.get("schemas", [])
+            if isinstance(row, dict)
+        }
+        if "ak.schema.blob.v1" in schema_ids:
+            lint.fail(schema_registry_path, "retired ak.schema.blob.v1 must not remain in schema-registry.json")
 
     encryption = recording.get("$defs", {}).get("recording_encryption", {})
     encryption_members = _members(encryption)
@@ -4100,9 +4184,9 @@ def check_did_and_device_constraints(lint: Lint) -> None:
         if isinstance(row, dict) and row.get("requires_current_did") is True
     }
     profile_ids = {
-        row.get("freshness_profile_id")
+        row.get("freshness_profile")
         for row in freshness_profiles
-        if isinstance(row, dict) and isinstance(row.get("freshness_profile_id"), str)
+        if isinstance(row, dict) and isinstance(row.get("freshness_profile"), str)
     }
     declared_sites: dict[tuple[str, str], dict[str, Any]] = {}
     for index, row in enumerate(call_sites if isinstance(call_sites, list) else []):
@@ -4116,7 +4200,7 @@ def check_did_and_device_constraints(lint: Lint) -> None:
         if key in declared_sites:
             lint.fail(freshness_path, f"duplicate DID authority call site {key!r}")
         declared_sites[key] = {name: value for name, value in row.items() if name not in {"site_kind", "site_id"}}
-        freshness_profile_id = row.get("freshness_profile_id")
+        freshness_profile_id = row.get("freshness_profile")
         if row.get("evidence_class") in current_evidence_classes:
             if freshness_profile_id not in profile_ids:
                 lint.fail(freshness_path, f"{key!r} references an unknown freshness_profile_id")
@@ -4132,7 +4216,7 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     operations = contract.get("operation_registry", {}).get("operations", []) if isinstance(contract, dict) else []
     event_kinds = contract.get("event_kind_registry", {}).get("event_kinds", []) if isinstance(contract, dict) else []
     for kind, id_field, rows in (
-        ("operation", "operation_id", operations),
+        ("operation", "operation", operations),
         ("event_kind", "event_kind", event_kinds),
     ):
         for row in rows if isinstance(rows, list) else []:

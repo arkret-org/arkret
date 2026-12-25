@@ -7,7 +7,7 @@
     {
       "case_id": "strand_redacted_with_plaintext_content_rejected",
       "name": "strand_redacted_with_plaintext_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -39,7 +39,7 @@
     {
       "case_id": "strand_redacted_with_encrypted_content_rejected",
       "name": "strand_redacted_with_encrypted_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -80,7 +80,7 @@
     {
       "case_id": "strand_redacted_with_synthesis_track_plaintext_content_rejected",
       "name": "strand_redacted_with_synthesis_track_plaintext_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -112,7 +112,7 @@
     {
       "case_id": "strand_redacted_with_synthesis_track_encrypted_content_rejected",
       "name": "strand_redacted_with_synthesis_track_encrypted_content_rejected",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
       "first_expected_error": "contains:should not be valid under {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}, {'required': ['tracks'], 'properties': {'tracks': {'required': ['synthesis'], 'properties': {'synthesis': {'anyOf': [{'required': ['content']}, {'required': ['encrypted_content']}]}}}}}]}",
@@ -153,7 +153,7 @@
     {
       "case_id": "strand_redacted_post_state_both_slots_absent_accepted",
       "name": "strand_redacted_post_state_both_slots_absent_accepted",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": true,
       "instance": {
@@ -188,7 +188,7 @@
     {
       "case_id": "strand_archived_keeps_content_slot_accepted",
       "name": "strand_archived_keeps_content_slot_accepted",
-      "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
+      "vector": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": true,
       "instance": {
@@ -223,7 +223,7 @@
     {
       "case_id": "cross_object_redaction_message_target_ref_rejected",
       "name": "cross_object_redaction_message_target_ref_rejected",
-      "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
+      "vector": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
       "expect_valid": false,
       "first_expected_error": "contains:'ak:message:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw' does not match",
@@ -234,7 +234,7 @@
     {
       "case_id": "cross_object_redaction_message_id_member_rejected",
       "name": "cross_object_redaction_message_id_member_rejected",
-      "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
+      "vector": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
       "expect_valid": false,
       "first_expected_error": "contains:Additional properties are not allowed ('message_id' was unexpected)",
@@ -246,7 +246,7 @@
     {
       "case_id": "cross_object_redaction_strand_target_ref_accepted",
       "name": "cross_object_redaction_strand_target_ref_accepted",
-      "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
+      "vector": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
       "instance": {
         "target_ref": "ak:strand:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
@@ -256,7 +256,7 @@
     {
       "case_id": "message_redact_message_id_accepted",
       "name": "message_redact_message_id_accepted",
-      "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
+      "vector": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/message_redact_payload",
       "instance": {
         "message_id": "ak:message:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw"
@@ -265,7 +265,7 @@
     {
       "case_id": "cross_object_redaction_event_target_ref_accepted",
       "name": "cross_object_redaction_event_target_ref_accepted",
-      "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
+      "vector": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
       "instance": {
         "target_ref": "ak:event:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
@@ -279,7 +279,7 @@
     {
       "case_id": "cross_object_redaction_same_token_object_spelling_accepted",
       "name": "cross_object_redaction_same_token_object_spelling_accepted",
-      "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
+      "vector": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
       "instance": {
         "target_ref": "ak:strand:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
@@ -291,7 +291,7 @@
     {
       "case_id": "preserved_fields",
       "name": "preserved_fields",
-      "vector_id": "ak.vector.redaction.preserve_fields.v1",
+      "vector": "ak.vector.redaction.preserve_fields.v1",
       "preserve": [
         "actor_id",
         "created_at"
@@ -318,7 +318,7 @@
     {
       "case_id": "snapshot_pruning_stub",
       "name": "snapshot_pruning_stub",
-      "vector_id": "ak.vector.redaction.realm_state_snapshot_pruning_stub.v1",
+      "vector": "ak.vector.redaction.realm_state_snapshot_pruning_stub.v1",
       "input": "redacted_payload_pruned_after_snapshot",
       "expected": "snapshot_and_backfill_retain_verification_stub",
       "event": {
@@ -399,35 +399,35 @@
     {
       "case_id": "space_target_ref_schema",
       "name": "space_target_ref_schema",
-      "vector_id": "ak.vector.redaction.space_target_ref_schema.v1",
+      "vector": "ak.vector.redaction.space_target_ref_schema.v1",
       "input": "cross_object_redaction_payload_with_space_target_ref",
       "expected": "schema_accepts_ak_space_target_ref_rejects_malformed"
     },
     {
       "case_id": "message_target_exclusive_kind",
       "name": "message_target_exclusive_kind",
-      "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
+      "vector": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "input": "cross_object_redaction_payload_with_message_target",
       "expected": "schema_rejects_message_target_ref_and_message_id_member_accepts_message_redact"
     },
     {
       "case_id": "event_target_does_not_drive_object_state",
       "name": "event_target_does_not_drive_object_state",
-      "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
+      "vector": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "input": "event_targeted_redaction_on_strand_create_event",
       "expected": "derived_object_state_stays_active_and_redaction_results_stay_independent"
     },
     {
       "case_id": "policy_scope",
       "name": "policy_scope",
-      "vector_id": "ak.vector.redaction.policy_scope.v1",
+      "vector": "ak.vector.redaction.policy_scope.v1",
       "input": "message_quarantine_redaction_timeline",
       "expected": "content_stripped_timeline_position_and_quarantine_fingerprint_retained"
     },
     {
       "case_id": "hard_erasure_receipt",
       "name": "hard_erasure_receipt",
-      "vector_id": "ak.vector.redaction.hard_erasure_receipt.v1",
+      "vector": "ak.vector.redaction.hard_erasure_receipt.v1",
       "input": "hard_erasure_with_verification_stub",
       "expected": "signed_receipt_and_stub_conform_no_plaintext_fingerprint_legal_hold_blocks",
       "event": {
@@ -484,7 +484,7 @@
         "proofs": [
           {
             "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-            "signature": "receipt-signature-base64url-placeholder"
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           }
         ],
         "verification_linkage": {

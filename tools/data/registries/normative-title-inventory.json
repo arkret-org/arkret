@@ -163,8 +163,18 @@
     },
     {
       "page": "conformance/encoding.md",
+      "heading": "2.1.2 全闭合 Schema 与 `v1.0.0` 发布后不可变符号演进契约（normative）",
+      "fragment": "212-全闭合-schema-与-v100-发布后不可变符号演进契约normative"
+    },
+    {
+      "page": "conformance/encoding.md",
       "heading": "3.4 Canonical 展示顺序（normative）",
       "fragment": "34-canonical-展示顺序normative"
+    },
+    {
+      "page": "conformance/encoding.md",
+      "heading": "4.3 定长无填充 Base64URL 载体的尾比特对齐与两层验收（normative）",
+      "fragment": "43-定长无填充-base64url-载体的尾比特对齐与两层验收normative"
     },
     {
       "page": "conformance/encoding.md",
@@ -1213,6 +1223,11 @@
     },
     {
       "page": "sync/api-conventions.md",
+      "heading": "11.3 `v1.0.0` 冻结后的不可变 `.v1` 符号与零例外闭合 Schema 演进合同（normative）",
+      "fragment": "113-v100-冻结后的不可变-v1-符号与零例外闭合-schema-演进合同normative"
+    },
+    {
+      "page": "sync/api-conventions.md",
       "heading": "2.3.1 Content-Encoding 与 pre-parse 大小边界（normative）",
       "fragment": "231-content-encoding-与-pre-parse-大小边界normative"
     },
@@ -1365,6 +1380,11 @@
       "page": "sync/service-http-binding.md",
       "heading": "2.2.4 请求材料供给闭合（normative）",
       "fragment": "224-请求材料供给闭合normative"
+    },
+    {
+      "page": "sync/service-http-binding.md",
+      "heading": "2.2.5 跨持久服务协调关系登记与闭合演进边界（normative）",
+      "fragment": "225-跨持久服务协调关系登记与闭合演进边界normative"
     },
     {
       "page": "sync/service-http-binding.md",

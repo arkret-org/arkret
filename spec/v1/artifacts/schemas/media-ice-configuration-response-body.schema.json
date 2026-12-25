@@ -28,7 +28,7 @@
       "description": "Stable actor did_core_id that may use this ICE configuration. Verified against the locally frozen in-flight request."
     },
     "endpoint": {
-      "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+      "$ref": "./common-ids.schema.json#/$defs/endpoint"
     },
     "ice_servers": {
       "type": "array",

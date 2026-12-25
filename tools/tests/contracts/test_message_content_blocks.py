@@ -21,11 +21,11 @@ class MessageContentTests(unittest.TestCase):
         composite = dict(kind="ak.content.composite", body="card", parts=[forwarded])
         self.block.validate(composite)
         text = dict(kind="ak.content.text", body="x")
-        poll = dict(kind="disclosed", max_selection_count=1, question=text, answers=[dict(id="a", text=text)])
+        poll = dict(kind="disclosed", max_selection_count=1, question=text, answers=[dict(option_key="a", text=text)])
         block = dict(kind="ak.content.poll", body="vote", poll=poll)
         self.block.validate(block)
         self.assertFalse(self.block.is_valid(dict(block, poll=dict(poll, question=composite))))
-        self.assertFalse(self.block.is_valid(dict(block, poll=dict(poll, answers=[dict(id="a", text=composite)]))))
+        self.assertFalse(self.block.is_valid(dict(block, poll=dict(poll, answers=[dict(option_key="a", text=composite)]))))
         self.block.validate(dict(forwarded, comment=text))
         self.assertFalse(self.block.is_valid(dict(forwarded, comment=dict(text, attachments=[]))))
 

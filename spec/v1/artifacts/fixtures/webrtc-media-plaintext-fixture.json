@@ -12,7 +12,7 @@
   "description": "Executable evidence for decrypting media-service authorization, independent parent-domain and Call-dedicated MLS coverage barriers, exact creator-endpoint voluntary first-leg token bootstrap with zero pre-genesis media release, and zero-write service capture Start admission.",
   "security_evidence": [
     {
-      "vector_id": "ak.vector.webrtc.media_plaintext_downgrade.v1",
+      "vector": "ak.vector.webrtc.media_plaintext_downgrade.v1",
       "clause_id": "AK-NC-080",
       "decision_points": [
         {

@@ -111,7 +111,7 @@
         {
           "op": "add",
           "path": "/signer_resolution_evidence_id",
-          "value": "ak:signer_evidence:sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          "value": "ak:signer_evidence:Ae7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u"
         }
       ],
       "expect_valid": false,
@@ -123,7 +123,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
       "expect_valid": true,
       "instance": {
-        "approval_id": "approval-01964137-3000-7000-8000-000000000001",
+        "approval_handle": "approval-01964137-3000-7000-8000-000000000001",
         "agent_id": "ak:did_core:key:z6MkqpZkGN9rQRqzFBeN2kWgtcX2QKqkGfHUksP5DvLhk7kf",
         "proposed_action": "ak.message.create",
         "target": {
@@ -304,7 +304,7 @@
       "instance": {
         "group_info_base64url": "AAEAAQ",
         "ratchet_tree_base64url": "AQIDBA",
-        "group_info_ref": "ak:blob:sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        "group_info_ref": "ak:blob:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     {
@@ -629,9 +629,9 @@
       "name": "signal_subscribe_is_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
-        "channel_id": "signal-1",
+        "channel_key": "signal-1",
         "kind": "open",
-        "operation_id": "ak.self.signal.stream.subscribe.v1",
+        "operation": "ak.self.signal.stream.subscribe.v1",
         "parameters": {}
       },
       "expect_valid": true
@@ -641,9 +641,9 @@
       "name": "event_submit_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
-        "channel_id": "signal-1",
+        "channel_key": "signal-1",
         "kind": "open",
-        "operation_id": "ak.self.events.command.submit.v1",
+        "operation": "ak.self.events.command.submit.v1",
         "parameters": {}
       },
       "expect_valid": false,
@@ -654,9 +654,9 @@
       "name": "signal_send_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
-        "channel_id": "signal-1",
+        "channel_key": "signal-1",
         "kind": "open",
-        "operation_id": "ak.self.signal.command.send.v1",
+        "operation": "ak.self.signal.command.send.v1",
         "parameters": {}
       },
       "expect_valid": false,
@@ -667,9 +667,9 @@
       "name": "blob_get_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
-        "channel_id": "signal-1",
+        "channel_key": "signal-1",
         "kind": "open",
-        "operation_id": "ak.self.blob.resource.get.v1",
+        "operation": "ak.self.blob.resource.get.v1",
         "parameters": {}
       },
       "expect_valid": false,

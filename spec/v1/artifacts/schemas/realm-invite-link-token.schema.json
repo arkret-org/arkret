@@ -36,8 +36,7 @@
   "description": "Client-only share credential. The fragment is parsed locally; only purpose-separated proofs cross a Station API. This object is never accepted as an HTTP request body.",
   "$defs": {
     "secret_seed": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
       "description": "Client-only 32-byte seed; never a network request/response or shared Event field."
     }
   }

@@ -181,7 +181,7 @@
           "description": "Optional station-tightened outer SignalEnvelope TTL cap (milliseconds) for signal_class=session on POST /_arkret/self/signals (20000..120000). When omitted, the effective cap is the protocol ceiling of 120000ms. Cross-station POST /_arkret/peer/signals/relay always admits up to 120000ms."
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "plaintext_visibility": {
       "type": "object",
@@ -284,7 +284,7 @@
                 ],
                 "description": "Closed endpoint selector: either an absolute HTTP(S) URL or an absolute-path endpoint on this service."
               },
-              "operation_id": {
+              "operation": {
                 "type": "string",
                 "pattern": "^ak\\.[a-z0-9][a-z0-9_.-]*$"
               },
@@ -362,7 +362,7 @@
                   },
                   {
                     "required": [
-                      "operation_id"
+                      "operation"
                     ]
                   }
                 ]
@@ -561,18 +561,18 @@
       "items": {
         "type": "object",
         "required": [
-          "profile_id",
+          "profile",
           "claim_kind",
-          "verification_run_id",
+          "verification_run_handle",
           "artifact_digest",
           "artifact_ref",
           "verifier_id",
           "verified_at",
           "signature"
         ],
-        "additionalProperties": true,
+        "additionalProperties": false,
         "properties": {
-          "profile_id": {
+          "profile": {
             "type": "string",
             "pattern": "^ak\\.profile\\.[a-z0-9._-]+\\.v[0-9]+$"
           },
@@ -582,7 +582,7 @@
               "conformance_verified"
             ]
           },
-          "verification_run_id": {
+          "verification_run_handle": {
             "type": "string",
             "pattern": "^(?!ak:)",
             "minLength": 1,
@@ -609,8 +609,7 @@
             "$ref": "./time.schema.json#/$defs/timestamp"
           },
           "signature": {
-            "type": "string",
-            "minLength": 1,
+            "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
             "description": "Signature over profile_id, verification_run_id, artifact_digest, artifact_ref, verifier and timestamp."
           }
         }
@@ -822,10 +821,10 @@
                 "contains": {
                   "type": "object",
                   "required": [
-                    "profile_id"
+                    "profile"
                   ],
                   "properties": {
-                    "profile_id": {
+                    "profile": {
                       "enum": [
                         "ak.profile.calendar_event.v1",
                         "ak.profile.calendar_notification_dispatch.v1"

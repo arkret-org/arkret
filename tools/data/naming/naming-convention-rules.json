@@ -212,13 +212,6 @@
       "narrative_section": "existing-hash-rule",
       "exceptions": [
         {
-          "id": "mimi-room-update-group-context-projection",
-          "basis": "external_literal",
-          "reason": "mimi_room_update_request_body projects RFC 9420 GroupContext verbatim; its siblings mls_group_id and epoch are GroupContext names as well, so renaming only the transcript field would break the projection.",
-          "anchor": "spec/v1/artifacts/schemas/mimi-operations.schema.json",
-          "external_anchor": "RFC 9420 section 8.2 GroupContext confirmed_transcript_hash"
-        },
-        {
           "id": "did-webvh-next-key-hashes",
           "basis": "external_literal",
           "reason": "ServiceWebvhInceptionParameters mirrors the did:webvh method parameter object byte-for-byte because the field is part of the externally defined DID log hash chain.",
@@ -229,15 +222,6 @@
       "enforcement": "predicate+registry",
       "enforcement_scope": "The predicate decides the token; every retained occurrence must carry an exact-path exception or a debt entry.",
       "exact_path_exceptions": [
-        {
-          "id": "mimi-room-update-confirmed-transcript-hash",
-          "file": "mimi-operations.schema.json",
-          "pointer": "/$defs/mimi_room_update_request_body/properties/confirmed_transcript_hash",
-          "name": "confirmed_transcript_hash",
-          "basis": "external_literal",
-          "reason": "RFC 9420 GroupContext field projected verbatim into the MIMI interop surface.",
-          "external_anchor": "RFC 9420 section 8.2 GroupContext confirmed_transcript_hash"
-        },
         {
           "id": "did-webvh-next-key-hashes",
           "file": "service-operation-dtos.schema.json",

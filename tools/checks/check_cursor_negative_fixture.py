@@ -54,7 +54,7 @@ def validation_errors(document: Any) -> list[str]:
         (
             row
             for row in vectors or []
-            if isinstance(row, dict) and row.get("vector_id") == VECTOR_ID
+            if isinstance(row, dict) and row.get("vector") == VECTOR_ID
         ),
         None,
     )

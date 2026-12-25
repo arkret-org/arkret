@@ -36,22 +36,25 @@ class JointFullRepairContractTest(unittest.TestCase):
     def test_synthesis_content_paths_do_not_open_track_configuration(self) -> None:
         validator = self.validator('event-payload.schema.json', 'strand_patch_payload')
         target = 'ak:strand:' + 'A' * 44
+        commit = 'ak:stream_commit:AQ' + 'A' * 42
         for path in ('tracks.synthesis.content', 'tracks.synthesis.encrypted_content', 'metadata.title'):
             with self.subTest(path=path):
                 body = {'strand_id': target, 'patch': {path: 'value'}}
                 if path.startswith('tracks.synthesis.'):
                     body['expected_synthesis_commit_id'] = None
+                else:
+                    body['expected_commit_id'] = commit
                 self.assertTrue(validator.is_valid(body))
         for path in ('tracks', 'tracks.synthesis', 'tracks.synthesis.enabled',
                      'tracks.discussion.content', 'tracks.synthesis.content.text'):
             with self.subTest(path=path):
-                self.assertFalse(validator.is_valid({'strand_id': target, 'patch': {path: 'value'}}))
+                self.assertFalse(validator.is_valid({'strand_id': target, 'expected_commit_id': commit, 'patch': {path: 'value'}}))
 
     def test_track_configuration_cannot_replace_or_delete_content(self) -> None:
         validator = self.validator('event-payload.schema.json', 'strand_tracks_update_payload')
         target = 'ak:strand:' + 'A' * 44
-        valid = {'strand_id': target, 'patch': {'tracks.discussion.enabled': True,
-                                              'tracks.synthesis.primary': False}}
+        valid = {'strand_id': target, 'expected_commit_id': 'ak:stream_commit:AQ' + 'A' * 42,
+                 'patch': {'tracks.discussion.enabled': True, 'tracks.synthesis.primary': False}}
         self.assertTrue(validator.is_valid(valid))
         for path in ('tracks', 'tracks.synthesis', 'tracks.synthesis.content',
                      'tracks.synthesis.encrypted_content', 'tracks.unknown.enabled'):
@@ -91,7 +94,7 @@ class JointFullRepairContractTest(unittest.TestCase):
         kinds = {row['event_kind']: row for row in catalog['event_kind_registry']['event_kinds']}
         self.assertIn('invalid_membership_transition', kinds['ak.member.state']['payload'])
         mapping = load('registry/operations-error-mapping.json')
-        operations = {row['operation_id']: row for row in mapping['operations']}
+        operations = {row['operation']: row for row in mapping['operations']}
         for operation in ('ak.self.events.command.submit.v1', 'ak.peer.events.command.submit.v1',
                           'ak.edge.applet.transaction.command.submit.v1'):
             self.assertIn('invalid_membership_transition', operations[operation]['operation_specific'])
@@ -114,8 +117,10 @@ class JointFullRepairContractTest(unittest.TestCase):
             self.assertTrue(validator.is_valid([{'role': 'references'}]))
 
     def test_argon2_kdf_null_cannot_enter_the_signed_envelope(self) -> None:
-        schema = load('schemas/key-backup.schema.json')
-        validator = Draft202012Validator(schema['properties']['encryption']['properties']['kdf'])
+        validator = Draft202012Validator(
+            {'$ref': 'https://arkret.org/v1/schemas/key-backup.schema.json#/properties/encryption/properties/kdf'},
+            registry=self.registry,
+        )
         kdf = {'name': 'argon2id', 'salt': 'A' * 22,
                'parameters': {'memory_kib': 65536, 'iterations': 3, 'parallelism': 1}}
         self.assertTrue(validator.is_valid(kdf))

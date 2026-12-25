@@ -158,7 +158,7 @@ class InviteAndSigner(unittest.TestCase):
             for index, row in enumerate(slots[:len(selectors)]):
                 if row["status"] == "resolved":
                     device = int(selectors[index]["device_id"][-1])
-                    matches &= row["endpoint_bundle_id"] == "ak:endpoint_bundle:sha256:" + str(device)*64
+                    matches &= row["endpoint_bundle_ref"] == "ak:endpoint_bundle:" + base64.urlsafe_b64encode(b"\x01" + bytes.fromhex(str(device)*64)).rstrip(b"=").decode("ascii")
             self.assertEqual(matches, case["accept"])
         for i in range(len(results)):
             slots = results.copy()

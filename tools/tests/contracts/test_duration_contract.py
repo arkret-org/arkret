@@ -128,7 +128,7 @@ class DurationContractTest(unittest.TestCase):
     def test_join_policy_gates_fixed_ms_and_rejections(self) -> None:
         validator = self.validator("event-payload.schema.json", "/$defs/join_policy_gate")
         cooldown = {
-            "gate_id": "g_cooldown",
+            "gate_key": "g_cooldown",
             "kind": "cooldown",
             "min_interval_since_leave_ms": 3600000,
         }
@@ -138,11 +138,11 @@ class DurationContractTest(unittest.TestCase):
         for bad in (0, -1, 1.5, MAX_SAFE_INTEGER + 1, "P", "PT", "P1M", "P1Y", "P7D", "24h"):
             self.assertFalse(validator.is_valid({**cooldown, "min_interval_since_leave_ms": bad}))
         self.assertFalse(
-            validator.is_valid({"gate_id": "g_cooldown", "kind": "cooldown", "min_interval_since_leave": "P7D"})
+            validator.is_valid({"gate_key": "g_cooldown", "kind": "cooldown", "min_interval_since_leave": "P7D"})
         )
 
         challenge = {
-            "gate_id": "g_challenge",
+            "gate_key": "g_challenge",
             "kind": "challenge_response",
             "provider_did": "did:web:captcha.example",
             "challenge_kinds": ["captcha"],
@@ -158,7 +158,7 @@ class DurationContractTest(unittest.TestCase):
     def test_nullable_freshness_profile_and_domain_bounds(self) -> None:
         validator = self.validator("did-binding-contracts.schema.json", "/$defs/freshness_profile")
         base = {
-            "freshness_profile_id": "ak.did_freshness.test.v1",
+            "freshness_profile": "ak.did_freshness.test.v1",
             "freshness_risk_tier": "high",
             "did_method_selector": ["*"],
             "fresh_for_ms": 300000,
@@ -220,10 +220,10 @@ class DurationContractTest(unittest.TestCase):
         # RFC 9421 and DPoP external protocol freshness metadata intact in contract-registry.json
         registry = json.loads((ARTIFACTS / "registry/contract-registry.json").read_text(encoding="utf-8"))
         profiles = registry["http_signature_contract_registry"]["freshness_profiles"]
-        rfc9421 = next(p for p in profiles if p["freshness_profile_id"] == "ak.http_signature.freshness.v1")
+        rfc9421 = next(p for p in profiles if p["freshness_profile"] == "ak.http_signature.freshness.v1")
         self.assertEqual(rfc9421["max_signature_lifetime_seconds"], 300)
         self.assertEqual(rfc9421["created_skew_seconds"], 30)
-        dpop = next(p for p in profiles if p["freshness_profile_id"] == "ak.dpop.freshness.v1")
+        dpop = next(p for p in profiles if p["freshness_profile"] == "ak.dpop.freshness.v1")
         self.assertEqual(dpop["iat_past_seconds"], 30)
         self.assertEqual(dpop["iat_future_seconds"], 30)
         self.assertEqual(dpop["jti_retention_seconds"], 60)

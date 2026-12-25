@@ -26,7 +26,7 @@ class DerivedChecksTests(unittest.TestCase):
             with self.subTest(classification=classification), patch.object(
                 completeness,
                 "build_report",
-                return_value={"operations": [{"operation_id": "ak.example", "completeness_class": classification}]},
+                return_value={"operations": [{"operation": "ak.example", "completeness_class": classification}]},
             ), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(completeness.check(), expected)
 

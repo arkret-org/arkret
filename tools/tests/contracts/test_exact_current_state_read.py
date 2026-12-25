@@ -41,7 +41,7 @@ class ExactCurrentStateReadTest(unittest.TestCase):
 
     def test_cleanup_payload_uses_the_selected_original_join(self):
         cases = json.loads((ARTIFACTS / "fixtures" / "final-conformance-closure-fixture.json").read_text(encoding="utf-8"))["cases"]
-        cleanup = next(case for case in cases if case["vector_id"] == "ak.vector.realm.member_cleanup_basis.v1")
+        cleanup = next(case for case in cases if case["vector"] == "ak.vector.realm.member_cleanup_basis.v1")
         sample = next(item for item in cleanup["samples"] if item["name"] == "reactivated_self_after_cache_loss")
         basis = next(case["value"] for case in self.fixture["valid_outcomes"] if case["name"] == "reactivated_self_cleanup_basis")
         self.assertEqual(sample["basis"], basis)
@@ -154,7 +154,7 @@ class ExactCurrentStateReadTest(unittest.TestCase):
         operation = next(
             row
             for row in self.registry["operation_registry"]["operations"]
-            if row["operation_id"] == "ak.self.current_state.read.exact.v1"
+            if row["operation"] == "ak.self.current_state.read.exact.v1"
         )
         self.assertEqual(
             "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",

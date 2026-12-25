@@ -27,8 +27,8 @@ def render(catalog: dict, document: str) -> str:
     registry = catalog["operation_registry"]
     operations = registry["operations"]
     bindings = catalog["http_openapi"]
-    for operation in sorted(operations, key=lambda row: row["operation_id"]):
-        operation_id = operation["operation_id"]
+    for operation in sorted(operations, key=lambda row: row["operation"]):
+        operation_id = operation["operation"]
         _, _, path = operation["http"].partition(" ")
         parameters = [
             *bindings["path_items"].get(path, {}).get("parameters", []),

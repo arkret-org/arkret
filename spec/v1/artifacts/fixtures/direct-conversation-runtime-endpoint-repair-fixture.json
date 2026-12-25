@@ -7,14 +7,65 @@
     "entrypoint": "ak.suite.direct_conversation.admission_producers.v1"
   },
   "bound_group_continuity": [
-    {"case_id": "all_lost_authorized_replacement", "facts": {"approved": true}, "expected": "external_commit"},
-    {"case_id": "ordinary_device_without_state", "facts": {}, "expected": "blocked"},
-    {"case_id": "ordinary_device_with_state", "facts": {"ordinary_state": true}, "expected": "add_welcome"},
-    {"case_id": "no_founding_binding", "facts": {"approved": true, "binding": false}, "expected": "blocked"},
-    {"case_id": "competing_or_stale_base", "facts": {"approved": true, "current_base": false}, "expected": "lost_cas"},
-    {"case_id": "old_leaves_remain", "facts": {"approved": true, "old_leaves": 2}, "expected": "cleanup"},
-    {"case_id": "corrupt_group_info_or_tree", "facts": {"approved": true, "verified": false}, "expected": "blocked"},
-    {"case_id": "cannot_install_winner", "facts": {"approved": true, "installed": false}, "expected": "quarantined"}
+    {
+      "case_id": "all_lost_authorized_replacement",
+      "facts": {
+        "approved": true
+      },
+      "expected": "external_commit"
+    },
+    {
+      "case_id": "ordinary_device_without_state",
+      "facts": {},
+      "expected": "blocked"
+    },
+    {
+      "case_id": "ordinary_device_with_state",
+      "facts": {
+        "ordinary_state": true
+      },
+      "expected": "add_welcome"
+    },
+    {
+      "case_id": "no_founding_binding",
+      "facts": {
+        "approved": true,
+        "binding": false
+      },
+      "expected": "blocked"
+    },
+    {
+      "case_id": "competing_or_stale_base",
+      "facts": {
+        "approved": true,
+        "current_base": false
+      },
+      "expected": "lost_cas"
+    },
+    {
+      "case_id": "old_leaves_remain",
+      "facts": {
+        "approved": true,
+        "old_leaves": 2
+      },
+      "expected": "cleanup"
+    },
+    {
+      "case_id": "corrupt_group_info_or_tree",
+      "facts": {
+        "approved": true,
+        "verified": false
+      },
+      "expected": "blocked"
+    },
+    {
+      "case_id": "cannot_install_winner",
+      "facts": {
+        "approved": true,
+        "installed": false
+      },
+      "expected": "quarantined"
+    }
   ],
   "owned_agent_runtime_repair": {
     "prose_ref": "identity/contact-and-direct-conversation.md#82-rejoin-后的-mls-收敛",

@@ -156,7 +156,7 @@ def validate_metadata(metadata: dict[str, Any]) -> None:
         raise GrantError("noncanonical_public_jwk")
     if metadata.get("cnf_jkt") != jwk_thumbprint(canonical):
         raise GrantError("holder_thumbprint_mismatch")
-    if not isinstance(metadata.get("session_id"), str) or not metadata["session_id"] or metadata["session_id"] == metadata["id"]:
+    if not isinstance(metadata.get("session_chain_handle"), str) or not metadata["session_chain_handle"] or metadata["session_chain_handle"] == metadata["id"]:
         raise GrantError("invalid_session_chain_id")
     holder = metadata.get("holder_binding")
     if not isinstance(holder, dict):
@@ -377,7 +377,7 @@ class IssuerLedger:
                 return replay
             if self._record_status(predecessor, now) != "active":
                 raise GrantError("predecessor_terminal")
-            for field in ("issuer_id", "account_id", "audience_id", "session_id", "session_anchor_at", "credential_class", "holder_binding", "device_binding", "scope_details"):
+            for field in ("issuer_id", "account_id", "audience_id", "session_chain_handle", "session_anchor_at", "credential_class", "holder_binding", "device_binding", "scope_details"):
                 if successor.get(field) != predecessor["metadata"].get(field):
                     raise GrantError("refresh_ceiling_changed")
             if not set(successor["scopes"]) <= set(predecessor["metadata"]["scopes"]):

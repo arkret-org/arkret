@@ -10,7 +10,7 @@ updated: 2026-11-15
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [normative-language.md](./normative-language.md) 解释；仅大写形式具规范约束力。
 
-> **Wire schema canonical source（informative）**: query / projection 请求体（`query_request`）与 search 请求体（`search_request`）的 wire-level canonical schema 已抽出为独立 JSON Schema [`../../artifacts/schemas/query.schema.json`](../../artifacts/schemas/query.schema.json)（schema id `ak.schema.query.v1`，含 `query_filter` / `field_filter` / `boolean_filter` / `sort_specification` / `relation_query` 等可复用 `$defs`）；[`../../artifacts/openapi/arkret-service-api.openapi.yaml`](../../artifacts/openapi/arkret-service-api.openapi.yaml) 的 `QueryRequestBody` / `SearchRequestBody` / `QueryFilter` / `FieldFilter` / `BooleanFilter` / `SortSpecification` / `RelationQuery` 组件均 `$ref` 该文件，故为单一真源。本文为人类可读的语义注释与字段说明，**不**作为 wire validator 的真源；字段（`realm_ids` / `projection` enum / `cursor` / `limit` / `wait_for` / `operator` / `direction` 等）以 `query.schema.json` 为准。
+> **Wire schema canonical source（informative）**: query / projection 请求体（`query_request_body`）以及单 Realm 受权明文检索请求／响应体（`search_request_body`、`search_match_view`、`search_response_body`）的 wire-level canonical schema 已抽出为独立 JSON Schema [`../../artifacts/schemas/query.schema.json`](../../artifacts/schemas/query.schema.json)（schema id `ak.schema.query.v1`，含 `query_filter` / `field_filter` / `boolean_filter` / `sort_specification` / `relation_query` 等可复用 `$defs`）；OpenAPI 的 `QueryRequestBody` / `SearchRequestBody` / `SearchMatchView` / `SearchResponseBody` / `QueryFilter` / `FieldFilter` / `BooleanFilter` / `SortSpecification` / `RelationQuery` 组件均 `$ref` 该文件，故为单一真源。本文为人类可读的语义注释与字段说明，**不**作为 wire validator 的真源；字段以 `query.schema.json` 为准。
 
 公共查询 schema、文档具名的投影和分页别名以及部署保留的 MutualTls 定义均保留原用途。单凭 OpenAPI 路径未直接引用不得取消这些公开承诺。
 
@@ -52,6 +52,24 @@ updated: 2026-11-15
 - `cursor`: OPTIONAL，不透明分页游标。
 - `limit`: OPTIONAL，默认 50，执行方 MAY 限制最大值。
 - `wait_for`: OPTIONAL，仅在操作明确登记等待绑定时可用的顶层 cursor，当前通用查询没有该绑定；以 `query.schema.json` 的顶层 `wait_for` 为准，不使用 `consistency` 包装对象。
+
+### 2.1 单 Realm 受权明文检索请求与响应（`search_request_body` / `search_response_body`）
+
+单 Realm 只读服务端检索操作 `ak.self.realm.content.read.search.v1`（`POST /_arkret/self/realms/{realm_id}/search`，归属可选扩展 `ak.profile.search.authorized_plaintext.v1` 与操作束 `ak.operation_bundle.station.authorized_plaintext_search.v1`）以 URL 路径参数 `{realm_id}` 唯一锁定单个目标 Realm，请求体 `search_request_body`（`additionalProperties: false`）不重复携带 `realm_ids`：
+
+- `query`: REQUIRED，检索关键词字符串（`1..=512` 字符）。
+- `space_ids`: OPTIONAL，限定匹配的同 Realm `SpaceId` 去重集合。
+- `strand_ids`: OPTIONAL，限定匹配的同 Realm `StrandId` 去重集合。
+- `object_kinds`: OPTIONAL，闭合去重子集 `["space", "strand", "message"]`。
+- `stages`: OPTIONAL，限定匹配的 `Strand.stage` 8 值枚举去重集合。
+- `states`: OPTIONAL，限定匹配的对象生命周期状态去重子集 `["active", "archived"]`。
+- `assigned_actor_ids`: OPTIONAL，限定当前可见活跃 `assigned_to` 关系命中任一指定完整 `ActorId` 的 Strand。
+- `time_range`: OPTIONAL，闭合 `{after?, before?}` UTC 时间窗口过滤。
+- `include_committed_events`: OPTIONAL 布尔开关；设为 `true` 时在每个命中项内联返回原签 `committed_event`（`CommittedEventView`）。
+- `cursor`: OPTIONAL，绑定该 Realm、调用方身份与原筛选范围的不透明续页游标。
+- `limit`: OPTIONAL，单页上限 `1..=100`（默认 `20`）。
+
+响应体 `search_response_body`（`additionalProperties: false`）闭合携带 `{matches, next_cursor?, has_more}`（`has_more == true` 当且仅当 `next_cursor` 存在）；每个 `search_match_view` 元素必带 `{object_ref, scope_ref, event_id, commit_id, stream_position, created_at}`，并可选携带非权威预览文本 `snippet`（最大 512 字符）与按需内联的 `committed_event`。
 
 ## 3. Filter
 
@@ -151,22 +169,22 @@ Strand synthesis 与 discussion 的 relation 查询必须遵守有效 access 授
 
 ## 8. Response
 
-[`query.schema.json`](../../artifacts/schemas/query.schema.json) 只定义可复用的 query / search **请求**形状，不定义通用响应 envelope。每个 URL endpoint 的响应必须以 operation registry 的 `response_schema_ref` 与 OpenAPI binding 为准；v1 没有要求所有查询响应携带 `basis` / `grade`，也没有登记跨 operation 通用的 `key_view_ref` 字段。
+[`query.schema.json`](../../artifacts/schemas/query.schema.json) 提供可复用的 `query_request_body` 查询构造块，并为 `ak.self.realm.content.read.search.v1` 明确定义闭合的 `search_request_body`、`search_match_view` 与 `search_response_body`；它不定义跨所有查询端点通用的开放响应 envelope。每个 URL endpoint 的响应必须以 operation registry 的 `response_schema_ref` 与 OpenAPI binding 为准；v1 没有要求所有查询响应携带 `basis` / `grade`，也没有登记跨 operation 通用的 `key_view_ref` 字段。
 
-若某个 operation 需要 `checkpoint`、barrier cursor、StreamCommit basis 或可验证 proof，必须在该 operation 的 response schema 中逐字段登记。实现不得把私有响应扩展描述成 v1 core 的通用响应契约。
+若某个 operation 需要 `checkpoint`、barrier cursor、StreamCommit basis 或可验证 proof，必须在该 operation 的 response schema 中逐字段登记（如 `search_match_view` 直接登记精确 `{event_id, commit_id, stream_position}` 提交坐标与可选 `committed_event`）。实现不得把私有响应扩展描述成 v1 core 的通用响应契约。
 
 ## 9. 安全规则
 
 任何对外暴露可互操作 query / search / projection 语义的执行方 MUST:
 
 - 对 query 做 schema validation。
-- 对 Realm、Strand、Message、Relation和字段做 authorization filtering。
+- 对 Realm、Strand、Message、Relation和字段做 authorization filtering，并在首页与每一次 `cursor` 续页请求时实时重验当前 `member_state`、目标 `Space` / `Strand` 可读性、`history_access`（含 `since_join` 下界）、`moderation_state` 与 `object_redaction`。
 - 把 `facets` 仅作为过滤条件和 projection hint；不得因 facet 字符串扩大授权、启用未声明 reducer或绕过 schema 校验。
 - 对 Strand 的所有 track 按所属 Realm 检查成员资格和历史可见性；synthesis 与 discussion 共享相同读取边界。
 - 对高成本 full_text / relation expansion 限流。
 - 不泄露不可见对象是否存在。
-- 在 E2EE Realm 中不得对密文正文做服务器全文搜索；客户端本地搜索只能覆盖本设备已解密且当前 actor 仍有权读取的内容。
+- 在任何未满足 [`../sync/privacy-preserving-search.md` §4.1](../sync/privacy-preserving-search.md) 机器授权谓词（`search_policy.enabled_profile_refs` 含 `"ak.profile.search.authorized_plaintext.v1"`、`search_policy.allowed_service_ids` 含当前 Station `service_id`，且 `realm_settings.plaintext_visible_services` 存在 `service_id == current_station_service_id`、`service_kind == "station"`、`data_classes` 同时包含 `"full_text_index"` 与所查对象对应 `"message_content"`／`"strand_content"` 的未过期条目；非空 `snippet` 另须包含 `"search_snippet"`，`purposes[]` 不替代 `data_classes`）的已激活 MLS E2EE Realm、Direct Conversation 或个人 Sidecar 中，绝对禁止建立服务端明文索引或执行服务端全文搜索：向此类加密作用域调用 `POST /_arkret/self/realms/{realm_id}/search` MUST 确定性返回 HTTP `403`（`error_code: "capability_denied"`，`reason_code: "encrypted_scope_server_search_forbidden"`）；加密作用域检索默认仅由客户端本地搜索（或 `ak.profile.search.client_index.v1` 端侧加密分片）覆盖本设备已解密且当前 actor 仍有权读取的内容。
 
-完整请求必须显式携带非空且去重的 realm_ids，逐 Realm 验权；本地模板只可由明确且有权的容器补全，验证、签名或执行前必须形成完整对象。省略范围绝不表示全站。项目查询、计数及游标不得隐式并入挂载于同一上下文的 Sidecar 私人结果，私人检索按实际 scope 独立验权后才在客户端合并展示。
+通用多域 `query_request_body` 必须显式携带非空且去重的 `realm_ids`，逐 Realm 验权；单 Realm 路由 `POST /_arkret/self/realms/{realm_id}/search` 由路径 `{realm_id}` 唯一锁定单域范围。本地模板只可由明确且有权的容器补全，验证、签名或执行前必须形成完整对象。省略范围绝不表示全站。项目查询、计数及游标不得隐式并入挂载于同一上下文的 Sidecar 私人结果，私人检索按实际 scope 独立验权后才在客户端合并展示。
 
 多副本分页游标签发时间适用 `ak.time_tolerance.cursor_issue.v1`，不得延长原游标截止、最大年龄或业务授权。

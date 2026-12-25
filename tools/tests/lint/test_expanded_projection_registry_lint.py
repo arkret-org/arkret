@@ -36,17 +36,17 @@ class ExpandedProjectionRegistryLintTest(unittest.TestCase):
     def test_declared_expansion_covers_an_off_wire_field(self) -> None:
         self.assertEqual(
             compare(
-                {"issuer", "operation_id"},
+                {"issuer", "operation"},
                 {"issuer"},
-                {"operation_id": "constant ak.find.directory.read.v1"},
+                {"operation": "constant ak.find.directory.read.v1"},
             ),
             [],
         )
 
     def test_undeclared_expansion_fails(self) -> None:
-        errors = compare({"issuer", "operation_id"}, {"issuer"}, {})
+        errors = compare({"issuer", "operation"}, {"issuer"}, {})
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn("operation_id", errors[0])
+        self.assertIn("operation", errors[0])
         self.assertIn("never declares", errors[0])
 
     def test_declaration_for_a_field_already_on_the_wire_is_stale(self) -> None:
@@ -63,9 +63,9 @@ class ExpandedProjectionRegistryLintTest(unittest.TestCase):
         lint = Lint()
         self.assertEqual(
             _declared_injections(
-                lint, PATH, LABEL, [{"field": "operation_id", "source": "constant ak.x.v1"}], KEY
+                lint, PATH, LABEL, [{"field": "operation", "source": "constant ak.x.v1"}], KEY
             ),
-            {"operation_id": "constant ak.x.v1"},
+            {"operation": "constant ak.x.v1"},
         )
         self.assertEqual(lint.errors, [])
 
@@ -76,7 +76,7 @@ class ExpandedProjectionRegistryLintTest(unittest.TestCase):
                 lint,
                 PATH,
                 LABEL,
-                [{"field": "operation_id", "source": "constant ak.x.v1", "note": "why"}],
+                [{"field": "operation", "source": "constant ak.x.v1", "note": "why"}],
                 KEY,
             )
         )
@@ -97,8 +97,8 @@ class ExpandedProjectionRegistryLintTest(unittest.TestCase):
                 PATH,
                 LABEL,
                 [
-                    {"field": "operation_id", "source": "constant ak.x.v1"},
-                    {"field": "operation_id", "source": "request.operation_id"},
+                    {"field": "operation", "source": "constant ak.x.v1"},
+                    {"field": "operation", "source": "request.operation_id"},
                 ],
                 KEY,
             )

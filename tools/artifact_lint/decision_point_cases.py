@@ -130,10 +130,10 @@ def check_sdk_decision_point_cases(lint: Lint) -> None:
     # on it goes red here instead of staying green on a row the conformance
     # suite no longer runs.
     vectors = {
-        entry["vector_id"]: entry
+        entry["vector"]: entry
         for entry in vector_document.get("vectors", [])
         if isinstance(entry, dict)
-        and isinstance(entry.get("vector_id"), str)
+        and isinstance(entry.get("vector"), str)
         and entry.get("status") == "active"
     }
 

@@ -156,8 +156,8 @@ DID freshness 是正交维度；高风险只要求其**实际授权根**新鲜�
 
 除上述触发条件外，业务代码 MUST NOT 自行增加“保险起见再 resolve 一次”的路径。真实调用点
 必须在 operation/event/verifier-action registry 中携带 `did_authority`，逐字声明 `evidence_class`、
-`purpose` 与 current call 所需的 `freshness_profile_id`；historical verifier action 固定为
-`freshness_profile_id=null`。没有登记的 operation/event/verifier action MUST NOT 调用 authority resolver。
+`purpose` 与 current call 所需的 `freshness_profile`；historical verifier action 固定为
+`freshness_profile=null`。没有登记的 operation/event/verifier action MUST NOT 调用 authority resolver。
 
 ## 5. 验证结果、缓存与失效
 
@@ -273,7 +273,7 @@ policy_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(policy_snapshot)))
 
 - 每个 DID authority call site MUST 经 operation / action 的 `did_authority` 对象显式引用一个
   [`did-freshness-profile-registry.json`](../../artifacts/registry/did-freshness-profile-registry.json)
-  已登记的 `freshness_profile_id`；不得靠「directory 一类」这样的自然语言猜档，更不得由
+  已登记的 `freshness_profile`；不得靠「directory 一类」这样的自然语言猜档，更不得由
   实现方或部署自行编造 id。未知 id、未登记 action 或 method selector 不匹配时，一律按
   `high` tier 的 `synchronous_refresh_or_fail_closed` 处理；**不存在**默认为「任意缓存
   皆可」的路径；registry 只固定 id 与 `freshness_risk_tier`，数值窗口仍由部署申报（见本节末）；

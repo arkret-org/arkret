@@ -150,10 +150,33 @@
     "ed25519_signature": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-      "description": "Canonical unpadded base64url of the 64 byte Ed25519 signature."
+      "description": "Canonical unpadded base64url of the 64 byte Ed25519 signature.",
+      "minLength": 86,
+      "maxLength": 86
     },
     "verification_method": {
       "$ref": "./common-ids.schema.json#/$defs/did_url"
+    },
+    "base64url_32_bytes": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+      "description": "Canonical unpadded Base64URL encoding of 32 raw bytes (256 bits; 2 zero pad bits).",
+      "minLength": 43,
+      "maxLength": 43
+    },
+    "base64url_19_bytes": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{25}[AQgw]$",
+      "description": "Canonical unpadded Base64URL encoding of 19 raw bytes (152 bits; 4 zero pad bits).",
+      "minLength": 26,
+      "maxLength": 26
+    },
+    "base64url_16_bytes": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$",
+      "description": "Canonical unpadded Base64URL encoding of 16 raw bytes (128 bits; 4 zero pad bits).",
+      "minLength": 22,
+      "maxLength": 22
     }
   }
 }

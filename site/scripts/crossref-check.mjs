@@ -32,10 +32,10 @@ const errorCodes = new Set([
   ...(errorRegistry.reason_codes ?? []).map((r) => r.code),
 ]);
 const operations = new Set(
-  loadJson("registry/operation-registry.json").operations.map((r) => r.operation_id)
+  loadJson("registry/operation-registry.json").operations.map((r) => r.operation)
 );
 const schemaIds = new Set(
-  loadJson("registry/schema-registry.json").schemas.map((r) => r.schema_id)
+  loadJson("registry/schema-registry.json").schemas.map((r) => r.schema)
 );
 const profiles = (() => {
   const data = loadJson("profiles/conformance-profiles.json");

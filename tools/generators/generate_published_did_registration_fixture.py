@@ -81,12 +81,12 @@ def _build_inputs():
     signing_input = b'ak.registration_did_evidence_control_proof.v1\n' + jcs(evidence_transcript)
     evidence['control_proof']['signature'] = b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_input))
     published = {
-        'identity_creation_lease_id': root['identity_creation_lease_id'], 'lease_fence': root['lease_fence'],
+        'identity_creation_lease_handle': root['identity_creation_lease_handle'], 'lease_fence': root['lease_fence'],
         'did': root['did'], 'principal_registration_anchor': anchor,
         'registration_did_evidence_draft': evidence,
         'pcr_genesis_unit': {'events': [create, authorize, policy]}, 'initial_session': session,
     }
-    proof = {key: deepcopy(root[key]) for key in ('account_subject', 'principal_id', 'did', 'did_version_id', 'control_key_digest', 'registration_anchor_digest', 'pcr_realm_id', 'genesis_unit_kinds', 'identity_creation_lease_id', 'lease_fence', 'dpop_jkt', 'audience_id', 'origin', 'trust_domain')}
+    proof = {key: deepcopy(root[key]) for key in ('account_subject', 'principal_id', 'did', 'did_version_id', 'control_key_digest', 'registration_anchor_digest', 'pcr_realm_id', 'genesis_unit_kinds', 'identity_creation_lease_handle', 'lease_fence', 'dpop_jkt', 'audience_id', 'origin', 'trust_domain')}
     proof.update(proof_kind='did_bound_signature', purpose='account_binding_for_published_did',
         realm_create_payload_digest=digest(create['payload']),
         founding_authorize_payload_digest=digest(authorize['payload']),

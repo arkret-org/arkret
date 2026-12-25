@@ -266,7 +266,7 @@ def check_direct_conversation_local_blocker_clean_break(lint: Lint) -> None:
     values = role.get("client_local_send_blockers", {}).get("values")
     if values != ["personal_blocked"]:
         lint.fail(profiles_path, "Direct Conversation client-local blockers must be exactly personal_blocked")
-    rows = [row for row in vectors.get("vectors", []) if isinstance(row, dict) and row.get("vector_id") == "ak.vector.direct_conversation.send_blocker_authority.v1"]
+    rows = [row for row in vectors.get("vectors", []) if isinstance(row, dict) and row.get("vector") == "ak.vector.direct_conversation.send_blocker_authority.v1"]
     if len(rows) != 1 or "history_key_unavailable" in rows[0].get("description", ""):
         lint.fail(vectors_path, "send blocker vector must not restore retired history_key_unavailable")
 
@@ -316,18 +316,31 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
             lint.fail(registry_path, f"route producer {code!r} requires active HTTP {status} registry code")
 
     body_rows = mapping.get("pre_dispatch_body_errors")
-    if not isinstance(body_rows, list) or len(body_rows) != 1 or not isinstance(body_rows[0], dict):
-        lint.fail(mapping_path, "pre_dispatch_body_errors must contain one Content-Encoding rejection")
+    if not isinstance(body_rows, list) or len(body_rows) != 2 or not all(isinstance(r, dict) for r in body_rows):
+        lint.fail(
+            mapping_path,
+            "pre_dispatch_body_errors must contain exactly the Content-Encoding (415) and unknown_field (422) rejections",
+        )
     else:
-        body_row = body_rows[0]
+        by_key = {(r.get("code"), r.get("reason_code")): r for r in body_rows}
+        ce_row = by_key.get(("unsupported_content_encoding", None))
+        uf_row = by_key.get(("schema_violation", "unknown_field"))
         if (
-            body_row.get("code") != "unsupported_content_encoding"
-            or body_row.get("http_status") != 415
-            or body_row.get("producer_stage") != "body_validation_before_operation_dispatch"
-            or body_row.get("problem_content_type") != "application/problem+json"
-            or body_row.get("side_effects") != "none"
+            ce_row is None
+            or ce_row.get("http_status") != 415
+            or ce_row.get("producer_stage") != "body_validation_before_operation_dispatch"
+            or ce_row.get("problem_content_type") != "application/problem+json"
+            or ce_row.get("side_effects") != "none"
         ):
             lint.fail(mapping_path, "invalid pre-dispatch Content-Encoding rejection contract")
+        if (
+            uf_row is None
+            or uf_row.get("http_status") != 422
+            or uf_row.get("producer_stage") != "body_validation_before_operation_dispatch"
+            or uf_row.get("problem_content_type") != "application/problem+json"
+            or uf_row.get("side_effects") != "none"
+        ):
+            lint.fail(mapping_path, "invalid pre-dispatch unknown_field rejection contract")
     if active_codes.get("unsupported_content_encoding") != 415:
         lint.fail(registry_path, "Content-Encoding rejection requires active HTTP 415 unsupported_content_encoding")
 
@@ -347,13 +360,19 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     }
     unresolved: set[str] = set()
     mapped: set[str] = set()
+    pre_dispatch_codes: set[str] = set()
     for rows in (route_rows, body_rows):
         if isinstance(rows, list):
-            mapped.update(
-                row["code"] for row in rows
-                if isinstance(row, dict) and isinstance(row.get("code"), str)
-            )
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                for field in ("code", "reason_code"):
+                    val = row.get(field)
+                    if isinstance(val, str):
+                        mapped.add(val)
+                        pre_dispatch_codes.add(val)
 
+    universal_set: set[str] = set()
     rules = mapping.get("rules")
     if isinstance(rules, dict):
         universal = rules.get("universal_codes")
@@ -365,22 +384,35 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 if not re.fullmatch(r"[a-z][a-z0-9_]+", code):
                     continue
                 mapped.add(code)
+                universal_set.add(code)
                 if code not in known_codes:
                     unresolved.add(code)
+    for bucket in (mapping.get("http_projection") or {}).values():
+        if isinstance(bucket, list):
+            for item in bucket:
+                if isinstance(item, str):
+                    universal_set.add(item)
+                    mapped.add(item)
 
+    per_operation_codes: dict[str, set[str]] = {}
     operations = mapping.get("operations")
     if isinstance(operations, list):
         for index, row in enumerate(operations):
             if not isinstance(row, dict):
                 lint.fail(mapping_path, f"operations[{index}] must be an object")
                 continue
-            if row.get("operation_id") == "ak.self.account.stream.subscribe.v1":
+            op_name = row.get("operation")
+            if isinstance(op_name, str):
+                per_operation_codes.setdefault(op_name, set()).update(
+                    code for code in row.get("operation_specific", []) if isinstance(code, str)
+                )
+            if row.get("operation") == "ak.self.account.stream.subscribe.v1":
                 required = {"cursor_expired", "cursor_integrity_invalid"}
                 declared = {code for code in row.get("operation_specific", []) if isinstance(code, str)}
                 missing = required - declared
                 if missing:
                     lint.fail(mapping_path, f"Account subscribe cursor recovery errors missing: {sorted(missing)}")
-            if row.get("operation_id") == "ak.self.keys.keypackages.command.consume.v1":
+            if row.get("operation") == "ak.self.keys.keypackages.command.consume.v1":
                 if "device_unauthorized" not in row.get("operation_specific", []):
                     lint.fail(mapping_path, "KeyPackage consume current Device authorization error missing: device_unauthorized")
             for code in row.get("operation_specific", []):
@@ -405,6 +437,79 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     for code in sorted(active_codes.keys() - mapped):
         lint.fail(registry_path, f"active HTTP Problem has no operation or pre-dispatch producer: {code!r}")
 
+    # Zero-orphan active HTTP reason_code gate: every active reason_code whose applies_to
+    # is not purely local/offline/wire-status must be mapped to at least one operation or
+    # pre-dispatch producer in operations-error-mapping.json.
+    non_http_only_domains = {
+        "crypto",
+        "local_clock",
+        "client_sync",
+        "view_projection",
+        "keypackage_lifecycle",
+        "device_recovery",
+        "recovery_transaction",
+        "encoding",
+    }
+    non_http_wire_or_internal_tokens = {
+        "ok",
+        "consent_revoke",
+        "operator_rejected",
+        "proof_failed",
+        "risk_policy",
+    }
+    for row in registry.get("reason_codes", []):
+        if not isinstance(row, dict) or row.get("status") != "active":
+            continue
+        rcode = row.get("code")
+        if not isinstance(rcode, str) or rcode in mapped or rcode in non_http_wire_or_internal_tokens:
+            continue
+        applies = set(row.get("applies_to") or [])
+        if applies and applies <= non_http_only_domains:
+            continue
+        lint.fail(
+            mapping_path,
+            f"active HTTP reason_code in error-code-registry.json has no operation or pre-dispatch mapping: {rcode!r}",
+        )
+
+    # Operation-bound fixture (error_code, reason_code) closure against operations-error-mapping.json
+    if per_operation_codes:
+        global_http_codes = universal_set | pre_dispatch_codes
+
+        def check_fixture_op_errors(
+            node: Any, path_str: str, fixture_file: Path, inherited_op: str | None = None
+        ) -> None:
+            if isinstance(node, dict):
+                local_op = node.get("operation")
+                cur_op = (
+                    local_op
+                    if isinstance(local_op, str) and local_op in per_operation_codes
+                    else inherited_op
+                )
+                is_expectation_node = path_str.endswith((".expected", ".expected_error", ".error")) or any(
+                    k in node for k in ("expected_error_code", "expected_reason_code")
+                )
+                if cur_op and is_expectation_node:
+                    allowed_for_op = per_operation_codes[cur_op] | global_http_codes
+                    for field in ("error_code", "expected_error_code", "reason_code", "expected_reason_code"):
+                        val = node.get(field)
+                        if isinstance(val, str) and val in known_codes and val not in allowed_for_op:
+                            lint.fail(
+                                fixture_file,
+                                f"{path_str}.{field} asserts {val!r} on {cur_op}, which is missing from operations-error-mapping.json",
+                            )
+                for key, child in node.items():
+                    if key in ("revoke_plan", "input", "request", "payload", "mutated_input"):
+                        continue
+                    check_fixture_op_errors(child, f"{path_str}.{key}", fixture_file, cur_op)
+            elif isinstance(node, list):
+                for idx, item in enumerate(node):
+                    check_fixture_op_errors(item, f"{path_str}[{idx}]", fixture_file, inherited_op)
+
+        for fixture_file in sorted((ARTIFACTS / "fixtures").rglob("*.json")):
+            fdoc = load_json(lint, fixture_file)
+            if fdoc is not None:
+                check_fixture_op_errors(fdoc, "$", fixture_file)
+
     # Coverage invariant (rules.operation_coverage): every operation_id in
     # operation-registry.json MUST appear in operations[] exactly once, and
     # operations[] MUST NOT reference an operation_id absent from the registry.
@@ -412,23 +517,23 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     op_registry = load_json(lint, op_registry_path)
     if isinstance(op_registry, dict) and isinstance(operations, list):
         registry_http = {
-            row["operation_id"]: row.get("http")
+            row["operation"]: row.get("http")
             for row in op_registry.get("operations", [])
-            if isinstance(row, dict) and isinstance(row.get("operation_id"), str)
+            if isinstance(row, dict) and isinstance(row.get("operation"), str)
         }
-        registry_notes = {row["operation_id"]: row.get("notes", "") for row in op_registry.get("operations", []) if isinstance(row, dict) and "operation_id" in row}
+        registry_notes = {row["operation"]: row.get("notes", "") for row in op_registry.get("operations", []) if isinstance(row, dict) and "operation" in row}
         for row in operations:
             if not isinstance(row, dict):
                 continue
-            prose = registry_notes.get(row.get("operation_id"), "") + " " + row.get("description", "")
+            prose = registry_notes.get(row.get("operation"), "") + " " + row.get("description", "")
             for required_code in ("not_found", "revision_unavailable"):
                 if re.search(rf"(?<![a-z_]){required_code}(?![a-z_])", prose) and required_code not in row.get("operation_specific", []):
-                    lint.fail(mapping_path, f"explicit domain error mapping missing: {required_code} for {row.get('operation_id')}")
+                    lint.fail(mapping_path, f"explicit domain error mapping missing: {required_code} for {row.get('operation')}")
         registry_ids = set(registry_http)
         mapping_counts: dict[str, int] = {}
         for row in operations:
-            if isinstance(row, dict) and isinstance(row.get("operation_id"), str):
-                op_id = row["operation_id"]
+            if isinstance(row, dict) and isinstance(row.get("operation"), str):
+                op_id = row["operation"]
                 mapping_counts[op_id] = mapping_counts.get(op_id, 0) + 1
                 if op_id in registry_http and row.get("http_alias") != registry_http[op_id]:
                     lint.fail(mapping_path, f"operations[] http_alias differs from operation-registry.json for {op_id!r}")

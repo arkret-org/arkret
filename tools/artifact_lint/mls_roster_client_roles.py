@@ -68,7 +68,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     retained = next((row for row in boundary["boundaries"] if row["boundary_id"] == "mls_roster_retained_claim_issuer_history"), {})
     if retained.get("route_evidence") != "authorized inline frozen closure only; no network request":
         lint.fail(path, "retained roster closure must not authorize network discovery")
-    operations = {row["operation_id"]: row for row in contract["operation_registry"]["operations"]}
+    operations = {row["operation"]: row for row in contract["operation_registry"]["operations"]}
     for surface, definition in (("self", "self_roster_read_response_body"), ("peer", "roster_read_response_body")):
         operation = operations[f"ak.{surface}.mls.roster_authority.read.resolve.v1"]
         if operation["response_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":
@@ -115,7 +115,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     native_path = ARTIFACTS / "schemas/authority-commit-operations.schema.json"
     native = load_json(lint, native_path)["$defs"]
     agent = native.get("agent_runtime_historical_signer_fact", {})
-    agent_fields = ["kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "authorization_event_id", "accepted_at", "endpoint_bundle_id"]
+    agent_fields = ["kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "authorization_event_id", "accepted_at", "endpoint_bundle_ref"]
     if agent.get("required") != agent_fields or list(agent.get("properties", {})) != agent_fields or agent.get("additionalProperties") is not False:
         lint.fail(native_path, "Agent recovery fact must retain its single native canonical owner and exact source")
     if {"$ref": "#/$defs/agent_runtime_historical_signer_fact"} not in native.get("historical_producer_signer_fact", {}).get("oneOf", []):

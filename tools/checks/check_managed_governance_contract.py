@@ -158,7 +158,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         match data["action"]:
             case "install":
                 operation = next(o for o in self.catalog["operation_registry"]["operations"]
-                                 if o["operation_id"] == data["operation"])
+                                 if o["operation"] == data["operation"])
                 return operation["durable_effect"]["event_kinds"]
             case "revoke_role":
                 return [role for role in data["active"] if role != data["revoke"]]
@@ -238,13 +238,13 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertIn("base_url", package["required"])
         self.assertNotIn("bot_actor_id", package["properties"])
         self.assertNotIn("transport", package["properties"])
-        operation = next(o for o in self.catalog["operation_registry"]["operations"] if o["operation_id"] == "ak.self.applet.command.install.v1")
+        operation = next(o for o in self.catalog["operation_registry"]["operations"] if o["operation"] == "ak.self.applet.command.install.v1")
         self.assertEqual(operation["durable_effect"]["event_kinds"], ["ak.applet.registration", "ak.capability.grant"])
         actor = json.loads((ART / "schemas/realm-actor.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(actor["$defs"]["create_payload"]["properties"]["actor_role"]["const"], "bot")
 
     def test_scope_and_role_creation_contract_cannot_reintroduce_pull(self):
-        operations = {o["operation_id"] for o in self.catalog["operation_registry"]["operations"]}
+        operations = {o["operation"] for o in self.catalog["operation_registry"]["operations"]}
         self.assertIn("ak.self.events.command.submit.v1", operations)
         self.assertIn("ak.self.realm_actor.material.read.resolve.v1", operations)
         self.assertNotIn("ak.edge.applet.client.command.exchange.v1", operations)
@@ -482,7 +482,7 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertEqual(contexts, {"grant", "realm_governance", "list_wip", "management"})
         eligibility = self.catalog["capability_action_registry"]["approval_requirement_eligibility"]
         carriers = {row["carrier_id"]: row for row in eligibility["carriers"]}
-        projected = {row["operation_id"] for row in carriers.values() if "operation" in row["allowed_target_kinds"]}
+        projected = {row["operation"] for row in carriers.values() if "operation" in row["allowed_target_kinds"]}
         self.assertEqual(set(schema["x-arkret-operation-target-carrier-operations"]), projected)
         fixture = json.loads((ART / "fixtures/approval-signature-kat-fixture.json").read_text(encoding="utf-8"))
         candidate = copy.deepcopy(fixture["vectors"][0]["approval_signature"])
@@ -526,11 +526,11 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertTrue(admits("ak.applet.join", "ak.member.state"))
         self.assertFalse(admits("ak.applet.join", "ak.actor_profile.create"))
         self.assertNotIn("management_review", " ".join(
-            op["operation_id"] for op in self.catalog["operation_registry"]["operations"]
+            op["operation"] for op in self.catalog["operation_registry"]["operations"]
         ))
 
     def test_first_device_and_service_child_have_a_real_transport_carrier(self):
-        operations = {o["operation_id"]: o for o in self.catalog["operation_registry"]["operations"]}
+        operations = {o["operation"]: o for o in self.catalog["operation_registry"]["operations"]}
         submission = operations["ak.self.events.command.submit.v1"]
         self.assertEqual(submission["auth_requirements"]["service_signature"]["signature_scenario_id"],
                          "ak.http_signature.scenario.service_to_service.v1")

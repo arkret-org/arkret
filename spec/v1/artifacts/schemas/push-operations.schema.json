@@ -51,10 +51,10 @@
       "pattern": "^[A-Za-z0-9._~-]{22,512}$",
       "description": "Opaque service-generated routing token. It MUST NOT contain, encode, or be reversibly derived from a DID, DID URL, Realm id, Strand id, Message id, Event id, handle, platform push token, or stable cross-context correlation key."
     },
-    "registration_id": {
+    "push_registration_handle": {
       "type": "string",
       "pattern": "^(?!ak:)[A-Za-z0-9._~-]{22,128}$",
-      "description": "Station-generated, high-entropy, pairwise registration identity scoped to one exact AccountId/device/push route and destination Gateway. It is not an Arkret typed ID, MUST NOT begin with ak:, MUST NOT encode account or provider material, and MUST never be reused after terminal revocation. A replacement allocates a new registration_id and names the exact predecessor through supersedes_registration_id."
+      "description": "Station-generated, high-entropy, pairwise registration identity scoped to one exact AccountId/device/push route and destination Gateway. It is not an Arkret typed ID, MUST NOT begin with ak:, MUST NOT encode account or provider material, and MUST never be reused after terminal revocation. A replacement allocates a new push_registration_handle and names the exact predecessor through supersedes_push_registration_handle."
     },
     "push_key": {
       "type": "string",
@@ -102,11 +102,11 @@
     "device_route": {
       "type": "object",
       "required": [
-        "registration_id"
+        "push_registration_handle"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         }
       },
       "additionalProperties": false,
@@ -183,7 +183,7 @@
           "items": {
             "$ref": "#/$defs/device_route"
           },
-          "description": "Nonempty unique registration_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
+          "description": "Nonempty unique push_registration_handle set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
         }
       },
       "not": {
@@ -281,7 +281,7 @@
           "items": {
             "$ref": "#/$defs/device_route"
           },
-          "description": "Nonempty unique registration_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
+          "description": "Nonempty unique push_registration_handle set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -381,17 +381,17 @@
       "type": "object",
       "required": [
         "push_target_id",
-        "registration_id",
+        "push_registration_handle",
         "revision",
         "accepted_event_id"
       ],
       "properties": {
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id",
-          "description": "Server-derived pairwise pseudonym for this registration, derived per push-notifications.md section 2.2 (HMAC-SHA256 over the service-private push secret and canonical account_id / device_id / push_route_id / salt_epoch_id inputs). account_id is taken from the authenticated session and is not repeated in this self-service request. The caller and the device MUST use this exact value as the notify target; they MUST NOT mint their own push_target_id."
+          "description": "Server-derived pairwise pseudonym for this registration, derived per push-notifications.md section 2.2 (HMAC-SHA256 over the service-private push secret and canonical account_id / device_id / push_route / salt_epoch_id inputs). account_id is taken from the authenticated session and is not repeated in this self-service request. The caller and the device MUST use this exact value as the notify target; they MUST NOT mint their own push_target_id."
         },
-        "registration_id": {
-          "$ref": "#/$defs/registration_id",
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle",
           "description": "Station-generated immutable identity for this exact registration. The Station uses it for trusted public-Gateway handoff and terminal revocation; the client MUST treat it as opaque."
         },
         "expires_at": {
@@ -413,12 +413,12 @@
     "push_unregister_device_request_body": {
       "type": "object",
       "required": [
-        "registration_id",
+        "push_registration_handle",
         "event"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         },
         "event": {
           "$ref": "./event-envelope.schema.json",
@@ -438,15 +438,15 @@
     "push_registration_handoff_active": {
       "type": "object",
       "required": [
-        "registration_id",
+        "push_registration_handle",
         "push_target_id",
         "state",
         "push_key",
         "visible_notification_opted_in"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
@@ -478,8 +478,8 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "supersedes_registration_id": {
-          "$ref": "#/$defs/registration_id",
+        "supersedes_push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle",
           "description": "Exact current predecessor replaced by this installation. The Gateway atomically tombstones that predecessor with installing this registration. It MUST be absent for an initial installation."
         }
       },
@@ -489,13 +489,13 @@
     "push_registration_handoff_revoked": {
       "type": "object",
       "required": [
-        "registration_id",
+        "push_registration_handle",
         "push_target_id",
         "state"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
@@ -505,7 +505,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Terminal handoff tombstone. It carries no provider route, application metadata, opt-in, account identity, or replacement value. The Gateway retains the minimal (source Station, registration_id, request digest, outcome) high-water needed to reject a delayed active install after private material is erased."
+      "description": "Terminal handoff tombstone. It carries no provider route, application metadata, opt-in, account identity, or replacement value. The Gateway retains the minimal (source Station, push_registration_handle, request digest, outcome) high-water needed to reject a delayed active install after private material is erased."
     },
     "push_registration_handoff_request_body": {
       "oneOf": [
@@ -516,13 +516,13 @@
           "$ref": "#/$defs/push_registration_handoff_revoked"
         }
       ],
-      "description": "Station-to-Gateway desired registration state. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. Canonical full-body retries return the original signed receipt. State is keyed separately by source and registration_id. An active binding may only transition to matching terminal revoked. In-place route mutation conflicts. Rotation requires a new ID and exact supersedes_registration_id. Late active replay never revives a revoked route."
+      "description": "Station-to-Gateway desired registration state. The HTTP Message Signature binds exact Source-Service-ID, Destination-Service-ID and Content-Digest. Canonical full-body retries return the original signed receipt. State is keyed separately by source and push_registration_handle. An active binding may only transition to matching terminal revoked. In-place route mutation conflicts. Rotation requires a new ID and exact supersedes_push_registration_handle. Late active replay never revives a revoked route."
     },
     "push_registration_installation_receipt": {
       "type": "object",
       "x-arkret-proof-context": "ak.push_registration_installation_receipt_proof.v1",
       "required": [
-        "registration_id",
+        "push_registration_handle",
         "push_target_id",
         "state",
         "request_digest",
@@ -532,8 +532,8 @@
         "proof"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
@@ -561,7 +561,7 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Gateway native proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,registration_id,push_target_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
+          "description": "Gateway native proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,push_registration_handle,push_target_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
         }
       },
       "additionalProperties": false,
@@ -593,14 +593,14 @@
     },
     "push_gateway_submission_outcome": {
       "type": "object",
-      "description": "Gateway acceptance result for exactly one input device route. Identity is the (push_target_id, registration_id) pair already carried by the request; no third route identifier exists. Provider delivery state, provider message ids, raw push tokens and token hashes MUST NOT appear here.",
+      "description": "Gateway acceptance result for exactly one input device route. Identity is the (push_target_id, push_registration_handle) pair already carried by the request; no third route identifier exists. Provider delivery state, provider message ids, raw push tokens and token hashes MUST NOT appear here.",
       "required": [
-        "registration_id",
+        "push_registration_handle",
         "gateway_status"
       ],
       "properties": {
-        "registration_id": {
-          "$ref": "#/$defs/registration_id"
+        "push_registration_handle": {
+          "$ref": "#/$defs/push_registration_handle"
         },
         "gateway_status": {
           "type": "string",
@@ -692,7 +692,7 @@
     },
     "push_notify_response_body": {
       "type": "object",
-      "description": "Closed notify response. outcomes[] is conserved against devices[]: every input registration_id appears exactly once, no registration_id appears twice, and no registration_id appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
+      "description": "Closed notify response. outcomes[] is conserved against devices[]: every input push_registration_handle appears exactly once, no push_registration_handle appears twice, and no push_registration_handle appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
       "required": [
         "push_target_id",
         "outcomes"
@@ -708,7 +708,7 @@
           "items": {
             "$ref": "#/$defs/push_gateway_submission_outcome"
           },
-          "description": "One entry per unique registration_id in devices[]. registration_id MUST be unique across the array."
+          "description": "One entry per unique push_registration_handle in devices[]. push_registration_handle MUST be unique across the array."
         }
       },
       "additionalProperties": false,

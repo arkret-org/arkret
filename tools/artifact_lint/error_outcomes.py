@@ -144,14 +144,14 @@ def compile_outcomes(
         if isinstance(bucket, list):
             universal_codes.update(x for x in bucket if isinstance(x, str))
     for r in mapping.get("operations", []):
-        allowed[r["operation_id"]] = set(r.get("operation_specific", [])) | universal_codes
+        allowed[r["operation"]] = set(r.get("operation_specific", [])) | universal_codes
 
     op_catalog: dict[str, dict[str, Any]] = {}
     schema_cache: dict[str, dict[str, Any]] = {}
     if artifacts_root is not None and (artifacts_root / "registry/contract-registry.json").is_file():
         contract = json.loads((artifacts_root / "registry/contract-registry.json").read_text(encoding="utf-8"))
         for op in contract.get("operation_registry", {}).get("operations", []):
-            op_catalog[op["operation_id"]] = op
+            op_catalog[op["operation"]] = op
 
     source_compiled: list[dict[str, Any]] = []
     seen_source_signatures: set[tuple[Any, ...]] = set()
@@ -165,9 +165,9 @@ def compile_outcomes(
             raise ValueError("missing recovery_class")
         response_schema_ref = row.get("response_schema_ref")
         if not isinstance(response_schema_ref, str) or not response_schema_ref.startswith("schemas/"):
-            raise ValueError(f"missing or invalid response_schema_ref for {row.get('operation_id')}")
+            raise ValueError(f"missing or invalid response_schema_ref for {row.get('operation')}")
 
-        op_id = row["operation_id"]
+        op_id = row["operation"]
         code = row["error_code"]
         reason = row.get("reason_code")
         detail = reasons.get(reason, {})
@@ -200,7 +200,7 @@ def compile_outcomes(
                 raise ValueError("current_entry presence contradicts recovery inputs")
         if code == "cas_conflict" and "current_revision" not in required:
             raise ValueError("missing current revision")
-        if op_id.endswith(".command.unregister.v1") and "registration_id" not in request:
+        if op_id.endswith(".command.unregister.v1") and "push_registration_handle" not in request:
             raise ValueError("revocation lost original registration_id")
 
         if artifacts_root is not None and op_catalog:
@@ -252,7 +252,7 @@ def compile_outcomes(
         seen_source_signatures.add(source_sig)
         source_compiled.append(dict(row, http_status=http_status))
 
-    keys = ("operation_id", "client_selected_auth_mode", "http_status", "error_code", "reason_code")
+    keys = ("operation", "client_selected_auth_mode", "http_status", "error_code", "reason_code")
     for left, right in combinations(source_compiled, 2):
         if any(left[k] != right[k] for k in keys):
             continue
@@ -266,13 +266,13 @@ def compile_outcomes(
                 and left["response_required"] == right["response_required"]
             )
             if not same_projection:
-                raise ValueError(f"overlapping client-visible recovery rules for {left['operation_id']}")
+                raise ValueError(f"overlapping client-visible recovery rules for {left['operation']}")
 
     projected: list[dict[str, Any]] = []
     seen_projected: set[tuple[Any, ...]] = set()
     for row in source_compiled:
         proj_key = (
-            row["operation_id"],
+            row["operation"],
             row["client_selected_auth_mode"],
             row["http_status"],
             row["error_code"],
@@ -302,7 +302,7 @@ def compile_outcomes(
         )
     }
     actual = {
-        (row["operation_id"], row["auth_branch"], row["visible_discriminator_fields"].get("request.kind"),
+        (row["operation"], row["auth_branch"], row["visible_discriminator_fields"].get("request.kind"),
          row["visible_discriminator_fields"].get("response.current_entry.present"))
         for row in projected if row["error_code"] == "cas_conflict"
     }
@@ -333,7 +333,7 @@ def select_recovery(
     }
     for row in rows:
         if (operation, mode, status, code, reason) != (
-            row["operation_id"],
+            row["operation"],
             row["client_selected_auth_mode"],
             row["http_status"],
             row["error_code"],

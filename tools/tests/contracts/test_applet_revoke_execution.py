@@ -92,7 +92,7 @@ def replay(entry):
         if "fence" in entry:
             path = ARTIFACTS / "fixtures/applet-revoke-atomic-fixture.json"
             plan = json.loads(path.read_bytes())["preview_plan_digest_kat"]["revoke_plan"]
-            fence = f"ak:applet_fence:{plan['registration_event_id']}:widget"
+            fence = {"registration_event_id": plan["registration_event_id"], "fence_scope": "widget"}
             plan.update(revoke_mode="revoke_widget_only", capability_revocations=[], planned_fence_refs=[fence])
             def digest():
                 return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).digest()
@@ -111,7 +111,7 @@ def replay(entry):
                 plan["registration_event_id"] = "ak:event:AXKJvMpMFIFTD9GYNEzOeImU-2ytvLCtsCq3Mrq9-Ci8"
                 if old != digest():
                     return 409
-            return [ref.rsplit(":", 1)[-1] for ref in plan["planned_fence_refs"]]
+            return [ref["fence_scope"] for ref in plan["planned_fence_refs"]]
         if entry["inventory"] == "budget":
             from tools.generators.regenerate_crypto_signature_fixture import canonical
             if entry["approvals"] > 16:
@@ -152,7 +152,7 @@ def replay(entry):
         if receipt:
             node = {"receipt_kind": name, "profile": profile, "mimi_room_uri": room,
                     "source_format": "application/mimi-content", "target_format": "ak.message.create",
-                    "original_envelope_digest": "sha256:" + "1" * 64, "mapped_operation_id": "example"}
+                    "original_envelope_digest": "sha256:" + "1" * 64, "mapped_operation": "example"}
         else:
             node = {"kind": "ak.mimi.room_binding", "payload": {
                 "profile": profile, "mimi_room_uri": room, "local_provider_role": "hub",

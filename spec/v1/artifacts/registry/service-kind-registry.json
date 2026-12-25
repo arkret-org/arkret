@@ -53,6 +53,16 @@
           "pointer": "/$defs/provider_directory/properties/service_kind/const"
         }
       ]
+    },
+    {
+      "id": "plaintext_visible_services",
+      "description": "Service role authorized in a Realm plaintext visibility declaration (schemas/event-payload.schema.json $defs/realm_settings/properties/plaintext_visible_services/items).",
+      "consumers": [
+        {
+          "file": "schemas/event-payload.schema.json",
+          "pointer": "/$defs/realm_settings/properties/plaintext_visible_services/items/properties/service_kind/enum"
+        }
+      ]
     }
   ],
   "service_kinds": [
@@ -62,7 +72,8 @@
       "valid_in": [
         "service_describe",
         "realm_join_candidate",
-        "service_registration_key"
+        "service_registration_key",
+        "plaintext_visible_services"
       ],
       "description": "Authoritative Station for closed AccountId pairs: business data, account and Event admission, client sync, federation, authz, device/key state, queues, cursors, and Account Authority discovery. Internal Auth, policy, sync, federation, and key processes do not acquire separate service kinds. A Station may also act as an embedded did:webvh host for identities it serves."
     },
@@ -71,7 +82,8 @@
       "status": "active",
       "valid_in": [
         "service_describe",
-        "service_registration_key"
+        "service_registration_key",
+        "plaintext_visible_services"
       ],
       "description": "Standalone did:webvh registry: DID documents, key logs, receipts, watcher/mirror. Self-hosts its own service DID through its local store."
     },
@@ -79,7 +91,8 @@
       "canonical_id": "directory_service",
       "status": "active",
       "valid_in": [
-        "service_describe"
+        "service_describe",
+        "plaintext_visible_services"
       ],
       "description": "Discovery ingest/query with anti-enumeration and takedown audit."
     },
@@ -87,7 +100,8 @@
       "canonical_id": "push_gateway",
       "status": "active",
       "valid_in": [
-        "service_describe"
+        "service_describe",
+        "plaintext_visible_services"
       ],
       "description": "Push provider dispatch gateway."
     },
@@ -95,7 +109,8 @@
       "canonical_id": "applet_service",
       "status": "active",
       "valid_in": [
-        "service_describe"
+        "service_describe",
+        "plaintext_visible_services"
       ],
       "description": "Applet / third-party bridge edge surface."
     },
@@ -103,7 +118,8 @@
       "canonical_id": "blob_node",
       "status": "active",
       "valid_in": [
-        "service_describe"
+        "service_describe",
+        "plaintext_visible_services"
       ],
       "description": "Blob storage surface."
     },
@@ -111,7 +127,8 @@
       "canonical_id": "media_service",
       "status": "active",
       "valid_in": [
-        "service_describe"
+        "service_describe",
+        "plaintext_visible_services"
       ],
       "description": "Media upload / transform / delivery surface."
     },

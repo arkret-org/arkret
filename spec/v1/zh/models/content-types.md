@@ -132,7 +132,7 @@ final 不同不构成 Content schema 错误。
   "kind": "ak.content.long_text",
   "body": "前 4 KiB 内的可独立展示前缀……",
   "body_kind": "prefix",
-  "blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
   "size_bytes": 700000,
   "line_count": 12000,
   "media_type": "text/markdown"
@@ -163,7 +163,7 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
   "body_kind": "summary",
   "line_count": 12000,
   "attachment": {
-    "blob_ref": "ak:blob:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "blob_ref": "ak:blob:Abu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7",
     "encrypted": true,
     "encryption_profile": "ak.blob.stream_aead.v1",
     "key_ref": {
@@ -295,7 +295,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 {
   "kind": "ak.content.image",
   "body": "screenshot.png",
-  "blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "blob_ref": "ak:blob:Aaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
   "media_type": "image/png",
   "width": 1920,
   "height": 1080,
@@ -319,7 +319,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 {
   "kind": "ak.content.video",
   "body": "demo-recording.mp4",
-  "blob_ref": "ak:blob:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "blob_ref": "ak:blob:AczMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
   "media_type": "video/mp4",
   "width": 1280,
   "height": 720,
@@ -337,7 +337,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 {
   "kind": "ak.content.audio",
   "body": "voice-memo.ogg",
-  "blob_ref": "ak:blob:sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "blob_ref": "ak:blob:Ae7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u",
   "media_type": "audio/ogg",
   "duration_ms": 12000,
   "size_bytes": 96000,
@@ -354,7 +354,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 {
   "kind": "ak.content.file",
   "body": "Q2-financial-report.pdf",
-  "blob_ref": "ak:blob:sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "blob_ref": "ak:blob:Af__________________________________________",
   "media_type": "application/pdf",
   "size_bytes": 2097152,
   "filename": "Q2-financial-report.pdf"
@@ -428,8 +428,8 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
       "body": "What should we order for the party?"
     },
     "answers": [
-      { "id": "pizza", "text": { "kind": "ak.content.text", "body": "Pizza 🍕" } },
-      { "id": "poutine", "text": { "kind": "ak.content.text", "body": "Poutine 🍟" } }
+      { "option_key": "pizza", "text": { "kind": "ak.content.text", "body": "Pizza 🍕" } },
+      { "option_key": "poutine", "text": { "kind": "ak.content.text", "body": "Poutine 🍟" } }
     ]
   }
 }
@@ -443,10 +443,10 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 | `poll.kind` | `string` | MUST | 计票披露模式；封闭枚举，v1 仅 `disclosed` 一个取值（schema 为 `const`），以 `ak.content.poll` content-block schema 为权威源，客户端 MUST NOT 自行扩展。 |
 | `poll.max_selection_count` | `integer`（≥ 1） | MUST | 单次响应最多可选 answer 数。 |
 | `poll.question` | content block | MAY | 题干富文本；省略时以 `body` 为题。 |
-| `poll.answers[]` | `array` | MUST | 候选项数组，每项 `{ id: string, text: content block }`；`id` 在同一 poll 内 MUST 唯一。 |
+| `poll.answers[]` | `array` | MUST | 候选项数组，每项 `{ option_key: string, text: content block }`；`option_key` 在同一 poll 内 MUST 唯一。 |
 | `poll.closes_at` | `string` | MAY | 可选自动截止时间（UTC 毫秒时间戳 `YYYY-MM-DDTHH:MM:SS.sssZ`）。存在时明文分支创建校验器及客户端 builder MUST 要求 `closes_at` 晚于发起时刻；省略表示无预设自动截止时刻。 |
 
-**创建位点 $p_0$ 完整 `ak.content.poll` 内容块不可变冻结规则（normative）**：承载投票的完整 `ak.content.poll` 内容块（含顶层 fallback `body` 以及完整 `poll` 对象：`kind`、`max_selection_count`、`question`、全部 `answers[]` 的 `id` 与 `text` 展示文案、以及 `closes_at` 是否存在与精确值）永久冻结在承载 $M_{\text{poll}}$ 的原始创建事件（位点 $p_0$）上。明文分支治理站 MUST 以 `failed_precondition / poll_immutable_field_modified` 零写入拒绝任何修改 $M_{\text{poll}}$ 中 `ak.content.poll` 内容块任意字节的 `ak.message.revise`；明文与 E2EE 的计票归约器及结果展示 UI 统一仅从位点 $p_0$ 的原始创建内容读取题干、候选项 `(id, text)`、`max_selection_count` 与 `closes_at`，完全忽略后续任何对 $M_{\text{poll}}$ 的 `ak.message.revise`。
+**创建位点 $p_0$ 完整 `ak.content.poll` 内容块不可变冻结规则（normative）**：承载投票的完整 `ak.content.poll` 内容块（含顶层 fallback `body` 以及完整 `poll` 对象：`kind`、`max_selection_count`、`question`、全部 `answers[]` 的 `option_key` 与 `text` 展示文案、以及 `closes_at` 是否存在与精确值）永久冻结在承载 $M_{\text{poll}}$ 的原始创建事件（位点 $p_0$）上。明文分支治理站 MUST 以 `failed_precondition / poll_immutable_field_modified` 零写入拒绝任何修改 $M_{\text{poll}}$ 中 `ak.content.poll` 内容块任意字节的 `ak.message.revise`；明文与 E2EE 的计票归约器及结果展示 UI 统一仅从位点 $p_0$ 的原始创建内容读取题干、候选项 `(option_key, text)`、`max_selection_count` 与 `closes_at`，完全忽略后续任何对 $M_{\text{poll}}$ 的 `ak.message.revise`。
 
 **显式手工封票独立持久事件 `ak.poll.close`（normative）**：显式手工封票采用同一讨论流上的独立持久事件 `ak.poll.close`（顶层 ID 为 `ak:event:...`，不生成 `ak:message:` 行，故 `ak.message.redact` 与 `ak.message.revise` 在 Schema 层无法指向它；同时 `ak.redaction` 准入门禁禁止对 `kind == "ak.poll.close"` 执行通用裁剪）。明文 scope 分支 payload 为 `{ "strand_id": id:strand, "poll_message_id": id:message }`；E2EE scope 分支 payload 为 `{ "strand_id": id:strand, "encrypted_content": EpochContentAeadEnvelope }`（解密明文为 `{ "kind": "ak.poll.close", "poll_message_id": id:message }`，外层 `kind` 与 `strand_id` 可见，内部 `poll_message_id` 受群 Epoch 根加密保护）。信封复用 EpochContentAeadEnvelope，`content_type` MUST 为 `application/vnd.arkret.poll-close+json` 并进入既有 AAD。接收者验证原签与 AEAD 后按 `ak.schema.poll_close_plaintext.v1` 校验明文，外层事件 kind、信封媒体类型和明文 kind 必须匹配。已验证的非投票消息不能被封票。目标原件尚未到达或仍为 `decryption_pending` 时保留该事实，待原投票验证后按已接受的流位点重新归约。非发起者（`Event.actor_id != M_poll.created_by`）发出的 `ak.poll.close` 在明文准入直接以 HTTP `403` 的 `capability_denied / poll_close_not_creator` 零写入拒绝，在 E2EE 归约中一律忽略。
 
@@ -457,7 +457,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 | `kind` | const `ak.content.poll.response` | MUST | content block 判别。 |
 | `body` | `string` | MUST | fallback 文本。 |
 | `poll_response.poll_message_id` | `id:message` | MUST | 指向承载该 poll 的 Message。 |
-| `poll_response.selections` | `array<string>` | MUST | 所选 answer `id` 列表；数量 MUST ≤ 对应 poll 的 `max_selection_count`。 |
+| `poll_response.selections` | `array<string>` | MUST | 所选 answer `option_key` 列表；数量 MUST ≤ 对应 poll 的 `max_selection_count`。 |
 
 **消息身份与修订（normative）。** `ak.content.poll` 和 `ak.content.poll.response` 各自独占消息顶层。组合 parts、转发正文和评论、题干、选项以及其它任意深度的内容子树均 MUST NOT 含两类互动块。只以原 MessageId 指向投票，不按子块、数组位置或首项选择。创建时固定普通消息、投票或响应类别，修订不得跨类。整个投票块按创建位点冻结，响应锁定原 poll_message_id 与完整投票 Actor。改选、撤票、封票和隔离重算仍按本节截止规则，改票声明不改变赢家。
 
@@ -514,7 +514,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
     {
       "kind": "ak.content.image",
       "body": "design-v3.png",
-      "blob_ref": "ak:blob:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "blob_ref": "ak:blob:ARERERERERERERERERERERERERERERERERERERERERER",
       "media_type": "image/png",
       "width": 1920,
       "height": 1080
@@ -522,7 +522,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
     {
       "kind": "ak.content.file",
       "body": "spec-v3.pdf",
-      "blob_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "blob_ref": "ak:blob:ASIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi",
       "media_type": "application/pdf",
       "size_bytes": 1048576,
       "filename": "spec-v3.pdf"

@@ -8,7 +8,7 @@ sidebar:
   label: Encryption & MLS
 ---
 
-**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_bundle_id 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
+**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_bundle_ref 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
 
 **名册历史接纳时点（规范性）。** 治理站必须将 Genesis 和每条 Add 的原始已接纳 covering StreamCommit.committed_at 逐字写入对应 roster_genesis_record.committed_at 或 roster_add_record.committed_at，并由 roster_manifest.records_digest 和签名完整覆盖。摘录也必须覆盖这些原值。Recovery 直接使用 covering_commit.committed_at。此投影不授权 later joiner 读取 since_join 之前的 Genesis Event。
 
@@ -594,7 +594,7 @@ AAD只绑定 exact signed Event与其引用的 public group revision。客户端
 
 ### 2.8 Reaction routing window
 
-加密 `ak.reaction.add` 及携带 `encrypted_payload` 的普通按键 `ak.reaction.remove` **MUST** 在 `encryption_context` 中携带闭合 `routing_context = {target_ref, routing_tag}`（精确自行撤回与审核删除不携带 `encrypted_payload`），使 Station 在不解密正文时路由到目标 `ak:message:` Message。未登记其它表态目标前，`routing_context.target_ref` 按 `common-ids.schema.json#/$defs/message_id` 校验且 MUST 与外层 `payload.target_ref` 及 KDF 输入逐字一致，禁止隐式改型为 `ak:event:`。`routing_window = floor(unix_ms(outer.created_at) / 3600000)` 由原签 `Event.created_at` 导出；外层 `payload.key` 与 `routing_context.routing_tag` MUST 同为同一 `HMAC-SHA256(ExpandWithLabel(routing_root, "ak.reaction-routing-v1", JCS({effective_scope, target_ref, actor_id, routing_window}), 32), UTF8(NFC(canonical_emoji)))` 的 43 字符无填充 Base64URL。它不授予读取或写入权限。actor_id 必须取已验证的完整 Event.actor_id。同一作者在同 epoch、同窗口、同作用域、同目标和同规范表情下可确定性去重。不同作者使用独立上下文。精确撤回和审核移除直接复制目标活跃条目的原 key。此绑定不隐藏作者、目标、时间或同一作者在相同上下文的重复行为。
+加密 `ak.reaction.add` 及携带 `encrypted_payload` 的普通按键 `ak.reaction.remove` **MUST** 在 `encryption_context` 中携带闭合 `routing_context = {target_ref, routing_tag}`（精确自行撤回与审核删除不携带 `encrypted_payload`），使 Station 在不解密正文时路由到目标 `ak:message:` Message。未登记其它表态目标前，`routing_context.target_ref` 按 `common-ids.schema.json#/$defs/message_id` 校验且 MUST 与外层 `payload.target_ref` 及 KDF 输入逐字一致，禁止隐式改型为 `ak:event:`。`routing_window = floor(unix_ms(outer.created_at) / 3600000)` 由原签 `Event.created_at` 导出；外层 `payload.key` 与 `routing_context.routing_tag` MUST 同为同一 `HMAC-SHA256(ExpandWithLabel(routing_root, "ak.reaction_routing.key.v1", JCS({effective_scope, target_ref, actor_id, routing_window}), 32), UTF8(NFC(canonical_emoji)))` 的 43 字符无填充 Base64URL。它不授予读取或写入权限。actor_id 必须取已验证的完整 Event.actor_id。同一作者在同 epoch、同窗口、同作用域、同目标和同规范表情下可确定性去重。不同作者使用独立上下文。精确撤回和审核移除直接复制目标活跃条目的原 key。此绑定不隐藏作者、目标、时间或同一作者在相同上下文的重复行为。
 
 ### 2.9 内容 encryption_profile
 

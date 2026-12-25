@@ -136,7 +136,7 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
                 pattern_carriers(
                     "^((?:ak:(message|strand):[A-Za-z0-9_-]{44}"
                     "|ak:(blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}"
-                    "-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64})$"
+                    "-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44})$"
                 ),
             ),
             [],
@@ -147,7 +147,7 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
             self._run(
                 self.registry,
                 pattern_carriers(
-                    "^ak:endpoint_bundle:sha256:[0-9a-f]{64}$"
+                    "^ak:endpoint_bundle:[A-Za-z0-9_-]{44}$"
                 ),
             ),
             [],

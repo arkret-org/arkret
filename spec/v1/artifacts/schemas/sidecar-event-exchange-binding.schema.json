@@ -6,14 +6,14 @@
   "type": "object",
   "required": [
     "schema",
-    "exchange_id",
+    "exchange_handle",
     "role"
   ],
   "properties": {
     "schema": {
       "const": "ak.schema.sidecar_event_exchange_binding.v1"
     },
-    "exchange_id": {
+    "exchange_handle": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._~=-]{22,128}$",
       "description": "Controller-private idempotency identity. Confined to this private Realm. Never publish to shared surfaces, notifications or telemetry."

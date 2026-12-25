@@ -133,11 +133,11 @@ H 与 G 同站时直接读本地权威项目切面。异站按项目头新鲜度
 
 ## 8. Private view 与显式发布
 
-`ak.sidecar.exchange.control` 仅主人可写。H 验签并核外层 strand_id 属于 S。从已验证事件按 `(envelope.scope_ref.realm_id, payload.strand_id, envelope.event_id)` 唯一派生 `(realm_id, strand_id, control_event_id)`，调用方不得选键。每事件只创建一条 `sidecar_exchange_controls` 行，以该次接纳修订为 revision，直接将 `payload.encrypted_payload` 写入 value。精确重放返回原结果，同 ID 异文按事件冲突规则零写入拒绝。H 不获知 exchange_id、动作或明文。按[快照披露门](../conformance/realm-state-snapshot-schema.md)逐行裁剪，精确读取只核已知全键，未知、失权、低于下界同形返回 not_found。
+`ak.sidecar.exchange.control` 仅主人可写。H 验签并核外层 strand_id 属于 S。从已验证事件按 `(envelope.scope_ref.realm_id, payload.strand_id, envelope.event_id)` 唯一派生 `(realm_id, strand_id, control_event_id)`，调用方不得选键。每事件只创建一条 `sidecar_exchange_controls` 行，以该次接纳修订为 revision，直接将 `payload.encrypted_payload` 写入 value。精确重放返回原结果，同 ID 异文按事件冲突规则零写入拒绝。H 不获知 exchange_handle、动作或明文。按[快照披露门](../conformance/realm-state-snapshot-schema.md)逐行裁剪，精确读取只核已知全键，未知、失权、低于下界同形返回 not_found。
 
 每个请求在自身所属讨论内绑定 Exchange。项目请求发往 M，发送端先完成 attach，再冻结 source_track_ref、可选的来源创建 Event 锚点、source_hlc 和 client_order_key，空讨论锚在起点。原生请求用 M 或指定私人讨论，省略来源和锚点。两类请求均保留寻址和协调者规则。端点验签解密后核请求、回复、控制同 S、同 Strand、同 Exchange，逐项核原件、来源与有效挂载。缺证时不执行、不回显、不调用工具，不自动降级为原生请求。合法私人历史仍可在 S 阅读。锚点撤回可合法定位时保留位置，缺页等待，失权停止投影。相同锚点按 source_hlc、client_order_key、请求 EventId 逐字升序，组内按 S 提交位置。来源分组只读当前获权标题，不建镜像。
 
-获准端按原保护方式验签和必要的解密，再按 `exchange_id`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。合并已验同切面快照各页与连续流尾部时，按原事件去重、核验因果并依提交顺序恢复，禁止用分页顺序裁决。终态与 sidecar_exchange_ref、response_event_ids 定位必须与受权全流重放一致。
+获准端按原保护方式验签和必要的解密，再按 `exchange_handle`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。合并已验同切面快照各页与连续流尾部时，按原事件去重、核验因果并依提交顺序恢复，禁止用分页顺序裁决。终态与 sidecar_exchange_ref、response_event_ids 定位必须与受权全流重放一致。
 
 提供 Sidecar 上下文交互的客户端 MUST 在原 source Strand 的讨论中，向当前获授权的 controller
 合并展示普通 Strand 消息及其 Sidecar 的已验证 request 与显式 user-facing response，并明确标记

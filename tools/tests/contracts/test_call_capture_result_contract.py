@@ -235,7 +235,7 @@ class CallCaptureResultContract(unittest.TestCase):
         artifact = copy.deepcopy(self.transcript['recording_codec_kat']['vectors'][0]['artifact'])
         prior = codec.segment_aad(artifact, 0, False)
         artifact['size_bytes'] += 1000
-        artifact['blob_ref'] = 'ak:blob:sha256:' + 'f' * 64
+        artifact['blob_ref'] = 'ak:blob:Af__________________________________________'
         artifact['retention']['retention_expires_at'] = '2028-09-20T00:00:00.000Z'
         self.assertEqual(codec.segment_aad(artifact, 0, False), prior)
         self.assertNotEqual(codec.segment_aad(artifact, 0, True), prior)

@@ -13,12 +13,12 @@
   ],
   "$defs": {
     "connection_id": {
-      "$ref": "./account-operations.schema.json#/$defs/opaque_registration_id"
+      "$ref": "./account-operations.schema.json#/$defs/identity_creation_lease_handle"
     },
     "nonce": {
-      "$ref": "./account-operations.schema.json#/$defs/opaque_registration_id"
+      "$ref": "./account-operations.schema.json#/$defs/identity_creation_lease_handle"
     },
-    "channel_id": {
+    "channel_key": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._~-]{1,64}$"
     },
@@ -102,7 +102,7 @@
       "type": "object",
       "required": [
         "kind",
-        "connection_id",
+        "connection_nonce",
         "nonce",
         "expires_at"
       ],
@@ -110,7 +110,7 @@
         "kind": {
           "const": "challenge"
         },
-        "connection_id": {
+        "connection_nonce": {
           "$ref": "#/$defs/connection_id"
         },
         "nonce": {
@@ -126,7 +126,7 @@
       "type": "object",
       "required": [
         "kind",
-        "connection_id",
+        "connection_nonce",
         "session_grant",
         "dpop_proof"
       ],
@@ -134,7 +134,7 @@
         "kind": {
           "const": "authenticate"
         },
-        "connection_id": {
+        "connection_nonce": {
           "$ref": "#/$defs/connection_id"
         },
         "session_grant": {
@@ -230,18 +230,18 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
-        "operation_id",
+        "channel_key",
+        "operation",
         "parameters"
       ],
       "properties": {
         "kind": {
           "const": "open"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
-        "operation_id": {
+        "operation": {
           "const": "ak.self.account.stream.subscribe.v1"
         },
         "parameters": {
@@ -254,18 +254,18 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
-        "operation_id",
+        "channel_key",
+        "operation",
         "parameters"
       ],
       "properties": {
         "kind": {
           "const": "open"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
-        "operation_id": {
+        "operation": {
           "const": "ak.self.committed_event.stream.subscribe.v1"
         },
         "parameters": {
@@ -278,18 +278,18 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
-        "operation_id",
+        "channel_key",
+        "operation",
         "parameters"
       ],
       "properties": {
         "kind": {
           "const": "open"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
-        "operation_id": {
+        "operation": {
           "const": "ak.self.signal.stream.subscribe.v1"
         },
         "parameters": {
@@ -302,14 +302,14 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id"
+        "channel_key"
       ],
       "properties": {
         "kind": {
           "const": "opened"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         }
       },
       "additionalProperties": false
@@ -318,15 +318,15 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
+        "channel_key",
         "payload"
       ],
       "properties": {
         "kind": {
           "const": "data"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
         "payload": {
           "$ref": "#/$defs/data_payload"
@@ -493,15 +493,15 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
+        "channel_key",
         "payload"
       ],
       "properties": {
         "kind": {
           "const": "control"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
         "payload": {
           "$ref": "#/$defs/channel_control_payload"
@@ -564,15 +564,15 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
+        "channel_key",
         "error"
       ],
       "properties": {
         "kind": {
           "const": "error"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
         "error": {
           "$ref": "#/$defs/error_body"
@@ -600,15 +600,15 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
+        "channel_key",
         "reason_code"
       ],
       "properties": {
         "kind": {
           "const": "close"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
         "reason_code": {
           "enum": [
@@ -623,15 +623,15 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
+        "channel_key",
         "reason_code"
       ],
       "properties": {
         "kind": {
           "const": "closed"
         },
-        "channel_id": {
-          "$ref": "#/$defs/channel_id"
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
         },
         "reason_code": {
           "enum": [
@@ -649,14 +649,14 @@
       "type": "object",
       "required": [
         "kind",
-        "ping_id",
+        "ping_nonce",
         "sent_at"
       ],
       "properties": {
         "kind": {
           "const": "ping"
         },
-        "ping_id": {
+        "ping_nonce": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{16,128}$"
         },
@@ -670,13 +670,13 @@
       "type": "object",
       "required": [
         "kind",
-        "ping_id"
+        "ping_nonce"
       ],
       "properties": {
         "kind": {
           "const": "pong"
         },
-        "ping_id": {
+        "ping_nonce": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{16,128}$"
         }

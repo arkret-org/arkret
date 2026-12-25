@@ -133,7 +133,7 @@ def check_agent_session_content(lint: Lint) -> None:
     authority = load_json(lint, registry_path)
     registry = authority.get('session_content_authority_contract', {})
     exact_fields = {
-        'vector_id': VECTOR,
+        'vector': VECTOR,
         'fixture_ref': 'fixtures/agent-vectors-fixture.json#/session_content_authority_contract',
         'authority_paths': ['capability_grant', 'membership_read', 'direct_participant', 'sidecar_read', 'sidecar_private_reply'],
         'read_actions': READ_ACTIONS,
@@ -208,10 +208,10 @@ def check_agent_session_content(lint: Lint) -> None:
     approval_error = authority.get('session_human_approval_contract', {}).get('error')
     if approval_error != {'status': 403, 'code': 'claim_required',
                           'reason_code': 'human_approval_required',
-                          'correlation_member': 'approval_request_id'}:
+                          'correlation_member': 'approval_request_handle'}:
         lint.fail(registry_path, 'Agent approval must retain its closed RFC9457 error contract')
     mapping_path = ARTIFACTS / 'registry/operations-error-mapping.json'
-    operations = {row.get('operation_id'): row for row in load_json(lint, mapping_path).get('operations', [])}
+    operations = {row.get('operation'): row for row in load_json(lint, mapping_path).get('operations', [])}
     issue_codes = operations.get(exact_fields['issuance_operation'], {}).get('operation_specific', [])
     refresh_codes = operations.get(exact_fields['refresh_operation'], {}).get('operation_specific', [])
     if 'human_approval_required' not in issue_codes or 'human_approval_required' in refresh_codes:
@@ -224,7 +224,7 @@ def check_agent_session_content(lint: Lint) -> None:
         lint.fail(errors_path, 'Agent approval requires active claim_required403 and its registered reason')
     fixture_path = ARTIFACTS / 'fixtures/agent-vectors-fixture.json'
     fixture = load_json(lint, fixture_path).get('session_content_authority_contract', {})
-    if fixture.get('vector_id') != VECTOR or fixture.get('registry_ref') != 'registry/owned-agent-authority-registry.json#/session_content_authority_contract':
+    if fixture.get('vector') != VECTOR or fixture.get('registry_ref') != 'registry/owned-agent-authority-registry.json#/session_content_authority_contract':
         lint.fail(fixture_path, 'Agent session fixture must bind the canonical authority contract and vector')
     cases = fixture.get('cases', [])
     names = [case.get('case_id') for case in cases]

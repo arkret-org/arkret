@@ -415,7 +415,7 @@
           },
           {
             "required": [
-              "operation_id"
+              "operation"
             ]
           }
         ]
@@ -2544,7 +2544,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/object_lifecycle_payload"
+            "$ref": "./event-payload.schema.json#/$defs/strand_state_transition_payload"
           }
         }
       }
@@ -2620,7 +2620,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/object_lifecycle_payload"
+            "$ref": "./event-payload.schema.json#/$defs/strand_state_transition_payload"
           }
         }
       }
@@ -3528,21 +3528,21 @@
             "type": "object",
             "required": [
               "protocol",
-              "instance_id",
-              "location_id"
+              "external_instance_id",
+              "external_location_id"
             ],
             "properties": {
               "protocol": {
                 "$ref": "./applet-package.schema.json#/$defs/external_protocol"
               },
-              "instance_id": {
+              "external_instance_id": {
                 "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
               },
-              "location_id": {
+              "external_location_id": {
                 "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
               },
-              "event_id": {
-                "$ref": "#/$defs/external_ref/properties/event_id",
+              "external_event_id": {
+                "$ref": "#/$defs/external_ref/properties/external_event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
               }
             },
@@ -3571,20 +3571,20 @@
             "type": "object",
             "required": [
               "protocol",
-              "instance_id",
-              "location_id"
+              "external_instance_id",
+              "external_location_id"
             ],
             "properties": {
               "protocol": {
                 "$ref": "./applet-package.schema.json#/$defs/external_protocol"
               },
-              "instance_id": {
+              "external_instance_id": {
                 "type": "string",
                 "pattern": "^(?!ak:)",
                 "minLength": 1,
                 "maxLength": 256
               },
-              "location_id": {
+              "external_location_id": {
                 "type": "string",
                 "pattern": "^(?!ak:)",
                 "minLength": 1,
@@ -3613,17 +3613,17 @@
         "protocol": {
           "$ref": "./applet-package.schema.json#/$defs/external_protocol"
         },
-        "instance_id": {
+        "external_instance_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1
         },
-        "location_id": {
+        "external_location_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1
         },
-        "event_id": {
+        "external_event_id": {
           "description": "Stable platform-native message ID on creation or native action ID on change. Omit for unnumbered changes. Never a Station deduplication key.",
           "type": "string",
           "pattern": "^(?!ak:)",
@@ -3857,8 +3857,7 @@
           "description": "Optional role discriminator for non-Event proofs. HandleClaim core, status and revocation carriers make issuer_attestation, holder_acceptance, status_attestation and revocation_authorization load-bearing. governance_authorization marks a resource-governance-key authorization (directory withdraw/takedown-appeal, discovery-directory.md 8.7.1). Generic proof consumers ignore it unless their object-family contract makes it load-bearing."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },
@@ -3904,8 +3903,7 @@
           "description": "Optional role discriminator for handle-claim proofs. Generic proof consumers ignore it unless their object-family contract makes it required."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
           "description": "Canonical unpadded Base64URL of the 64-byte Ed25519 signature."
         }
       },

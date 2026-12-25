@@ -130,7 +130,7 @@ class DirectConversationAdmissionGateTest(unittest.TestCase):
     def test_runtime_fixture_cannot_be_unlinked_from_the_active_vector(self) -> None:
         def mutate(documents):
             row = next(row for row in documents[gate.VECTORS.resolve()]["vectors"]
-                       if row["vector_id"] == gate.VECTOR_IDS["direct_conversation_participant_authority_denied"])
+                       if row["vector"] == gate.VECTOR_IDS["direct_conversation_participant_authority_denied"])
             row["source_refs"].pop()
 
         self.assert_red(mutate, "retain the runtime endpoint repair fixture")

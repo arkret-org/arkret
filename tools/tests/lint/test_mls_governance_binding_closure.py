@@ -134,7 +134,7 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
     def test_digest_shaped_revision_cannot_return_to_final_fixture(self) -> None:
         def mutate(value):
             value["cases"].append({
-                "vector_id": "ak.vector.mls.governance_epoch_binding.v1",
+                "vector": "ak.vector.mls.governance_epoch_binding.v1",
                 "commit": {"governance_binding": {"key_access_revision": "sha256:" + "dd" * 32}},
                 "expected": {"reason": "governance_binding_mismatch"},
             })

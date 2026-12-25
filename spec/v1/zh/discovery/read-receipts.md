@@ -222,7 +222,7 @@ schema：`ak.schema.read_receipt.v1`：
 ```
 ### 6.3 Notification 派生 projection
 
-普通源 Event 通知的身份为 `ak:notification_projection:<token>`。`token` 是 `0x01 || SHA-256(UTF8("ak.notification-projection.v1\n") || RFC8785_JCS(preimage))` 的无填充 base64url 编码，共 44 字符，保留完整 32 字节摘要；域分隔字符串末尾是单个 LF 字节。`preimage` 是 [`notification.schema.json#/$defs/projection_preimage`](../../artifacts/schemas/notification.schema.json#/$defs/projection_preimage) 定义的封闭对象：完整 `recipient_account_id`、`scope_ref`、原始 `source_event_id`、`notification_kind`。不得截断摘要形成 UUID，不得重定型 Event ID。
+普通源 Event 通知的身份为 `ak:notification_projection:<token>`。`token` 是 `0x01 || SHA-256(UTF8("ak.notification_projection.identity.v1\n") || RFC8785_JCS(preimage))` 的无填充 base64url 编码，共 44 字符，保留完整 32 字节摘要；域分隔字符串末尾是单个 LF 字节。`preimage` 是 [`notification.schema.json#/$defs/projection_preimage`](../../artifacts/schemas/notification.schema.json#/$defs/projection_preimage) 定义的封闭对象：完整 `recipient_account_id`、`scope_ref`、原始 `source_event_id`、`notification_kind`。不得截断摘要形成 UUID，不得重定型 Event ID。
 
 同一源、账户、Realm 和类别在所有设备上 MUST 得到相同身份。规则 ID、revision、read cursor、preview、语言、设备与时间不参与身份。关闭后重新启用规则或清缓存重建 MUST 复用身份；修改源 Event 或类别则必须重新派生。每个源 Event 对每个接收账户、每个类别至多产生一个身份。
 

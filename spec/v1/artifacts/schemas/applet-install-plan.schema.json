@@ -363,7 +363,7 @@
         "claimed_profiles": {
           "type": "array",
           "items": {
-            "$ref": "./event-payload.schema.json#/$defs/profile_id"
+            "$ref": "./event-payload.schema.json#/$defs/profile"
           },
           "minItems": 1,
           "uniqueItems": true,
@@ -417,7 +417,7 @@
             "claimed_profiles": {
               "type": "array",
               "items": {
-                "$ref": "./event-payload.schema.json#/$defs/profile_id"
+                "$ref": "./event-payload.schema.json#/$defs/profile"
               },
               "minItems": 1,
               "uniqueItems": true,

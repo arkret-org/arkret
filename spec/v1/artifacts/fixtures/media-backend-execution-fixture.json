@@ -14,7 +14,7 @@
     {
       "case_id": "exact_track_stop",
       "name": "exact_track_stop",
-      "vector_id": "ak.vector.media_binding.exact_track_stop.v1",
+      "vector": "ak.vector.media_binding.exact_track_stop.v1",
       "input": {
         "target": "audio or screen share on the accepted focus and current admission",
         "other_media": [
@@ -112,7 +112,7 @@
     {
       "case_id": "revocation_disconnect_rejoin",
       "name": "revocation_disconnect_rejoin",
-      "vector_id": "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
+      "vector": "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
       "input": {
         "authority": "applicable revocation has become effective and is available at the delivery authority",
         "credential": "previously valid and not expired",
@@ -184,7 +184,7 @@
     {
       "case_id": "revocation_epoch_rotation",
       "name": "revocation_epoch_rotation",
-      "vector_id": "ak.vector.media_binding.revocation_epoch_rotation.v1",
+      "vector": "ak.vector.media_binding.revocation_epoch_rotation.v1",
       "input": {
         "policy": "media E2EE and an applicable MLS exclusion",
         "revoked_endpoint": "retains the old MLS and frame key material"
@@ -235,7 +235,7 @@
     {
       "case_id": "deadline_recovery",
       "name": "deadline_recovery",
-      "vector_id": "ak.vector.call_state.deadline_recovery.v1",
+      "vector": "ak.vector.call_state.deadline_recovery.v1",
       "input": {
         "ringing_anchor": "2026-01-01T00:00:00Z",
         "ring_timeout_ms": 60000,
