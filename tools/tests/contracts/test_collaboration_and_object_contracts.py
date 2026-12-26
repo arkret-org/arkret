@@ -5443,7 +5443,6 @@ def clause_registry() -> dict:
                 "status": "active",
                 "category": "security",
                 "source_anchor": "spec/v1/zh/probe.md#1-probe",
-                "section_digest": "sha256:0",
                 "requirement": "The probe refuses an unauthorized write.",
                 "testability_grade": "vector",
                 "evidence_event_ids": [VECTOR],

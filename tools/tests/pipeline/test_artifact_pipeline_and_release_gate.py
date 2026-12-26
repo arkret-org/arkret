@@ -743,11 +743,50 @@ class CoreInteropEvidenceGateTest(unittest.TestCase):
                 },
             ],
             "issuer": {
-                "id": self.did_key,
+                "id": self.did_key.replace("did:key:", "ak:did_core:key:"),
                 "verification_method": self.vm,
             },
         }
         return self._sign_doc(unsigned)
+
+    def test_stable_evidence_identifies_the_certified_checkout(self):
+        from unittest.mock import patch
+        from tools import release_gate
+        import tempfile
+
+        doc = self._valid_evidence()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(release_gate, "ROOT", Path(tmp)), \
+                patch.object(release_gate.subprocess, "check_output", return_value=doc["specification_revision"]):
+            evidence = Path(tmp) / "spec/v1/artifacts" / self.tier_0["evidence_artifact"]
+            evidence.parent.mkdir(parents=True)
+            evidence.write_text(json.dumps(self._sign_doc(dict(doc, specification_revision="a" * 40))))
+            profiles = json.loads((Path(__file__).resolve().parents[3] / "spec/v1/artifacts/profiles/conformance-profiles.json").read_text())
+            gap = Path(tmp) / "tools/data/registries/event-kind-vector-gap-registry.json"
+            gap.parent.mkdir(parents=True)
+            gap.write_bytes((Path(__file__).resolve().parents[3] / "tools/data/registries" / gap.name).read_bytes())
+            err = release_gate.check_stable_promotion_evidence(release_tag_override="v1.0.0", profiles_override=profiles)
+            self.assertIn("current certification source", err)
+
+    def test_evidence_requires_typed_issuer_and_complete_execution_records(self):
+        from tools.release_gate import verify_core_interop_evidence_document
+
+        for label in ("missing", "empty", "incomplete", "zero", "untyped", "bare_method"):
+            with self.subTest(label=label):
+                doc = self._valid_evidence()
+                row = doc["implementations"][0]
+                if label == "missing":
+                    del row["suite_results"]
+                elif label == "empty":
+                    row["suite_results"] = []
+                elif label == "incomplete":
+                    row["suite_results"].pop()
+                elif label == "zero":
+                    row["suite_results"][0].update(executed_cases=0, passed_cases=0)
+                elif label == "untyped":
+                    doc["issuer"]["id"] = self.did_key
+                else:
+                    doc["issuer"]["verification_method"] = self.did_key
+                self.assertTrue(verify_core_interop_evidence_document(self._sign_doc(doc), tier_0=self.tier_0))
 
     def test_valid_signed_evidence_passes_release_gate_and_cli(self) -> None:
         from tools.release_gate import check_stable_promotion_evidence

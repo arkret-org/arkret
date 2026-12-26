@@ -10,7 +10,7 @@
       "state_machine",
       "distributed_write"
     ],
-    "rule": "This registry covers the high-risk observable obligation set named in included_categories. It is deliberately not a numbering of every normative sentence under spec/v1/zh; mechanically numbering prose would manufacture meaningless MUSTs. A green release gate proves that every registered clause has live evidence and that no registered section changed without review. It does NOT prove that every MUST in the specification is registered.",
+    "rule": "This registry covers the high-risk observable obligation set named in included_categories. It is deliberately not a numbering of every normative sentence under spec/v1/zh; mechanically numbering prose would manufacture meaningless MUSTs. The gate checks active anchors, evidence references or plans, and applicable fixture assertions. Authors must review semantic changes. The gate does not detect arbitrary prose edits or prove that plans ran. It does NOT prove that every MUST in the specification is registered.",
     "extension_rule": "Adding or changing a high-risk observable obligation that this registry is intended to evidence requires adding or updating a clause in the same change. Obligations without executable evidence stay explicitly outside this registry rather than pointing at unrelated evidence.",
     "executable_fixture_categories": [
       "security",

@@ -430,6 +430,11 @@
       "vector": "ak.vector.redaction.hard_erasure_receipt.v1",
       "input": "hard_erasure_with_verification_stub",
       "expected": "signed_receipt_and_stub_conform_no_plaintext_fingerprint_legal_hold_blocks",
+      "hold_expectation": {
+        "outcome": "blocked_by_legal_hold",
+        "legal_hold_ref": "ak:policy:0196417d-8400-7000-8000-000000000000",
+        "erased_classes": []
+      },
       "event": {
         "event_id": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR",
         "kind": "ak.message.create",

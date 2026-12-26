@@ -3,7 +3,7 @@ title: Conformance Suite（自动化互操作测试）
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-15
+updated: 2026-12-26
 sidebar:
   label: Conformance Suite
 ---
@@ -32,9 +32,9 @@ Schema 依赖由注册 Event kind 与 closed payload schema 决定；Realm 与 S
 
 仅限 SDK 的向量以 execution 明示非部署范围、入口、断言集合及证据责任人，其 fixture selector 只指定该专项输入。发布时须能从每个 active 向量反查合法声明或独立执行入口，并从每项 required_vectors 反查本声明可选的证据。可达不等于已经执行。fixture selector 只是适用性索引，`source_refs[]` 仍必须包含同一 fixture，二者由 lint 逐字校验。
 
-**规范条款反向覆盖（normative）**：上面的适用性闭包只证明"每个 active vector 都有消费者"，不能证明"每条可测试 MUST 都有测试"。反方向由 [`tools/data/registries/normative-clause-registry.json`](../../../../tools/data/registries/normative-clause-registry.json) 承载：每条登记条款绑定稳定 `clause_id`、精确 `source_anchor`（文件 + 章节 slug）、该章节当前正文的 `section_digest`、`testability_grade`（`vector` / `api_shape` / `audit`）以及 `evidence_event_ids[]` 或显式 `test_plan`。release gate MUST 校验四件事：anchor 指向的章节存在；`section_digest` 与当前正文一致；`vector` 级条款的 `evidence_event_ids[]` 全部是 active vector；非 `vector` 级条款声明了非空 `test_plan`。因此在已登记章节内新增或修改 normative 文本会直接使门禁失败，直到条款与其证据被重新复核。
+**规范条款反向覆盖（normative）**。向量适用性说明哪些声明需要执行某个向量。反向追溯从[规范条款表](../../../../tools/data/registries/normative-clause-registry.json)中的 `clause_id` 出发。每条活动记录 MUST 指向现存章节的 `source_anchor`，说明可观察义务及 `testability_grade`。`vector` 级记录 MUST 通过非空 `evidence_event_ids` 引用活动向量。`api_shape` 和 `audit` 级记录 MUST 给出非空 `test_plan`。两类证据字段互斥。`coverage_scope.executable_fixture_categories` 中的向量级条款还须逐项提供可解析的夹具判定点证据。
 
-该 registry 的覆盖面由其 `coverage_scope` 显式声明，当前限于 wire、安全、隐私、授权、reducer、状态机与分布式写入七类高风险可观察义务。它**不是**对 `spec/v1/zh` 全部规范语句的机械编号——那只会制造无意义的 MUST。门禁全绿只证明"每条已登记条款有活证据、且已登记章节未静默漂移"，MUST NOT 被解读为"规范中每条 MUST 都已被测试覆盖"。在上述类别内新增协议义务时 MUST 在同一次变更中新增或更新条款。
+登记范围由 `coverage_scope` 指定，涵盖 wire、安全、隐私、授权、reducer、状态机和分布式写入。增改范围内的可观察义务时，维护者 MUST 在同一变更中复核并更新条款和相应证据。门禁检查章节锚点、条款分类、证据引用及适用的夹具约束，不锁定正文摘要。检查通过不能证明所有措辞变化都经过复审、测试计划已经执行或每条 MUST 均有覆盖。
 
 **夹具适用性（normative）**：夹具顶层不声明 `profile`。符合性要求只由 profile/group 矩阵、继承与向量 selector 决定；fixture 名称及 `runner` 描述执行输入。具体测试 case 仍可传入真实 wire profile 值。两个不同文件共用入口时必须分别保留输入。
 

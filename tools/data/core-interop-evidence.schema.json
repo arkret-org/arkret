@@ -50,8 +50,7 @@
       ],
       "properties": {
         "name": {
-          "type": "string",
-          "minLength": 1
+          "const": "arkret-reference-validator"
         },
         "version": {
           "type": "string",
@@ -78,12 +77,10 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "https://arkret.org/v1/schemas/common-ids.schema.json#/$defs/did_core_id"
         },
         "verification_method": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "https://arkret.org/v1/schemas/common-ids.schema.json#/$defs/did_url"
         }
       }
     },
@@ -96,8 +93,7 @@
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "https://arkret.org/v1/schemas/common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
           "type": "string",
@@ -165,10 +161,14 @@
       "additionalProperties": false,
       "required": [
         "implementation_id",
+        "implementation_version",
         "artifact_digest",
+        "service_describe_digest",
         "client_session_authentication",
+        "claimed_tier_0_profiles",
         "runner_result",
-        "passed_suites"
+        "passed_suites",
+        "suite_results"
       ],
       "properties": {
         "implementation_id": {
@@ -214,6 +214,21 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/suite_execution_report"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "runner_result": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "suite_results": {
+            "minItems": 5,
+            "maxItems": 5
           }
         }
       }

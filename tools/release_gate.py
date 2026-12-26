@@ -151,7 +151,11 @@ def verify_core_interop_evidence_document(
     if not isinstance(evidence, dict):
         return ["core interop evidence must be a JSON object"]
     schema = json.loads(CORE_INTEROP_EVIDENCE_SCHEMA_PATH.read_text(encoding="utf-8"))
-    validator = Draft202012Validator(schema)
+    from referencing import Registry, Resource
+
+    common = json.loads((ROOT / "spec/v1/artifacts/schemas/common-ids.schema.json").read_text(encoding="utf-8"))
+    registry = Registry().with_resource(common["$id"], Resource.from_contents(common))
+    validator = Draft202012Validator(schema, registry=registry)
     schema_errors = sorted(
         validator.iter_errors(evidence),
         key=lambda err: ([str(p) for p in err.absolute_path], err.message),
@@ -184,6 +188,8 @@ def verify_core_interop_evidence_document(
     for index, row in enumerate(implementations):
         if not isinstance(row, dict):
             continue
+        if not row["implementation_id"].strip() or not row["implementation_version"].strip():
+            errors.append(f"implementations[{index}] requires a non-blank id and version")
         claimed = row.get("claimed_tier_0_profiles")
         if isinstance(claimed, list) and allowed_tier_0_profiles and not set(claimed).issubset(allowed_tier_0_profiles):
             extra = sorted(set(claimed) - allowed_tier_0_profiles)
@@ -215,7 +221,7 @@ def verify_core_interop_evidence_document(
                             f"implementations[{index}] suite {suite_name!r} has verdict='pass' with 0 executed or non-zero failed cases"
                         )
                     passed_from_reports.add(suite_name)
-            if suite_results and set(row.get("passed_suites") or []) != passed_from_reports:
+            if set(row["passed_suites"]) != passed_from_reports:
                 errors.append(
                     f"implementations[{index}] passed_suites disagrees with suite_results"
                 )
@@ -251,11 +257,8 @@ def verify_core_interop_evidence_document(
             key_source = public_key_override
             if key_source is None:
                 vm = str(proof.get("verification_method", ""))
-                issuer_id = str(issuer.get("id", ""))
                 if vm.startswith("did:key:"):
                     key_source = vm
-                elif issuer_id.startswith("did:key:"):
-                    key_source = issuer_id
             if key_source is None:
                 errors.append(
                     "unable to resolve Ed25519 public key for proof.verification_method "
@@ -447,6 +450,18 @@ def check_stable_promotion_evidence(
             evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             return f"stable interop evidence is unreadable: {exc}"
+
+        # Evidence is a release output made against the checked-out source.
+        # Never load a second tree or use the declared revision as a baseline.
+        try:
+            revision = subprocess.check_output(
+                ["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.PIPE
+            ).strip()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            return f"cannot identify the current certification source: {exc}"
+        if not isinstance(evidence, dict) or evidence.get("specification_revision") != revision:
+            return "core interop evidence does not identify the current certification source"
+
     else:
         evidence = evidence_override
 

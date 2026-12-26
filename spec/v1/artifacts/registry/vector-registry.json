@@ -4503,7 +4503,7 @@
       "applies_to_fixtures": [
         "redaction-fixture.json"
       ],
-      "description": "Hard erasure produces a signed receipt and a conforming stub that carries no plaintext fingerprint, and an active legal hold blocks the erasure instead of producing a receipt.",
+      "description": "Hard erasure retains a signed receipt and a verification stub without a plaintext fingerprint. For an applicable boundary under active legal hold, preserve protected bytes and issue a signed blocked_by_legal_hold receipt with legal_hold_ref. Only after release may one completed or partially_completed successor name that blocked receipt in supersedes_receipt_id.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/redaction-fixture.json"
       ]

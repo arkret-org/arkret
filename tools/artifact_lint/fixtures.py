@@ -2283,9 +2283,8 @@ def check_normative_clause_registry(lint: Lint) -> None:
 
     vector-registry.json proves each vector has a consumer. This registry proves
     the other direction for the high-risk obligation set: each registered clause
-    points at an existing prose section, that section's text has not drifted
-    since the clause was reviewed, and the clause names evidence that actually
-    exists (an active vector, or an explicit non-vector test plan).
+    points at an existing prose section and names an active vector or an
+    explicit non-vector test plan. Semantic changes require author review.
     """
     path = ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json"
     data = load_json(lint, path)

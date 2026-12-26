@@ -20,6 +20,40 @@ from tools.artifact_lint.foundation import vocabulary_errors
 CHECK_FORBIDDEN_WIRE_CONTEXTS_ARTIFACTS = Path(__file__).resolve().parents[3] / 'spec/v1/artifacts'
 
 
+class NormativeClauseRegistryTest(unittest.TestCase):
+    def test_anchor_and_live_evidence_are_required_without_prose_locks(self):
+        from unittest.mock import patch
+        from tools.artifact_lint import fixtures
+
+        load = fixtures.load_json
+
+        def check(grade, changes):
+            def mutate(lint, path):
+                data = load(lint, path)
+                if path.name == "normative-clause-registry.json":
+                    data = copy.deepcopy(data)
+                    row = next(row for row in data["clauses"]
+                               if row["status"] == "active" and row["testability_grade"] == grade)
+                    row.update(changes)
+                return data
+
+            lint = fixtures.Lint()
+            with patch.object(fixtures, "load_json", mutate):
+                fixtures.check_normative_clause_registry(lint)
+            return lint.errors
+
+        self.assertEqual(check("vector", {}), [])
+        for grade, changes, message in (
+            ("vector", {"source_anchor": "spec/v1/zh/index.md#missing-probe-heading"}, "heading does not exist"),
+            ("vector", {"section_digest": "sha256:0"}, "section_digest is retired"),
+            ("vector", {"evidence_event_ids": []}, "must be a non-empty array"),
+            ("vector", {"evidence_event_ids": ["ak.vector.probe.absent.v1"]}, "non-active vector"),
+            ("audit", {"test_plan": " "}, "test_plan must be a non-empty string"),
+        ):
+            with self.subTest(changes=changes):
+                self.assertIn(message, "\n".join(check(grade, changes)))
+
+
 class ForbiddenWireContextTests(unittest.TestCase):
     def setUp(self):
         self.registry = json.loads((CHECK_FORBIDDEN_WIRE_CONTEXTS_ARTIFACTS / 'registry/forbidden-wire-fields.json').read_text(encoding='utf-8'))
@@ -1860,64 +1894,10 @@ class RegistryCoordinationAndClockTiersTest(unittest.TestCase):
         self.assertNotIn("ak.profile.sovereign_deployment.v1", tier_0["profiles"])
         self.assertNotIn("ak.profile.high_security_organization.v1", tier_0["profiles"])
 
-        import base64
-        from nacl.signing import SigningKey
-        from tools.artifact_lint.fixtures import base58btc_encode
-        from tools.generators.lib.reference_json import jcs_bytes
-        from tools.release_gate import (
-            CORE_INTEROP_EVIDENCE_DOMAIN_PREFIX,
-            compute_tier_0_contract_digest,
-        )
+        from tools.tests.pipeline.test_artifact_pipeline_and_release_gate import CoreInteropEvidenceGateTest
 
-        sk = SigningKey(bytes(range(1, 33)))
-        did_key = "did:key:z" + base58btc_encode(b"\xed\x01" + bytes(sk.verify_key))
-        vm = did_key + "#" + did_key.removeprefix("did:key:")
-        passing_evidence: dict[str, object] = {
-            "schema_version": "1",
-            "certification_tier": "tier_0_core_interop",
-            "specification_revision": "a" * 40,
-            "contract_digest": compute_tier_0_contract_digest(tier_0),
-            "generated_at": "2026-12-25T09:00:00.000Z",
-            "runner": {
-                "name": "arkret-reference-validator",
-                "version": "0.1.0",
-                "runner_artifact_digest": "sha256:" + "c" * 64,
-            },
-            "implementations": [
-                {
-                    "implementation_id": "impl_alpha",
-                    "runner_result": "pass",
-                    "artifact_digest": "sha256:" + "a" * 64,
-                    "client_session_authentication": "rfc9449_dpop",
-                    "passed_suites": [
-                        "core_event_store",
-                        "sync",
-                        "state",
-                        "capability",
-                        "security_negative",
-                    ],
-                },
-                {
-                    "implementation_id": "impl_beta",
-                    "runner_result": "pass",
-                    "artifact_digest": "sha256:" + "b" * 64,
-                    "client_session_authentication": "rfc9449_dpop",
-                    "passed_suites": [
-                        "core_event_store",
-                        "sync",
-                        "state",
-                        "capability",
-                        "security_negative",
-                    ],
-                },
-            ],
-            "issuer": {"id": did_key, "verification_method": vm},
-        }
-        sig = sk.sign(CORE_INTEROP_EVIDENCE_DOMAIN_PREFIX + jcs_bytes(passing_evidence)).signature
-        passing_evidence["proof"] = {
-            "verification_method": vm,
-            "signature": base64.urlsafe_b64encode(sig).decode("ascii").rstrip("="),
-        }
+        CoreInteropEvidenceGateTest.setUpClass()
+        passing_evidence = CoreInteropEvidenceGateTest()._valid_evidence()
         self.assertIsNone(
             check_stable_promotion_evidence(
                 release_tag_override="v1.0.0",

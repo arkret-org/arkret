@@ -249,7 +249,37 @@ class EventGovernorNode:
         return True
 
 
+class PushIntentContracts(unittest.TestCase):
+    def test_inline_registration_and_unregistration_preimages(self):
+        rows = read("fixtures/push-notify-outcome-fixture.json")["registration_intents"]
+        for row, action in zip(rows, ("register", "unregister"), strict=True):
+            operation = f"ak.edge.push.device_registration.command.{action}.v1"
+            self.assertEqual(row["operation"], operation)
+            body = row["body"]
+            self.assertNotIn("event", body)
+            self.assertEqual(row["registration_intent_digest"], digest(wire(dict(operation=operation, body=body))))
+            self.assertNotEqual(row["registration_intent_digest"], digest(wire(dict(operation_id=operation, body=body))))
+
+
 class ErasureDeliveryContracts(unittest.TestCase):
+    def test_hard_erasure_under_hold_preserves_bytes_and_reports_block(self):
+        from tools.tests.contracts.erasure_snapshot import winning_receipts
+        case = next(c for c in read("fixtures/redaction-fixture.json")["cases"]
+                    if c["case_id"] == "hard_erasure_receipt")
+        receipt = validator("schemas/erasure-receipt.schema.json")
+        completed = case["redaction_receipt"]
+        receipt.validate(completed)
+        held = dict(completed, **case["hold_expectation"])
+        self.assertEqual(held["outcome"], "blocked_by_legal_hold")
+        self.assertEqual(held["erased_classes"], [])
+        receipt.validate(held)
+        self.assertFalse(receipt.is_valid({k: v for k, v in held.items() if k != "legal_hold_ref"}))
+        released = dict(completed, receipt_id="ak:receipt:01970e58-0004-7000-8000-0000000004b4",
+                        supersedes_receipt_id=held["receipt_id"])
+        receipt.validate(released)
+        for order in ([held, released], [released, held]):
+            self.assertEqual(winning_receipts(order), [released])
+
     def test_atomic_seal_and_verified_origin_recovery(self):
         from tools.tests.contracts.erasure_snapshot import HOME, ORIGIN, signed_result, status_record
         from tools.tests.contracts.test_http_admission_and_continuation import EDGE
