@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/erasure-receipt.schema.json",
   "title": "Arkret Erasure Receipt",
-  "description": "Immutable signed attestation that an issuer completed, partially completed, or blocked a hard-erasure request within a declared storage boundary, carrying inlined verification_linkage.",
+  "description": "Signed result for one applicable storage boundary or sole signed proof that an affected peer has no applicable boundaries.",
   "type": "object",
   "required": [
     "schema",
@@ -10,10 +10,8 @@
     "trigger",
     "issuer_id",
     "subject",
-    "scope",
     "applicable_storage_boundaries",
     "outcome",
-    "erased_classes",
     "completed_at",
     "proofs"
   ],
@@ -27,7 +25,7 @@
     },
     "trigger": {
       "$ref": "#/$defs/trigger",
-      "description": "Exact authoritative fact that created this physical-erasure execution. Account erasure uses the account_status_record branch; other Event-authorized erasure uses the event branch."
+      "description": "Independently verified erasure authority. Bind the exact erasure_pending record or authorizing Event."
     },
     "issuer_id": {
       "$ref": "#/$defs/did_core_id"
@@ -42,22 +40,23 @@
     },
     "applicable_storage_boundaries": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 9,
       "uniqueItems": true,
       "items": {
         "$ref": "#/$defs/scope/properties/storage_boundary"
       },
-      "description": "Frozen signed manifest for this issuer, trigger and subject. Strict UTF-8 ascending order. Must include scope.storage_boundary."
+      "description": "Frozen signed manifest for this issuer, trigger and subject in strict UTF-8 ascending order. Include scope.storage_boundary for execution. Empty only for a verified absence of both managed data and holds across all nine boundaries under a durable admission fence."
     },
     "outcome": {
       "type": "string",
       "enum": [
         "completed",
         "partially_completed",
-        "blocked_by_legal_hold"
+        "blocked_by_legal_hold",
+        "no_applicable_boundaries"
       ],
-      "x-arkret-outcome-scope": "one_storage_boundary_erasure_execution_attempt"
+      "x-arkret-outcome-scope": "issuer_erasure_attestation"
     },
     "supersedes_receipt_id": {
       "$ref": "#/properties/receipt_id",
@@ -92,7 +91,8 @@
       ]
     },
     "completed_at": {
-      "$ref": "#/$defs/timestamp"
+      "$ref": "#/$defs/timestamp",
+      "description": "Execution result time or atomic time of the fenced all-boundary verification for an empty manifest."
     },
     "issued_at": {
       "$ref": "#/$defs/timestamp"
@@ -382,5 +382,67 @@
       "type": "string",
       "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|relation):[A-Za-z0-9_-]{44}|ak:(device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44}|sha256:[0-9a-f]{64})$"
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "scope",
+        "erased_classes"
+      ],
+      "properties": {
+        "applicable_storage_boundaries": {
+          "minItems": 1
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "partially_completed",
+            "blocked_by_legal_hold"
+          ],
+          "x-arkret-outcome-scope": "one_storage_boundary_erasure_execution_attempt"
+        }
+      }
+    },
+    {
+      "properties": {
+        "applicable_storage_boundaries": {
+          "maxItems": 0
+        },
+        "outcome": {
+          "const": "no_applicable_boundaries",
+          "x-arkret-outcome-scope": "issuer_empty_erasure_manifest"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "scope"
+            ]
+          },
+          {
+            "required": [
+              "erased_classes"
+            ]
+          },
+          {
+            "required": [
+              "supersedes_receipt_id"
+            ]
+          },
+          {
+            "required": [
+              "legal_hold_ref"
+            ]
+          },
+          {
+            "required": [
+              "verification_linkage"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

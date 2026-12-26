@@ -4070,6 +4070,62 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
                     self.assertEqual((state["floor"], state["cache"], state["pending"]), (42, {ref: entry}, False))
                     self.assertEqual((state["revoked"], state["generation"]), (before["revoked"], before["generation"]))
 
+    def test_signed_empty_manifest_is_private_evidence(self):
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.checks.check_release_blocking_event_behavior import erasure_receipt, jcs, unb64
+        from tools.tests.contracts.test_http_admission_and_continuation import EDGE, read, validator
+
+        fixture = EDGE["erasure_propagation"]["empty_manifest"]
+        receipt = fixture["receipt"]
+        row = read("fixtures/release-blocking-event-behavior-fixture.json")["cases"]["ak.audit.erasure_receipt"][0]
+        shape = validator("schemas/erasure-receipt.schema.json")
+        event = validator("schemas/event-payload.schema.json#/$defs/erasure_receipt_payload")
+        original = row["payload"]
+        shape.validate(receipt)
+        event.validate(original)
+        self.assertFalse(event.is_valid(receipt))
+        self.assertNotEqual(erasure_receipt(row["pre_state"], receipt, row["input"])["decision"], "accept")
+        unsigned = {k: v for k, v in receipt.items() if k != "proofs"}
+        key = Ed25519PublicKey.from_public_bytes(unb64(fixture["public_key_base64url"]))
+        proof = receipt["proofs"][0]
+        self.assertEqual(proof["verification_method"], row["pre_state"]["verification_method"])
+        signature = unb64(proof["signature"])
+        domain = b"ak.erasure_receipt.payload.v1\n"
+        key.verify(signature, domain + jcs(unsigned))
+        with self.assertRaises(InvalidSignature):
+            key.verify(signature, domain + jcs(dict(unsigned, receipt_id=original["receipt_id"])))
+        allowed = dict(original, supersedes_receipt_id=original["receipt_id"], legal_hold_ref="sha256:" + "a" * 64)
+        self.assertEqual(set(fixture["forbidden"]), {"scope", "erased_classes", "supersedes_receipt_id",
+                                                    "legal_hold_ref", "verification_linkage"})
+        for field in fixture["forbidden"]:
+            for value in (None, [], {}, allowed[field]):
+                with self.subTest(field=field, value=value):
+                    self.assertFalse(shape.is_valid(dict(receipt, **{field: value})))
+        for field in ("scope", "erased_classes"):
+            self.assertFalse(shape.is_valid({k: v for k, v in original.items() if k != field}))
+        for outcome in ("completed", "partially_completed", "blocked_by_legal_hold"):
+            self.assertFalse(shape.is_valid(dict(receipt, outcome=outcome)))
+        self.assertFalse(shape.is_valid(dict(original, outcome=receipt["outcome"])))
+        self.assertFalse(shape.is_valid(dict(receipt, applicable_storage_boundaries=["search_index"])))
+
+        def lookup(issuer, number, caller, grants=()):
+            subject = receipt["subject"]["subject_ref"]
+            if ((issuer, number) == (receipt["issuer_id"], receipt["receipt_id"])
+                    and (caller in {issuer, "receiver", "verified_origin"} or (subject, "all") in grants)):
+                return receipt
+            return 404, "not_found"
+
+        pair = receipt["issuer_id"], receipt["receipt_id"]
+        for caller in (pair[0], "receiver", "verified_origin"):
+            self.assertEqual(lookup(*pair, caller), receipt)
+        subject = receipt["subject"]["subject_ref"]
+        hidden = lookup("unknown", pair[1], "receiver")
+        self.assertEqual(hidden, (404, "not_found"))
+        for grants in ((), [(subject, "search_index")], [("other", "all")]):
+            self.assertEqual(lookup(*pair, "auditor", grants), hidden)
+        self.assertEqual(lookup(*pair, "auditor", [(subject, "all")]), receipt)
+
     def test_signed_erasure_manifest_and_audit_scope(self):
         from tools.checks.check_release_blocking_event_behavior import erasure_receipt
         from tools.tests.contracts.test_http_admission_and_continuation import read, validator

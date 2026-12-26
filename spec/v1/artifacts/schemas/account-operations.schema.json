@@ -2204,7 +2204,7 @@
             "erasure_pending",
             "completed"
           ],
-          "description": "After erasure_pending, report completed only when the authority, home Station and every affected peer have verified manifests and completed every expected boundary. Missing, partial and held outcomes remain erasure_pending."
+          "description": "After erasure_pending, completion requires verified manifests from the authority, home Station and every affected peer, nonempty authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes remain erasure_pending."
         },
         "receipts": {
           "type": "array",
@@ -2212,7 +2212,7 @@
             "$ref": "./erasure-receipt.schema.json"
           },
           "uniqueItems": true,
-          "description": "One original signed winner per responding issuer and boundary in ascending UTF-8 (issuer_id, scope.storage_boundary) order. The hold-release successor wins even when delivered first or tied in time."
+          "description": "Include each current signed boundary winner and each verified empty peer's sole no_applicable_boundaries original in UTF-8 ascending (issuer_id, scope.storage_boundary ?? \"\") order. The hold-release successor wins even when delivered first or tied in time."
         }
       },
       "additionalProperties": false,

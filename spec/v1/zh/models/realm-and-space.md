@@ -430,7 +430,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
    - Backfill MAY 继续提供历史 event 给已授权 reader，受 history visibility policy 控制；新读权 MUST NOT 再被授予。
    - GC：墓碑不触发物理删除，原始日志按留存及 legal hold 规则保存。
 3. **终态投影**：仅已核验本域不可逆墓碑才能显示 `terminal_kind=tombstone` 或作为本域 terminated 证据。来源终止永久关闭依赖它的私人协作，H 保留本人仍获权的历史及必要验证依据，独立核销私人流恢复义务。后继项目另行建流、签认与建组，不复制旧准入、密钥或草稿。
-4. **Erasure Receipt 与 Legal Hold**：墓碑不自动触发 erasure。若部署进入 erasure 阶段，发布 `ak.audit.erasure_receipt`（schema `ak.schema.erasure_receipt.v1`），可能 `outcome=blocked_by_legal_hold`。Legal hold 优先于 物理删除的 GC 路径。
+4. **Erasure Receipt 与 Legal Hold**：墓碑不自动触发 erasure。若部署进入 erasure 阶段，仅对实际边界执行结果发布 `ak.audit.erasure_receipt`（schema `ak.schema.erasure_receipt.v1`），可能 `outcome=blocked_by_legal_hold`。Legal hold 优先于 物理删除的 GC 路径。
 5. **Federation Fanout**：终态 Event MUST 按 federation §4.1.1 的 accepted view 目标集、持久 intent 与发送前重验规则，推送到仍具该 Event 完整 canonical bytes 复制资格的 peer Station。历史持有、旧 route 或 endpoint 可达不构成终态专属复制权；最后一名 effective joined 托管成员退出后的站不再接收后继终态 Commit。仍具资格的 peer 必须按既有连续链／授权 snapshot 修复缺口，验证 exact Event、StreamCommit 与治理绑定后，在安装终态的同一耐久事务内持久化 live fence，标记 `realm_terminal_state` 和相同 `terminal_kind`；不得为终态跳过 predecessor 或导入未获授权历史。离站副本按 federation §4.1.1 在终止 membership Commit（含）关闭 live 资格，保留的是最后已验证的历史状态，MUST NOT 宣称获知后续 Realm lifecycle，也不得伪造 `realm_terminal_state`。历史读取继续按已有授权关闭规则处理，任何历史导入都不得触发新 live 效果。跨站 hard erasure 的独立通知义务仍按 §2.6.2 执行。
 6. **Child Space / Strand cascade**：终态 accepted 后，home Realm 内所有 non-terminal Space、Strand placement 与 structural `contains` projection MUST NOT 作为 live navigation surface 暴露。接纳事务内同步关闭导航和普通写入，后台仅可整理只读派生视图，禁止补造子对象事件；不得继续允许 `ak.strand.move`、`ak.space.parent`、`ak.space.update` 等普通写入复活它们。跨 Realm parent 禁止；普通外部引用不得进入 canonical placement 或 Space 删除依赖集合。
 
@@ -445,23 +445,33 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 - 缺少有效决定时仅可按 `(trigger, subject)` 维护有界待核对关联，在仍有权时通过 `ak.peer.account_status.read.resolve.v1` 或 `ak.peer.committed_event.read.scan.v1` 异步只读核实。已退出且无复制资格的历史持有站须取得可离线验证的完整原签事件和提交链。不得因回执删除、裁剪、覆盖字节或投影，改变普通读取或预签名，构造任务或签发反馈。
 - 本地执行键为 `(S.service_id, trigger, subject, scope.storage_boundary)`。同一法律保留切面至多执行一次并封存一张本地回执。有效 hold 阻断受保护字节删除与普通公开读取、预签名，终态为 `blocked_by_legal_hold`，必须给出 legal_hold_ref。依法解除后才能继续一次删除，使用新编号签发 completed 或 partially_completed，保留旧原件。见[跨作用域保留规则](../governance/scope-settings.md)。
 
-**源发与反馈。** 唯一协调站 O 是账号状态记录签发站，或事件所属 Realm 经权威链验证的当前治理站。只有 O 向曾接收该范围内容的其它站扇出主回执。每个非源站仅在独立任务达到终态、封存本地回执且核实 O 后，按 `(local_receipt_id, destination=O)` 至多入队一次，使用相同提交操作向 O 单跳反馈。收到反馈的 O 只存证并更新该站追踪，非源站收到第三方回执只存证。禁止据此删除、重签、转发或回复另一张回执。
+**源发与反馈。** 唯一协调站 O 是账号状态记录签发站，或事件所属 Realm 经权威链验证的当前治理站。只有 O 向下述 `AffectedPeers` 扇出主回执。非源站仅在独立任务达到终态或核实零义务、封存本地回执且核实 O 后，按 `(local_receipt_id, destination=O)` 至多入队一次，使用相同提交操作向 O 单跳反馈。收到反馈的 O 只存证并更新该站追踪，非源站收到第三方回执只存证。禁止据此删除、重签、转发或回复另一张回执。
 
-**受签清单与解除保留。** S 在依据独立决定规划本地任务的同一事务中，以签发者、触发和主体冻结实际负有擦除义务的全部边界。每个边界建立一个持久任务。每张原签回执必须携带逐字相同的 `applicable_storage_boundaries`，仅列 Schema 登记的九类边界中的适用项，非空、按 UTF-8 字节严格升序、无重复且包含本张 scope.storage_boundary。不列未持有边界、对象、路径、保留引用或摘要。
+**受签清单与解除保留。** S 独立验通上述权威触发后，必须在同一数据库事务中先写入 `(S.service_id, trigger, subject)` 持久围栏，禁止迟到的触发前历史副本、Blob、to-device 消息或派生索引再物化。随后在围栏保护下核查 Schema 登记的全部九类存储边界，冻结实际持有目标数据或受 legal hold 保护的完整集合 `applicable_storage_boundaries`。同组原签清单逐字一致，按 UTF-8 字节严格升序且无重复。两种结果严格互斥。
+
+- 有任一适用边界时，逐边界建立持久任务。每张执行回执必须包含 `scope` 和 `erased_classes`，`scope.storage_boundary` 必须在清单中。受保留保护的边界必须如实申报阻断。只有此分支可发布 `ak.audit.erasure_receipt`。
+- 全部九类均无数据且无保留时，仅受影响的非源站且非本次账号原归属站可在同一事务中冻结 `[]` 并签发、封存唯一 `outcome="no_applicable_boundaries"` 原件。`completed_at` 取该事务时刻。必须省略 `scope`、`erased_classes`、`supersedes_receipt_id`、`legal_hold_ref` 与 `verification_linkage`，不得披露历史 Realm、存储拓扑、清理时间表或摘要。无需物理任务，不得删除或写 Realm 事件。证明只存于签发方和 O 的存证账本。恢复或重复触发重用同一编号及原签字节，核实 O 后只入队一次。外站回执或本地查无数据均不能代替独立核权。
 
 每个边界只允许以下两种历史，所有出现的字段均入原签。
 
 - 首次直接完成、部分完成或被保留阻断，均不带 `supersedes_receipt_id`。阻断必须带 legal_hold_ref。完成或部分完成即永久关闭该任务。
 - 仅已签发阻断回执 H1 且依法解除保留时，允许一次补删并以新编号签发完成或部分完成回执 H2。H2 必须用 `supersedes_receipt_id` 指向同签发者、同触发、同主体、同边界的 H1，且 `H2.completed_at >= H1.completed_at`。禁止自环、竞争后继、时间倒挂、第三张回执及重开任务。
 
-接收方先按账号生命周期 §8 验签、核资格、查重，再在同一接纳事务内核对清单、已知交付下界及上述关系。存在冲突时冻结 HTTP 200 rejected 与 erasure_receipt_proof_invalid，不修改任何已接纳原件或当前结果。仅收到一张合法回执即取其结果。先到的 H2 立即胜出并登记已取代的前驱号，不等待 H1。H1 迟到时仍核对配对关系，合法则返回 accepted 并保管两份原件。即使两者时间相同也始终取 H2，不按到达顺序或编号排序。禁止重开删除、重签或回声。
+接收方先按账号生命周期 §8 验签、核资格、查重，再在同一接纳事务内核对清单、不可提前清空下界及上述关系。存在冲突时冻结 HTTP 200 rejected 与 erasure_receipt_proof_invalid，不修改任何已接纳原件或当前结果。仅收到一张合法回执即取其结果。先到的 H2 立即胜出并登记已取代的前驱号，不等待 H1。H1 迟到时仍核对配对关系，合法则返回 accepted 并保管两份原件。即使两者时间相同也始终取 H2，不按到达顺序或编号排序。禁止重开删除、重签或回声。
 
 **传播时限与收齐条件。** 仅 O 追踪。`t_start` 为 O 将权威触发、本地各边界任务及主回执与面向全部受影响对端的持久出站意图原子落盘的事务时刻。超时窗口 `erasure_propagation_window_ms` 默认七天。传输结果未知时以原 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 才关闭传输重试，不关闭反馈计时。
 
-1. O 自身应收集合为本地清单。对每个受影响站 R，按持久化并确认的复制或状态交付事实确定最小边界下界 B_origin(R)。即使下界为空，仍为 manifest_pending，不得按空集收齐。
-2. 仅接纳 R 本人签发、匹配触发与主体且清单覆盖该下界的回执。首张合法回执锁定 R 的完整应收集合 B_expected(R)，转为 manifest_verified。按 ID 经授权取回的原件须通过同样核验。
+O 在 `t_start` 同一事务中分别冻结 `AffectedPeers`（不含 O）和各站 `B_origin(R)`。不得广播给无关节点。对关联候选站 P，只有持久权威记录正面证明 P 从未持有且从未获准接收本次目标字节、状态或账号绑定，才可排除。
+
+- 账号触发以完整 AccountId 为准。仅托管另一站同名 principal 且从无目标设备、会话、KeyPackage、to-device、推送路由或成员关系的站可排除。
+- 事件触发可排除仅有未获接纳的 knock 或未接受的 invite 的站。若首次入群时 `history_access="since_join"` 且 `readable_floor.oldest_position` 严格大于目标 `stream_position`，还须复制与 Blob 账本证明从未交付或披露目标。
+- 曾进入该账号受影响服务索引或目标复制、披露集合的站必须保留。下界为空、退群、封禁、推测 TTL 到期、HTTP 200 accepted 或 AccountStatusReceipt 均不能解除反馈义务。
+- 边界属于 `B_origin(R)` 当且仅当认证持久事实证明 R 在 `t_start` 必然仍持有触发执行前依法不可提前清空的受管数据。例如已确认持久接收且保留下界仍有效的活跃托管或固定租期。账号原归属站 H 固定承载 PCR 创世和本地账号状态副本，`B_origin(H)` 恒非空。仅有历史交付且允许 GC 的站、仅有成员、联系或路由关联的站仍在集合中，下界为空。
+
+1. O 自身应收集合为非空本地清单。所有 R 初始均为 `manifest_pending`，空下界也必须等待独立反馈。
+2. 仅接纳 R 本人签发、匹配触发与主体且清单覆盖该下界的回执。首张合法回执锁定 R 的完整应收集合 B_expected(R)，转为 manifest_verified。合法空证明是该站唯一胜出证明，`B_expected(R) = ∅`，不创建边界槽，迟到同样清除该站 timed_out。按 ID 经授权取回的原件须通过同样核验。
 3. 对 O 和全部 R，逐站逐应收边界取胜出回执。任一清单未就绪或边界缺证时，截止前 propagation_state 为 waiting；达到截止仍缺项则缺项标 timed_out，整体为 incomplete。迟到合法反馈清除对应超时。全部清单已确认且每个应收边界都有当前终态时才为 converged，单站部分送达不足以收齐。
-4. 反馈收齐允许 blocked_by_legal_hold 或 partially_completed。只有已收齐且全部胜出结果为 completed 才可报告全部删除完成。分项披露留置及其引用、部分完成与缺证，禁止改写审计原件。
+4. 反馈收齐允许 blocked_by_legal_hold 或 partially_completed。只有已收齐、O 自身清单非空且所有实际边界的胜出结果均为 completed 才可报告全部删除完成。零义务证明仅确认清单。分项披露留置及其引用、部分完成与缺证，禁止改写审计原件。
 
 **回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 

@@ -3683,7 +3683,16 @@
       "$ref": "./encrypted-envelope.schema.json"
     },
     "erasure_receipt_payload": {
-      "$ref": "./erasure-receipt.schema.json"
+      "$ref": "./erasure-receipt.schema.json",
+      "required": [
+        "scope"
+      ],
+      "properties": {
+        "applicable_storage_boundaries": {
+          "minItems": 1
+        }
+      },
+      "description": "Realm audit accepts only signed single-boundary execution results."
     },
     "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"

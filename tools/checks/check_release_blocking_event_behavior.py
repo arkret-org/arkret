@@ -68,9 +68,11 @@ def erasure_receipt(pre, payload, checks):
     observed = dict(current_writes=0)
     if checks['stream_ref'] != dict(kind='realm', realm_id=pre['realm_id']):
         return rejected('stream_binding', **observed)
-    if (payload['issuer_id'] != pre['issuer_id'] or payload['trigger'] != pre['trigger']
+    if (not payload.get('scope') or 'erased_classes' not in payload
+            or payload['outcome'] == 'no_applicable_boundaries'
+            or payload['issuer_id'] != pre['issuer_id'] or payload['trigger'] != pre['trigger']
             or payload['scope']['storage_boundary'] != pre['storage_boundary']
-            or payload['scope']['realm_id'] != pre['realm_id']):
+            or payload['scope'].get('realm_id') != pre['realm_id']):
         return rejected('receipt_binding', **observed)
     boundaries = payload["applicable_storage_boundaries"]
     if (boundaries != sorted(set(boundaries)) or pre["storage_boundary"] not in boundaries

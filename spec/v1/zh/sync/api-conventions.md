@@ -158,7 +158,7 @@ MUST 使用由接收方确定的 exact `operation`。要求 RFC 9421 签名时�
   `cross_service_effects` 描述同一 operation **越过本地事务边界后可能已经提交的外部持久副作用**。
   两者正交：`kind:"none"` 的 operation 同样可以有外部 durable effect
   （例：`ak.peer.account_status.command.submit.v1` 不 author Event，但 `erasure_pending` 分支要求
-  接收端先落 durable 物理擦除意图才能 ack）。因此 MUST NOT 把这对成员绑死在 `event_log` 上。
+  接收端先持久化各适用边界的物理擦除意图或零义务围栏及原签证明才能 ack）。因此 MUST NOT 把这对成员绑死在 `event_log` 上。
 
 本字段不描述、也不声称闭合服务内部的数据库表、事务拆分、outbox/queue 结构、single-use claim
 ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retry、幂等、ACK barrier、失败恢复或

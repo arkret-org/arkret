@@ -101,7 +101,7 @@ class TerminalReceipt:
     number: int
     trigger: str
     subject: str = "item"
-    boundary: str = "blob_store"
+    boundary: str | None = "blob_store"
     outcome: str = "completed"
     legal_hold_ref: str | None = None
     manifest: tuple[str, ...] = ("blob_store",)
@@ -114,11 +114,19 @@ class TerminalReceipt:
                 and self.supersedes == prior.number and self.completed_at >= prior.completed_at)
 
 
+BOUNDARIES = frozenset(read("schemas/erasure-receipt.schema.json")["$defs"]["scope"]["properties"]
+                       ["storage_boundary"]["enum"])
+EMPTY = "no_applicable_boundaries"
+
+
 class ErasureStation:
     """Separate evidence, authorized local execution, and one-hop delivery."""
 
-    def __init__(self, name, trigger):
+    def __init__(self, name, trigger, home=None):
         self.name = name
+        self.home = home if trigger == "account_status_record" else None
+        self.fences = set()
+        self.empty_proofs = {}
         self.trigger = trigger
         self.origin = None
         self.evidence = Receipts()
@@ -138,6 +146,11 @@ class ErasureStation:
     def consistent(self, receipt):
         group = receipt.issuer, receipt.trigger, receipt.subject
         known = self.manifests.get(group)
+        if not receipt.manifest:
+            return (known is None and receipt.issuer not in (self.origin, self.home)
+                    and not self.lower_bounds.get(receipt.issuer)
+                    and receipt.outcome == EMPTY and receipt.boundary is None
+                    and (receipt.issuer, receipt.number) not in self.reserved)
         if (receipt.manifest != tuple(sorted(set(receipt.manifest))) or receipt.boundary not in receipt.manifest
                 or known is not None and known != receipt.manifest or receipt.number == receipt.supersedes):
             return False
@@ -161,6 +174,9 @@ class ErasureStation:
         group = receipt.issuer, receipt.trigger, receipt.subject
         slot = group + (receipt.boundary,)
         self.manifests[group] = receipt.manifest
+        if not receipt.manifest:
+            self.empty_proofs[group] = receipt
+            return
         if receipt.supersedes is not None:
             self.reserved[receipt.issuer, receipt.supersedes] = slot
         if slot not in self.winners or receipt.follows(self.winners[slot]):
@@ -174,6 +190,8 @@ class ErasureStation:
             if group not in self.manifests:
                 missing.add((issuer, "manifest_pending"))
                 continue
+            if group in self.empty_proofs:
+                results.append(self.empty_proofs[group])
             for boundary in self.manifests[group]:
                 current = self.winners.get(group + (boundary,))
                 if current is None:
@@ -184,22 +202,43 @@ class ErasureStation:
             state = "incomplete" if now >= self.start + window else "waiting"
         else:
             state = "converged"
-        deleted = not missing and all(r.outcome == "completed" for r in results)
+        deleted = (not missing and bool(self.manifests[self.name, self.trigger, "item"])
+                   and all(r.outcome == "completed" for r in results if r.manifest))
         return state, "completed" if deleted else "erasure_pending", results, missing
 
-    def authorize(self, facts, hold=None, released=False, manifest=("blob_store",)):
-        if not manifest or tuple(sorted(set(manifest))) != manifest:
-            raise ValueError("invalid manifest")
-        if self.manifests.get((self.name, self.trigger, "item"), manifest) != manifest:
-            raise ValueError("changed manifest")
-        for boundary in manifest:
-            self.execute(facts, boundary, manifest, hold if boundary == "blob_store" else None, released)
+    def materialize(self, trigger, subject):
+        return (self.name, trigger, subject) not in self.fences
 
-    def execute(self, facts, boundary, manifest, hold, released):
+    def authorize(self, facts, hold=None, released=False, manifest=("blob_store",), now=0,
+                  held_boundary="blob_store"):
         required = {"account_status_record": {"authority_signature", "sequence", "erasure_pending"},
                     "event": {"governance", "producer_proof", "admission", "StreamCommit", "redact"}}
         if not (required[self.trigger] | {"retention", "subject_match"}) <= facts:
             return
+        group = self.name, self.trigger, "item"
+        if group in self.empty_proofs:
+            return
+        if not BOUNDARIES.issuperset(manifest) or tuple(sorted(set(manifest))) != manifest:
+            raise ValueError("invalid manifest")
+        held = {held_boundary: hold} if hold else {}
+        applicable = tuple(sorted(b for b in BOUNDARIES if b in manifest or b in held))
+        if self.manifests.get(group, applicable) != applicable:
+            raise ValueError("changed manifest")
+        if not applicable and self.name in (self.origin, self.home):
+            raise ValueError("mandatory custody")
+        self.fences.add(group)
+        if not applicable:
+            proof = TerminalReceipt(self.name, 1, self.trigger, boundary=None,
+                                    outcome=EMPTY, manifest=(), completed_at=now)
+            self.pending.discard(group[1:])
+            self.record(proof)
+            self.evidence.ledger[self.name, proof.number] = proof
+            self.enqueue(proof)
+            return
+        for boundary in applicable:
+            self.execute(boundary, applicable, held.get(boundary), released)
+
+    def execute(self, boundary, manifest, hold, released):
         key = self.name, self.trigger, "item", boundary
         prior = self.tasks.get(key)
         if prior and not (prior.legal_hold_ref and released and not hold):
@@ -227,9 +266,19 @@ class ErasureStation:
         if self.origin and self.origin != self.name:
             self.feedback.setdefault((result.number, self.origin), result)
 
-    def commit_wave(self, peers, now):
+    def commit_wave(self, peers, now, *, never=(), affected=(), custody=(), home_boundaries=()):
         assert self.name == self.origin and self.tasks and self.name not in peers
         if self.start is None:
+            peers = (set(peers) - set(never)) | set(affected)
+            if self.home and self.home != self.name:
+                peers.add(self.home)
+            self.lower_bounds = {peer: set() for peer in peers}
+            if self.home in peers:
+                assert home_boundaries
+                self.lower_bounds[self.home].update(home_boundaries)
+            for peer, boundary, confirmed, mandatory_until in custody:
+                if confirmed and mandatory_until > now:
+                    self.lower_bounds[peer].add(boundary)
             self.start, self.transport, self.tracking = now, set(peers), dict.fromkeys(peers, "waiting")
             self.main = next(iter(self.tasks.values()))
 
@@ -240,6 +289,9 @@ class ErasureStation:
             self.transport.discard(peer)
 
     def receive(self, receipt, key, condition="valid"):
+        if (condition == "valid" and self.start is not None and receipt.issuer != self.name
+                and (receipt.issuer not in self.tracking or (receipt.trigger, receipt.subject) != (self.trigger, "item"))):
+            condition = "foreign"
         if (condition == "valid" and (receipt.issuer, RECEIPT, key) not in self.evidence.slots
                 and (receipt.issuer, receipt.number) not in self.evidence.ledger and not self.consistent(receipt)):
             condition = "proof"
@@ -247,12 +299,14 @@ class ErasureStation:
         if not isinstance(response, bytes) or json.loads(response)["status"] != "accepted":
             return response
         self.record(receipt)
-        if not self.tasks and len(self.pending) < 16:
+        if not self.fences and len(self.pending) < 16:
             self.pending.add((receipt.trigger, receipt.subject))
         if (self.name == self.origin and receipt.issuer in self.tracking
                 and (receipt.trigger, receipt.subject) == (self.trigger, "item")):
             group = receipt.issuer, receipt.trigger, receipt.subject
-            if all(group + (b,) in self.winners for b in receipt.manifest):
+            if not receipt.manifest:
+                self.tracking[receipt.issuer] = "manifest_verified"
+            elif all(group + (b,) in self.winners for b in receipt.manifest):
                 self.tracking[receipt.issuer] = (self.winners[group + (receipt.boundary,)].outcome
                                                 if len(receipt.manifest) == 1 else "converged")
         return response
@@ -321,6 +375,147 @@ class DispatchContracts(unittest.TestCase):
                         self.common.validate(payload)
                         if result != "approval_required":
                             self.assertFalse(self.common.is_valid(dict(payload, action="ak.space.update")))
+
+    def test_fenced_empty_peer_feedback(self):
+        fixture = EDGE["erasure_propagation"]
+        vectors = fixture["empty_manifest"]
+        start, window = fixture["t_start"], fixture["erasure_propagation_window_ms"]
+        deadline = start + window
+        self.assertEqual(len(BOUNDARIES), 9)
+        for case in vectors["cases"]:
+            with self.subTest(case=case):
+                history, feedback = case["history"], case["feedback"]
+                if history == "departed_after_gc":
+                    trigger = "event"
+                    facts = {"governance", "producer_proof", "admission", "StreamCommit", "redact"}
+                else:
+                    trigger = "account_status_record"
+                    facts = {"authority_signature", "sequence", "erasure_pending"}
+                facts.update({"retention", "subject_match"})
+                origin, peer = ErasureStation("O", trigger), ErasureStation("R", trigger)
+                origin.verify_origin("O")
+                origin.authorize(facts)
+                never = ({"independent_account"} if trigger == "account_status_record" else
+                         {"knock_only", "invite_only", "since_join_above_target_with_no_delivery"})
+                self.assertTrue(never.issubset(vectors["excluded"]))
+                active = history == "active_custody"
+                custody = [("R", "blob_store", active or history == "departed_after_gc", start + int(active))]
+                origin.commit_wave(never | {"R"}, start, never=never, affected={"R"}, custody=custody)
+                origin.commit_wave({"unrelated"}, deadline)
+                self.assertEqual(origin.transport, {"R"})
+                self.assertEqual(origin.lower_bounds["R"], {"blob_store"} if active else set())
+                origin.acknowledge("R", peer.receive(origin.main, "notify"))
+                self.assertFalse(origin.transport)
+                for missing in facts:
+                    peer.authorize(facts - {missing}, manifest=())
+                self.assertFalse(peer.fences or peer.empty_proofs or peer.feedback or peer.tasks)
+                self.assertEqual(origin.aggregate(deadline - 1, window)[:2], ("waiting", "erasure_pending"))
+                self.assertEqual(origin.aggregate(start, window)[3], {("R", "manifest_pending")})
+                if feedback in {"late", "ack_only"}:
+                    self.assertEqual(origin.expire(deadline, window), "incomplete")
+                    self.assertEqual(origin.tracking["R"], "timed_out")
+                    self.assertEqual(origin.aggregate(deadline, window)[:2], ("incomplete", "erasure_pending"))
+                    if feedback == "ack_only":
+                        self.assertEqual(case["expected"], "erasure_pending")
+                        continue
+                group = "R", trigger, "item"
+                if active:
+                    peer.authorize(facts)
+                    forged = TerminalReceipt("R", 2, trigger, boundary=None, manifest=(), outcome=EMPTY)
+                    self.check_rejected_feedback(origin, forged, case["expected"])
+                    self.assertEqual(json.loads(origin.receive(peer.tasks[group + ("blob_store",)], "valid"))
+                                     ["status"], "accepted")
+                    continue
+                peer.authorize(facts, manifest=(), now=start)
+                proof = peer.empty_proofs[group]
+                self.assertEqual((proof.completed_at, proof.manifest, proof.boundary, proof.outcome),
+                                 (start, (), None, EMPTY))
+                self.assertFalse(peer.feedback or peer.pending)
+                peer = deepcopy(peer)
+                for _ in range(2):
+                    peer.verify_origin("O")
+                    peer.authorize(facts, manifest=(), now=deadline)
+                self.assertFalse(peer.materialize(trigger, "item"))
+                self.assertTrue(peer.materialize(trigger, "other"))
+                self.assertEqual(peer.feedback, {(proof.number, "O"): proof})
+                self.assertEqual(peer.evidence.ledger, {("O", 1): origin.main, ("R", 1): proof})
+                self.assertFalse(peer.tasks or peer.deletions or peer.winners.get(group + (None,)))
+                if feedback == "conflicting":
+                    real = TerminalReceipt("R", 2, trigger, boundary="search_index", manifest=("search_index",))
+                    other = deepcopy(origin)
+                    other.receive(real, "first")
+                    self.check_rejected_feedback(other, proof, case["expected"])
+                wire = origin.receive(proof, "empty")
+                self.assertEqual(json.loads(wire)["status"], "accepted")
+                self.assertEqual(origin.receive(proof, "empty"), wire)
+                self.assertEqual(json.loads(origin.receive(proof, "retry"))["status"], "duplicate")
+                self.assertEqual(origin.receive(replace(proof, completed_at=start + 1), "collision"),
+                                 "duplicate_conflict")
+                self.assertEqual(origin.tracking["R"], "manifest_verified")
+                self.assertEqual(origin.manifests[group], ())
+                self.assertEqual(len(origin.winners), 1)
+                self.assertIsNone(origin.expire(deadline, window))
+                if feedback == "conflicting":
+                    self.check_rejected_feedback(origin, real, case["expected"])
+                    self.check_rejected_feedback(origin, replace(proof, number=3), case["expected"])
+                else:
+                    self.assertEqual(origin.aggregate(deadline, window),
+                                     ("converged", case["expected"], [origin.main, proof], set()))
+
+    def check_rejected_feedback(self, station, invalid, reason):
+        def snapshot():
+            return deepcopy((station.evidence.ledger, station.manifests, station.empty_proofs, station.lower_bounds,
+                             station.winners, station.reserved, station.tracking, station.transport, station.tasks,
+                             station.feedback, station.pending, station.fences, station.deletions))
+
+        before = snapshot()
+        key = f"negative-{len(station.evidence.slots)}"
+        response = station.receive(invalid, key)
+        self.assertEqual(json.loads(response)["status"], "rejected")
+        self.assertEqual(json.loads(response)["reason_code"], reason)
+        self.assertEqual(station.receive(invalid, key), response)
+        self.assertEqual(station.receive(replace(invalid, number=99), key), "duplicate_conflict")
+        self.assertEqual(snapshot(), before)
+
+    def test_empty_proof_cannot_replace_mandatory_custody_or_holds(self):
+        trigger = "account_status_record"
+        facts = {"authority_signature", "sequence", "erasure_pending", "retention", "subject_match"}
+        source = ErasureStation("O", trigger, home="H")
+        source.verify_origin("O")
+        source.authorize(facts)
+        source.commit_wave({"R", "A"}, 0, home_boundaries={"account_private_store"})
+        self.assertEqual(source.lower_bounds["H"], {"account_private_store"})
+        source.expire(10, 10)
+        empty = TerminalReceipt("R", 2, trigger, boundary=None, manifest=(), outcome=EMPTY)
+        for issuer in ("O", "H"):
+            self.check_rejected_feedback(source, replace(empty, issuer=issuer), "erasure_receipt_proof_invalid")
+            local = ErasureStation(issuer, trigger, home="H")
+            local.verify_origin("O")
+            with self.assertRaises(ValueError):
+                local.authorize(facts, manifest=())
+        for foreign in (replace(empty, issuer="P"), replace(empty, subject="other"), replace(empty, trigger="event")):
+            self.check_rejected_feedback(source, foreign, "erasure_receipt_authority_invalid")
+        self.assertEqual(source.evidence.lookups, 2)
+        source.receive(empty, "late")
+        source.receive(replace(empty, issuer="A"), "late")
+        self.assertEqual(source.aggregate(10, 10)[:2], ("incomplete", "erasure_pending"))
+        home = ErasureStation("H", trigger, home="H")
+        home.verify_origin("O")
+        home.authorize(facts, hold="retained", manifest=(), held_boundary="account_private_store")
+        blocked = home.feedback[1, "O"]
+        self.assertEqual((blocked.manifest, blocked.outcome), (("account_private_store",), "blocked_by_legal_hold"))
+        source.receive(blocked, "held")
+        self.assertEqual(source.aggregate(10, 10)[:2], ("converged", "erasure_pending"))
+        home.authorize(facts, released=True, manifest=("account_private_store",))
+        source.receive(home.feedback[2, "O"], "release")
+        state, status, results, missing = source.aggregate(10, 10)
+        self.assertEqual((state, status, missing), ("converged", "completed", set()))
+        self.assertEqual([r.issuer for r in results], ["A", "H", "O", "R"])
+        for boundary in BOUNDARIES:
+            peer = ErasureStation("R", trigger)
+            peer.authorize(facts, manifest=(boundary,))
+            self.assertTrue(peer.tasks)
+            self.assertFalse(peer.empty_proofs)
 
     def test_manifest_and_hold_ordering(self):
         fixture = EDGE["erasure_propagation"]

@@ -3329,7 +3329,7 @@
     {
       "operation": "ak.peer.account_status.command.submit.v1",
       "http": "POST /_arkret/peer/account-status",
-      "notes": "Replicates one exact Account Authority-signed AccountStatusRecord. The receiver verifies transport authentication, record identity/proof, exact account/principal/binding tuple, sequence continuity and previous_account_status_record_id, then atomically advances its monotonic replica and emits a signed receipt. A gap returns dependency_missing with zero writes; stale, duplicate and fork are distinguished without rebuilding or re-signing the record. For status=erasure_pending, accepted or duplicate is returned only after a durable physical-erasure intent keyed by receiver service, account, triggering record and storage boundary exists. Same Idempotency-Key plus different canonical body is duplicate_conflict.",
+      "notes": "Replicates one exact Account Authority-signed AccountStatusRecord. The receiver verifies transport authentication, record identity/proof, exact account/principal/binding tuple, sequence continuity and previous_account_status_record_id, then atomically advances its monotonic replica and emits a signed receipt. A gap returns dependency_missing with zero writes; stale, duplicate and fork are distinguished without rebuilding or re-signing the record. For status=erasure_pending, accepted or duplicate is returned only after the receiver durably records execution intents keyed by service, account, triggering record and applicable boundary or seals its sole no_applicable_boundaries proof under the durable fence. Same Idempotency-Key plus different canonical body is duplicate_conflict.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -3340,9 +3340,9 @@
         "kind": "none",
         "rationale": "replicates_an_existing_account_authority_issuer_record_without_authoring_an_event",
         "cross_service_effects": [
-          "erasure_pending_requires_durable_physical_erasure_intent_before_ack"
+          "erasure_pending_requires_durable_boundary_intents_or_fenced_empty_proof_before_ack"
         ],
-        "irreversibility_note": "The signed record is the only erasure command. Acceptance is forbidden until the receiver has a durable execution intent; physical completion is established only by a verified ErasureReceiptPackage."
+        "irreversibility_note": "The signed record is the only account erasure command. Before acknowledgement persist every applicable execution intent or the fenced empty proof. Acknowledgement alone never proves completion."
       },
       "http_binding": {
         "security": [
@@ -4107,7 +4107,7 @@
     {
       "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "http": "POST /_arkret/peer/erasure-receipts",
-      "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer boundaries.",
+      "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject. At atomic start freeze all affected peers, including historical ones, separately from boundaries provably still held under mandatory retention. Only an affected non-origin, non-home peer with an empty lower bound may attest no_applicable_boundaries after fenced verification of all nine boundaries including holds. Omit scope, erased_classes, supersedes_receipt_id, legal_hold_ref and verification_linkage. No Realm audit event. Reject unrelated issuers as erasure_receipt_authority_invalid. Reject lower-bound violations, inconsistent manifests, competing outcomes or any second distinct receipt alongside an empty proof as erasure_receipt_proof_invalid. Neither rejection changes accepted evidence or tracking. Only a legal hold release may supersede a blocked receipt by supersedes_receipt_id. The successor wins in either order. A verified empty proof clears even late manifest timeouts without creating a boundary slot. Convergence requires all manifests and every actual boundary winner.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -4130,7 +4130,7 @@
           }
         ],
         "summary": "Submit a signed hard-erasure receipt package.",
-        "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer boundaries.",
+        "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject. At atomic start freeze all affected peers, including historical ones, separately from boundaries provably still held under mandatory retention. Only an affected non-origin, non-home peer with an empty lower bound may attest no_applicable_boundaries after fenced verification of all nine boundaries including holds. Omit scope, erased_classes, supersedes_receipt_id, legal_hold_ref and verification_linkage. No Realm audit event. Reject unrelated issuers as erasure_receipt_authority_invalid. Reject lower-bound violations, inconsistent manifests, competing outcomes or any second distinct receipt alongside an empty proof as erasure_receipt_proof_invalid. Neither rejection changes accepted evidence or tracking. Only a legal hold release may supersede a blocked receipt by supersedes_receipt_id. The successor wins in either order. A verified empty proof clears even late manifest timeouts without creating a boundary slot. Convergence requires all manifests and every actual boundary winner.",
         "parameters": [
           {
             "in": "header",
@@ -4187,7 +4187,7 @@
     {
       "operation": "ak.peer.erasure_receipt.resource.get.v1",
       "http": "GET /_arkret/peer/erasure-receipts/{receipt_id}",
-      "notes": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Audit grants must cover both subject and the exact storage boundary.",
+      "notes": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this subject. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Execution requires audit authority over subject and exact storage boundary. A no_applicable_boundaries proof requires subject-wide erasure audit authority. A single boundary grant yields 404 not_found.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/erasure-receipt.schema.json",
@@ -4222,7 +4222,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Exact receipt and retained-stub package.",
+            "description": "Exact signed erasure receipt including any inline evidence.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -4240,7 +4240,7 @@
             }
           }
         },
-        "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Audit grants must cover both subject and the exact storage boundary."
+        "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this subject. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Execution requires audit authority over subject and exact storage boundary. A no_applicable_boundaries proof requires subject-wide erasure audit authority. A single boundary grant yields 404 not_found."
       },
       "auth_requirements": {
         "service_signature": {
@@ -12330,7 +12330,7 @@
     {
       "operation": "ak.gate.account.erasure_request.resource.get.v1",
       "http": "GET /_arkret/gate/account/erasure-requests/{request_id}",
-      "notes": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary. Completion requires verified manifests and completed outcomes for every expected boundary including the authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.",
+      "notes": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Include each current signed boundary winner and each verified empty peer's sole no_applicable_boundaries original in UTF-8 ascending (issuer_id, scope.storage_boundary ?? \"\") order. The hold-release successor wins even when delivered first or tied in time. After erasure_pending, completion requires verified manifests from the authority, home Station and every affected peer, nonempty authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes remain erasure_pending.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body",
@@ -12356,7 +12356,7 @@
           }
         ],
         "summary": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
-        "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary. Completion requires verified manifests and completed outcomes for every expected boundary including the authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.",
+        "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Include each current signed boundary winner and each verified empty peer's sole no_applicable_boundaries original in UTF-8 ascending (issuer_id, scope.storage_boundary ?? \"\") order. The hold-release successor wins even when delivered first or tied in time. After erasure_pending, completion requires verified manifests from the authority, home Station and every affected peer, nonempty authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes remain erasure_pending.",
         "responses": {
           "200": {
             "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
@@ -12899,11 +12899,11 @@
         "ak.peer.erasure_receipt.resource.get.v1"
       ],
       "execution_coupling": "durable_outbox_async",
-      "request_receipt_binding": "Issuer-signed AccountStatusRecord (status_sequence, binding_revision, erasure_pending transition) binds the Account Station physical erasure execution intent and signed ErasureReceiptPackage.",
-      "durable_owner": "Account Authority issuer ledger owns the monotonic AccountStatusRecord chain; Account Station owns its durable physical erasure execution intent and signed ErasureReceiptPackage.",
+      "request_receipt_binding": "The signed erasure_pending AccountStatusRecord binds the home Station execution intents and all affected peers’ signed manifests to the exact account and triggering record.",
+      "durable_owner": "Account Authority owns the monotonic status chain and propagation ledger. Each participant owns its durable fence, applicable tasks and signed originals.",
       "fence_transition": "erasure_application_frozen -> erasure_pending_record_signed -> station_erasure_intent_acked -> erasure_receipt_verified",
-      "crash_recovery_owner": "Account Authority durable status-publication outbox retries ak.peer.account_status.command.submit.v1 with the same Idempotency-Key and polls ak.peer.erasure_receipt.resource.get.v1 until receipt verification.",
-      "terminal_success_boundary": "Entry operation returns once the single erasure application is durably frozen in Account Authority; asynchronous convergence completes only after Account Station durably records erasure intent and serves a verified ErasureReceiptPackage.",
+      "crash_recovery_owner": "Account Authority durable status-publication outbox retries ak.peer.account_status.command.submit.v1 with the same Idempotency-Key and verifies single-hop signed feedback. Retrieve known originals via ak.peer.erasure_receipt.resource.get.v1 by issuer and receipt ID.",
+      "terminal_success_boundary": "Entry operation returns once the single erasure application is durably frozen in Account Authority; asynchronous convergence requires verified manifests for the authority, home Station and all affected peers and winners for every actual boundary. Only completed execution winners establish physical completion.",
       "error_translations": [
         {
           "sub_operation": "ak.peer.account_status.command.submit.v1",

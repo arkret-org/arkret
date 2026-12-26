@@ -59,7 +59,7 @@ Realm 的 `history_access`、Sidecar 私有参与者门及 MLS key availability 
 retention、live references 与 legal hold 共同判断访问／GC。Blob 的 `realm_id` 不代替引用它的
 私有 Sidecar 内容读取资格；Space reparent、Strand move 或 source-context attach 不构成删除授权或 hold 解除。
 
-按签发者、触发与主体一次冻结 `applicable_storage_boundaries`。逐边界保留独立任务与审计权。仅合法解除保留后补删一次，以 `supersedes_receipt_id` 指向阻断原件。即使同毫秒或倒序到达也取后继。所有站全部边界反馈收齐仍须逐项区分保留、部分完成及已完成。外站回执只能存证，不能创设本地删除决定或解除保留。执行去重与单跳反馈遵循[跨站擦除](../models/realm-and-space.md)。已生效且覆盖该对象的 legal hold 阻止物理删除；普通视图仍可 redaction / withheld。Blob bearer
+按签发者、触发与主体一次冻结 `applicable_storage_boundaries`。独立核权后须在持久准入围栏下逐一检查九类边界。任何受 legal hold 保护的留存均须列入非空清单并签发 `blocked_by_legal_hold`，逐边界保留独立任务与审计权。仅全部为空且无保留的合格对端可签发唯一 `no_applicable_boundaries` 原件，省略五个执行字段，不进入 Realm 审计流。局部边界授权不足以调阅主体级空证明。仅合法解除保留后补删一次，以 `supersedes_receipt_id` 指向阻断原件。即使同毫秒或倒序到达也取后继。所有站全部边界反馈收齐仍须逐项区分保留、部分完成及已完成。外站回执只能存证，不能创设本地删除决定或解除保留。执行去重与单跳反馈遵循[跨站擦除](../models/realm-and-space.md)。已生效且覆盖该对象的 legal hold 阻止物理删除；普通视图仍可 redaction / withheld。Blob bearer
 presign 的 hold 检查、强一致回查及拒绝继续按 Blob 专章；不能把“保留”解释为持 bearer URL 可读。
 缩略图、preview、转码、搜索文本、embedding 与通知摘要仍须随真实源的撤回／擦除重新裁剪、删除或最小化；
 已有 hold 覆盖的保留材料不得因该普通披露失效被物理删除，也不得反向恢复普通访问。

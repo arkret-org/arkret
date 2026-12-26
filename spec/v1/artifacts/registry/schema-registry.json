@@ -617,13 +617,13 @@
       "schema": "ak.schema.erasure_receipt.v1",
       "file": "schemas/erasure-receipt.schema.json",
       "status": "active",
-      "description": "Signed hard-erasure receipt payload for ak.audit.erasure_receipt"
+      "description": "Signed erasure execution result or empty manifest proof. Only execution results enter ak.audit.erasure_receipt."
     },
     {
       "schema": "ak.schema.erasure_receipt_operations.v1",
       "file": "schemas/erasure-receipt-operations.schema.json",
       "status": "active",
-      "description": "Closed service-to-service submission, signed acceptance and retrieval carriers for erasure receipts"
+      "description": "Closed transport-authenticated submission acknowledgement for erasure receipts"
     },
     {
       "schema": "ak.schema.event.v1",

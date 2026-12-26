@@ -1216,7 +1216,7 @@
       "applies_to": [
         "response_body"
       ],
-      "description": "The erasure receipt issuer, signing verification method, service transport identity or accepted-at authority chain does not establish authority for the claimed erasure scope. The receiver MUST reject before deletion or durable acknowledgement.",
+      "description": "Transport source, signer authorization or issuer participation for the exact trigger, subject and any claimed boundary is invalid. Freeze rejection before accepted receipt lookup.",
       "status": "active"
     },
     {
@@ -1224,7 +1224,7 @@
       "applies_to": [
         "response_body"
       ],
-      "description": "One or more required erasure receipt proofs fail canonical transcript, signature, threshold or validity-window verification. The receiver MUST reject before deletion or durable acknowledgement.",
+      "description": "Receipt signature, trigger binding, inline evidence, mandatory custody lower bound, signed manifest or winner history is invalid, including competing empty proofs. Freeze rejection without accepting evidence or advancing propagation.",
       "status": "active"
     },
     {

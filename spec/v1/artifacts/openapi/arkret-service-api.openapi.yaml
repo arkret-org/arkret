@@ -3344,9 +3344,12 @@ paths:
       summary: Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md
         section 8.1.
       description: Read the original erasure application and its signed receipts with its holder-bound token. See
-        zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary.
-        Completion requires verified manifests and completed outcomes for every expected boundary including the
-        authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.
+        zh/identity/account-lifecycle.md section 8.1. Include each current signed boundary winner and each verified
+        empty peer's sole no_applicable_boundaries original in UTF-8 ascending (issuer_id, scope.storage_boundary
+        ?? "") order. The hold-release successor wins even when delivered first or tied in time. After erasure_pending,
+        completion requires verified manifests from the authority, home Station and every affected peer, nonempty
+        authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes
+        remain erasure_pending.
       responses:
         '200':
           description: Read the original erasure application and its signed receipts with its holder-bound token.
@@ -6632,10 +6635,16 @@ paths:
         verified local deletion authority can start execution. A non-origin station sends its terminal receipt once
         to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic
         outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer,
-        trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes
-        as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by
-        supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer
-        boundaries.
+        trigger and subject. At atomic start freeze all affected peers, including historical ones, separately from
+        boundaries provably still held under mandatory retention. Only an affected non-origin, non-home peer with
+        an empty lower bound may attest no_applicable_boundaries after fenced verification of all nine boundaries
+        including holds. Omit scope, erased_classes, supersedes_receipt_id, legal_hold_ref and verification_linkage.
+        No Realm audit event. Reject unrelated issuers as erasure_receipt_authority_invalid. Reject lower-bound
+        violations, inconsistent manifests, competing outcomes or any second distinct receipt alongside an empty
+        proof as erasure_receipt_proof_invalid. Neither rejection changes accepted evidence or tracking. Only a
+        legal hold release may supersede a blocked receipt by supersedes_receipt_id. The successor wins in either
+        order. A verified empty proof clears even late manifest timeouts without creating a boundary slot. Convergence
+        requires all manifests and every actual boundary winner.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6754,7 +6763,7 @@ paths:
           $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
       responses:
         '200':
-          description: Exact receipt and retained-stub package.
+          description: Exact signed erasure receipt including any inline evidence.
           content:
             application/json:
               schema:
@@ -6813,10 +6822,11 @@ paths:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
       description: Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the
-        accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin,
-        or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable
-        as not_found. Check each original independently, including superseded records. Audit grants must cover both
-        subject and the exact storage boundary.
+        accepted (issuer_id, receipt_id) pair only for its issuer, receiver, verified trigger origin, or a currently
+        authorized auditor of this subject. Unknown and unauthorized pairs are indistinguishable as not_found. Check
+        each original independently, including superseded records. Execution requires audit authority over subject
+        and exact storage boundary. A no_applicable_boundaries proof requires subject-wide erasure audit authority.
+        A single boundary grant yields 404 not_found.
   /_arkret/peer/events:
     post:
       operationId: ak.peer.events.command.submit.v1

@@ -3652,6 +3652,76 @@
           "completed"
         ]
       ]
+    },
+    "empty_manifest": {
+      "receipt": {
+        "schema": "ak.schema.erasure_receipt.v1",
+        "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b8",
+        "trigger": {
+          "kind": "event",
+          "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+        },
+        "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "subject": {
+          "kind": "event",
+          "subject_ref": "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+        },
+        "applicable_storage_boundaries": [],
+        "outcome": "no_applicable_boundaries",
+        "completed_at": "2026-04-26T00:05:00.000Z",
+        "proofs": [
+          {
+            "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+            "signature": "X6NC9Ppu814Pp-nDsDSbvcdx9OlWd_cNOYw_gqjuAI1HjkmTeFjoyiZf9LzLWr1SuPUz5GKLhQSUfrKat8PzAw"
+          }
+        ]
+      },
+      "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "excluded": [
+        "independent_account",
+        "knock_only",
+        "invite_only",
+        "since_join_above_target_with_no_delivery"
+      ],
+      "forbidden": [
+        "scope",
+        "erased_classes",
+        "supersedes_receipt_id",
+        "legal_hold_ref",
+        "verification_linkage"
+      ],
+      "cases": [
+        {
+          "history": "departed_after_gc",
+          "feedback": "empty",
+          "expected": "completed"
+        },
+        {
+          "history": "route_only",
+          "feedback": "empty",
+          "expected": "completed"
+        },
+        {
+          "history": "active_custody",
+          "feedback": "empty",
+          "expected": "erasure_receipt_proof_invalid"
+        },
+        {
+          "history": "route_only",
+          "feedback": "conflicting",
+          "expected": "erasure_receipt_proof_invalid"
+        },
+        {
+          "history": "departed_after_gc",
+          "feedback": "late",
+          "expected": "completed"
+        },
+        {
+          "history": "route_only",
+          "feedback": "ack_only",
+          "expected": "erasure_pending"
+        }
+      ]
     }
   },
   "genesis_endpoint_delivery": [
