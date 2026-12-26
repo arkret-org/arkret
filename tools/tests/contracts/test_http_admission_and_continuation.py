@@ -627,6 +627,248 @@ class ProblemDispatch(unittest.TestCase):
                 if result == "recovery_policy_mismatch":
                     self.assertEqual(ledger.create(same_request=False, nonce="fresh"), "pending")
 
+    def test_backup_list_query_filter_and_cursor_binding(self):
+        from copy import deepcopy
+        from tools.artifact_lint.safety import verify_query_parameter_projection
+
+        verify_query_parameter_projection(self.catalog, self.docs, self.api)
+        query_validator = validator("schemas/keys-operations.schema.json#/$defs/keys_backups_list_query")
+        fixture = EDGE["backup_list_query_dispatch"]
+        op_id = fixture["operation"]
+        op_row = OPS[op_id]
+        param_by_name = {p["name"]: p for p in op_row["http_binding"]["parameters"] if p["in"] == "query"}
+        self.assertEqual(
+            param_by_name["backup_kind"]["schema"],
+            {"openapi_reference": "../schemas/keys-operations.schema.json#/$defs/backup_kind"},
+        )
+        self.assertEqual(
+            self.docs["keys-operations.schema.json"]["$defs"]["backup_kind"]["enum"],
+            fixture["allowed_backup_kinds"],
+        )
+
+        # Negative lint mutations: narrowing enum or dropping a branch parameter must fail closed.
+        narrowed_catalog = deepcopy(self.catalog)
+        target_op = next(o for o in narrowed_catalog["operations"] if o["operation"] == op_id)
+        next(p for p in target_op["http_binding"]["parameters"] if p["name"] == "backup_kind")["schema"] = {
+            "type": "string",
+            "enum": ["secret_storage"],
+        }
+        with self.assertRaisesRegex(ValueError, "backup_kind enum"):
+            verify_query_parameter_projection(narrowed_catalog, self.docs, self.api)
+
+        missing_param_catalog = deepcopy(self.catalog)
+        target_op2 = next(o for o in missing_param_catalog["operations"] if o["operation"] == op_id)
+        target_op2["http_binding"]["parameters"] = [
+            p for p in target_op2["http_binding"]["parameters"] if p["name"] != "start_event_id"
+        ]
+        with self.assertRaisesRegex(ValueError, "HTTP query parameters"):
+            verify_query_parameter_projection(missing_param_catalog, self.docs, self.api)
+
+        active_pointer = {
+            "state": "active",
+            "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000010",
+            "current_commit_id": "ak:commit:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision": "0",
+            "retained_superseded_series_ids": [],
+            "superseded_retention_revision": "0",
+        }
+        inventory = [
+            ("content_epoch_root_deposit", "ak:backup_series:0196419b-0000-7000-8000-000000000001", 0, "b1"),
+            ("content_epoch_root_deposit", "ak:backup_series:0196419b-0000-7000-8000-000000000002", 0, "b2"),
+            ("secret_storage", "ak:backup_series:0196419b-0000-7000-8000-000000000010", 0, "b3"),
+        ]
+        issued_cursors = {}
+
+        def evaluate_list(caller_role, query):
+            if not query_validator.is_valid(query):
+                return 400, "invalid_request", "query_invalid"
+            if "realm_id" in query:
+                if caller_role != "agent_runtime":
+                    return 403, "capability_denied", None
+                return 200, {"realm_id": query["realm_id"]}, None
+            if caller_role == "agent_runtime":
+                return 404, "not_found", None
+            filter_sig = (query.get("series_id"), query.get("backup_kind"))
+            offset = 0
+            if "cursor" in query:
+                bound = issued_cursors.get(query["cursor"])
+                if bound is None or bound[0] != filter_sig:
+                    return 400, "stream_resync_required", "cursor_integrity_invalid"
+                offset = bound[1]
+            rows = [
+                r for r in inventory
+                if (query.get("backup_kind") is None or r[0] == query["backup_kind"])
+                and (query.get("series_id") is None or r[1] == query["series_id"])
+            ]
+            limit = query.get("limit", 50)
+            page_rows = rows[offset:offset + limit]
+            has_more = offset + limit < len(rows)
+            next_cursor = None
+            if has_more:
+                next_cursor = f"ak:cursor:backup_page_{len(issued_cursors) + 1:04d}_" + ("A" * 26)
+                issued_cursors[next_cursor] = (filter_sig, offset + limit)
+            return 200, {
+                "kinds": [r[0] for r in page_rows],
+                "active_series_secret_storage": active_pointer,
+                "has_more": has_more,
+                "next_cursor": next_cursor,
+            }, None
+
+        for case in fixture["cases"]:
+            with self.subTest(case_id=case["case_id"]):
+                if case.get("reuse_cursor"):
+                    st1, body1, _ = evaluate_list(case["caller_role"], case["initial_query"])
+                    self.assertEqual(st1, 200)
+                    self.assertTrue(body1["has_more"])
+                    follow = dict(case["followup_query"], cursor=body1["next_cursor"])
+                    st2, err, reason = evaluate_list(case["caller_role"], follow)
+                    self.assertEqual((st2, err, reason),
+                                     (case["expected_status"], case["expected_error_code"], case["expected_reason_code"]))
+                    # Continuing with the matching filter succeeds and drains the remaining deposit row.
+                    same_follow = dict(case["initial_query"], cursor=body1["next_cursor"])
+                    st3, body3, _ = evaluate_list(case["caller_role"], same_follow)
+                    self.assertEqual((st3, body3["kinds"], body3["has_more"]),
+                                     (200, ["content_epoch_root_deposit"], False))
+                    self.assertEqual(body3["active_series_secret_storage"], active_pointer)
+                    continue
+                status, payload, reason = evaluate_list(case["caller_role"], case["query"])
+                self.assertEqual(status, case["expected_status"])
+                if status == 200:
+                    self.assertEqual(payload["kinds"], case["expected_kinds"])
+                    self.assertEqual(payload["has_more"], case["has_more"])
+                    self.assertEqual(payload["active_series_secret_storage"], active_pointer)
+                else:
+                    self.assertEqual((payload, reason), (case["expected_error_code"], case["expected_reason_code"]))
+
+    def test_self_keypackage_claim_pending_and_terminal_dispatch(self):
+        fixture = EDGE["self_keypackage_claim_pending_and_terminal_dispatch"]
+        op_id = fixture["operation"]
+        peer_op = fixture["peer_command_operation"]
+        resolve_op = fixture["peer_resolve_operation"]
+
+        self.assertIn("503", self.responses(op_id))
+        self.assertIn("temporarily_unavailable", self.responses(op_id)["503"]["description"])
+        self.assertIn("invalid_request (claim_failed)", self.responses(op_id)["400"]["description"])
+        self.assertIn("duplicate_conflict", self.responses(op_id)["409"]["description"])
+
+        relations = self.catalog.get("coordination_relations", [])
+        relay_rel = next(
+            r for r in relations
+            if r["relation"] == "ak.coordination_relation.station_federation.keypackage_claim_relay.v1"
+        )
+        self.assertEqual(relay_rel["entry_operation"], op_id)
+        self.assertEqual(relay_rel["sub_operations"], [peer_op, resolve_op])
+        translations = {
+            (t["sub_operation"], t["downstream_http_status"], t["downstream_error_code"], t.get("downstream_reason_code")): (
+                t["entry_http_status"],
+                t["entry_error_code"],
+                t.get("entry_reason_code"),
+                t["recovery_class"],
+            )
+            for t in relay_rel["error_translations"]
+        }
+        self.assertEqual(
+            translations[(peer_op, 503, "temporarily_unavailable", None)],
+            (503, "temporarily_unavailable", None, "retry_exact_backoff"),
+        )
+        self.assertEqual(
+            translations[(peer_op, 400, "invalid_request", "claim_failed")],
+            (400, "invalid_request", "claim_failed", "fail_terminal_no_retry"),
+        )
+        self.assertEqual(
+            translations[(peer_op, 409, "duplicate_conflict", None)],
+            (409, "duplicate_conflict", None, "fail_terminal_no_retry"),
+        )
+
+        def evaluate_claim(case):
+            if case.get("same_token_different_digest"):
+                return "conflict", 0, 409, "duplicate_conflict", None
+            if case["request_expired"] or not case["target_consent_verified"]:
+                return "claim_failed", 0, 400, "invalid_request", "claim_failed"
+            rep = case["destination_replica_state"]
+            if rep == "anchored_head_before_target_join_commit":
+                return "pending", 0, 503, "temporarily_unavailable", None
+            if rep == "covered_join_commit_superseded_or_departed":
+                return "claim_failed", 0, 400, "invalid_request", "claim_failed"
+            if rep in (
+                "caught_up_matching_active_join_commit",
+                "claimed_on_destination_response_lost_in_transit",
+            ):
+                return "claimed", 1, 200, None, None
+            raise AssertionError(f"unhandled replica state: {rep}")
+
+        for case in fixture["cases"]:
+            with self.subTest(case_id=case["case_id"]):
+                peer_state, allocated, self_status, err, reason = evaluate_claim(case)
+                self.assertEqual(allocated, case["expected_allocated_packages"])
+                if case.get("same_token_different_digest"):
+                    self.assertEqual((self_status, err), (case["expected_self_status"], case["expected_self_error_code"]))
+                    continue
+                self.assertEqual(peer_state, case["expected_peer_state"])
+                if "expected_self_status_before_capture" in case:
+                    self.assertEqual(case["expected_self_status_before_capture"], 503)
+                    self.assertEqual(self_status, case["expected_self_status_after_capture"])
+                else:
+                    self.assertEqual(self_status, case["expected_self_status"])
+                    self.assertEqual(err, case["expected_self_error_code"])
+                    self.assertEqual(reason, case.get("expected_self_reason_code"))
+
+    def test_directed_invite_endpoint_auth_bundle_delivery(self):
+        fixture = EDGE["directed_invite_endpoint_auth_bundle_delivery"]
+        invite_doc = self.docs["invite-delivery-request.schema.json"]
+        self.assertEqual(
+            list(invite_doc["properties"].keys()),
+            [
+                "schema",
+                "invite_event",
+                "invite_commit",
+                "producer_signer_fact",
+                "authority_locator_hints",
+                "invite_address",
+                "introduction_evidence",
+                "endpoint_auth_bundles",
+            ],
+        )
+        self.assertIn("endpoint_auth_bundles", invite_doc["required"])
+        bundles_prop = invite_doc["properties"]["endpoint_auth_bundles"]
+        self.assertEqual(bundles_prop["$ref"], "./endpoint-auth-bundle.schema.json#/$defs/dictionary")
+        self.assertEqual(bundles_prop["maxItems"], 1)
+        self_props = invite_doc["$defs"]["self_invite_dispatch_request_body"]["properties"]
+        self.assertNotIn("endpoint_auth_bundles", self_props)
+
+        def evaluate_invite_delivery(case):
+            entries = case["bundle_entries"]
+            if entries != 1:
+                return 422, "schema_violation", None, None, 0
+            if case.get("bundle_entry_canonical_bytes", 1024) > fixture["max_bundle_entry_canonical_bytes"]:
+                return 413, "payload_too_large", None, None, 0
+            if not case.get("destination_matches_invitee_station", True):
+                return 409, "duplicate_conflict", "cross_domain_replay_rejected", None, 0
+            if (
+                not case.get("bundle_ref_matches_fact", True)
+                or not case.get("bundle_digest_matches_ref", True)
+                or not case.get("user_chain_valid_at_accepted_at", True)
+                or not case.get("event_and_governance_signatures_valid", True)
+            ):
+                return 401, "signature_invalid", None, None, 0
+            if case.get("invite_expired", False):
+                return 200, None, None, "deferred", 0
+            # Post-commit inviter device rotation does not invalidate historical static verification.
+            return 200, None, None, "accepted", 1
+
+        for case in fixture["cases"]:
+            with self.subTest(case_id=case["case_id"]):
+                status, err, reason, delivery_status, writes = evaluate_invite_delivery(case)
+                self.assertEqual(status, case["expected_status"])
+                self.assertEqual(writes, case["expected_holder_writes"])
+                if "expected_error_code" in case:
+                    self.assertEqual(err, case["expected_error_code"])
+                if "expected_reason_code" in case:
+                    self.assertEqual(reason, case["expected_reason_code"])
+                if "expected_delivery_status" in case:
+                    self.assertEqual(delivery_status, case["expected_delivery_status"])
+
 
 class CreationLedger:
     def __init__(self):

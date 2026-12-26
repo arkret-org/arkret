@@ -7017,14 +7017,10 @@ paths:
         DestinationTrustDomain: []
         ContentDigest: []
       summary: Private Station invite delivery.
-      description: 'Delivers a ak.invite.create event from the inviter-side Station
-
-        to the invitee-side Station. The recipient validates
-
-        the signed invite event, explicit invite_address, introduction_evidence,
-
-        destination service DID, and subject-private invite_receive_policy
-
+      description: 'Delivers an ak.invite.create invite_event, invite_commit, producer_signer_fact, and the single
+        matching endpoint_auth_bundles entry from the inviter-side Station to the invitee-side Station. The recipient
+        statically verifies the governance commit, historical user authorization chain, signed invite_event, explicit
+        invite_address, introduction_evidence, destination service DID, and subject-private invite_receive_policy
         before notifying, quarantining, or dropping internally.
 
         '
@@ -7064,7 +7060,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), failed_precondition
-            (contact_scope_stale), duplicate_conflict, failed_precondition.
+            (contact_scope_stale), duplicate_conflict (cross_domain_replay_rejected), duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -15241,33 +15237,29 @@ paths:
       - in: query
         name: series_id
         required: false
-        description: Filter by backup series for Account. Native Device series_predecessor and manager archive_inventory
-          forbid this filter. When present, response metadata is ordered by series_sequence ascending so qualified
-          clients can rebuild the chain.
+        description: Account-only backup series filter. Forbidden on Agent Sidecar preparation branches. When present,
+          response metadata is ordered by series_sequence ascending so qualified clients can rebuild the chain.
         schema:
           $ref: ../schemas/agent-operations.schema.json#/$defs/backup_series_id
       - in: query
         name: backup_kind
         required: false
-        description: Account-only backup class filter. Both native Device head and manager archive inventory branches
-          forbid this filter.
+        description: Account-only backup class filter over backups[] (secret_storage or content_epoch_root_deposit);
+          active_series continues to report the single secret_storage pointer. Forbidden on Agent Sidecar preparation
+          branches.
         schema:
-          type: string
-          enum:
-          - secret_storage
+          $ref: ../schemas/keys-operations.schema.json#/$defs/backup_kind
       - in: query
         name: cursor
         required: false
-        description: Account filter-bound or native manager archive-inventory continuation; changed list or active
-          pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current selected-series
-          head.
+        description: Account filter-bound continuation handle; changed list revision, filter parameters, or active
+          pointers invalidate it. Forbidden on Agent Sidecar preparation branches.
         schema:
           $ref: ../schemas/keys-operations.schema.json#/$defs/cursor
       - in: query
         name: limit
         required: false
-        description: Account metadata or native manager archive-inventory page limit; forbidden in native Device
-          head mode.
+        description: Account metadata page limit; forbidden on Agent Sidecar preparation branches.
         schema:
           type: integer
           minimum: 1
@@ -15276,14 +15268,21 @@ paths:
       - in: query
         name: realm_id
         required: false
-        description: Agent first-use preparation for one effective personal Sidecar. Exclusive of every other query
-          parameter.
+        description: Agent preparation selector for one effective personal Sidecar (alone for a chat root or paired
+          with start_event_id for a capture segment). Exclusive of all Account listing parameters.
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/realm_id
+      - in: query
+        name: start_event_id
+        required: false
+        description: Call capture start Event selector paired with realm_id for Agent personal Sidecar capture-segment
+          preparation. Exclusive of all Account listing parameters.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/event_id
       responses:
         '200':
-          description: Exact-scope encrypted backup metadata page or the disjoint current-manager complete native
-            archive inventory page
+          description: Exact-scope encrypted Account backup metadata page or single-target Agent personal Sidecar
+            preparation context
           content:
             application/json:
               schema:

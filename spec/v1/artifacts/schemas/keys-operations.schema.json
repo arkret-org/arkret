@@ -210,7 +210,7 @@
     },
     "device_key_view": {
       "type": "object",
-      "description": "Verified self projection. Local rows omit signer_evidence_id and require no signature or evidence write. Remote rows require the exact origin signer_evidence_id after portable proof verification.",
+      "description": "Verified self projection. Local rows omit signer_evidence_ref and require no signature or evidence write. Remote rows require the exact origin signer_evidence_ref after portable proof verification.",
       "required": [
         "trust_algorithms",
         "device_projection",
@@ -385,6 +385,7 @@
       "additionalProperties": false
     },
     "backup_kind": {
+      "type": "string",
       "enum": [
         "secret_storage",
         "content_epoch_root_deposit"

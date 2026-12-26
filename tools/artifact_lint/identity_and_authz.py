@@ -3271,20 +3271,48 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
 
     invite = load_json(lint, INVITE_SCHEMA)
     properties = list(invite.get("properties", {}))
-    if properties[:4] != ["schema", "invite_event", "invite_commit", "producer_signer_fact"] or invite.get("properties", {}).get("producer_signer_fact", {}).get("$ref") != "./authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact" or invite.get("additionalProperties") is not False:
-        lint.fail(INVITE_SCHEMA, "Invite notification must carry closed original fact after its original Commit")
+    expected_invite_props = [
+        "schema",
+        "invite_event",
+        "invite_commit",
+        "producer_signer_fact",
+        "authority_locator_hints",
+        "invite_address",
+        "introduction_evidence",
+        "endpoint_auth_bundles",
+    ]
+    invite_bundles = invite.get("properties", {}).get("endpoint_auth_bundles", {})
+    if (
+        properties != expected_invite_props
+        or invite.get("properties", {}).get("producer_signer_fact", {}).get("$ref") != "./authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact"
+        or invite_bundles.get("$ref") != "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
+        or invite_bundles.get("maxItems") != 1
+        or invite.get("additionalProperties") is not False
+    ):
+        lint.fail(INVITE_SCHEMA, "Invite notification must carry closed original fact and exact single-entry endpoint_auth_bundles dictionary")
     invite_commit = invite.get("properties", {}).get("invite_commit", {})
-    if not {"invite_commit", "producer_signer_fact"}.issubset(invite.get("required", [])):
-        lint.fail(INVITE_SCHEMA, "Invite request must require the original Commit and Human signer fact")
+    if not {"invite_commit", "producer_signer_fact", "endpoint_auth_bundles"}.issubset(invite.get("required", [])):
+        lint.fail(INVITE_SCHEMA, "Invite request must require the original Commit and Human signer fact plus single EndpointAuthBundle dictionary")
     if invite_commit.get("$ref") != "./stream-commit.schema.json" or invite_commit.get("required") != ["producer_signer_fact_digest"]:
         lint.fail(INVITE_SCHEMA, "Invite Commit must require the original signer-fact digest")
     if any(key in branch for branch in (invite, invite_commit) for key in ("allOf", "anyOf", "oneOf", "if", "then", "else", "not")):
         lint.fail(INVITE_SCHEMA, "Invite request must not carry a compatibility branch")
-    if "producer_signer_fact" in invite.get("$defs", {}).get("self_invite_dispatch_request_body", {}).get("properties", {}):
-        lint.fail(INVITE_SCHEMA, "Self dispatch cannot echo or reconstruct an original signer fact")
+    self_dispatch_props = invite.get("$defs", {}).get("self_invite_dispatch_request_body", {}).get("properties", {})
+    if "producer_signer_fact" in self_dispatch_props or "endpoint_auth_bundles" in self_dispatch_props:
+        lint.fail(INVITE_SCHEMA, "Self dispatch cannot echo or reconstruct an original signer fact or endpoint bundle dictionary")
     delivery_rule = rule.get("invite_delivery", {})
-    if "invite_delivery_request.producer_signer_fact" not in rule.get("carry", []) or delivery_rule.get("recipient") != "existing_exact_invitee_account_station_only" or delivery_rule.get("membership_or_pcr_read_granted") is not False or delivery_rule.get("holder_delivery_value_extended") is not False or delivery_rule.get("missing_source") != "existing_unavailable_zero_holder_writes":
-        lint.fail(CONTRACT, "Invite fact disclosure must remain exact-recipient-only without membership, PCR or holder carrier expansion")
+    if (
+        "invite_delivery_request.producer_signer_fact" not in rule.get("carry", [])
+        or "invite_delivery_request.endpoint_auth_bundles" not in rule.get("carry", [])
+        or delivery_rule.get("recipient") != "existing_exact_invitee_account_station_only"
+        or delivery_rule.get("endpoint_auth_bundles") != "required_exact_one_referenced_bundle_no_cache_omission"
+        or delivery_rule.get("verification") != "original_governance_chain_commit_id_signature_fact_digest_static_user_auth_bundle_event_ed"
+        or delivery_rule.get("live_origin_liveness_exempt") is not True
+        or delivery_rule.get("membership_or_pcr_read_granted") is not False
+        or delivery_rule.get("holder_delivery_value_extended") is not False
+        or delivery_rule.get("missing_source") != "existing_unavailable_zero_holder_writes"
+    ):
+        lint.fail(CONTRACT, "Invite fact and single-bundle disclosure must remain exact-recipient-only with static user chain verification and no membership, PCR or holder carrier expansion")
 
     keys_path = ARTIFACTS / "schemas" / "keys-operations.schema.json"
     keys = _defs(load_json(lint, keys_path))

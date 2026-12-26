@@ -86,7 +86,7 @@ authority 以 `(source_id, claim_request_token)` 建唯一 ledger，并在同一
 KeyPackage CAS 与 byte-identical terminal outcome。同 id+digest 只返回第一次结果；同 id 不同 digest 在 inventory
 lookup 前拒绝。不确定结果按 §1.2.3 使用相同请求号与完整原命令字节重放；仅持请求号及原摘要或观察 pending 时用
 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询。unknown 后仍需找回原命令并通过有效期与当前准入门才能首次执行。local/remote 成功均返回同一个
-`peer_keypackage_claim_receipt`；local receipt 的 source/destination 相等。 self 申请者持久化完整原签请求，以 claim_request_token 在原操作精确重试。原站重验当前调用与披露权，再恢复原结果或沿既有 peer 路径核实，pending 不另分配。self 的领取查询仅供确切收件端。
+`peer_keypackage_claim_receipt`；local receipt 的 source/destination 相等。self 申请者持久化完整原签请求，以 `claim_request_token` 与相等的 `Idempotency-Key` 在 `ak.self.keys.keypackages.command.claim.v1` 精确重试。原站先重验当前会话／受管设备认证、调用者本地授权与作用域成员路由：凡原站已耐久受理该精确 `(claim_request_token, request_digest)` 而尚未取得终局结果（含跨站中继待发／在途／回包丢失、目标站 peer 账本处于未决等待，或同站等待远端治理复制追平），`ak.self.keys.keypackages.command.claim.v1` MUST 统一返回 HTTP 503 `temporarily_unavailable`（恢复类别 `retry_exact_backoff`，可选 `Retry-After`／`retry_after_ms` 仅按来源站本地退避计划给出）；该等待响应只表达来源站已受理且未获终局，正文形状、头部与时序 MUST NOT 回显或区分目标站内部子状态，pending 期间绝不分配第二份 KeyPackage。调用方收到 503 `temporarily_unavailable` 时，仅可在原 `expires_at` 与本地重试预算上限内重放逐字节相同的原签请求、原 `claim_request_token` 与原 `Idempotency-Key`；复用同一 `claim_request_token` 提交不同请求摘要在读取任何目标状态前返回 HTTP 409 `duplicate_conflict`；原未决请求到期仍未获分配或目标权威确认不可分配时，精确重放收敛为终局 HTTP 400 `invalid_request`（`reason_code=claim_failed`，恢复类别 `fail_terminal_no_retry`）。调用方收到终局 `claim_failed` 时 MUST NOT 在同一领取意图下自动换发新 `claim_request_token` 重签重试，也 MUST NOT 通过解析 Problem `detail` 文本猜测等待或失败原因；仅在核实新的合法业务前提成立后才可发起全新请求。self 的领取查询仅供确切收件端。
 
 `claim` 请求字段：
 
@@ -259,8 +259,8 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 
 - `Source-Service-ID` 是 requester closed 分支当前已验证的 Station locator / home authority；human target 时 `Destination-Service-ID` MUST 逐字等于 `target_account_id.station_id`，Agent target 时则等于已接受 Realm routing evidence 为该 target actor 选择的当前 KeyPackage authority。两端与请求中的 trust domain 均属于允许此次 Realm 建立的同一 trust domain；不得用同一 principal 分量下另一 Account 的 Station 替代；
 - participant authorization 的 requester、verification method、generation / device authorization、freshness 与 exact request/service binding 全部有效：目标服务独立验证 closed 分支、requester/endpoint 一致性、freshness 与完整 request/service binding；当前 participant key、generation 和撤销状态由来源 Station 按 §1.2.1 验证并以绑定完整 body 的 service attestation 负责。不得在目标端重放远端 PCR 或借用本地同 principal 目录；
-- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `StreamCommitId`（副本尚未覆盖请求的 join、世代不同或已离群均返回不透明 `claim_failed`，不消耗包；原失败终态保持幂等，追平后使用新请求号）；
-- 除下文普通 Human 入群领取外，H 全无已锚定副本时，仅在其余独立领取授权均成立时原样签入请求所带的 join 引用；证明只确认领取时收到该值。G 在获胜 Add 的锁内逐字核当前有效 join。跨站时钟只用于各自的有效期判定。
+- target 当前 active device、KeyPackage expiry / revocation / capability 均有效，并满足 `required_capabilities ⊆ capabilities`；除下文普通 Human 成员 `J` 后的单次领取及已入群设备首叶／换叶领取外，请求携带 `target_membership_commit_id` 且目标服务本地已持有该 Realm 已锚定副本时，还 MUST 核对其逐字等于目标成员在本地副本中的当前有效 join `StreamCommitId`（此类非普通 Human 首叶／换叶路径下，副本尚未覆盖请求的 join、世代不同或已离群均返回不透明 `claim_failed`，不消耗包；原失败终态保持幂等，追平后使用新请求号）；
+- 除下文普通 Human 入群及首叶／换叶领取外，H 全无已锚定副本时，仅在其余独立领取授权均成立时原样签入请求所带的 join 引用；证明只确认领取时收到该值。G 在获胜 Add 的锁内逐字核当前有效 join。跨站时钟只用于各自的有效期判定。
 - `claim_kind=direct_conversation` 时，request MUST 携带 `pair_key` 与 main
   `strand_id`；目标服务按 [`../identity/contact-and-direct-conversation.md` §7](../identity/contact-and-direct-conversation.md)
   重算 pair key，并验证双方 current directional Contact heads 都包含 `direct_message`、预留 Realm / Strand /
@@ -283,7 +283,7 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 均声明 `ak.feature.mls_last_resort_keypackage.v1` 且请求显式 `last_resort_allowed=true` 时才可返回 last-resort
 record；否则 single-use pool 耗尽即失败。
 
-**普通 Human 成员 J 后的单次领取。** H 在验证 §1.3 本人许可和 G 的成员接纳复制后，按 `(effective_scope, J, target_actor_id, target_device_authorize_event_id)` 串行分配。任何当前有权提交且持有效活跃叶的成员均可使用 `target_membership_commit_id=J`、精确目标账号及单设备选择器申请。不得携带私有许可。H 须验证原件签名、目标当前有效授权、双方当前成员、提交者权限、群、套件与期限，禁止 last-resort。缺少已验证复制时保持 pending，沿 §1.2.3 按原请求号恢复。
+**普通 Human 成员 J 后的单次领取。** H 在验证 §1.3 本人许可和 G 的成员接纳复制后，按 `(effective_scope, J, target_actor_id, target_device_authorize_event_id)` 串行分配。任何当前有权提交且持有效活跃叶的成员均可使用 `target_membership_commit_id=J`、精确目标账号及单设备选择器申请。不得携带私有许可。H 须验证原件签名、目标当前有效授权、双方当前成员、提交者权限、群、套件与期限，禁止 last-resort。只要外层服务认证、闭合坐标、时窗与限速、目标设备本地有效授权及本人签署的许可依据（H 在本人入群转发时留存且未与其它已确认提交冲突的 `mls_join_keypackage_grant`、已复制的获胜 `mls_join_keypackage_grant`，或下文目标设备原签的 `leaf_allocation`）均已核实，且尚未证实失效——无论 H 当前尚无该 Realm 已锚定副本，还是本地已有较早锚定副本但已验证流头尚未覆盖 `J` 或所需的本群 MLS／成员切面——均以本段为准（优先于上文非普通 Human 副本即拒规则）：H 必须在 `(Source-Service-ID, claim_request_token)` 下保留单个绑定 `request_digest` 的未决槽（peer 状态保持 pending，不锁定、不消耗 KeyPackage），沿 §1.2.3 按原请求号恢复。一旦本地已覆盖 `J` 的已验证副本证明目标已离群、加入世代已变更为另一提交、提交者或许可／Genesis／套件不符，或请求／许可到期、目标设备失权、缺少本人签署许可依据，H 立即收敛并冻结不透明终局 `claim_failed`（签发零分配终态收据，与无此目标或无库存同形，不泄露目标状态）。
 
 H 在同一槽锁内至多扣一个单次包，冻结包与到期上界。合法请求即使更换提交者或基准 epoch 仍共用该包。每个新 claim_request_token 必须生成独立 claim_id，持久映射至槽、包、requester_id、令牌、request_digest、claim_attestation 与原签整批。相同请求者及令牌精确重放恢复原结果，异文冲突。每目标每 60 秒至多 5 次，每槽至多 16 个未决 claim_id。
 

@@ -139,12 +139,12 @@
       }
     },
     {
-      "case_id": "identity_service_describe_supported",
-      "name": "identity_service_describe_supported",
+      "case_id": "directory_service_describe_supported",
+      "name": "directory_service_describe_supported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim"
       ],
-      "carrier": "identity_service_describe",
+      "carrier": "directory_service_describe",
       "protocol_version": "1.0",
       "expected": {
         "outcome": "continue_typed_validation",
@@ -154,13 +154,13 @@
       }
     },
     {
-      "case_id": "identity_service_describe_unsupported",
-      "name": "identity_service_describe_unsupported",
+      "case_id": "directory_service_describe_unsupported",
+      "name": "directory_service_describe_unsupported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
         "AK-SDK-024/unsupported_and_malformed_discriminators_stay_distinct"
       ],
-      "carrier": "identity_service_describe",
+      "carrier": "directory_service_describe",
       "protocol_version": "2.0",
       "expected": {
         "outcome": "unsupported_protocol_version",
@@ -170,13 +170,13 @@
       }
     },
     {
-      "case_id": "identity_service_describe_missing",
-      "name": "identity_service_describe_missing",
+      "case_id": "directory_service_describe_missing",
+      "name": "directory_service_describe_missing",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
         "AK-SDK-024/unsupported_and_malformed_discriminators_stay_distinct"
       ],
-      "carrier": "identity_service_describe",
+      "carrier": "directory_service_describe",
       "expected": {
         "outcome": "schema_violation",
         "route_cache_writes": 0,
@@ -185,13 +185,13 @@
       }
     },
     {
-      "case_id": "identity_service_describe_non_canonical",
-      "name": "identity_service_describe_non_canonical",
+      "case_id": "directory_service_describe_non_canonical",
+      "name": "directory_service_describe_non_canonical",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
         "AK-SDK-024/unsupported_and_malformed_discriminators_stay_distinct"
       ],
-      "carrier": "identity_service_describe",
+      "carrier": "directory_service_describe",
       "protocol_version": "1.0.0",
       "expected": {
         "outcome": "schema_violation",

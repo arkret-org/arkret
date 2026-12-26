@@ -392,14 +392,14 @@ endpoint、复用普通 batch 分支或让服务端代签 producer Event；
 
 - 同 `Idempotency-Key` 且同 `founding_unit_digest` 的 exact retry 返回相同五个 byte-identical source-signed `StreamCommit`（Event ID 由各 `commit.event_id` 唯一取得），且 **MUST NOT** 改写第五个 Commit 的 `committed_at`；
 - 同 `Idempotency-Key` 但不同 `founding_unit_digest` 返回 `duplicate_conflict` 且零写入；
-- 本地 slot 已被同 pair 的另一组 unit 关闭时返回 `conflict` 与 `direct_conversation_slot_already_committed` 且零写入，caller **MUST** 改用 §9.1 resolver 取回既有坐标；服务 **MUST NOT** 接受第二组 unit，也 **MUST NOT** 把它降级为 partial 或 quarantine；
+- 本地 slot 已被同 pair 的另一组 unit 关闭时返回 `duplicate_conflict` 与 `direct_conversation_slot_already_committed` 且零写入，caller **MUST** 改用 §9.1 resolver 取回既有坐标；服务 **MUST NOT** 接受第二组 unit，也 **MUST NOT** 把它降级为 partial 或 quarantine；
 - 客户端已派生 ID、unit 已提交、五 Event／Commit 已落库、outbox 已入队与响应丢失这些崩溃点，重放同一 signed bytes **MUST** 收敛到同一五个 Commit、同一坐标与同一 outbox 条目，**MUST NOT** 产生第二组 Event、第二套 finality 或第二个 slot。
 
 相同 pair/founder 下两组均通过验证、但 Event ID 不同的五-Commit unit 本身就是 §5.7 equivocation／冲突证据；不需要第二张 receipt。
 
 **founding 拒绝的载体（normative）**：self 与 §5.6 peer 两条路径使用同一组载体，均整组零写入：unit 结构或
 固定 baseline 不符为 `failed_precondition` + `direct_conversation_founding_unit_invalid`；slot 已被另一组 unit 关闭为
-`conflict` + `direct_conversation_slot_already_committed`；提交者不属于该 pair 的合法执笔主体（`human↔human` / `Agent↔第三方` 非 `{p0, p1}`，或 `controller↔owned Agent` 非 `controller`）为 universal
+`duplicate_conflict` + `direct_conversation_slot_already_committed`；提交者不属于该 pair 的合法执笔主体（`human↔human` / `Agent↔第三方` 非 `{p0, p1}`，或 `controller↔owned Agent` 非 `controller`）为 universal
 `capability_denied`；Contact round 已非 current、authoring material 陈旧，或 controller-Agent 分支读不到 accepted
 `ak.agent.provision` 与 current controller binding，为不带 `reason_code` 的 `failed_precondition`。后两类不另立
 reason，避免把 Contact 状态经 reason 暴露给非参与者；§5.6 的 dependency 不足仍是 top-level `dependency_missing`。

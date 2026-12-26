@@ -3924,5 +3924,288 @@
       "mutation": "wrong_floor",
       "result": "reject"
     }
-  ]
+  ],
+  "backup_list_query_dispatch": {
+    "operation": "ak.self.keys.backup.read.list.v1",
+    "allowed_backup_kinds": [
+      "secret_storage",
+      "content_epoch_root_deposit"
+    ],
+    "cases": [
+      {
+        "case_id": "account_unfiltered_lists_both_kinds",
+        "caller_role": "account_device",
+        "query": {},
+        "expected_status": 200,
+        "expected_kinds": [
+          "content_epoch_root_deposit",
+          "content_epoch_root_deposit",
+          "secret_storage"
+        ],
+        "has_more": false
+      },
+      {
+        "case_id": "account_filter_secret_storage_only",
+        "caller_role": "account_device",
+        "query": {
+          "backup_kind": "secret_storage",
+          "limit": 50
+        },
+        "expected_status": 200,
+        "expected_kinds": [
+          "secret_storage"
+        ],
+        "has_more": false
+      },
+      {
+        "case_id": "account_filter_content_epoch_root_deposit_only",
+        "caller_role": "account_device",
+        "query": {
+          "backup_kind": "content_epoch_root_deposit",
+          "limit": 1
+        },
+        "expected_status": 200,
+        "expected_kinds": [
+          "content_epoch_root_deposit"
+        ],
+        "has_more": true
+      },
+      {
+        "case_id": "account_unknown_backup_kind_rejected",
+        "caller_role": "account_device",
+        "query": {
+          "backup_kind": "unsupported_kind"
+        },
+        "expected_status": 400,
+        "expected_error_code": "invalid_request",
+        "expected_reason_code": "query_invalid"
+      },
+      {
+        "case_id": "account_cursor_reused_after_filter_switch_rejected",
+        "caller_role": "account_device",
+        "initial_query": {
+          "backup_kind": "content_epoch_root_deposit",
+          "limit": 1
+        },
+        "followup_query": {
+          "backup_kind": "secret_storage",
+          "limit": 1
+        },
+        "reuse_cursor": true,
+        "expected_status": 400,
+        "expected_error_code": "stream_resync_required",
+        "expected_reason_code": "cursor_integrity_invalid"
+      },
+      {
+        "case_id": "agent_mixed_sidecar_and_backup_kind_rejected",
+        "caller_role": "agent_runtime",
+        "query": {
+          "realm_id": "ak:realm:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS",
+          "backup_kind": "content_epoch_root_deposit"
+        },
+        "expected_status": 400,
+        "expected_error_code": "invalid_request",
+        "expected_reason_code": "query_invalid"
+      },
+      {
+        "case_id": "agent_account_inventory_branch_denied",
+        "caller_role": "agent_runtime",
+        "query": {
+          "backup_kind": "content_epoch_root_deposit"
+        },
+        "expected_status": 404,
+        "expected_error_code": "not_found",
+        "expected_reason_code": null
+      }
+    ]
+  },
+  "self_keypackage_claim_pending_and_terminal_dispatch": {
+    "operation": "ak.self.keys.keypackages.command.claim.v1",
+    "peer_command_operation": "ak.peer.keys.keypackages.command.claim.v1",
+    "peer_resolve_operation": "ak.peer.keys.keypackage_claim.read.resolve.v1",
+    "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1",
+    "pending_self_http_status": 503,
+    "pending_self_error_code": "temporarily_unavailable",
+    "pending_self_recovery_class": "retry_exact_backoff",
+    "terminal_failure_http_status": 400,
+    "terminal_failure_error_code": "invalid_request",
+    "terminal_failure_reason_code": "claim_failed",
+    "terminal_failure_recovery_class": "fail_terminal_no_retry",
+    "forbid_auto_new_token_on_claim_failed": true,
+    "forbid_detail_string_pending_detection": true,
+    "cases": [
+      {
+        "case_id": "existing_replica_missing_join_commit_reserves_pending",
+        "ordinary_human_first_leaf": true,
+        "target_consent_verified": true,
+        "destination_replica_state": "anchored_head_before_target_join_commit",
+        "request_expired": false,
+        "expected_peer_state": "pending",
+        "expected_allocated_packages": 0,
+        "expected_self_status": 503,
+        "expected_self_error_code": "temporarily_unavailable"
+      },
+      {
+        "case_id": "replica_caught_up_allocates_at_most_once_across_replays",
+        "ordinary_human_first_leaf": true,
+        "target_consent_verified": true,
+        "destination_replica_state": "caught_up_matching_active_join_commit",
+        "request_expired": false,
+        "exact_replays": 3,
+        "expected_peer_state": "claimed",
+        "expected_allocated_packages": 1,
+        "expected_self_status": 200,
+        "expected_self_error_code": null
+      },
+      {
+        "case_id": "covered_join_generation_changed_settles_opaque_claim_failed",
+        "ordinary_human_first_leaf": true,
+        "target_consent_verified": true,
+        "destination_replica_state": "covered_join_commit_superseded_or_departed",
+        "request_expired": false,
+        "expected_peer_state": "claim_failed",
+        "expected_allocated_packages": 0,
+        "expected_self_status": 400,
+        "expected_self_error_code": "invalid_request",
+        "expected_self_reason_code": "claim_failed"
+      },
+      {
+        "case_id": "lost_peer_response_recovers_original_claim_on_exact_replay",
+        "ordinary_human_first_leaf": true,
+        "target_consent_verified": true,
+        "destination_replica_state": "claimed_on_destination_response_lost_in_transit",
+        "request_expired": false,
+        "expected_peer_state": "claimed",
+        "expected_allocated_packages": 1,
+        "expected_self_status_before_capture": 503,
+        "expected_self_status_after_capture": 200
+      },
+      {
+        "case_id": "same_token_different_digest_rejected_before_target_lookup",
+        "ordinary_human_first_leaf": true,
+        "same_token_different_digest": true,
+        "expected_peer_status": 409,
+        "expected_self_status": 409,
+        "expected_self_error_code": "duplicate_conflict",
+        "expected_allocated_packages": 0
+      },
+      {
+        "case_id": "expired_pending_request_settles_opaque_claim_failed",
+        "ordinary_human_first_leaf": true,
+        "target_consent_verified": true,
+        "destination_replica_state": "anchored_head_before_target_join_commit",
+        "request_expired": true,
+        "expected_peer_state": "claim_failed",
+        "expected_allocated_packages": 0,
+        "expected_self_status": 400,
+        "expected_self_error_code": "invalid_request",
+        "expected_self_reason_code": "claim_failed"
+      }
+    ]
+  },
+  "directed_invite_endpoint_auth_bundle_delivery": {
+    "operation": "ak.peer.invites.command.submit.v1",
+    "self_dispatch_operation": "ak.self.invites.command.dispatch.v1",
+    "request_schema_ref": "schemas/invite-delivery-request.schema.json",
+    "max_bundle_entry_canonical_bytes": 262144,
+    "max_request_canonical_bytes": 8388608,
+    "exempt_live_origin_liveness_check": true,
+    "require_static_historical_user_auth_bundle_check": true,
+    "persist_bundle_in_holder_invite_delivery_state": false,
+    "cases": [
+      {
+        "case_id": "cold_unjoined_recipient_verifies_user_chain_and_binds_once",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": true,
+        "bundle_digest_matches_ref": true,
+        "user_chain_valid_at_accepted_at": true,
+        "event_and_governance_signatures_valid": true,
+        "destination_matches_invitee_station": true,
+        "invite_expired": false,
+        "inviter_device_rotated_after_commit": false,
+        "expected_status": 200,
+        "expected_holder_writes": 1
+      },
+      {
+        "case_id": "post_commit_device_rotation_preserves_historical_validity",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": true,
+        "bundle_digest_matches_ref": true,
+        "user_chain_valid_at_accepted_at": true,
+        "event_and_governance_signatures_valid": true,
+        "destination_matches_invitee_station": true,
+        "invite_expired": false,
+        "inviter_device_rotated_after_commit": true,
+        "expected_status": 200,
+        "expected_holder_writes": 1
+      },
+      {
+        "case_id": "missing_endpoint_auth_bundles_rejected_zero_writes",
+        "bundle_entries": 0,
+        "expected_status": 422,
+        "expected_error_code": "schema_violation",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "extra_endpoint_auth_bundle_rejected_zero_writes",
+        "bundle_entries": 2,
+        "expected_status": 422,
+        "expected_error_code": "schema_violation",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "mismatched_endpoint_bundle_ref_rejected_zero_writes",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": false,
+        "bundle_digest_matches_ref": true,
+        "expected_status": 401,
+        "expected_error_code": "signature_invalid",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "forged_signature_or_invalid_user_chain_rejected_zero_writes",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": true,
+        "bundle_digest_matches_ref": true,
+        "user_chain_valid_at_accepted_at": false,
+        "expected_status": 401,
+        "expected_error_code": "signature_invalid",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "wrong_destination_station_rejected_zero_writes",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": true,
+        "bundle_digest_matches_ref": true,
+        "user_chain_valid_at_accepted_at": true,
+        "event_and_governance_signatures_valid": true,
+        "destination_matches_invitee_station": false,
+        "expected_status": 409,
+        "expected_error_code": "duplicate_conflict",
+        "expected_reason_code": "cross_domain_replay_rejected",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "oversized_bundle_entry_rejected_zero_writes",
+        "bundle_entries": 1,
+        "bundle_entry_canonical_bytes": 262145,
+        "expected_status": 413,
+        "expected_error_code": "payload_too_large",
+        "expected_holder_writes": 0
+      },
+      {
+        "case_id": "expired_invite_cross_station_retry_never_materializes_holder_entry",
+        "bundle_entries": 1,
+        "bundle_ref_matches_fact": true,
+        "bundle_digest_matches_ref": true,
+        "user_chain_valid_at_accepted_at": true,
+        "event_and_governance_signatures_valid": true,
+        "destination_matches_invitee_station": true,
+        "invite_expired": true,
+        "expected_status": 200,
+        "expected_delivery_status": "deferred",
+        "expected_holder_writes": 0
+      }
+    ]
+  }
 }

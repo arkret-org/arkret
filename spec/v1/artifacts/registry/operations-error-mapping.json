@@ -894,7 +894,8 @@
         "duplicate_conflict",
         "source_refs_unverifiable",
         "contact_scope_stale",
-        "contact_lineage_conflict"
+        "contact_lineage_conflict",
+        "cross_domain_replay_rejected"
       ],
       "codes": []
     },
@@ -1951,7 +1952,7 @@
         "last_resort_not_supported",
         "unsupported_ciphersuite"
       ],
-      "description": "The authenticated requester may target another principal, so target absence, visibility, inventory, policy, capability, freshness and target-scoped abuse failures use the same target_private_claim disclosure policy and collapse to claim_failed. duplicate_conflict covers reuse of the caller's own claim_request_token with another digest; it is decided from the caller's ledger reservation before any target read, exactly as on the peer claim. Only an unsupported suite in the request itself or an explicit last_resort_allowed request on a service lacking this feature may expose unsupported_ciphersuite or last_resort_not_supported respectively. Target status, suite, affinity, rotation and rate checks collapse to claim_failed.",
+      "description": "The authenticated requester may target another principal, so target absence, visibility, inventory, policy, capability, freshness and target-scoped abuse failures use the same target_private_claim disclosure policy and collapse to claim_failed. When the source Station has durably accepted claim_request_token and has not yet obtained a terminal allocation or terminal claim_failed outcome, it returns HTTP 503 temporarily_unavailable (retry_exact_backoff) without disclosing target sub-states; callers replay only the exact signed request and never rotate claim_request_token on claim_failed. duplicate_conflict covers reuse of the caller's own claim_request_token with another digest before any target read. Only an unsupported suite in the request itself or an explicit last_resort_allowed request on a service lacking this feature may expose unsupported_ciphersuite or last_resort_not_supported respectively.",
       "codes": []
     },
     {

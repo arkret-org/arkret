@@ -190,7 +190,8 @@
         "committed_event_submission.producer_signer_fact",
         "peer_stream_scan_response_body.producer_signer_facts",
         "realm_authority_handoff_request_body.historical_signer_facts",
-        "invite_delivery_request.producer_signer_fact"
+        "invite_delivery_request.producer_signer_fact",
+        "invite_delivery_request.endpoint_auth_bundles"
       ],
       "retain": "canonical_originals_and_exact_fact_atomic_immutable",
       "existing_original_missing_original_source": "unavailable_no_current_backfill",
@@ -201,7 +202,9 @@
       "invite_delivery": {
         "recipient": "existing_exact_invitee_account_station_only",
         "source": "original_same_admission_archive",
-        "verification": "original_governance_chain_commit_id_signature_fact_digest_event_ed",
+        "endpoint_auth_bundles": "required_exact_one_referenced_bundle_no_cache_omission",
+        "verification": "original_governance_chain_commit_id_signature_fact_digest_static_user_auth_bundle_event_ed",
+        "live_origin_liveness_exempt": true,
         "membership_or_pcr_read_granted": false,
         "holder_delivery_value_extended": false,
         "missing_source": "existing_unavailable_zero_holder_writes"

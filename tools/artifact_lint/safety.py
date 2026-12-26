@@ -350,6 +350,109 @@ def reachable_schema_nodes(documents, roots):
                 pending.append((node[key], file))
 
 
+def _closed_enum_domain(docs, node, current_file=""):
+    """Resolve the closed enum/const domain of a schema node if it defines one."""
+    from tools.pipeline.operation_http_contract import resolve_schema_reference
+
+    seen = set()
+    while isinstance(node, dict):
+        if id(node) in seen:
+            return None
+        seen.add(id(node))
+        ref = node.get("$ref") or node.get("openapi_reference")
+        if ref:
+            node, current_file = resolve_schema_reference(docs, ref, current_file)
+            if node is None:
+                raise ValueError(f"unresolved schema reference {current_file}: {ref}")
+            continue
+        if "enum" in node and isinstance(node["enum"], list):
+            return set(node["enum"])
+        if "const" in node:
+            return {node["const"]}
+        for combiner in ("oneOf", "anyOf"):
+            if isinstance(node.get(combiner), list) and node[combiner]:
+                branch_sets = [_closed_enum_domain(docs, item, current_file) for item in node[combiner]]
+                if all(item is not None for item in branch_sets):
+                    merged = set()
+                    for item in branch_sets:
+                        merged.update(item)
+                    return merged
+        return None
+    return None
+
+
+def verify_query_parameter_projection(catalog, documents, openapi):
+    """Ensure every query_schema_ref matches HTTP and OpenAPI query parameter names and enums."""
+    from tools.pipeline.operation_http_contract import resolve_schema_reference
+
+    docs = {**documents, "": openapi}
+    for op in catalog.get("operations", []):
+        query_ref = op.get("query_schema_ref")
+        if not query_ref:
+            continue
+        op_id = op["operation"]
+        q_node, q_file = resolve_schema_reference(docs, query_ref, "")
+        if not isinstance(q_node, dict):
+            raise ValueError(f"{op_id}: unresolved query_schema_ref {query_ref}")
+        raw_branches = q_node.get("oneOf") or q_node.get("anyOf") or [q_node]
+        branch_props = {}
+        for branch in raw_branches:
+            b_node, b_file = branch, q_file
+            while isinstance(b_node, dict) and (b_node.get("$ref") or b_node.get("openapi_reference")):
+                ref = b_node.get("$ref") or b_node.get("openapi_reference")
+                b_node, b_file = resolve_schema_reference(docs, ref, b_file)
+            if not isinstance(b_node, dict):
+                raise ValueError(f"{op_id}: invalid query branch in {query_ref}")
+            for pname, pschema in (b_node.get("properties") or {}).items():
+                branch_props.setdefault(pname, []).append((pschema, b_file))
+        if not branch_props:
+            raise ValueError(f"{op_id}: query_schema_ref {query_ref} declares no query properties")
+
+        reg_params = [p for p in op.get("http_binding", {}).get("parameters", []) if p.get("in") == "query"]
+        reg_by_name = {p["name"]: p for p in reg_params}
+        if len(reg_by_name) != len(reg_params):
+            raise ValueError(f"{op_id}: duplicate HTTP query parameter definitions")
+
+        method, path = op["http"].split(" ", 1)
+        path_item = openapi.get("paths", {}).get(path, {})
+        oa_params = [
+            p for p in (path_item.get("parameters", []) + path_item.get(method.lower(), {}).get("parameters", []))
+            if p.get("in") == "query"
+        ]
+        oa_by_name = {p["name"]: p for p in oa_params}
+
+        expected_names = set(branch_props)
+        if set(reg_by_name) != expected_names:
+            raise ValueError(
+                f"{op_id}: HTTP query parameters {sorted(reg_by_name)} disagree with query_schema_ref {sorted(expected_names)}"
+            )
+        if set(oa_by_name) != expected_names:
+            raise ValueError(
+                f"{op_id}: OpenAPI query parameters {sorted(oa_by_name)} disagree with query_schema_ref {sorted(expected_names)}"
+            )
+
+        for pname, entries in branch_props.items():
+            domains = [_closed_enum_domain(docs, schema, bfile) for schema, bfile in entries]
+            if any(d is not None for d in domains):
+                if not all(d is not None for d in domains):
+                    raise ValueError(f"{op_id}: inconsistent enum domain across query branches for {pname}")
+                expected_enum = set()
+                for d in domains:
+                    expected_enum.update(d)
+            else:
+                expected_enum = None
+            reg_enum = _closed_enum_domain(docs, reg_by_name[pname].get("schema", {}), "")
+            oa_enum = _closed_enum_domain(docs, oa_by_name[pname].get("schema", {}), "")
+            if reg_enum != expected_enum:
+                raise ValueError(
+                    f"{op_id}: HTTP query parameter {pname} enum {reg_enum} disagrees with query_schema_ref {expected_enum}"
+                )
+            if oa_enum != expected_enum:
+                raise ValueError(
+                    f"{op_id}: OpenAPI query parameter {pname} enum {oa_enum} disagrees with query_schema_ref {expected_enum}"
+                )
+
+
 def cursor_consumers(catalog, documents, openapi):
     docs = {**documents, "": openapi}
     cursor = docs["common-ids.schema.json"]["$defs"]["cursor"]
@@ -666,9 +769,11 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     events = load_json(lint, ARTIFACTS / "registry" / "event-kind-registry.json") or {}
     try:
         contract = load_json(lint, ARTIFACTS / "registry/contract-registry.json")
+        docs = schema_documents(ARTIFACTS / "schemas")
         verify_endpoint_projection(registry, mapping, catalog, openapi)
         verify_signature_projection(mapping, catalog, contract["http_signature_contract_registry"]["scenarios"], openapi)
-        check_problem_carriers(registry, mapping, catalog, schema_documents(ARTIFACTS / "schemas"), openapi)
+        verify_query_parameter_projection(catalog, docs, openapi)
+        check_problem_carriers(registry, mapping, catalog, docs, openapi)
     except (KeyError, ValueError, TypeError) as exc:
         lint.fail(mapping_path, f"HTTP error carriers: {exc}")
     for error in description_reference_errors(

@@ -11,7 +11,8 @@
     "producer_signer_fact",
     "authority_locator_hints",
     "invite_address",
-    "introduction_evidence"
+    "introduction_evidence",
+    "endpoint_auth_bundles"
   ],
   "properties": {
     "schema": {
@@ -47,6 +48,11 @@
     },
     "introduction_evidence": {
       "$ref": "#/$defs/introduction_evidence"
+    },
+    "endpoint_auth_bundles": {
+      "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
+      "maxItems": 1,
+      "description": "Single-entry dictionary carrying the exact original inviter Human device EndpointAuthBundle referenced by producer_signer_fact.endpoint_bundle_ref. Required with no cache omission on one-way directed invite delivery; each bundle entry is bounded by 262144 canonical JCS bytes."
     }
   },
   "additionalProperties": false,

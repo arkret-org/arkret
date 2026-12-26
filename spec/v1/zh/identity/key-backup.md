@@ -248,7 +248,7 @@ active 分支的 `current_commit_id` MUST 是该指针行自身的 `revision.com
 每次切换必须签入必填的 `expected_commit_id`。首次为 `null`，仅匹配从未写入的指针。其后必须等于同账号同备份类别当前指针的 `revision.commit_id`。权威方在同一 PCR 写锁内核对后提交，失配返回 `failed_precondition` 且零写入。`series_pointer_revision` 只校验派生顺序。首次初始化仅在对应 class 为 absent 时准备 `series_pointer_revision="1"` 的已签 CAS；并发指针出现后必须重新读取，不能改写已签 intent。
 active series 不在当前页不表示它不存在。旧设备上传的“验证标记”不是本结果的来源。
 
-list 默认 limit=50，允许 1..200；完整响应 canonical bytes 上限 1 MiB。服务端按 backup_kind、series_id 的 canonical
+list 默认 limit=50，允许 1..200；完整响应 canonical bytes 上限 1 MiB。Account 分支可选携带 `series_id` 与 `backup_kind`（引用 [`keys-operations.schema.json#/$defs/backup_kind`](../../artifacts/schemas/keys-operations.schema.json)，允许显式过滤 `secret_storage` 或 `content_epoch_root_deposit`，省略时列出两类）。`backup_kind` 仅过滤返回的 `backups[]` 切片，绝不新增第二个活动系列指针（单根寄存包无活动指针，`active_series` 恒只返回唯一的 `secret_storage` 指针状态）。未知备份类型、重复查询键或将 Account 过滤／分页参数与 Agent 个人 Sidecar 单目标准备参数（仅 `realm_id`，或 `realm_id` 加 `start_event_id`）混传 MUST 返回 `400 invalid_request`（`reason_code=query_invalid`）；Agent 运行端会话调用无 `realm_id` 的 Account 列表分支不得披露任何备份库存。服务端按 backup_kind、series_id 的 canonical
 UTF-8 字节序，随后 series_sequence 数值、backup_id canonical 字节序升序分页。范围、排序和 limit 必须下推到有界存储读取，
 不能先读取全部 envelope 再截断。has_more=true 必须给 next_cursor，false 禁止给 next_cursor；超过单项字节上限返回
 limit_exceeded，不返回不完整 metadata。客户端只在分页完成后声明目标范围完整，不以部分页缺项删除本地状态。

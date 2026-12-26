@@ -257,7 +257,7 @@ origin MUST 在同一锁定 PCR cut 验完整 producer Event／本人 Device 签
 
 **留存**：B MUST 在接纳事务内持久化完整 evidence 与其 ref，仅供审计；本节不新增任何读取面。历史 replay 以 B 的 `StreamCommit` 与治理权威链为准，不重验 attestation 时效。
 
-**非治理接收方**：`committed_replication` 成员 Station、邀请投递接收方与其它非治理的 committed Event 消费方不执行本节解析，也不为此取材；它们按 [`../sync/federation.md` §3](../sync/federation.md) 只核对 producer proof 自身一致、治理 `StreamCommit` 签名及其签发方为当时的 current governance Station、以及 ref／position 连续性。producer 为本站托管账号时仍用本地 PCR 完整验签。
+**非治理接收方**：`committed_replication` 成员 Station、邀请投递接收方与其它非治理的 committed Event 消费方不执行本节的**实时来源准入与服务器活性重验**（不携带或重验 `producer_device_evidence`／`VerifyServerLiveness`，不调用跨站设备目录查询，也不重放远端 PCR 或入群前 Realm 授权闭包）；但凡消费普通 Human Account Device 签署的 Full Event（含 `ak.peer.invites.command.submit.v1` 的定向 `ak.invite.create`），它们仍 MUST 按 [`../sync/federation.md` §3](../sync/federation.md) 在任何本地或持有人写入前同时核对：producer proof 自身一致、治理 `StreamCommit` 签名及其签发方为当时的 current governance Station、适用的连续性或精确事件绑定、随附不可变 `producer_signer_fact` 与 `producer_signer_fact_digest`，以及用随附或已验缓存的唯一匹配 `EndpointAuthBundle` 在历史授权切点 `producer_signer_fact.accepted_at` 执行 §1.2.0 静态 `VerifyUserAuthBundle` 并以导出公钥验真 `producer_proof`。producer 为本站托管账号时同样按原不可变历史授权事实与原包静态验签，不得以今日 PCR 当前状态改写历史判断。
 
 **错误码**（全部复用已激活码；同站由治理 Station 从本地 PCR 判定，跨站的撤销、撤销待定与 fence 由 A 在现签前判定，B 只从证据判定其余各项）：
 

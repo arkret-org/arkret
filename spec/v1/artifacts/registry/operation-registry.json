@@ -4353,7 +4353,7 @@
     {
       "operation": "ak.peer.invites.command.submit.v1",
       "http": "POST /_arkret/peer/invites",
-      "notes": "Private Station to Station invite delivery. Requires service-to-service authentication, Destination-Service-ID equal to invite_address.account_id.station_id, a ak.invite.create event whose invitee_account_id equals invite_address.account_id, and introduction_evidence accepted by the recipient invite_receive_policy.",
+      "notes": "Private Station to Station invite delivery. Requires service-to-service authentication, Destination-Service-ID equal to invite_address.account_id.station_id, an ak.invite.create invite_event whose invitee_account_id equals invite_address.account_id, invite_commit, producer_signer_fact, a single-entry endpoint_auth_bundles dictionary matching producer_signer_fact for static historical user authorization chain verification before any holder write, and introduction_evidence accepted by the recipient invite_receive_policy.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -4389,7 +4389,7 @@
           }
         ],
         "summary": "Private Station invite delivery.",
-        "description": "Delivers a ak.invite.create event from the inviter-side Station\nto the invitee-side Station. The recipient validates\nthe signed invite event, explicit invite_address, introduction_evidence,\ndestination service DID, and subject-private invite_receive_policy\nbefore notifying, quarantining, or dropping internally.\n",
+        "description": "Delivers an ak.invite.create invite_event, invite_commit, producer_signer_fact, and the single matching endpoint_auth_bundles entry from the inviter-side Station to the invitee-side Station. The recipient statically verifies the governance commit, historical user authorization chain, signed invite_event, explicit invite_address, introduction_evidence, destination service DID, and subject-private invite_receive_policy before notifying, quarantining, or dropping internally.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -9111,7 +9111,7 @@
             "in": "query",
             "name": "series_id",
             "required": false,
-            "description": "Filter by backup series for Account. Native Device series_predecessor and manager archive_inventory forbid this filter. When present, response metadata is ordered by series_sequence ascending so qualified clients can rebuild the chain.",
+            "description": "Account-only backup series filter. Forbidden on Agent Sidecar preparation branches. When present, response metadata is ordered by series_sequence ascending so qualified clients can rebuild the chain.",
             "schema": {
               "openapi_reference": "../schemas/agent-operations.schema.json#/$defs/backup_series_id"
             }
@@ -9120,19 +9120,16 @@
             "in": "query",
             "name": "backup_kind",
             "required": false,
-            "description": "Account-only backup class filter. Both native Device head and manager archive inventory branches forbid this filter.",
+            "description": "Account-only backup class filter over backups[] (secret_storage or content_epoch_root_deposit); active_series continues to report the single secret_storage pointer. Forbidden on Agent Sidecar preparation branches.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "secret_storage"
-              ]
+              "openapi_reference": "../schemas/keys-operations.schema.json#/$defs/backup_kind"
             }
           },
           {
             "in": "query",
             "name": "cursor",
             "required": false,
-            "description": "Account filter-bound or native manager archive-inventory continuation; changed list or active pointers invalidate it. Native Device series_predecessor forbids cursor and returns only the current selected-series head.",
+            "description": "Account filter-bound continuation handle; changed list revision, filter parameters, or active pointers invalidate it. Forbidden on Agent Sidecar preparation branches.",
             "schema": {
               "openapi_reference": "../schemas/keys-operations.schema.json#/$defs/cursor"
             }
@@ -9141,7 +9138,7 @@
             "in": "query",
             "name": "limit",
             "required": false,
-            "description": "Account metadata or native manager archive-inventory page limit; forbidden in native Device head mode.",
+            "description": "Account metadata page limit; forbidden on Agent Sidecar preparation branches.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -9153,15 +9150,24 @@
             "in": "query",
             "name": "realm_id",
             "required": false,
-            "description": "Agent first-use preparation for one effective personal Sidecar. Exclusive of every other query parameter.",
+            "description": "Agent preparation selector for one effective personal Sidecar (alone for a chat root or paired with start_event_id for a capture segment). Exclusive of all Account listing parameters.",
             "schema": {
               "openapi_reference": "../schemas/common-ids.schema.json#/$defs/realm_id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_event_id",
+            "required": false,
+            "description": "Call capture start Event selector paired with realm_id for Agent personal Sidecar capture-segment preparation. Exclusive of all Account listing parameters.",
+            "schema": {
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/event_id"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Exact-scope encrypted backup metadata page or the disjoint current-manager complete native archive inventory page",
+            "description": "Exact-scope encrypted Account backup metadata page or single-target Agent personal Sidecar preparation context",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -9290,7 +9296,7 @@
     {
       "operation": "ak.self.keys.keypackages.command.claim.v1",
       "http": "POST /_arkret/self/keys/keypackages/claim",
-      "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent|realm_device requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. The requester replays the original signed request with the same claim_request_token. Only the source Station may use peer outcome lookup. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+      "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent|realm_device requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. Whenever the source Station has durably accepted claim_request_token and has not yet settled a terminal claims/claim_receipt allocation or terminal claim_failed outcome, it returns HTTP 503 temporarily_unavailable (retry_exact_backoff) with uniform outward shape and no target state echo; the requester replays only the byte-identical signed request with the same claim_request_token, while duplicate_conflict rejects changed bytes and terminal claim_failed forbids automatic token replacement. Only the source Station may use peer outcome lookup. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -12658,6 +12664,58 @@
           "entry_http_status": 503,
           "entry_error_code": "temporarily_unavailable",
           "entry_reason_code": "revision_unavailable",
+          "recovery_class": "retry_exact_backoff"
+        }
+      ]
+    },
+    {
+      "relation": "ak.coordination_relation.station_federation.keypackage_claim_relay.v1",
+      "entry_service_kind": "station",
+      "target_service_kind": "station",
+      "entry_operation": "ak.self.keys.keypackages.command.claim.v1",
+      "sub_operations": [
+        "ak.peer.keys.keypackages.command.claim.v1",
+        "ak.peer.keys.keypackage_claim.read.resolve.v1"
+      ],
+      "execution_coupling": "durable_outbox_async",
+      "request_receipt_binding": "Participant-signed canonical KeyPackagesClaimRequestBody, claim_request_token == Idempotency-Key, and destination-signed claim_receipt or terminal_receipt bind source relay acceptance to the destination atomic claim ledger.",
+      "durable_owner": "Requester source Station owns the durable source claim journal and outbound relay outbox; destination KeyPackage authority owns the (Source-Service-ID, claim_request_token) reservation and single-use KeyPackage CAS ledger.",
+      "fence_transition": "source_claim_frozen -> peer_claim_pending_or_in_flight -> destination_ledger_settled -> source_terminal_outcome_captured",
+      "crash_recovery_owner": "Caller replays the byte-identical signed request on HTTP 503 temporarily_unavailable while source Station relays or resolves the frozen (claim_request_token, request_digest) without minting a second claim token or echoing destination sub-states.",
+      "terminal_success_boundary": "Source Station captures and verifies the destination-signed claim_receipt (returning HTTP 200) or settles a terminal failure / expiry (returning HTTP 400 invalid_request with claim_failed).",
+      "error_translations": [
+        {
+          "sub_operation": "ak.peer.keys.keypackages.command.claim.v1",
+          "downstream_http_status": 400,
+          "downstream_error_code": "invalid_request",
+          "downstream_reason_code": "claim_failed",
+          "entry_http_status": 400,
+          "entry_error_code": "invalid_request",
+          "entry_reason_code": "claim_failed",
+          "recovery_class": "fail_terminal_no_retry"
+        },
+        {
+          "sub_operation": "ak.peer.keys.keypackages.command.claim.v1",
+          "downstream_http_status": 409,
+          "downstream_error_code": "duplicate_conflict",
+          "entry_http_status": 409,
+          "entry_error_code": "duplicate_conflict",
+          "recovery_class": "fail_terminal_no_retry"
+        },
+        {
+          "sub_operation": "ak.peer.keys.keypackages.command.claim.v1",
+          "downstream_http_status": 503,
+          "downstream_error_code": "temporarily_unavailable",
+          "entry_http_status": 503,
+          "entry_error_code": "temporarily_unavailable",
+          "recovery_class": "retry_exact_backoff"
+        },
+        {
+          "sub_operation": "ak.peer.keys.keypackage_claim.read.resolve.v1",
+          "downstream_http_status": 503,
+          "downstream_error_code": "temporarily_unavailable",
+          "entry_http_status": 503,
+          "entry_error_code": "temporarily_unavailable",
           "recovery_class": "retry_exact_backoff"
         }
       ]

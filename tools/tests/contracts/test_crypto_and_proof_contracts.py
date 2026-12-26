@@ -1900,6 +1900,14 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
             docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["required"].remove("producer_signer_fact")
         self.assert_red(remove_fact, "must require the original Commit and Human signer fact")
 
+        def remove_bundle_required(docs):
+            docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["required"].remove("endpoint_auth_bundles")
+        self.assert_red(remove_bundle_required, "single EndpointAuthBundle dictionary")
+
+        def widen_bundle_dictionary(docs):
+            docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["properties"]["endpoint_auth_bundles"]["maxItems"] = 2
+        self.assert_red(widen_bundle_dictionary, "exact single-entry endpoint_auth_bundles dictionary")
+
         def remove_digest(docs):
             del docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["properties"]["invite_commit"]["required"]
         self.assert_red(remove_digest, "must require the original signer-fact digest")
@@ -1917,6 +1925,10 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         def mutate(docs):
             docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["$defs"]["self_invite_dispatch_request_body"]["properties"]["producer_signer_fact"] = {}
         self.assert_red(mutate, "Self dispatch cannot")
+
+        def mutate_bundles(docs):
+            docs[_signer_coord_gate.INVITE_SCHEMA.resolve()]["$defs"]["self_invite_dispatch_request_body"]["properties"]["endpoint_auth_bundles"] = {}
+        self.assert_red(mutate_bundles, "Self dispatch cannot")
 
     def test_directory_cannot_disclose_forward_source(self) -> None:
         def mutate(docs):
