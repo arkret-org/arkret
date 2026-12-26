@@ -6270,7 +6270,8 @@
           {
             "HttpMessageSignature": [],
             "SourceServiceId": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "parameters": [],
@@ -7522,7 +7523,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "requestBody": {
@@ -7875,7 +7877,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "responses": {
@@ -8119,7 +8122,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ]
       },
@@ -8937,12 +8941,14 @@
           {
             "HttpMessageSignature": [],
             "SourceServiceId": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           },
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "parameters": [],
@@ -8997,7 +9003,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Explicit to-device delivery acknowledgement.",
@@ -9257,7 +9264,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           },
           {
             "HttpMessageSignature": [],
@@ -10115,7 +10123,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "responses": {
@@ -10190,7 +10199,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "responses": {
@@ -10250,7 +10260,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "responses": {
@@ -10300,7 +10311,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Read one claim of the caller's own KeyPackage before decrypting its Welcome.",
@@ -10351,7 +10363,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and invisible evidence never permits erasure.",
@@ -10417,7 +10430,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "responses": {
@@ -10796,7 +10810,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Read exact accepted Genesis public MLS material through the member's Account Station.",
@@ -10855,7 +10870,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Read the authorized MLS removal targets.",
@@ -10926,7 +10942,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Read an authorized signed MLS roster authority page from the current governance Station.",
@@ -11869,7 +11886,8 @@
           {
             "HttpMessageSignature": [],
             "ManagedDeviceMetadata": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "summary": "Obtain own-Station current or exact locally accepted historical signing keys.",
@@ -12123,7 +12141,8 @@
           {
             "HttpMessageSignature": [],
             "SourceServiceId": [],
-            "DestinationServiceId": []
+            "DestinationServiceId": [],
+            "ContentDigest": []
           }
         ],
         "parameters": [],

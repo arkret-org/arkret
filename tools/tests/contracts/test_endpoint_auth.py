@@ -2612,6 +2612,43 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         _http_sig_gate.check_http_signature_contract_closure(lint)
         self.assertEqual(lint.errors, [])
 
+    def test_digest_follows_each_http_request_signature_branch(self) -> None:
+        registry = json.loads(_http_sig_gate.HTTP_SIGNATURE_CONTRACT_REGISTRY.read_text(encoding="utf-8"))
+        contracts = registry["http_signature_contract_registry"]["scenarios"]
+        scenarios = {row["scenario_id"]: row for row in contracts}
+        operations = {row["operation"]: row for row in registry["operation_registry"]["operations"]}
+
+        def errors():
+            lint = Lint()
+            _http_sig_gate._check_operations(lint, registry, scenarios)
+            return lint.errors
+
+        self.assertEqual(errors(), [])
+        for name, selector, required in (
+            ("ak.root.identity.service_registration.read.resolve.v1", "SourceServiceId", True),
+            ("ak.peer.current_state.read.exact.v1", "SourceServiceId", True),
+            ("ak.self.current_state.read.exact.v1", "SourceServiceId", True),
+            ("ak.self.current_state.read.exact.v1", "ManagedDeviceMetadata", True),
+            ("ak.self.current_state.read.exact.v1", "SessionGrantAuth", False),
+            ("ak.self.blob.command.upload.v1", "ManagedDeviceMetadata", True),
+            ("ak.edge.capture_blob.command.upload.v1", "SourceServiceId", True),
+            ("ak.self.committed_event.stream.subscribe.v1", "ManagedDeviceMetadata", True),
+            ("ak.self.blob.resource.get.v1", "SourceServiceId", False),
+            ("ak.self.blob.resource.head.v1", "ManagedDeviceMetadata", False),
+        ):
+            with self.subTest(operation=name, selector=selector):
+                security = operations[name]["http_binding"]["security"]
+                index = next(i for i, branch in enumerate(security) if selector in branch)
+                branch = security[index]
+                self.assertEqual("ContentDigest" in branch, required)
+                with mock.patch.dict(branch):
+                    if required:
+                        del branch["ContentDigest"]
+                    else:
+                        branch["ContentDigest"] = []
+                    verb = "require" if required else "omit"
+                    self.assertRedWith(errors(), f"{name}: security[{index}] must {verb} ContentDigest")
+
     # ---------------------------------------------------------------- prose blocks
 
     def test_a_block_that_drops_a_component_turns_the_gate_red(self) -> None:

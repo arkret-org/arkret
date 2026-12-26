@@ -82,8 +82,24 @@
         "ManagedDeviceMetadata"
       ],
       "operations": [
+        "ak.self.blob.command.presign.v1",
+        "ak.self.blob.command.upload.v1",
+        "ak.self.committed_event.read.scan.v1",
         "ak.self.committed_event.stream.subscribe.v1",
-        "ak.self.realm_state_snapshot.head.read.resolve.v1"
+        "ak.self.current_state.read.exact.v1",
+        "ak.self.device_messages.command.ack.v1",
+        "ak.self.events.command.submit.v1",
+        "ak.self.keys.keypackage_claim.read.resolve.v1",
+        "ak.self.keys.keypackage_disposal.read.resolve.v1",
+        "ak.self.keys.keypackages.command.claim.v1",
+        "ak.self.keys.keypackages.command.consume.v1",
+        "ak.self.keys.keypackages.command.revoke.v1",
+        "ak.self.keys.keypackages.command.upload.v1",
+        "ak.self.mls.group_state_material.read.resolve.v1",
+        "ak.self.mls.removal_target.read.resolve.v1",
+        "ak.self.mls.roster_authority.read.resolve.v1",
+        "ak.self.realm_state_snapshot.head.read.resolve.v1",
+        "ak.self.signer_keys.read.resolve.v1"
       ]
     },
     {
@@ -106,6 +122,7 @@
         "ak.open.mimi.identifier.read.lookup.v1",
         "ak.peer.applet.configuration.command.submit.v1",
         "ak.peer.committed_event.read.scan.v1",
+        "ak.peer.current_state.read.exact.v1",
         "ak.peer.events.command.submit.v1",
         "ak.peer.mimi.consent.command.request.v1",
         "ak.peer.mimi.consent.command.update.v1",
@@ -121,6 +138,8 @@
         "ak.root.identity.organization_registration.command.prepare.v1",
         "ak.root.identity.organization_registration.command.revoke.v1",
         "ak.root.identity.service_registration.command.ensure.v1",
+        "ak.root.identity.service_registration.read.resolve.v1",
+        "ak.self.current_state.read.exact.v1",
         "ak.self.events.command.submit.v1",
         "ak.self.keys.keypackages.command.claim.v1",
         "ak.self.keys.keypackages.command.consume.v1",
@@ -147,27 +166,11 @@
         "ManagedDeviceMetadata"
       ],
       "operations": [
-        "ak.self.blob.command.presign.v1",
-        "ak.self.blob.command.upload.v1",
         "ak.self.blob.resource.get.v1",
         "ak.self.blob.resource.head.v1",
-        "ak.self.committed_event.read.scan.v1",
         "ak.self.committed_event.resource.get.v1",
-        "ak.self.current_state.read.exact.v1",
-        "ak.self.device_messages.command.ack.v1",
         "ak.self.device_messages.read.list.v1",
-        "ak.self.events.command.submit.v1",
-        "ak.self.keys.keypackage_claim.read.resolve.v1",
-        "ak.self.keys.keypackage_disposal.read.resolve.v1",
-        "ak.self.keys.keypackages.command.claim.v1",
-        "ak.self.keys.keypackages.command.consume.v1",
-        "ak.self.keys.keypackages.command.revoke.v1",
-        "ak.self.keys.keypackages.command.upload.v1",
-        "ak.self.mls.group_state_material.read.resolve.v1",
-        "ak.self.mls.removal_target.read.resolve.v1",
-        "ak.self.mls.roster_authority.read.resolve.v1",
-        "ak.self.realm_state_snapshot.resource.get.v1",
-        "ak.self.signer_keys.read.resolve.v1"
+        "ak.self.realm_state_snapshot.resource.get.v1"
       ]
     },
     {
@@ -181,17 +184,14 @@
         "ak.edge.applet.read.ping.v1",
         "ak.edge.applet.realm.read.resolve.v1",
         "ak.edge.applet.third_party_location.read.resolve.v1",
-        "ak.peer.current_state.read.exact.v1",
         "ak.root.identity.document.read.resolve.v1",
         "ak.root.identity.log.read.list.v1",
         "ak.root.identity.organization_registration.resource.get.v1",
         "ak.root.identity.receipt.read.list.v1",
-        "ak.root.identity.service_registration.read.resolve.v1",
         "ak.self.agent.resource.get.v1",
         "ak.self.blob.resource.get.v1",
         "ak.self.blob.resource.head.v1",
         "ak.self.committed_event.resource.get.v1",
-        "ak.self.current_state.read.exact.v1",
         "ak.self.realm_state_snapshot.resource.get.v1",
         "ak.self.security_transaction.resource.get.v1"
       ]

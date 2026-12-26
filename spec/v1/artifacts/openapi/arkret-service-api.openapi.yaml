@@ -6540,6 +6540,7 @@ paths:
       - HttpMessageSignature: []
         SourceServiceId: []
         DestinationServiceId: []
+        ContentDigest: []
       parameters: []
       requestBody:
         required: true
@@ -10572,6 +10573,7 @@ paths:
       - HttpMessageSignature: []
         SourceServiceId: []
         DestinationServiceId: []
+        ContentDigest: []
       parameters: []
       responses:
         '200':
@@ -12610,6 +12612,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       requestBody:
         required: true
         content:
@@ -12742,6 +12745,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       responses:
         '200':
           description: Blob accepted
@@ -14850,9 +14854,11 @@ paths:
       - HttpMessageSignature: []
         SourceServiceId: []
         DestinationServiceId: []
+        ContentDigest: []
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       parameters: []
       requestBody:
         required: true
@@ -15144,6 +15150,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Explicit to-device delivery acknowledgement.
       description: Select only verified and durably processed entries of this token's page using acknowledged_indices,
         in strictly increasing zero-based original order. Reject malformed selections before token lookup with 422
@@ -15652,6 +15659,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       - HttpMessageSignature: []
         SourceServiceId: []
         DestinationServiceId: []
@@ -17035,6 +17043,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Read one claim of the caller's own KeyPackage before decrypting its Welcome.
       description: 'Owner-only read of the claim ledger at the caller''s own Account Station.
 
@@ -17144,6 +17153,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Read a disposal proof for the exact original endpoint and KeyPackage; incomplete, unavailable and
         invisible evidence never permits erasure.
       requestBody:
@@ -17255,6 +17265,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       responses:
         '200':
           description: MLS KeyPackage claim result
@@ -17360,6 +17371,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       responses:
         '200':
           description: MLS KeyPackage consume result
@@ -17465,6 +17477,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       responses:
         '200':
           description: MLS KeyPackage revoke result
@@ -17568,6 +17581,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       responses:
         '200':
           description: MLS KeyPackage upload result
@@ -18029,6 +18043,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Read exact accepted Genesis public MLS material through the member's Account Station.
       requestBody:
         required: true
@@ -18245,6 +18260,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Read the authorized MLS removal targets.
       requestBody:
         required: true
@@ -18347,6 +18363,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Read an authorized signed MLS roster authority page from the current governance Station.
       description: The authenticated own Station authorizes the exact accepted member target and derives immutable
         Genesis provenance at the same cut. The member independently verifies the original signed manifest, all
@@ -20670,6 +20687,7 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []
       summary: Obtain own-Station current or exact locally accepted historical signing keys.
       requestBody:
         required: true
@@ -20864,3 +20882,4 @@ paths:
       - HttpMessageSignature: []
         ManagedDeviceMetadata: []
         DestinationServiceId: []
+        ContentDigest: []

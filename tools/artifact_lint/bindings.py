@@ -3186,7 +3186,19 @@ def _check_operations(
         if not isinstance(operation, dict):
             continue
         operation_id = operation.get("operation")
-        security = operation.get("http_binding", {}).get("security", [])
+        binding = operation.get("http_binding", {})
+        security = binding.get("security", [])
+        # The HTTP request, not a streaming response or an alternate transport
+        # such as tus, determines each signature branch's digest requirement.
+        required_body = binding.get("requestBody", {}).get("required") is True
+        for index, branch in enumerate(security):
+            needs_digest = required_body and "HttpMessageSignature" in branch
+            if ("ContentDigest" in branch) != needs_digest:
+                lint.fail(
+                    HTTP_SIGNATURE_CONTRACT_REGISTRY,
+                    f"{operation_id}: security[{index}] must "
+                    f"{'require' if needs_digest else 'omit'} ContentDigest",
+                )
         signed = [branch for branch in security if "HttpMessageSignature" in branch]
         for branch in signed:
             if sum(header in branch for header, _ in SIGNATURE_BRANCHES.values()) != 1:
