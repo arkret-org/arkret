@@ -270,21 +270,21 @@
         "kat": {
           "arguments": {
             "agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-            "key_id": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+            "key_id": "runtime-1"
           },
           "normalized_components": [
             "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-            "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+            "runtime-1"
           ],
-          "preimage_utf8": "ak.current_key.agent_key.v1\n[\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"]",
-          "expected_output": "FGVryBRC-d00UQWhYMklAIwHXiowTLDt_K6pptVYXoM",
+          "preimage_utf8": "ak.current_key.agent_key.v1\n[\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"runtime-1\"]",
+          "expected_output": "L2T6eMmTdPpAlkYVhBLEJvXwPg3w9n-8V8jvBDhKSsg",
           "negative_cases": {
             "reordered_components": {
-              "expected_output": "Aqt-nwQAPc-Vx3v_jxYeV7_KG5iYWWnC6XUmbD8s9F0"
+              "expected_output": "bcRALz2_-m7gn_Yx4792N-Oy466Ch1mlKCFmsbH9vTE"
             },
             "wrong_family_domain": {
               "domain": "ak.current_key.wrong_family.v1",
-              "expected_output": "-V_5Z3AsY6NblROl4dImeAQG2JRFZnn_LRSt8FG6HHo"
+              "expected_output": "uwh-uEOnv0fD8z35Vw8k8W6NM8DwfVrDdMM_vJNuZKk"
             },
             "extra_component": {
               "disposition": "reject_before_hash"

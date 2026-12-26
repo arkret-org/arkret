@@ -52,7 +52,7 @@ POST /_arkret/peer/keys/keypackage-claims/resolve
 
 上传和撤销均依赖操作登记的已认证传输与当前端点授权，不接受额外的批次签名。上传站 MUST 在同一原子提交前逐包解析完整 RFC 9420 TLS 编码，分别校验 LeafNode 与 KeyPackage 原签、完整 Credential、有效期、唯一性、初始化公钥、套件和扩展。必须由登记的当前设备钥或精确 Agent runtime 授权钥签署，设备请求的 `endpoint.device_id` 必须等于当前已认证设备，禁止以会话持钥证明替代 MLS 原签。逐包验证 `keypackage_ref` 等于完整原始字节的 SHA-256。声明的能力、期限与可复用属性不得扩大签名原件的语义，只有原件证明可复用时才允许 `last_resort_only`。拒绝旧包重入、引用改绑与重复条目。任一条目无效时整批拒绝，库存和投影均不改变。
 
-撤销只允许当前已认证设备操作自己尚未领取的包。会话失陷可能影响这些包的可用性，不赋予伪造包、撤销他人包、回滚既有领取或代签核销的资格。Agent 无设备的单包撤销不开放。
+撤销只允许当前已认证设备或具备当前授权的 Owned Agent Runtime 操作本端点的库存，具体范围按下文撤销规则执行。会话失陷可能影响这些包的可用性，不赋予伪造包、撤销他人包、回滚既有领取或代签核销的资格。
 
 核销仍需接收端耐久回执。Ed25519 签署 `UTF8("ak.mls.recipient_durable_receipt.v1\n") || JCS(receipt 删除 signature)`，使用原接收端在该授权实例下的登记钥。Station 的核销结果使用独立签名，不能互换。实际缺席的可选项不得补 null。`ak.vector.crypto.keypackage_write_transcripts.v1` 分别覆盖上传、撤销的封闭请求和核销的逐字节签名。
 

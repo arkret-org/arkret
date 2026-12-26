@@ -5,7 +5,7 @@ This checker deliberately lives outside the general artifact lint.  The lint
 recomputes canonical bytes and digests but never performs a signature
 verification, and the whole point of ``ak.approval.signature.v1`` is that two
 implementations reach the same signing bytes: the domain prefix, the closed
-input object and the detached-JWS profile only bind anything if a real Ed25519
+input object and the native signature profile only bind anything if a real Ed25519
 verification is run over them.  So every accepted vector here is verified, and
 every rejected case is refuted -- a negative case whose signature happens to
 verify is reported as an error, because such a case proves nothing.
@@ -309,6 +309,19 @@ def check_vector(vector: dict[str, Any], expected_public: bytes) -> list[str]:
 # --------------------------------------------------------------------------
 # event_id invariance
 # --------------------------------------------------------------------------
+def producer_signing_bytes(event: dict[str, Any], digest: str) -> bytes:
+    proof = event["producer_proof"]
+    binding = {
+        "context": EVENT_PROOF_CONTEXT,
+        "event_digest": digest,
+        "actor_id": event["actor_id"],
+        "verification_method": proof["verification_method"],
+        "created_at": proof["created_at"],
+        **{name: proof[name] for name in ("domain", "audience") if name in proof},
+    }
+    return (EVENT_PROOF_CONTEXT + "\n" + jcs_text(binding)).encode("utf-8")
+
+
 def check_event_id_invariance(fixture: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     block = fixture["event_id_invariance"]
@@ -348,6 +361,10 @@ def check_event_id_invariance(fixture: dict[str, Any]) -> list[str]:
 
     submission = block["submission_with_evidence"]
     event = submission["event"]
+    public = Ed25519PrivateKey.from_private_bytes(PUBLISHED_SEED).public_key().public_bytes_raw()
+    signature = b64u_decode(event["producer_proof"]["signature"])
+    if not verify(Ed25519PublicKey.from_public_bytes(public), signature, producer_signing_bytes(event, digest)):
+        errors.append("event_id_invariance: invalid native Event producer signature")
     if event.get("event_id") != derived_id:
         errors.append("event_id_invariance: the submitted Event does not carry the derived id")
     stripped = {k: v for k, v in event.items() if k not in PREIMAGE_OMITTED_MEMBERS}
@@ -387,6 +404,9 @@ def check_event_id_invariance(fixture: dict[str, Any]) -> list[str]:
     else:
         vectors = {jcs_text(row["approval_signature"]): row["name"] for row in fixture["vectors"]}
         for entry in signatures:
+            if (entry["input"]["request_canonical_digest"] != request_digest
+                    or entry["input"]["approval_target"].get("event_id") != derived_id):
+                errors.append("event_id_invariance: approval does not bind the complete signed Event")
             if jcs_text(entry) not in vectors:
                 errors.append(
                     "event_id_invariance: an attached approval_signatures entry is not one of the "
@@ -498,17 +518,8 @@ def check_negative(
                 proof = event["producer_proof"]
                 if case["signature"] != proof["signature"]:
                     fail("this case must present the target Event's own producer proof verbatim")
-                binding = {
-                    "context": EVENT_PROOF_CONTEXT,
-                    "event_digest": fixture["event_id_invariance"]["event_digest"],
-                    "actor_id": event["actor_id"],
-                    "verification_method": proof["verification_method"],
-                    "created_at": proof["created_at"],
-                    "domain": proof["domain"],
-                }
-                protected_b64u = case["producer_protected_header"]
-                rebuilt = f"{protected_b64u}.{b64u(jcs_text(binding).encode('utf-8'))}"
-                if rebuilt.encode("ascii") != own_input:
+                rebuilt = producer_signing_bytes(event, fixture["event_id_invariance"]["event_digest"])
+                if rebuilt != own_input or "producer_protected_header" in case:
                     fail("the producer proof's signing input is not the registered event-proof binding")
     elif code == "schema_violation":
         detected_by = expected.get("detected_by")

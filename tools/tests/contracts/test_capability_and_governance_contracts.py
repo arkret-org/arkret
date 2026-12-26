@@ -477,6 +477,39 @@ from jsonschema import Draft202012Validator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import tools.checks.check_approval_signature_kat as approval_kat
+
+
+class ApprovalProducerTranscriptTest(unittest.TestCase):
+    def test_native_event_proof_and_dependent_approvals_regenerate_exactly(self):
+        from tools.generators.regenerate_approval_signature_kat import regenerate
+
+        fixture = approval_kat.load_json(approval_kat.FIXTURE_PATH)
+        rebuilt = copy.deepcopy(fixture)
+        regenerate(rebuilt)
+        self.assertEqual(fixture, rebuilt)
+        self.assertEqual(approval_kat.check_event_id_invariance(fixture), [])
+
+    def test_genuine_jws_over_the_same_binding_is_not_a_native_producer_proof(self):
+        fixture = approval_kat.load_json(approval_kat.FIXTURE_PATH)
+        block = fixture["event_id_invariance"]
+        event = block["submission_with_evidence"]["event"]
+        binding = approval_kat.producer_signing_bytes(event, block["event_digest"]).split(b"\n", 1)[1]
+        header = approval_kat.b64u(b'{"alg":"Ed25519"}')
+        jws_input = f"{header}.{approval_kat.b64u(binding)}".encode()
+        key = approval_kat.Ed25519PrivateKey.from_private_bytes(approval_kat.PUBLISHED_SEED)
+        signature = approval_kat.b64u(key.sign(jws_input))
+        event["producer_proof"]["signature"] = signature
+        errors = approval_kat.check_event_id_invariance(fixture)
+        self.assertIn("event_id_invariance: invalid native Event producer signature", errors)
+
+        case = next(row for row in fixture["negative_cases"]
+                    if row["name"] == "reject_producer_proof_jws_presented_as_approval_proof")
+        case.update(signature=signature, wrong_signing_bytes_hex=jws_input.hex())
+        public = approval_kat.Ed25519PublicKey.from_public_bytes(key.public_key().public_bytes_raw())
+        errors = approval_kat.check_negative(case, fixture, public, set())
+        self.assertTrue(any("registered event-proof binding" in error for error in errors), errors)
+
+
 class ApprovalThresholdContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

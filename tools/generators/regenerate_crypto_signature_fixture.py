@@ -128,6 +128,7 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.keypackage.peer_claim_receipt.v1": ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))),
     }
     linked_domains = manager_domains | set(claim_keys) | {
+        "ak.approval.signature.v1",
         "ak.realm_actor_material_signature.v1",
         "ak.realm_owner_transfer_acceptance_signature.v1", "ak.applet.configuration_outcome.v1",
         "ak.device_revoke_approval.v1", "ak.controller_account_gate.v1",

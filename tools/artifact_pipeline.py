@@ -802,6 +802,7 @@ FIXTURE_BUILD = (
 # Mixed documents are both inputs and targets. Verify their derived regions
 # after complete fixtures exist, without replacing authored sections.
 MIXED_BUILD = (
+    ("regenerate_approval_signature_kat", ("approval-signature-kat",)),
     ("generate_account_data_kat", ("account-data-cas-convergence",)),
     ("generate_key_backup_passphrase_kat", ("key-backup-hardening",)),
     ("generate_signal_endpoint_fixture", ("arkret-private-kdf",)),

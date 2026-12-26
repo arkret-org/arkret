@@ -6978,6 +6978,8 @@ def _check_family_row(lint: Lint, row: Any, expected: dict[str, Any]) -> None:
     if list(arguments) != parameter_names:
         _fail(lint, f"family {family!r}.kat.arguments must follow the typed parameter order")
         return
+    if family == "agent_key" and not re.fullmatch(r"(?!ak:|did:)[A-Za-z0-9._:-]{1,128}", str(arguments.get("key_id", ""))):
+        _fail(lint, "agent_key KAT key_id must be a local signing key fragment")
     values = [arguments[name] for name in parameter_names]
     for value, (_, parameter_type) in zip(values, expected["parameters"]):
         if parameter_type in {"ActorId", "AccountId", "RealmActorId", "ScopeRef"} and not isinstance(value, dict):
