@@ -402,6 +402,7 @@ from tools.artifact_lint import identity_and_authz as gate
 class PushTargetBoundaryTest(unittest.TestCase):
     def setUp(self):
         self.fixture = json.loads(gate.PUSH_TARGET_BOUNDARY_FIXTURE.read_text(encoding="utf-8"))
+        self.outcome = json.loads(gate.PUSH_NOTIFY_OUTCOME_FIXTURE.read_text(encoding="utf-8"))
         self.describe = json.loads(gate.DESCRIBE.read_text(encoding="utf-8"))
 
     def run_gate(self, fixture=None, describe=None):
@@ -410,6 +411,8 @@ class PushTargetBoundaryTest(unittest.TestCase):
         def load(lint, path):
             if path == gate.PUSH_TARGET_BOUNDARY_FIXTURE:
                 return self.fixture if fixture is None else fixture
+            if path == gate.PUSH_NOTIFY_OUTCOME_FIXTURE:
+                return self.outcome
             if path == gate.DESCRIBE:
                 return self.describe if describe is None else describe
             return original(lint, path)
@@ -471,6 +474,36 @@ class PushTargetBoundaryTest(unittest.TestCase):
                 else:
                     data["derivations"].pop()
                 self.assertTrue(self.run_gate(fixture=data))
+
+    def test_device_routes_require_the_referenced_hmac_at_every_stage(self):
+        routes = self.outcome["device_route_cases"]
+        for row, other in (routes, routes[::-1]):
+            for field in ("active_registration", "request", "first_response", "exact_retry_response"):
+                with self.subTest(case=row["case_id"], field=field), patch.dict(
+                    row[field], push_target_id=other[field]["push_target_id"]
+                ):
+                    self.assertIn(f"{field} does not match the derived HMAC target", str(self.run_gate()))
+            with patch.dict(row, derivation=other["derivation"]):
+                self.assertIn("incorrect device target derivation reference", str(self.run_gate()))
+        with patch.dict(self.outcome, device_route_cases=routes[:1]):
+            self.assertTrue(self.run_gate())
+
+    def test_device_route_preserves_handle_and_retry_outcome(self):
+        route, other = self.outcome["device_route_cases"]
+        with patch.dict(route["request"]["devices"][0], push_registration_handle=other["active_registration"]["push_registration_handle"]):
+            self.assertTrue(self.run_gate())
+        with patch.dict(route["first_response"]["outcomes"][0], push_registration_handle=other["active_registration"]["push_registration_handle"]):
+            self.assertTrue(self.run_gate())
+        with patch.dict(other, idempotency_key=route["idempotency_key"]):
+            self.assertTrue(self.run_gate())
+        with patch.dict(route["first_response"]["outcomes"][0], gateway_status="duplicate"), patch.dict(
+            route["exact_retry_response"]["outcomes"][0], gateway_status="duplicate"
+        ):
+            self.assertTrue(self.run_gate())
+        with patch.dict(route["exact_retry_response"]["outcomes"][0], gateway_status="duplicate"):
+            self.assertTrue(self.run_gate())
+        with patch.dict(route, additional_takeovers=1):
+            self.assertTrue(self.run_gate())
 
     def test_describe_cannot_restore_claims(self):
         for mutation in ("property", "gateway_required", "open"):

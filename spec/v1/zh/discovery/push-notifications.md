@@ -564,7 +564,7 @@ POST /_arkret/edge/push/notify
 
 - exact replay MUST 返回与首次相同的 `outcomes[]`（同 `push_registration_handle` 同 `gateway_status`）；
 - 以认证源、目标网关、操作与键隔离，绑定完整规范 body。同键异体 MUST 在任何新增接管前返回 `duplicate_conflict`（HTTP 409）；结果未知用原键原体重试，首次 accepted 不得改为 duplicate。仅明确未接管且携合法 retry_after_ms 的设备可退避后以新键再试。
-- 每台设备分别核对本机注册与 §1 的 HMAC target，分属不同 target 的设备分请求发送。多设备响应守恒示例不证明实际路由。私人唤醒不得携带 私人 RealmId、挂载、提示词、会议信令或录音引用。重放收据不恢复读权，响铃接管不授予入会或通话密钥。
+- 每台设备分别核对本机注册与 §2.2 的 HMAC target，分属不同 target 的设备分请求发送。多设备响应守恒示例不证明实际路由。私人唤醒不得携带 私人 RealmId、挂载、提示词、会议信令或录音引用。重放收据不恢复读权，响铃接管不授予入会或通话密钥。
 - 已 durable 接管的 device MUST NOT 因 provider 仍 pending 而要求调用方再次提交。
 
 守恒、展开、责任分层与幂等的可执行向量为 `ak.vector.push.notify_outcome_conservation.v1`（见 [`../conformance/conformance-vectors.md` §10.12.1](../conformance/conformance-vectors.md) 与 [`push-notify-outcome-fixture.json`](../../artifacts/fixtures/push-notify-outcome-fixture.json)）。其中"遗漏 / 重复 / 未请求 device / 回显不符"四条负例通过 JSON Schema 但 MUST 被 verifier 判为 `schema_violation`——守恒是 JSON Schema 无法表达的跨字段不变式。

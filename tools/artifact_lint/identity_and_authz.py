@@ -2448,6 +2448,7 @@ import hmac
 from .core import ARTIFACTS, Lint, canonical_json, load_contract_json as load_json, schema_validator
 
 PUSH_TARGET_BOUNDARY_FIXTURE = ARTIFACTS / "fixtures/push-target-boundary-fixture.json"
+PUSH_NOTIFY_OUTCOME_FIXTURE = ARTIFACTS / "fixtures/push-notify-outcome-fixture.json"
 DESCRIBE = ARTIFACTS / "schemas/service-describe.schema.json"
 PUSH_TARGET_BOUNDARY_FIELDS = {"account_id", "device_id", "push_route", "salt_epoch_id"}
 CASES = {"base", "same_context_replay", "other_principal", "other_station", "other_device", "other_gateway", "other_channel", "other_epoch", "other_secret"}
@@ -2498,6 +2499,68 @@ def check_push_target_boundary(lint: Lint) -> None:
                 raise ValueError("Describe schema probe mismatch: " + row["name"])
     except (KeyError, TypeError, ValueError) as exc:
         lint.fail(PUSH_TARGET_BOUNDARY_FIXTURE, str(exc))
+        return
+
+    # Only these single-device probes claim actual HMAC routing. Resolve their
+    # pointers against the same derivations whose known answers we recomputed.
+    outcome = load_json(lint, PUSH_NOTIFY_OUTCOME_FIXTURE)
+    try:
+        push_ops = ARTIFACTS / "schemas/push-operations.schema.json"
+        request_validator = schema_validator(push_ops, "#/$defs/push_notify_request_body")
+        response_validator = schema_validator(push_ops, "#/$defs/push_notify_response_body")
+        routes = outcome["device_route_cases"]
+        required = {
+            "device_route_cases_first_target_bound": ("base", "accepted"),
+            "device_route_cases_alternate_target_bound": ("other_device", "duplicate"),
+        }
+        route_fields = {
+            "case_id",
+            "derivation",
+            "active_registration",
+            "idempotency_key",
+            "request",
+            "first_response",
+            "exact_retry_response",
+            "additional_takeovers",
+        }
+        if len(routes) != len(required) or {row["case_id"] for row in routes} != set(required):
+            raise ValueError("missing or duplicate device route probes")
+        refs = {row["name"]: f"{PUSH_TARGET_BOUNDARY_FIXTURE.name}#/derivations/{i}"
+                for i, row in enumerate(cases)}
+        handles = set()
+        keys = set()
+        for route in routes:
+            if set(route) != route_fields:
+                raise ValueError("device route probe has unexpected or missing fields")
+            name, expected_status = required[route["case_id"]]
+            if route["derivation"] != refs[name]:
+                raise ValueError(f"{name}: incorrect device target derivation reference")
+            active = route["active_registration"]
+            if set(active) != {"push_registration_handle", "push_target_id"}:
+                raise ValueError(f"{name}: active_registration must be closed")
+            if list(request_validator.iter_errors(route["request"])):
+                raise ValueError(f"{name}: request failed push_notify_request_body schema")
+            for resp_field in ("first_response", "exact_retry_response"):
+                if list(response_validator.iter_errors(route[resp_field])):
+                    raise ValueError(f"{name}: {resp_field} failed push_notify_response_body schema")
+            for field in ("active_registration", "request", "first_response", "exact_retry_response"):
+                if route[field]["push_target_id"] != targets[name]:
+                    raise ValueError(f"{name}: {field} does not match the derived HMAC target")
+            handle = active["push_registration_handle"]
+            key = route["idempotency_key"]
+            if not isinstance(key, str) or not key.strip() or key in keys or handle in handles:
+                raise ValueError(f"{name}: device route handle and idempotency_key must be distinct")
+            handles.add(handle)
+            keys.add(key)
+            for group in (route["request"]["devices"], route["first_response"]["outcomes"]):
+                if [item["push_registration_handle"] for item in group] != [handle]:
+                    raise ValueError(f"{name}: expected exactly the registered device handle")
+            if route["first_response"]["outcomes"][0].get("gateway_status") != expected_status:
+                raise ValueError(f"{name}: unexpected first_response gateway_status")
+            if route["exact_retry_response"] != route["first_response"] or route["additional_takeovers"] != 0:
+                raise ValueError(f"{name}: exact retry must preserve the outcome without another takeover")
+    except (KeyError, TypeError, ValueError) as exc:
+        lint.fail(PUSH_NOTIFY_OUTCOME_FIXTURE, str(exc))
 
 
 # --- Consolidated from session_budget.py ---
