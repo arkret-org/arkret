@@ -16,6 +16,7 @@ import re
 import secrets
 import threading
 import uuid
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Callable
 
@@ -284,6 +285,59 @@ def verify_refresh_binding(metadata, secret, body, public_key):
         raise GrantError("proof_invalid") from exc
 
 
+@dataclass(frozen=True)
+class RuntimeAuthorization:
+    """Verified PCR and controller facts at one decision cut, independent of grant metadata."""
+
+    account_id: dict[str, str]
+    verification_method: str
+    event_id: str
+    accepted_at: str
+    certificate_expires_at: str
+    controller_ceiling: str
+    authorize_expires_at: str | None = None
+    agent_status: str = "active"
+    key_status: str = "current"
+
+    def renew_same_key(self, event_id: str, accepted_at: str, certificate_expires_at: str,
+                       controller_ceiling: str, authorize_expires_at: str | None = None) -> "RuntimeAuthorization":
+        """Apply a verified replacement for this exact key ID, method and raw key."""
+        if self.key_status == "revoked":
+            raise GrantError("device_revoked")
+        if not event_id or self.event_id == event_id or timestamp(accepted_at) < timestamp(self.accepted_at):
+            raise GrantError("device_unauthorized")
+        return replace(self, event_id=event_id, accepted_at=accepted_at, key_status="current",
+                       certificate_expires_at=certificate_expires_at, controller_ceiling=controller_ceiling,
+                       authorize_expires_at=authorize_expires_at)
+
+    @property
+    def effective_expires_at(self) -> datetime:
+        limits = (self.certificate_expires_at, self.controller_ceiling)
+        if self.authorize_expires_at is not None:
+            limits += (self.authorize_expires_at,)
+        return min(map(timestamp, limits))
+
+
+def check_runtime(metadata, authorization: RuntimeAuthorization | None, now: str, *, gate: bool):
+    holder = metadata["holder_binding"]
+    if holder["kind"] != "agent_runtime":
+        return
+    if (authorization is None or authorization.account_id != metadata["account_id"]
+            or authorization.verification_method != holder["verification_method"]):
+        raise GrantError("device_unauthorized")
+    if authorization.agent_status in ("paused", "deactivated"):
+        raise GrantError("agent_" + authorization.agent_status)
+    if (authorization.agent_status != "active"
+            or authorization.event_id != holder["agent_key_authorization_event_id"]
+            or timestamp(now) < timestamp(authorization.accepted_at)):
+        raise GrantError("device_unauthorized")
+    if authorization.key_status != "current":
+        reasons = {"revoked": "device_revoked", "fenced": "device_generation_fenced"}
+        raise GrantError(reasons.get(authorization.key_status, "device_unauthorized") if gate else "device_unauthorized")
+    if timestamp(now) >= authorization.effective_expires_at:
+        raise GrantError("agent_key_authorization_expired")
+
+
 class IssuerLedger:
     """A serializable single logical issuer ledger with exact operation replay."""
 
@@ -355,14 +409,18 @@ class IssuerLedger:
         }
 
     def issue(self, metadata: dict[str, Any], request_id: str, intent: dict[str, Any], now: str,
-              *, holder_current: bool, random_source: Callable[[int], bytes] = secrets.token_bytes) -> dict[str, Any]:
+              *, holder_current: bool, authorization: RuntimeAuthorization | None = None,
+              random_source: Callable[[int], bytes] = secrets.token_bytes) -> dict[str, Any]:
         if not holder_current:
             raise GrantError("unauthenticated")
         with self._lock:
+            check_runtime(metadata, authorization, now, gate=True)
             key = (metadata["issuer_id"], "issue", request_id)
             canonical = jcs_text(intent)
             replay = self._replay(key, canonical, now)
             if replay is not None:
+                original = self.records[tuple(self.operations[key]["record_key"])]["metadata"]
+                check_runtime(original, authorization, now, gate=True)
                 return replay
             if not timestamp(metadata["not_before"]) <= timestamp(now) < timestamp(metadata["expires_at"]):
                 raise GrantError("credential_time_invalid")
@@ -378,7 +436,7 @@ class IssuerLedger:
         raise GrantError("not_found")
 
     def introspect(self, issuer: str, secret: str, audience: str, now: str,
-                   *, holder_current: bool = True) -> dict[str, Any]:
+                   *, holder_current: bool = True, authorization: RuntimeAuthorization | None = None) -> dict[str, Any]:
         with self._lock:
             _, record = self.exact_record(issuer, secret)
             if record["metadata"]["audience_id"] != audience:
@@ -390,6 +448,7 @@ class IssuerLedger:
                 raise GrantError(status)
             if timestamp(now) < timestamp(record["metadata"]["not_before"]):
                 raise GrantError("credential_time_invalid")
+            check_runtime(record["metadata"], authorization, now, gate=False)
             return copy.deepcopy(record["metadata"])
 
     def management_status(self, reference: dict[str, str], now: str) -> str:
@@ -402,6 +461,7 @@ class IssuerLedger:
 
     def refresh(self, issuer: str, predecessor_secret: str, successor: dict[str, Any],
                 intent: dict[str, Any], now: str, *, holder_current: bool,
+                authorization: RuntimeAuthorization | None = None,
                 runtime_public_key: Ed25519PublicKey | None = None,
                 random_source: Callable[[int], bytes] = secrets.token_bytes) -> dict[str, Any]:
         if not holder_current:
@@ -418,6 +478,7 @@ class IssuerLedger:
             if agent != ("agent_session_refresh_proof" in intent):
                 raise GrantError("proof_invalid")
             proof = verify_refresh_binding(metadata, predecessor_secret, intent, runtime_public_key) if agent else None
+            check_runtime(metadata, authorization, now, gate=True)
             canonical = jcs_text(intent)
             key = (issuer, predecessor_key[1], domain_digest(REFRESH_REQUEST, intent))
             replay = self._replay(key, canonical, now)

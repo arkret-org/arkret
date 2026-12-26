@@ -644,6 +644,7 @@
             "protected_bindings",
             "http_message_signature_bindings",
             "session_grant_bindings",
+            "self_session_endpoint_bindings",
             "json_request_body",
             "account_issuance",
             "issuance_operations",
@@ -669,6 +670,9 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "self_session_endpoint_bindings": {
+              "const": ["device_unauthorized", "agent_paused", "agent_deactivated", "agent_key_authorization_expired"]
             },
             "session_grant_bindings": {
               "type": "array",

@@ -699,5 +699,116 @@
       "accepted": 1,
       "records": 2
     }
-  ]
+  ],
+  "runtime_authorization": {
+    "facts": {
+      "account_id": {
+        "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+        "station_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+      },
+      "event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
+      "accepted_at": "2026-08-08T12:00:00.000Z",
+      "certificate_expires_at": "2026-08-08T12:01:00.000Z",
+      "controller_ceiling": "2026-08-09T00:00:00.000Z",
+      "endpoint": {
+        "kind": "agent_runtime",
+        "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+      }
+    },
+    "replacement_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh",
+    "cuts": [
+      {
+        "now": "2026-08-08T12:00:59.999Z",
+        "state": "current",
+        "gate": "allow",
+        "resource": "allow"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "current",
+        "gate": "expired",
+        "resource": "expired"
+      },
+      {
+        "now": "2026-08-08T12:01:00.001Z",
+        "state": "current",
+        "gate": "expired",
+        "resource": "expired"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "revoked",
+        "gate": "revoked",
+        "resource": "unknown"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "fenced",
+        "gate": "fenced",
+        "resource": "unknown"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "replaced",
+        "gate": "unknown",
+        "resource": "unknown"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "paused",
+        "gate": "paused",
+        "resource": "paused"
+      },
+      {
+        "now": "2026-08-08T12:01:00.000Z",
+        "state": "deactivated",
+        "gate": "deactivated",
+        "resource": "deactivated"
+      }
+    ],
+    "denials": {
+      "expired": [
+        403,
+        "https://arkret.org/problems/endpoint_revoked_or_fenced",
+        "agent_key_authorization_expired",
+        "reauthenticate_or_recover",
+        0
+      ],
+      "revoked": [
+        409,
+        "https://arkret.org/problems/endpoint_revoked_or_fenced",
+        "device_revoked",
+        "reauthenticate_or_recover",
+        0
+      ],
+      "fenced": [
+        409,
+        "https://arkret.org/problems/endpoint_revoked_or_fenced",
+        "device_generation_fenced",
+        "reauthenticate_or_recover",
+        0
+      ],
+      "unknown": [
+        403,
+        "https://arkret.org/problems/endpoint_revoked_or_fenced",
+        "device_unauthorized",
+        "reauthenticate_or_recover",
+        0
+      ],
+      "paused": [
+        403,
+        "https://arkret.org/problems/account_state_blocked",
+        "agent_paused",
+        "reauthenticate_or_recover",
+        0
+      ],
+      "deactivated": [
+        403,
+        "https://arkret.org/problems/account_state_blocked",
+        "agent_deactivated",
+        "reauthenticate_or_recover",
+        0
+      ]
+    }
+  }
 }

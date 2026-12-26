@@ -1,6 +1,7 @@
 """Execute rejection paths against the current wire schemas and generated bindings."""
 
 from copy import deepcopy
+from dataclasses import dataclass, replace
 import json
 import unittest
 
@@ -72,7 +73,8 @@ class Receipts:
         if slot in self.slots:
             original, response = self.slots[slot]
             return response if body == original else "duplicate_conflict"
-        index = {"one": 1, "two": 1, "unknown": 2, "third": 3, "corrected": 3}[body]
+        index = (body.number if isinstance(body, TerminalReceipt) else
+                 {"one": 1, "two": 1, "unknown": 2, "third": 3, "corrected": 3}[body])
         result = dict(receipt_id=f"ak:receipt:019540be-1000-7000-8000-{index:012d}")
         if condition == "foreign":
             result.update(status="rejected", reason_code="erasure_receipt_authority_invalid")
@@ -91,6 +93,94 @@ class Receipts:
         wire = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
         self.slots[slot] = body, wire
         return wire
+
+
+@dataclass(frozen=True)
+class TerminalReceipt:
+    issuer: str
+    number: int
+    trigger: str
+    subject: str = "item"
+    boundary: str = "blob_store"
+    outcome: str = "completed"
+    legal_hold_ref: str | None = None
+
+
+class ErasureStation:
+    """Separate evidence, authorized local execution, and one-hop delivery."""
+
+    def __init__(self, name, trigger):
+        self.name = name
+        self.trigger = trigger
+        self.origin = None
+        self.evidence = Receipts()
+        self.pending = set()
+        self.tasks = {}
+        self.feedback = {}
+        self.deletions = 0
+        self.readable = self.presign = True
+        self.start = None
+        self.transport = set()
+        self.tracking = {}
+
+    def authorize(self, facts, hold=None, released=False):
+        required = {"account_status_record": {"authority_signature", "sequence", "erasure_pending"},
+                    "event": {"governance", "producer_proof", "admission", "StreamCommit", "redact"}}
+        if not (required[self.trigger] | {"retention", "subject_match"}) <= facts:
+            return
+        key = self.name, self.trigger, "item", "blob_store"
+        prior = self.tasks.get(key)
+        if prior and not (prior.legal_hold_ref and released and not hold):
+            return
+        self.pending.discard((self.trigger, "item"))
+        self.readable = self.presign = False
+        if not hold:
+            self.deletions += 1
+        result = TerminalReceipt(self.name, prior.number + 1 if prior else 1, self.trigger,
+                                 outcome="blocked_by_legal_hold" if hold else "completed", legal_hold_ref=hold)
+        self.tasks[key] = result
+        self.evidence.ledger[self.name, result.number] = result
+        self.enqueue(result)
+
+    def verify_origin(self, origin):
+        self.origin = origin
+        for (issuer, _), result in self.evidence.ledger.items():
+            if issuer == self.name:
+                self.enqueue(result)
+
+    def enqueue(self, result):
+        if self.origin and self.origin != self.name:
+            self.feedback.setdefault((result.number, self.origin), result)
+
+    def commit_wave(self, peers, now):
+        assert self.name == self.origin and self.tasks and self.name not in peers
+        if self.start is None:
+            self.start, self.transport, self.tracking = now, set(peers), dict.fromkeys(peers, "waiting")
+            self.main = next(iter(self.tasks.values()))
+
+    def acknowledge(self, peer, wire):
+        reply = json.loads(wire)
+        if reply["status"] in {"accepted", "duplicate"} and reply["receipt_id"] == (
+                f"ak:receipt:019540be-1000-7000-8000-{self.main.number:012d}"):
+            self.transport.discard(peer)
+
+    def receive(self, receipt, key, condition="valid"):
+        response = self.evidence.submit(receipt.issuer, key, receipt, condition)
+        if not isinstance(response, bytes) or json.loads(response)["status"] != "accepted":
+            return response
+        if not self.tasks and len(self.pending) < 16:
+            self.pending.add((receipt.trigger, receipt.subject))
+        if (self.name == self.origin and receipt.issuer in self.tracking
+                and (receipt.trigger, receipt.subject) == (self.trigger, "item")):
+            self.tracking[receipt.issuer] = receipt.outcome
+        return response
+
+    def expire(self, now, window):
+        if self.start is not None and now >= self.start + window:
+            for peer, state in self.tracking.items():
+                if state == "waiting":
+                    self.tracking[peer] = "timed_out"
+        return "incomplete" if "timed_out" in self.tracking.values() else None
 
 
 class DispatchContracts(unittest.TestCase):
@@ -149,6 +239,114 @@ class DispatchContracts(unittest.TestCase):
                         self.common.validate(payload)
                         if result != "approval_required":
                             self.assertFalse(self.common.is_valid(dict(payload, action="ak.space.update")))
+
+    def test_erasure_authority_and_propagation(self):
+        fixture = EDGE["erasure_propagation"]
+        window, start = fixture["erasure_propagation_window_ms"], fixture["t_start"]
+        self.assertEqual(window, 7 * 86400000)
+        account = {"authority_signature", "sequence", "erasure_pending", "retention", "subject_match"}
+        event = {"governance", "producer_proof", "admission", "StreamCommit", "redact", "retention", "subject_match"}
+        for case in fixture["cases"]:
+            with self.subTest(name=case["name"]):
+                trigger, facts = ("event", event) if "event" in case["steps"] else ("account_status_record", account)
+                source, peer = ErasureStation("O", trigger), ErasureStation("R", trigger)
+                source.verify_origin("O")
+                source.authorize(facts)
+                main = source.evidence.ledger["O", 1]
+                source.commit_wave({"R"}, start)
+                source.commit_wave({"R"}, start + 1)
+                self.assertEqual(source.start, start)
+                for missing in facts:
+                    peer.authorize(facts - {missing})
+                self.assertFalse(peer.tasks)
+                self.assertEqual(peer.deletions, 0)
+                if case["name"] != "authority_first":
+                    peer.verify_origin("O")
+                for step in case["steps"]:
+                    if step in {"account", "event", "hold"}:
+                        peer.authorize(facts, hold="hold-ref" if step == "hold" else None)
+                        if peer.origin is None:
+                            self.assertFalse(peer.feedback)
+                            peer.verify_origin("O")
+                        self.assertEqual(set(peer.feedback), {(1, "O")})
+                        self.assertFalse(peer.pending)
+                        self.assertFalse(peer.readable or peer.presign)
+                    elif step == "deadline":
+                        self.assertFalse(source.transport)
+                        self.assertIsNone(source.expire(start + window - 1, window))
+                        self.assertEqual(source.expire(start + window, window), "incomplete")
+                        self.assertIsNone(peer.start)
+                    else:
+                        before = (peer.deletions, dict(peer.feedback), dict(peer.tasks), peer.readable, peer.presign)
+                        incoming = replace(main, issuer="P") if step == "third" else main
+                        wire = peer.receive(incoming, "new" if step == "duplicate" else "first")
+                        self.assertEqual(json.loads(wire)["status"], "duplicate" if step == "duplicate" else "accepted")
+                        if step == "receive":
+                            first = wire
+                            source.acknowledge("R", wire)
+                            self.assertEqual(source.tracking["R"], "waiting")
+                        if step == "replay":
+                            self.assertEqual(wire, first)
+                        if not peer.tasks:
+                            self.assertIn((trigger, "item"), peer.pending)
+                            self.assertTrue(peer.readable and peer.presign)
+                        self.assertEqual(before, (peer.deletions, peer.feedback, peer.tasks, peer.readable, peer.presign))
+                self.assertEqual(peer.deletions, case["deletions"])
+                self.assertEqual(len(peer.feedback), case["feedback"])
+                self.assertEqual(len(peer.evidence.ledger), case["receipts"])
+                if "third" in case["steps"]:
+                    self.assertEqual(set(peer.evidence.ledger), {("O", 1), ("P", 1), ("R", 1)})
+                    self.assertEqual(peer.receive(replace(main, subject="other"), "collision"), "duplicate_conflict")
+                for result in peer.feedback.values():
+                    wire = source.receive(result, "feedback")
+                    self.assertEqual(source.receive(result, "feedback"), wire)
+                    self.assertEqual(json.loads(source.receive(result, "retry"))["status"], "duplicate")
+                self.assertEqual(source.tracking["R"], case["outcome"])
+                if "hold" in case["steps"]:
+                    held = peer.evidence.ledger["R", 1]
+                    self.assertEqual(held.legal_hold_ref, "hold-ref")
+                    peer.authorize(facts)
+                    self.assertEqual(peer.deletions, 0)
+                    peer.authorize(facts, released=True)
+                    peer.authorize(facts, released=True)
+                    self.assertEqual((peer.deletions, len(peer.feedback)), (1, 2))
+                    self.assertEqual(peer.evidence.ledger["R", 1], held)
+                    self.assertEqual(peer.feedback[2, "O"].outcome, "completed")
+                if "deadline" in case["steps"]:
+                    late = replace(main, issuer="R")
+                    for idx, invalid in enumerate((replace(late, issuer="P"), replace(late, subject="other"),
+                                                   replace(late, trigger="event")), 2):
+                        source.receive(replace(invalid, number=idx), str(idx))
+                    rejected = source.receive(late, "bad", "proof")
+                    self.assertEqual(json.loads(rejected)["reason_code"], "erasure_receipt_proof_invalid")
+                    self.assertEqual(source.tracking["R"], "timed_out")
+                    source.receive(late, "late")
+                    self.assertEqual(source.tracking["R"], "completed")
+                self.assertEqual(source.deletions, 1)
+                self.assertFalse(source.feedback)
+                self.assertEqual(source.evidence.ledger["O", 1], main)
+
+    def test_runtime_endpoint_projection(self):
+        from tools.artifact_lint.safety import verify_endpoint_projection
+
+        verify_endpoint_projection(REGISTRY, MAPPING, self.catalog, self.api)
+        expiry = "agent_key_authorization_expired"
+        affected = {name for name in OPS if expiry in self.responses(name).get("403", {}).get("description", "")}
+        self.assertEqual(len(affected), 98)
+        self.assertEqual(sum(name.startswith("ak.self.") for name in affected), 96)
+        broken = deepcopy(REGISTRY)
+        next(r for r in broken["reason_codes"] if r["code"] == expiry)["problem_code"] = "auth_expired"
+        with self.assertRaisesRegex(ValueError, "global runtime"):
+            verify_endpoint_projection(broken, MAPPING, self.catalog, self.api)
+        override = dict(MAPPING, error_outcomes=MAPPING["error_outcomes"] + [{"reason_code": expiry}])
+        with self.assertRaisesRegex(ValueError, "global runtime"):
+            verify_endpoint_projection(REGISTRY, override, self.catalog, self.api)
+        leaking = deepcopy(self.api)
+        name = next(n for n in OPS if n not in affected)
+        method, path = OPS[name]["http"].split()
+        leaking["paths"][path][method.lower()]["responses"]["403"] = {"description": expiry}
+        with self.assertRaisesRegex(ValueError, "runtime expiry leaked"):
+            verify_endpoint_projection(REGISTRY, MAPPING, self.catalog, leaking)
 
     def test_receipt_sequence(self):
         store = Receipts()

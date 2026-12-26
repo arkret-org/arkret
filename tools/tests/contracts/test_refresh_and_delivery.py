@@ -1,6 +1,7 @@
 """Current admission boundaries with independent signatures and issuer state."""
 
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 import unittest
@@ -9,9 +10,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from tools.artifact_lint.fixtures import websocket_signal_fixture_digest_error
 from tools.generators.lib.session_grant_reference import (
-    GrantError, IssuerLedger, b64u, jcs_text, sign_dpop, strict_base64url, timestamp, verify_dpop,
+    GrantError, IssuerLedger, RuntimeAuthorization, b64u, jcs_text, sign_dpop, strict_base64url, timestamp, verify_dpop,
 )
-from tools.tests.contracts.test_http_admission_and_continuation import read, validator
+from tools.tests.contracts.test_http_admission_and_continuation import MAPPING, REGISTRY, read, validator
 
 
 def digest(data):
@@ -41,19 +42,28 @@ class RefreshContracts(unittest.TestCase):
         self.body = deepcopy(self.refresh["body"])
         self.auth = read("fixtures/auth-session-proof-fixture.json")
         self.results = self.auth["refresh_dispatch"]
+        self.runtime = self.auth["runtime_authorization"]
+        facts = dict(self.runtime["facts"])
+        endpoint = facts.pop("endpoint")
+        self.assertEqual(endpoint["kind"], "agent_runtime")
+        self.original = RuntimeAuthorization(**facts, verification_method=endpoint["verification_method"])
+        self.live = replace(self.original, certificate_expires_at="2026-08-09T00:00:00.000Z")
         self.start("agent_runtime")
 
     def start(self, branch):
         v = self.vectors[branch]
         self.ledger = IssuerLedger()
         self.seen = set()
-        self.meta = v["metadata"]
+        self.meta = deepcopy(v["metadata"])
+        if branch == "agent_runtime":
+            self.meta["scopes"] = sorted(self.meta["scopes"] + [
+                "ak.self.signal.command.send.v1", "ak.self.keys.keypackages.command.consume.v1"])
         self.issuer = self.meta["issuer_id"]
-        self.secret = self.ledger.issue(self.meta, "issue", {}, START, holder_current=True,
+        self.secret = self.ledger.issue(self.meta, "issue", {}, START, holder_current=True, authorization=self.live,
                                         random_source=lambda n: bytes.fromhex(v["random_bytes_hex"]))["session_grant"]
         self.assertEqual(self.secret, v["session_grant"])
 
-    def rotate(self, body, now=START, secret=None):
+    def rotate(self, body, now=START, secret=None, authorization=None):
         secret = secret or self.secret
         meta = self.ledger.exact_record(self.issuer, secret)[1]["metadata"]
         moment = int(timestamp(now).timestamp())
@@ -62,7 +72,7 @@ class RefreshContracts(unittest.TestCase):
         successor = dict(meta, id=meta["id"][:-2] + str(20 + self.ledger.draws),
                          not_before=now, expires_at="2026-08-08T14:00:00.000Z")
         return self.ledger.refresh(self.issuer, secret, successor, body, now, holder_current=True,
-                                   runtime_public_key=KEY.public_key(),
+                                   runtime_public_key=KEY.public_key(), authorization=authorization or self.live,
                                    random_source=lambda n: bytes([90 + self.ledger.draws]) * n)
 
     def resign(self, secret):
@@ -70,11 +80,116 @@ class RefreshContracts(unittest.TestCase):
         proof = body["agent_session_refresh_proof"]
         del proof["signature"]
         intent = dict(self.refresh["intent"], session_grant_digest=digest(secret.encode("ascii")),
-                      agent_account_id=body["agent_account_id"])
+                      agent_account_id=body["agent_account_id"],
+                      agent_key_authorization_event_id=body["agent_key_authorization_event_id"])
         proof.update(issued_at=LATER, expires_at="2026-08-08T12:05:00.000Z",
                      request_canonical_digest=digest(transcript("ak.agent_session_refresh.intent.v1", intent)))
         proof["signature"] = b64u(KEY.sign(transcript(proof["context"], proof)))
         return body
+
+    def issue_runtime(self, authorization, now, *, current=None):
+        meta = deepcopy(self.meta)
+        meta.update(id=meta["id"][:-2] + "42", session_chain_handle="fresh-chain", not_before=now)
+        for field in ("holder_binding", "scope_details"):
+            meta[field]["agent_key_authorization_event_id"] = authorization.event_id
+        return self.ledger.issue(meta, "fresh", meta["holder_binding"], now, holder_current=True,
+                                 authorization=current or authorization, random_source=lambda n: b"x" * n)["session_grant"]
+
+    def test_runtime_admission_cuts(self):
+        original = self.original
+        new_event = self.runtime["replacement_event_id"]
+        reasons = {row["code"]: row for row in REGISTRY["reason_codes"]}
+        for cut in self.runtime["cuts"]:
+            for surface in ("issue", "refresh", "consume", "signal"):
+                with self.subTest(cut=cut, surface=surface):
+                    self.start("agent_runtime")
+                    state, now = cut["state"], cut["now"]
+                    if state == "replaced":
+                        facts = replace(self.live, event_id=new_event, accepted_at=now)
+                    elif state in ("paused", "deactivated"):
+                        facts = replace(original, agent_status=state)
+                    else:
+                        facts = replace(original, key_status=state)
+                    before = self.ledger.export()
+                    writes = RuntimeWrites(self.meta)
+                    expected = cut["gate" if surface in ("issue", "refresh") else "resource"]
+                    try:
+                        if surface == "issue":
+                            self.issue_runtime(original, now, current=facts)
+                        elif surface == "refresh":
+                            self.rotate(self.body, now, authorization=facts)
+                        else:
+                            grant = self.ledger.introspect(self.issuer, self.secret, self.meta["audience_id"],
+                                                           now, authorization=facts)
+                            if surface == "consume":
+                                writes.consume(grant, writes.pending)
+                            else:
+                                writes.signal(grant)
+                    except GrantError as exc:
+                        code = str(exc)
+                        reason = reasons[code]
+                        retries = max((r["max_automatic_resubmissions"] for r in MAPPING["error_outcomes"]
+                                       if r["reason_code"] == code), default=0)
+                        self.assertEqual([reason["response_status"], "https://arkret.org/problems/" + reason["problem_code"],
+                                          code, reason["default_recovery_class"], retries], self.runtime["denials"][expected])
+                        self.assertEqual(self.ledger.export(), before)
+                        self.assertEqual((writes.lookups, writes.receipts, writes.fanout, writes.sequence), (0, 0, 0, 7))
+                    else:
+                        self.assertEqual(expected, "allow")
+                        self.assertEqual(self.ledger.draws, 1 + (surface in ("issue", "refresh")))
+                        self.assertEqual(writes.receipts, int(surface == "consume"))
+                        self.assertEqual(writes.fanout, int(surface == "signal"))
+
+    def test_runtime_ceiling_and_replay(self):
+        facts = self.original
+        end = facts.certificate_expires_at
+        for field in ("certificate_expires_at", "controller_ceiling", "authorize_expires_at"):
+            limit = replace(self.live, **{field: end})
+            with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+                self.rotate(self.body, end, authorization=limit)
+        for authority in (None, replace(facts, account_id=dict(facts.account_id, station_id=self.issuer)),
+                          replace(facts, verification_method="other"), replace(facts, accepted_at=end)):
+            with self.assertRaisesRegex(GrantError, "device_unauthorized"):
+                self.ledger.introspect(self.issuer, self.secret, self.meta["audience_id"], START, authorization=authority)
+        with self.assertRaisesRegex(GrantError, "expired"):
+            self.rotate(self.body, self.meta["expires_at"], authorization=self.live)
+        with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+            self.rotate(self.body, self.meta["expires_at"], authorization=facts)
+        self.rotate(self.body, START, authorization=facts)
+        before = self.ledger.export()
+        for body in (self.body, self.resign(self.secret)):
+            with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+                self.rotate(body, LATER, authorization=facts)
+        with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+            self.ledger.issue(self.meta, "issue", {}, end, holder_current=True, authorization=facts)
+        self.assertEqual(before, self.ledger.export())
+
+    def test_same_method_new_authorization(self):
+        writes = RuntimeWrites(self.meta)
+        original = self.original
+        renewal = (self.runtime["replacement_event_id"], LATER, self.live.certificate_expires_at,
+                   self.live.controller_ceiling)
+        with self.assertRaisesRegex(GrantError, "device_revoked"):
+            replace(original, key_status="revoked").renew_same_key(*renewal)
+        current = original.renew_same_key(*renewal)
+        secret = self.issue_runtime(current, LATER)
+        grant = self.ledger.introspect(self.issuer, secret, self.meta["audience_id"], LATER, authorization=current)
+        with self.assertRaisesRegex(GrantError, "capability_denied"):
+            writes.consume(grant, writes.pending)
+        self.assertEqual(writes.lookups, 0)
+        changed = signed(dict(writes.pending, authorization_event_id=current.event_id), current.verification_method)
+        with self.assertRaisesRegex(GrantError, "keypackage_unknown"):
+            writes.consume(grant, changed)
+        self.assertEqual((writes.lookups, writes.receipts), (1, 0))
+        self.assertEqual(writes.claims[writes.pending["claim_id"]], original.event_id)
+        fresh = signed(dict(changed, claim_id=changed["claim_id"][:-1] + "2"), current.verification_method)
+        self.assertNotEqual(fresh["claim_id"], changed["claim_id"])
+        writes.claims[fresh["claim_id"]] = current.event_id
+        writes.consume(grant, fresh)
+        writes.signal(grant)
+        self.assertEqual((writes.receipts, writes.sequence, writes.fanout), (1, 8, 1))
+        self.body["agent_key_authorization_event_id"] = current.event_id
+        self.rotate(self.resign(secret), LATER, secret, current)
 
     def test_signed_refresh_replay_and_fork(self):
         intent = self.refresh["intent"]
@@ -195,6 +310,38 @@ def verify(obj, key):
     unsigned = dict(obj)
     signature = strict_base64url(unsigned.pop("signature")["signature"], 64)
     key.verify(signature, transcript(obj["domain"], unsigned))
+
+
+class RuntimeWrites:
+    """One already verified Welcome and a durable Signal counter scoped to the same method."""
+
+    def __init__(self, meta):
+        self.lookups = self.receipts = self.fanout = 0
+        self.sequence = 7
+        account = meta["account_id"]
+        self.pending = signed(dict(D, recipient_actor_id=dict(kind="account", account_id=account),
+                                   recipient_id=account["station_id"]), meta["holder_binding"]["verification_method"])
+        self.claims = {self.pending["claim_id"]: self.pending["authorization_event_id"]}
+
+    def consume(self, grant, receipt):
+        holder = grant["holder_binding"]
+        if (receipt["recipient_actor_id"]["account_id"] != grant["account_id"]
+                or receipt["recipient_endpoint"]["verification_method"] != holder["verification_method"]
+                or receipt["authorization_event_id"] != holder["agent_key_authorization_event_id"]):
+            raise GrantError("capability_denied")
+        verify(receipt, KEY.public_key())
+        self.lookups += 1
+        if self.claims.get(receipt["claim_id"]) != receipt["authorization_event_id"]:
+            raise GrantError("keypackage_unknown")
+        del self.claims[receipt["claim_id"]]
+        self.receipts += 1
+
+    def signal(self, grant):
+        if "ak.self.signal.command.send.v1" not in grant["scopes"]:
+            raise GrantError("capability_denied")
+        self.lookups += 1
+        self.sequence += 1
+        self.fanout += 1
 
 
 class ConsumeContracts(unittest.TestCase):

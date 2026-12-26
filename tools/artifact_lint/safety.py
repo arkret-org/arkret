@@ -388,6 +388,40 @@ def check_websocket_errors(registry, mapping, documents):
             raise ValueError(f"{level} error codes disagree with transport registry")
 
 
+def verify_endpoint_projection(registry, mapping, catalog, openapi):
+    expiry = "agent_key_authorization_expired"
+    shared = ["device_unauthorized", "agent_paused", "agent_deactivated", expiry]
+    reasons = {r["code"]: r for r in registry["reason_codes"]}
+    reason = reasons[expiry]
+    if (mapping["http_projection"]["self_session_endpoint_bindings"] != shared
+            or reason["problem_code"] != "endpoint_revoked_or_fenced"
+            or reason["response_status"] != 403
+            or reason["default_recovery_class"] != "reauthenticate_or_recover"
+            or reason["applies_to"] != ["auth_decision", "service_call", "event_envelope", "http"]
+            or any(row["reason_code"] == expiry for row in mapping["error_outcomes"])):
+        raise ValueError("invalid global runtime authorization expiry dispatch")
+    gates = {"ak.gate.account.session_grant.command." + suffix + ".v1" for suffix in ("issue", "refresh")}
+    specific = {r["operation"]: set(r["operation_specific"]) for r in mapping["operations"]}
+    if {name for name, values in specific.items() if expiry in values} != gates:
+        raise ValueError("only session issuance and refresh declare explicit runtime expiry")
+    for row in catalog["operations"]:
+        name = row["operation"]
+        if name in gates and not set(shared) <= specific[name]:
+            raise ValueError(f"{name}: incomplete endpoint admission")
+        method, path = row["http"].split()
+        responses = openapi["paths"][path][method.lower()]["responses"]
+        standard = (name.startswith("ak.self.") and not name.startswith("ak.self.recovery_session.")
+                    and any("SessionGrantAuth" in b for b in row["http_binding"]["security"]))
+        statuses = {s for s, response in responses.items() if expiry in response.get("description", "")}
+        if statuses != ({"403"} if standard or name in gates else set()):
+            raise ValueError(f"{name}: runtime expiry leaked or missing")
+        if standard or name in gates:
+            description = responses["403"]["description"]
+            for token in shared:
+                if f"{reasons[token]['problem_code']} ({token})" not in description:
+                    raise ValueError(f"{name}: missing endpoint rejection {token}")
+
+
 def verify_signature_projection(mapping, catalog, scenarios, openapi):
     from tools.pipeline.operation_http_contract import signature_modes
 
@@ -632,6 +666,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     events = load_json(lint, ARTIFACTS / "registry" / "event-kind-registry.json") or {}
     try:
         contract = load_json(lint, ARTIFACTS / "registry/contract-registry.json")
+        verify_endpoint_projection(registry, mapping, catalog, openapi)
         verify_signature_projection(mapping, catalog, contract["http_signature_contract_registry"]["scenarios"], openapi)
         check_problem_carriers(registry, mapping, catalog, schema_documents(ARTIFACTS / "schemas"), openapi)
     except (KeyError, ValueError, TypeError) as exc:

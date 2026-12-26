@@ -2295,7 +2295,7 @@ ERROR_TRANSLATION_REQUIRED_KEYS = frozenset(
 ERROR_TRANSLATION_OPTIONAL_KEYS = frozenset(
     {"downstream_reason_code", "entry_reason_code"}
 )
-from tools.pipeline.operation_http_contract import DEFAULT_RECOVERY_CLASSES, outcome_override, signature_modes
+from tools.pipeline.operation_http_contract import DEFAULT_RECOVERY_CLASSES, has_standard_self_session, outcome_override, signature_modes
 
 
 def operation_http_contract_errors(rows: Any) -> list[str]:
@@ -2337,6 +2337,8 @@ def _operation_reachable_error_codes(
         raw_codes.update(projection.get("protected_bindings", []))
     if "SessionGrantAuth" in security:
         raw_codes.update(projection.get("session_grant_bindings", []))
+    if has_standard_self_session(row["operation"], security):
+        raw_codes.update(projection.get("self_session_endpoint_bindings", []))
     if row.get("body_class") == "non_streaming_json" and binding.get("requestBody"):
         raw_codes.update(projection.get("json_request_body", []))
     if binding.get("parameters") or binding.get("requestBody"):

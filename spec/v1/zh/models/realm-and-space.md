@@ -436,16 +436,18 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 #### 2.6.2 跨 Station Erasure Receipt Fanout（normative）
 
-当部署对一个 Realm（或一个 principal）执行 hard erasure 时，**issuing** Station MUST：
+**回执仅存证。** `ak.audit.erasure_receipt` 只证明签发者在所声明存储边界的执行终态。接收站对 `ak.peer.erasure_receipt.command.submit.v1` 按[账号生命周期 §8](../identity/account-lifecycle.md)验传输、签发资格、原签、触发引用与内联证据。若与已持有的权威原件冲突则冻结证明拒绝。仅缺本地删除决定且其它验证通过时按 `(receipt.issuer_id, receipt.receipt_id)` 封存原件并返回 200 accepted。接纳不发起删除、改变可见性或生成反馈。
 
-- 发布一条 `ak.audit.erasure_receipt`（durable_event）；
-- 通过 `ak.peer.erasure_receipt.command.submit.v1`（`POST /_arkret/peer/erasure-receipts`）直接投递不可变的签名回执给所有曾接收过该 scope 内容的 peer Station；
-- 为每个 destination 写入有上限的 durable outbox。只有经过 RFC 9421 传输认证且 `receipt_id` 匹配的 `accepted` 或 `duplicate` 确认才可关闭该项投递。网络不明时使用相同 `Idempotency-Key` 与逐字节相同 body 重试；
-- 通过 `ak.peer.erasure_receipt.resource.get.v1` 按 `GET /_arkret/peer/erasure-receipts/{receipt_id}?issuer_id=<did_core_id>` 读取。接纳及留存证据按受签 issuer_id 与 receipt_id 复合建键。按[回执授权](../identity/account-lifecycle.md)逐记录检查签发者、接收权威或审计授权。不可见与未知统一 404 not_found。
+**独立执行。** 站点 S 只能按以下独立核实的权威事实及本地硬擦除保留规则建立删除任务。
 
-**接收方验证与反馈**。在任何删除或持久化确认之前，接收方 MUST 验证服务间传输，要求 `Source-Service-ID == receipt.issuer_id`，并按[账号生命周期](../identity/account-lifecycle.md)校验回执 schema、签名链、签发时权限、内联证据和授权事实与声明终态的一致性。若本地存有该范围的 blob、projection 或 cache，按 `scope.storage_boundary` 执行本地删除，并回传自己签署的 `ak.audit.erasure_receipt` 反馈实际结果。legal hold、retention 冲突或备份不可达等未完成结果 MUST 按实际状态记录为 `partially_completed` 或 `blocked_by_legal_hold`。
+- 账号分支必须验证目标 AccountAuthority 的原签、单调序号链和精确匹配的已接纳 `erasure_pending` 记录。
+- 事件分支必须验证治理链、StreamCommit、作者 producer_proof 和准入授权，确认已接纳的 `ak.message.redact` 或 `ak.redaction` 确实覆盖目标。
+- 缺少有效决定时仅可按 `(trigger, subject)` 维护有界待核对关联，在仍有权时通过 `ak.peer.account_status.read.resolve.v1` 或 `ak.peer.committed_event.read.scan.v1` 异步只读核实。已退出且无复制资格的历史持有站须取得可离线验证的完整原签事件和提交链。不得因回执删除、裁剪、覆盖字节或投影，改变普通读取或预签名，构造任务或签发反馈。
+- 本地执行键为 `(S.service_id, trigger, subject, scope.storage_boundary)`。同一法律保留切面至多执行一次并封存一张本地回执。有效 hold 阻断受保护字节删除与普通公开读取、预签名，终态为 `blocked_by_legal_hold`，必须给出 legal_hold_ref。依法解除后才能继续一次删除，使用新编号签发 completed 或 partially_completed，保留旧原件。见[跨作用域保留规则](../governance/scope-settings.md)。
 
-**幂等与审计**。提交操作的幂等域为 `(source service, destination service, Idempotency-Key)`。同键同 canonical body 返回原确认，同键异文返回 `duplicate_conflict` 且零写入。成功确认只含 `status` 与 `receipt_id`，不能作为已完成擦除的离线审计凭据。仅接收方回传的签名回执证明其声明的本地结果。签发站 MUST 在本地 outbox 或审计投影追踪投递状态与反馈，禁止改写原回执。超过 `erasure_propagation_window_ms`（默认 7 天）未收到反馈时，本地追踪标记 `incomplete`，对应 peer 标记 `timed_out`，并向 audit/UI 展示。
+**源发与反馈。** 唯一协调站 O 是账号状态记录签发站，或事件所属 Realm 经权威链验证的当前治理站。只有 O 向曾接收该范围内容的其它站扇出主回执。每个非源站仅在独立任务达到终态、封存本地回执且核实 O 后，按 `(local_receipt_id, destination=O)` 至多入队一次，使用相同提交操作向 O 单跳反馈。收到反馈的 O 只存证并更新该站追踪，非源站收到第三方回执只存证。禁止据此删除、重签、转发或回复另一张回执。
+
+**传播时限。** 仅 O 追踪传播。`t_start` 为 O 将本轮权威触发、主回执与各目标的有界持久出站意图原子落盘的事务时刻。网络结果不明时以相同 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 可关闭传输重试，不能关闭反馈计时。窗口为 `[t_start, t_start + erasure_propagation_window_ms)`，默认七天。O 验证对端本人签发且匹配触发与主体的终态反馈后记录实际 outcome，也可经授权按 `GET /_arkret/peer/erasure-receipts/{receipt_id}?issuer_id=<did_core_id>` 取回核实。届满未收到有效反馈则该站标记 timed_out，整体标记 incomplete。迟到有效反馈仍可存证并清除相应超时标记。审计和界面应区分反馈到达与实际删除结果，禁止改写原件。
 
 **回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 

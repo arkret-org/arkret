@@ -2683,6 +2683,72 @@ _SCENARIO_KEYS = frozenset(
 _STANDALONE_PROFILES = frozenset({"ak.dpop.freshness.v1"})
 
 
+def http_selector_groups(security):
+    """Project allowed credential selectors, keeping anonymous alternatives separate."""
+    groups = set()
+    for branch in security:
+        if not branch:
+            continue
+        matches = {group for scheme, group in (
+            ("DpopProof", "session"), ("SourceServiceId", "service"),
+            ("ManagedDeviceMetadata", "managed_device"), ("PresignParam", "presign"),
+        ) if scheme in branch}
+        if len(matches) != 1:
+            raise ValueError(f"ambiguous credential selector {sorted(branch)}")
+        groups.update(matches)
+    return groups
+
+
+def verify_http_selectors(operations, transport, managed, contract):
+    registered = {(name, tuple(row["security_schemes"])) for row in transport for name in row["operations"]}
+    actual = set()
+    members = {"service": set(), "managed_device": set(), "presign": set()}
+    for op in operations:
+        name = op["operation"]
+        security = op["http_binding"]["security"]
+        actual.update((name, tuple(sorted(branch))) for branch in security or [{}])
+        for group in http_selector_groups(security):
+            if group in members:
+                members[group].add(name)
+        if name == "ak.self.realm_actor.material.read.resolve.v1":
+            if (http_selector_groups(security) != {"session", "service"}
+                    or "active_series_id" in op["http_binding"].get("description", "")):
+                raise ValueError("invalid private Realm material selector")
+    if actual != registered:
+        raise ValueError("authentication branch inventory disagrees with operation security")
+    scenarios = {r["scenario_id"]: set(r.get("operations", [])) for r in contract["scenarios"]}
+    prefix = "ak.http_signature.scenario."
+    expected = {prefix + key + ".v1" for key in (
+        "service_to_service", "client_session_pop", "applet_managed_device", "push_gateway_delivery")}
+    if set(scenarios) != expected or len(contract["scenarios"]) != len(expected):
+        raise ValueError("unexpected HTTP signature scenario inventory")
+    push = {n for n in members["service"] if n.startswith("ak.edge.push.")}
+    if (scenarios[prefix + "push_gateway_delivery.v1"] != push
+            or scenarios[prefix + "service_to_service.v1"] != members["service"] - push
+            or scenarios[prefix + "client_session_pop.v1"]
+            or any(row["freshness_profile"] != "ak.http_signature.freshness.v1" for row in contract["scenarios"])):
+        raise ValueError("inconsistent service or client signature scenarios")
+    if (members["managed_device"] != set(managed["operations"])
+            or members["managed_device"] != scenarios[prefix + "applet_managed_device.v1"]
+            or managed["signature_scenario_id"] != prefix + "applet_managed_device.v1"):
+        raise ValueError("managed Device operation inventory mismatch")
+    if members["presign"] != {"ak.self.blob.resource.get.v1", "ak.self.blob.resource.head.v1"}:
+        raise ValueError("unexpected presign selector")
+
+
+def check_http_selector_inventory(lint: Lint) -> None:
+    from .core import TOOLS_ROOT
+    try:
+        transport = json.loads((TOOLS_ROOT / "data/registries/authentication-branches.json").read_text("utf-8"))
+        managed = load_json(lint, ARTIFACTS / "registry/applet-managed-authority-registry.json")
+        operations = load_json(lint, ARTIFACTS / "registry/operation-registry.json")
+        catalog = load_json(lint, HTTP_SIGNATURE_CONTRACT_REGISTRY)
+        verify_http_selectors(operations["operations"], transport["transport"],
+                              managed["device_authentication"], catalog[REGISTRY_KEY])
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        lint.fail(HTTP_SIGNATURE_CONTRACT_REGISTRY, f"invalid credential selector inventory: {exc}")
+
+
 def check_http_signature_contract_closure(lint: Lint) -> None:
     catalog = load_json(lint, HTTP_SIGNATURE_CONTRACT_REGISTRY)
     if not isinstance(catalog, dict):
@@ -2800,6 +2866,18 @@ def _check_prose(
     for path in _prose_pages():
         text = read_text(path)
         rel = _rel(path)
+
+        if "arkret-realm-actor-control" in text.lower():
+            lint.fail(path, "unregistered Realm control authentication header")
+        numerals = "零一二三四五六七八九十"
+        pattern = r"([0-9]+|[" + numerals + r"]+)\s*个\s*(?:规范机器)?(?:HTTP\s*)?(签名)?场景"
+        for match in re.finditer(pattern, text):
+            if path != normative_page and not match[2]:
+                continue
+            value = match[1]
+            count = int(value) if value.isdigit() else numerals.find(value)
+            if count != len(scenarios):
+                lint.fail(path, "HTTP signature scenario count disagrees with registry")
 
         for name in _unterminated(text, COVERED_SET_BEGIN_RE, COVERED_SET_END):
             lint.fail(path, f"covered-set block for {name} is never closed")

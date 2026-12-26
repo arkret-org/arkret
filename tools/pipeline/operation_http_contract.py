@@ -293,6 +293,11 @@ DEFAULT_RECOVERY_CLASSES = frozenset(
 )
 
 
+def has_standard_self_session(operation, security):
+    return ("SessionGrantAuth" in security and operation.startswith("ak.self.")
+            and not operation.startswith("ak.self.recovery_session."))
+
+
 def signature_modes(operation, security, prefix="ak.self."):
     """Select RFC 9421 modes, including conditional high-security session PoP."""
     modes = set()
@@ -371,6 +376,8 @@ def error_responses(
         errors.update(projection["protected_bindings"])
     if "SessionGrantAuth" in security:
         errors.update(projection["session_grant_bindings"])
+    if has_standard_self_session(row["operation"], security):
+        errors.update(projection["self_session_endpoint_bindings"])
     if row.get("body_class") == "non_streaming_json" and binding.get("requestBody"):
         errors.update(projection["json_request_body"])
     if binding.get("parameters") or binding.get("requestBody"):

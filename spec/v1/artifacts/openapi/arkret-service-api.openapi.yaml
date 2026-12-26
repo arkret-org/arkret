@@ -1084,6 +1084,12 @@ paths:
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
           description: Registered reasons include temporarily_unavailable (service_unavailable).
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -1295,6 +1301,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescribe'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -1477,6 +1489,12 @@ paths:
                 $ref: '#/components/schemas/AppletProtocolMetadata'
         '400':
           description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2383,6 +2401,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescribe'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -4109,8 +4133,9 @@ paths:
           description: Human device is unauthorized (device_unauthorized, zero grant) or Agent high-risk scope requires
             out-of-band controller approval (claim_required). Registered reasons include account_state_blocked (account_deactivated),
             account_state_blocked (account_locked), capability_denied (accountability_grant_missing), account_state_blocked
-            (agent_deactivated), account_state_blocked (agent_paused), endpoint_revoked_or_fenced (device_unauthorized),
-            claim_required (human_approval_required), capability_denied (policy_denied), account_state_blocked (principal_deactivated).
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), endpoint_revoked_or_fenced (device_unauthorized), claim_required (human_approval_required),
+            capability_denied (policy_denied), account_state_blocked (principal_deactivated).
           content:
             application/problem+json:
               schema:
@@ -4143,9 +4168,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include auth_expired (agent_key_authorization_expired), unauthenticated
-            (did_proof_required), signature_invalid (proof_invalid), signature_invalid, unauthenticated, signature_invalid
-            (verification_method_principal_mismatch).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (proof_invalid), signature_invalid, unauthenticated, signature_invalid (verification_method_principal_mismatch).
           content:
             application/problem+json:
               schema:
@@ -4287,7 +4311,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
-            (account_locked), account_state_blocked (account_suspended), capability_denied.
+            (account_locked), account_state_blocked (account_suspended), account_state_blocked (agent_deactivated),
+            endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked (agent_paused),
+            capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -4508,6 +4534,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
           content:
@@ -4706,6 +4738,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
           content:
@@ -4779,6 +4817,12 @@ paths:
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -4921,6 +4965,12 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/mimi-interop.schema.json
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -5013,6 +5063,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -5047,6 +5103,12 @@ paths:
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5144,6 +5206,12 @@ paths:
           description: Registered reasons include temporarily_unavailable (service_unavailable).
         '400':
           description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6556,8 +6624,12 @@ paths:
         input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted
         (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only
         and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority
-        or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained
-        stub before atomic acceptance. Never initiate erasure.
+        or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a
+        known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept
+        otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently
+        verified local deletion authority can start execution. A non-origin station sends its terminal receipt once
+        to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic
+        outbox commit.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -9473,6 +9545,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceDescribe'
+        '401':
+          description: Possible registered errors include unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -10570,7 +10648,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -10652,7 +10732,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -10740,7 +10822,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -10802,7 +10886,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -10910,7 +10996,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11007,7 +11095,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11087,8 +11177,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (policy_violation), quota_exceeded (push_route_limit_exceeded).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (policy_violation), quota_exceeded (push_route_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -11192,7 +11284,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11284,7 +11378,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11366,7 +11462,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11475,7 +11573,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11554,7 +11654,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (accountability_grant_missing), capability_denied (agent_grant_exceeds_key_scope), capability_denied.
+            (accountability_grant_missing), account_state_blocked (agent_deactivated), capability_denied (agent_grant_exceeds_key_scope),
+            endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked (agent_paused),
+            capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11659,7 +11761,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11748,7 +11852,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -11824,9 +11930,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_e2ee_join_unauthorized), capability_denied (applet_registration_unauthorized), capability_denied,
-            capability_denied (test_signing_material_denied).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (applet_e2ee_join_unauthorized), capability_denied (applet_registration_unauthorized),
+            capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -11928,8 +12035,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_registration_unauthorized), capability_denied, capability_denied (test_signing_material_denied).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (applet_registration_unauthorized), capability_denied, endpoint_revoked_or_fenced
+            (device_unauthorized), capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -12029,8 +12138,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_registration_unauthorized), capability_denied (applet_revoked), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (applet_registration_unauthorized), capability_denied (applet_revoked),
+            capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12140,8 +12251,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_revoked), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (applet_revoked), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12256,8 +12368,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_registration_unauthorized), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (applet_registration_unauthorized), capability_denied, endpoint_revoked_or_fenced
+            (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12355,7 +12469,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12452,7 +12568,9 @@ paths:
 
             For a visible target after signing authorization, return the routing_unlinkability_presign_forbidden
             or direct_download_disallowed_presign_forbidden reason_code per media-and-blob section 5.4.4.1. Registered
-            reasons include account_state_blocked (account_suspended), capability_denied (direct_download_disallowed_presign_forbidden),
+            reasons include account_state_blocked (account_suspended), account_state_blocked (agent_deactivated),
+            endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked (agent_paused),
+            endpoint_revoked_or_fenced (device_unauthorized), capability_denied (direct_download_disallowed_presign_forbidden),
             capability_denied (private_attachment), capability_denied (routing_unlinkability_presign_forbidden).'
           content:
             application/problem+json:
@@ -12597,8 +12715,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), quota_exceeded
-            (blob_quota_exceeded), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), quota_exceeded (blob_quota_exceeded), capability_denied, endpoint_revoked_or_fenced
+            (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12800,7 +12920,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -12911,7 +13033,9 @@ paths:
             signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
             auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
         '409':
           description: Possible registered errors include stream_resync_required (cursor_expired), temporarily_unavailable
             (revision_stale).
@@ -12968,8 +13092,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (ice_config_denied).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (ice_config_denied).
           content:
             application/problem+json:
               schema:
@@ -13070,8 +13196,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (call_moderation_unauthorised), capability_denied (call_participant_removed), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied (call_moderation_unauthorised), capability_denied (call_participant_removed),
+            capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13173,9 +13301,11 @@ paths:
         '403':
           description: "`capability_denied` — actor lacks `ak.call.join` or\nrequested `desired_media` exceeds granted\
             \ sub-capabilities; or\n`token_issuer_unauthorised` when the issuing DID is not registered\nin `realm_settings.media_service.service_id`.\n\
-            \ Registered reasons include account_state_blocked (account_suspended), capability_denied (call_participant_removed),\
-            \ capability_denied (media_permission_denied), capability_denied (media_plaintext_service_not_authorised),\
-            \ capability_denied (sfu_not_allowed), capability_denied (transcription_denied)."
+            \ Registered reasons include account_state_blocked (account_suspended), account_state_blocked (agent_deactivated),\
+            \ endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked (agent_paused),\
+            \ capability_denied (call_participant_removed), endpoint_revoked_or_fenced (device_unauthorized), capability_denied\
+            \ (media_permission_denied), capability_denied (media_plaintext_service_not_authorised), capability_denied\
+            \ (sfu_not_allowed), capability_denied (transcription_denied)."
           content:
             application/problem+json:
               schema:
@@ -13320,7 +13450,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13420,7 +13552,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13502,7 +13636,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13579,7 +13715,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13656,7 +13794,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13751,7 +13891,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13871,7 +14013,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -13955,7 +14099,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14055,7 +14201,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14169,7 +14317,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14280,7 +14430,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14399,7 +14551,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14515,7 +14669,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14660,7 +14816,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14767,7 +14925,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -14845,8 +15005,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            quota_exceeded.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), quota_exceeded.
           content:
             application/problem+json:
               schema:
@@ -14953,7 +15114,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15053,7 +15216,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15154,7 +15319,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15268,13 +15435,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (agent_grant_exceeds_key_scope), capability_denied (agent_reply_not_permitted), capability_denied (applet_e2ee_join_unauthorized),
-            claim_required (approval_required), capability_denied, claim_required, endpoint_revoked_or_fenced (device_unauthorized),
-            capability_denied (direct_conversation_participant_authority_denied), capability_denied (gate_check_failed),
-            capability_denied (grant_relinquish_not_subject), capability_denied (not_member), capability_denied
-            (poll_close_not_creator), quota_exceeded, capability_denied (recording_denied), capability_denied (recovery_principal_isolation),
-            capability_denied (service_not_plaintext_visible), capability_denied (test_signing_material_denied).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), capability_denied (agent_grant_exceeds_key_scope), endpoint_revoked_or_fenced (agent_key_authorization_expired),
+            account_state_blocked (agent_paused), capability_denied (agent_reply_not_permitted), capability_denied
+            (applet_e2ee_join_unauthorized), claim_required (approval_required), capability_denied, claim_required,
+            endpoint_revoked_or_fenced (device_unauthorized), capability_denied (direct_conversation_participant_authority_denied),
+            capability_denied (gate_check_failed), capability_denied (grant_relinquish_not_subject), capability_denied
+            (not_member), capability_denied (poll_close_not_creator), quota_exceeded, capability_denied (recording_denied),
+            capability_denied (recovery_principal_isolation), capability_denied (service_not_plaintext_visible),
+            capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -15492,7 +15661,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15585,7 +15756,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15673,7 +15846,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15773,7 +15948,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15860,7 +16037,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -15931,7 +16110,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16038,7 +16219,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16174,7 +16357,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16259,7 +16444,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16380,7 +16567,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16489,7 +16678,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16603,8 +16794,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (test_signing_material_denied).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -16713,7 +16906,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16814,7 +17009,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16918,7 +17115,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17012,7 +17211,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17116,8 +17317,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
-            (agent_deactivated), account_state_blocked (agent_paused), capability_denied, endpoint_revoked_or_fenced
-            (device_unauthorized).
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17220,7 +17421,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17321,7 +17524,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17407,7 +17612,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17501,7 +17708,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17612,7 +17821,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17698,7 +17909,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17789,7 +18002,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -17910,7 +18125,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18007,7 +18224,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18106,7 +18325,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18209,7 +18430,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18249,19 +18472,10 @@ paths:
   /_arkret/self/realm-actors/material/resolve:
     post:
       operationId: ak.self.realm_actor.material.read.resolve.v1
-      description: Preserve existing exact native material roles. For native backup preparation a managed Device
-        may read only its own public recovery/recipient and one exact-scope active-series current selection. That
-        native series current value has only active_series_id, series_pointer_revision, manager_ref, recovery_ref
-        and recipient_ref; its selector binds full actor/exact scope/class and original source/revision remain intact.
-        Full record/previous_series_ids/inner proof are not disclosed to Device. Require pending=null and the same
-        live Device authorization/generation. Only a complete same-cut result may return the optional non-null closed
-        next_prepare_input containing authorization_binding, content_backup_recipient and active_series_id for byte-exact
-        echo. Device Event reads retain only its own exact DeviceAuthorize; this adds no recipient/series/create/reset/manager-change/begin
-        control original reads. The Station independently verifies complete declaration/DID/series/current-reset-to-exact-begin
-        closure at the same current cut; it does not disclose creation_scope or other out-of-scope control information.
-        Public metadata/typed next input is an authenticated bound supply, not nested Event historical evidence
-        or permission for client Actor-DID/governance/receipt-signer network discovery. Manager archive/source retains
-        its complete immutable originals. No archive private key, inferred Event coordinates or raw root is supplied.
+      description: Private material for the current managing Applet Service or an Account with the named ak.realm.actor.audit
+        or ak.realm.ghost.audit authority for the exact target. A service signature or session authenticates the
+        caller only. Independently verify installation, role, target and current disclosure rights. No managed Device
+        access.
       parameters: []
       security:
       - HttpMessageSignature: []
@@ -18301,7 +18515,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18402,7 +18618,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18508,7 +18726,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18602,8 +18822,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (realm_state_snapshot_authority_unverified).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (realm_state_snapshot_authority_unverified).
           content:
             application/problem+json:
               schema:
@@ -18733,8 +18955,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (realm_state_snapshot_authority_unverified).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (realm_state_snapshot_authority_unverified).
           content:
             application/problem+json:
               schema:
@@ -18837,7 +19061,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -18932,7 +19158,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19017,8 +19245,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (encrypted_scope_server_search_forbidden).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized), capability_denied
+            (encrypted_scope_server_search_forbidden).
           content:
             application/problem+json:
               schema:
@@ -19138,7 +19368,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19234,7 +19466,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19332,7 +19566,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19413,7 +19649,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19768,7 +20006,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19864,7 +20104,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -19953,7 +20195,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -20034,7 +20278,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
-            (agent_deactivated), account_state_blocked (agent_paused), capability_denied.
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -20135,7 +20380,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -20234,7 +20481,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Caller or current endpoint blocked. Registered reasons include account_state_blocked (account_suspended).
+          description: Caller or current endpoint blocked. Registered reasons include account_state_blocked (account_suspended),
+            account_state_blocked (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired),
+            account_state_blocked (agent_paused), endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -20300,7 +20549,9 @@ paths:
                 $ref: ../schemas/signal-stream-frame.schema.json
         '403':
           description: "`capability_denied` or `policy_violation` — the authenticated device\nhas no eligible encrypted\
-            \ Signal scope.\n Registered reasons include account_state_blocked (account_suspended)."
+            \ Signal scope.\n Registered reasons include account_state_blocked (account_suspended), account_state_blocked\
+            \ (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked\
+            \ (agent_paused), endpoint_revoked_or_fenced (device_unauthorized)."
           content:
             application/problem+json:
               schema:
@@ -20382,7 +20633,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -20480,7 +20733,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), endpoint_revoked_or_fenced (agent_key_authorization_expired), account_state_blocked
+            (agent_paused), capability_denied, endpoint_revoked_or_fenced (device_unauthorized).
           content:
             application/problem+json:
               schema:

@@ -366,7 +366,11 @@
         "failed_precondition",
         "agent_key_scope_reauthorization_required",
         "agent_session_scope_refresh_required",
-        "agent_requested_scope_commitment_invalid"
+        "agent_requested_scope_commitment_invalid",
+        "device_unauthorized",
+        "agent_paused",
+        "agent_deactivated",
+        "agent_key_authorization_expired"
       ],
       "description": "DPoP-bound issuer-ledger rotation keyed by predecessor_grant_id plus refresh_request_digest. Exact replay returns the recorded successor after current proof revalidation; a conflicting request is duplicate_conflict. One transaction creates the successor and supersedes the predecessor. A recorded successor that is expired or terminal returns the corresponding session_grant_replay_* code and never causes a second successor. The audience remains locked; logged-out or invalid holder/fresh-proof paths retain their existing errors. Expired and terminal replay use duplicate_conflict with a mandatory reason_code, session_grant_id and state. No Problem contains a grant secret. First rotation requires an active unexpired standard predecessor. Bare auth_expired requires reauthentication. A different signed request on a superseded predecessor revokes the chain and returns grant_already_consumed.",
       "codes": []
@@ -693,7 +697,7 @@
       "operation_specific": [
         "duplicate_conflict"
       ],
-      "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
+      "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit.",
       "codes": [],
       "response_carrier_reasons": [
         {
@@ -2722,10 +2726,10 @@
   "http_projection": {
     "all_bindings": [
       "internal_error",
-      "service_unavailable"
+      "service_unavailable",
+      "unauthenticated"
     ],
     "protected_bindings": [
-      "unauthenticated",
       "signature_invalid",
       "capability_denied",
       "rate_limited",
@@ -2773,6 +2777,12 @@
       "http_signature_required",
       "http_signature_invalid",
       "signature_window_invalid"
+    ],
+    "self_session_endpoint_bindings": [
+      "device_unauthorized",
+      "agent_paused",
+      "agent_deactivated",
+      "agent_key_authorization_expired"
     ]
   },
   "error_outcomes": [

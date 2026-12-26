@@ -355,14 +355,16 @@
       "code": "agent_key_authorization_expired",
       "applies_to": [
         "auth_decision",
+        "service_call",
+        "event_envelope",
         "http"
       ],
-      "description": "Agent session issuance rejected because the referenced ak.agent.key.authorize declared an expires_at that has elapsed. Distinct from proof_invalid (malformed / unverifiable proof): the runtime should prompt the controller to re-authorize the same key (same-key re-authorization, zh/identity/agent-key-lifecycle.md §1) rather than rebuild the proof. Never returned for non-expiring (absent expires_at) authorizations.",
+      "description": "An authenticated Agent still references its current, unrevoked authorization but now >= effective_expires_at, the minimum of optional authorize.expires_at, mandatory endpoint_capability_certificate.expires_at and the controller ceiling. Stop automatic retries. Preserve the key and durable Signal sequence until controller reauthorization. A replacement event never revives a former endpoint instance.",
       "status": "active",
       "scope": "both",
-      "problem_code": "auth_expired",
-      "response_status": 401,
-      "default_recovery_class": "refresh_auth_and_retry"
+      "problem_code": "endpoint_revoked_or_fenced",
+      "response_status": 403,
+      "default_recovery_class": "reauthenticate_or_recover"
     },
     {
       "code": "agent_key_scope_reauthorization_required",

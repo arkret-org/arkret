@@ -59,7 +59,7 @@ Realm 的 `history_access`、Sidecar 私有参与者门及 MLS key availability 
 retention、live references 与 legal hold 共同判断访问／GC。Blob 的 `realm_id` 不代替引用它的
 私有 Sidecar 内容读取资格；Space reparent、Strand move 或 source-context attach 不构成删除授权或 hold 解除。
 
-已生效且覆盖该对象的 legal hold 阻止物理删除；普通视图仍可 redaction / withheld。Blob bearer
+外站回执只能存证，不能创设本地删除决定或解除保留。执行去重与单跳反馈遵循[跨站擦除](../models/realm-and-space.md)。已生效且覆盖该对象的 legal hold 阻止物理删除；普通视图仍可 redaction / withheld。Blob bearer
 presign 的 hold 检查、强一致回查及拒绝继续按 Blob 专章；不能把“保留”解释为持 bearer URL 可读。
 缩略图、preview、转码、搜索文本、embedding 与通知摘要仍须随真实源的撤回／擦除重新裁剪、删除或最小化；
 已有 hold 覆盖的保留材料不得因该普通披露失效被物理删除，也不得反向恢复普通访问。

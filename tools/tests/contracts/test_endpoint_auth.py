@@ -2593,6 +2593,12 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
                 _http_sig_gate.check_http_signature_contract_closure(lint)
             return lint.errors
 
+    def test_selector_and_scenario_drift(self):
+        for suffix in ("九个签名场景", "五个场景", "5 个规范机器签名场景"):
+            self.assertRedWith(self.run_gate(prose=PROSE + suffix), "scenario count disagrees")
+        for header in ("Arkret-Realm-Actor-Control", "arkret-realm-actor-control"):
+            self.assertRedWith(self.run_gate(extra_pages={"zh/sync/other.md": header}), "unregistered Realm control")
+
     def assertRedWith(self, errors: list[str], needle: str) -> None:
         self.assertTrue(any(needle in error for error in errors), errors)
 
@@ -4266,6 +4272,143 @@ class StationEntry(unittest.TestCase):
         self.assertFalse(ledger.reserve("c", 60))
         ledger.reclaim("b", hold=False)
         self.assertTrue(ledger.reserve("c", 60))
+
+
+class SelectorMatrixTests(unittest.TestCase):
+    proofs = {"signature", "signature-input"}
+    selectors = {"session": {"authorization", "dpop"}, "service": {"source-service-id"},
+                 "managed_device": {"arkret-managed-device"}}
+    issue = "ak.gate.account.session_grant.command.issue.v1"
+    exchange = "ak.gate.account.authentication_handoff.exchange.create.v1"
+    pairing = "ak.open.device_pairing.read.resolve.v1"
+
+    @classmethod
+    def setUpClass(cls):
+        from tools.artifact_lint.core import TOOLS_ROOT
+        from tools.tests.contracts.test_http_admission_and_continuation import EDGE, OPS, read
+
+        cls.fixture = EDGE["http_selectors"]
+        cls.operations = OPS
+        cls.transport = json.loads((TOOLS_ROOT / "data/registries/authentication-branches.json").read_text())["transport"]
+        cls.managed = read("registry/applet-managed-authority-registry.json")["device_authentication"]
+        cls.contract = read("registry/contract-registry.json")["http_signature_contract_registry"]
+
+    def select(self, name, headers, *, presign=False, high=False):
+        """Select a transport branch before proof processing or nonce reservation."""
+        security = self.operations[name]["http_binding"]["security"]
+        allowed = _http_sig_gate.http_selector_groups(security)
+        headers = {h.lower() for h in headers}
+        deny = [401, "unauthenticated", None]
+        missing = [401, "unauthenticated", "http_signature_required"]
+        if any(h.startswith(("arkret-", "x-arkret-")) and h not in {"arkret-managed-device", "x-arkret-wait-for"}
+               for h in headers):
+            return deny
+        groups = {g for g, names in self.selectors.items() if names & headers}
+        if len(groups) > 1:
+            return deny
+        if presign:
+            if "presign" in allowed and "authorization" in headers:
+                return [400, "invalid_request", "param_invalid"]
+            return "presign" if "presign" in allowed and not groups else deny
+        high = high and name.startswith("ak.self.") and "session" in allowed
+        if not groups:
+            if headers & self.proofs:
+                return deny
+            if not security or name == self.pairing:
+                return "anonymous"
+            if len(allowed) == 1 and ("service" in allowed or high):
+                return missing
+            return deny
+        group, = groups
+        if group not in allowed:
+            return deny
+        if group == "session":
+            if not high:
+                if name == self.exchange and "authorization" in headers:
+                    return deny
+                if "dpop" not in headers or ("authorization" not in headers and name not in {self.issue, self.exchange}):
+                    return deny
+                return group
+            if "dpop" in headers:
+                return deny
+        return group if self.proofs <= headers else missing
+
+    def test_all_transport_branches(self):
+        from itertools import combinations
+
+        _http_sig_gate.verify_http_selectors(list(self.operations.values()), self.transport, self.managed, self.contract)
+        f = self.fixture
+        self.assertEqual(len(self.operations), f["operations"])
+        self.assertEqual(sum(not op["http_binding"]["security"] for op in self.operations.values()), f["public"])
+        for name, op in self.operations.items():
+            schemes = {key for row in self.transport if name in row["operations"] for key in row["security_schemes"]}
+            with self.subTest(operation=name):
+                anonymous = not schemes or name == self.pairing
+                only_signed = all("HttpMessageSignature" in b for b in op["http_binding"]["security"])
+                missing = "anonymous" if anonymous else f["missing_signature"] if only_signed else f["mixed"]
+                self.assertEqual(self.select(name, set()), missing)
+                self.assertEqual(self.select(name, self.proofs), f["mixed"])
+                for left, right in combinations(self.selectors.values(), 2):
+                    self.assertEqual(self.select(name, left | right | self.proofs), f["mixed"])
+                for group, scheme in (("session", "DpopProof"), ("service", "SourceServiceId"),
+                                      ("managed_device", "ManagedDeviceMetadata")):
+                    headers = self.selectors[group].copy()
+                    if group != "session":
+                        headers.update(self.proofs)
+                    elif name == self.exchange:
+                        headers.remove("authorization")
+                    self.assertEqual(self.select(name, headers), group if scheme in schemes else f["mixed"])
+                    for header in f["unsupported_headers"]:
+                        self.assertEqual(self.select(name, headers | {header}), f["mixed"])
+                        self.assertEqual(self.select(name, {header}), f["mixed"])
+                    if group != "session" and scheme in schemes:
+                        for proof in self.proofs:
+                            self.assertEqual(self.select(name, headers - {proof}), f["missing_signature"])
+                if "SessionGrantAuth" in schemes and name.startswith("ak.self."):
+                    headers = {"authorization", "X-Arkret-Wait-For"} | self.proofs
+                    self.assertEqual(self.select(name, headers, high=True), "session")
+                    self.assertEqual(self.select(name, headers | {"DPoP"}, high=True), f["mixed"])
+                    self.assertEqual(self.select(name, headers - self.proofs, high=True), f["missing_signature"])
+                if "PresignParam" in schemes:
+                    self.assertEqual(self.select(name, set(), presign=True), "presign")
+                    self.assertEqual(self.select(name, {"Authorization"}, presign=True), [400, "invalid_request", "param_invalid"])
+                    for header in ("Source-Service-ID", "Arkret-Managed-Device"):
+                        self.assertEqual(self.select(name, {header}, presign=True), f["mixed"])
+        self.assertEqual(self.select(self.issue, {"DPoP"}), "session")
+        material = "ak.self.realm_actor.material.read.resolve.v1"
+        self.assertEqual(self.select(material, {"Arkret-Managed-Device"} | self.proofs), f["mixed"])
+        with self.assertRaisesRegex(ValueError, "managed Device"):
+            _http_sig_gate.verify_http_selectors(list(self.operations.values()), self.transport,
+                                                 dict(self.managed, operations=[material]), self.contract)
+
+    def test_each_triggered_component_is_required(self):
+        cases = {
+            "service_to_service": {"content-digest", "idempotency-key", "source-trust-domain",
+                                   "destination-trust-domain", "provider-id", "mimi-room-uri"},
+            "client_session_pop": {"content-digest", "idempotency-key", "x-arkret-wait-for"},
+            "applet_managed_device": {"content-digest", "idempotency-key"},
+            "push_gateway_delivery": {"source-trust-domain", "destination-trust-domain", "idempotency-key"},
+        }
+        for scenario in self.contract["scenarios"]:
+            key = scenario["scenario_id"].split(".")[-2]
+            operations = scenario["operations"]
+            if key == "client_session_pop":
+                operations = [n for n, op in self.operations.items() if n.startswith("ak.self.") and
+                              any("SessionGrantAuth" in branch for branch in op["http_binding"]["security"])]
+            self.assertEqual(len(set(operations)), self.fixture["scenarios"][key])
+            base = set(self.contract["common_contract"]["covered_components"]) | set(scenario["additional_covered_components"])
+            conditional = {rule["component"] for rule in scenario["conditional_covered_components"]}
+            self.assertEqual(conditional, cases[key])
+
+            def check_coverage(covered, triggered):
+                required = base | (triggered & conditional)
+                return "verified" if required <= covered else [401, "signature_invalid", "http_signature_invalid"]
+
+            for triggered in (set(), cases[key]):
+                full = base | triggered
+                self.assertEqual(check_coverage(full, triggered), "verified")
+                for omitted in full:
+                    self.assertEqual(check_coverage(full - {omitted}, triggered), self.fixture["wrong_coverage"])
 
 
 if __name__ == "__main__":

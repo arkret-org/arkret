@@ -3492,5 +3492,115 @@
       "recovery_class": "fail_terminal_no_retry",
       "resubmissions": 0
     }
-  ]
+  ],
+  "http_selectors": {
+    "operations": 195,
+    "public": 13,
+    "scenarios": {
+      "service_to_service": 74,
+      "client_session_pop": 99,
+      "applet_managed_device": 23,
+      "push_gateway_delivery": 2
+    },
+    "unsupported_headers": [
+      "Arkret-Realm-Actor-Control",
+      "arkret-realm-actor-control",
+      "ArKrEt-Unknown",
+      "X-Arkret-Unknown"
+    ],
+    "mixed": [
+      401,
+      "unauthenticated",
+      null
+    ],
+    "missing_signature": [
+      401,
+      "unauthenticated",
+      "http_signature_required"
+    ],
+    "wrong_coverage": [
+      401,
+      "signature_invalid",
+      "http_signature_invalid"
+    ]
+  },
+  "erasure_propagation": {
+    "t_start": 400,
+    "erasure_propagation_window_ms": 604800000,
+    "cases": [
+      {
+        "name": "receipt_only",
+        "steps": [
+          "receive",
+          "deadline"
+        ],
+        "deletions": 0,
+        "receipts": 1,
+        "feedback": 0,
+        "outcome": "timed_out"
+      },
+      {
+        "name": "authority_first",
+        "steps": [
+          "account",
+          "receive"
+        ],
+        "deletions": 1,
+        "receipts": 2,
+        "feedback": 1,
+        "outcome": "completed"
+      },
+      {
+        "name": "receipt_first",
+        "steps": [
+          "receive",
+          "event"
+        ],
+        "deletions": 1,
+        "receipts": 2,
+        "feedback": 1,
+        "outcome": "completed"
+      },
+      {
+        "name": "repeated",
+        "steps": [
+          "receive",
+          "replay",
+          "duplicate",
+          "account",
+          "account",
+          "duplicate"
+        ],
+        "deletions": 1,
+        "receipts": 2,
+        "feedback": 1,
+        "outcome": "completed"
+      },
+      {
+        "name": "distinct_issuer",
+        "steps": [
+          "receive",
+          "third",
+          "account"
+        ],
+        "deletions": 1,
+        "receipts": 3,
+        "feedback": 1,
+        "outcome": "completed"
+      },
+      {
+        "name": "hold",
+        "steps": [
+          "receive",
+          "hold",
+          "hold",
+          "duplicate"
+        ],
+        "deletions": 0,
+        "receipts": 2,
+        "feedback": 1,
+        "outcome": "blocked_by_legal_hold"
+      }
+    ]
+  }
 }

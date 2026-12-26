@@ -14,6 +14,7 @@ from .bindings import (
     check_event_admission_paths,
     check_event_submit_idempotency,
     check_http_signature_contract_closure,
+    check_http_selector_inventory,
     check_openapi_auth_semantics,
     check_openapi_core_selector_constraints,
     check_openapi_dedicated_operation_schemas,
@@ -793,6 +794,7 @@ def main(argv: list[str] | None = None) -> int:
                 "prose_markdown_link_section_refs",
                 lambda: check_prose_markdown_link_section_refs(lint),
             ),
+            ("http_selector_inventory", lambda: check_http_selector_inventory(lint)),
             (
                 "http_signature_contract_closure",
                 lambda: check_http_signature_contract_closure(lint),

@@ -531,7 +531,7 @@ def transcript(components, route, key, nonce):
     values = {"@method": "POST", "@authority": "target.example", "@target-uri": "https://target.example" + route,
               "source-service-id": "ak:did_core:web:source.example",
               "destination-service-id": "ak:did_core:web:target.example",
-              "arkret-managed-device": "device", "arkret-realm-actor-control": "control",
+              "arkret-managed-device": "device",
               "content-digest": "sha-256=:" + base64.b64encode(hashlib.sha256(b"{}").digest()).decode() + ":",
               "idempotency-key": key}
     lines = [f'"{name}": {values[name]}' for name in components]

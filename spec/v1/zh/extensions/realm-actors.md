@@ -146,7 +146,7 @@ requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 
 最终交付分别线性化，不宣称跨站原子事务。响应使用 no-store，不成为写权限租约。治理站负责供给 peer，账号站负责
 消费；支持声明遵守 operation bundle 的全部可达规则。无法供给 peer 不得降级到外站 self 或副本推测。
 
-本分支只承运真实 Account 已有的精确审计权限；Service、控制方法及受限 Device 仍走原直接治理站认证路径。
+本分支只承运真实 Account 已有的精确审计权限。`ak.self.realm_actor.material.read.resolve.v1` 只接受现任管理 Applet Service 的服务签名或经认证且具有目标对应 `ak.realm.actor.audit` 或 `ak.realm.ghost.audit` 权限的 Account。受管设备不能选择该操作，控制 Event 的作者资格须独立验证。
 不新增列表、私钥读取或主体迁移，不改变普通 Account／组织／个人 Agent 的 DID、PCR 与设备规则。
 
 ### 8.2 轻量 Ghost 的具名审计（normative）

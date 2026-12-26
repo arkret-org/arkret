@@ -198,7 +198,7 @@ ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立
 
 客户端 `POST /_arkret/self/signals` 提交闭合 `{"signals":[...]}`，发送前按信封边界拆批。以下整批检查依次执行，失败不分发任何项，不返回 outcomes。
 
-1. SessionGrant 或 DPoP 缺失、失效、过期为 401。账号受限、端点撤权或围栏、Agent 暂停、停用或运行钥授权失效、无操作入口权限为 403。会话或连接总限流为 429 rate_limited，必带 Retry-After 响应头及 retry_after_ms。
+1. SessionGrant 或 DPoP 缺失、失效、过期为 401。账号受限、端点撤权或围栏、Agent 暂停、停用或运行钥授权失效、无操作入口权限为 403。按[运行钥授权门](../identity/agent-key-lifecycle.md)，当前实例达到 effective_expires_at 返回 403 endpoint_revoked_or_fenced 与 agent_key_authorization_expired，恢复类别 reauthenticate_or_recover。撤销或同钥替代的旧实例为 403 endpoint_revoked_or_fenced 与 device_unauthorized。均先于任何 scope_ref 读取，零逐项处理、零扇出、零自动重提。WebSocket 重验使用相同基础码。仅会话凭据到期为裸 401 auth_expired。会话或连接总限流为 429 rate_limited，必带 Retry-After 响应头及 retry_after_ms。
 2. 规范正文超过 1 MiB 或更低的公告值（最低 66,048 字节），或任一信封超过 65,536 字节为 413 payload_too_large。非法 UTF-8、JSON 或非规范输入为 400 invalid_request 与 json_invalid。数组非 1 至 64 项或任一信封结构不闭合一律为 422 schema_violation，包括缺 encrypted_payload、外层明文字段和 §1 禁止的主体组合。
 3. 仅在逐项处理之前整站实时通道不可用且确定零分发时返回 503 temporarily_unavailable 与 signal_rail_unavailable，按 retry_exact_backoff 退避。
 

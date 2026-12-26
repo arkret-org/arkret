@@ -587,8 +587,8 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 2. 按 (Source-Service-ID, operation, Idempotency-Key) 查本来源槽。同规范正文逐字节返回冻结的 200（包括拒绝），异文返回 `409 duplicate_conflict`，不得覆写。
 3. 新键先核传输来源与受签 `receipt.issuer_id` 逐字一致，签发者有权覆盖主体、触发与存储边界，至少一个签署方法由该签发者控制且在 issued_at（缺省取 completed_at）有效。失败冻结 `erasure_receipt_authority_invalid` 拒绝，禁止查接纳分区。
 4. 唯一 mint_authority 取受签 `receipt.issuer_id`，只查 `(receipt.issuer_id, receipt.receipt_id)`。同签发者同号同完整规范字节冻结 `status=duplicate`，异文返回 `409 duplicate_conflict` 且不占新槽。不同获权签发者同号独立接纳，禁止跨分区比较。
-5. 逐项核对证明、触发（账号擦除须精确匹配已接纳的 `erasure_pending`）、主体、范围、终态、hold 与验证链接。失配冻结 `erasure_receipt_proof_invalid` 拒绝，修正须换新键。
-6. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。回执不能发起删除。
+5. 逐项核对证明、触发、主体、范围、终态、hold 与验证链接。若本地已有对应权威原件，账号分支须精确匹配该主体的 erasure_pending，事件分支须覆盖被授权的目标。证据错误或与已知事实冲突时冻结 `erasure_receipt_proof_invalid` 拒绝，修正须换新键。
+6. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。仅缺独立本地删除决定不得判为证明错误。回执只存证，不发起删除或反馈，也不改变读取权限。物理执行须独立验证账号权威原签与序号链或事件提交链及本地硬擦除规则。按[跨站擦除 §2.6.2](../models/realm-and-space.md)以服务、触发、主体和存储边界建键，每个保留切面至多执行一次。仅本地终态向已核实的唯一源站单跳反馈。源站自原子提交主回执和出站意图起计时，禁止反馈回声。
 
 提交、本地签发与审计落库均须逐条以 Ed25519 验证 `UTF8("ak.erasure_receipt.payload.v1\n") || JCS(receipt_without_proofs)`，含上述有效授权签署方法。原签字节、摘要、验证链接和删除审计桩按同一复合键封存，禁止重建。
 
