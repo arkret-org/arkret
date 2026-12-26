@@ -459,19 +459,39 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 接收方先按账号生命周期 §8 验签、核资格、查重，再在同一接纳事务内核对清单、不可提前清空下界及上述关系。存在冲突时冻结 HTTP 200 rejected 与 erasure_receipt_proof_invalid，不修改任何已接纳原件或当前结果。仅收到一张合法回执即取其结果。先到的 H2 立即胜出并登记已取代的前驱号，不等待 H1。H1 迟到时仍核对配对关系，合法则返回 accepted 并保管两份原件。即使两者时间相同也始终取 H2，不按到达顺序或编号排序。禁止重开删除、重签或回声。
 
-**传播时限与收齐条件。** 仅 O 追踪。`t_start` 为 O 将权威触发、本地各边界任务及主回执与面向全部受影响对端的持久出站意图原子落盘的事务时刻。超时窗口 `erasure_propagation_window_ms` 默认七天。传输结果未知时以原 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 才关闭传输重试，不关闭反馈计时。
+**传播时限与收齐条件。** 仅 O 追踪。事件分支 `t_start` 为 O 将权威触发、本地各边界任务及主回执与面向全部受影响对端的持久出站意图原子落盘的事务时刻。超时窗口 `erasure_propagation_window_ms` 默认七天。传输结果未知时以原 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 才关闭传输重试，不关闭反馈计时。
 
-O 在 `t_start` 同一事务中分别冻结 `AffectedPeers`（不含 O）和各站 `B_origin(R)`。不得广播给无关节点。对关联候选站 P，只有持久权威记录正面证明 P 从未持有且从未获准接收本次目标字节、状态或账号绑定，才可排除。
+账号分支 `t_start` 是 O 签发 erasure_pending 并提交本地任务和状态发布意图的时刻。H 在接纳时封口只增历史索引，O 在验齐全部原签分页后才原子冻结应收集合和主回执投递。此前即使本地全部完成也不能收齐，匹配已签触发与主体的非 O、H 早到反馈经传输与结构检查后返 503 temporarily_unavailable，不占槽、不入账。见[账号生命周期 §§3.1、8](../identity/account-lifecycle.md)。
+
+事件分支 O 在 `t_start` 同一事务中分别冻结 `AffectedPeers`（不含 O）和各站 `B_origin(R)`。不得广播给无关节点。对关联候选站 P，只有持久权威记录正面证明 P 从未持有且从未获准接收本次目标字节、状态或账号绑定，才可排除。
 
 - 账号触发以完整 AccountId 为准。仅托管另一站同名 principal 且从无目标设备、会话、KeyPackage、to-device、推送路由或成员关系的站可排除。
 - 事件触发可排除仅有未获接纳的 knock 或未接受的 invite 的站。若首次入群时 `history_access="since_join"` 且 `readable_floor.oldest_position` 严格大于目标 `stream_position`，还须复制与 Blob 账本证明从未交付或披露目标。
 - 曾进入该账号受影响服务索引或目标复制、披露集合的站必须保留。下界为空、退群、封禁、推测 TTL 到期、HTTP 200 accepted 或 AccountStatusReceipt 均不能解除反馈义务。
-- 边界属于 `B_origin(R)` 当且仅当认证持久事实证明 R 在 `t_start` 必然仍持有触发执行前依法不可提前清空的受管数据。例如已确认持久接收且保留下界仍有效的活跃托管或固定租期。账号原归属站 H 固定承载 PCR 创世和本地账号状态副本，`B_origin(H)` 恒非空。仅有历史交付且允许 GC 的站、仅有成员、联系或路由关联的站仍在集合中，下界为空。
+- 边界属于 `B_origin(R)` 当且仅当认证持久事实证明 R 在封口切面（事件为 `t_start`，账号为 H 接纳时）必然仍持有触发执行前依法不可提前清空的受管数据。例如已确认持久接收且保留下界仍有效的活跃托管或固定租期。账号原归属站 H 固定承载 PCR 创世和本地账号状态副本，`B_origin(H)` 恒非空。仅有历史交付且允许 GC 的站、仅有成员、联系或路由关联的站仍在集合中，下界为空。
 
 1. O 自身应收集合为非空本地清单。所有 R 初始均为 `manifest_pending`，空下界也必须等待独立反馈。
 2. 仅接纳 R 本人签发、匹配触发与主体且清单覆盖该下界的回执。首张合法回执锁定 R 的完整应收集合 B_expected(R)，转为 manifest_verified。合法空证明是该站唯一胜出证明，`B_expected(R) = ∅`，不创建边界槽，迟到同样清除该站 timed_out。按 ID 经授权取回的原件须通过同样核验。
 3. 对 O 和全部 R，逐站逐应收边界取胜出回执。任一清单未就绪或边界缺证时，截止前 propagation_state 为 waiting；达到截止仍缺项则缺项标 timed_out，整体为 incomplete。迟到合法反馈清除对应超时。全部清单已确认且每个应收边界都有当前终态时才为 converged，单站部分送达不足以收齐。
 4. 反馈收齐允许 blocked_by_legal_hold 或 partially_completed。只有已收齐、O 自身清单非空且所有实际边界的胜出结果均为 completed 才可报告全部删除完成。零义务证明仅确认清单。分项披露留置及其引用、部分完成与缺证，禁止改写审计原件。
+
+**持久交付。** [服务绑定 §2.2.5](../sync/service-http-binding.md)的四条擦除关系覆盖账号申请、状态接纳、本机事件准入及对端转发／复制。签发者必须在同一事务中封存不可变原签字节、执行终态或空证明围栏终态和对应持久外发意图。唯一键为 `(local_receipt_id, destination)`，每个目标冻结独立 Idempotency-Key。
+
+- O 的 `primary_fanout` 在事件起点或账号快照封口时为每个受影响站写入 `pending_delivery`。账号主回执先就绪时持久关联待封口的传播账本，禁止提前按局部名单外发。
+- 已核源站的非源站以 `single_hop_feedback` 写入发往 O 的 `pending_delivery`。账号源站取原签 record.account_authority_id。仅接到外站回执不得触发任何回执投递。
+- 事件源站尚未核实时，同事务保存 `pending_origin_feedback(local_receipt_id, trigger, subject)`，状态 `awaiting_origin_verification`。恢复后经 `ak.open.realm_authority_bundle.read.resolve.v1` 从创世逐任验通交接链。本站已接任则本地结清，零外发。否则原子迁移至当前唯一治理站的待投行，重复核源不得重复入队。
+
+首次发包前崩溃也须主动扫描恢复，不得依赖远端猜编号。所有重试保留内层原签字节、编号和幂等键。
+
+| 结果 | 持久迁移 |
+| --- | --- |
+| 超时、断连、5xx 或 429 | 保持 pending_delivery，按有界指数退避并遵守 Retry-After。响应丢失后精确重放，槽过期后按签发者和编号查重。 |
+| 401 auth_expired 与 signature_window_invalid | refresh_auth_and_retry，仅更新外层 RFC 9421 签名及 created、expires、nonce，继续覆盖原键和 Content-Digest，至多自动重发一次。 |
+| 200 accepted 或 duplicate | 认证且编号匹配才置 delivered。错号告警退避。主回执送达绝不消除对端反馈等待。 |
+| 200 rejected 与资格或证明拒绝原因 | quarantined_rejected，停止自动重试并告警。 |
+| 409 duplicate_conflict、422 schema_violation 或 403 capability_denied | quarantined_conflict，停止自动重试，保存原件及拒绝摘要并告警。 |
+
+隔离不得重跑物理任务、覆写原件或代签。合法解除保留的唯一后继使用独立新键。持久未达或拒绝缺证时账号保持 erasure_pending，事件在窗口内 waiting，截止缺项 timed_out，整体 incomplete。不得撤销已受理申请或已提交事件。
 
 **回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 

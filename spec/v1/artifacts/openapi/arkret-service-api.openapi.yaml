@@ -3349,7 +3349,9 @@ paths:
         ?? "") order. The hold-release successor wins even when delivered first or tied in time. After erasure_pending,
         completion requires verified manifests from the authority, home Station and every affected peer, nonempty
         authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes
-        remain erasure_pending.
+        remain erasure_pending. Only the original authorized holder within retention receives affected_peer_snapshot.
+        Require it after sealing and for completion. Verify the home signature, full ordered digest, expected issuers,
+        signed winners and mandatory storage coverage. Missing pages or unresolved downstream failures keep erasure_pending.
       responses:
         '200':
           description: Read the original erasure application and its signed receipts with its holder-bound token.
@@ -5366,6 +5368,119 @@ paths:
       x-arkret-idempotency-carrier:
         kind: header
         header_name: Idempotency-Key
+  /_arkret/peer/account-status/erasure-peers/resolve:
+    post:
+      operationId: ak.peer.account_status.erasure_peers.read.resolve.v1
+      parameters: []
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      summary: Resolve one immutable page of the home Station's affected erasure peers.
+      description: Only the bound Account Authority may read this home Station's signed erasure_pending snapshot.
+        Authenticate service signatures and destination before lookup. Hide unrelated callers and accounts as 404
+        not_found. Return 409 failed_precondition before acceptance, with account_status_record_fork for a different
+        accepted record. Freeze the full ordered vector before paging. Bind cursor to both services, operation,
+        authority, account, record and peers_digest. On expiry discard the cursor and restart from page zero.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_request_body
+      responses:
+        '200':
+          description: Signed manifest and up to 256 peers in strict service ID order.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_response_body
+        '404':
+          description: Non-enumerating unknown, unrelated, or unauthorized account outcome.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Possible registered errors include invalid_request (cursor_invalid), invalid_request (json_invalid),
+            invalid_request (param_invalid), invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include capability_denied, capability_denied (cursor_context_mismatch).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (account_status_record_fork), failed_precondition.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include invalid_request (unsupported_content_encoding).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
   /_arkret/peer/account-status/resolve:
     post:
       operationId: ak.peer.account_status.read.resolve.v1
@@ -6644,7 +6759,10 @@ paths:
         proof as erasure_receipt_proof_invalid. Neither rejection changes accepted evidence or tracking. Only a
         legal hold release may supersede a blocked receipt by supersedes_receipt_id. The successor wins in either
         order. A verified empty proof clears even late manifest timeouts without creating a boundary slot. Convergence
-        requires all manifests and every actual boundary winner.
+        requires all manifests and every actual boundary winner. Before the account peer snapshot is sealed, authenticated
+        early feedback for the issued trigger from outside the authority and home returns 503 temporarily_unavailable
+        before replay or ledger writes. Accepting evidence never emits a receipt. Retry the same bytes and key after
+        transport loss. Quarantine terminal rejection or conflict without reopening physical tasks.
       parameters:
       - in: header
         name: Idempotency-Key

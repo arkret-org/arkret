@@ -463,7 +463,7 @@ Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#
 
 - 错误语义必须使用单一标准 code。若请求体过大使用 `payload_too_large` / 413；若配额策略拒绝使用 `quota_exceeded` / 403。
 - `409 temporarily_unavailable` 的原因 `revision_stale` 表示服务可用但本地因果前沿落后，客户端可等待或 backfill；服务故障、维护或无法追赶 checkpoint 时使用 `temporarily_unavailable` / 503 并 SHOULD 返回 `Retry-After`。
-- 外层参数错误使用 `400 invalid_request` 与 `reason_code=param_invalid`。已提供的游标字符串按 §7 和[客户端同步 §12.2](./client-sync.md)单独校验。非法令牌使用 `400 invalid_request` 与 `cursor_invalid`，合法到期使用 `409 stream_resync_required` 与 `cursor_expired`，有效期内绑定失败使用 `400 stream_resync_required` 与 `cursor_integrity_invalid`。三项均禁止自动重提。Blob HEAD 只返回对应状态和适用响应头。
+- 外层参数错误使用 `400 invalid_request` 与 `reason_code=param_invalid`。已提供的游标字符串按 §7 和[客户端同步 §12.2](./client-sync.md)单独校验。非法令牌使用 `400 invalid_request` 与 `cursor_invalid`，合法到期使用 `409 stream_resync_required` 与 `cursor_expired`，有效期内绑定失败使用 `400 stream_resync_required` 与 `cursor_integrity_invalid`。三项均禁止自动重提。[账号擦除快照解析](./service-http-binding.md)对过期与上下文失配分别有专属的 410 和 403 投影，须丢弃游标后重新取证。Blob HEAD 只返回对应状态和适用响应头。
 - `unsupported_feature` 用于 active 标准 kind 的 Event 结构合法、但其已登记 wire 特性或 producer 类在 v1 支持矩阵中为 unsupported（例如 MLS Commit 使用 Proposal 引用而非内联内容，见[加密与审计](../crypto-media/encryption-and-audit.md)）。current-v1 Event 没有通用 `requirements` / `critical_extensions` carrier；顶层出现它们属于 `schema_violation`，不得伪装成 feature negotiation。`unsupported_event_kind` 用于该实现声明 profile 不接收的 active 标准 `ak.*` Event kind。三种情形不得互相替代。
 - HTTP 409 只按操作登记投影。`dependency_missing` 属于 `stream_resync_required`，`revision_stale` 属于 `temporarily_unavailable`，`state_mismatch`、`epoch_mismatch`、`epoch_update_required` 与 `commit_revision_mismatch` 属于 `failed_precondition`。这些均为根字段 `reason_code`，不得作为 Problem 类型。私有 CAS 使用 `cas_conflict`，同一幂等身份异文使用 `duplicate_conflict`。不得按状态码或 `detail` 猜测恢复动作。
 - 加密 envelope 的本地完整性拒绝原因（`aad_digest_mismatch` / `payload_digest_mismatch`）的 canonical 定义在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)；它们判定的 AAD 与 payload 绑定见 [`../crypto-media/encryption-and-audit.md` §2.3](../crypto-media/encryption-and-audit.md) 与 §2.8。
@@ -566,8 +566,8 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 规则：
 
 - 客户端 MUST 把 cursor 当作不透明字符串，禁止解析以推断排序、权限或服务身份。
-- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `400 invalid_request` 与 `reason_code=cursor_invalid`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
-- 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
+- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `400 invalid_request` 与 `reason_code=cursor_invalid`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`（账号擦除快照的专属投影见 §12.2），有效绑定确认后才分类明确撤销。
+- 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`（账号擦除快照均为 `cursor_context_mismatch`），不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `cursor_kind=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
 - 标准会话（见 [`client-sync.md` §12.2.1](./client-sync.md)）的续传与分页隔离由私有 `(issuer_id, session_chain_handle)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。

@@ -487,6 +487,11 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
         raise ValueError("approval_required must be closed and preserve other HTTP 403 branches")
     operations = {op["operation"]: op for op in catalog["operations"]}
     consumers = cursor_consumers(catalog, documents, openapi)
+    snapshot = "ak.peer.account_status.erasure_peers.read.resolve.v1"
+    overrides = {row["code"]: row["response_status_by_operation"] for row in registry["reason_codes"]
+                 if "response_status_by_operation" in row}
+    if overrides != {"cursor_expired": {snapshot: 410}} or snapshot not in consumers:
+        raise ValueError("invalid operation-specific snapshot cursor status")
     if any(CURSOR_REASONS.intersection(values) for values in mapping["http_projection"].values()):
         raise ValueError("cursor rejection reasons require an input carrier")
     if not consumers <= operations.keys():
@@ -523,8 +528,11 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
         op = operations[name]
         selected = set(row["operation_specific"])
         expected = CURSOR_REASONS if name in consumers else set()
-        if selected & CURSOR_REASONS != expected:
-            raise ValueError(f"{name}: cursor recovery errors missing or extraneous: {expected ^ (selected & CURSOR_REASONS)}")
+        cursor_reasons = CURSOR_REASONS | {"cursor_context_mismatch"}
+        if name == snapshot:
+            expected = {"cursor_invalid", "cursor_expired", "cursor_context_mismatch"}
+        if selected & cursor_reasons != expected:
+            raise ValueError(f"{name}: cursor recovery errors missing or extraneous: {expected ^ (selected & cursor_reasons)}")
         if name in {"ak.self.blob.resource.get.v1", "ak.self.blob.resource.head.v1"}:
             if "not_found" not in selected or "blob_presign_invalid" in selected:
                 raise ValueError(f"{name}: bearer rejection must be non-enumerating")
@@ -581,6 +589,7 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
                 raise ValueError(f"{name}: incomplete response carrier enum: {declared ^ expected}")
     for reason, parent, status, recovery in (
         ("cursor_invalid", "invalid_request", 400, "fail_terminal_no_retry"),
+        ("cursor_context_mismatch", "capability_denied", 403, "fail_terminal_no_retry"),
         ("cursor_expired", "stream_resync_required", 409, "resync_state_and_rebase"),
         ("cursor_integrity_invalid", "stream_resync_required", 400, "resync_state_and_rebase"),
         ("approval_required", "claim_required", 403, "await_external_gate"),

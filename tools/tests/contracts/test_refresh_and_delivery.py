@@ -34,6 +34,145 @@ URI = "https://station.example/_arkret/gate/accounts/session-grants/refresh"
 DTO = "schemas/service-operation-dtos.schema.json#/$defs/"
 
 
+class ReceiptDelivery:
+    """Durable sender model. Network attempts never mutate the signed original."""
+
+    def __init__(self, service, image=None):
+        import sqlite3
+
+        self.service = service
+        self.db = sqlite3.connect(":memory:")
+        if image is not None:
+            self.db.deserialize(image)
+            return
+        self.db.executescript("""
+            CREATE TABLE originals(id PRIMARY KEY, body BLOB NOT NULL, outcome NOT NULL);
+            CREATE TABLE awaiting(id PRIMARY KEY, trigger BLOB, subject BLOB);
+            CREATE TABLE deliveries(id, destination, role, token UNIQUE, state, PRIMARY KEY(id, destination));
+        """)
+
+    def restart(self):
+        image = self.db.serialize()
+        self.db.close()
+        return ReceiptDelivery(self.service, image)
+
+    def enqueue(self, rid, destination, role):
+        if destination != self.service:
+            token = sha256(wire([self.service, rid, destination])).hexdigest()
+            self.db.execute("INSERT OR IGNORE INTO deliveries VALUES(?,?,?,?, 'pending_delivery')",
+                            (rid, destination, role, token))
+
+    def seal(self, receipt, *, peers=None, origin=None, crash=False):
+        rid = receipt["receipt_id"]
+        with self.db:
+            self.db.execute("INSERT INTO originals VALUES(?,?,?)", (rid, wire(receipt), receipt["outcome"]))
+            if crash:
+                raise InterruptedError
+            if peers is not None:
+                for peer in peers:
+                    self.enqueue(rid, peer, "primary_fanout")
+            elif origin:
+                self.enqueue(rid, origin, "single_hop_feedback")
+            else:
+                self.db.execute("INSERT INTO awaiting VALUES(?,?,?)",
+                                (rid, wire(receipt["trigger"]), wire(receipt["subject"])))
+
+    def resolve_origin(self, origin):
+        with self.db:
+            for rid, in self.db.execute("SELECT id FROM awaiting").fetchall():
+                self.enqueue(rid, origin, "single_hop_feedback")
+                self.db.execute("DELETE FROM awaiting WHERE id=?", (rid,))
+
+    def pending(self):
+        return self.db.execute("""SELECT id, destination, role, token, body
+            FROM deliveries JOIN originals USING(id) WHERE state='pending_delivery' ORDER BY destination""").fetchall()
+
+    def settle(self, row, result):
+        if result in {"accepted", "duplicate"}:
+            state = "delivered"
+        elif result in {"erasure_receipt_authority_invalid", "erasure_receipt_proof_invalid"}:
+            state = "quarantined_rejected"
+        elif result in {"duplicate_conflict", "schema_violation", "capability_denied"}:
+            state = "quarantined_conflict"
+        else:
+            state = "pending_delivery"
+        with self.db:
+            self.db.execute("UPDATE deliveries SET state=? WHERE id=? AND destination=? AND state='pending_delivery'",
+                            (state, row[0], row[1]))
+        return self.db.execute("SELECT state FROM deliveries WHERE token=?", (row[3],)).fetchone()[0]
+
+
+class ErasureDeliveryContracts(unittest.TestCase):
+    def test_atomic_seal_and_verified_origin_recovery(self):
+        from tools.tests.contracts.erasure_snapshot import HOME, ORIGIN, signed_result, status_record
+        from tools.tests.contracts.test_http_admission_and_continuation import EDGE
+
+        primary = signed_result(status_record(), ORIGIN, ["account_private_store"])
+        origin = ReceiptDelivery(ORIGIN)
+        with self.assertRaises(InterruptedError):
+            origin.seal(primary, peers=[HOME], crash=True)
+        self.assertFalse(origin.db.execute("SELECT * FROM originals").fetchall())
+        targets = [HOME, "ak:did_core:web:remote.example"]
+        origin.seal(primary, peers=targets + targets)
+        origin = origin.restart()
+        rows = origin.pending()
+        self.assertEqual(len({r[3] for r in rows}), 2)
+        self.assertEqual([r[1] for r in rows], targets)
+        self.assertTrue(all(r[2] == "primary_fanout" and r[4] == wire(primary) for r in rows))
+        for row in rows:
+            origin.settle(row, "accepted")
+        self.assertFalse(origin.pending())
+        origin.db.close()
+
+        empty = EDGE["erasure_propagation"]["empty_manifest"]["receipt"]
+        for verified in (ORIGIN, empty["issuer_id"]):
+            site = ReceiptDelivery(empty["issuer_id"])
+            site.seal(empty)
+            site = site.restart()
+            self.assertFalse(site.pending())
+            self.assertEqual(site.db.execute("SELECT id FROM awaiting").fetchone(), (empty["receipt_id"],))
+            site.resolve_origin(verified)
+            site.resolve_origin(verified)
+            site = site.restart()
+            self.assertIsNone(site.db.execute("SELECT id FROM awaiting").fetchone())
+            if verified == ORIGIN:
+                row, = site.pending()
+                self.assertEqual(row[:3], (empty["receipt_id"], ORIGIN, "single_hop_feedback"))
+                self.assertEqual(row[4], wire(empty))
+            else:
+                self.assertFalse(site.pending())
+            site.db.close()
+
+    def test_delivery_faults_keep_original_and_terminal_execution(self):
+        from tools.tests.contracts.erasure_snapshot import HOME, ORIGIN, signed_result, status_record
+        from tools.tests.contracts.test_http_admission_and_continuation import EDGE
+
+        body = signed_result(status_record(), HOME, ["account_private_store"])
+        for case in EDGE["erasure_propagation"]["delivery"]["transitions"]:
+            with self.subTest(case=case):
+                site = ReceiptDelivery(HOME)
+                site.seal(body, origin=ORIGIN)
+                site = site.restart()
+                row, = site.pending()
+                self.assertEqual(site.settle(row, case["result"]), case["expected"])
+                site = site.restart()
+                if case["expected"] == "pending_delivery":
+                    replay, = site.pending()
+                    self.assertEqual(replay, row)
+                    if case["result"] == "signature_window_invalid":
+                        def outer(request, nonce):
+                            return wire([request[3], digest(request[4]), nonce, nonce + 30])
+                        key = Ed25519PrivateKey.generate()
+                        self.assertNotEqual(key.sign(outer(row, 1)), key.sign(outer(replay, 2)))
+                    self.assertEqual(site.settle(replay, "duplicate"), "delivered")
+                elif case["expected"].startswith("quarantined"):
+                    self.assertEqual(site.settle(row, "accepted"), case["expected"])
+                self.assertFalse(site.pending())
+                self.assertEqual(site.db.execute("SELECT body, outcome FROM originals").fetchall(),
+                                 [(wire(body), "completed")])
+                site.db.close()
+
+
 class RefreshContracts(unittest.TestCase):
     def setUp(self):
         fixture = read("fixtures/session-grant-issuance-fixture.json")

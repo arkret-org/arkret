@@ -407,7 +407,14 @@ Account Authority 向 Station 复制状态的唯一写 operation 是 `ak.peer.ac
 
 首个接收 Station 从自身已持久化的 account session/device/KeyPackage/to-device/push-route、principal locator，以及引用该 exact AccountId 的 Realm membership 确定**实际受影响 Station 集合**，建立有界 durable outbox，并对每个目标复用上述 operation 的 receipted fanout 分支。集合只包含已经持有或即将持有该账号状态的服务；不得按相同 `principal_id` 扩大广播给无关 federation peer。每个目标按 `(account_authority_id,account_id,destination_id,account_status_record_id)` 去重；ack 后完成该目标义务，失败按 bounded exponential backoff 重试并让出调度槽公平轮转。全部应投目标义务必须耐久保存或从固定索引完整重建，不得按后续缩小的关系集合丢弃；第 257 个及以后健康目标不得因慢站饥饿。只有全部应投目标取得终局回执才能结束 partial。Outbox 必须有按 account/record/target 的唯一键、每 account 同时活跃调度的目标槽上限 256（不是受影响目标集合上限）、每目标同时只推进最早未确认的一条状态更新。队列满不得阻断本地撤权，重启后从耐久义务恢复调度。传播回执只证明记录接收，不证明成员处置或密码学排除完成。不得跳过 predecessor、`deactivated` 或 `erasure_pending` 屏障，目标缺 gap 时先 resolve/补齐再提交后继。
 
-擦除传播另按[跨站擦除 §2.6.2](../models/realm-and-space.md)在 `t_start` 冻结 `AffectedPeers` 和各站不可提前清空的 `B_origin(R)`。保留完整 AccountId 曾命中的受影响服务，即使只剩历史路由。仅同一裸 principal 在异站的独立账号，正证从未持有且从未获准接收目标时方可排除。原归属站 H 由 `account_id.station_id` 确定，其 PCR 创世和本地账号状态副本使下界恒非空。
+**账号擦除的历史索引。** 原归属站 `H = account_id.station_id` 从 PCR 创世起按完整 AccountId 独占维护只增的 `(account_id, peer_service_id)` 索引，擦除证据保留期届满前不得裁剪。对账号权威 `O = account_authority_id` 与 H 以外的 Station，发送任何相关请求前先持久登记目标，接受复制时在同一事务登记来源。覆盖协作群、Direct 治理与成员路由、authority_forward、registered_atomic_unit、已提交事件、Blob、KeyPackage claim、to-device、Signal、Contact 与 locator。退群、封禁、吊销、核销和 GC 均不得丢弃历史项。仅同一裸 principal 在异站的独立账号，正证从未持有且从未获准接收目标时方可排除。原归属站 H 由 `account_id.station_id` 确定，其 PCR 创世和本地账号状态副本使下界恒非空。
+
+**原子封口。** H 经推送或补链首次接纳有效 erasure_pending 时，必须把下列效果置于同一本地事务，提交后才可确认 accepted 或 duplicate。重复触发、重启及重读只回放冻结原件，禁止重算或改签。
+
+1. 推进单调副本头，激活 §7.1 的 `account_erased` 屏障、撤销传播与 §8 的持久物化围栏。以同一账号锁串行化外发登记和封口，包含发包后结果未知的在途站。永久停止扩充集合。
+2. 按 service_id 的 UTF-8 字节严格升序去重，排除 O 和 H，产生完整 `peers`。每项只含 `service_id` 与 `mandatory_storage_boundaries`。后者按相同顺序列出九类边界中有认证持久确认、在封口切面仍须持有且触发执行前不可单方清空的项。未确认的在途站、可清空的历史站或仅路由站仍须列入，缺乏必留证据时填 `[]`。
+3. `peers_digest` 取 `sha256:` 加 `SHA256(RFC8785_JCS(peers))` 小写十六进制，空表也对 `[]` 求摘要。令 `total_peer_count = N`，`page_count = max(1, ceil(N / 256))`。`record_digest` 同本节，覆盖完整原签状态记录。按 [账号操作 Schema](../../artifacts/schemas/account-operations.schema.json) 构造 `ak.schema.account_erasure_affected_peer_manifest.v1`，绑定记录 ID、摘要、账号权威、完整账号、序号、总数、页数、全表摘要和 `issued_at = accepted_at`。
+4. H 用 issued_at 时有效且由 H 控制的 assertionMethod 原签。proof 仅含 payload_digest、verification_method、created_at、signature。created_at 必须等于 issued_at，payload_digest 为移除 proof 后清单 JCS 字节的 SHA-256 前缀摘要。Ed25519 直接签 `UTF8("ak.account_erasure_peer_manifest_proof.v1\n") || RFC8785_JCS(manifest_without_proof)`。持久封存清单、完整列表、固定切片、本地任务及向每个 R 投递原签状态的出站意图。即使 O 与 H 同一服务身份，也必须生成、持久化并验证同一签名快照，禁止用共享内存或直接读库替代。
 
 上述 genesis/CAS、record identity/proof、gap/stale/duplicate/fork、幂等冲突与 fanout incomplete/complete 转换由 conformance vector `ak.vector.account_status.issuer_ledger.v1` 闭合。
 
@@ -545,6 +552,8 @@ Realm 内 membership 不自动变成 ban；是否移除由 Realm policy 决定�
 - Fanout 失败的 partial state：如果某条 fanout 因网络 / 服务不可达失败，server `account_status` MUST 标 `deactivation_partial` 并继续重试；客户端 UI MUST 显式标记 "停用未完成" 而不是显示已停用。
 - **跨 Station 传播**：若该 principal 曾在其它 Station 上持有 device / KeyPackage / to-device / push-route 状态，或通过 Realm membership ActorId routing projection 使用过 peer 服务，首个接收 Station MUST 按 §3.1 的 durable affected-service index 与 `ak.peer.account_status.command.submit.v1` receipted fanout 分支主动推送原始 `AccountStatusRecord`，独立核验并留存各目标返回的专用回执；不得塞入通用 Realm federation batch，不得广播给无关 peer。每个 destination 返回的 `accepted | duplicate` 才构成 ack。未在 `deactivation_propagation_window_ms` 内得到全部 ack 时，本地 `propagation_state` 转为 `incomplete`，服务侧投影 flag `deactivation_federation_incomplete=true`，并暂停新 Realm onboard、新 session/device grant 与新 KeyPackage 发布；该 flag 是可变的 outbox/projection 状态，MUST NOT 回写或重签 immutable record。后续全部 ack 到达后将 flag 清零并保留审计记录。
 
+H 封口后，新增会话、转发、入群准备、KeyPackage、路由写入和迟到非终态物化必须零写入拒绝。封口前在途的站即使最终未接纳业务数据也须在独立接纳状态后按 §8 核权并反馈。
+
 撤销 fanout 的 AccountStatusReceipt 与 HTTP 200 accepted 只关闭相应传输重试。进入擦除时，既往成员退出、封禁、推测保留期届满或当前无已知必留边界均不得缩减应收集合。每站独立反馈前仍为 `manifest_pending`。
 
 ## 8. Erasure
@@ -590,15 +599,23 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 - legal hold 解除后，issuer SHOULD 继续执行此前被阻塞的删除并发布一份新的 `completed` / `partially_completed` receipt（以 `supersedes_receipt_id` 指向同签发者、触发、主体与边界的阻断原件。后继始终胜出，不按时间或到达顺序判定）；在解除前，`blocked_by_legal_hold` 始终是该边界的当前权威终态。
 - **UI 披露（normative）**：客户端 / admin UI MUST 在该边界当前胜出回执为 `blocked_by_legal_hold` 时向用户明确披露"该账号 / 数据擦除因 legal hold 暂被合法阻塞"（含 `legal_hold_ref`），MUST NOT 把它呈现为无限期 `pending` / "擦除进行中"或让用户以为流程卡死等待重试。注意它仍区别于 §8 fail-closed 校验失败（内联证据不匹配 / `proofs[]` 校验失败）导致的"擦除视为未完成"——后者 MUST 继续 fail-closed 并重试，前者是已结论的合法阻塞终态。
 
+**账号源站的应收集合。** O 签发 erasure_pending 时在 `t_start` 原子建立自身任务、持久化向 H 的状态发布意图并进入 `awaiting_home_snapshot`。按[服务绑定 §3.3](../sync/service-http-binding.md)从 H 获取原签快照。状态缺前驱、站点暂不可达、缺页、游标失效、重启未收齐时严禁提前完成。即使 O 与 H 的真实边界全部完成，窗口内仍为 waiting、达到截止为 incomplete，申请维持 erasure_pending。
+
+逐页核对 `page_index` 从 0 到 page_count 减一连续且清单规范字节完全相同，非末页恰好 256 项，末页取余下项。仅空表有唯一空页。验 H 历史签署资格、原签和 §3.1 的时间、摘要、记录 ID、权威、完整账号、序号。重算页数、总数、全表顺序、排除集合、逐站边界顺序及完整 peers_digest。遇到缺页不得封口，游标过期丢弃续页位置，从首页重取。签名、摘要、必留事实或已接纳 H 清单冲突时告警并阻断。
+
+全验通过后在单一本地事务封存原签 manifest 与完整 peers，令 `AffectedPeers = ({H} ∪ {p.service_id | p ∈ peers}) ∖ {O}`，逐站冻结 `B_origin(R) = set(p.mandatory_storage_boundaries)`，H 始终有必留边界。保留早到的合法 H 回执，置 `peer_snapshot_state = sealed` 并持久化全部主回执扇出意图。O 与 H 重合时按同一签发者计算一次，不向自己发包。仅经独立授权的证据才可使用，进程拆分不创设新的服务身份。
+
 回执提交 `ak.peer.erasure_receipt.command.submit.v1` 依次执行下列步骤。HTTP 200 使用受认证传输和幂等键保护的闭合 JSON 接收确认，无独立响应签名。拒绝体仅含 `status=rejected`、原 `receipt_id`、`reason_code`。任何失败不得标记物理擦除完成、释放 legal hold 或停止追踪。
 
 1. 先按[服务签名](../sync/service-http-binding.md)核验 RFC 9421 和受签 `Idempotency-Key`。缺签名、验签或摘要及规范字节错误、超窗依次对应 401 的 `unauthenticated + http_signature_required`、`signature_invalid + http_signature_invalid`、`auth_expired + signature_window_invalid`。信任域拒绝为 `403 capability_denied`，结构错误为 `422 schema_violation`。均不得查回执或占槽。
+
+   仅在 O 尚处于 `awaiting_home_snapshot` 且回执精确指向本次 O 已签发的记录与 principal 时，在本步之后、查槽之前处理早到反馈。签发者不在 `{O, H}` 时同返 `503 temporarily_unavailable`（`retry_exact_backoff`），唤醒快照拉取，不写幂等槽、存证或边界结果。封口后用原键原文重试，再区分合法参与站和无关站。H 可直接按既有规则接纳，H 的空证明仍为证明拒绝。未知触发或主体不符直接进入正常资格与证明拒绝流程，不因缺名单延迟。
 2. 按 (Source-Service-ID, operation, Idempotency-Key) 查本来源槽。同规范正文逐字节返回冻结的 200（包括拒绝），异文返回 `409 duplicate_conflict`，不得覆写。
 3. 新键先核传输来源与受签 `receipt.issuer_id` 逐字一致，签发者确为该主体与触发的合法参与方且有权覆盖所声明的边界，零义务对端须属于 O 冻结的应收集合，至少一个签署方法由该签发者控制且在 issued_at（缺省取 completed_at）有效。失败冻结 `erasure_receipt_authority_invalid` 拒绝，禁止查接纳分区。
 4. 唯一 mint_authority 取受签 `receipt.issuer_id`，只查 `(receipt.issuer_id, receipt.receipt_id)`。同签发者同号同完整规范字节冻结 `status=duplicate`，异文返回 `409 duplicate_conflict` 且不占新槽。不同获权签发者同号独立接纳，禁止跨分区比较。
 5. 逐项核对原签证明、触发、主体、终态及适用的范围、hold 与验证链接。若本地已有对应权威原件，账号分支须精确匹配该主体的 erasure_pending，事件分支须覆盖被授权的目标。证据错误或与已知事实冲突时冻结 `erasure_receipt_proof_invalid` 拒绝，修正须换新键。
 6. 查重后、首次接纳前按[跨站擦除](../models/realm-and-space.md)核对 `applicable_storage_boundaries` 的顺序、执行边界自包含、同签发者清单一致性和 `B_origin(R)` 下界，验证 `supersedes_receipt_id` 仅形成同边界唯一合法解除保留边。结构错误为 422 schema_violation。已验结构的证据冲突须在本槽冻结 200 rejected 与 erasure_receipt_proof_invalid。乱序先到的合法后继立即胜出，不等待阻断原件。O 或 H 声称零义务、非空下界被遗漏、同一 `(issuer_id, trigger, subject)` 下空证明与任何异号回执共存（含另一空证明，任意到达顺序），均按证明冲突拒绝。资格与证明拒绝均只冻结当前槽，不写接纳账本、不改下界、清单、胜出项、manifest_pending 或 timed_out，不删除、不回声。
-7. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。O 接纳零义务反馈时同步锁定 `B_expected(R) = ∅` 和唯一胜出证明，转为 `manifest_verified`，无边界槽。迟到也清除该站超时并重算传播态。仅缺独立本地删除决定不得判为证明错误。回执只存证，不发起删除或反馈，也不改变读取权限。物理执行须独立验证账号权威原签与序号链或事件提交链及本地硬擦除规则。按[跨站擦除 §2.6.2](../models/realm-and-space.md)以服务、触发、主体和存储边界建键，每个保留切面至多执行一次。仅本地终态向已核实的唯一源站单跳反馈。源站自原子提交主回执和出站意图起计时，禁止反馈回声。
+7. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。O 接纳零义务反馈时同步锁定 `B_expected(R) = ∅` 和唯一胜出证明，转为 `manifest_verified`，无边界槽。迟到也清除该站超时并重算传播态。仅缺独立本地删除决定不得判为证明错误。回执只存证，不发起删除或反馈，也不改变读取权限。物理执行须独立验证账号权威原签与序号链或事件提交链及本地硬擦除规则。按[跨站擦除 §2.6.2](../models/realm-and-space.md)以服务、触发、主体和存储边界建键，每个保留切面至多执行一次。仅本地终态向已核实的唯一源站单跳反馈。账号源站自签发事务计时，事件源站自原子提交主回执与出站意图计时。禁止反馈回声。
 
 提交、本地签发与审计落库均须逐条以 Ed25519 验证 `UTF8("ak.erasure_receipt.payload.v1\n") || JCS(receipt_without_proofs)`，含上述有效授权签署方法。原签字节及适用的摘要、验证链接和删除审计桩按同一复合键封存，禁止重建。
 
@@ -621,6 +638,18 @@ GET 回执需先验签、检查信任域并校验受签查询串。缺 issuer_id
 5. 按 RFC 7638 从该公钥的 OKP JWK 计算 `cnf_jkt`，按本签发方、已验账号、该指纹和已验请求号查找。未命中或 `now >= retention_expires_at` 一律 `404 not_found`。成功返回 `200`、原申请和新只读票，禁止重建申请或延长任何窗口。客户端遇未命中停止自动轮询，保留原请求号并标为结果未确认。
 
 `GET /_arkret/gate/account/erasure-requests/{request_id}`（`ak.gate.account.erasure_request.resource.get.v1`）使用 `Authorization: DPoP <erasure_status_token>` 与同钥 DPoP。先核票绑定与请求证明，保留期届满不再披露。仅票过期时返回 `401 auth_expired` 和 `erasure_status_token_expired`，每次查询最多自动找回一次。返回原申请与进度。`receipts[]` 列出已响应边界各自的胜出原签回执及每个零义务站唯一的 `no_applicable_boundaries` 原签证明，按 `(issuer_id, scope.storage_boundary ?? "")` 的 UTF-8 字节升序排列。保留解除后的后继即使先到也取代阻断原件，旧件只供逐 ID 审计。进入 erasure_pending 后，只有 AA 适用账本、原账号站及所有受影响站均已确认清单、AA 与原账号站清单非空、所有实际应收边界反馈收齐为 converged 且这些边界的胜出结果都是 completed，才能把 `erasure_state` 置为 `completed`。等待、超时、部分完成及保留阻断均须维持 `erasure_pending`。
+
+**持有人快照与离线核验。** 仅在保留期内向已验 erasure_status_token 与原 holder 的 cnf_jkt 绑定 DPoP 的持有人提供 `affected_peer_snapshot`，届满返回 `404 not_found`。accepted、withdrawn 或尚未封口的 erasure_pending 必须省略。封口后即使仍在等待、超时或隔离也须原样返回 manifest 和完整 peers。completed 必须带快照且 receipts 非空。权威已受理的申请不因后续故障回滚。状态复制、快照或反馈持续缺证或被隔离时保持 erasure_pending，仍列出所有当前胜出回执。
+
+持有人凭已验证的 O 身份、历史验签材料及上述原件离线判定覆盖范围，不回查服务。
+
+1. 将 manifest.account_id 与 application.account_id、manifest.account_authority_id 与 O 逐字核对。以该账号原 H 在 issued_at 的有效 assertionMethod 核对 §3.1 原签和 proof 摘要。
+2. 重算总数、页数、严格顺序和全表 peers_digest，拒绝重复、删项、替换及混入 O 或 H。
+3. 预期签发者为 O、H 与 peers 中全部服务的并集。逐张验 `ak.erasure_receipt.payload.v1` 原签，核验唯一记录触发 `account_status_record_id = manifest.account_status_record_id` 和 `subject = {kind: "principal", subject_ref: application.account_id.principal_id}`，拒绝无关签发者、重复、异文清单及非胜出项。
+4. O、H 各须有非空清单且每个边界均有唯一胜出原件。
+5. 清单中每站均须反馈并覆盖必留下界。仅空下界允许唯一零义务证明，否则须逐边界收齐。五步全通且全部实际边界均 completed 才能认定物理完成。
+
+O 为签发触发和自身执行背书，H 对封口时的历史站全集和必留下界签名，各站独立证明自己的处置。O 不能单方删换 H 已签认的站。验证依赖 H 签署前如实登记，外站原签或历史提交证据可揭示漏记。签名不能证明失陷站诚实或远端字节确已销毁，见[安全保证](../security/guarantees.md)。
 
 - **撤回窗口（normative）**：不可逆点是 Account Authority 签发 `erasure_pending`
   AccountStatusRecord，而不是本操作的受理。Account Authority MAY 在受理与签发之间设置撤回

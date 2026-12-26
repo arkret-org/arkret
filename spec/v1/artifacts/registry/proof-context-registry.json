@@ -89,6 +89,28 @@
       "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
+      "context": "ak.account_erasure_peer_manifest_proof.v1",
+      "object_family": "account_erasure_affected_peer_manifest",
+      "binding_fields": [
+        "schema",
+        "account_status_record_id",
+        "record_digest",
+        "account_authority_id",
+        "account_id",
+        "status_sequence",
+        "total_peer_count",
+        "page_count",
+        "peers_digest",
+        "issued_at"
+      ],
+      "defined_in": "zh/identity/account-lifecycle.md",
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_affected_peer_manifest",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(context + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
+    },
+    {
       "context": "ak.accountability_grant_proof.v1",
       "object_family": "accountability_grant",
       "binding_fields": [

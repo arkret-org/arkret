@@ -2371,7 +2371,8 @@ def _operation_reachable_error_codes(
                         context, raw_codes_parent["http_status"]
                     )
                 )
-                status = int(reason_row.get("response_status", parent_status))
+                status = int(reason_row.get("response_status_by_operation", {}).get(
+                    row["operation"], reason_row.get("response_status", parent_status)))
                 top_statuses.setdefault(parent, set()).add(status)
                 reason_info[token] = (parent, status)
             else:
@@ -2482,6 +2483,18 @@ def coordination_relation_errors(
 
     errors: list[str] = []
     seen_relations: set[str] = set()
+    receipt = "ak.peer.erasure_receipt.command.submit.v1"
+    required_routes = {
+        "ak.coordination_relation.account_authority.status_erasure_propagation.v1":
+            "ak.gate.account.erasure_request.command.create.v1",
+        "ak.coordination_relation.station_federation.account_erasure_feedback.v1":
+            "ak.peer.account_status.command.submit.v1",
+        "ak.coordination_relation.station_federation.event_erasure_propagation.v1":
+            "ak.self.events.command.submit.v1",
+        "ak.coordination_relation.station_federation.event_erasure_feedback.v1":
+            "ak.peer.events.command.submit.v1",
+    }
+    graph: dict[str, set[str]] = {}
     for index, row in enumerate(relations):
         spot = f"coordination_relations[{index}]"
         if not isinstance(row, dict):
@@ -2553,6 +2566,16 @@ def coordination_relation_errors(
                     )
                 valid_sub_ops.add(sub_op)
 
+        if isinstance(entry_op, str):
+            graph.setdefault(entry_op, set()).update(valid_sub_ops)
+        if receipt in valid_sub_ops and (
+            required_routes.get(relation_id) != entry_op
+            or row.get("execution_coupling") != "durable_outbox_async"
+            or entry_sk != "station" or target_sk != "station"
+        ):
+            errors.append(f"{relation_id}: unregistered erasure delivery direction or coupling")
+        if relation_id in required_routes and receipt not in valid_sub_ops:
+            errors.append(f"{relation_id}: missing erasure receipt delivery")
         if row.get("execution_coupling") not in COORDINATION_EXECUTION_COUPLINGS:
             errors.append(
                 f"{relation_id}: execution_coupling must be one of {sorted(COORDINATION_EXECUTION_COUPLINGS)}"
@@ -2648,6 +2671,19 @@ def coordination_relation_errors(
                             f"{t_spot}: entry_reason_code {entry_reason!r} is not mapped to "
                             f"({entry_status}, {entry_code!r}) on {entry_op}"
                         )
+    for missing in sorted(required_routes.keys() - seen_relations):
+        errors.append(f"{missing}: missing erasure receipt delivery relation")
+    pending = [receipt]
+    visited = set()
+    while pending:
+        node = pending.pop()
+        if node in visited:
+            continue
+        visited.add(node)
+        for target in graph.get(node, ()):
+            if is_write_operation(target):
+                errors.append(f"{receipt}: forbidden erasure echo via {node} -> {target}")
+            pending.append(target)
     return errors
 
 
@@ -6014,7 +6050,11 @@ def compile_outcomes(
             raise ValueError("reason and problem type disagree")
         if not override and action != detail.get("default_recovery_class", base["default_recovery_class"]):
             raise ValueError("unregistered recovery_class")
-        status_row = dict(detail, http_status=detail["response_status"]) if "response_status" in detail else base
+        if "response_status" in detail:
+            status_row = dict(detail, http_status=detail.get("response_status_by_operation", {}).get(
+                op_id, detail["response_status"]))
+        else:
+            status_row = base
         http_status = _derive_http_status(status_row, row.get("status_context"))
 
         if row.get("max_automatic_resubmissions") not in (0, 1):

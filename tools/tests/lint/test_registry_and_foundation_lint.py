@@ -1741,6 +1741,32 @@ class RegistryCoordinationAndClockTiersTest(unittest.TestCase):
         )
 
         empty_reg = copy.deepcopy(op_reg)
+        submit = "ak.peer.erasure_receipt.command.submit.v1"
+        routes = [r for r in relations if submit in r["sub_operations"]]
+        self.assertEqual(len(routes), 4)
+
+        def violations(rows):
+            return coordination_relation_errors(
+                dict(op_reg, coordination_relations=rows), self.service_kinds,
+                self.error_registry, self.error_mapping,
+            )
+
+        for route in routes:
+            self.assertTrue(any("missing erasure receipt" in error for error in
+                                violations([r for r in relations if r != route])))
+            broken = dict(route, execution_coupling="synchronous_inline")
+            self.assertTrue(any("delivery direction" in error for error in
+                                violations([broken if r == route else r for r in relations])))
+        for target in (submit, "ak.peer.account_status.command.submit.v1",
+                       "ak.peer.account_status.read.resolve.v1"):
+            echo = dict(routes[0], entry_operation=submit, sub_operations=[target],
+                        relation="ak.coordination_relation.station_federation.receipt_echo.v1")
+            rows = relations + [echo]
+            if ".read." in target:
+                rows.append(dict(routes[1], entry_operation=target,
+                                 relation="ak.coordination_relation.station_federation.indirect_echo.v1"))
+            self.assertTrue(any("forbidden erasure echo" in error for error in violations(rows)))
+
         empty_reg["coordination_relations"] = []
         self.assertTrue(
             coordination_relation_errors(

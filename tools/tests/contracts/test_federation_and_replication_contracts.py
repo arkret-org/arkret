@@ -4070,6 +4070,128 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
                     self.assertEqual((state["floor"], state["cache"], state["pending"]), (42, {ref: entry}, False))
                     self.assertEqual((state["revoked"], state["generation"]), (before["revoked"], before["generation"]))
 
+    def test_signed_erasure_snapshot_pages(self):
+        from copy import deepcopy
+        from cryptography.exceptions import InvalidSignature
+        from jsonschema import ValidationError
+        from tools.tests.contracts import erasure_snapshot as s
+
+        record = s.status_record()
+        home = s.HomeIndex(record)
+        request = s.binding(record)
+        self.assertEqual(s.DOMAIN, (s.VECTOR["proof_context"] + "\n").encode())
+        self.assertEqual(s.SIZE, 256)
+        for source, body in [(s.HOME, request), (s.ORIGIN, dict(request, account_authority_id=s.HOME)),
+                             (s.ORIGIN, dict(request, account_id=dict(home.account, station_id=s.ORIGIN)))]:
+            self.assertEqual(home.resolve(source, body), (s.VECTOR["unauthorized"], "not_found"))
+        self.assertEqual(home.reads, 0)
+        self.assertEqual(home.resolve(s.ORIGIN, request), (409, "failed_precondition"))
+        self.assertFalse(home.register(dict(home.account, station_id=s.ORIGIN), "unrelated"))
+        peers = [f"ak:did_core:web:peer{i:03d}.example" for i in range(s.VECTOR["peer_count"])]
+        for i, peer in enumerate(reversed(peers)):
+            home.register(home.account, peer, ["blob_store"] if i == 0 else [])
+        home.accept(record)
+        before = s.wire(home.sealed)
+        home = deepcopy(home)
+        self.assertFalse(home.register(home.account, "late"))
+        home.accept(record)
+        self.assertEqual(s.wire(home.sealed), before)
+        self.assertEqual(set(home.outbox), set(peers))
+        self.assertEqual(set(home.outbox.values()), {s.wire(record)})
+        self.assertEqual(home.resolve(s.ORIGIN, dict(request, account_status_record_id="fork")),
+                         (409, "account_status_record_fork"))
+        first = home.resolve(s.ORIGIN, request)[1]
+        follow = dict(request, cursor=first["next_cursor"])
+        s.validator(s.ACCOUNT + "account_erasure_peers_resolve_request_body").validate(follow)
+        second = home.resolve(s.ORIGIN, follow)[1]
+        self.assertEqual([len(page["peers"]) for page in (first, second)], [256, 44])
+        self.assertFalse(s.PAGE.is_valid(dict(second, next_cursor=first["next_cursor"])))
+        self.assertFalse(s.PAGE.is_valid({k: v for k, v in first.items() if k != "next_cursor"}))
+        for cursor, now, reason in (("bad", 0, "cursor_invalid"), (follow["cursor"], 10, "cursor_expired"),
+                                    ("ak:cursor:unknown", 0, "cursor_context_mismatch")):
+            self.assertEqual(home.resolve(s.ORIGIN, dict(request, cursor=cursor), now),
+                             (s.VECTOR["cursor_errors"][reason], reason))
+        self.assertEqual(home.resolve(s.HOME, follow, 10), (404, "not_found"))
+        first = home.resolve(s.ORIGIN, request, 11)[1]
+        second = home.resolve(s.ORIGIN, dict(request, cursor=first["next_cursor"]), 11)[1]
+        keys = s.history(s.HOME)
+        self.assertEqual(s.assemble([first, second], record, keys), home.sealed)
+        for mutation in s.VECTOR["mutations"]:
+            pages = deepcopy([first, second])
+            if mutation == "missing_page":
+                pages.pop()
+            elif mutation == "duplicate_page":
+                pages[1] = pages[0]
+            elif mutation == "swapped_pages":
+                pages.reverse()
+            elif mutation == "substitution":
+                pages[-1]["peers"][-1]["service_id"] = "ak:did_core:web:substitute.example"
+            elif mutation == "mixed_manifests":
+                pages[-1]["manifest"]["total_peer_count"] += 1
+            elif mutation == "wrong_record":
+                with self.assertRaises(ValueError):
+                    s.assemble(pages, dict(record, status_sequence=5), keys)
+                continue
+            elif mutation == "changed_signature":
+                for page in pages:
+                    page["manifest"]["proof"]["signature"] = s.b64u(bytes(64))
+            elif mutation == "changed_lower_bound":
+                pages[-1]["peers"][-1]["mandatory_storage_boundaries"] = []
+            else:
+                self.fail(mutation)
+            with self.subTest(mutation=mutation), self.assertRaises((ValueError, InvalidSignature, ValidationError)):
+                s.assemble(pages, record, keys)
+
+    def test_offline_erasure_coverage(self):
+        from copy import deepcopy
+        from tools.tests.contracts import erasure_snapshot as s
+
+        peer = "ak:did_core:web:remote.example"
+        route = "ak:did_core:web:route.example"
+        for origin, peers in ((s.ORIGIN, [peer, route]), (s.HOME, [])):
+            record = s.status_record(origin)
+            home = s.HomeIndex(record)
+            for service in peers:
+                home.register(home.account, service, ["blob_store"] if service == peer else [])
+            home.accept(record)
+            keys = s.history(origin, s.HOME, *peers)
+            page = home.resolve(origin, s.binding(record))[1]
+            snap = s.assemble([page], record, keys)
+            application = dict(account_id=home.account, request_id="ak:request:01970e58-0004-7000-8000-000000000001",
+                               recorded_at=record["issued_at"], retention_expires_at="2027-01-01T00:00:00.000Z")
+            issuers = sorted({s.HOME, origin, *peers})
+            receipts = [s.signed_result(record, issuer, [] if issuer == route else ["blob_store"])
+                        for issuer in issuers]
+            body = dict(application=application, erasure_state="completed", affected_peer_snapshot=snap,
+                        receipts=receipts)
+            s.STATUS.validate(body)
+            self.assertTrue(s.offline_complete(body, origin, keys))
+            self.assertFalse(s.offline_complete(body, origin, {}))
+            self.assertFalse(s.STATUS.is_valid(dict(body, receipts=[])))
+            self.assertFalse(s.STATUS.is_valid({k: v for k, v in body.items() if k != "affected_peer_snapshot"}))
+            for state in ("accepted", "withdrawn"):
+                self.assertFalse(s.STATUS.is_valid(dict(body, erasure_state=state)))
+            for i, issuer in enumerate(issuers):
+                for replacement in ([], [s.signed_result(record, issuer, ["blob_store"], outcome="partially_completed")],
+                                    [s.signed_result(record, issuer, ["blob_store", "search_index"])],
+                                    [s.signed_result(record, issuer, [], number=2), receipts[i]]):
+                    changed = receipts[:i] + replacement + receipts[i + 1:]
+                    self.assertFalse(s.offline_complete(dict(body, receipts=changed), origin, keys))
+                if issuer != route:
+                    changed = receipts.copy()
+                    changed[i] = s.signed_result(record, issuer, [])
+                    self.assertFalse(s.offline_complete(dict(body, receipts=changed), origin, keys))
+            changed = deepcopy(body)
+            changed["receipts"][0]["proofs"][0]["signature"] = s.b64u(bytes(64))
+            self.assertFalse(s.offline_complete(changed, origin, keys))
+            if peers:
+                changed = deepcopy(body)
+                changed["affected_peer_snapshot"]["peers"][0]["service_id"] = "ak:did_core:web:other.example"
+                self.assertFalse(s.offline_complete(changed, origin, keys))
+            else:
+                self.assertEqual(snap["manifest"]["peers_digest"], s.digest([]))
+                self.assertEqual((page["page_index"], page["peers"], page["has_more"]), (0, [], False))
+
     def test_signed_empty_manifest_is_private_evidence(self):
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey

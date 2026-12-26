@@ -255,7 +255,7 @@
         "state_resolution",
         "http"
       ],
-      "description": "A Station received an AccountStatusRecord that conflicts with the issuer-ledger chain: either the durable status_sequence already names a different record, or the next status_sequence does not name the durable head as previous_account_status_record_id. The receiver MUST return failed_precondition with this reason, perform zero writes, stop automatic retry or gap recovery for the conflicting record, and quarantine/alert for operator investigation. It MUST NOT reuse duplicate_conflict, which is reserved by this operation for Idempotency-Key reuse with different canonical request bytes. See zh/identity/account-lifecycle.md §3.",
+      "description": "A Station received an AccountStatusRecord that conflicts with the issuer-ledger chain: either the durable status_sequence already names a different record, or the next status_sequence does not name the durable head as previous_account_status_record_id. The receiver MUST return failed_precondition with this reason, perform zero writes, stop automatic retry or gap recovery for the conflicting record, and quarantine/alert for operator investigation. It MUST NOT reuse duplicate_conflict, which is reserved by this operation for Idempotency-Key reuse with different canonical request bytes. See zh/identity/account-lifecycle.md §3. Also applies when an authorized erasure peer snapshot request names a different record from the accepted erasure_pending head.",
       "status": "active",
       "scope": "both",
       "problem_code": "failed_precondition",
@@ -4426,14 +4426,17 @@
     {
       "code": "cursor_expired",
       "scope": "endpoint",
-      "description": "A valid cursor has now >= expires_at, regardless of handle or session. Rebuild only the affected baseline.",
+      "description": "A valid cursor has now >= expires_at, regardless of handle or session. Rebuild only the affected baseline. For account erasure peer snapshots only, return 410 and restart from the first page.",
       "status": "active",
       "problem_code": "stream_resync_required",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
         "http"
-      ]
+      ],
+      "response_status_by_operation": {
+        "ak.peer.account_status.erasure_peers.read.resolve.v1": 410
+      }
     },
     {
       "code": "cursor_integrity_invalid",
@@ -5327,6 +5330,18 @@
       "status": "active",
       "problem_code": "invalid_request",
       "response_status": 400,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "cursor_context_mismatch",
+      "scope": "endpoint",
+      "description": "An unexpired erasure peer snapshot cursor is unknown or bound to another authenticated request context. Discard it without disclosing peer data.",
+      "status": "active",
+      "problem_code": "capability_denied",
+      "response_status": 403,
       "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
         "http"

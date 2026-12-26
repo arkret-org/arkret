@@ -48,6 +48,13 @@
       }
     },
     {
+      "schema": "ak.schema.account_erasure_affected_peer_manifest.v1",
+      "file": "schemas/account-operations.schema.json",
+      "fragment": "#/$defs/account_erasure_affected_peer_manifest",
+      "status": "active",
+      "description": "Home Station commitment to the full affected peer set and mandatory storage boundaries at erasure_pending acceptance."
+    },
+    {
       "schema": "ak.schema.account_operations.v1",
       "file": "schemas/account-operations.schema.json",
       "status": "active",

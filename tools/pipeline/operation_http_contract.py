@@ -396,6 +396,7 @@ def error_responses(
     for name in sorted(errors):
         row_code = validate_problem(name, codes)
         status = row_code.get("http_status_by_context", {}).get(context, row_code["http_status"])
+        status = row_code.get("response_status_by_operation", {}).get(row["operation"], status)
         problem = row_code.get("problem_code", name)
         override = outcome_override(row["operation"], name if problem != name else None, problem)
         if override:

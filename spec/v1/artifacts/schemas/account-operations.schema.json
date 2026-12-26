@@ -2185,6 +2185,332 @@
       "additionalProperties": false,
       "x-arkret-name-role": "request_body"
     },
+    "account_erasure_affected_peer_entry": {
+      "type": "object",
+      "required": [
+        "service_id",
+        "mandatory_storage_boundaries"
+      ],
+      "properties": {
+        "service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "mandatory_storage_boundaries": {
+          "type": "array",
+          "items": {
+            "$ref": "./erasure-receipt.schema.json#/$defs/scope/properties/storage_boundary"
+          },
+          "minItems": 0,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "description": "Strict UTF-8 order. Only authenticated custody that cannot lawfully be cleared before erasure. Empty still requires a signed response."
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_erasure_affected_peer_manifest": {
+      "type": "object",
+      "required": [
+        "schema",
+        "account_status_record_id",
+        "record_digest",
+        "account_authority_id",
+        "account_id",
+        "status_sequence",
+        "total_peer_count",
+        "page_count",
+        "peers_digest",
+        "issued_at",
+        "proof"
+      ],
+      "properties": {
+        "schema": {
+          "const": "ak.schema.account_erasure_affected_peer_manifest.v1"
+        },
+        "account_status_record_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
+        },
+        "record_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "account_authority_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "status_sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "total_peer_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "x-arkret-member-role": "count"
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "x-arkret-member-role": "count"
+        },
+        "peers_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "proof": {
+          "$ref": "./event-envelope.schema.json#/$defs/proof",
+          "required": [
+            "payload_digest",
+            "verification_method",
+            "created_at",
+            "signature"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "domain"
+                ]
+              },
+              {
+                "required": [
+                  "audience"
+                ]
+              },
+              {
+                "required": [
+                  "proof_purpose"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Signed by account_id.station_id at durable acceptance. Bind the complete signed record digest and the JCS digest of the entire sorted peer vector. page_count = max(1, ceil(total_peer_count / 256)).",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "total_peer_count"
+            ],
+            "properties": {
+              "total_peer_count": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "page_count": {
+                "const": 1
+              }
+            }
+          }
+        }
+      ],
+      "x-arkret-proof-context": "ak.account_erasure_peer_manifest_proof.v1"
+    },
+    "account_erasure_affected_peer_snapshot": {
+      "type": "object",
+      "required": [
+        "manifest",
+        "peers"
+      ],
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/account_erasure_affected_peer_manifest"
+        },
+        "peers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/account_erasure_affected_peer_entry"
+          },
+          "uniqueItems": true,
+          "description": "Strict UTF-8 order by service_id. Exclude the issuer of the status record and the home Station."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "manifest": {
+                "properties": {
+                  "total_peer_count": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "peers": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "peers": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "x-arkret-name-role": "snapshot",
+      "x-arkret-snapshot-boundary": {
+        "cut_fields": [
+          "manifest"
+        ],
+        "coverage_fields": [
+          "peers"
+        ]
+      }
+    },
+    "account_erasure_peers_resolve_request_body": {
+      "type": "object",
+      "required": [
+        "account_authority_id",
+        "account_id",
+        "account_status_record_id"
+      ],
+      "properties": {
+        "account_authority_id": {
+          "$ref": "#/$defs/did_core_id"
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "account_status_record_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
+        },
+        "cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "account_erasure_peers_resolve_response_body": {
+      "type": "object",
+      "required": [
+        "manifest",
+        "page_index",
+        "peers",
+        "has_more"
+      ],
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/account_erasure_affected_peer_manifest"
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "peers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/account_erasure_affected_peer_entry"
+          },
+          "uniqueItems": true,
+          "description": "Strict UTF-8 order by service_id. Exclude the issuer of the status record and the home Station.",
+          "maxItems": 256
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body",
+      "x-arkret-pagination": {
+        "collection_field": "peers",
+        "companion_fields": [
+          "next_cursor",
+          "has_more"
+        ],
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Continue verified retrieval of the immutable home Station snapshot.",
+        "frozen_scope": "Authenticated source and destination, operation, account authority, full AccountId, erasure_pending record ID and signed peers_digest.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "has_more"
+            ],
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ],
+            "properties": {
+              "peers": {
+                "minItems": 256
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "manifest": {
+                "properties": {
+                  "total_peer_count": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "peers": {
+                "maxItems": 0
+              },
+              "page_index": {
+                "const": 0
+              },
+              "has_more": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "peers": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
     "account_erasure_status_response_body": {
       "type": "object",
       "required": [
@@ -2204,7 +2530,11 @@
             "erasure_pending",
             "completed"
           ],
-          "description": "After erasure_pending, completion requires verified manifests from the authority, home Station and every affected peer, nonempty authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes remain erasure_pending."
+          "description": "After erasure_pending, require a sealed snapshot, verified coverage of every issuer and mandatory boundary, nonempty authority and home manifests, and only completed execution winners. Unresolved delivery failures or missing, partial or held results remain erasure_pending."
+        },
+        "affected_peer_snapshot": {
+          "$ref": "#/$defs/account_erasure_affected_peer_snapshot",
+          "description": "Complete signed home snapshot. Required once sealed, including while pending. Only for the original holder within retention."
         },
         "receipts": {
           "type": "array",
@@ -2216,7 +2546,69 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "erasure_state"
+            ],
+            "properties": {
+              "erasure_state": {
+                "const": "accepted"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "affected_peer_snapshot"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "erasure_state"
+            ],
+            "properties": {
+              "erasure_state": {
+                "const": "withdrawn"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "affected_peer_snapshot"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "erasure_state"
+            ],
+            "properties": {
+              "erasure_state": {
+                "const": "completed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "affected_peer_snapshot"
+            ],
+            "properties": {
+              "receipts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

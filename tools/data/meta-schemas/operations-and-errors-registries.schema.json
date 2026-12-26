@@ -180,6 +180,15 @@
                 "type": "string",
                 "minLength": 1
               },
+              "response_status_by_operation": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 400,
+                  "maximum": 599
+                }
+              },
               "response_status": {
                 "type": "integer",
                 "minimum": 0

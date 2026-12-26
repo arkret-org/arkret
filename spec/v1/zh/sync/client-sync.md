@@ -384,6 +384,8 @@ cursor 必须绑定 issuer、account/device、cursor_kind、query-scope digest�
 
 服务 MUST 按以下顺序校验，所有接受注册 v1 Cursor 类型的 surface 共用本合同，不按错误文本分派；其它业务自行登记的 continuation 结构仍受其 closed schema 与专属合同约束，不能冒充本类型：
 
+仅[账号擦除快照解析](./service-http-binding.md)在步骤 2 和 3 分别投影为 `410 stream_resync_required` 与 `cursor_expired`、`403 capability_denied` 与 `cursor_context_mismatch`。校验顺序不变。
+
 先认证调用方并核验操作资格，失败按认证合同返回 401 或 403。带目标的请求（含邀请上下文和等待头）必须先将目标不存在与无披露权合并为同形 `404 not_found`，HEAD 无正文。不得借非法、跨站或已过期的令牌探测目标。请求正文缺少必填字段、类型错误或未知成员按 `422 schema_violation` 拒绝。外层查询或头参数错误按 `400 invalid_request` 与 `param_invalid` 拒绝。已提供字符串的令牌词法约束归以下第一阶段，即使它也出现在请求 Schema 中。
 
 1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `400 invalid_request` 与 `reason_code=cursor_invalid`（`fail_terminal_no_retry`），即使同时已过期。

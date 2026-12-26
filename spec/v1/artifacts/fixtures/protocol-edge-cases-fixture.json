@@ -3494,10 +3494,10 @@
     }
   ],
   "http_selectors": {
-    "operations": 195,
+    "operations": 196,
     "public": 13,
     "scenarios": {
-      "service_to_service": 75,
+      "service_to_service": 76,
       "client_session_pop": 99,
       "applet_managed_device": 23,
       "push_gateway_delivery": 2
@@ -3720,6 +3720,109 @@
           "history": "route_only",
           "feedback": "ack_only",
           "expected": "erasure_pending"
+        }
+      ]
+    },
+    "home_snapshot": {
+      "accepted_at": "2026-08-07T00:01:00.000Z",
+      "page_size": 256,
+      "peer_count": 300,
+      "history": [
+        "departed",
+        "route_only",
+        "in_flight",
+        "active_custody"
+      ],
+      "mutations": [
+        "missing_page",
+        "duplicate_page",
+        "swapped_pages",
+        "substitution",
+        "mixed_manifests",
+        "wrong_record",
+        "changed_signature",
+        "changed_lower_bound"
+      ],
+      "unauthorized": 404,
+      "awaiting_home_snapshot": 503,
+      "early_replay": [
+        "accepted",
+        "erasure_receipt_authority_invalid"
+      ],
+      "cursor_errors": {
+        "cursor_invalid": 400,
+        "cursor_context_mismatch": 403,
+        "cursor_expired": 410
+      },
+      "proof_context": "ak.account_erasure_peer_manifest_proof.v1"
+    },
+    "delivery": {
+      "entries": [
+        "ak.gate.account.erasure_request.command.create.v1",
+        "ak.peer.account_status.command.submit.v1",
+        "ak.self.events.command.submit.v1",
+        "ak.peer.events.command.submit.v1"
+      ],
+      "transitions": [
+        {
+          "result": "timeout",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "connection_lost",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "response_lost",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "503",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "500",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "429",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "signature_window_invalid",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "wrong_receipt_id",
+          "expected": "pending_delivery"
+        },
+        {
+          "result": "accepted",
+          "expected": "delivered"
+        },
+        {
+          "result": "duplicate",
+          "expected": "delivered"
+        },
+        {
+          "result": "erasure_receipt_authority_invalid",
+          "expected": "quarantined_rejected"
+        },
+        {
+          "result": "erasure_receipt_proof_invalid",
+          "expected": "quarantined_rejected"
+        },
+        {
+          "result": "duplicate_conflict",
+          "expected": "quarantined_conflict"
+        },
+        {
+          "result": "schema_violation",
+          "expected": "quarantined_conflict"
+        },
+        {
+          "result": "capability_denied",
+          "expected": "quarantined_conflict"
         }
       ]
     }
