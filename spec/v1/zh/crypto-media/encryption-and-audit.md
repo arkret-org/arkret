@@ -535,8 +535,8 @@ Station MUST 判定 membership／policy／key-access checkpoint 是否已被 win
 `device_generation_fenced`、`device_unauthorized` 零写入拒绝；Agent runtime 读取本地 current `agent_key`，其
 `ak.agent.key.authorize` 已撤销、被替换或过期时以 `capability_denied` 零写入拒绝。跨站实际签名方的撤销由其 account
 Station 在转发前按 §8.2.2 判定。该判定先于 `epoch_update_required` 与 `epoch_mismatch`，不推进 `key_access_revision`。若 current scope 已被 winning Commit 覆盖，
-但本次发送冻结的 `epoch` 或 `group_state_event_id` 与 current `mls_group` result 不符，
-MUST 返回顶层 `epoch_mismatch`（HTTP 409）。客户端 MUST 获取并验证 current public group result 与连续 MLS
+但本次发送冻结的 `epoch`、`group_state_event_id` 或 `key_access_revision` 与 current `mls_group` result 不符，
+MUST 返回 `409 failed_precondition` 与 `reason_code="epoch_mismatch"`（`resync_state_and_rebase`）。未覆盖失权的 `epoch_update_required` 优先，按 `await_external_gate` 等待。两者自动重提预算均为零。客户端 MUST 获取并验证 current public group result 与连续 MLS
 transition，在取得对应本地 private state 后重新加密，本地构造新的 signed Event 并 submit（先按终局规则恢复可能已接纳的旧 Event）；不得把旧 ciphertext 改绑到新
 epoch，也不得在原请求的 exact retry 中重新加密。`mls_governance_binding_stale` 用于解密媒体服务的令牌签发、入会或采集启动
 在适用父域聊天 MLS 组或本通话专属 MLS 组尚未覆盖各自当前 `key_access_revision`（或非首腿引导令牌请求时通话专属组尚未创世）的场景（[`media-service-binding.md` §3／§8.2](./media-service-binding.md)、[`call-state.md` §5](./call-state.md)），

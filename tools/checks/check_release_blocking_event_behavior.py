@@ -37,12 +37,21 @@ def rejected(stage, error_code=None, **observed):
     return result
 
 
+def revision_rejection(reason="commit_revision_mismatch", **state):
+    if reason == "revision_unavailable":
+        return rejected("precondition", "temporarily_unavailable", reason_code=reason,
+                        http_status=503, recovery_class="retry_exact_backoff", **state)
+    recovery = "resync_state_and_rebase" if reason == "commit_revision_mismatch" else "fail_terminal_no_retry"
+    return rejected("precondition", "failed_precondition", reason_code=reason,
+                    http_status=409, recovery_class=recovery, **state)
+
+
 def plaintext_services(pre, payload, checks):
     before = dict(current=dict(services=pre['services']), search_forwarded=False, media_key_published=False)
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **before)
     if checks.get('expected_commit_id', pre['head_commit_id']) != pre['head_commit_id']:
-        return rejected('precondition', 'cas_conflict', **before)
+        return revision_rejection(**before)
 
     def declared(service_id, data_class):
         return any(entry['service_id'] == service_id and data_class in entry['data_classes']
@@ -88,7 +97,7 @@ def moderation(kind, pre, payload, checks):
         return rejected('authority', 'capability_denied', **state())
     if kind == 'ak.moderation.review.resolve':
         if payload['expected_commit_id'] != pre['head_commit_id']:
-            return rejected('precondition', 'cas_conflict', **state())
+            return revision_rejection("moderation_state_conflict", **state())
         refs = sorted(ref for ref, decision in decisions.items()
                       if decision == 'require_review'
                       and pre['candidate_digests'][ref] == payload['request_canonical_digest'])
@@ -109,7 +118,7 @@ def moderation(kind, pre, payload, checks):
         if payload['target_ref'] != pre['target_ref'] or decisions.get(payload['decision_event_id']) not in ('quarantine', 'hard_deny'):
             return rejected('decision_binding', **state())
         if payload['expected_commit_id'] != pre['head_commit_id']:
-            return rejected('precondition', 'cas_conflict', **state())
+            return revision_rejection("moderation_state_conflict", **state())
         del decisions[payload['decision_event_id']]
     return accepted(**state())
 
@@ -160,12 +169,12 @@ def realm_settings_update(pre, payload, checks):
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **before)
     if not pre.get('pre_state_confirmed', True):
-        return rejected('precondition', 'revision_unavailable', **before)
+        return revision_rejection("revision_unavailable", **before)
     if checks['scope_realm_id'] != pre['realm_id']:
         return rejected('precondition', 'failed_precondition', **before)
 
     if payload["expected_commit_id"] != covering:
-        return rejected("precondition", "cas_conflict", **before)
+        return revision_rejection(**before)
     target = payload["settings"]["default_strand_id"]
     if target is not None and (target not in projected or projected[target] != 'active'):
         return rejected('precondition', 'failed_precondition', **before)
@@ -195,7 +204,7 @@ def strand_stage_set(pre, payload, checks):
     if pre['admitting_station_id'] != pre['authority_id'] or pre['signer_id'] not in pre['authorized_signers']:
         return rejected('authority', 'capability_denied', **before)
     if not pre.get('pre_state_confirmed', True):
-        return rejected('precondition', 'revision_unavailable', **before)
+        return revision_rejection("revision_unavailable", **before)
     if payload['strand_id'] != pre['strand_id']:
         return rejected('precondition', 'failed_precondition', **before)
     if pre['state'] == 'redacted':
@@ -203,7 +212,7 @@ def strand_stage_set(pre, payload, checks):
     if pre['state'] != 'active':
         return rejected('precondition', 'failed_precondition', reason_code='strand_not_active', **before)
     if payload["expected_commit_id"] != pre["covering_commit_id"]:
-        return rejected("precondition", "cas_conflict", **before)
+        return revision_rejection(**before)
 
     next_commit = checks['next_commit_id']
     if next_commit == pre['covering_commit_id']:
@@ -239,12 +248,12 @@ def strand_watch_set(pre, payload, checks):
             or not pre.get('scope_readable', True)):
         return rejected('authority', 'capability_denied', **before)
     if not pre.get('pre_state_confirmed', True):
-        return rejected('precondition', 'revision_unavailable', **before)
+        return revision_rejection("revision_unavailable", **before)
     if payload['strand_id'] != pre['strand_id']:
         return rejected('precondition', 'failed_precondition', **before)
 
     if payload["expected_commit_id"] != covering:
-        return rejected("precondition", "cas_conflict", **before)
+        return revision_rejection(**before)
 
     next_commit = checks['next_commit_id']
     if next_commit == covering:
@@ -319,7 +328,9 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                             projected_strands=copy.deepcopy(projected),
                         )
                         if 'error_code' in outcome:
-                            observed['error_code'] = outcome['error_code']
+                            for field in ("error_code", "reason_code", "http_status", "recovery_class"):
+                                if field in outcome:
+                                    observed[field] = outcome[field]
                     else:
                         self.assertEqual(step['kind'], 'ak.redaction')
                         target_ref = step['target_ref']
@@ -383,7 +394,8 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         if step['expected_synthesis_commit_id'] != state['synthesis_commit_id']:
                             observed = dict(
                                 decision='reject',
-                                error_code='cas_conflict',
+                                error_code='failed_precondition', reason_code='commit_revision_mismatch',
+                                http_status=409, recovery_class='resync_state_and_rebase',
                                 commits=0,
                                 **copy.deepcopy(state),
                             )
@@ -472,7 +484,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
             for case in default_cases
         ))
         self.assertTrue(any(
-            case['expected'].get('error_code') == 'revision_unavailable'
+            case['expected'].get('reason_code') == 'revision_unavailable'
             for case in default_cases
         ))
         self.assertTrue(any(case['expected']['decision'] == 'duplicate' for case in default_cases))
@@ -503,7 +515,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
         self.assertEqual(missing_guards, {True, False})
 
         watch_cases = vectors['ak.strand.watch.set']
-        self.assertTrue(any(case['expected'].get('error_code') == 'revision_unavailable' for case in watch_cases))
+        self.assertTrue(any(case['expected'].get('reason_code') == 'revision_unavailable' for case in watch_cases))
         self.assertTrue(any(case['expected']['decision'] == 'duplicate' for case in watch_cases))
 
 

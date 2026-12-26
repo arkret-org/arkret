@@ -69,7 +69,7 @@ CASUAL_HEADING_RE = re.compile(r"^#{1,6}\s.*(" + "|".join(CASUAL_HEADING_PATTERN
 # Half-width comma / semicolon between two CJK characters: a punctuation
 # mix-up rather than a code identifier.
 MIXED_PUNCT_RE = re.compile(r"[一-鿿][,;][一-鿿]")
-ARKRET_PATH_RE = re.compile(r"/_arkret/[A-Za-z0-9_./{}:*-]+")
+ARKRET_PATH_RE = re.compile(r"/_arkret/[A-Za-z0-9_%./{}:*-]+")
 MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)(?:\s+['\"][^)]*['\"])?\)")
 SECTION_REF_RE = re.compile(r"§\s*(\d+(?:\.\d+)*)")
 NUMBERED_HEADING_RE = re.compile(r"^#{1,6}\s+(\d+(?:\.\d+)*)(?:[.．]\s+|\s+|$)")
@@ -172,6 +172,52 @@ def load_registered_arkret_paths() -> set[str]:
 
 
 REGISTERED_ARKRET_PATHS = load_registered_arkret_paths()
+OPERATION_REGISTRY = SCHEMAS.parent / "registry" / "operation-registry.json"
+_catalog = json.loads(OPERATION_REGISTRY.read_text(encoding="utf-8"))
+OPERATION_IDS = {row["operation"] for row in _catalog["operations"]}
+BUNDLE_IDS = {row["operation_bundle_id"] for row in _catalog["operation_bundles"]}
+SURFACES = {name.split(".")[1] for name in OPERATION_IDS}
+OPERATION_LITERAL = re.compile(
+    r"(?<![a-zA-Z0-9_.])ak\.(?:" + "|".join(sorted(SURFACES | {"operation_bundle"}))
+    + r")(?:\.[A-Za-z0-9_-]+)+\.v1(?![a-zA-Z0-9_])"
+)
+PATH_TEMPLATES = [
+    re.compile("/".join(r"(?:[A-Za-z0-9_.:-]|%[0-9a-fA-F]{2})+" if segment.startswith("{") else re.escape(segment)
+                        for segment in path.split("/")))
+    for path in REGISTERED_ARKRET_PATHS if "{" in path
+]
+
+
+def lint_binding_literals(path: Path, line: int, raw: str) -> list[Finding]:
+    findings = []
+    text = re.sub(r"<!--.*?-->", "", raw)
+    # A negative example asserts rejection of exactly one literal, never a line.
+    def rejected_literal(match):
+        literal = match.group(1)
+        valid = literal in OPERATION_IDS or literal in BUNDLE_IDS or is_registered_arkret_path_or_namespace(literal)
+        if valid or not (ARKRET_PATH_RE.fullmatch(literal) or OPERATION_LITERAL.fullmatch(literal)):
+            findings.append(Finding(path, line, "CW003", f"invalid negative binding example '{literal}'", "error"))
+        return ""
+
+    text = re.sub(r"`invalid-input:([^`]+)`", rejected_literal, text)
+    for match in ARKRET_PATH_RE.finditer(text):
+        token = normalize_arkret_path_token(match.group())
+        prefix = text[:match.start()]
+        if re.search(r'wss://[^/\s"]+$', prefix):
+            continue
+        if (token == "/_arkret/gate/account"
+                and re.search(r'"gate_account_base_url"\s*:\s*"https://[^"]+$', prefix)):
+            continue
+        if not is_registered_arkret_path_or_namespace(token):
+            findings.append(Finding(path, line, "CW001", f"unregistered /_arkret path '{token}' in current-v1 prose", "error"))
+    for match in OPERATION_LITERAL.finditer(text):
+        token = match.group()
+        registered = BUNDLE_IDS if token.startswith("ak.operation_bundle.") else OPERATION_IDS
+        if token not in registered:
+            findings.append(Finding(path, line, "CW002", f"unregistered operation or bundle '{token}'", "error"))
+    return findings
+
+
 SPEC_MAP_PATH = SPEC_ZH / "spec-map.md"
 _SECTION_CACHE: dict[Path, set[str]] = {}
 
@@ -196,6 +242,8 @@ def see_also_target_path(path: Path, value: str) -> Path:
 
 def is_registered_arkret_path_or_namespace(token: str) -> bool:
     if token == "/_arkret/_conformance/*" or token.startswith("/_arkret/_conformance/"):
+        return True
+    if any(template.fullmatch(token) for template in PATH_TEMPLATES):
         return True
     if token in REGISTERED_ARKRET_PATHS:
         return True
@@ -512,6 +560,8 @@ def lint_file(path: Path) -> list[Finding]:
         if stripped.startswith("```"):
             in_code = not in_code
             continue
+        if idx > body_offset:
+            findings.extend(lint_binding_literals(path, idx, raw))
         if in_code:
             continue
         # Skip frontmatter range.
@@ -602,21 +652,6 @@ def lint_file(path: Path) -> list[Finding]:
                     "warn",
                 )
             )
-
-        if "CW001" not in ignored:
-            path_scan_text = re.sub(r"<!--.*?-->", "", raw)
-            for match in ARKRET_PATH_RE.finditer(path_scan_text):
-                token = normalize_arkret_path_token(match.group(0))
-                if not is_registered_arkret_path_or_namespace(token):
-                    findings.append(
-                        Finding(
-                            path,
-                            idx,
-                            "CW001",
-                            f"unregistered /_arkret path '{token}' in current-v1 prose",
-                            "error",
-                        )
-                    )
 
         for label, target in MARKDOWN_LINK_RE.findall(raw):
             filename = label.strip("`")
@@ -740,8 +775,8 @@ def lint_proposal_file(path: Path) -> list[Finding]:
 def iter_targets(paths: Iterable[Path]) -> Iterable[Path]:
     for entry in paths:
         if entry.is_dir():
-            yield from sorted(entry.rglob("*.md"))
-        elif entry.suffix == ".md":
+            yield from sorted(p for p in entry.rglob("*.md*") if p.suffix in {".md", ".mdx"})
+        elif entry.suffix in {".md", ".mdx"}:
             yield entry
 
 

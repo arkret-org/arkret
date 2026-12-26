@@ -393,20 +393,27 @@ v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 
 
 新鲜的外站合法 token 在接收站同样是未知句柄，MUST 返回 `cursor_integrity_invalid`，不能通过请求账号的 Station、caller 声明或私有辅助字段猜测 token issuer。v1 不提供另一种跨站不可识别错误，也不得查询外站位置来接受该 token；签发站坐标与内部 positions 仍不对客户端公开。
 
-### 12.2.1 会话隔离与公开游标撤销退役（normative）
+### 12.2.1 会话隔离与分页状态（normative）
 
-v1 **退役**公开游标撤销操作 公开游标撤销操作、三个撤销范围、高保证游标撤销可选特性 及专用撤销账本。协议明确放弃在合法会话持续期间任意指定单一旧分页位置或一组位置使之失效，以及阻断同会话后续新句柄的能力；同会话内仍可继续有效的旧 cut。需要阻断读取时 MUST 撤销实际会话、设备或业务授权（按 [`api-conventions.md` §3.3](./api-conventions.md) 区分当前核权、允许缓存与强制新读，不承诺所有撤权零延迟）；客户端仅想重新同步时可自行舍弃本地位置并重取基线。
+v1 不提供公开游标撤销操作。同一有效会话内可继续使用原切面。需要阻断读取时 MUST 撤销实际会话、设备或业务授权（按 [`api-conventions.md` §3.3](./api-conventions.md) 区分当前核权、允许缓存与强制新读，不承诺所有撤权零延迟）；客户端仅想重新同步时可自行舍弃本地位置并重取基线。
 
 **私有签发会话隔离**：仅对以标准 `SessionGrant` 认证、向当前 holder 签发的 self 续传与分页实例，签发服务 MUST 从已认证内省结果取 `(issuer_id, session_chain_handle)` 组成私有签发会话身份并与句柄绑定，同时继续核对完整账号、实际 holder、受众服务、操作、范围、cursor_kind、原时限与当前授权；wire 上 MUST NOT 新增会话字段。同一 `session_chain_handle` 链正常刷新（轮换 grant）MUST 继承该会话身份、不丢失分页位置，而被替换的旧 grant 自身不可用。登出后另开会话或切换到同设备另一条有效会话链时，旧位置 MUST NOT 转用：在合法 wire `expires_at` 检查之后按 `cursor_integrity_invalid` 拒绝且零副作用，客户端仅重建对应基线；账号与设备相同不豁免。不同 `issuer_id` 即使出现相同 `session_chain_handle` 字符串亦 MUST 视为不同会话。
 
 **各消费面边界（禁止仅按 `self` 前缀套用会话规则）**：
 - 标准 `SessionGrant` 的 self 续传与分页（如 Account subscribe、列表分页）：绑定私有 `(issuer_id, session_chain_handle)` 及上述完整主体与范围。
 - MLS 名册 peer 页（[`api-conventions.md` §7.2](./api-conventions.md)）：绑定已认证来源站、查询 Actor 与切面，不造 `session_chain_handle`。
-- 服务签名、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_chain_handle`。
+- 服务签名、公开目录查询、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_chain_handle`。
 - 恢复清单分页（[`key-management.md`](../identity/key-management.md)）：仍绑定原 grant、holder、会话与快照。
 - 写后读 barrier（`cursor_kind="barrier"`）：按其独立目标与适用主体核验，不得当作普通分页。
 
-退役专用撤销账本不表示普通游标无状态，亦不改为内联 MAC/签名密封载体；不可猜句柄、期限、存储绑定、原快照保留、输出前与持久化前复核、重启恢复、失效与有界 GC 均保持不变。
+分页不产生隐式 ACK。所有 GET 列表及下列 POST 只读操作遵守[API 约定](./api-conventions.md)的零业务变更边界。校验通过并成功返回非末页时才可持久化续读所需的有界辅助状态。输出和持久化前均复核当前授权，服务重启后须能按原切面续页。同链刷新不续期，失败不得另建切面、延长原期限、删除有效句柄或推进任何位置。客户端仅重建对应基线，保留已验 StreamCommit、非空 MLS 私态及未消费交付 ACK。末页 `has_more=false` 必须省略 `next_cursor`。物理快照可以共享，到期后执行有界 GC。
+
+- `ak.find.directory.realm.read.search.v1`、`ak.peer.realm_join.read.bootstrap.v1`。
+- `ak.peer.mls.roster_authority.read.resolve.v1`、`ak.self.mls.roster_authority.read.resolve.v1`。
+- `ak.self.authz.effective_grant.read.resolve.v1`、`ak.self.identity.resolution_audit.read.list.v1`。
+- `ak.self.realm.content.read.search.v1`、`ak.self.realm_state_snapshot.head.read.resolve.v1`。
+
+各操作使用自身闭合续读载体，不把其它结构转换为通用游标。本人四列表的查询范围包括 `limit`。单流 `ak.self.committed_event.read.scan.v1` 与 `ak.peer.committed_event.read.scan.v1` 只按 `stream_position` 翻页，不签发或接受 `ak:cursor:`。
 
 ### 12.3 过期或缺口恢复流程
 

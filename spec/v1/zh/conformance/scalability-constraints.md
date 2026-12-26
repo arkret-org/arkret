@@ -59,7 +59,7 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 
 #### 2.1.4 Content-Encoding（normative）
 
-对于 `body_class=non_streaming_json`，request 与 response 的 `Content-Encoding` MUST 缺席。收到带此 header 的请求（包括 identity），在适用的头部校验与无需正文的认证之后、长度预检及读取或解压正文之前，MUST 返回 HTTP 415 `unsupported_content_encoding`。流式与 Blob 适用各自 binding；见 §2.1.7。
+对于 `body_class=non_streaming_json`，request 与 response 的 `Content-Encoding` MUST 缺席。收到带此 header 的请求（包括 identity），在适用的头部校验与无需正文的认证之后、长度预检及读取或解压正文之前，MUST 返回 `415 invalid_request`，必填 `reason_code="unsupported_content_encoding"`，零业务副作用。流式与 Blob 适用各自 binding；见 §2.1.7。
 
 #### 2.1.5 二维 batch 与 pagination（normative）
 

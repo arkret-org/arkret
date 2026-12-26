@@ -18,7 +18,7 @@ updated: 2026-10-01
 **不可路由**——光有 strand_id 不知道它属于哪个 Realm、由哪台 server 托管，因此各客户端
 只能各自拼私有 URL，换个客户端就打不开。
 
-地址层**只负责寻址**。授权不是地址的一部分，而是挂在地址上的、有 expiry、audience-bound、可吊销的签名 token。**寻址 ≠ 授权**：裸地址解析仍受 [`discovery-directory.md` §2/§3](./discovery-directory.md) 的 discoverability / join / history 三 gate 约束，请求方看不见的资源 MUST 解析为与不存在不可区分的 `not_found`。
+地址层**只负责寻址**。授权不是地址的一部分，而是挂在地址上的、有 expiry、audience-bound、可吊销的签名 token。**寻址 ≠ 授权**：裸地址解析仍须分别核验可发现性、加入权与历史访问权，请求方看不见的资源 MUST 解析为与不存在不可区分的 `not_found`。
 
 
 ## 2. 三个 envelope，一套 grammar
@@ -194,7 +194,7 @@ preview token 只按其签名 claims 与有效 preview policy 提供已登记的
 
 ## 5. 隐私：target 与 token 放 fragment
 
-HTTPS 落地链接中，`strand` / `m` / 尤其 `tok` **MUST** 放在 URL **fragment（`#`）**，不进 path / query。理由：fragment 不发往落地页服务器，服务器日志学不到"谁在打开哪个 Strand / 持有哪个 token"，与 [`discovery-directory.md` §11](./discovery-directory.md) anti-enumeration 立场一致。
+HTTPS 落地链接中，`strand` / `m` / 尤其 `tok` **MUST** 放在 URL **fragment（`#`）**，不进 path / query。理由：fragment 不发往落地页服务器，服务器日志学不到"谁在打开哪个 Strand / 持有哪个 token"，与 [`discovery-directory.md` §3.2](./discovery-directory.md#32-防枚举) anti-enumeration 立场一致。
 
 `web+arkret:` 的隐私边界按 handler 类型分两支（不可笼统说"不经 web server"）：
 

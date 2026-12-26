@@ -199,7 +199,7 @@ position、head/floor、治理任期和 Commit identity；不能从 selector 或
 领域写入的 exact-current CAS 只携 `expected_commit_id`；具名多目标 guard 使用
 `expected_control_commit_id` 等已登记名称，Consent 同样使用必填 nullable `expected_commit_id`，null 仅为权威确认的 never_written。
 治理 Station MUST 在同一接纳事务锁定 exact selector 和当前 row，比较其 covering Commit ID；
-失配零写入 `cas_conflict`，仍独立执行权限、领域前态及所有其它 guard。相同 content-addressed
+失配零写入 `409 failed_precondition`，仍独立执行权限、领域前态及所有其它 guard。相同 content-addressed
 Commit ID 已绑定同一 position，写条件不再重复位置。读侧 revision 仍保留二元坐标。
 首次 null 仅在该领域明确允许、且获授权 exact read 已证明 never-written 时合法；写后清空、tombstone、
 过滤缺行和未知都不能当首次。`expected_server_revision`、
@@ -209,7 +209,11 @@ Problem 不携通用 current。重写必须从该 selector 已登记且获授权
 Realm、selector、generation 与来源，再重新确认并签新 Event；不得修改旧签名、解析错误字符串或自动猜测前态。
 exact accepted Event replay 返回原 Commit，不重做当前 CAS，也不复活旧授权。
 
-**统一前态（normative）**。凡共享流状态采用乐观并发保护，必须在权威锁内将签名 `expected_commit_id` 与目标行 `revision.commit_id` 逐字比较。多目标可使用具名提交 ID。Actor 覆写按对应行、成员身份按 (member_actor_id, segment)、权威交接与重置按 authority-root、阶段与主题按完整 Strand 行核验。明确的 null 只匹配从未写入，缺字段不得解释为 null。清空必须保留空值或 cleared 终态及新的修订，快照、精确读、增量复制与治理交接均须保留。失配统一返回 `409 cas_conflict` 与 `resync_state_and_rebase`，零业务写入。已成功提交的精确重试先回放原终局。
+**统一前态（normative）**。凡共享流状态采用乐观并发保护，必须在权威锁内将签名 `expected_commit_id` 与目标行 `revision.commit_id` 逐字比较。多目标可使用具名提交 ID。Actor 覆写按对应行、成员身份按 (member_actor_id, segment)、权威交接与重置按 authority-root、阶段与主题按完整 Strand 行核验。明确的 null 只匹配从未写入，缺字段不得解释为 null。清空必须保留空值或 cleared 终态及新的修订，快照、精确读、增量复制与治理交接均须保留。
+
+共享流与 PCR 的 self 提交及 peer `authority_forward`（含登记原子单元）先核身份、当前授权与结果披露资格。不可披露时按隐匿规则返回 `404 not_found`。已接纳原件只回放首次耐久终局。`committed_replication` 及已接纳原子单元的复制按原签历史坐标、任期与 `previous_commit_id` 连续性核验，禁止按当前策略或 epoch 重判。
+
+首次接纳的权威依据暂不可得时返回 `503 temporarily_unavailable` 与 `revision_unavailable`。确知失配返回 `409 failed_precondition`，零业务写入。命中领域条件优先用专属原因（如 `moderation_state_conflict`、`member_identity_state_mismatch`、`rank_rebalance_stale_snapshot`、`backup_revision_stale` 或 `mimi_policy_revision_mismatch`）。仅无专属原因的确切 Commit 比较失配使用 `commit_revision_mismatch` 与 `resync_state_and_rebase`，自动重提预算为零。集合、签名、权限和状态机错误不得套用此原因。Problem 严禁携带 `current`、`current_state`、`current_entry` 或当前修订。重读不授予额外权限，语义变化须经用户确认。
 
 ### 2.1 生命周期轴与转换合同
 

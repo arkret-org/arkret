@@ -2294,7 +2294,6 @@ from tools.artifact_lint import core, schemas
 
 SCHEMA_DIR = TEST_STATED_DIGEST_SUITE_LINT_ROOT / "spec" / "v1" / "artifacts" / "schemas"
 SCHEMA_NAMES = (
-    "principal-operations.schema.json",
     "security-transaction.schema.json",
     "event-payload.schema.json",
     "service-operation-dtos.schema.json",
@@ -2333,15 +2332,13 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
     def test_current_suite_sources_are_closed(self) -> None:
         self.assertEqual(self._lint(), [])
 
-    def test_prepared_event_draft_restore_fails(self) -> None:
+    def test_group_state_blob_ref_cannot_select_a_realm_suite(self) -> None:
         def mutate(schema) -> None:
-            schema["$defs"]["prepared_event_draft"] = {
-                "type": "object",
-                "properties": {"event_digest": {"$ref": "#/$defs/digest"}},
-            }
+            fields = schema["$defs"]["MlsGroupStateMaterialRequestBody"]["properties"]
+            fields["ratchet_tree_ref"]["x-arkret-digest-suite-source"] = "realm"
 
-        errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
+        errors = self._lint("service-operation-dtos.schema.json", mutate)
+        self.assertTrue(any("Realm-selected digest suite source" in error for error in errors), errors)
 
     def test_mls_blob_sha256_narrowing_fails(self) -> None:
         def mutate(schema) -> None:

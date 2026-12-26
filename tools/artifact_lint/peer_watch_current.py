@@ -105,7 +105,7 @@ def evaluate_cas(value: dict) -> str:
     if "expected_commit_id" not in value:
         return "schema_violation"
     if value["expected_commit_id"] != value["current_commit_id"]:
-        return "cas_conflict"
+        return "revision_mismatch"
     return "accepted"
 
 
@@ -143,7 +143,13 @@ def contract_errors(catalog: dict, fixture: dict) -> list[str]:
         if evaluate_read(case_input(fixture, case)) != case["expected"]:
             errors.append("Cross-Station Watch verdict drift: " + case["name"])
     for case in fixture.get("submit_cas_cases", []):
-        if evaluate_cas(case) != case["expected"]:
+        verdict = evaluate_cas(case)
+        if verdict == "revision_mismatch" and case.get("problem") != {
+            "http_status": 409, "error_code": "failed_precondition",
+            "reason_code": "commit_revision_mismatch", "recovery_class": "resync_state_and_rebase",
+        }:
+            errors.append("Watch mismatch Problem drift: " + case["name"])
+        if verdict != case["expected"]:
             errors.append("Watch revision CAS verdict drift: " + case["name"])
     cas_names = {case["name"] for case in fixture.get("submit_cas_cases", [])}
     if not {

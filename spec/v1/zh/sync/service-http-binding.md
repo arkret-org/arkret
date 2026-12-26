@@ -252,7 +252,7 @@ caller给出的producer／digest不构成native授权、当前设备资格、MLS
 
 **本地签名与耐久重试（normative）**：加密 scope 按 [encryption-and-audit §2.3](../crypto-media/encryption-and-audit.md) 先冻结 AAD 并本地加密，再构造 canonical Event，逐字段核对原意图和确切密文后原签。首次网络提交前 MUST 耐久冻结 exact signed Event、提交身份、密文及相应密码状态。unknown MUST 先按 [authority-commit-log](./authority-commit-log.md) 原 authority 终局规则恢复并重投原字节，MUST NOT 重加密、推进第二次 sender generation 或换签另一消息；后次请求失败不能证明前次未接纳。
 
-**current 接纳门保持（normative）**：submit 事务独立校验 actor／设备、membership／grant／DM、scope 与 MLS key-access。确定没有 accepted Genesis／current group 的加密提交返回 `failed_precondition`，不可静默明文回退；current 暂不可读返回 `temporarily_unavailable`。已覆盖 current checkpoint 但 frozen epoch／group_state_event_id／key_access_revision 不符返回顶层 `epoch_mismatch`（409）；尚待 winning Commit 覆盖优先返回 `failed_precondition` + `epoch_update_required`。只有按终局规则确定允许重新 author 时才能获取当前本地 MLS state 后新尝试。历史 accepted Event／peer committed replication 按原历史 binding 验证，不套 current send gate。本地构造成功不是 accepted，位置与 StreamCommit 只由 current governor 接受事务产生。
+**current 接纳门保持（normative）**：submit 事务独立校验 actor／设备、membership／grant／DM、scope 与 MLS key-access。确定没有 accepted Genesis／current group 的加密提交返回 `failed_precondition`，不可静默明文回退；current 暂不可读返回 `temporarily_unavailable`。已覆盖 current checkpoint 但 frozen epoch／group_state_event_id／key_access_revision 不符返回 `409 failed_precondition` 与 `epoch_mismatch`；同切面发送端授权通过后，已持钥成员失权而尚待 winning Commit 覆盖时优先返回 `409 failed_precondition` 与 `epoch_update_required`（`await_external_gate`），单纯待入树或冷备份延迟不得触发。只有按终局规则确定允许重新 author 时才能获取当前本地 MLS state 后新尝试。历史 accepted Event／peer committed replication 按原历史 binding 验证，不套 current send gate。本地构造成功不是 accepted，位置与 StreamCommit 只由 current governor 接受事务产生。
 
 ## 3. 读取与同步
 
@@ -396,9 +396,9 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 
 - `schema_violation`：closed schema、canonical encoding 或 typed ID 失败。
 - 目标不是验证后的 current authority：使用已登记的 authority bundle 验证失败面，不输出未登记的顶层码。
-- self 提交与 peer authority_forward 先认证、核披露资格并恢复已接纳原件。首次接纳同锁比较，权威依据不可得返回 `revision_unavailable`。已知 position、前驱、expected_commit_id、audience revision 或精确 Reaction 引用不匹配统一返回 `409 failed_precondition`，保留领域 reason_code，零写入。调用方重读获权前态后构造并重签新 Event。复制已提交事实不再执行首次准入。
-- `revision_stale` 仅用于副本未追平显式读取屏障。`cas_conflict` 仅用于按操作登记的私有 CAS（账号私有资料、推送安装和 Agent 请求结算），共享流不得借此披露 current_entry。先验当前身份和披露资格。推送注册及注销仅按各自安装冲突合同返回修订，actor_private_events 按原 kind 及可见条目返回对应扩展。dismiss 仅向有权本人返回 account_data_key、current_revision 和当前整键 current_entry。self 与 peer 的 Agent 结算发生槽位 CAS 冲突且未能确认可返回终态时，只返回 409 cas_conflict 基础 Problem，禁带账号、修订、工作流和决定。不得自动重提，先按原授权精确回读。已有可返回终态仍按结算成功处理。
-- `epoch_mismatch`：发送请求冻结的 MLS epoch／group-state／key-access revision 与已就绪的 current group 不符。
+- self 提交与 peer authority_forward 先认证、核披露资格并恢复已接纳原件。首次接纳同锁比较，权威依据不可得返回 `revision_unavailable`。已知 position、前驱、expected_commit_id、audience revision 或精确 Reaction 引用不匹配统一返回 `409 failed_precondition`，保留领域 reason_code，仅无专属原因的 Commit 比较失配使用 `commit_revision_mismatch`，零写入。调用方重读获权前态后构造并重签新 Event。复制已提交事实不再执行首次准入。
+- `revision_stale` 仅用于副本未追平显式读取屏障。`cas_conflict` 仅用于按操作登记的私有 CAS（账号私有资料、Agent 参与度、推送安装和 Agent 请求结算），共享流不得借此披露 current_entry。先验当前身份和披露资格。推送注册及注销仅按各自安装冲突合同返回修订，actor_private_events 按原 kind 及可见条目返回对应扩展。dismiss 仅向有权本人返回 account_data_key、current_revision 和当前整键 current_entry。self 与 peer 的 Agent 结算发生槽位 CAS 冲突且未能确认可返回终态时，只返回 409 cas_conflict 基础 Problem，禁带账号、修订、工作流和决定。不得自动重提，先按原授权精确回读。已有可返回终态仍按结算成功处理。
+- `409 failed_precondition` 的 `epoch_mismatch` 仅用于发送请求冻结的 MLS epoch／group-state／key-access revision 与已就绪的 current group 不符。
 - `duplicate_conflict`：相同幂等身份或内容 ID 对应不同 canonical bytes。
 - `temporarily_unavailable`：可安全 exact retry，且未产生 Commit。
 
@@ -488,7 +488,7 @@ G_auth SHOULD 在 200 响应附单个 `Source-Service-ID`，值为自身 DidCore
 
 无 body 的请求 MUST NOT 伪造 `Content-Digest` member；此时 `content-digest` 不是适用必需项。
 
-**接收顺序。** 五个场景均先确定已开放的方法、路径及操作，执行头部边界。非流式 JSON 禁止 Content-Encoding（含 identity），返回 415 unsupported_content_encoding，优先于长度检查和读取。声明超限或有界流式计数超限立即停止并返回 413 payload_too_large。签名 JSON 必须逐字节规范，适用的更小操作上限也直接约束原始字节。不得先无界缓存。无正文操作不造摘要，流、Blob 与非签名操作保留各自合同。
+**接收顺序。** 五个场景均先确定已开放的方法、路径及操作，执行头部边界。非流式 JSON 禁止 Content-Encoding（含 identity），返回 `415 invalid_request` 与 `reason_code=unsupported_content_encoding`，优先于长度检查和读取。声明超限或有界流式计数超限立即停止并返回 413 payload_too_large。签名 JSON 必须逐字节规范，适用的更小操作上限也直接约束原始字节。不得先无界缓存。无正文操作不造摘要，流、Blob 与非签名操作保留各自合同。
 
 1. 共享 self 操作只允许一种主体。Authorization 或 DPoP、Source-Service-ID、Arkret-Managed-Device、Arkret-Realm-Actor-Control 各为一组选择器，混组或共享入口无主体返回 401 unauthenticated。签名头不是独立主体。MIMI 的 Provider-ID 与服务头按同一场景绑定。专用操作只接受其登记凭据。
 2. 会话按部署策略二选一、禁止降级或混用：默认部署与 AA gate 验证 `Authorization: DPoP` + `DPoP` proof；高安全部署受保护 `ak.self.*` HTTP 入口仅接受 `Authorization: Arkret-Session <grant>` + RFC 9421 `client_session_pop`（覆盖 `authorization`），拒绝 `DPoP` 头或 `Bearer`。两者均在入口限额内发起同一次 exact-token 内省取得 `session_public_key` 与 `cnf_jkt`；无效会话返回 401 `unauthenticated`，权威依赖暂不可达返回 503 `temporarily_unavailable`。高安全单签路径在内省后、验签与跨副本原子 nonce 占用完成前 MUST NOT 视作已认证或执行任何业务副作用；原始签名基串含凭据，MUST NOT 写入日志、错误或重放存储。

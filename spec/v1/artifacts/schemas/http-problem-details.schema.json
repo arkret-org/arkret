@@ -96,5 +96,60 @@
         }
       }
     }
-  ]
+  ],
+  "$defs": {
+    "non_cas_conflict_response_body": {
+      "type": "object",
+      "required": [
+        "type",
+        "title",
+        "status",
+        "detail",
+        "recovery_class"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/properties/type",
+          "not": {
+            "const": "https://arkret.org/problems/cas_conflict"
+          }
+        },
+        "title": {
+          "$ref": "#/properties/title"
+        },
+        "status": {
+          "const": 409
+        },
+        "detail": {
+          "$ref": "#/properties/detail"
+        },
+        "instance": {
+          "$ref": "#/properties/instance"
+        },
+        "retry_after_ms": {
+          "$ref": "#/properties/retry_after_ms"
+        },
+        "reason_code": {
+          "$ref": "#/properties/reason_code"
+        },
+        "recovery_class": {
+          "$ref": "#/properties/recovery_class"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "RFC 9457 Problem Details for HTTP APIs",
+        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+        "external_properties": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
+      },
+      "x-arkret-name-role": "response_body"
+    }
+  }
 }

@@ -84,8 +84,8 @@
       }
     },
     {
-      "case_id": "atomic_replace_new_target_cas_conflict_zero_writes",
-      "case": "atomic_replace_new_target_cas_conflict_zero_writes",
+      "case_id": "atomic_replace_new_target_revision_mismatch_zero_writes",
+      "case": "atomic_replace_new_target_revision_mismatch_zero_writes",
       "event_kind": "ak.relation.replace",
       "relation_kind": "assigned_to",
       "new_expected_commit_id": null,
@@ -94,7 +94,10 @@
         "decision": "reject",
         "error_code": "failed_precondition",
         "commits": 0,
-        "old_state": "active"
+        "old_state": "active",
+        "http_status": 409,
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
       }
     },
     {

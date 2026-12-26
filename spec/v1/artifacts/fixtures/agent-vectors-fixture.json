@@ -735,7 +735,10 @@
           "lifecycle": "active",
           "signed_basis": "genesis",
           "current_basis": "revoke",
-          "expected": "cas_conflict"
+          "expected": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "http_status": 409,
+          "commits": 0
         },
         {
           "name": "paused_replacement",
@@ -749,7 +752,10 @@
           "lifecycle": "active",
           "signed_basis": "before_pause",
           "current_basis": "resume",
-          "expected": "cas_conflict"
+          "expected": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "http_status": 409,
+          "commits": 0
         },
         {
           "name": "terminal_replacement",

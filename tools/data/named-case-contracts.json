@@ -1177,12 +1177,15 @@
             "equal_endpoints_rejected",
             "explicit_all_day",
             "first_malformed_value_means_unconfigured",
+            "inner_object_as_root_rejected_locally",
             "invalid_or_alias_timezone_rejected",
             "malformed_update_retains_last_valid",
+            "missing_field_rejected_locally",
             "noncanonical_hhmm_rejected",
             "ordinary_half_open_start_inclusive_end_exclusive",
             "overlap_rejected",
             "tzdb_mismatch_rejected",
+            "unknown_field_rejected_locally",
             "unsorted_rejected"
           ]
         }
@@ -1335,7 +1338,7 @@
         "limit_cases": {
           "key": "field",
           "required": [
-            "authority commit.predecessor_commit_id",
+            "StreamCommit.previous_commit_id",
             "call_empty_timeout_ms",
             "compaction_commit.covered_event_digests",
             "contact_request_pending_ttl",

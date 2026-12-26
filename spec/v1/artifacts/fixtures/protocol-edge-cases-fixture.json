@@ -577,15 +577,18 @@
           "rotate_at_limit": "success"
         },
         {
-          "field": "authority commit.predecessor_commit_id",
+          "field": "StreamCommit.previous_commit_id",
           "genesis_value": null,
           "successor_cardinality": 1,
           "invalid": [
             "missing",
             "null_on_successor",
-            "non_null_at_genesis"
+            "non_null_at_genesis",
+            "different_stream",
+            "non_adjacent_position"
           ],
-          "failure": "state_mismatch"
+          "failure": "reject",
+          "successor_requires": "same stream at position minus one"
         },
         {
           "field": "compaction_commit.covered_event_digests",
@@ -1018,7 +1021,10 @@
         "invalid_or_alias_timezone_rejected",
         "tzdb_mismatch_rejected",
         "malformed_update_retains_last_valid",
-        "first_malformed_value_means_unconfigured"
+        "first_malformed_value_means_unconfigured",
+        "inner_object_as_root_rejected_locally",
+        "missing_field_rejected_locally",
+        "unknown_field_rejected_locally"
       ],
       "expected": {
         "interval": "[start,end)",
@@ -1026,7 +1032,9 @@
         "tzdb_version": "2025b",
         "periods_sorted_non_overlapping_non_adjacent": true,
         "malformed_update_replaces_last_valid": false,
-        "first_malformed_suppresses_notifications": false
+        "first_malformed_suppresses_notifications": false,
+        "consumer": "decrypting_client",
+        "repair_notice": true
       },
       "given": {
         "windows": [
@@ -2475,6 +2483,288 @@
         "kind": "header",
         "header_name": "Idempotency-Key"
       }
+    }
+  ],
+  "pre_dispatch_problems": [
+    {
+      "case_id": "unrecognized_endpoint",
+      "http_status": 404,
+      "error_code": "not_found",
+      "reason_code": "unrecognized_endpoint",
+      "recovery_class": "fail_terminal_no_retry",
+      "business_writes": 0
+    },
+    {
+      "case_id": "method_not_allowed",
+      "http_status": 405,
+      "error_code": "invalid_request",
+      "reason_code": "method_not_allowed",
+      "recovery_class": "fail_terminal_no_retry",
+      "business_writes": 0
+    },
+    {
+      "case_id": "unsupported_content_encoding",
+      "http_status": 415,
+      "error_code": "invalid_request",
+      "reason_code": "unsupported_content_encoding",
+      "recovery_class": "fail_terminal_no_retry",
+      "business_writes": 0
+    }
+  ],
+  "mls_material_read": [
+    {
+      "case_id": "replication_invalid_binding",
+      "actor_bound": false,
+      "authorized": true,
+      "expected": {
+        "http_status": 409,
+        "error_code": "failed_precondition",
+        "reason_code": "state_mismatch",
+        "recovery_class": "isolate_scope_degrade"
+      }
+    },
+    {
+      "case_id": "actor_hidden",
+      "actor_bound": true,
+      "authorized": false,
+      "expected": {
+        "http_status": 404,
+        "error_code": "not_found"
+      }
+    },
+    {
+      "case_id": "actor_incomplete_history",
+      "actor_bound": true,
+      "authorized": true,
+      "expected": {
+        "http_status": 503,
+        "error_code": "temporarily_unavailable",
+        "reason_code": "revision_unavailable",
+        "recovery_class": "retry_exact_backoff"
+      }
+    }
+  ],
+  "contact_submission": [
+    {
+      "case_id": "lost_reply_restart",
+      "steps": [
+        "accept",
+        "restart",
+        "retry"
+      ],
+      "expected": [
+        200,
+        "accepted"
+      ],
+      "charges": 1,
+      "deliveries": 1
+    },
+    {
+      "case_id": "pending_recovery",
+      "steps": [
+        "pending",
+        "restart",
+        "retry"
+      ],
+      "expected": [
+        200,
+        "accepted"
+      ],
+      "charges": 1,
+      "deliveries": 1
+    },
+    {
+      "case_id": "first_revoked",
+      "steps": [
+        "revoke",
+        "submit"
+      ],
+      "expected": [
+        404,
+        "not_found"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "frozen_bytes_changed",
+      "steps": [
+        "accept",
+        "change_bytes"
+      ],
+      "expected": [
+        409,
+        "duplicate_conflict"
+      ],
+      "charges": 1,
+      "deliveries": 1
+    },
+    {
+      "case_id": "consumed_request",
+      "steps": [
+        "reuse"
+      ],
+      "expected": [
+        409,
+        "failed_precondition",
+        "contact_lineage_conflict"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "revive_tombstone",
+      "steps": [
+        "revive"
+      ],
+      "expected": [
+        409,
+        "failed_precondition",
+        "contact_lineage_conflict"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "round_changed",
+      "steps": [
+        "different_round",
+        "retry"
+      ],
+      "expected": [
+        200,
+        "failed",
+        "contact_round_conflict"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "normal_termination",
+      "steps": [
+        "terminated",
+        "retry"
+      ],
+      "expected": [
+        200,
+        "failed",
+        "contact_terminal"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "scope_proof_stale",
+      "steps": [
+        "stale_proof"
+      ],
+      "expected": [
+        409,
+        "failed_precondition",
+        "contact_scope_stale"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    },
+    {
+      "case_id": "authority_gap",
+      "steps": [
+        "unavailable"
+      ],
+      "expected": [
+        503,
+        "temporarily_unavailable",
+        "revision_unavailable"
+      ],
+      "charges": 0,
+      "deliveries": 0
+    }
+  ],
+  "post_continuations": [
+    "ak.find.directory.realm.read.search.v1",
+    "ak.peer.mls.roster_authority.read.resolve.v1",
+    "ak.peer.realm_join.read.bootstrap.v1",
+    "ak.self.authz.effective_grant.read.resolve.v1",
+    "ak.self.identity.resolution_audit.read.list.v1",
+    "ak.self.mls.roster_authority.read.resolve.v1",
+    "ak.self.realm.content.read.search.v1",
+    "ak.self.realm_state_snapshot.head.read.resolve.v1"
+  ],
+  "encrypted_submission": [
+    {
+      "case_id": "hidden_result",
+      "input": {
+        "disclosable": false,
+        "accepted": true
+      },
+      "expected": "not_found"
+    },
+    {
+      "case_id": "accepted_replay_after_epoch_advance",
+      "input": {
+        "accepted": true,
+        "signed_epoch": 1,
+        "current_epoch": 2
+      },
+      "expected": "original"
+    },
+    {
+      "case_id": "historical_replication",
+      "input": {
+        "replication": true,
+        "continuous": true,
+        "authorized": false
+      },
+      "expected": "historical"
+    },
+    {
+      "case_id": "broken_replication_chain",
+      "input": {
+        "replication": true,
+        "continuous": false
+      },
+      "expected": "reject_chain"
+    },
+    {
+      "case_id": "revoked_sender_before_epoch_gate",
+      "input": {
+        "authorized": false,
+        "covered_revision": 2,
+        "current_revision": 3
+      },
+      "expected": "device_revoked"
+    },
+    {
+      "case_id": "exclusion_precedes_stale_ciphertext",
+      "input": {
+        "covered_revision": 2,
+        "current_revision": 3,
+        "signed_epoch": 1,
+        "current_epoch": 2
+      },
+      "expected": "epoch_update_required"
+    },
+    {
+      "case_id": "winning_commit_covers_exclusion",
+      "input": {
+        "covered_revision": 3,
+        "current_revision": 3,
+        "signed_epoch": 1,
+        "current_epoch": 2
+      },
+      "expected": "epoch_mismatch"
+    },
+    {
+      "case_id": "join_and_backup_do_not_fence",
+      "input": {
+        "covered_revision": 3,
+        "current_revision": 3,
+        "signed_epoch": 2,
+        "current_epoch": 2,
+        "mls_leaf_pending": true,
+        "backup_delayed": true
+      },
+      "expected": "admit"
     }
   ]
 }

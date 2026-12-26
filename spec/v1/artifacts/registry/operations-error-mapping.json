@@ -1,7 +1,7 @@
 {
   "description": "Canonical mapping from canonical operation_id (artifacts/registry/operation-registry.json) to the error codes the operation MAY emit. Derived from prose error policy in zh/sync/service-http-binding.md §2.3 and from error-code-registry.json scope/description. Receivers of an operation SHOULD treat any error code listed here as a known reply shape; codes that map only to the universal failure surface (e.g. internal_error, service_unavailable) are not repeated per operation. cross-link target for zh/sync/service-http-binding.md §2.3. snapshot_capacity_exceeded applies to every event_log admission branch in the operation registry, including peer authority_forward; committed_replication and other non-admission branches do not produce it.",
   "rules": {
-    "universal_codes": "Every protected operation MAY additionally return any of: unauthenticated, auth_expired, soft_logged_out, account_locked, account_suspended, account_deactivated, account_erased, did_proof_required, signature_invalid, capability_denied, schema_violation, json_invalid, query_invalid, param_missing, param_invalid, rate_limited, payload_too_large, conflict, internal_error, service_unavailable, temporarily_unavailable, not_implemented, unsupported_feature, unsupported_event_kind, unsupported_protocol_version. These are the universal failure surface and are NOT repeated in each operation entry. unsupported_protocol_version applies only when the binding implements Arkret-Protocol-Version header or equivalent media-type negotiation; ServiceDescribe consumers also use the same stable code locally before capability intersection.",
+    "universal_codes": "Every protected operation MAY additionally return any of: unauthenticated, auth_expired, soft_logged_out, account_locked, account_suspended, account_deactivated, account_erased, did_proof_required, signature_invalid, capability_denied, schema_violation, json_invalid, query_invalid, param_missing, param_invalid, rate_limited, payload_too_large, internal_error, service_unavailable, temporarily_unavailable, not_implemented, unsupported_feature, unsupported_event_kind, unsupported_protocol_version. These are the universal failure surface and are NOT repeated in each operation entry. unsupported_protocol_version applies only when the binding implements Arkret-Protocol-Version header or equivalent media-type negotiation; ServiceDescribe consumers also use the same stable code locally before capability intersection.",
     "operation_specific": "operation_specific[] lists the error codes that are semantically tied to this operation's domain logic (event ingest, key claim, blob upload, push gateway, directory ingest, ...). An entry may name either a top-level code from error-code-registry.json `codes` or a sub-code from its `reason_codes` section (carried under a top-level code such as failed_precondition or schema_violation). Consumers discriminate by first matching the entry against the registry's top-level `codes` set; an entry not found there is a reason_code and matches the error reply's `reason_code` field rather than its top-level `code`. Receivers SHOULD recognize and surface these codes specifically.",
     "endpoint_aliases": "Each operation entry lists its canonical HTTP method+path alias for human navigation; alternative bindings (gRPC, MQ) inherit the same error code set.",
     "operation_coverage": "Every operation_id in artifacts/registry/operation-registry.json MUST appear exactly once in operations[]. An empty operation_specific[] means the operation has no domain-specific reply shape beyond the universal failure surface.",
@@ -16,7 +16,8 @@
       "predicate": "path starts with /_arkret/ and no registered endpoint matches the path",
       "producer_stage": "router_before_operation_dispatch",
       "http_status": 404,
-      "code": "unrecognized_endpoint",
+      "code": "not_found",
+      "reason_code": "unrecognized_endpoint",
       "problem_content_type": "application/problem+json",
       "side_effects": "none"
     },
@@ -24,7 +25,8 @@
       "predicate": "registered endpoint path matches but the HTTP method is unsupported",
       "producer_stage": "router_before_operation_dispatch",
       "http_status": 405,
-      "code": "method_not_allowed",
+      "code": "invalid_request",
+      "reason_code": "method_not_allowed",
       "problem_content_type": "application/problem+json",
       "allow_header": "SHOULD list supported methods",
       "side_effects": "none"
@@ -35,7 +37,8 @@
       "predicate": "registered non_streaming_json request carries a Content-Encoding header",
       "producer_stage": "body_validation_before_operation_dispatch",
       "http_status": 415,
-      "code": "unsupported_content_encoding",
+      "code": "invalid_request",
+      "reason_code": "unsupported_content_encoding",
       "problem_content_type": "application/problem+json",
       "side_effects": "none"
     },
@@ -173,7 +176,8 @@
         "push_gateway_unreachable",
         "push_token_invalid",
         "cas_conflict",
-        "push_route_limit_exceeded"
+        "push_route_limit_exceeded",
+        "duplicate_conflict"
       ],
       "codes": []
     },
@@ -858,9 +862,13 @@
         "unresolved_basis",
         "unsupported_digest_algorithm",
         "welcome_capability_mismatch",
-        "witness_disagreement"
+        "witness_disagreement",
+        "commit_revision_mismatch",
+        "epoch_update_required",
+        "revision_unavailable",
+        "mimi_policy_revision_mismatch"
       ],
-      "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked and fenced devices use device_revoked and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes.",
+      "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked and fenced devices use device_revoked and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes. Commit guards, policy rollback and MLS send gates apply only at first admission (peer authority_forward). An uncovered exclusion precedes epoch mismatch. Replay and committed replication retain their historical cut.",
       "codes": []
     },
     {
@@ -1273,7 +1281,8 @@
       "operation": "ak.self.account_data.entry.command.dismiss.v1",
       "http_alias": "POST /_arkret/self/account-data/entries/dismiss",
       "operation_specific": [
-        "cas_conflict"
+        "cas_conflict",
+        "duplicate_conflict"
       ],
       "description": "Revision conflicts include account_data_revision_problem_extensions.",
       "codes": []
@@ -1295,7 +1304,7 @@
         "recovery_required",
         "unknown_field"
       ],
-      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
+      "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.agent.participation.set or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
       "codes": []
     },
     {
@@ -1365,7 +1374,7 @@
         "snapshot_capacity_exceeded",
         "state_entry_limit_exceeded"
       ],
-      "description": "Idempotent ensure: the protocol identity key is `(realm_id, controller_account_id)` for the Sidecar; `(realm_id, normalized_source_context_ref)` deduplicates context mappings without creating another protocol object. `agent_id` is not part of either key. Clients MUST NOT supply Idempotency-Key. sidecar_create_denied is a deliberately generic existence-privacy precondition.",
+      "description": "Idempotent ensure: the protocol identity key is the Realm and controller account pair for the Sidecar; the Realm and normalized source context pair deduplicates context mappings without creating another protocol object. The Agent identity is not part of either key. Clients MUST NOT supply Idempotency-Key. sidecar_create_denied is a deliberately generic existence-privacy precondition.",
       "codes": []
     },
     {
@@ -1631,9 +1640,11 @@
         "source_refs_unverifiable",
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "duplicate_conflict",
+        "revision_unavailable"
       ],
-      "description": "Only the request target may sign the proposal-terminal rejection. Glare, late reverse requests, slot conflicts and consumed refs fail closed; no Private Consent is written. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
+      "description": "Only the target can reject a proposal. Submit one original `signed_event`. Under the direction lock commit the receipt, delivery intent and charge once. Replay the visible result by authenticated caller, operation and Idempotency-Key. Byte drift returns `duplicate_conflict`. Unavailable authority returns `revision_unavailable`. Only round mismatch or normal termination yields a failed business outcome.",
       "codes": []
     },
     {
@@ -1648,7 +1659,7 @@
         "snapshot_capacity_exceeded",
         "state_entry_limit_exceeded"
       ],
-      "description": "Two-phase holder-local Contact request acceptance stores one signed fact and its source receipt. Target resolution and delivery occur later through the receipted peer carrier, so an unresolved target does not reject prepare. It writes no Private Consent and conflicts on byte drift, slot reuse or an already-consumed request ref; revision_unavailable is retry-safe while the holder PCR actor or accepted StreamCommit checkpoint is unavailable. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
+      "description": "Target resolution and delivery follow local acceptance. Bind any `introduction_evidence` to the signed digest. Submit one original `signed_event`. Under the direction lock commit the receipt, delivery intent and charge once. Replay the visible result by authenticated caller, operation and Idempotency-Key. Byte drift returns `duplicate_conflict`. Unavailable authority returns `revision_unavailable`. Only round mismatch or normal termination yields a failed business outcome.",
       "codes": []
     },
     {
@@ -1660,9 +1671,11 @@
         "source_refs_unverifiable",
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "duplicate_conflict",
+        "revision_unavailable"
       ],
-      "description": "Only the request target may sign a normal acceptance. Glare, late reverse requests, slot conflicts and consumed refs fail closed; rejection uses the separate reject operation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
+      "description": "Only the target can accept a proposal. Submit one original `signed_event`. Under the direction lock commit the receipt, delivery intent and charge once. Replay the visible result by authenticated caller, operation and Idempotency-Key. Byte drift returns `duplicate_conflict`. Unavailable authority returns `revision_unavailable`. Only round mismatch or normal termination yields a failed business outcome.",
       "codes": []
     },
     {
@@ -1672,9 +1685,14 @@
         "contact_lineage_conflict",
         "contact_scope_stale",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "duplicate_conflict",
+        "revision_unavailable",
+        "failed_precondition",
+        "not_found",
+        "source_refs_unverifiable"
       ],
-      "description": "Issuer-local version/predecessor conflicts quarantine; stale current proof cannot authorize an update or subsequent Contact-based create/send. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
+      "description": "A stale scope proof cannot authorize expansion or creation. Submit one original `signed_event`. Under the direction lock commit the receipt, delivery intent and charge once. Replay the visible result by authenticated caller, operation and Idempotency-Key. Byte drift returns `duplicate_conflict`. Unavailable authority returns `revision_unavailable`. Only round mismatch or normal termination yields a failed business outcome.",
       "codes": []
     },
     {
@@ -1685,9 +1703,12 @@
         "source_refs_unverifiable",
         "contact_lineage_conflict",
         "snapshot_capacity_exceeded",
-        "state_entry_limit_exceeded"
+        "state_entry_limit_exceeded",
+        "duplicate_conflict",
+        "revision_unavailable",
+        "not_found"
       ],
-      "description": "A holder-signed tombstone ends one issuer-local Contact generation and cannot be replayed as a scope replacement or Private Consent revocation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
+      "description": "End the issuer-local generation without revoking Private Consent. Submit one original `signed_event`. Under the direction lock commit the receipt, delivery intent and charge once. Replay the visible result by authenticated caller, operation and Idempotency-Key. Byte drift returns `duplicate_conflict`. Unavailable authority returns `revision_unavailable`. Only round mismatch or normal termination yields a failed business outcome.",
       "codes": []
     },
     {
@@ -1941,9 +1962,13 @@
         "unsupported_digest_algorithm",
         "welcome_capability_mismatch",
         "witness_disagreement",
-        "digest_mismatch"
+        "digest_mismatch",
+        "commit_revision_mismatch",
+        "epoch_update_required",
+        "not_found",
+        "mimi_policy_revision_mismatch"
       ],
-      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly five ordered Events into five consecutive StreamCommits and returns no second receipt. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes.",
+      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly five ordered Events into five consecutive StreamCommits and returns no second receipt. For Event admission including authority_forward, failed_precondition carries recording_state_transition_invalid (refresh capture state before a new transition) or scope_ref_mismatch (no_retry for this signed EventId). Both reject without writes. Commit guards, policy rollback and MLS send gates apply only at first admission (peer authority_forward). An uncovered exclusion precedes epoch mismatch. Replay and committed replication retain their historical cut.",
       "codes": [
         "authoring_request_expired"
       ]
@@ -2629,9 +2654,11 @@
         "failed_precondition",
         "dependency_missing",
         "not_found",
-        "agent_request_not_expired"
+        "agent_request_not_expired",
+        "cas_conflict"
       ],
-      "codes": []
+      "codes": [],
+      "description": "Only an actual slot race without a returnable terminal decision yields a bare cas_conflict. No revision, workflow or decision disclosure."
     },
     {
       "operation": "ak.peer.agent.action_request.command.settle.v1",
@@ -2643,9 +2670,11 @@
         "signature_window_invalid",
         "dependency_missing",
         "not_found",
-        "agent_request_not_expired"
+        "agent_request_not_expired",
+        "cas_conflict"
       ],
-      "codes": []
+      "codes": [],
+      "description": "Only an actual slot race without a returnable terminal decision yields a bare cas_conflict. No revision, workflow or decision disclosure."
     }
   ],
   "cross_links": {
@@ -2696,9 +2725,7 @@
       "param_missing",
       "param_invalid"
     ],
-    "mutating_bindings": [
-      "conflict"
-    ],
+    "mutating_bindings": [],
     "protocol_negotiation_bindings": [
       "not_implemented",
       "unsupported_feature",
@@ -2816,7 +2843,8 @@
       "error_code": "cas_conflict",
       "reason_code": null,
       "visible_discriminator_fields": {
-        "request.kind": "ak.agent.participation.set"
+        "request.kind": "ak.agent.participation.set",
+        "response.current_selection.present": true
       },
       "request_inputs": [
         "kind",
@@ -3163,6 +3191,399 @@
       "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_conflict_response_body",
       "max_automatic_resubmissions": 0,
       "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "request.kind": "ak.agent.participation.set",
+        "response.current_selection.present": false
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [
+        "current_revision"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "request.kind": "ak.agent.action_reject",
+        "response.workflow_revision.present": true
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [
+        "request_id",
+        "workflow_revision",
+        "current_workflow_state"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "request.kind": "ak.agent.action_reject",
+        "response.workflow_revision.present": false
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.self.agent.action_request.command.settle.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "agent_id",
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.agent.action_request.command.settle.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.contact.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "outgoing_higher_priority_request_active",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.events.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.events.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "policy_revision_rollback",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.events.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "commit_revision_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.events.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_update_required",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "await_external_gate"
+    },
+    {
+      "operation": "ak.peer.invites.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_scope_stale",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.peer.invites.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.peer.mls.group_state_material.read.resolve.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "state_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.peer.mls.group_state_material.read.resolve.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_update_required",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "await_external_gate"
+    },
+    {
+      "operation": "ak.self.applet.command.install.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "applet_install_plan_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.contact.command.reject.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.self.contact.command.request.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.self.contact.command.respond.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.self.contact.scope.command.update.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.self.contact.scope.command.update.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_scope_stale",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.contact.command.tombstone.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "contact_lineage_conflict",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "isolate_scope_degrade"
+    },
+    {
+      "operation": "ak.self.events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "policy_revision_rollback",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "commit_revision_mismatch",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "operation": "ak.self.events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_update_required",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "await_external_gate"
+    },
+    {
+      "operation": "ak.self.mls.group_state_material.read.resolve.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "epoch_update_required",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "await_external_gate"
     }
   ]
 }

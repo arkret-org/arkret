@@ -405,7 +405,7 @@ reducer 与客户端 MUST 拒绝该候选，不得据其构造 invite 或 join �
 - reaction 的目标是 `reaction_payload.target_ref`（object ref），发起方身份来自 envelope `actor_id`，该 payload 没有、也不需要 subject 载体；
 - quoted profile 与 forwarded message 在 v1 wire 上没有独立的 `$defs`，因此没有可被本节约束的字段；MIMI 互通的 `mimi_submit_message_request_body.sender_actor_id` 同样是完整 `ActorId`。
 
-共同的硬约束只有一条：**任何一侧都不得退化到裸 `principal_id` 比较**（[`common-ids.schema.json#/$defs/actor_id`](../../artifacts/schemas/common-ids.schema.json) 明文禁止），也不得把同 principal 的另一 Station 账号合并（[`../discovery/discovery-directory.md` §9](../discovery/discovery-directory.md)）。AccountId 与 ActorId 的选择按被引用者的角色决定：mention 寻址的是**账号**，故用 `AccountId`；Event 作者身份寻址的是**actor**，故用 `ActorId`。同一事件 MAY 同时携带 handle / display name / controller-scoped agent selector 的历史快照作为 audit / search / 兜底展示的 metadata（见 §3.8.1），但这些 metadata 字段不参与协议层信任决策（见 §3.8.3）。
+共同的硬约束只有一条：**任何一侧都不得退化到裸 `principal_id` 比较**（[`common-ids.schema.json#/$defs/actor_id`](../../artifacts/schemas/common-ids.schema.json) 明文禁止），也不得把同 principal 的另一 Station 账号合并。AccountId 与 ActorId 的选择按被引用者的角色决定：mention 寻址的是**账号**，故用 `AccountId`；Event 作者身份寻址的是**actor**，故用 `ActorId`。同一事件 MAY 同时携带 handle / display name / controller-scoped agent selector 的历史快照作为 audit / search / 兜底展示的 metadata（见 §3.8.1），但这些 metadata 字段不参与协议层信任决策（见 §3.8.3）。
 
 该规则的根本动因：handle 的 `<domain>` 部分是 issuer 的 authority domain（组织 / holder 自己持有的域名），不是 subject 用户控制的标识。如果把 domain 作为**权威**引用字段持久化进每一个引用点，issuer 的 DNS 治理成本（domain 迁移、authority 重命名）就会转嫁给所有历史事件，并被迫做事件改写。完整 `AccountId` 才是稳定账号标识；裸 DID / `did_core_id` 只承担解析与控制角色，handle 是稳定标识的可读 label，由解析层实时计算；事件内的 handle metadata 只是"当时是什么"的 audit 快照，不是"现在是什么"的真相源。
 

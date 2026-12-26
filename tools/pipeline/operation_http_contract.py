@@ -307,7 +307,7 @@ def error_responses(
         errors.update(projection.get("parameterized_bindings", []))
     if any(p.get("in") == "query" for p in binding.get("parameters", [])):
         errors.update(projection.get("query_parameters", ["query_invalid"]))
-    if not row["http"].startswith(("GET ", "HEAD ")):
+    if is_write_operation(row["operation"]):
         errors.update(projection.get("mutating_bindings", []))
 
     issuance = row["operation"] in projection["issuance_operations"]

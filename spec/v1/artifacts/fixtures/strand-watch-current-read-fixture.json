@@ -41,8 +41,14 @@
       },
       "attempt_expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
       "expected": {
-        "decision": "cas_conflict",
-        "effect_count": 0
+        "decision": "revision_mismatch",
+        "effect_count": 0,
+        "problem": {
+          "http_status": 409,
+          "error_code": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
+        }
       },
       "current_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
     },
@@ -86,8 +92,8 @@
       "has_realm_admin": true
     },
     {
-      "case_id": "handoff_and_cas_conflict_require_re_read",
-      "name": "handoff_and_cas_conflict_require_re_read",
+      "case_id": "handoff_and_revision_mismatch_require_re_read",
+      "name": "handoff_and_revision_mismatch_require_re_read",
       "old_governance_generation": true,
       "concurrent_watch_write": true,
       "expected": {
@@ -1624,9 +1630,15 @@
         "level": "all",
         "level_public": true
       },
-      "expected": "cas_conflict",
+      "expected": "revision_mismatch",
       "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
-      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+      "problem": {
+        "http_status": 409,
+        "error_code": "failed_precondition",
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
+      }
     },
     {
       "case_id": "submit_cas_cases_read_then_concurrent_write_rejected_at_submit",
@@ -1634,9 +1646,15 @@
       "current_value": {
         "level": "muted"
       },
-      "expected": "cas_conflict",
+      "expected": "revision_mismatch",
       "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
-      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+      "problem": {
+        "http_status": 409,
+        "error_code": "failed_precondition",
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
+      }
     },
     {
       "case_id": "submit_cas_cases_never_written_explicit_null_accepted",
@@ -1652,9 +1670,15 @@
         "level": "mentions_only"
       },
       "target_value": null,
-      "expected": "cas_conflict",
+      "expected": "revision_mismatch",
       "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
-      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+      "problem": {
+        "http_status": 409,
+        "error_code": "failed_precondition",
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
+      }
     },
     {
       "case_id": "submit_cas_cases_aba_stale_commit_rejected",
@@ -1666,9 +1690,15 @@
         "level": "all",
         "level_public": true
       },
-      "expected": "cas_conflict",
+      "expected": "revision_mismatch",
       "current_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6",
-      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl"
+      "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+      "problem": {
+        "http_status": 409,
+        "error_code": "failed_precondition",
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
+      }
     },
     {
       "case_id": "submit_cas_cases_indeterminate_pre_state_returns_revision_unavailable",

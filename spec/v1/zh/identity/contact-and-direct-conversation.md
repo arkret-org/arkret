@@ -78,7 +78,9 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 | `scope_update` | 不适用（必须存在当前有效关系） | 本方向 `revision`/`head`、固定 `initial_contact_round_digest` 与当前 `contact_round_digest`、当前 scope 前态 |
 | `tombstone` | 不适用（必须存在已建立关系） | 本方向 `revision`/`head`、固定 `initial_contact_round_digest` 与当前 `contact_round_digest`、已知关闭事实 |
 
-单次原签提交以单一耐久幂等身份（认证主体 + 操作 + `Idempotency-Key` + 冻结原签字节）替代两阶段服务端草稿：接纳端先检查已接纳或未决（`503 temporarily_unavailable`）的同一意图（含适用私有材料），再对首次提交在锁定 slot 内判定实际 slot、当前授权、配额、轮次与关闭条件，不自动换前态重签；原件、收据、派送意图与计费在同一事务内原子提交。同键异文拒绝冲突，丢响应重启与 `503` 未决重试均不得重计费或二次投递。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt；`rejected` command unit 不产生 Contact 授权效果。旧两阶段 `phase`、`reservation_handle`、服务端草稿与 `prepared` 响应已正式退役。
+五项本人写操作均只接收一次原签提交。前态查询不预留槽位或权利。认证和结果披露核验后，按（认证主体、精确操作、必填的 `Idempotency-Key` 请求头）查找原意图，逐字比对冻结原签与适用私有材料。同键异文以 `409 duplicate_conflict` 零写入拒绝。已有可见终局只回放首次结果，已保存但未决返回 `503 temporarily_unavailable`，原键原文恢复，不能视为回执或永久失败。
+
+首次接纳须锁定 `(trust_domain_id, holder, peer)` 方向槽，核验当前授权、前态、轮次、关闭条件与配额。本人 PCR 或必需的已接受切面暂不可得时返回 `503 temporarily_unavailable` 与 `revision_unavailable`。原件、受理回执、投递意图与计费在同一事务原子提交，丢响应重启或重试不得重复计费或投递。禁止服务端补签、代签或自动换前态。未确认的 Event、未决或被拒绝的提交均不产生授权。
 
 签名前客户端经认证精确查询 `ak.self.contact.prestate.read.resolve.v1`（`POST /_arkret/self/contacts/prestate/resolve`）按 `trust_domain` 与完整 `peer` 取同一切面的最小前态，精确区分 `never_written`、`written_pending`、`active`、`closed`；只有精确 `never_written` 才从 revision 1 且无前驱起步。拒绝也会推进本方版本；对向关闭、分页未见与独立 PCR `expected_commit_id` 均不能代替本方 head，亦不得索取对方私有历史。需要引介时将精确私有原件 `introduction_evidence` 随单次 `request` 提交，服务端校验其与原签 Event 内域分离摘要一致并纳入重试一致性，保留获准联邦取证路径，不得塞入公开 Event。
 
@@ -92,7 +94,7 @@ HTTP 请求 MUST 仅通过 `Idempotency-Key` 请求头标识此次提交。请�
 
 ### 2.1 有界 admission slot 与成立
 
-本站在 (trust_domain_id, holder, peer) 槽锁内串行检查真实方向 head、revision、请求与消费终局。每条请求只能消费一次，精确重试回放原结果。双方并发请求时，按完整 ActorId 的 RFC 8785 JCS 无符号字节升序令 A < B。A 站已有未消费的 A → B 时，保持该槽不变，对 B → A 返回 `409 cas_conflict`、`reason_code=outgoing_higher_priority_request_active`、`recovery_class=resync_state_and_rebase`。拒绝按精确 event_id 耐久去重，重放不得安装为入站、误清后续轮次或翻转既定终局。
+本站在 (trust_domain_id, holder, peer) 槽锁内串行检查真实方向 head、revision、请求与消费终局。每条请求只能消费一次，精确重试回放原结果。双方并发请求时，按完整 ActorId 的 RFC 8785 JCS 无符号字节升序令 A < B。A 站已有未消费的 A → B 时，保持该槽不变，对 B → A 返回 `409 failed_precondition`、`reason_code=outgoing_higher_priority_request_active`、`recovery_class=resync_state_and_rebase`。拒绝按精确 event_id 耐久去重，重放不得安装为入站、误清后续轮次或翻转既定终局。
 
 B 站不得凭错误回执猜测胜方或改变已接纳出站事实。收到 A 的原签请求与 request_acceptance_receipt 后，验签并在槽锁内核对双方身份、信任域、方向修订与前驱，安装精确待响应入站候选。B 本人签署接受或拒绝时须绑定该请求 ID 与受理回执摘要，前驱仍为 B 自己的出站请求，revision 加一。B 站在提交响应和回执的同一事务内将未消费的败方出站槽终结为 `superseded_by_incoming_response`。无本方出站时同样依据本方真实 head 续接。
 
@@ -169,11 +171,16 @@ commitment 与 receipt 的 `accepted_at` 一致。延后签名按该历史时点
 
 本人写入的五条独立路由以请求路径确定响应类型。成功和失败都是闭合对象，均禁止 `operation_kind`。成功时 `status = accepted`，只附本路由的受理投影。request、respond、reject 均返回 `acceptance_receipt_digest`，即含原签的对应受理回执 JCS 的 SHA-256（小写十六进制带 `sha256:` 前缀）。respond、scope/update、tombstone 同时或单独返回受理时同一事务冻结的 `head_event_id` 与 `revision`。重试返回首次投影。本站在首次成功前须持久化原签材料，申诉、跨站同步和授权验证仍须取得完整原件。此应答禁止嵌入完整回执、lineage 或 current_proof，不能充当跨站授权证据。
 
-失败只含 `status = failed` 和 `reason_code`，后者限 `contact_idempotency_conflict`、`contact_round_conflict`、`contact_lineage_conflict`、`contact_terminal`、`contact_scope_stale`。跨站 `POST /_arkret/peer/contacts` 在同一路由复用多类操作，仍要求请求 `kind` 和响应 `operation_kind`，按原操作核对响应分支，并执行该分支对 `current_proof` 的必带或禁带约束。
+respond、reject、scope.update、tombstone 的目标不存在或无权知悉时统一返回 `404 not_found`，不得泄露方向 head。获准披露后，本方向修订分叉或跳号、前驱非当前 head、复用已消费请求引用或对已墓碑轮次扩权续写，均以 `409 failed_precondition` 与 `contact_lineage_conflict` 隔离，保留已确认链。范围更新的源证明陈旧时同一父码带 `contact_scope_stale`，须重新读取有效证明。以上拒绝均零业务写入。
+
+只有通过本方向连续性校验后，绑定的 `contact_round_digest` 与当前活跃轮次不符，或目标已由对端拒绝、墓碑或到期正常终结，才分别形成 HTTP 200 业务终局。
+正文仅含 `status="failed"` 和取值为 `contact_round_conflict` 或 `contact_terminal` 的 `reason_code`。该业务终局不附回执、授权或成功投影，仅按精确幂等身份重放。
+
+跨站 `POST /_arkret/peer/contacts` 在同一路由复用多类操作，仍要求请求 `kind` 和响应 `operation_kind`，按原操作核对响应分支，并执行该分支对 `current_proof` 的必带或禁带约束。
 
 `ak.peer.contact.command.submit.v1` 是唯一闭合 carrier：五类原 signed Event＋对应 receipt／lineage，以及 current_refresh。它 **MUST NOT** 承载 Realm Event 或 DM binding。原件保持原 bytes，peer Message Signature 只认证传输。成功事件结果使用 Event mirror receipt；current_refresh 使用 request-kind 绑定的 control receipt，不能伪造另一 Event mirror receipt。在 `operation_kind="current_refresh"` 响应分支中，外层 `status`（`"accepted" | "duplicate"`）与已签名 `control_receipt.outcome`（`"accepted" | "duplicate"`）**MUST** 逐字相等（`status="accepted"` 当且仅当 `control_receipt.outcome="accepted"`，`status="duplicate"` 当且仅当 `control_receipt.outcome="duplicate"`），且 **MUST** 无条件同时携带 `material` 与 `control_receipt.control_material_digest`（该分支 **MUST NOT** 携带 `outcome="deferred"`）；延后或不可披露结局只能使用 `operation_kind="control_deferred"` 分支（固定 `status="deferred"` 且 `control_receipt.outcome="deferred"`，并同时禁止 `material` 与 `control_receipt.control_material_digest`）。`current_refresh` 的 `control_material_digest` 为 `H("ak.peer_contact.control_result.v1",{request_digest,state_kind,current_proof?,material?})`，覆盖实际返回的全部相应成员，省略的成员整体缺席。
 
-current_refresh 的身份、输入／输出、预算与安装合同见 §3.2。旧 proof_refresh、prior_mirror_receipt 前置、continuity_checkpoint 分支及其操作不再定义。request introduction_evidence 仍按 `H("ak.contact.introduction_evidence.v1", exact_introduction_evidence)` 匹配签入 Event 的 digest；缺件不生成可回应或授权投影。
+current_refresh 的身份、输入／输出、预算与安装合同见 §3.2。request introduction_evidence 仍按 `H("ak.contact.introduction_evidence.v1", exact_introduction_evidence)` 匹配签入 Event 的 digest；缺件不生成可回应或授权投影。
 
 contact_address 唯一 recipient 为完整 ContactPeer；human 用完整 AccountId，Agent 用完整 actor／controller Account。目标 Station 从该身份独立派生并与 transport destination 一致，service_resolution／route_assistance 仅供传输，不改变长期身份；不开放任意 Service／RealmActor participant。
 
@@ -237,7 +244,7 @@ Message Signature只能额外叠加，不能替代其中任一项。实现 **MUS
 
 | operation | 语义 |
 | --- | --- |
-| `ak.self.contact.command.request.v1` | 单次原签提交 `ak.contact.request`（可选随附私有 `introduction_evidence`）与 request acceptance receipt |
+| `ak.self.contact.command.request.v1` | 单次原签提交 `ak.contact.requested`（可选随附私有 `introduction_evidence`）与 request acceptance receipt |
 | `ak.self.contact.command.respond.v1` | 单次原签提交 normal accept；要求 responder slot 无 outgoing，不接受 reject action |
 | `ak.self.contact.command.reject.v1` | 单次原签提交 proposal terminal reject 与 rejection receipt；不得复用 respond body |
 | `ak.self.contact.scope.command.update.v1` | 单次原签提交 issuer-local full-set replacement |

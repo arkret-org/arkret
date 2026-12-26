@@ -13,92 +13,34 @@ updated: 2026-09-22
 机器可执行闭包由 `ak.vector.directory.public_realm_search.v1` 与
 `ak.vector.directory.ttl_expiry_removal.v1` 覆盖。
 
-## 1. 产品边界（normative）
+## 1. 公开只读范围（normative）
 
-Directory v1 是可选、只读、非权威的公开 Realm metadata 索引。current-v1 唯一 bundle 是
-`ak.operation_bundle.directory_service.public_read.v1`，恰含 describe、search_realms、resolve_realm 三项读取。
-current-v1 不登记 announce、withdraw、push、pull、callback 或其它 ingest operation，也不登记 Directory governance proof。
-`ak.operation_bundle.directory_service.http_core.v1` 已删除；实现不得继续广告或挂载旧写路径。
+Directory 是可选的公开 Realm 元数据索引。唯一操作束 `ak.operation_bundle.directory_service.public_read.v1` 恰含以下三项读取。
 
-Directory 不保存或提供 Realm Event、StreamCommit、stream、成员、权限、join／invite 状态、历史、治理链、source ref、
-authority proof、Organization、Actor、User、Applet、Handle、restricted discovery、private-contact discovery 或 PSI。
-查询结果只是 locator hint，不得成为 membership、join、history、capability、认证或 current-authority evidence；使用方必须向
-目标 Realm 的 current governance Station 重新验证。
+- `ak.find.directory.read.describe.v1` 描述服务。
+- `ak.find.directory.realm.read.search.v1` 搜索公开条目。
+- `ak.find.directory.realm.read.resolve.v1` 精确解析公开条目。
+
+Directory 不提供私有联系人发现、PSI 或 Handle、Organization、Actor、User、Applet 查询。未登记的写请求按路由规则拒绝，索引零变化。不得公开私有写入别名。
 
 ## 2. 可索引条件（normative）
 
-只允许返回通过部署私有维护流程进入索引、仍在有效期内且标记为 public 的闭合 `PublicRealmMetadata`。该维护流程不属于
-Arkret v1 interoperability surface，不得通过 ServiceDescribe、SDK 或私有 HTTP alias 冒充协议写入能力。未按 current-v1
-规则重新确认的旧行必须隐藏；空索引返回空结果或不透明 `not_found`。
+每次返回前，条目必须同时具有 `public` 公开资格、当前有效确认和未届满的有效期。索引只接受部署私有维护流程装载的闭合 `PublicRealmMetadata`，不得自动续期或通过实时回源绕过资格核验。协议客户端不得调用维护流程，服务不得通过 ServiceDescribe、SDK 或 HTTP 别名广告维护能力。
 
-`listed`、`restricted`、`unlisted`、`invite_only`、`secret`、过期、隐藏与不存在必须同形处理；已知 RealmId 也不能绕过
-该边界。Directory 不得自动续期条目。未来若要定义跨服务写入，必须先登记新的完整 current-governance／opt-in 证据合同，
-不得使用未登记的分离证明、来源回调或精确解析实时回源。
+## 3. 查询（normative）
 
-### 2.1 只读来源边界
+每条 `PublicRealmDirectoryEntry` 恰含 `realm_id`、闭合的 `public_metadata` 及目录本地的 `indexed_at` 和 `expires_at`。禁止存储或返回 Event、StreamCommit、来源引用、权威证明、治理链、成员身份或数量、角色、能力、入群或邀请状态、加入规则、受限声明、历史策略与历史内容。响应夹带这些材料时须整份拒绝。
 
-部署私有维护流程不得被协议客户端调用，也不得改变三项读取的 wire shape。
-
-## 3. 写入（normative）
-
-Directory 服务不定义任何公开写 operation。任何对 Directory 发起的未登记写入请求必须按未知或 unsupported operation fail closed，
-且零索引变化；不得暴露私有写入别名。
-
-### 3.2 非公开状态
-
-除 public 外的 discoverability 状态均不得进入 Directory 查询结果；已知 RealmId 也不能绕过该边界。
-
-## 4. 查询（normative）
-
-公开查询只有 `search_realms` 与 `resolve_realm`。每条 `PublicRealmDirectoryEntry` 恰好包含：
-
-- `realm_id`；
-- 闭合 `public_metadata`；
-- Directory-local `indexed_at` 与 `expires_at`。
-
-`public_metadata` 的 locator 即使存在也只是一条非权威联系提示。响应禁止携带 source refs、Event、StreamCommit、
-authority proof、成员数、成员身份、role、capability、join rule、history policy、restricted claim 或任何后续业务材料。
-隐藏、过期与不存在必须具有相同错误代码、字段集合和 timing equivalence class。
-
-## 5. 删除的旧面（normative）
-
-`ak.find.directory.command.announce.v1`、`ak.find.directory.command.withdraw.v1`、`DirectoryAnnounceRequestBody`、
-`DirectoryWithdrawRequestBody`、`DirectoryGovernanceProof` 与旧 announce ID namespace 均不属于 current-v1。旧请求必须按未知或
-unsupported operation fail closed，且零索引变化；不得保留兼容 alias、双读或双写。
-
-## 6. 旧私有发现入口
-
-current-v1 不提供私有发现协议。
-
-### 6.2 旧私有发现入口
-
-private-contact discovery 与 PSI 不属于 current-v1。
-
-### 7.3 Locator
-
-locator 只能位于闭合 `public_metadata`，且不证明 current authority。
+### 3.1 Locator
 
 目录搜索 `query` 必填，最多 128 个字符。NFC 归一化并裁剪首尾 Unicode White_Space 后至少含一个非空白标量，允许单字查询。空查询返回 `422 schema_violation`。服务端仍须限制分页和查询频率。`public_locator` 仅为非权威提示，须用 URI 解析器验证绝对 HTTPS 地址、合法非空主机、无用户信息和片段、无控制字符，显式端口为 1 至 65535。非法值返回 422。实际出站访问还须执行 API 约定 §11.2。
 
-### 8.10 防枚举
+`public_locator` 只能位于 `public_metadata`。查询结果与联系提示均不能证明当前权威、认证、成员资格、入群、历史访问或能力授权。使用方必须向目标 Realm 当前治理站重新验证。
 
-隐藏、过期、未确认与不存在必须保持同形。
+### 3.2 防枚举
 
-## 9. 历史对象发现面
+非 `public`（含 `listed`、`restricted`、`unlisted`、`invite_only`、`secret`）、隐藏、过期、未经当前确认与不存在的条目必须保持相同的错误码、字段集合与时序等价类。即使已知 RealmId 也不能绕过此边界。搜索不返回这些条目，精确解析统一返回不透明的 `not_found`。
 
-Directory v1 不提供 Handle、Organization、Actor、User 或 Applet 查询。
+## 4. 验证矩阵（normative）
 
-### 9.1 其它 identity 对象
-
-其它 identity 对象同样不属于 Directory surface。
-
-## 10. 验证矩阵
-
-conformance 必须覆盖：只广告三读 bundle；旧写 operation 不可发现且零写入；只返回闭合 public metadata；隐藏、过期、
-未确认与不存在同形；查询结果夹带 Event／Commit／authority／membership／join／history 信息时整份拒绝；过期条目不得继续
-回答。Directory 查询结果被尝试用作 authorization 或 current-authority evidence 时，消费方必须拒绝。
-
-## 11. 安全边界
-
-Directory 不是治理权威。删除写面是 current-v1 的最终裁决，不是等待实现补齐的临时 profile；若未来产品重新需要写入，
-必须以新的规范变更重新完成信任来源、handoff fencing、opt-in、canonical transcript 与负向向量设计。
+验证服务只广告三项读取、未登记写入零索引变化、过期立即停止回答、搜索与精确解析均执行防枚举、返回条目闭合，以及消费方拒绝用查询结果代替权威或授权证据。

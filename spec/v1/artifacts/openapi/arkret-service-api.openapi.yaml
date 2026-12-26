@@ -961,8 +961,8 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/StrandPage
   responses:
     MethodNotAllowed:
-      description: Pre-dispatch router failure for a registered path with an unsupported method; Problem code method_not_allowed
-        (HTTP 405). No operation is entered.
+      description: Pre-dispatch router failure for a registered path with an unsupported method; Problem type invalid_request
+        with reason_code method_not_allowed (HTTP 405). No operation is entered.
       x-arkret-route-error-code: method_not_allowed
       headers:
         Allow:
@@ -973,15 +973,15 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: Not found or not visible; an unregistered /_arkret/* path instead uses the pre-dispatch unrecognized_endpoint
-        response (HTTP 404).
+      description: Not found or not visible; an unregistered /_arkret/* path instead uses the pre-dispatch not_found
+        with reason_code unrecognized_endpoint response (HTTP 404).
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     UnrecognizedEndpoint:
-      description: Pre-dispatch router failure for an unregistered /_arkret/* path; Problem code unrecognized_endpoint
-        (HTTP 404). No operation is entered.
+      description: Pre-dispatch router failure for an unregistered /_arkret/* path; Problem type not_found with
+        reason_code unrecognized_endpoint (HTTP 404). No operation is entered.
       x-arkret-route-error-code: unrecognized_endpoint
       content:
         application/problem+json:
@@ -1096,12 +1096,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -1196,7 +1190,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -1701,7 +1695,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -1796,12 +1790,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -1971,6 +1959,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PushRegisterDeviceResponseBody'
+        '409':
+          description: Only a conflicting current installation discloses current_revision alone. Other conflicts
+            use a base Problem.
+          content:
+            application/problem+json:
+              schema:
+                $ref: ../schemas/push-operations.schema.json#/$defs/push_device_registration_error_response_body
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing), invalid_request (push_token_invalid).
@@ -1988,12 +1983,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include cas_conflict, failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -2059,6 +2048,13 @@ paths:
       responses:
         '204':
           description: Device registration removed; the response has no body.
+        '409':
+          description: Only a conflicting current installation discloses current_revision alone. Other conflicts
+            use a base Problem.
+          content:
+            application/problem+json:
+              schema:
+                $ref: ../schemas/push-operations.schema.json#/$defs/push_device_registration_error_response_body
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -2076,12 +2072,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include cas_conflict, failed_precondition (conflict), duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -2277,7 +2267,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -2401,12 +2391,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -2494,8 +2478,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired).
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -2610,7 +2593,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -2721,7 +2704,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -2944,7 +2927,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -3047,12 +3030,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -3145,7 +3122,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -3232,12 +3209,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -3433,7 +3404,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -3559,12 +3530,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -3757,9 +3722,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), endpoint_revoked_or_fenced
-            (device_generation_fenced), failed_precondition (device_reanchor_authorize_mismatch), endpoint_revoked_or_fenced
-            (device_revoked), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include endpoint_revoked_or_fenced (device_generation_fenced),
+            failed_precondition (device_reanchor_authorize_mismatch), endpoint_revoked_or_fenced (device_revoked),
+            duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -3856,12 +3821,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -3989,8 +3948,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), endpoint_revoked_or_fenced
-            (device_revoked), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include endpoint_revoked_or_fenced (device_revoked), duplicate_conflict,
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -4478,12 +4437,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -4601,12 +4554,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -4688,12 +4635,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -4761,12 +4702,6 @@ paths:
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -4843,12 +4778,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -5040,12 +4969,6 @@ paths:
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -5339,12 +5262,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -5445,8 +5362,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (agent_request_not_expired), failed_precondition
-            (conflict), stream_resync_required (dependency_missing), failed_precondition.
+          description: Possible registered errors include failed_precondition (agent_request_not_expired), cas_conflict,
+            stream_resync_required (dependency_missing), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -5544,7 +5461,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -5646,12 +5563,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -5739,12 +5650,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -5840,7 +5745,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -5932,12 +5837,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -6037,12 +5936,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -6134,12 +6027,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -6242,7 +6129,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -6368,8 +6255,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition,
-            cas_conflict (outgoing_higher_priority_request_active).
+          description: Possible registered errors include duplicate_conflict, failed_precondition, failed_precondition
+            (outgoing_higher_priority_request_active).
           content:
             application/problem+json:
               schema:
@@ -6493,12 +6380,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -6774,12 +6655,17 @@ paths:
               schema:
                 $ref: ../schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body
         '409':
-          description: A Direct Conversation founding atomic unit lacks one or more bounded exact dependencies.
-            No unit row is materialized; details is a closed typed missing set.
+          description: A founding dependency failure carries the exact missing set. Other conflicts use the registered
+            Problem for the admission or replication branch.
           content:
             application/problem+json:
               schema:
-                $ref: ../schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem
+                oneOf:
+                - $ref: ../schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem
+                - $ref: '#/components/schemas/Problem'
+                  not:
+                    required:
+                    - missing_dependencies
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing), invalid_request (source_refs_unverifiable).
@@ -6850,7 +6736,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -6929,8 +6816,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
-            cas_conflict (contact_scope_stale), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), failed_precondition
+            (contact_scope_stale), duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -7037,7 +6924,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7163,7 +7050,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -7281,12 +7168,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -7381,7 +7262,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7495,7 +7376,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7609,7 +7490,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -7706,12 +7587,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -7827,8 +7702,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (dependency_missing), duplicate_conflict.
+          description: Possible registered errors include stream_resync_required (dependency_missing), duplicate_conflict,
+            failed_precondition (mimi_policy_revision_mismatch).
           content:
             application/problem+json:
               schema:
@@ -7936,12 +7811,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -8057,7 +7926,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict, failed_precondition (mimi_policy_revision_mismatch).
           content:
             application/problem+json:
               schema:
@@ -8164,12 +8033,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -8618,12 +8481,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -8722,8 +8579,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired).
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -8812,8 +8668,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (dependency_missing), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include stream_resync_required (dependency_missing), duplicate_conflict,
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -8904,7 +8760,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -9010,8 +8866,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired), stream_resync_required (dependency_missing), duplicate_conflict.
+          description: Possible registered errors include stream_resync_required (cursor_expired), stream_resync_required
+            (dependency_missing), duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -9120,7 +8976,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -9265,12 +9121,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '415':
           description: Possible registered errors include invalid_request (unsupported_content_encoding).
           content:
@@ -9343,12 +9193,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -9466,8 +9310,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict (did_already_exists),
-            failed_precondition.
+          description: Possible registered errors include duplicate_conflict (did_already_exists), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -9860,12 +9703,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -9937,12 +9774,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -10181,12 +10012,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '410':
           description: Possible registered errors include not_found (did_revoked).
           content:
@@ -10361,12 +10186,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -10511,6 +10330,12 @@ paths:
       responses:
         '204':
           description: Entry dismissed or already absent.
+        '409':
+          description: A live mismatched entry requires the current whole entry. Other conflicts use a base Problem.
+          content:
+            application/problem+json:
+              schema:
+                $ref: ../schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_error_response_body
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -10528,12 +10353,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include cas_conflict, failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -10936,8 +10755,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ActorPrivateEventSubmitResponseBody'
         '409':
-          description: Exact Event identity conflict or an optimistic concurrency mismatch. For ak.account_data.set
-            cas_conflict, includes account_data_key and current_revision with current_entry when live.
+          description: Account Data cas_conflict requires the key and revision plus current_entry when live. ak.agent.participation.set
+            requires current_revision and any current_selection. Only visible non-pending ak.agent.action_reject
+            targets disclose workflow fields with failed_precondition. Other errors use the base Problem.
           content:
             application/problem+json:
               schema:
@@ -11063,12 +10883,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -11252,8 +11066,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (agent_request_not_expired), failed_precondition
-            (conflict), stream_resync_required (dependency_missing), failed_precondition.
+          description: Possible registered errors include failed_precondition (agent_request_not_expired), cas_conflict,
+            stream_resync_required (dependency_missing), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -11431,7 +11245,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -11694,9 +11508,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include cas_conflict (applet_install_plan_mismatch), failed_precondition
-            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), failed_precondition
-            (conflict), duplicate_conflict.
+          description: Possible registered errors include failed_precondition (applet_install_plan_mismatch), failed_precondition
+            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -11792,7 +11605,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (applet_namespace_conflict), failed_precondition
-            (applet_registration_epoch_evidence_deactivated), failed_precondition (conflict).
+            (applet_registration_epoch_evidence_deactivated).
           content:
             application/problem+json:
               schema:
@@ -11895,7 +11708,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -12005,7 +11818,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -12119,7 +11932,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -12205,12 +12018,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -12338,12 +12145,6 @@ paths:
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
             signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -12817,12 +12618,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -12913,12 +12708,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -13191,8 +12980,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired), stream_resync_required (stream_dropped), stream_resync_required.
+          description: Possible registered errors include stream_resync_required (cursor_expired), stream_resync_required
+            (stream_dropped), stream_resync_required.
           content:
             application/problem+json:
               schema:
@@ -13521,12 +13310,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -13622,7 +13405,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -13681,37 +13464,12 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: List the holder's contact projection.
-      description: 'An accepted row also carries the closed next_prepare_input cursor. Its
-
-        contact_round_id, version and predecessor_event_id are copied verbatim into the
-
-        prepare phase of /_arkret/self/contacts/scope/update or
-
-        /_arkret/self/contacts/tombstone; version is the version the next Event
-
-        carries and predecessor_event_id is the current lineage head. Every
-
-        other contact_state omits the cursor, and the projected request,
-
-        response and tombstone event refs are never authoritative lineage heads.
-
-        A pending_incoming row carries request_event_id and the exact optional
-
-        request_message from the verified request. The client submits peer and
-
-        request_event_ref to respond/reject prepare; its own Station loads the
-
-        durable receipt and checks the current slot. The client checks the
-
-        prepared intent and signs, without resolving the request Event or
-
-        verifying foreign receipts.
-
-        Current Contact authority uses fixed first identity and source-certified scope
-
-        instances. No cross-round continuity export is defined.
-
-        '
+      description: An accepted row carries next_prepare_input. Copy contact_round_digest, revision and predecessor_event_id
+        into the locally signed scope update or tombstone. The revision is the next lifetime revision and the predecessor
+        is the exact current direction head. Other states omit this input. Only the holder can see a pending incoming
+        request_event_id and any original request_message. Obtain any missing receipt digest and direction head
+        through the exact prestate read before signing the response or rejection. Submit the original signed Event
+        once. The Station verifies the stored evidence and current slot without exposing private history.
       parameters:
       - name: state
         in: query
@@ -13841,12 +13599,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -13953,7 +13705,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
             failed_precondition.
           content:
             application/problem+json:
@@ -13995,7 +13747,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -14059,8 +13812,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
-            duplicate_conflict, failed_precondition.
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -14175,7 +13928,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
             failed_precondition.
           content:
             application/problem+json:
@@ -14217,7 +13970,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -14266,7 +14020,7 @@ paths:
                 $ref: '#/components/schemas/ContactScopeUpdateResponseBody'
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing).
+            invalid_request (param_missing), invalid_request (source_refs_unverifiable).
           content:
             application/problem+json:
               schema:
@@ -14285,9 +14039,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
-            cas_conflict (contact_scope_stale).
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), failed_precondition
+            (contact_scope_stale), duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -14328,7 +14088,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -14392,8 +14153,14 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), cas_conflict (contact_lineage_conflict),
+          description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
             failed_precondition.
           content:
             application/problem+json:
@@ -14435,7 +14202,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -14531,12 +14299,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -14720,8 +14482,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), endpoint_revoked_or_fenced
-            (device_revoked), duplicate_conflict.
+          description: Possible registered errors include endpoint_revoked_or_fenced (device_revoked), duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -14821,12 +14582,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -14931,7 +14686,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition (direct_conversation_unavailable),
+          description: Possible registered errors include failed_precondition (direct_conversation_unavailable),
             failed_precondition.
           content:
             application/problem+json:
@@ -15032,12 +14787,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -15149,17 +14898,26 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (account_generation_equivocation),
             failed_precondition (backup_revision_stale), duplicate_conflict (call_already_answered), failed_precondition
-            (conflict), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
-            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
-            (discussion_track_disabled), duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid),
-            endpoint_revoked_or_fenced (endpoint_delegation_parent_revoked), cas_conflict (epoch_mismatch), failed_precondition,
-            failed_precondition (mls_join_grant_not_applicable), failed_precondition (mls_join_grant_required),
-            cas_conflict (policy_revision_rollback), failed_precondition (quarantine), failed_precondition (realm_frozen),
-            failed_precondition (recovery_policy_equivocation), failed_precondition (redaction_preserve_not_strict_subset),
-            failed_precondition (superseded_series_limit_exceeded), failed_precondition (track_disabled).
+            (commit_revision_mismatch), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced
+            (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid),
+            failed_precondition (discussion_track_disabled), duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid),
+            endpoint_revoked_or_fenced (endpoint_delegation_parent_revoked), failed_precondition (epoch_mismatch),
+            failed_precondition (epoch_update_required), failed_precondition, failed_precondition (member_identity_state_mismatch),
+            failed_precondition (mimi_policy_revision_mismatch), failed_precondition (mls_join_grant_not_applicable),
+            failed_precondition (mls_join_grant_required), failed_precondition (moderation_state_conflict), failed_precondition
+            (policy_revision_rollback), failed_precondition (quarantine), failed_precondition (rank_rebalance_stale_snapshot),
+            failed_precondition (realm_frozen), failed_precondition (recovery_policy_equivocation), failed_precondition
+            (redaction_preserve_not_strict_subset), failed_precondition (superseded_series_limit_exceeded), failed_precondition
+            (track_disabled).
           content:
             application/problem+json:
               schema:
@@ -15304,12 +15062,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -15494,7 +15246,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -15594,12 +15346,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -15754,12 +15500,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -15867,7 +15607,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -16092,7 +15832,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -16203,12 +15943,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -16304,12 +16038,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -16427,8 +16155,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (backup_revision_stale), failed_precondition
-            (conflict).
+          description: Possible registered errors include failed_precondition (backup_revision_stale).
           content:
             application/problem+json:
               schema:
@@ -16524,12 +16251,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -16640,12 +16361,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -16739,12 +16454,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -16843,7 +16552,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -16951,7 +16660,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict (keypackage_already_consumed).
+          description: Possible registered errors include duplicate_conflict (keypackage_already_consumed).
           content:
             application/problem+json:
               schema:
@@ -17051,7 +16760,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), duplicate_conflict (keypackage_already_consumed).
+          description: Possible registered errors include duplicate_conflict (keypackage_already_consumed).
           content:
             application/problem+json:
               schema:
@@ -17144,12 +16853,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -17231,12 +16934,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -17336,12 +17033,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -17629,7 +17320,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict).
+          description: Possible registered errors include failed_precondition (epoch_update_required).
           content:
             application/problem+json:
               schema:
@@ -17836,12 +17527,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -17944,8 +17629,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired).
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -18136,8 +17820,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (dependency_missing), duplicate_conflict, failed_precondition.
+          description: Possible registered errors include stream_resync_required (dependency_missing), duplicate_conflict,
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -18236,7 +17920,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -18340,12 +18024,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -18430,12 +18108,6 @@ paths:
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
             capability_denied (realm_state_snapshot_authority_unverified).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:
@@ -18851,8 +18523,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), stream_resync_required
-            (cursor_expired).
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -19305,8 +18976,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition (recovery_policy_mismatch),
-            failed_precondition (recovery_publication_authority_invalid).
+          description: Possible registered errors include failed_precondition (recovery_policy_mismatch), failed_precondition
+            (recovery_publication_authority_invalid).
           content:
             application/problem+json:
               schema:
@@ -19475,10 +19146,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition, failed_precondition
-            (recovery_policy_device_unauthorized), failed_precondition (recovery_policy_mismatch), failed_precondition
-            (recovery_policy_revoked), failed_precondition (recovery_proof_kind_not_allowed), failed_precondition
-            (recovery_session_not_pending).
+          description: Possible registered errors include failed_precondition, failed_precondition (recovery_policy_device_unauthorized),
+            failed_precondition (recovery_policy_mismatch), failed_precondition (recovery_policy_revoked), failed_precondition
+            (recovery_proof_kind_not_allowed), failed_precondition (recovery_session_not_pending).
           content:
             application/problem+json:
               schema:
@@ -19575,7 +19245,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition (device_reanchor_authority_mismatch),
+          description: Possible registered errors include failed_precondition (device_reanchor_authority_mismatch),
             duplicate_conflict, failed_precondition.
           content:
             application/problem+json:
@@ -19837,7 +19507,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
+          description: Possible registered errors include failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -20031,12 +19701,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '415':
           description: Possible registered errors include invalid_request (unsupported_content_encoding).
           content:
@@ -20192,12 +19856,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large (limit_exceeded), payload_too_large.
           content:
@@ -20291,12 +19949,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (conflict).
           content:
             application/problem+json:
               schema:

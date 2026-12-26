@@ -247,6 +247,77 @@ def check_direct_conversation_local_blocker_clean_break(lint: Lint) -> None:
         lint.fail(vectors_path, "send blocker vector must not restore retired history_key_unavailable")
 
 
+def description_reference_errors(mapping: dict, operations: dict, documents: dict, events: set[str],
+                                 codes: set[str]) -> list[str]:
+    """Resolve marked symbols from each binding, following only reachable schema edges."""
+    from tools.pipeline.operation_http_contract import resolve_schema_reference
+
+    errors = []
+    for row in mapping["operations"]:
+        name = row["operation"]
+        text = row.get("description", "")
+        tokens = set(re.findall(r"`([^`]+)`", text))
+        if name.startswith("ak.self.contact.") and ".command." in name:
+            # Contact descriptions also use plain identifiers for wire fields.
+            tokens.update(re.findall(r"(?<![.\w])[a-z]+(?:_[a-z]+)+(?![.\w])", text))
+            if "`signed_event`" not in text or "Idempotency-Key" not in text:
+                errors.append(f"{name} must describe its signed request and idempotency header")
+        if not tokens:
+            continue
+        operation = operations.get(name, {})
+        names = set()
+        definitions = set()
+        visited = set()
+
+        def visit(node, file):
+            if not isinstance(node, dict) or (file, id(node)) in visited:
+                return
+            visited.add((file, id(node)))
+            if ref := node.get("$ref"):
+                follow(ref, file)
+            for key, child in node.get("properties", {}).items():
+                names.add(key)
+                visit(child, file)
+            for keyword in ("anyOf", "oneOf", "allOf", "prefixItems"):
+                for child in node.get(keyword, []):
+                    visit(child, file)
+            for keyword in ("items", "additionalProperties", "then", "else"):
+                visit(node.get(keyword), file)
+
+        def follow(ref, file=""):
+            node, file = resolve_schema_reference(documents, ref, file)
+            if node is None:
+                return
+            if "#/$defs/" in ref:
+                definition = ref.split("#/$defs/")[1].split("/")[0]
+                definitions.update({definition, "$defs/" + definition, "#/$defs/" + definition,
+                                    file + "#/$defs/" + definition})
+            visit(node, file)
+
+        for key in ("request_schema_ref", "response_schema_ref"):
+            if ref := operation.get(key):
+                follow(ref)
+        follow("http-problem-details.schema.json")
+        for response in operation.get("http_binding", {}).get("responses", {}).values():
+            schema = response.get("content", {}).get("application/problem+json", {}).get("schema", {})
+            for _, ref, key in walk_json(schema):
+                if key == "openapi_reference" and isinstance(ref, str) and ".schema.json" in ref:
+                    follow(ref)
+        for token in tokens:
+            category, sep, symbol = token.partition(":")
+            if not sep:
+                symbol = category
+                if symbol.startswith("ak."):
+                    category = "event"
+                elif symbol in codes:
+                    category = "code"
+                else:
+                    category = "schema" if symbol in definitions else "field"
+            if symbol not in {"event": events, "code": codes, "field": names, "schema": definitions}.get(category, set()):
+                errors.append(f"{name} has unresolved description reference {token!r}")
+    return errors
+
+
 def check_operations_error_mapping_closure(lint: Lint) -> None:
     """Registered active HTTP Problems and their producers must agree."""
     registry_path = ARTIFACTS / "registry" / "error-code-registry.json"
@@ -259,73 +330,39 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     # Route failures happen before an operation_id exists. Keep their producer
     # path machine-readable and tied to active typed error codes and OpenAPI.
     route_rows = mapping.get("pre_dispatch_route_errors")
-    expected_route_codes = {
-        "unrecognized_endpoint": 404,
-        "method_not_allowed": 405,
-    }
-    if not isinstance(route_rows, list) or len(route_rows) != 2:
-        lint.fail(mapping_path, "pre_dispatch_route_errors must contain exactly the 404/405 router producers")
-    else:
-        actual_route_codes: dict[str, int] = {}
-        for row in route_rows:
-            if not isinstance(row, dict):
-                lint.fail(mapping_path, "pre_dispatch_route_errors entry must be an object")
-                continue
-            code = row.get("code")
-            if code in actual_route_codes:
-                lint.fail(mapping_path, f"duplicate pre-dispatch route producer: {code!r}")
-            if isinstance(code, str):
-                actual_route_codes[code] = row.get("http_status")
-            if row.get("producer_stage") != "router_before_operation_dispatch" or row.get("side_effects") != "none" or row.get("problem_content_type") != "application/problem+json":
-                lint.fail(mapping_path, f"invalid pre-dispatch route producer contract: {code!r}")
-        if actual_route_codes != expected_route_codes:
-            lint.fail(mapping_path, "pre_dispatch_route_errors code/status pair must be unrecognized_endpoint/404 and method_not_allowed/405")
-
-    active_codes = {
-        row.get("code"): row.get("http_status")
-        for row in registry.get("codes", [])
-        if isinstance(row, dict) and isinstance(row.get("code"), str) and row.get("status") == "active"
-    }
-    active_codes.update({r["code"]: r["response_status"] for r in registry["reason_codes"] if "response_status" in r})
-    for code, status in expected_route_codes.items():
-        if active_codes.get(code) != status:
-            lint.fail(registry_path, f"route producer {code!r} requires active HTTP {status} registry code")
-
     body_rows = mapping.get("pre_dispatch_body_errors")
-    if not isinstance(body_rows, list) or len(body_rows) != 2 or not all(isinstance(r, dict) for r in body_rows):
-        lint.fail(
-            mapping_path,
-            "pre_dispatch_body_errors must contain exactly the Content-Encoding (415) and unknown_field (422) rejections",
-        )
-    else:
-        by_key = {(r.get("code"), r.get("reason_code")): r for r in body_rows}
-        ce_row = by_key.get(("unsupported_content_encoding", None))
-        uf_row = by_key.get(("schema_violation", "unknown_field"))
-        if (
-            ce_row is None
-            or ce_row.get("http_status") != 415
-            or ce_row.get("producer_stage") != "body_validation_before_operation_dispatch"
-            or ce_row.get("problem_content_type") != "application/problem+json"
-            or ce_row.get("side_effects") != "none"
-        ):
-            lint.fail(mapping_path, "invalid pre-dispatch Content-Encoding rejection contract")
-        if (
-            uf_row is None
-            or uf_row.get("http_status") != 422
-            or uf_row.get("producer_stage") != "body_validation_before_operation_dispatch"
-            or uf_row.get("problem_content_type") != "application/problem+json"
-            or uf_row.get("side_effects") != "none"
-        ):
-            lint.fail(mapping_path, "invalid pre-dispatch unknown_field rejection contract")
-    if active_codes.get("unsupported_content_encoding") != 415:
-        lint.fail(registry_path, "Content-Encoding rejection requires active HTTP 415 unsupported_content_encoding")
+    active_codes = {row["code"]: row["http_status"] for row in registry["codes"] if row["status"] == "active"}
+    reasons = {row["code"]: row for row in registry["reason_codes"] if row["status"] == "active"}
+    for rows, stage, expected in (
+        (route_rows, "router_before_operation_dispatch",
+         {"unrecognized_endpoint": ("not_found", 404), "method_not_allowed": ("invalid_request", 405)}),
+        (body_rows, "body_validation_before_operation_dispatch",
+         {"unsupported_content_encoding": ("invalid_request", 415), "unknown_field": ("schema_violation", 422)}),
+    ):
+        if not isinstance(rows, list) or len(rows) != len(expected) or not all(isinstance(r, dict) for r in rows):
+            lint.fail(mapping_path, f"invalid producer set for {stage}")
+            continue
+        actual = {row.get("reason_code"): (row.get("code"), row.get("http_status")) for row in rows}
+        if actual != expected:
+            lint.fail(mapping_path, f"incorrect pre-dispatch Problem projection for {stage}")
+        for row in rows:
+            code, reason = row.get("code"), row.get("reason_code")
+            detail = reasons.get(reason, {})
+            if (code not in active_codes or not detail or detail.get("problem_code", code) != code
+                    or detail.get("response_status", active_codes.get(code)) != row.get("http_status")
+                    or row.get("producer_stage") != stage or row.get("side_effects") != "none"
+                    or row.get("problem_content_type") != "application/problem+json"):
+                lint.fail(mapping_path, f"invalid pre-dispatch producer for {reason!r}")
+    active_codes.update({k: v["response_status"] for k, v in reasons.items() if "response_status" in v})
 
     openapi_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
     openapi = load_yaml(lint, openapi_path)
     responses = (openapi or {}).get("components", {}).get("responses", {}) if isinstance(openapi, dict) else {}
     for response_name, code in (("UnrecognizedEndpoint", "unrecognized_endpoint"), ("MethodNotAllowed", "method_not_allowed")):
         response = responses.get(response_name, {})
-        if response.get("x-arkret-route-error-code") != code or "application/problem+json" not in response.get("content", {}):
+        if (response.get("x-arkret-route-error-code") != code
+                or reasons.get(code, {}).get("problem_code") not in response.get("description", "").split()
+                or "application/problem+json" not in response.get("content", {})):
             lint.fail(openapi_path, f"{response_name} must expose canonical route Problem code {code!r}")
 
     known_codes = {
@@ -334,6 +371,16 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
         for row in registry.get(section, [])
         if isinstance(row, dict) and isinstance(row.get("code"), str)
     }
+    from tools.pipeline.operation_http_contract import schema_documents
+
+    catalog = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json") or {}
+    events = load_json(lint, ARTIFACTS / "registry" / "event-kind-registry.json") or {}
+    for error in description_reference_errors(
+        mapping, {op["operation"]: op for op in catalog.get("operations", [])},
+        schema_documents(ARTIFACTS / "schemas"),
+        {row["event_kind"] for row in events.get("event_kinds", [])}, known_codes,
+    ):
+        lint.fail(mapping_path, error)
     unresolved: set[str] = set()
     mapped: set[str] = set()
     pre_dispatch_codes: set[str] = set()

@@ -6294,7 +6294,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         lint.fail(fixture_path, "Encrypted Envelope vector must carry cases")
         return
     reasons = {
-        case.get("expected", {}).get("reason")
+        case["expected"].get("reason_code", case["expected"].get("reason"))
         for case in cases
         if isinstance(case, dict) and isinstance(case.get("expected"), dict)
     }

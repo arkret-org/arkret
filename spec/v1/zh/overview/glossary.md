@@ -279,8 +279,6 @@ see_also:
 | `HKDF` | HMAC-based Key Derivation Function | RFC 5869 | [`../crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md) |
 | `PBKDF2` | Password-Based Key Derivation Function 2 | RFC 8018 | [`../identity/key-backup.md`](../identity/key-backup.md) |
 | `I2OSP` | Integer-to-Octet-String Primitive | RFC 8017 | [`../crypto-media/media-and-blob.md`](../crypto-media/media-and-blob.md) |
-| `OPRF` | Oblivious Pseudorandom Function | RFC 9497 | [`../discovery/discovery-directory.md`](../discovery/discovery-directory.md) |
-| `VOPRF` | Verifiable Oblivious Pseudorandom Function | RFC 9497 | [`../discovery/discovery-directory.md`](../discovery/discovery-directory.md) |
 | `PSI` | Private Set Intersection | — | [`../identity/consent-model.md`](../identity/consent-model.md) |
 | `PIR` | Private Information Retrieval | — | [`../sync/privacy-preserving-search.md`](../sync/privacy-preserving-search.md) |
 | `ORAM` | Oblivious RAM | — | [`../sync/privacy-preserving-search.md`](../sync/privacy-preserving-search.md) |

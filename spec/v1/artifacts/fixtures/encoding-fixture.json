@@ -617,13 +617,12 @@
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
           ],
-          "given": "an envelope whose encryption_context names an epoch and group_state_event_id that disagree with the verified accepted MLS group result for the evaluation cut (current accepted group result on new write admission, or original historical accepted group result on historical decoding)",
+          "given": "A first admission with authorized sender and covered exclusion revision names a different epoch or group state.",
           "action": "cross-check encryption_context against the verified accepted group result for that cut",
           "expected": {
             "outcome": "reject",
-            "reason": "epoch_mismatch",
             "http_status": 409,
-            "compared_against": "the verified accepted MLS group result for the evaluation cut (current on new write admission, original historical on replay/read)",
+            "compared_against": "verified ready current MLS group",
             "substitutes_refused": [
               "the current wall-clock time",
               "the current UI state",
@@ -632,7 +631,40 @@
             ],
             "partial_write": false,
             "plaintext_downgrade": false,
-            "retry_under_different_secrets": false
+            "retry_under_different_secrets": false,
+            "error_code": "failed_precondition",
+            "reason_code": "epoch_mismatch",
+            "recovery_class": "resync_state_and_rebase"
+          },
+          "assertions": [
+            "no current state, outbox row or partial decrypt is written",
+            "the message is not downgraded to plaintext and is not admitted under any other content scheme",
+            "verification is not retried under a different epoch secret, a different sender ratchet generation or a re-encryption of the same message",
+            "the context is checked against the exact public group revision the receiver verified itself; current time, current UI state and another stream head MUST NOT substitute for that revision",
+            "the same ciphertext MUST fail under a different scope, Event kind, sender or group state, so a context that merely parses is not a context that binds"
+          ]
+        },
+        {
+          "case_id": "historical_envelope_disagrees_with_accepted_group_result",
+          "name": "historical_envelope_disagrees_with_accepted_group_result",
+          "covers_decision_points": [
+            "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
+          ],
+          "given": "Historical decoding finds a mismatch against the original verified MLS group result.",
+          "action": "cross-check encryption_context against the verified accepted group result for that cut",
+          "expected": {
+            "outcome": "reject",
+            "compared_against": "original historical accepted MLS cut",
+            "substitutes_refused": [
+              "the current wall-clock time",
+              "the current UI state",
+              "today's live group or endpoint state when decoding historical events",
+              "another stream head"
+            ],
+            "partial_write": false,
+            "plaintext_downgrade": false,
+            "retry_under_different_secrets": false,
+            "local_only": true
           },
           "assertions": [
             "no current state, outbox row or partial decrypt is written",

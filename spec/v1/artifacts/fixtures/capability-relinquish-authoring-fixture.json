@@ -107,7 +107,7 @@
       "case_id": "stale_revision_conflicts_without_write",
       "name": "stale_revision_conflicts_without_write",
       "assertions": [
-        "a stale exact revision returns cas_conflict with zero projection writes",
+        "a stale Commit guard returns failed_precondition with commit_revision_mismatch and zero projection writes",
         "refresh never silently re-signs against a replacement revision"
       ],
       "authoring": {
@@ -116,10 +116,13 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "cas_conflict",
+        "error_code": "failed_precondition",
         "projection_writes": 0,
         "requires_refresh_and_user_reconfirmation": true,
-        "automatic_resign": false
+        "automatic_resign": false,
+        "http_status": 409,
+        "reason_code": "commit_revision_mismatch",
+        "recovery_class": "resync_state_and_rebase"
       }
     },
     {
@@ -136,8 +139,14 @@
       "same_expected_revision": true,
       "expected": {
         "successful_operations": 1,
-        "cas_conflicts": 1,
-        "projection_writes": 1
+        "projection_writes": 1,
+        "revision_mismatches": 1,
+        "loser_problem": {
+          "http_status": 409,
+          "error_code": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
+        }
       }
     },
     {

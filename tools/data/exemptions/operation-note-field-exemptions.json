@@ -74,10 +74,9 @@
     "ak.self.actor_private_events.command.submit.v1": {
       "fields": [
         "expected_commit_id",
-        "expected_server_revision",
-        "push_route"
+        "expected_server_revision"
       ],
-      "rationale": "Operation notes contrast inner actor-private payload expected_server_revision against forbidden expected_commit_id aliases and push_route CAS conflict rules."
+      "rationale": "Operation notes contrast inner actor-private payload expected_server_revision against forbidden expected_commit_id aliases."
     },
     "ak.self.applet.command.revoke.v1": {
       "fields": [

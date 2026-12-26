@@ -464,6 +464,7 @@
               "producer_stage",
               "http_status",
               "code",
+              "reason_code",
               "problem_content_type",
               "side_effects"
             ],
@@ -495,6 +496,10 @@
               "allow_header": {
                 "type": "string",
                 "minLength": 1
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -509,6 +514,7 @@
               "producer_stage",
               "http_status",
               "code",
+              "reason_code",
               "problem_content_type",
               "side_effects"
             ],
@@ -751,6 +757,12 @@
                   "request.kind": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "response.current_selection.present": {
+                    "type": "boolean"
+                  },
+                  "response.workflow_revision.present": {
+                    "type": "boolean"
                   }
                 }
               },

@@ -1004,16 +1004,12 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
     def test_current_schemas_use_canonical_sources(self) -> None:
         self.assertEqual(self._lint(), [])
 
-    def test_draft_event_id_mirror_fails(self) -> None:
+    def test_signed_event_must_use_envelope(self) -> None:
         def mutate(schema) -> None:
-            schema["$defs"]["prepared_event_draft"] = {
-                "type": "object",
-                "required": ["unsigned_event_base64url", "event_digest"],
-                "properties": {"unsigned_event_base64url": {"type": "string"}, "event_digest": {"type": "string"}},
-            }
+            schema["$defs"]["signed_event"] = {"type": "object"}
 
         errors = self._lint("principal-operations.schema.json", mutate)
-        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
+        self.assertTrue(any("signed_event must reference" in error for error in errors), errors)
 
     def test_new_sidecar_id_mirror_fails(self) -> None:
         def mutate(schema) -> None:
@@ -1031,18 +1027,13 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
         errors = self._lint("device-pairing.schema.json", mutate)
         self.assertTrue(any("device pair commit duplicates" in error for error in errors), errors)
 
-    def test_contact_draft_kind_specialization_fails(self) -> None:
+    def test_contact_response_cannot_add_an_outcome(self) -> None:
         def mutate(schema) -> None:
-            branch = schema["$defs"]["contact_request_response_body"]["oneOf"][0]
-            branch["properties"]["event_draft"] = {
-                "allOf": [
-                    {"$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"},
-                    {"properties": {"kind": {"const": "contact.request"}}},
-                ]
-            }
+            branches = schema["$defs"]["contact_request_response_body"]["oneOf"]
+            branches.append({"properties": {"status": {"const": "other"}}})
 
         errors = self._lint("contact-operations.schema.json", mutate)
-        self.assertTrue(any("retired prepared_event_draft" in error for error in errors), errors)
+        self.assertTrue(any("accepted projection and failed outcome" in error for error in errors), errors)
 
     def test_cleanup_status_mirror_fails(self) -> None:
         def mutate(schema) -> None:

@@ -248,7 +248,7 @@ Client-local secret storage 的存储格式仍可使用本节的 `ak.secret_stor
 | 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
 | 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
 | `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
-| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 409 conflict，不改变状态 |
+| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 `409 failed_precondition` 与 `recovery_session_not_pending`，不改变状态 |
 | 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
 
 全设备丢失时，账号重新登录不能替代 PCR recovery proof。基础路径由丢失前已进入 accepted StreamCommit 的

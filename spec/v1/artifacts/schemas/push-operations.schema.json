@@ -717,55 +717,64 @@
       "x-arkret-name-role": "response_body"
     },
     "push_device_registration_conflict_response_body": {
-      "allOf": [
+      "type": "object",
+      "required": [
+        "type",
+        "title",
+        "status",
+        "detail",
+        "recovery_class",
+        "current_revision"
+      ],
+      "properties": {
+        "type": {
+          "const": "https://arkret.org/problems/cas_conflict"
+        },
+        "title": {
+          "$ref": "./http-problem-details.schema.json#/properties/title"
+        },
+        "status": {
+          "const": 409
+        },
+        "detail": {
+          "$ref": "./http-problem-details.schema.json#/properties/detail"
+        },
+        "instance": {
+          "$ref": "./http-problem-details.schema.json#/properties/instance"
+        },
+        "retry_after_ms": {
+          "$ref": "./http-problem-details.schema.json#/properties/retry_after_ms"
+        },
+        "recovery_class": {
+          "const": "resync_state_and_rebase"
+        },
+        "current_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "description": "Authoritative current push route revision for the exact authenticated target or installation when HTTP 409 cas_conflict is returned."
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-external-literal-object": {
+        "specification": "RFC 9457 Problem Details for HTTP APIs",
+        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+        "external_properties": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
+      },
+      "x-arkret-name-role": "response_body"
+    },
+    "push_device_registration_error_response_body": {
+      "oneOf": [
         {
-          "$ref": "./http-problem-details.schema.json"
+          "$ref": "#/$defs/push_device_registration_conflict_response_body"
         },
         {
-          "type": "object",
-          "required": [
-            "current_revision"
-          ],
-          "properties": {
-            "current_revision": {
-              "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
-              "description": "Authoritative current push route revision for the exact authenticated target or installation when HTTP 409 cas_conflict is returned."
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "current_entry"
-                ]
-              },
-              {
-                "required": [
-                  "account_data_key"
-                ]
-              },
-              {
-                "required": [
-                  "current_selection"
-                ]
-              },
-              {
-                "required": [
-                  "current_workflow_state"
-                ]
-              },
-              {
-                "required": [
-                  "workflow_revision"
-                ]
-              },
-              {
-                "required": [
-                  "decision"
-                ]
-              }
-            ]
-          }
+          "$ref": "./http-problem-details.schema.json#/$defs/non_cas_conflict_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"

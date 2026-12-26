@@ -17,7 +17,7 @@ updated: 2026-11-09
 | 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
 | 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
 | `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
-| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 409 conflict，不改变状态 |
+| `verified`、`completed` 或 `rejected` 的新摘要 | 返回 `409 failed_precondition` 与 `recovery_session_not_pending`，不改变状态 |
 | 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
 
 创建重试先认证未过期、未撤销的 RecoverySession grant 与 DPoP，再查 `(account_id, session_grant_ref, session_grant_cnf_jkt, request_id)`。完整请求规范摘要相同则原样重放首次 201 的会话、状态、挑战和摘要，不按后续状态重建，不重新消费 nonce。同键异文或其他请求复用 `(account_id, verification_method, client_nonce)` 均返回 409。内联证明按[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)仅在零冷却下接纳，原子冻结政策、发布上下文、1:1 备份清单与独立挑战，登记 nonce 并保存 verified 会话及原始证明摘要。该会话拒绝任何异步提交（409），后续备份解锁与 RecoveryTransaction 继续核验原始内联证据和当前围栏。

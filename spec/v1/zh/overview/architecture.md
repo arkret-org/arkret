@@ -557,7 +557,7 @@ Realm 构成了协作图的硬性隔离边界：
 | --- | --- |
 | 首次接入、认证地址替换、跨账号凭据误投 | [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative)：显式起点、持久身份/认证绑定、变化后重新接入。 |
 | QR/SAS/设备配对 relay 与 Agent candidate 替换 | [`device-trust-and-recovery.md` §2](../crypto-media/device-trust-and-recovery.md#2-设备信任-checkpoint-与-secret-sharing)、[`agent-key-lifecycle.md` §1.1](../identity/agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)：核对用户意图、带外显示与 exact key；同一 Station 的多个自报 proof 不构成独立确认。 |
-| 邀请、alias 钓鱼与恶意 Directory 候选 | [object-addressing §3.3 / §5.1](../discovery/object-addressing.md)、[discovery-directory §9](../discovery/discovery-directory.md)：canonical 身份/目标展示、候选不等于授权，不把 landing origin 当目标 Realm 身份。 |
+| 邀请、alias 钓鱼与恶意 Directory 候选 | [object-addressing §3.3 / §5.1](../discovery/object-addressing.md)、[discovery-directory §3.1](../discovery/discovery-directory.md#31-locator)：canonical 身份/目标展示、候选不等于授权，不把 landing origin 当目标 Realm 身份。 |
 | 恶意 Applet widget 与 delegated executor 冒充 | [applet-integration §11 / §17](../extensions/applet-integration.md)：显式委托、双身份展示、widget 沙箱和能力隔离。 |
 | 恶意同组成员、富文本/附件/stream preview | [signal §7](../sync/signal.md)、[encryption-and-audit](../crypto-media/encryption-and-audit.md)、[media-and-blob](../crypto-media/media-and-blob.md)：producer/MLS/AEAD、replay 与对象绑定、不可信内容消毒；preview 不等于最终提交。 |
 | 同 principal 设备或 runtime 宿主失陷 | 本节 §6.0 与 [`device-lifecycle.md` §5–§6](../crypto-media/device-lifecycle.md#5-device-authorization-chain)、[`device-trust-and-recovery.md` §2](../crypto-media/device-trust-and-recovery.md#2-设备信任-checkpoint-与-secret-sharing)：已授权端点仍可作恶，撤销不能追回既有明文/旧密钥。 |

@@ -4546,7 +4546,7 @@
         },
         "subject_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Authoritative mention target as the complete AccountId, principal and Station component both. For Agent selectors this is the agent account, not the controller account. Equality is byte-for-byte over both components: the same principal hosted by another Station is a different subject and MUST NOT match (zh/identity/identity-handles.md §3.8, zh/discovery/discovery-directory.md §9)."
+          "description": "Authoritative mention target as the complete AccountId, principal and Station component both. For Agent selectors this is the agent account, not the controller account. Equality is byte-for-byte over both components: the same principal hosted by another Station is a different subject and MUST NOT match (zh/identity/identity-handles.md §3.8)."
         },
         "subject_actor_id": {
           "oneOf": [

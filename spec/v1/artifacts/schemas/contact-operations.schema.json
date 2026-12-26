@@ -470,7 +470,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Source-confirmed exact holder operation projection. issuer is the complete holder ContactPeer, not the signing Station. revision is monotonic for holder/peer/trust-domain across all Contact operations and rounds. contact_round_id exists only for post-establishment operations. Original accepted_at and producer descriptor remain immutable.",
+      "description": "Source-confirmed exact holder operation projection. issuer is the complete holder ContactPeer, not the signing Station. revision is monotonic for holder/peer/trust-domain across all Contact operations and rounds. contact_round_digest exists only for post-establishment operations. Original accepted_at and producer descriptor remain immutable.",
       "allOf": [
         {
           "if": {
@@ -711,7 +711,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Server-provided exact next operation cursor: same contact_round_id, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester heads are their original requests, without synthetic accepted Events."
+      "description": "Server-provided exact next operation cursor: same contact_round_digest, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester heads are their original requests, without synthetic accepted Events."
     },
     "contact_operation_failed_response_body": {
       "type": "object",
@@ -726,11 +726,8 @@
         "reason_code": {
           "type": "string",
           "enum": [
-            "contact_idempotency_conflict",
             "contact_round_conflict",
-            "contact_lineage_conflict",
-            "contact_terminal",
-            "contact_scope_stale"
+            "contact_terminal"
           ]
         }
       },
@@ -2543,7 +2540,7 @@
         }
       ],
       "additionalProperties": false,
-      "description": "Frozen original request confirmation, signed before the future round exists. initial_contact_round_id is present exactly after a first established identity; revision is the holder lifetime Contact operation revision. Recontact does not reset it."
+      "description": "Frozen original request confirmation, signed before the future round exists. initial_contact_round_digest is present exactly after a first established identity; revision is the holder lifetime Contact operation revision. Recontact does not reset it."
     },
     "strand_id": {
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"

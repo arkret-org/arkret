@@ -2354,8 +2354,7 @@ def _operation_reachable_error_codes(
         for param in (binding.get("parameters") or [])
     ):
         raw_codes.update(projection.get("query_parameters", ["query_invalid"]))
-    http = str(row.get("http", ""))
-    if not http.startswith(("GET ", "HEAD ")):
+    if is_write_operation(row["operation"]):
         raw_codes.update(projection.get("mutating_bindings", []))
     issuance_ops = set(projection.get("issuance_operations", []))
     issuance = row.get("operation") in issuance_ops
@@ -5831,7 +5830,11 @@ from typing import Any
 
 from .core import ARTIFACTS
 
-ALLOWED_DISCRIMINATORS = frozenset({"request.kind", "response.current_entry.present"})
+PRESENCE_FIELDS = ("current_entry", "current_selection", "workflow_revision")
+ALLOWED_DISCRIMINATORS = frozenset({"request.kind", *(f"response.{field}.present" for field in PRESENCE_FIELDS)})
+SETTLEMENT_OPERATIONS = {
+    f"ak.{surface}.agent.action_request.command.settle.v1" for surface in ("self", "peer")
+}
 
 
 def _resolve_schema_node(artifacts_root: Path, ref: str, cache: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -5998,7 +6001,7 @@ def compile_outcomes(
         ):
             raise ValueError(f"unregistered error or authored HTTP status: {op_id} -> {code}")
         if reason is not None:
-            if not isinstance(reason, str) or reason not in reason_set:
+            if not isinstance(reason, str) or reason not in reason_set or reason not in allowed[op_id]:
                 raise ValueError(f"unregistered reason_code {reason!r} on {op_id}")
         base = code_rows[code]
         if detail.get("problem_code", code) != code:
@@ -6017,11 +6020,17 @@ def compile_outcomes(
             raise ValueError("unknown or invisible discriminator")
         if "request.kind" in selector and "kind" not in request:
             raise ValueError("missing request kind")
-        if "response.current_entry.present" in selector:
-            if selector["response.current_entry.present"] != ("current_entry" in required):
-                raise ValueError("current_entry presence contradicts recovery inputs")
-        if code == "cas_conflict" and "current_revision" not in required:
-            raise ValueError("missing current revision")
+        for field in PRESENCE_FIELDS:
+            key = f"response.{field}.present"
+            if key in selector and selector[key] != (field in required):
+                raise ValueError(f"{field} presence contradicts recovery inputs")
+        if code == "cas_conflict":
+            if op_id in SETTLEMENT_OPERATIONS:
+                if (required or selector or reason or row["max_automatic_resubmissions"]
+                        or response_schema_ref != "schemas/http-problem-details.schema.json"):
+                    raise ValueError("settlement race requires a bare Problem and no resubmission")
+            elif "current_revision" not in required:
+                raise ValueError("missing current revision")
         if op_id.endswith(".command.unregister.v1") and "push_registration_handle" not in request:
             raise ValueError("revocation lost original registration_id")
 
@@ -6111,21 +6120,23 @@ def compile_outcomes(
         "ak.self.account_data.entry.command.dismiss.v1",
         "ak.self.actor_private_events.command.submit.v1",
     }
+    cas_operations.update(SETTLEMENT_OPERATIONS)
     declared = {op for op, codes in allowed.items() if "cas_conflict" in codes}
     if declared != cas_operations:
         raise ValueError("private CAS operation scope mismatch")
     expected = {
-        (op, "service_signature" if op.startswith("ak.peer.") else "session_grant", kind, present)
+        (op, "http_signature" if op.startswith("ak.peer.") else "session_grant", kind, present)
         for op in cas_operations
         for kind, present in (
             [("ak.account_data.set", True), ("ak.account_data.set", False),
-             ("ak.agent.participation.set", None)]
+             ("ak.agent.participation.set", True), ("ak.agent.participation.set", False)]
             if ".actor_private_events." in op else [(None, None)]
         )
     }
     actual = {
         (row["operation"], row["auth_branch"], row["visible_discriminator_fields"].get("request.kind"),
-         row["visible_discriminator_fields"].get("response.current_entry.present"))
+         row["visible_discriminator_fields"].get("response.current_entry.present",
+             row["visible_discriminator_fields"].get("response.current_selection.present")))
         for row in projected if row["error_code"] == "cas_conflict"
     }
     if actual != expected:
@@ -6149,9 +6160,20 @@ def select_recovery(
         return None
     if "reason_code" in response and response["reason_code"] != reason:
         return None
+    if operation in SETTLEMENT_OPERATIONS and code == "cas_conflict":
+        if response.keys() - {"type", "title", "status", "detail", "instance", "recovery_class"}:
+            return None
+    if request.get("kind") == "ak.agent.participation.set" and code == "cas_conflict":
+        if ("current_selection" in response) != (response.get("current_revision") != "0"):
+            return None
+    if request.get("kind") == "ak.agent.action_reject":
+        fields = {"request_id", "workflow_revision", "current_workflow_state"}
+        if fields.intersection(response) and (not fields.issubset(response)
+                or response["current_workflow_state"] not in {"approved", "rejected", "closed_expired"}):
+            return None
     facts = {
         "request.kind": request.get("kind"),
-        "response.current_entry.present": "current_entry" in response,
+        **{f"response.{field}.present": field in response for field in PRESENCE_FIELDS},
     }
     for row in rows:
         if (operation, mode, status, code, reason) != (

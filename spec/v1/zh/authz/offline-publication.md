@@ -24,13 +24,7 @@ Station 按提交位置的 current authorization、typed revision 和 MLS gate �
 
 ## 2. 授权语义
 
-v1 不提供可在未来抵消撤销的离线 authorization lease。在 Event 提交前发生的成员移除、device/runtime
-撤销、capability 撤销、policy 变更或 MLS key-access revision 推进，都对接纳判断立即有效。
-v1 也没有 Agent runtime 可自行调用的通用 authorization-lease issuance 服务动作或
-`ak.self.authorization.leases.command.issue.v1` 操作；`ak.self.events.command.submit.v1` 是
-Event 提交入口，不能视为 lease-issue 的别名。旧 ordered-batch／genesis-anchor 通用发行向量
-不属于 active v1 conformance。此边界不取消安全轮换中备份擦除的高风险授权要求；其独立
-批准与执行窗口由[安全事务](../identity/security-transactions.md)规定，不得借用通用 Agent 发行权限。
+离线构造与排队不预留未来接纳权。经 `ak.self.events.command.submit.v1` 提交时，当前治理站必须在接纳位置重新核验成员、设备／Runtime、能力、策略与 MLS 准入条件。排队期间发生的失权和密钥访问修订推进对首次接纳立即有效。安全轮换中的备份擦除另须遵守[安全事务](../identity/security-transactions.md)规定的高风险批准与执行窗口。
 
 需要并发保护的领域写入在 typed payload 中携带 `expected_commit_id`。排队期间 revision 变化时，治理
 Station 返回 `failed_precondition`，客户端必须获取新 current、要求用户确认语义变化，并生成新 Event。

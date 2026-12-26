@@ -478,7 +478,7 @@ MUST `revision_unavailable`，不能从交接 snapshot 缺项或新数据库空�
 signature／audience／请求字节错误保持既有通用认证及预算错误。authority、head、Watch 来源、远端响应验证或 handoff
 未决使用 `revision_unavailable`，远端不可达也不得转为成功缺项、默认 level 或 never-written。已确认本地 session／device
 撤回保持原认证／交付拒绝，不伪装成 remote 成功。peer 操作属于已登记的
-`ak.operation_bundle.station.http_peer_watch_current.v1`；Station／federation profile 的提供与消费义务由机器矩阵声明，
+`ak.operation_bundle.station.core_base.v1`；Station／federation profile 的提供与消费义务由机器矩阵声明，
 发现不支持时失败关闭，不调用外站 self 面。同站路径执行相同 cut、presence、隐私与最终交付语义。
 
 ### 8.4 写入授权

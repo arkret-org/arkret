@@ -512,13 +512,16 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "active_decisions": {
             "ak:event:AU5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5O": "require_review",
             "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N": "quarantine"
           },
-          "effective": "quarantine"
+          "effective": "quarantine",
+          "http_status": 409,
+          "reason_code": "moderation_state_conflict",
+          "recovery_class": "fail_terminal_no_retry"
         }
       }
     ],
@@ -923,7 +926,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
@@ -932,7 +935,10 @@
             "stage_changed_at": "2026-04-26T01:00:00.000Z"
           },
           "audit_change_count": 2,
-          "audit_recorded": false
+          "audit_recorded": false,
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       },
       {
@@ -1129,7 +1135,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "revision_unavailable",
+          "error_code": "temporarily_unavailable",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
           "current": {
@@ -1138,7 +1144,10 @@
             "stage_changed_at": "2026-04-26T01:00:00.000Z"
           },
           "audit_change_count": 2,
-          "audit_recorded": false
+          "audit_recorded": false,
+          "http_status": 503,
+          "reason_code": "revision_unavailable",
+          "recovery_class": "retry_exact_backoff"
         }
       },
       {
@@ -1309,13 +1318,16 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "covering_commit_id": null,
           "current": {
             "status": "never_written",
             "value": null
-          }
+          },
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       },
       {
@@ -1593,7 +1605,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "current": {
@@ -1602,7 +1614,10 @@
               "level": "all",
               "level_public": true
             }
-          }
+          },
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       },
       {
@@ -1751,7 +1766,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "revision_unavailable",
+          "error_code": "temporarily_unavailable",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
           "current": {
@@ -1760,7 +1775,10 @@
               "level": "all",
               "level_public": true
             }
-          }
+          },
+          "http_status": 503,
+          "reason_code": "revision_unavailable",
+          "recovery_class": "retry_exact_backoff"
         }
       },
       {
@@ -2281,7 +2299,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "current": {
             "services": [
@@ -2300,7 +2318,10 @@
             ]
           },
           "search_forwarded": false,
-          "media_key_published": false
+          "media_key_published": false,
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       }
     ],
@@ -2739,7 +2760,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
@@ -2748,7 +2769,10 @@
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": true
-          }
+          },
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       },
       {
@@ -3234,7 +3258,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "cas_conflict",
+          "error_code": "failed_precondition",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
           "current": {
@@ -3243,7 +3267,10 @@
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": false,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
-          }
+          },
+          "http_status": 409,
+          "reason_code": "commit_revision_mismatch",
+          "recovery_class": "resync_state_and_rebase"
         }
       },
       {
@@ -3919,7 +3946,7 @@
         "expected": {
           "decision": "reject",
           "stage": "precondition",
-          "error_code": "revision_unavailable",
+          "error_code": "temporarily_unavailable",
           "commits": 0,
           "covering_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
           "current": {
@@ -3928,7 +3955,10 @@
           "derived_is_default": {
             "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": true,
             "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": false
-          }
+          },
+          "http_status": 503,
+          "reason_code": "revision_unavailable",
+          "recovery_class": "retry_exact_backoff"
         }
       },
       {
@@ -4240,14 +4270,17 @@
             "next_commit_id": "ak:stream_commit:AScnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn",
             "expected": {
               "decision": "reject",
-              "error_code": "cas_conflict",
+              "error_code": "failed_precondition",
               "commits": 0,
               "default_strand_id": null,
               "pointer_covering_commit_id": "ak:stream_commit:ASYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm",
               "projected_strands": {
                 "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR": "redacted",
                 "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS": "active"
-              }
+              },
+              "http_status": 409,
+              "reason_code": "commit_revision_mismatch",
+              "recovery_class": "resync_state_and_rebase"
             },
             "expected_commit_id": "ak:stream_commit:AQTZUQWhSCmw_2KxNPC2Qc-ZVOfu1a07t3-z34n69CW6"
           },
@@ -4335,13 +4368,16 @@
             "next_commit_id": "ak:stream_commit:ASkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkp",
             "expected": {
               "decision": "reject",
-              "error_code": "cas_conflict",
+              "error_code": "failed_precondition",
               "commits": 0,
               "strand_covering_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
               "stage": "in_progress",
               "stage_changed_at": "2026-04-26T01:00:00.000Z",
               "synthesis_commit_id": "ak:stream_commit:ASgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo",
-              "audit_change_count": 4
+              "audit_change_count": 4,
+              "http_status": 409,
+              "reason_code": "commit_revision_mismatch",
+              "recovery_class": "resync_state_and_rebase"
             }
           },
           {

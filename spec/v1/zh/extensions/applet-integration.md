@@ -585,7 +585,7 @@ Realm／portal alias 解析、外部协议元数据及 location 查询由治理�
 
 ### 7.4 Query Actor
 
-该操作只属于 `ak.operation_bundle.applet_service.applet.v1`，不属于 `ak.operation_bundle.station.applet.v1` 或 Coland Station 部署原型。治理 Station 是调用方，不能把所有已安装 Applet 的主体汇总为本站 Applet 目录提供此操作；响应由已接受的当前 manager Applet Service 提供。
+该操作只属于 `ak.operation_bundle.applet_service.applet_current.v1`，不属于 `ak.operation_bundle.station.applet.v1` 或 Coland Station 部署原型。治理 Station 是调用方，不能把所有已安装 Applet 的主体汇总为本站 Applet 目录提供此操作；响应由已接受的当前 manager Applet Service 提供。
 
 ```text
 POST /_arkret/edge/applets/actors/resolve

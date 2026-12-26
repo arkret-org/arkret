@@ -49,7 +49,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 
 8. **目录与枚举探测（Enumeration / Membership Probe）**
    利用返回时序、状态码差异推断隐私资源可见性、成员关系或组织结构。
-   Directory 只返回仍有效的闭合 public Realm metadata，隐藏、过期、未确认与不存在同形，locator 不授予权限；以 [`discovery/discovery-directory.md` §1–§4／§10](../discovery/discovery-directory.md) 为权威。current-v1 不提供 private-contact discovery／PSI，不存在 PSI 命中位或轮转防护义务。
+   Directory 只返回仍有效的闭合 public Realm metadata，隐藏、过期、未确认与不存在同形，locator 不授予权限；以 [`discovery/discovery-directory.md` §1–§4](../discovery/discovery-directory.md#1-公开只读范围normative) 为权威。current-v1 不提供 private-contact discovery／PSI，不存在 PSI 命中位或轮转防护义务。
    **Consent 首次接触探测**：通过响应差异推断 holder 是否存在、已同意或已收到请求。限速、事务边界与 opaque outcome 以 [`identity/consent-model.md` §6.1／§6.1.1／§6.2](../identity/consent-model.md) 为权威；不定义独立主动披露票据；许可判定按已登记请求和当前用途权威核验，不开放 Consent 列表。MIMI identifiers 在认证与 proof 校验后逐项返回 `matched=false`；`request_consent` 仍返回同形 opaque `consent_id`，它既不证明 holder 存在，也不授予权限。provider 不能据此冒充既有用户，身份绑定仍须目标侧 consent proof 或 holder 显式 claim，见 [`extensions/mimi-interop.md` §10](../extensions/mimi-interop.md)。
 
 9. **队列与存储耗尽（Queue / Storage Exhaustion）**
@@ -105,7 +105,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
     攻击者通过 DID Document serviceEndpoint、媒体 URL、Snapshot authority endpoint、Webhook、Applet/Agent endpoint 或联邦 peer discovery 引导服务访问 loopback、私网、link-local、metadata endpoint 或内部控制面。
 
 25. **Directory 部署私有索引维护滥用（Directory Local Index Maintenance Abuse）**
-    部署私有装载或下架被越权调用、维护输入被污染、未确认旧行被复用或有效期被擅自延长，会导致误导性公开索引或可用性损失。部署应约束本地维护授权、有效期与操作审计；公开响应边界以 [`discovery/discovery-directory.md` §2–§5／§10–§11](../discovery/discovery-directory.md) 为权威。此维护流程不是公开协议写入面：Directory 仅广告三项只读操作，任何未登记的跨服务写入请求必须按未知或 unsupported 操作拒绝且零索引变化，不得通过 SDK、ServiceDescribe 或私有 HTTP 别名暴露公开写入入口。Directory 不携带 source refs 或治理证据，不证明 current authority；消费方仍按目标领域合同验证授权。
+    部署私有装载或下架被越权调用、维护输入被污染、未确认旧行被复用或有效期被擅自延长，会导致误导性公开索引或可用性损失。部署应约束本地维护授权、有效期与操作审计；公开响应边界以 [`discovery/discovery-directory.md` §2–§4](../discovery/discovery-directory.md#2-可索引条件normative) 为权威。此维护流程不是公开协议写入面：Directory 仅广告三项只读操作，任何未登记的跨服务写入请求必须按未知或 unsupported 操作拒绝且零索引变化，不得通过 SDK、ServiceDescribe 或私有 HTTP 别名暴露公开写入入口。Directory 不携带 source refs 或治理证据，不证明 current authority；消费方仍按目标领域合同验证授权。
 
 26. **实时活动信号去匿名追踪（Real-time Activity-Signal Deanonymization）**
     攻击者（外部 world-readable 观察者、受托 Station sync surface 或共谋成员）订阅并关联实时活动信号——read receipt（`ak.receipt.read`）已读位置、typing（`ak.typing`）逐键活动、presence（`ak.presence` 的 `dnd` / `idle` / bucket 化 `last_active_at`）、push wakeup timing，以及 reaction routing tag 在同一 `routing_window` 内的频率分布与同作者等值聚类——以重建特定 actor 的活动时间序列、作息画像，甚至去匿名其阅读 / 输入 / 反应行为。这些信号单独看是产品功能，关联后成为去匿名 timing / equality oracle。防护以各自正文为权威：read receipt 的 world-readable / forced-public 组合 fail-closed 与 fanout 收口见 [`discovery/read-receipts.md` §2.5.1](../discovery/read-receipts.md)；typing 的 world_readable scope fail-closed 与 presence `dnd`/`idle` 对未授权观察者 MUST 降级见 [`discovery/profiles-presence.md` §3.4 / §3.5](../discovery/profiles-presence.md)；push wakeup bucket 化见 [`discovery/push-notifications.md` §2.4](../discovery/push-notifications.md)；reaction tag 按 Event 已签 `created_at` 派生一小时 `routing_window`，完整 actor_id 参与派生，同一作者、epoch、作用域、目标、小时窗与规范表情可关联，跨作者不共享该确定性上下文。作者、目标和时序仍可见。精确撤回和审核删除复制原 key，不按审核者重算，但绝不要求每小时 MLS Commit，见 [`crypto-media/encryption-and-audit.md` §2.8](../crypto-media/encryption-and-audit.md)。Mention recipient/token/sidecar 不属于 v1，mention 保持在 ciphertext 中并走 blind/batch wakeup。
@@ -187,7 +187,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 | 队列耗尽 | 是 | `quota_exceeded`、`rate_limited` 与短时限批量写保护。 |
 | 重放 | 是 | `request_id` 与 canonical hash 绑定，异内容复用返回 `duplicate_conflict`；Event 先重算 content-addressed `event_id`，carried ID 不匹配以 `event_id_digest_mismatch` 拒绝，真正 full-hash collision 以 `witness_disagreement` 隔离。 |
 | 配置误用 | 是 | 变更审计、最小默认权限、fail-closed。 |
-| 拓扑污染 | 是 | 按 [service-surface §2.6](../sync/service-surface.md) 验服务路由，按目标身份／Realm 领域合同验证当前权威与背书；[Directory §1／§4](../discovery/discovery-directory.md) 仅提供非权威 locator，不能代替这些验证。普通客户端按已登记 Station 结果消费。 |
+| 拓扑污染 | 是 | 按 [service-surface §2.6](../sync/service-surface.md) 验服务路由，按目标身份／Realm 领域合同验证当前权威与背书；[Directory §3.1](../discovery/discovery-directory.md#31-locator) 仅提供非权威 locator，不能代替这些验证。普通客户端按已登记 Station 结果消费。 |
 | 解析污染 | **部分** | resolver trust domain pinning、method adapter 证据核验、SCID 自证与 entry hash chain、freshness profile 的同步刷新或 fail closed。**默认 `did:webvh` 部署对 hosting 方 split-view 与历史截断不构成完整缓解**——witness 在 base v1 可选、consistency proof 仅高保障 profile 要求，见 §2.1a 的两条 residual risk。 |
 | 冲突/分叉 | **部分** | 完整哈希碰撞隔离涉及该 ID 的证据，治理站双签冻结发生双签的 stream。只有其他写入也依赖已受损的共同提交或授权依据时，暂停范围才扩大。普通合法写入按领域规则收敛；对已授权的恶意重写仍需限速、审计和撤权。 |
 | 快照投毒 | 是 | 当前治理 Station 对 Snapshot 清单签名，核对全部分页摘要，验证 generation、可见 stream head／current row／history floor 同 cut 与后续逐 stream Commit 连续性；不依赖不存在的 chunk hash 链。 |
@@ -196,7 +196,7 @@ HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-b
 | 会话凭证滥用 | 是 | `account-lifecycle` 强制撤销链路、推送网关 token 与 service token 的短期有效策略。 |
 | MLS epoch 滥用 | 是 | epoch monotonic、移除成员 fail-closed、提交顺序与 commit/proposal 校验。 |
 | 推送网关滥用 | 是 | push gateway 注册与签发源鉴权，推送消息按最小必要字段。**推送侧信道**:collapse/dedup key 跨 window 不可链接、presence push timing bucket 化(默认 ≥60s)、`push_target_id` pairwise 不可跨上下文关联、blind_wakeup counts 不携带明文绝对未读数(见 §2.1 #20 与 [`discovery/push-notifications.md` §2.2 / §2.4 / §5.1](../discovery/push-notifications.md))。 |
-| Directory 私有维护滥用 | 部署风险 | 本地维护授权、有效期与审计；公开协议三读、旧写零索引变化、结果不授权，以 §2.1 #25 与 [Directory §2–§5／§10–§11](../discovery/discovery-directory.md) 为准。 |
+| Directory 私有维护滥用 | 部署风险 | 本地维护授权、有效期与审计；公开协议三读、未登记写请求零索引变化、结果不授权，以 §2.1 #25 与 [Directory §2–§4](../discovery/discovery-directory.md#2-可索引条件normative) 为准。 |
 | URL 凭证泄露 | 是 | 禁止 query string 认证。**单一登记例外**：`ak.self.blob.command.presign.v1` 签发的 pre-signed URL 通过 `?presign=` 携带 server-issued、短时效（≤1h）、单 blob、只读、可撤销的签名 envelope（见 §2.1 #21 与 [`crypto-media/media-and-blob.md` §5.4](../crypto-media/media-and-blob.md)）；E2EE 附件 ciphertext fetch MUST NOT 使用此机制。 |
 | 媒体侧信道探测 | 是 | 私有 Blob 的 GET／HEAD／Range 统一授权并由 Station 直接交付；不可见资源不返回大小、MIME、文件名或 Range header。 |
 | 实时媒体 / SFU 滥用 | 是 | participant binding + membership/account/device/capability 分层 admission；`media_service_decryption_allowed` 三层 governance gate；sender-bound exporter key；TURN credential call/focus/audience 绑定；backend artifact 强制 Arkret encrypted-blob pipeline（§2.1 #27）。 |

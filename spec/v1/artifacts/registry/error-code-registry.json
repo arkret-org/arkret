@@ -104,7 +104,7 @@
       "code": "cas_conflict",
       "http_status": 409,
       "scope": "both",
-      "description": "Private CAS conflict for registered account data, push installation or Agent settlement operations. Only the corresponding account data contract may disclose current_entry to its authorized owner. Shared stream submissions use failed_precondition.",
+      "description": "Private conflicts only for registered Account Data, ak.agent.participation.set, push installation and Agent settlement slots. Only Account Data may disclose current_entry to its authorized owner. Settlement discloses no slot data.",
       "type_uri": "https://arkret.org/problems/cas_conflict",
       "title": "Cas conflict",
       "status": "active",
@@ -872,10 +872,15 @@
       "applies_to": [
         "crypto",
         "service_call",
-        "state_resolution"
+        "state_resolution",
+        "http"
       ],
       "description": "The governor has a qualified scope-local key exclusion. An exposed leaf or an unfenced old admission remains, or the current winning epoch does not yet cover the membership exclusion revision. Pause this scope's new ciphertext until safe repair. A pure join or a pending personal backup cannot produce this reason. Endpoint authorization alone does not advance the revision. See zh/crypto-media/encryption-and-audit.md §2.4.1.",
-      "status": "active"
+      "status": "active",
+      "scope": "both",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "await_external_gate"
     },
     {
       "code": "erasure_pending_is_terminal",
@@ -1307,10 +1312,15 @@
       "code": "member_identity_state_mismatch",
       "applies_to": [
         "event_envelope",
-        "state_resolution"
+        "state_resolution",
+        "http"
       ],
       "description": "The signed expected_commit_id does not match the locked revision of the member identity row.",
-      "status": "active"
+      "status": "active",
+      "scope": "both",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "member_identity_unknown_segment",
@@ -1361,10 +1371,15 @@
       "code": "mimi_policy_revision_mismatch",
       "applies_to": [
         "service_call",
-        "state_resolution"
+        "state_resolution",
+        "http"
       ],
       "description": "A MIMI room policy component does not match the accepted Arkret ak.realm.settings.update revision. Facade MUST reject the update until a fresh policy projection is available. See zh/extensions/mimi-interop.md §4.1.",
-      "status": "active"
+      "status": "active",
+      "scope": "both",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "mimi_room_binding_migration_proof_invalid",
@@ -1455,10 +1470,15 @@
       "code": "moderation_state_conflict",
       "applies_to": [
         "auth_decision",
-        "state_resolution"
+        "state_resolution",
+        "http"
       ],
       "description": "The referenced moderation state cannot be verified as a complete valid projection. Read, write, and distribute paths MUST fail closed. See zh/governance/content-moderation.md.",
-      "status": "active"
+      "status": "active",
+      "scope": "both",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "not_member",
@@ -1864,10 +1884,15 @@
       "code": "rank_rebalance_stale_snapshot",
       "applies_to": [
         "event_envelope",
-        "auth_decision"
+        "auth_decision",
+        "http"
       ],
       "description": "Sub-reason for failed_precondition when ak.space.rebalance_ranks fails exact CAS against the ordered list snapshot (expected_card_count or expected_list_snapshot_digest mismatch). See zh/models/realm-and-space.md §3.6.1.",
-      "status": "active"
+      "status": "active",
+      "scope": "both",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "reaction_scope_mismatch",
@@ -3058,7 +3083,7 @@
       "scope": "service_call",
       "description": "A reducer rejected a Realm policy update because policy_revision is older than the current accepted revision.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
@@ -3162,13 +3187,13 @@
       "default_recovery_class": "fail_terminal_no_retry"
     },
     {
-      "code": "conflict",
+      "code": "commit_revision_mismatch",
       "scope": "both",
-      "description": "A generic state conflict occurred.",
+      "description": "At first admission the signed Commit guard mismatches the locked shared or PCR row and no domain-specific reason applies. No current state disclosure. Read the authorized exact row and confirm intent before signing a new Event.",
       "status": "active",
       "problem_code": "failed_precondition",
       "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry",
+      "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
         "http"
       ]
@@ -3264,7 +3289,7 @@
       "scope": "both",
       "description": "An encrypted authoring request references an epoch, group_state_event_id or key_access_revision that differs from the ready current MLS group. HTTP 409. After verifying and acquiring current local MLS state, the sender re-encrypts into a new request; an exact retry of the old request does not re-encrypt. If the current scope itself awaits a winning Commit, failed_precondition with epoch_update_required takes precedence. Historical accepted Event replay and peer committed replication use their accepted historical binding.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
@@ -3322,11 +3347,11 @@
     {
       "code": "state_mismatch",
       "scope": "both",
-      "description": "Encrypted content or MLS epoch is bound to an application state root that cannot be verified against accepted state.",
+      "description": "Replication read cannot verify the public MLS group-state binding against accepted state. Isolate this scope without installing partial material or inferring permanent equivocation. Actor-bound reads use not_found or revision_unavailable.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
-      "default_recovery_class": "resync_state_and_rebase",
+      "default_recovery_class": "isolate_scope_degrade",
       "applies_to": [
         "http"
       ]
@@ -3880,7 +3905,7 @@
       ],
       "description": "ak.self.applet.command.install.v1 recomputed the canonical InstallPlan from the submitted Applet Package, caller-signed registration/capability-grant Events, effective_scope, and current Realm policy, and the recomputed plan_digest did not exactly match the submitted plan_digest. Server MUST fail closed and require a fresh preview/approval before formal Event admission. See zh/extensions/applet-integration.md §4b.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase"
     },
@@ -4208,7 +4233,7 @@
       "scope": "endpoint",
       "description": "An existing Contact binding is discoverable but the source-signed issuer head checkpoint/current lease is stale, unknown or incomplete. Contact-based create/send fails closed while coordinates remain visible to authorized participants.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
@@ -4220,9 +4245,9 @@
       "scope": "endpoint",
       "description": "A Contact fact forks an issuer-local version, skips a version, references a non-current predecessor, reuses a consumed request ref, or attempts to revive a tombstoned generation. The conflicting fact is quarantined.",
       "status": "active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
-      "default_recovery_class": "resync_state_and_rebase",
+      "default_recovery_class": "isolate_scope_degrade",
       "applies_to": [
         "http"
       ]
@@ -4325,7 +4350,7 @@
     },
     {
       "code": "outgoing_higher_priority_request_active",
-      "problem_code": "cas_conflict",
+      "problem_code": "failed_precondition",
       "response_status": 409,
       "scope": "both",
       "applies_to": [
@@ -4382,7 +4407,6 @@
         "rationale": "The subject of an unsupported_* code is a capability CLASS this deployment does not implement, not a specific instance that failed, so the predicate leads."
       },
       "subjectless_generic_codes": [
-        "conflict",
         "duplicate_conflict",
         "internal_error",
         "not_found",

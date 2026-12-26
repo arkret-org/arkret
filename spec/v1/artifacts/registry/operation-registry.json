@@ -1231,6 +1231,16 @@
                 "operation_schema": "response"
               }
             }
+          },
+          "409": {
+            "description": "Only a conflicting current installation discloses current_revision alone. Other conflicts use a base Problem.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "../schemas/push-operations.schema.json#/$defs/push_device_registration_error_response_body"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1272,6 +1282,16 @@
         "responses": {
           "204": {
             "description": "Device registration removed; the response has no body."
+          },
+          "409": {
+            "description": "Only a conflicting current installation discloses current_revision alone. Other conflicts use a base Problem.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "../schemas/push-operations.schema.json#/$defs/push_device_registration_error_response_body"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -4300,11 +4320,23 @@
             }
           },
           "409": {
-            "description": "A Direct Conversation founding atomic unit lacks one or more bounded exact dependencies. No unit row is materialized; details is a closed typed missing set.",
+            "description": "A founding dependency failure carries the exact missing set. Other conflicts use the registered Problem for the admission or replication branch.",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "openapi_reference": "../schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem"
+                  "oneOf": [
+                    {
+                      "openapi_reference": "../schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem"
+                    },
+                    {
+                      "openapi_reference": "#/components/schemas/Problem",
+                      "not": {
+                        "required": [
+                          "missing_dependencies"
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -6500,6 +6532,16 @@
         "responses": {
           "204": {
             "description": "Entry dismissed or already absent."
+          },
+          "409": {
+            "description": "A live mismatched entry requires the current whole entry. Other conflicts use a base Problem.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "../schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_error_response_body"
+                }
+              }
+            }
           }
         }
       },
@@ -6511,7 +6553,7 @@
     {
       "operation": "ak.self.actor_private_events.command.submit.v1",
       "http": "POST /_arkret/self/actor-private-events",
-      "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No StreamCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
+      "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No StreamCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. ak.agent.participation.set revision mismatch returns cas_conflict. New push route writes require inline registration. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
@@ -6599,7 +6641,7 @@
             }
           },
           "409": {
-            "description": "Exact Event identity conflict or an optimistic concurrency mismatch. For ak.account_data.set cas_conflict, includes account_data_key and current_revision with current_entry when live.",
+            "description": "Account Data cas_conflict requires the key and revision plus current_entry when live. ak.agent.participation.set requires current_revision and any current_selection. Only visible non-pending ak.agent.action_reject targets disclose workflow fields with failed_precondition. Other errors use the base Problem.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8707,7 +8749,7 @@
           }
         ],
         "summary": "List the holder's contact projection.",
-        "description": "An accepted row also carries the closed next_prepare_input cursor. Its\ncontact_round_id, version and predecessor_event_id are copied verbatim into the\nprepare phase of /_arkret/self/contacts/scope/update or\n/_arkret/self/contacts/tombstone; version is the version the next Event\ncarries and predecessor_event_id is the current lineage head. Every\nother contact_state omits the cursor, and the projected request,\nresponse and tombstone event refs are never authoritative lineage heads.\nA pending_incoming row carries request_event_id and the exact optional\nrequest_message from the verified request. The client submits peer and\nrequest_event_ref to respond/reject prepare; its own Station loads the\ndurable receipt and checks the current slot. The client checks the\nprepared intent and signs, without resolving the request Event or\nverifying foreign receipts.\nCurrent Contact authority uses fixed first identity and source-certified scope\ninstances. No cross-round continuity export is defined.\n",
+        "description": "An accepted row carries next_prepare_input. Copy contact_round_digest, revision and predecessor_event_id into the locally signed scope update or tombstone. The revision is the next lifetime revision and the predecessor is the exact current direction head. Other states omit this input. Only the holder can see a pending incoming request_event_id and any original request_message. Obtain any missing receipt digest and direction head through the exact prestate read before signing the response or rejection. Submit the original signed Event once. The Station verifies the stored evidence and current slot without exposing private history.",
         "parameters": [
           {
             "name": "state",

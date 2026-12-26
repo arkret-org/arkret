@@ -520,26 +520,21 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
     fixed sha256_digest definition selected by its owning contract.
     """
     schema_dir = ARTIFACTS / "schemas"
-    principal_path = schema_dir / "principal-operations.schema.json"
     security_path = schema_dir / "security-transaction.schema.json"
     event_payload_path = schema_dir / "event-payload.schema.json"
     dto_path = schema_dir / "service-operation-dtos.schema.json"
     erasure_path = schema_dir / "erasure-receipt.schema.json"
     genesis_path = schema_dir / "realm-genesis.schema.json"
 
-    principal = load_json(lint, principal_path)
     security = load_json(lint, security_path)
     event_payload = load_json(lint, event_payload_path)
     dto = load_json(lint, dto_path)
     erasure = load_json(lint, erasure_path)
     genesis = load_json(lint, genesis_path)
     if not all(isinstance(value, dict) for value in (
-        principal, security, event_payload, dto, erasure, genesis
+        security, event_payload, dto, erasure, genesis
     )):
         return
-
-    if "prepared_event_draft" in principal.get("$defs", {}):
-        lint.fail(principal_path, "principal-operations.schema.json must not retain retired prepared_event_draft")
 
     mls_fields = (
         (event_payload_path, event_payload, "mls_genesis_payload"),
@@ -604,8 +599,62 @@ def _check_aead_carrier_mirrors(lint: Lint, schema_dir: Path) -> None:
             lint.fail(file_transfer_path, "file-transfer key_envelope must not mirror its rebuilt HPKE AAD as aad_digest")
 
 
+def contact_write_errors(defs: dict, operations: dict) -> list[str]:
+    """Check each signed request and both mutually exclusive outcomes."""
+    errors = []
+    prefix = "schemas/contact-operations.schema.json#/$defs/"
+
+    def closed(node, required, optional=()):
+        return (isinstance(node, dict) and node.get("type") == "object"
+                and node.get("additionalProperties") is False
+                and node.get("required") == required
+                and set(node.get("properties", {})) == set(required).union(optional)
+                and not any(k in node for k in ("oneOf", "anyOf", "patternProperties", "$ref")))
+
+    failed = defs.get("contact_operation_failed_response_body", {})
+    if (not closed(failed, ["status", "reason_code"])
+            or failed["properties"]["status"] != {"const": "failed"}
+            or failed["properties"]["reason_code"].get("enum") != ["contact_round_conflict", "contact_terminal"]):
+        errors.append("Contact failed outcome must be closed over round mismatch and normal termination")
+
+    receipt = ["acceptance_receipt_digest"]
+    head = ["head_event_id", "revision"]
+    for route, action, kind, fields in (
+        ("command.request", "request", "requested", receipt),
+        ("command.respond", "respond", "accepted", receipt + head),
+        ("command.reject", "reject", "rejected", receipt),
+        ("scope.command.update", "scope_update", "scope.update", head),
+        ("command.tombstone", "tombstone", "tombstone", head),
+    ):
+        op = operations.get(f"ak.self.contact.{route}.v1", {})
+        request = "contact_" + ("accept" if action == "respond" else action) + "_request_body"
+        response = f"contact_{action}_response_body"
+        keys = [p for p in op.get("http_binding", {}).get("parameters", [])
+                if p.get("name", "").lower() == "idempotency-key"]
+        if (op.get("idempotency_mechanism") != "idempotency_key"
+                or len(keys) != 1 or keys[0].get("in") != "header" or keys[0].get("required") is not True
+                or op.get("request_schema_ref") != prefix + request
+                or op.get("response_schema_ref") != prefix + response):
+            errors.append(f"Contact {action} binding must select one required header and its own DTOs")
+        body = defs.get(request, {})
+        optional = ["introduction_evidence"] if action == "request" else []
+        if (not closed(body, ["signed_event"], optional)
+                or body["properties"]["signed_event"].get("allOf") != [
+                    {"$ref": "./principal-operations.schema.json#/$defs/signed_event"},
+                    {"properties": {"kind": {"const": "ak.contact." + kind}}, "required": ["kind"]}]
+                or (optional and body["properties"]["introduction_evidence"].get("$ref")
+                    != "#/$defs/contact_introduction_evidence")):
+            errors.append(f"Contact {action} must accept one closed original signed Event")
+        branches = defs.get(response, {}).get("oneOf", [])
+        if (len(branches) != 2 or not closed(branches[0], ["status", *fields])
+                or branches[0]["properties"]["status"] != {"const": "accepted"}
+                or branches[1] != {"$ref": "#/$defs/contact_operation_failed_response_body"}):
+            errors.append(f"Contact {action} must have exactly its accepted projection and failed outcome")
+    return errors
+
+
 def check_canonical_wire_source_closure(lint: Lint) -> None:
-    """Reject reintroduction of Event-draft and device-pairing wire mirrors."""
+    """Check signed Event sources, Contact outcomes and canonical wire projections."""
     schema_dir = ARTIFACTS / "schemas"
     principal_path = schema_dir / "principal-operations.schema.json"
     contact_path = schema_dir / "contact-operations.schema.json"
@@ -633,35 +682,12 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         return
 
     principal_defs = principal.get("$defs", {})
-    if isinstance(principal_defs, dict) and "prepared_event_draft" in principal_defs:
-        lint.fail(principal_path, "Principal must not retain retired prepared_event_draft")
-
-    contact_defs = contact.get("$defs", {})
-    if isinstance(contact_defs, dict) and "contact_prepared_event_draft" in contact_defs:
-        lint.fail(contact_path, "Contact must not retain retired contact_prepared_event_draft")
-    contact_refs = {
-        value
-        for _, value, key in walk_json(contact)
-        if key == "$ref" and isinstance(value, str) and "prepared_event_draft" in value
-    }
-    if contact_refs:
-        lint.fail(contact_path, "Contact single-shot writes must not reference retired prepared_event_draft")
-    contact_branches = []
-    if isinstance(contact_defs, dict):
-        for operation in ("request", "respond", "reject", "scope_update", "tombstone"):
-            outcome = contact_defs.get(f"contact_{operation}_response_body")
-            if isinstance(outcome, dict):
-                contact_branches.extend(outcome.get("oneOf", []))
-        contact_branches.append(contact_defs.get("contact_operation_failed_response_body"))
-    prepared_contact_branches = [
-        branch
-        for branch in contact_branches
-        if isinstance(branch, dict)
-        and isinstance(branch.get("properties"), dict)
-        and branch["properties"].get("status", {}).get("const") == "prepared"
-    ]
-    if prepared_contact_branches:
-        lint.fail(contact_path, "Contact outcome must not retain retired prepared branches")
+    if principal_defs.get("signed_event") != {"$ref": "./event-envelope.schema.json"}:
+        lint.fail(principal_path, "signed_event must reference the canonical Event envelope")
+    registry = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json") or {}
+    operations = {row["operation"]: row for row in registry.get("operations", [])}
+    for error in contact_write_errors(contact.get("$defs", {}), operations):
+        lint.fail(contact_path, error)
 
     cleanup_defs = cleanup.get("$defs", {})
     cleanup_record = cleanup_defs.get("agent_cleanup_record") if isinstance(cleanup_defs, dict) else None

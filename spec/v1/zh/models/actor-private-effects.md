@@ -67,12 +67,12 @@ Station 基线操作包 `ak.operation_bundle.station.core_base.v1` 提供此操�
 | `ak.read_cursor.advance` | `marker`，类型为 `read_cursor_marker`，取首次接纳时的胜出游标 |
 | `ak.agent.action_request`、`ak.agent.action_reject` | 无 |
 
-**闭合四族 HTTP 409 冲突响应体（normative）**：`ak.self.actor_private_events.command.submit.v1`（及共享同一私有 CAS 契约的内联通道）返回 HTTP 409 时，Problem JSON 遵循 [`account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合分派，所有修订字段统一使用 `nonnegative_int64_decimal`，使客户端无需额外 round-trip 即可对齐最新私有前态：
+**闭合四族 HTTP 409 冲突响应体（normative）**：`ak.self.actor_private_events.command.submit.v1`返回 HTTP 409 时，Problem JSON 遵循 [`account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合分派，所有修订字段统一使用 `nonnegative_int64_decimal`，使客户端无需额外 round-trip 即可对齐最新私有前态：
 
 - **Account Data CAS 冲突**（`account_data_revision_problem_extensions`）：携带 `{account_data_key, current_revision, current_entry?}`（当前为 tombstone／从未写入时省略 `current_entry`）；
 - **Agent 参与度 CAS 冲突**（`agent_participation_revision_problem_extensions`）：携带 `{current_revision, current_selection?}`；
-- **设备推送路由 CAS 冲突**（`device_push_route_revision_problem_extensions`，用于内联注册／当前活跃安装注销的 `cas_conflict`）：携带 `{device_id, push_route, current_revision}`；
-- **Agent 动作请求工作流冲突**（`agent_action_workflow_problem_extensions`）：携带 `{request_id, workflow_revision, current_workflow_state}`（`current_workflow_state ∈ {"pending", "approved", "rejected", "closed_expired"}`）；
+- **设备推送路由 CAS 扩展**（`device_push_route_revision_problem_extensions`）的字段为 `{device_id, push_route, current_revision}`。独立提交只允许精确重放，不接纳新路由。内联注册与注销另按 `push_device_registration_conflict_response_body` 执行，CAS 只披露 `current_revision`，其它冲突仅返回基础 Problem。
+- **Agent 动作请求工作流冲突**（`agent_action_workflow_problem_extensions`）仅在本人可见且已非 `pending` 时随 `409 failed_precondition` 返回 `{request_id, workflow_revision, current_workflow_state}`，状态限 `approved`、`rejected`、`closed_expired`。缺失目标返回基础 Problem，禁止披露未授权工作流。两支均为 `fail_terminal_no_retry`。
 - 非 CAS／非工作流快照类 409（如异字节复用 `event_id` 的 `duplicate_conflict`，或独立提交新 `ak.device.push_route` 的 `failed_precondition`）返回闭合基础 Problem 对象。
 
 落后的游标候选仍可接纳为 no-op，响应保留当时的胜出 marker。任一分支的 exact retry MUST 重放首次保存的响应。
@@ -131,7 +131,7 @@ high-water。
 ### 3.5 Agent 私有参与度与动作请求待办
 
 - **`ak.agent.participation.set`**：由 controller 设备在 `(controller AccountId, agent_id, target_scope)` 槽位上按 `expected_server_revision`（`nonnegative_int64_decimal`，首写 `"0"`）执行 CAS 整值更新；修订失配返回 `409 cas_conflict` 并携带 `agent_participation_revision_problem_extensions`（`{current_revision, current_selection?}`）。
-- **`ak.agent.action_request` 与 `ak.agent.action_reject`**：在 controller 归属站 H 的 `(controller AccountId, agent_id, request_id)` 工作流槽位上维护私有待办。`ak.agent.action_request` 按 canonical Event digest 执行 create-once 准入，落盘初始 `pending` 状态与单调 `workflow_revision`（`"1"`），同事务签发并保存 `home_request_attestation` 与 `home_request_descriptor`（见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md#926-三种审批形状的边界normative)）；`ak.agent.action_reject` 按 `rejection_handle` create-once 结合目标 `pending` 态 CAS 将本地待办推进为 `rejected`（若目标请求已非 `pending`，返回 `409` 并携带 `agent_action_workflow_problem_extensions` 的 `{request_id, workflow_revision, current_workflow_state}`）。非本地显式 `reject` 的待办收口（跨站／同站 `approved` 或逾期 `closed_expired`）仅在 H 强制先读 exact 返回匹配 present，或得到 never_written 并确认越期后同任期 G 紧接返回匹配 settle 决定时，按匹配 workflow_revision 推进 pending。失答或交接重读，404 不推断终态，退群且越期可停止提醒但须保留 pending 与去重记录。已 rejected 的自助结算本地返回 409 failed_precondition，零外发。controller 设备冷启动或断线重连通过 `ak.self.agent.action_request.read.list.v1` 按绑定同一有界快照切面的分页游标拉取待办，并在末页（`has_more=false`）消费 `subscribe_after_cursor` 无缝衔接 `AccountSubscribe` 增量帧，零漏项、零乱序覆盖。
+- **`ak.agent.action_request` 与 `ak.agent.action_reject`**：在 controller 归属站 H 的 `(controller AccountId, agent_id, request_id)` 工作流槽位上维护私有待办。`ak.agent.action_request` 按 canonical Event digest 执行 create-once 准入，落盘初始 `pending` 状态与单调 `workflow_revision`（`"1"`），同事务签发并保存 `home_request_attestation` 与 `home_request_descriptor`（见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md#926-三种审批形状的边界normative)）；`ak.agent.action_reject` 按 `rejection_handle` create-once 结合目标 `pending` 态 CAS 将本地待办推进为 `rejected`（若本人可见的目标请求已非 `pending`，返回 `409 failed_precondition` 并携带 `agent_action_workflow_problem_extensions` 的 `{request_id, workflow_revision, current_workflow_state}`）。非本地显式 `reject` 的待办收口（跨站／同站 `approved` 或逾期 `closed_expired`）仅在 H 强制先读 exact 返回匹配 present，或得到 never_written 并确认越期后同任期 G 紧接返回匹配 settle 决定时，按匹配 workflow_revision 推进 pending。失答或交接重读，404 不推断终态，退群且越期可停止提醒但须保留 pending 与去重记录。已 rejected 的自助结算本地返回 409 failed_precondition，零外发。controller 设备冷启动或断线重连通过 `ak.self.agent.action_request.read.list.v1` 按绑定同一有界快照切面的分页游标拉取待办，并在末页（`has_more=false`）消费 `subscribe_after_cursor` 无缝衔接 `AccountSubscribe` 增量帧，零漏项、零乱序覆盖。
 
 ## 4. 门禁要求
 

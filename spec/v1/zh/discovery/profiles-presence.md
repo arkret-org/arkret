@@ -325,7 +325,7 @@ accepted device id／verification method、已验证 handle／DID domain 的适�
 
 ## 5. v1 规则
 
-- 头像若公开可见，必须使用公开 blob 或公开缩略图；私有或 E2EE Realm 的头像/图标应使用 authenticated media 或加密 blob，服务端不得因头像请求泄露 Realm 存在性。对隐藏（`unlisted` / `invite_only` / `secret` 等不可发现）Realm 的头像 / 图标请求，其失败 MUST 与"资源不存在"**不可区分（含响应形态与时延等同）**，口径对齐 [`../security/server-threat-model.md` §4.4](../security/server-threat-model.md) 的目录防枚举与统一错误形态、[`discovery-directory.md` §3](./discovery-directory.md) 的 `not_found` blinding；不得因头像请求走 authenticated media 完整校验失败与早退不存在产生可观测时序差，从而把媒体请求变成 Realm 存在性枚举侧信道（与 server-threat-model §2 #22 媒体侧信道探测同口径）。
+- 头像若公开可见，必须使用公开 blob 或公开缩略图；私有或 E2EE Realm 的头像/图标应使用 authenticated media 或加密 blob，服务端不得因头像请求泄露 Realm 存在性。对隐藏（`unlisted` / `invite_only` / `secret` 等不可发现）Realm 的头像 / 图标请求，其失败 MUST 与"资源不存在"**不可区分（含响应形态与时延等同）**，口径对齐 [`../security/server-threat-model.md` §4.4](../security/server-threat-model.md) 的目录防枚举与统一错误形态、[`discovery-directory.md` §3.2](./discovery-directory.md#32-防枚举) 的 `not_found` blinding；不得因头像请求走 authenticated media 完整校验失败与早退不存在产生可观测时序差，从而把媒体请求变成 Realm 存在性枚举侧信道（与 server-threat-model §2 #22 媒体侧信道探测同口径）。
 - Profile 字段 MUST 受 schema 验证。组织可通过 Organization policy 限定 `profile_fields` 的字段名、类型、最大长度、敏感性和披露范围。
 - profile 内 `handle`（§2.2）经授权 projection 披露时 MUST 同受 handle 披露 gate 约束——只能披露公开或调用方已获授权的 handle，不得借 profile 投影旁路 本章 §4 的候选来源及 issuer 披露限制。
 - Presence 跨域联邦默认 opt-in，必须短 TTL、最小字段、按关系或 Realm policy 授权；不得用 presence 推断 pairwise DID、私有组织成员资格或隐藏 Realm 拓扑。

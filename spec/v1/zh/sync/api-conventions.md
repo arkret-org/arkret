@@ -76,7 +76,7 @@ Blob 上传、媒体下载和二进制 stream MAY 使用其他 content type，�
 
 所有在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 标注 `body_class=non_streaming_json` 的 operation：
 
-- request 与 response 的 `Content-Encoding` **MUST be absent**。服务端 MUST 在读取或解压 body 之前以 HTTP 415、`error_code=unsupported_content_encoding` 拒绝携带该 header 的请求；MUST NOT 复用 `param_invalid`（它固定映射 400）。cache / proxy MUST 设置适当 `no-transform`，MUST NOT 在中途压缩 response。
+- request 与 response 的 `Content-Encoding` **MUST be absent**。服务端 MUST 在读取或解压 body 之前以 HTTP 415、`invalid_request`、`reason_code=unsupported_content_encoding` 拒绝携带该 header 的请求；MUST NOT 复用 `param_invalid`（它固定映射 400）。cache / proxy MUST 设置适当 `no-transform`，MUST NOT 在中途压缩 response。
 - 三层大小边界（完整 canonical Event 1 MiB、canonical operation body 8 MiB、HTTP message content wire bytes 16 MiB）、二维 count+bytes batch/page 算法与统一 `payload_too_large` 语义的唯一真源是 [`../conformance/scalability-constraints.md` §2.1](../conformance/scalability-constraints.md)。
 - 请求处理 MUST 按 scalability-constraints §2.1.8 执行。头部边界、编码、长度与流式计数先行。签名操作按 [服务 HTTP §8.2](./service-http-binding.md) 在业务 Schema 之前验证传输完整性。内层业务 proof 仍在 Schema 与 ID 重算之后。禁止完整缓存或解析后才判大小。
 - streaming binding（NDJSON / SSE、Blob upload/download、Range、media transport、federation streaming）不套用 8 / 16 MiB 整体 body 上限，各自按 scalability-constraints §2.1.7 定义 per-frame / per-chunk / pending 上限。
@@ -95,7 +95,7 @@ ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 
 | kind | 语义边界 | HTTP/JSON binding 关系 |
 | --- | --- | --- |
-| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization、受权检索。不得产生 server-side mutation。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载复杂 JCS typed request body 时使用 `POST`（此类只读 `POST` 请求严禁被 HTTP 中间层或 CDN 按 URL 缓存，同时保持协议层零副作用与客户端安全重放）；唯一 binding 由 operation registry 固定。 |
+| `read` | 安全、幂等的只读计算：扫描、批量解析、checkpoint/head 投影、proof materialization、受权检索。业务事实零变更，辅助记录按 §2.5 执行。 | 简单 selector 使用 `GET`；需要隐藏 selector 或承载复杂 JCS typed request body 时使用 `POST`（此类只读 `POST` 请求严禁被 HTTP 中间层或 CDN 按 URL 缓存，同时保持协议层零业务副作用与客户端安全重放）；唯一 binding 由 operation registry 固定。 |
 | `stream` | 长连接、live tail、增量同步或 bounded catch-up stream。 | 核心 HTTP 流使用 `GET` 与登记的 NDJSON framing；可选实时 WebSocket 按信号绑定。 |
 | `resource` | URI 明确标识一个资源、binding 或 slot；请求语义围绕该 URI 的当前表示。 | `resource.get` 使用 `GET`；`resource.head` 使用 `HEAD`，返回同一资源表示的元数据且无正文；`resource.replace` 使用 `PUT`。当前 v1 不登记任何 `resource.delete`（HTTP `DELETE`）或 HTTP `PATCH` 操作。 |
 | `command` | 触发协议动作、状态推进、上传（Blob、KeyPackage、密钥材料）、发布、入队、fanout、ack、领取、消费、授权、撤销、注册或流程推进。 | 通常 `POST`。命令可通过 idempotency key、对象 id、序列号或签名 transcript 实现幂等，但不因此变成 `PUT`。 |
@@ -204,10 +204,12 @@ ledger、缓存或补偿实现。上述内部实现只有在其可观察的 retr
 
 HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation` 的最后一个词。当前 v1 公开 HTTP 绑定闭合在 `GET`、`HEAD`、`POST`、`PUT` 四种业务方法（外加浏览器 CORS preflight 的 `OPTIONS`），**不注册任何 HTTP `DELETE` 或 `PATCH` 绑定**：
 
-- `GET` / `HEAD`：只读、无 server-side mutation；可用 path/query 定位资源、projection 或分页读取位置。读取 cursor 不得触发队列删除或 ack。
-- `POST`：提交 command、batch、proof、入队、fanout、创建服务端分配 id 的资源、执行由签名/admission 决定效果的操作，以及承载复杂 JCS typed 请求体的只读 `read` 查询（如批量解析、单流扫描与受权明文搜索）。只读 `read` 类的 `POST` 操作在 HTTP 传输层 **MUST NOT** 被代理网关、中间层或 CDN 按 URL 缓存（响应 SHOULD 声明 `Cache-Control: no-store` 或 `private, no-store`），但在协议层保证零持久化写入与零副作用，客户端与 SDK 可安全按只读查询重放。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash、protocol sequence 或下述两项 Consent 专属 nonce，**严禁对写操作声明 `idempotency_mechanism="none"` 且 `retry_safe=true`**。确实无法提供稳定 identity 的写 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
+- `GET` / `HEAD`：只读、零业务变更；可用 path/query 定位资源、projection 或分页读取位置。读取 cursor 不得触发队列删除或 ack。
+- `POST`：提交 command、batch、proof、入队、fanout、创建服务端分配 id 的资源、执行由签名/admission 决定效果的操作，以及承载复杂 JCS typed 请求体的只读 `read` 查询（如批量解析、单流扫描与受权明文搜索）。只读 `read` 类的 `POST` 操作在 HTTP 传输层 **MUST NOT** 被代理网关、中间层或 CDN 按 URL 缓存（响应 SHOULD 声明 `Cache-Control: no-store` 或 `private, no-store`），但在协议层保证零业务变更，客户端与 SDK 可安全按只读查询重放。每个写 operation MUST 在 [`operation-registry.json`](../../artifacts/registry/operation-registry.json) 声明 `idempotency_mechanism` / `retry_safe`；可自动重试的写入必须使用 `Idempotency-Key`、对象 id、request id、canonical hash、protocol sequence 或下述两项 Consent 专属 nonce，**严禁对写操作声明 `idempotency_mechanism="none"` 且 `retry_safe=true`**。确实无法提供稳定 identity 的写 operation 只能声明 `none/false`，并 MUST 同时声明 §6 的机读 `uncertain_outcome`，不得让客户端猜测恢复路径。
 - `PUT`：仅用于“客户端对一个已知 URI 表达完整目标表示或当前 slot 值”的创建/替换/设置。重复发送同一 URI 和同一表示 MUST 不产生额外副作用；同一 URI 上不同表示按该 slot 的覆盖、版本或 precondition 规则处理。
-- **零 `DELETE` / 零 `PATCH` 闭合原则（normative）**：当前 v1 公开 HTTP 绑定不使用 `DELETE` 或 `PATCH`（未知方法在路由层按 `405 method_not_allowed` 拒绝）。对象归档/恢复/墓碑化、内容涂黑、条目撤除（dismiss）、推送解绑、能力撤销及字段级 patch 更新，全部通过调用方原签 `Event` 提交或带显式 CAS / 幂等身份的闭合 `POST` `command` 操作表达；单槽完整覆盖统一使用 `PUT`。每条已登记 operation 还 MUST 在 `contract-registry.json#operation_registry` 显式声明闭合三值之一的 `body_class`（`non_streaming_json`、`streaming_ndjson` 或 `binary_stream`），不得缺省或填 `none`。
+- **零 `DELETE` / 零 `PATCH` 闭合原则（normative）**：当前 v1 公开 HTTP 绑定不使用 `DELETE` 或 `PATCH`（未知方法在路由层按 `405 invalid_request` 与 `method_not_allowed` 拒绝）。对象归档/恢复/墓碑化、内容涂黑、条目撤除（dismiss）、推送解绑、能力撤销及字段级 patch 更新，全部通过调用方原签 `Event` 提交或带显式 CAS / 幂等身份的闭合 `POST` `command` 操作表达；单槽完整覆盖统一使用 `PUT`。每条已登记 operation 还 MUST 在 `contract-registry.json#operation_registry` 显式声明闭合三值之一的 `body_class`（`non_streaming_json`、`streaming_ndjson` 或 `binary_stream`），不得缺省或填 `none`。
+
+所有 `read`、GET 和 HEAD 禁止改变业务事实、授予或延长权限、消费单次业务凭据、推进已读或交付确认、删除队列或触发外部投递。只允许合同要求的安全防重放、限流与审计记录，以及已登记的分页或快照续读成功返回非末页所需的有界句柄与切面保留记录。每页重核当前授权，按[客户端同步 §12.2.1](./client-sync.md)隔离，失败零推进。
 
 因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backup.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 与 `ak.agent.participation.set` 统一使用 `POST /_arkret/self/actor-private-events`。
 
@@ -452,10 +454,10 @@ Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#
 实现使用要点（registry 之外的语义协议）：
 
 - 错误语义必须使用单一标准 code。若请求体过大使用 `payload_too_large` / 413；若配额策略拒绝使用 `quota_exceeded` / 403。
-- `revision_stale` / 409 表示服务可用但本地因果前沿落后，客户端可等待或 backfill；服务故障、维护或无法追赶 checkpoint 时使用 `temporarily_unavailable` / 503 并 SHOULD 返回 `Retry-After`。
+- `409 temporarily_unavailable` 的原因 `revision_stale` 表示服务可用但本地因果前沿落后，客户端可等待或 backfill；服务故障、维护或无法追赶 checkpoint 时使用 `temporarily_unavailable` / 503 并 SHOULD 返回 `Retry-After`。
 - 格式错误的 cursor 使用 `param_invalid` / 400；格式正确但已过期的 cursor 使用 `cursor_expired` / 410。
 - `unsupported_feature` 用于 active 标准 kind 的 Event 结构合法、但其已登记 wire 特性或 producer 类在 v1 支持矩阵中为 unsupported（例如 MLS Commit 使用 Proposal 引用而非内联内容，见[加密与审计](../crypto-media/encryption-and-audit.md)）。current-v1 Event 没有通用 `requirements` / `critical_extensions` carrier；顶层出现它们属于 `schema_violation`，不得伪装成 feature negotiation。`unsupported_event_kind` 用于该实现声明 profile 不接收的 active 标准 `ak.*` Event kind。三种情形不得互相替代。
-- `conflict` / 409 是抽象 base code；实现 SHOULD 返回 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中 `http_status=409` 的更精确 code。本文不维护并行穷尽清单；示例包括 `cas_conflict`、`dependency_missing`、`duplicate_conflict`、`revision_stale`、`state_mismatch`。
+- HTTP 409 只按操作登记投影。`dependency_missing` 属于 `stream_resync_required`，`revision_stale` 属于 `temporarily_unavailable`，`state_mismatch`、`epoch_mismatch`、`epoch_update_required` 与 `commit_revision_mismatch` 属于 `failed_precondition`。这些均为根字段 `reason_code`，不得作为 Problem 类型。私有 CAS 使用 `cas_conflict`，同一幂等身份异文使用 `duplicate_conflict`。不得按状态码或 `detail` 猜测恢复动作。
 - 加密 envelope 的本地完整性拒绝原因（`aad_digest_mismatch` / `payload_digest_mismatch`）的 canonical 定义在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)；它们判定的 AAD 与 payload 绑定见 [`../crypto-media/encryption-and-audit.md` §2.3](../crypto-media/encryption-and-audit.md) 与 §2.8。
 
 CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字面 error code 字符串都登记在 registry 中，并 MUST 校验 `operations-error-mapping.json` 的 `rules.universal_codes` 与每个 `operations[].operation_specific[]` 不引用 registry 外的 code。
@@ -466,9 +468,9 @@ CI（`tools/artifact_pipeline.py check`）MUST 校验仓库内所有出现的字
 
 规则：
 
-- 未声明或未实现的路径 MUST 返回 HTTP `404` 与错误码 `unrecognized_endpoint`。
-- 已知路径但 HTTP method 不受支持时 MUST 返回 HTTP `405` 与错误码 `method_not_allowed`，并 SHOULD 设置 `Allow` header。
-- 这两类请求 MUST 在路由层终止，不得进入业务逻辑、写入队列、触发昂贵解析或产生可观察副作用。
+- 未登记路径返回 `404 not_found`，必填 `reason_code="unrecognized_endpoint"`。
+- 已登记路径不支持该方法时返回 `405 invalid_request`，必填 `reason_code="method_not_allowed"`，SHOULD 设置 `Allow`。非流式规范 JSON 请求带 Content-Encoding 时返回 `415 invalid_request` 与必填 `reason_code="unsupported_content_encoding"`。三者均在业务分发前拒绝，零业务副作用。
+- 前两类请求 MUST 在路由层终止，不得进入业务逻辑、写入队列、触发昂贵解析或产生可观察副作用。
 - 客户端和联邦对端 MUST 使用 `describe.supported_operation_bundles` 的精确 carrier/schema 交集、OpenAPI 文档和 feature discovery 判断 endpoint 是否可用，不得根据非标准 404 body 做能力推断。
 
 ## 6. 幂等
