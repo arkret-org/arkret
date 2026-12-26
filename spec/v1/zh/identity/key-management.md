@@ -397,6 +397,15 @@ Human issue MUST 核完整 AccountHandoff、AcceptedDevicePossessionProof、orig
 
 ### 6.3 Lifecycle、refresh、revoke 与 introspection（normative）
 
+#### refresh-digests
+
+**刷新摘要与重试顺序**。两项摘要均输出 `sha256:` 加小写十六进制 SHA-256。输入为域标签的 UTF-8、单一 LF 和下述 RFC 8785 JCS 字节。域不是对象成员。
+
+- Agent 内层 `request_canonical_digest` 使用域 `ak.agent_session_refresh.intent.v1`。闭合 `AgentSessionRefreshIntent` 恰含请求顶层完整 `agent_account_id` 与 `agent_key_authorization_event_id`、证明中的 `audience_id` 与 `verification_method`、注入的 `session_grant_digest`。最后一项对剥离 DPoP 方案与两端 OWS 后的精确 token ASCII 字节取带前缀的 SHA-256 小写十六进制。禁止纳入时间、证明包装、签名、DPoP JWT 或凭据明文。
+- 运行钥以 Ed25519 签署 `UTF8("ak.agent_session_refresh_proof.v1\n") || JCS(unsigned_proof)`，无签名对象含 context、上述摘要、受众、issued_at、expires_at 和方法。Human 与 Agent 的账本 `refresh_request_digest` 均用域 `ak.session_grant_refresh.request.v1`，覆盖完整已签 SessionGrantRefreshRequestBody，含内层时间与签名，排除 HTTP 头。槽键为 `(issuer_id, predecessor_grant_id, refresh_request_digest)`。
+- 先核单值头和闭合请求、定位前驱（未知返回 404 session_grant_not_found），重验当次 DPoP、完整账号、原授权事件、方法投影、受众、内层摘要与签名、当前账号和运行钥资格。受众错配为 400 audience_mismatch，其余证明错配为 401 proof_invalid，均不得查重放结果、消费或撤链。非标准凭据返回裸 409 failed_precondition。
+- 命中已提交槽按 §6.2 返回原后继或其终态，首次已验内层证明不再按当前墙钟否决。未命中时前驱已替代则返回 400 grant_already_consumed 并撤销本发行方整条链，已撤销返回 401 unauthenticated，已到期返回裸 401 auth_expired 与 reauthenticate_or_recover，均不签发。仅在 `not_before <= now < expires_at` 且仍 active 时检查首次证明窗口并原子签发。凭据秘密不得进入意图、错误或日志。
+
 durable state 只有 active/revoked/superseded，expired 由 immutable expires_at 派生。refresh MUST 在同一 issuer 事务创建独立 active successor、继承 session_chain_handle、把 predecessor 标为 superseded 并记录 successor ID。Human 和 Agent 刷新在进入证明消费及轮换事务前 MUST 要求 Authorization 和 DPoP 各恰有一个非空字段值。缺失、同值或异值重复、逗号折叠或有歧义的值均按对应字段现有认证错误拒绝，零轮换。部署入口必须保留基数供验证或直接拒绝，禁止选取首末项或从 body 回退。前驱凭据唯一来自 `Authorization: DPoP <session_grant>`，请求体不得携带 `session_grant`，且 canonical intent 不得回注原明文秘密；新 metadata 不能扩出旧 ceiling。Agent 新动作必须 fresh issue。
 
 exact refresh replay 可用 superseded predecessor 的 exact secret 定位原操作，但 MUST 重验原请求/holder/current Account、Device/Agent、DPoP；只返回原 successor，不复活 predecessor。successor 已 expired/terminal 时沿 `session_grant_replay_expired/terminal` 原错误返回，不补发。revoke/logout/当前资格级联只修改同一 issuer ledger。replay保留窗口不得短于对应 proof 的最大 retry window。 刷新还须核验唯一前驱凭据头。前驱已消费的独立错误为 `400 duplicate_conflict` 与 `grant_already_consumed`，不进入 409 联合。

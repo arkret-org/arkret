@@ -4146,6 +4146,42 @@
       ],
       "preimage_construction": "canonical_json_sha256",
       "prefix_form": "UTF8(domain + LF)"
+    },
+    {
+      "domain": "ak.agent_session_refresh.intent.v1",
+      "object_family": "agent_session_refresh_intent",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e6167656e745f73657373696f6e5f726566726573682e696e74656e742e76310a",
+      "transcript_defined_in": "zh/identity/key-management.md#refresh-digests",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/11",
+      "binding_fields": [
+        "agent_account_id",
+        "agent_key_authorization_event_id",
+        "audience_id",
+        "session_grant_digest",
+        "verification_method"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionRefreshIntent"
+    },
+    {
+      "domain": "ak.session_grant_refresh.request.v1",
+      "object_family": "session_grant_refresh_request",
+      "primitive": "canonical_json_sha256",
+      "digest_construction": "domain_prefixed_jcs_sha256",
+      "prefix_bytes_hex": "616b2e73657373696f6e5f6772616e745f726566726573682e726571756573742e76310a",
+      "transcript_defined_in": "zh/identity/key-management.md#refresh-digests",
+      "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/12",
+      "binding_fields": [
+        "agent_account_id",
+        "agent_key_authorization_event_id",
+        "agent_session_refresh_proof"
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody"
     }
   ]
 }

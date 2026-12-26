@@ -225,6 +225,70 @@ class SignalBatchResultVectors(unittest.TestCase):
         mixed = fixture["cases"][0]["response"]["outcomes"]
         self.assertEqual([item["accepted"] for item in mixed], [True, False, True])
 
+    def test_batch_gate_before_ordered_item_dispatch(self):
+        from copy import deepcopy
+        fixture = load("fixtures/signal-batch-results-fixture.json")
+        request = fixture["request"]
+        closed = validator("service-operation-dtos", "SignalBatchSubmitRequestBody")
+        response = validator("service-operation-dtos", "SignalBatchSubmitResponseBody")
+        pairs = {
+            "hidden": ("capability_denied", "signal_class_denied"),
+            "signature": ("signature_invalid", "proof_invalid"),
+            "ttl": ("invalid_request", "signal_ttl_out_of_range"),
+            "expired": ("invalid_request", "param_invalid"),
+            "plaintext": ("failed_precondition", "signal_plaintext_forbidden"),
+            "stale": ("failed_precondition", "mls_governance_binding_stale"),
+            "throttled": ("rate_limited", "signal_scope_rate_limited"),
+            "bus_unavailable": ("temporarily_unavailable", "signal_delivery_unavailable"),
+        }
+        self.assertEqual(pairs, {v["condition"]: (v["error_code"], v["reason_code"]) for v in fixture["item_results"]})
+        sent = []
+
+        def submit(batch, gates, *, rail=True):
+            if not closed.is_valid(batch):
+                return 422, None
+            if not rail:
+                return 503, None
+            outcomes = []
+            for index, env in enumerate(batch["signals"]):
+                hint = next((reason for reason in pairs if reason in gates[index]), None)
+                if env["sender_actor_id"]["kind"] == "realm":
+                    hint = "hidden"
+                item = dict(accepted=hint is None, scope_ref=env["scope_ref"],
+                            envelope_digest=digest({k: v for k, v in env.items() if k != "proof"}))
+                if hint:
+                    item["error_code"], item["reason_code"] = pairs[hint]
+                else:
+                    sent.append(index)
+                outcomes.append(item)
+            result = dict(outcomes=outcomes, server_received_at=fixture["cases"][0]["response"]["server_received_at"])
+            response.validate(result)
+            return 200, result
+
+        for mutation in ("encrypted_payload", "plaintext", "sender_endpoint"):
+            bad = deepcopy(request)
+            last = bad["signals"][-1]
+            if mutation == "plaintext":
+                last[mutation] = {}
+            else:
+                del last[mutation]
+            self.assertEqual(submit(bad, []), (422, None))
+        self.assertEqual(submit(request, [], rail=False), (503, None))
+        self.assertEqual(sent, [])
+        for hint, pair in pairs.items():
+            status, result = submit(request, [{hint}] * 3)
+            self.assertEqual(status, 200)
+            item = result["outcomes"][0]
+            self.assertEqual((item["error_code"], item["reason_code"]), pair)
+            for change in (dict(reason_code="unknown"), dict(error_code="param_invalid"), dict(reason_code=None)):
+                self.assertFalse(response.is_valid(dict(result, outcomes=[dict(item, **change)])))
+            del item["reason_code"]
+            self.assertFalse(response.is_valid(result))
+        self.assertEqual(sent, [])
+        status, result = submit(request, [{"hidden", "plaintext", "stale"}, set(), {"signature", "ttl"}])
+        self.assertEqual((status, sent), (200, [1]))
+        self.assertEqual([v.get("reason_code") for v in result["outcomes"]], ["signal_class_denied", None, "proof_invalid"])
+
     def test_outer_failure_and_opaque_peer_results(self):
         fixture = load("fixtures/signal-batch-results-fixture.json")
         ops = {row["operation"]: row["http_binding"]["responses"]
@@ -240,7 +304,7 @@ class SignalBatchResultVectors(unittest.TestCase):
         self.assertNotIn("200", relay)
         denied = next(row for row in fixture["cases"] if row["name"] == "all_rejected_with_opaque_scopes")
         self.assertEqual({(item["accepted"], item["error_code"], item.get("reason_code"))
-                          for item in denied["response"]["outcomes"]}, {(False, "capability_denied", None)})
+                          for item in denied["response"]["outcomes"]}, {(False, "capability_denied", "signal_class_denied")})
 
 
 # --- Suite section: test_lightweight_ghost_execution ---

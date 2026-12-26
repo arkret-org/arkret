@@ -642,6 +642,7 @@
           "required": [
             "all_bindings",
             "protected_bindings",
+            "http_message_signature_bindings",
             "session_grant_bindings",
             "json_request_body",
             "account_issuance",
@@ -658,6 +659,9 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "http_message_signature_bindings": {
+              "const": ["http_signature_required", "http_signature_invalid", "signature_window_invalid"]
             },
             "protected_bindings": {
               "type": "array",

@@ -438,10 +438,10 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
       },
       "sender_actor_id": {
-        "kind": "account",
-        "account_id": {
-          "principal_id": "ak:did_core:webvh:z2dmjZ8r7L4nP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z",
-          "station_id": "ak:did_core:webvh:z7SrvceTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z"
+        "kind": "realm",
+        "realm_actor_id": {
+          "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
+          "bot_id": "ak:bot:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
       },
       "sender_endpoint": {"kind": "device", "device_id": "ak:device:019640ed-8000-7000-8000-000000000001"},
@@ -461,7 +461,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
         "ciphertext": "AQIDBAUGBwgJCgsMDQ4PEA"
       },
       "proof": {
-        "verification_method": "did:webvh:z2dmjZ8r7L4nP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z:alice.example#device-1",
+        "verification_method": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#ak:device:019640ed-8000-7000-8000-000000000001",
         "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
@@ -490,6 +490,8 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
 - Applet MUST 独立验证 event signature，不得只信任推送方。
 
 #### 7.3.1 逐次投递来源签名（双向对称，normative）
+
+受管信封由 Realm 设备独立签署。交易来源签名不替代设备证明。接纳、转交、投递与终端产品投影均须通过[受管设备准入](../sync/signal.md)的安装、代际、双层授权与修订门。
 
 transaction push 是 service↔service 调用，**两个方向**都 MUST 携带**逐次投递**的 RFC 9421 HTTP Message Signature（per-delivery source signature），接收方 MUST 在处理任何 event / 副作用前先验签；纯 `Authorization: Bearer`（无 `Signature`）的 transaction push MUST 被拒绝。两方向不可只靠 bearer，也不可只在首次握手时验签一次：
 

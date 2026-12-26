@@ -137,11 +137,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -173,11 +174,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -209,11 +211,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -236,11 +239,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -264,11 +268,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -335,11 +340,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -371,11 +377,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:05cc03b15e74a095fac83c34819a815c0e5a678cc9feebf55d5e269bbb1c8dae",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -403,7 +410,8 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "error_code": "capability_denied"
+            "error_code": "capability_denied",
+            "reason_code": "signal_class_denied"
           },
           {
             "accepted": false,
@@ -412,7 +420,8 @@
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "signal_class_denied"
           },
           {
             "accepted": false,
@@ -421,7 +430,8 @@
               "kind": "realm",
               "realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
             },
-            "error_code": "capability_denied"
+            "error_code": "capability_denied",
+            "reason_code": "signal_class_denied"
           }
         ],
         "server_received_at": "2026-08-31T00:00:10.000Z"
@@ -446,11 +456,12 @@
           {
             "accepted": false,
             "envelope_digest": "sha256:1926fbffea690fe9794e3ae65ee165bc542f63bb870f640cd3c72a4386fb9477",
-            "error_code": "param_invalid",
+            "error_code": "invalid_request",
             "scope_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-            }
+            },
+            "reason_code": "param_invalid"
           },
           {
             "accepted": true,
@@ -490,6 +501,16 @@
       "input": "batch_1048577_bytes",
       "status": 413,
       "dispatches": 0
+    },
+    {
+      "input": "missing_encrypted_payload",
+      "status": 422,
+      "dispatches": 0
+    },
+    {
+      "input": "rail_down",
+      "status": 503,
+      "dispatches": 0
     }
   ],
   "relay_vectors": [
@@ -513,5 +534,69 @@
       "status": 204,
       "body_bytes": 0
     }
-  ]
+  ],
+  "item_results": [
+    {
+      "condition": "hidden",
+      "error_code": "capability_denied",
+      "reason_code": "signal_class_denied"
+    },
+    {
+      "condition": "signature",
+      "error_code": "signature_invalid",
+      "reason_code": "proof_invalid"
+    },
+    {
+      "condition": "ttl",
+      "error_code": "invalid_request",
+      "reason_code": "signal_ttl_out_of_range"
+    },
+    {
+      "condition": "expired",
+      "error_code": "invalid_request",
+      "reason_code": "param_invalid"
+    },
+    {
+      "condition": "plaintext",
+      "error_code": "failed_precondition",
+      "reason_code": "signal_plaintext_forbidden"
+    },
+    {
+      "condition": "stale",
+      "error_code": "failed_precondition",
+      "reason_code": "mls_governance_binding_stale"
+    },
+    {
+      "condition": "throttled",
+      "error_code": "rate_limited",
+      "reason_code": "signal_scope_rate_limited"
+    },
+    {
+      "condition": "bus_unavailable",
+      "error_code": "temporarily_unavailable",
+      "reason_code": "signal_delivery_unavailable"
+    }
+  ],
+  "delivery_checks": {
+    "roles": [
+      "human",
+      "agent",
+      "realm"
+    ],
+    "realm_failures": [
+      "wrong_governor",
+      "stale_head",
+      "incomplete_handoff",
+      "fenced",
+      "old_generation",
+      "revision_gap",
+      "removed_leaf",
+      "historical_denial",
+      "current_denial",
+      "grant_gap",
+      "missing_applet",
+      "inactive_installation",
+      "management_denial"
+    ]
+  }
 }

@@ -61,5 +61,47 @@
       "accepted_proof_signer_matches_mint_authority": false,
       "expected": "reject"
     }
+  ],
+  "receipt_read_matrix": [
+    {
+      "caller": "issuer",
+      "issuer_id": null,
+      "expected": "param_missing"
+    },
+    {
+      "caller": "issuer",
+      "issuer_id": "issuer",
+      "expected": "one"
+    },
+    {
+      "caller": "issuer",
+      "issuer_id": "second",
+      "expected": "not_found"
+    },
+    {
+      "caller": "other",
+      "issuer_id": "unknown",
+      "expected": "not_found"
+    },
+    {
+      "caller": "other",
+      "issuer_id": "issuer",
+      "expected": "not_found"
+    },
+    {
+      "caller": "auditor",
+      "issuer_id": "issuer",
+      "expected": "one"
+    },
+    {
+      "caller": "auditor",
+      "issuer_id": "second",
+      "expected": "two"
+    },
+    {
+      "caller": "receiver",
+      "issuer_id": "second",
+      "expected": "two"
+    }
   ]
 }

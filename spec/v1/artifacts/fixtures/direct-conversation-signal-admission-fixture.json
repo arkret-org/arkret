@@ -69,25 +69,37 @@
       "case_id": "typing_participant_revoked",
       "product_action": "ak.typing.broadcast",
       "outer_participant_valid": false,
-      "expected_self_problem": "signal_class_denied",
       "expected_peer": "opaque_per_item_drop",
-      "expected_delivery": "no_authenticated_data_frame"
+      "expected_delivery": "no_authenticated_data_frame",
+      "expected_self_outcome": {
+        "accepted": false,
+        "error_code": "capability_denied",
+        "reason_code": "signal_class_denied"
+      }
     },
     {
       "case_id": "receipt_participant_revoked",
       "product_action": "ak.receipt.broadcast",
       "outer_participant_valid": false,
-      "expected_self_problem": "signal_class_denied",
       "expected_peer": "opaque_per_item_drop",
-      "expected_delivery": "no_authenticated_data_frame"
+      "expected_delivery": "no_authenticated_data_frame",
+      "expected_self_outcome": {
+        "accepted": false,
+        "error_code": "capability_denied",
+        "reason_code": "signal_class_denied"
+      }
     },
     {
       "case_id": "call_participant_revoked",
       "product_action": "ak.call.signal.send",
       "outer_participant_valid": false,
-      "expected_self_problem": "signal_class_denied",
       "expected_peer": "opaque_per_item_drop",
-      "expected_delivery": "no_authenticated_data_frame"
+      "expected_delivery": "no_authenticated_data_frame",
+      "expected_self_outcome": {
+        "accepted": false,
+        "error_code": "capability_denied",
+        "reason_code": "signal_class_denied"
+      }
     },
     {
       "case_id": "ciphertext_kind_invisible",

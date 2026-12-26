@@ -337,7 +337,7 @@ accepted 授权 Event 完整坐标、current revision 与 governance generation�
 也 MUST NOT 用细分 reason 泄漏隐藏状态。
 
 **不改动的两条边界（normative）**：Signal frame 没有 enclosing selector，继续使用完整
-`station_signing_key {actor, verification_method, public_key_base64url, authorization_ref}` 的独立身份形态；
+`signal_delivery_signing_key {actor, verification_method, public_key_base64url, authorization_ref}` 的独立身份形态；
 peer portable evidence 保持自己的独立来源合同，MUST 绑定本地接收方，其独立接纳时间 MUST NOT 混同原
 producer 的 admission 时间。本节的收窄只作用于 self 查询结果，MUST NOT 被读作对这两者的放宽。
 

@@ -388,6 +388,52 @@ def check_websocket_errors(registry, mapping, documents):
             raise ValueError(f"{level} error codes disagree with transport registry")
 
 
+def verify_signature_projection(mapping, catalog, scenarios, openapi):
+    from tools.pipeline.operation_http_contract import signature_modes
+
+    shared = mapping["http_projection"]["http_message_signature_bindings"]
+    if shared != ["http_signature_required", "http_signature_invalid", "signature_window_invalid"]:
+        raise ValueError("incomplete signature error bucket")
+    prefix = catalog["high_security_session_authentication_policy"]["applies_to_operation_id_prefix"]
+    explicit = {op for scenario in scenarios for op in scenario.get("operations", [])}
+    expected = set()
+    signed = set()
+    for op in catalog["operations"]:
+        name = op["operation"]
+        schemes = {k for branch in op["http_binding"]["security"] for k in branch}
+        modes = signature_modes(name, schemes, prefix)
+        if "http_signature" in modes:
+            signed.add(name)
+        method, path = op["http"].split()
+        unauthorized = openapi["paths"][path][method.lower()]["responses"].get("401", {})
+        description = unauthorized.get("description", "")
+        if any((reason in description) != bool(modes) for reason in shared):
+            raise ValueError(f"{name}: shared signature projection disagrees with security")
+        if method != "HEAD":
+            expected.update((name, mode) for mode in modes)
+        elif "content" in unauthorized:
+            raise ValueError(f"{name}: HEAD must be bodyless")
+    if explicit != signed or prefix != "ak.self.":
+        raise ValueError("signature scenarios disagree with operation security")
+    if any(set(shared).intersection(row["operation_specific"]) for row in mapping["operations"]):
+        raise ValueError("operation duplicates the shared signature projection")
+    actual = set()
+    for row in mapping["error_outcomes"]:
+        if "service_signature" in (row["auth_branch"], row["client_selected_auth_mode"]):
+            raise ValueError("unknown signature mode")
+        if row["reason_code"] not in shared:
+            continue
+        pair = row["operation"], row["client_selected_auth_mode"]
+        if (pair not in expected or pair in actual or row["auth_branch"] != pair[1]
+                or row["reason_code"] != "signature_window_invalid" or row["max_automatic_resubmissions"] != 1
+                or row["error_code"] != "auth_expired" or row["recovery_class"] != "refresh_auth_and_retry"
+                or row["request_inputs"] or row["visible_discriminator_fields"] or row["response_required"]):
+            raise ValueError(f"{pair}: invalid signature retry")
+        actual.add(pair)
+    if actual != expected:
+        raise ValueError("signature retry coverage mismatch")
+
+
 def check_problem_carriers(registry, mapping, catalog, documents, openapi):
     from jsonschema import Draft202012Validator
     from tools.pipeline.operation_http_contract import problem_codes, resolve_schema_reference
@@ -415,6 +461,7 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
     for op, reason, parent in (
         ("ak.gate.account.recovery_completion_grant.command.issue.v1", "proof_invalid", "unauthenticated"),
         (RECOVERY_CREATE, None, "auth_expired"),
+        ("ak.gate.account.session_grant.command.refresh.v1", None, "auth_expired"),
     ):
         matches = [r for r in outcomes if r["operation"] == op and r["reason_code"] == reason]
         if (len(matches) != 1 or matches[0]["error_code"] != parent
@@ -424,7 +471,7 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
     extensions = {"invite_live_target_occupied": ["invite_id", "create_event_id"],
                   "approval_required": APPROVAL_FIELDS, "human_approval_required": ["approval_request_handle"],
                   "agent_request_not_expired": ["retry_after_ms"]}
-    carrier_ops = {"ak.edge.push.command.notify.v1", "ak.edge.applet.transaction.command.submit.v1",
+    carrier_ops = {"ak.self.signal.command.send.v1", "ak.edge.push.command.notify.v1", "ak.edge.applet.transaction.command.submit.v1",
                    "ak.self.actor_profile.read.resolve.v1", "ak.peer.erasure_receipt.command.submit.v1"}
     audit_only = {"keypackage_claim_rate_limited", "push_route_registration_rate_limited",
                   "presign_expired", "presign_invalid", "presign_scope_mismatch"}
@@ -471,15 +518,14 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
                 raise ValueError(f"{name}: incomplete extension outcome for {reason}")
             if reason == "approval_required" and matches[0]["max_automatic_resubmissions"]:
                 raise ValueError(f"{name}: approval must not auto-retry")
-        for reason in selected & {"signature_window_invalid", "session_grant_replay_expired",
+        for reason in selected & {"session_grant_replay_expired",
                                   "session_grant_replay_terminal"}:
-            window = reason == "signature_window_invalid"
-            modes = {"http_signature"} if window else (
+            modes = (
                 {"agent_key_proof", "account_handoff"} if name.endswith(".issue.v1") else {"session_grant"})
             rows = [r for r in outcomes if r["operation"] == name and r["reason_code"] == reason]
-            fields = [] if window else ["session_grant_id", "state"]
+            fields = ["session_grant_id", "state"]
             if (len(rows) != len(modes) or {r["auth_branch"] for r in rows} != modes
-                    or any(r["max_automatic_resubmissions"] != int(window) or r["response_required"] != fields
+                    or any(r["max_automatic_resubmissions"] != 0 or r["response_required"] != fields
                            or r["client_selected_auth_mode"] != r["auth_branch"] for r in rows)):
                 raise ValueError(f"{name}: invalid recovery dispatch for {reason}")
         if name in carrier_ops or "response_carrier_reasons" in row:
@@ -585,6 +631,8 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     catalog = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json") or {}
     events = load_json(lint, ARTIFACTS / "registry" / "event-kind-registry.json") or {}
     try:
+        contract = load_json(lint, ARTIFACTS / "registry/contract-registry.json")
+        verify_signature_projection(mapping, catalog, contract["http_signature_contract_registry"]["scenarios"], openapi)
         check_problem_carriers(registry, mapping, catalog, schema_documents(ARTIFACTS / "schemas"), openapi)
     except (KeyError, ValueError, TypeError) as exc:
         lint.fail(mapping_path, f"HTTP error carriers: {exc}")

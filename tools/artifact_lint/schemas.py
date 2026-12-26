@@ -6105,7 +6105,7 @@ def _machine_roots(documents: dict[str, Any]) -> list[tuple[str, str]]:
             if path == ARTIFACTS / "registry/schema-registry.json":
                 for row in json.loads(text)["schemas"]:
                     if (row.get("status") == "active"
-                            and row.get("consumer_binding", {}).get("kind") == "mls_encrypted_payload"):
+                            and row.get("consumer_binding", {}).get("kind") in {"mls_encrypted_payload", "dynamic_schema_ref"}):
                         roots.append(_schema_ref_key(row["file"] + row.get("fragment", "")))
     return roots
 

@@ -12,7 +12,7 @@ from referencing.jsonschema import DRAFT202012
 from tools.artifact_lint.core import ARTIFACTS
 from tools.artifact_lint.foundation import compile_outcomes, select_recovery
 from tools.artifact_lint.prose import unknown_problem_types
-from tools.artifact_lint.safety import check_problem_carriers, check_websocket_errors
+from tools.artifact_lint.safety import check_problem_carriers, check_websocket_errors, verify_signature_projection
 from tools.pipeline.operation_http_contract import schema_documents
 from tools.tests.contracts.test_http_admission_and_continuation import (
     EDGE, MAPPING, OPS, REGISTRY, SPECIFIC, SUBMIT, problem, read, validator,
@@ -57,6 +57,14 @@ class Receipts:
         self.ledger = {}
         self.lookups = 0
 
+    def get(self, caller, receipt_id, issuer_id):
+        if issuer_id is None:
+            return "param_missing"
+        key = issuer_id, receipt_id
+        if key not in self.ledger or caller not in {issuer_id, "receiver", "auditor"}:
+            return "not_found"
+        return self.ledger[key]
+
     def submit(self, source, key, body, condition):
         if condition not in {"valid", "foreign", "proof"}:
             return condition
@@ -70,6 +78,7 @@ class Receipts:
             result.update(status="rejected", reason_code="erasure_receipt_authority_invalid")
         else:
             self.lookups += 1
+            index = source, index
             if index in self.ledger:
                 if self.ledger[index] != body:
                     return "duplicate_conflict"
@@ -166,7 +175,13 @@ class DispatchContracts(unittest.TestCase):
                 self.assertEqual(store.lookups, before.lookups)
             if expected != "accepted":
                 self.assertEqual(store.ledger, before.ledger)
-        self.assertEqual(store.ledger, {1: "one", 3: "corrected"})
+        self.assertEqual(store.ledger, {("issuer", 1): "one", ("issuer", 3): "corrected", ("second", 1): "two"})
+        for row in read("fixtures/producer-allocated-identity-collision-fixture.json")["receipt_read_matrix"]:
+            self.assertEqual(store.get(row["caller"], 1, row["issuer_id"]), row["expected"])
+        name = "ak.peer.erasure_receipt.resource.get.v1"
+        query = [p for p in OPS[name]["http_binding"]["parameters"] if p["in"] == "query"]
+        self.assertEqual([(p["name"], p["required"]) for p in query], [("issuer_id", True)])
+        self.assertIn("param_missing", self.responses(name)["400"]["description"])
 
     def test_reject_undeclared_carrier_members(self):
         for extra in ("unauthorized", "duplicate_conflict", "rate_limited"):
@@ -175,6 +190,39 @@ class DispatchContracts(unittest.TestCase):
             body["oneOf"][1]["properties"]["reason_code"]["enum"].append(extra)
             with self.assertRaisesRegex(ValueError, "response carrier"):
                 check_problem_carriers(REGISTRY, MAPPING, self.catalog, docs, self.api)
+
+    def test_open_direction_before_channel_reservation(self):
+        from tools.artifact_lint.fixtures import websocket_open_result
+        server = validator("schemas/websocket-frame.schema.json#/$defs/server_frame")
+        cases = read("fixtures/websocket-binding-fixture.json")["open_admission"]
+        healthy = dict(cursor=12, ack=7, filter=["inbox"])
+        for case in cases:
+            frame, conditions = case["mutated_input"], case["conditions"]
+            key = frame["channel_key"]
+            channels = {"existing": deepcopy(healthy)}
+            if conditions.get("reused"):
+                channels[key] = deepcopy(healthy)
+            result = websocket_open_result(frame, conditions)
+            self.assertEqual(result, case["result"])
+            channels.setdefault(key, {"state": "failed"})
+            error = dict(error_code=result, message="Rejected")
+            if result == "temporarily_unavailable":
+                error["retry_after_ms"] = 1200
+            server.validate(dict(kind="error", channel_key=key, error=error))
+            self.assertEqual(websocket_open_result(frame, dict(conditions, reused=key in channels)), "channel_key_reused")
+            self.assertEqual(channels["existing"], healthy)
+            self.assertEqual(channels[key], healthy if conditions.get("reused") else {"state": "failed"})
+        frame = cases[-1]["mutated_input"]
+        for update in (dict(kind="opened"), dict(channel_key=""), dict(operation=7), dict(operation="a b"),
+                       dict(operation="x"*129), dict(parameters=[]), dict(extra=True)):
+            self.assertEqual(websocket_open_result(dict(frame, **update), {"drain": True}), 1002)
+        self.assertEqual(websocket_open_result(frame, dict(welcomed=False)), 1002)
+        self.assertEqual(websocket_open_result(frame, dict(reauth_expired=True)), 1008)
+        self.assertEqual(websocket_open_result(frame, {}), "opened")
+        account = cases[-2]["mutated_input"]
+        for params, expected in ((dict(after=5), "param_invalid"), (dict(after="!", extra=True), "param_invalid"),
+                                 (dict(after="!"), "cursor_invalid"), (dict(wait_for=False), "param_invalid")):
+            self.assertEqual(websocket_open_result(dict(account, parameters=params), {}), expected)
 
     def test_websocket_open_isolation(self):
         trace = read("fixtures/websocket-binding-fixture.json")["open_trace"]
@@ -291,6 +339,51 @@ class DispatchContracts(unittest.TestCase):
                 invoke()
             self.assertEqual((ledger.draws, ledger.records, ledger.operations), (0, {}, {}))
 
+    def test_expired_rotation_and_pending_consume_budgets(self):
+        rotate = "ak.gate.account.session_grant.command.refresh.v1"
+        recover = "reauthenticate_or_recover"
+        expired = dict(problem("auth_expired", recover), status=401)
+        self.common.validate(expired)
+        self.assertEqual(select_recovery(self.compiled, rotate, "session_grant", 401, "auth_expired", None,
+                                         {}, expired, 0), recover)
+        self.assertIsNone(select_recovery(self.compiled, rotate, "session_grant", 401, "auth_expired", None,
+                                          {}, expired, 1))
+        consume = "ak.self.keys.keypackages.command.consume.v1"
+        for suffix, recovery in (("pending", "retry_exact_backoff"), ("mismatch", FAIL)):
+            reason = "keypackage_welcome_binding_" + suffix
+            rows = [r for r in self.compiled if r["operation"] == consume and r["reason_code"] == reason]
+            self.assertEqual({r["client_selected_auth_mode"] for r in rows},
+                             {"session_grant", "http_signature", "session_http_signature"})
+            for row in rows:
+                self.assertEqual((row["http_status"], row["max_automatic_resubmissions"]), (409, 0))
+                self.assertEqual(select_recovery(self.compiled, consume, row["client_selected_auth_mode"],
+                                                 409, "failed_precondition", reason, {},
+                                                 problem("failed_precondition", recovery, reason_code=reason), 0), recovery)
+
+    def test_shared_signature_modes(self):
+        scenarios = read("registry/contract-registry.json")["http_signature_contract_registry"]["scenarios"]
+        verify_signature_projection(MAPPING, self.catalog, scenarios, self.api)
+        explicit = {op for s in scenarios for op in s.get("operations", [])}
+        session = {op for op, row in OPS.items() if op.startswith("ak.self.") and
+                   any("SessionGrantAuth" in b for b in row["http_binding"]["security"])}
+        self.assertEqual((len(explicit), len(session), len(explicit | session), len(OPS.keys() - explicit - session)),
+                         (89, 99, 163, 32))
+        reason = "signature_window_invalid"
+        payload = dict(problem("auth_expired", "refresh_auth_and_retry", reason_code=reason), status=401)
+        for name, row in OPS.items():
+            for mode, allowed in (("http_signature", explicit), ("session_http_signature", session),
+                                  ("session_grant", set()), ("PresignParam", set())):
+                result = select_recovery(self.compiled, name, mode, 401, "auth_expired", reason, {}, payload, 0)
+                self.assertEqual(result, "refresh_auth_and_retry" if name in allowed and
+                                 not row["http"].startswith("HEAD ") else None, (name, mode))
+        for bad in (dict(status=403), dict(reason_code=None), dict(recovery_class=FAIL), dict(detail="")):
+            self.assertIsNone(select_recovery(self.compiled, RECEIPT, "http_signature", 401, "auth_expired",
+                                              reason, {}, dict(payload, **bad), 0))
+        broken = deepcopy(MAPPING)
+        broken["error_outcomes"].remove(next(x for x in broken["error_outcomes"] if x["reason_code"] == reason))
+        with self.assertRaises(ValueError):
+            verify_signature_projection(broken, self.catalog, scenarios, self.api)
+
     def test_signature_and_blob_dispatch(self):
         active = {r["code"] for r in REGISTRY["codes"] if r["status"] == "active"}
         self.assertFalse(unknown_problem_types(PREFIX + "{code}", active))
@@ -303,6 +396,11 @@ class DispatchContracts(unittest.TestCase):
                              ("type", PREFIX + ("unauthenticated" if code != "unauthenticated" else "auth_expired"))):
                 self.assertFalse(self.common.is_valid({**expected, k: wrong}))
             names = {op for op in OPS if reason in SPECIFIC[op]}
+            if case["status"] == 401:
+                self.assertFalse(names)
+                names = {op for op in OPS if op.startswith(("ak.peer.mimi.", "ak.open.mimi.identifier."))
+                         or op in {"ak.edge.applet.transaction.command.submit.v1",
+                                   "ak.peer.agent.action_request.command.settle.v1"}}
             self.assertEqual(len(names), 10 if case["status"] == 401 else 2)
             for name in names:
                 response = self.responses(name)[str(case["status"])]

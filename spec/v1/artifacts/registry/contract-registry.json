@@ -11436,7 +11436,7 @@
         "file": "schemas/websocket-frame.schema.json",
         "fragment": "#/$defs/client_frame",
         "status": "active",
-        "description": "Closed client-to-server WebSocket frame union."
+        "description": "Client direction gate. Open validates only the addressable open_envelope before channel admission."
       },
       {
         "schema": "ak.schema.websocket_close_frame.v1",
@@ -11514,7 +11514,12 @@
         "file": "schemas/websocket-frame.schema.json",
         "fragment": "#/$defs/open",
         "status": "active",
-        "description": "Client channel-open union with operation-specific closed parameters."
+        "description": "Complete statically valid account, events or signal subscription after channel selection.",
+        "consumer_binding": {
+          "kind": "dynamic_schema_ref",
+          "selector": "open.operation",
+          "normative_ref": "zh/sync/websocket-binding.md#5-channel-open"
+        }
       },
       {
         "schema": "ak.schema.websocket_opened_frame.v1",
@@ -20192,7 +20197,7 @@
         "operation": "ak.gate.account.session_grant.command.refresh.v1",
         "http_only_variant": true,
         "http": "POST /_arkret/gate/account/session-grants/refresh",
-        "notes": "DPoP-bound issuer-ledger SessionGrant rotation with a closed HumanSessionGrantRefreshRequestBody | AgentSessionGrantRefreshRequestBody union. Both branches present the predecessor as Authorization: DPoP plus a matching DPoP proof and carry no client-generated challenge or generic proof_kind. Human refresh additionally carries AcceptedDevicePossessionProof purpose=session_grant_refresh; the origin verifies it under the locked current accepted-device key and applies the predecessor issuer-record device_binding as expected binding in the same current-authorization linearization. Agent refresh carries only AgentSessionRefreshProof and revalidates current runtime-key authorization/lifecycle through its independent validator. The stable request identity is (issuer-scoped predecessor SessionGrantRef, refresh_request_digest). One issuer transaction creates the active successor with a fresh CSPRNG 32-byte opaque secret and UUIDv7 local identifier, preserves subject/scope/audience/cnf.jkt/session_chain_handle, and atomically supersedes the predecessor. Exact replay returns the recorded successor; conflicting or terminal replay never issues another. Account/passkey restoration uses a fresh AccountHandoff then issue, and PCR recovery uses its dedicated completion operation; neither is a refresh proof kind. No Principal Event is authored. Agent rotation adds no action/resource/constraint ceiling and accepts no scope-request fields; current legitimate content authority is revalidated under its original profile freshness. Scope changes use a fresh issue intent.",
+        "notes": "DPoP-bound issuer-ledger SessionGrant rotation with a closed HumanSessionGrantRefreshRequestBody | AgentSessionGrantRefreshRequestBody union. Both branches present the predecessor as Authorization: DPoP plus a matching DPoP proof and carry no client-generated challenge or generic proof_kind. Human refresh additionally carries AcceptedDevicePossessionProof purpose=session_grant_refresh; the origin verifies it under the locked current accepted-device key and applies the predecessor issuer-record device_binding as expected binding in the same current-authorization linearization. Agent refresh carries only AgentSessionRefreshProof and revalidates current runtime-key authorization/lifecycle through its independent validator. The stable request identity is (issuer-scoped predecessor SessionGrantRef, refresh_request_digest). One issuer transaction creates the active successor with a fresh CSPRNG 32-byte opaque secret and UUIDv7 local identifier, preserves subject/scope/audience/cnf.jkt/session_chain_handle, and atomically supersedes the predecessor. Exact replay returns the recorded successor; conflicting or terminal replay never issues another. Account/passkey restoration uses a fresh AccountHandoff then issue, and PCR recovery uses its dedicated completion operation; neither is a refresh proof kind. No Principal Event is authored. Agent rotation adds no action/resource/constraint ceiling and accepts no scope-request fields; current legitimate content authority is revalidated under its original profile freshness. Scope changes use a fresh issue intent. Compute request_canonical_digest over AgentSessionRefreshIntent with domain ak.agent_session_refresh.intent.v1. Compute refresh_request_digest over the entire signed body with domain ak.session_grant_refresh.request.v1. A fresh outer DPoP proof is mandatory even on exact replay. Never rotate an expired predecessor.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "protocol_sequence",
@@ -22420,7 +22425,7 @@
       {
         "operation": "ak.peer.erasure_receipt.command.submit.v1",
         "http": "POST /_arkret/peer/erasure-receipts",
-        "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
+        "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -22443,7 +22448,7 @@
             }
           ],
           "summary": "Submit a signed hard-erasure receipt package.",
-          "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
+          "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
           "parameters": [
             {
               "in": "header",
@@ -22496,7 +22501,7 @@
       {
         "operation": "ak.peer.erasure_receipt.resource.get.v1",
         "http": "GET /_arkret/peer/erasure-receipts/{receipt_id}",
-        "notes": "Service-authenticated exact receipt-package lookup for the issuer, receiver or an explicitly authorized auditor. It is non-enumerating: unauthorized, unknown and hidden receipt identifiers produce the same not_found response. The returned retained stub is the exact object accepted with the receipt and MUST NOT be reconstructed from later state.",
+        "notes": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/erasure-receipt.schema.json",
@@ -22519,6 +22524,14 @@
               "schema": {
                 "openapi_reference": "../schemas/erasure-receipt-operations.schema.json#/$defs/receipt_id"
               }
+            },
+            {
+              "in": "query",
+              "name": "issuer_id",
+              "required": true,
+              "schema": {
+                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
+              }
             }
           ],
           "responses": {
@@ -22540,7 +22553,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found."
         },
         "auth_requirements": {
           "service_signature": {
@@ -28363,7 +28377,7 @@
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
-        "notes": "Replay the signed recipient durable receipt by claim_id. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Replay the signed recipient durable receipt by claim_id. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Revalidate the exact recipient endpoint before lookup. Restore the original signed receipt for an exact consumed replay. Reject a changed consumed request as keypackage_already_consumed. Static or proven Welcome divergence is terminal. Missing winning evidence for an otherwise eligible claim requires durable backoff with the original signed bytes.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -29891,7 +29905,7 @@
       {
         "operation": "ak.self.signal.command.send.v1",
         "http": "POST /_arkret/self/signals",
-        "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or StreamCommit, does not advance any authority stream, and grants no delivery or authorization proof.",
+        "notes": "Transient encrypted Signal batch rail (1..64 SignalEnvelope items, 1 MiB total canonical body, 64 KiB per envelope). It creates no durable Event or StreamCommit, does not advance any authority stream, and grants no delivery or authorization proof. Only request rejection guarantees zero dispatch. HTTP 200 preserves one ordered result per envelope, including all-denied batches. Failed items carry a closed error_code and reason_code pair. Peer relay drops failures silently.",
         "body_class": "non_streaming_json",
         "max_canonical_body_bytes": 1048576,
         "success_shape_kind": "typed_response",
@@ -29926,7 +29940,7 @@
           },
           "responses": {
             "200": {
-              "description": "One ordered outcome per envelope, even if all are rejected. Unknown and undisclosed scopes have identical errors.",
+              "description": "One ordered outcome per envelope including all-rejected batches. Opaque target and participant denials use capability_denied with signal_class_denied.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -29965,6 +29979,36 @@
             },
             "422": {
               "description": "Closed schema or batch cardinality violation. No dispatch.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "Caller or current endpoint blocked.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "429": {
+              "description": "Request admission limit exceeded.",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "openapi_reference": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "Signal rail unavailable before dispatch.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -30895,7 +30939,7 @@
         "ak.typing.broadcast"
       ],
       "product_policy_owner": "recipient_after_decryption",
-      "self_denial_carrier": "problem_details#signal_class_denied",
+      "self_denial_carrier": "outcomes[i].reason_code#signal_class_denied",
       "peer_denial_carrier": "opaque_per_item_drop",
       "delivery_denial_carrier": "no_authenticated_data_frame",
       "freshness_stages": [

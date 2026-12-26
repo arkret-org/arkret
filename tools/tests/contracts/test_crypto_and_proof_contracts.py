@@ -282,6 +282,9 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             registry_path = artifacts / "registry" / "proof-context-registry.json"
             fixture_path = artifacts / "fixtures" / "contact-round-kat.json"
             digest_fixture_path = artifacts / "fixtures" / "canonical-json-digest-kat-fixture.json"
+            dto = artifacts / "schemas" / "service-operation-dtos.schema.json"
+            dto.parent.mkdir(parents=True)
+            dto.write_bytes((REGISTRY.parent.parent / "schemas" / dto.name).read_bytes())
             registry_path.parent.mkdir(parents=True)
             fixture_path.parent.mkdir(parents=True)
             registry_path.write_text(json.dumps(document), encoding="utf-8", newline="\n")

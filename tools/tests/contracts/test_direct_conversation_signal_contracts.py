@@ -663,7 +663,7 @@ def observe(case, products):
             raise ValueError("unknown encrypted product")
         if case["outer_participant_valid"] and case["outer_class"] == "session":
             return {"expected": "eligible_for_recipient_decryption"}
-        return {"expected_self_problem": "signal_class_denied", "expected_peer": "opaque_per_item_drop",
+        return {"expected_self_outcome": dict(accepted=False, error_code="capability_denied", reason_code="signal_class_denied"), "expected_peer": "opaque_per_item_drop",
                 "expected_delivery": "no_authenticated_data_frame"}
     if "stage" in case:
         stage = case["stage"]

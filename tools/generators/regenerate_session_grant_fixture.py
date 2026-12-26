@@ -139,8 +139,8 @@ def build_fixture(previous: dict) -> dict:
         {"name": "refresh_response_loss_restart_exact_replay", "steps": [issue_step(expect="success"), refresh_step(expect="success", expect_records=2, expect_draws=2), {"op": "restart"}, refresh_step(expect="success", same_outcome_as=1, expect_records=2, expect_draws=2)]},
         {"name": "recovery_scope_projection_and_replay", "steps": [recovery_issue, {"op": "restart"}, {**recovery_issue, "same_outcome_as": 0}]},
         {"name": "refresh_uses_narrowed_successor_scope_and_replays_it", "steps": [issue_step(expect="success"), narrowed_refresh, {"op": "restart"}, {**narrowed_refresh, "same_outcome_as": 1}]},
-        {"name": "refresh_changed_intent_cannot_fork", "steps": [issue_step(expect="success"), refresh_step(expect="success"), refresh_step(intent={"purpose": "changed-refresh"}, expect="predecessor_terminal", expect_records=2)]},
-        {"name": "recovery_cannot_refresh", "steps": [issue_step("recovery_candidate", expect="success"), refresh_step(predecessor="recovery_candidate", expect="recovery_refresh_forbidden", expect_records=1)]},
+        {"name": "refresh_changed_intent_cannot_fork", "steps": [issue_step(expect="success"), refresh_step(expect="success"), refresh_step(intent={"purpose": "changed-refresh"}, expect="grant_already_consumed", expect_records=2)]},
+        {"name": "recovery_cannot_refresh", "steps": [issue_step("recovery_candidate", expect="success"), refresh_step(predecessor="recovery_candidate", expect="failed_precondition", expect_records=1)]},
         {"name": "cross_issuer_same_id_isolated", "steps": [issue_step(expect="success"), issue_step("issuer_b_same_record_id", expect="success", expect_records=2), {"op": "introspect", "vector": "issuer_a_standard", "issuer_id": ISSUER_B, "expect": "not_found"}]},
         {"name": "cross_audience_rejected", "steps": [issue_step(expect="success"), {"op": "introspect", "vector": "issuer_a_standard", "audience_id": "ak:did_core:webvh:z6mkother", "expect": "audience_mismatch"}]},
         {"name": "known_request_result_gc_fails_closed", "steps": [issue_step(expect="success"), {"op": "forget_outcome", "issuer_id": ISSUER_A, "request_id": "request-1"}, issue_step(expect="session_grant_replay_indeterminate", expect_draws=1)]},
@@ -169,6 +169,19 @@ def build_fixture(previous: dict) -> dict:
     agent_initial_proof["request_canonical_bytes_utf8"] = agent_request_canonical
     agent_initial_proof["proof_canonical_bytes_utf8"] = agent_proof_canonical
     agent_initial_proof["request_digest"] = agent_request_digest
+    from tools.generators.lib.session_grant_reference import (
+        AGENT_INTENT, REFRESH_PROOF, REFRESH_REQUEST, domain_digest, refresh_intent,
+    )
+    refresh_proof = dict(context=REFRESH_PROOF, audience_id=AUDIENCE, issued_at=NOW,
+                 expires_at="2026-08-08T12:02:00.000Z", verification_method=AGENT_RUNTIME_METHOD)
+    body = dict(agent_account_id=agent["account_id"], agent_key_authorization_event_id=EVENT,
+                agent_session_refresh_proof=refresh_proof)
+    predecessor = next(v for v in vectors if v["name"] == "agent_runtime")
+    intent = refresh_intent(body, predecessor["session_grant"])
+    refresh_proof["request_canonical_digest"] = domain_digest(AGENT_INTENT, intent)
+    refresh_proof["signature"] = b64u(agent_runtime_key.sign((REFRESH_PROOF + "\n" + jcs_text(refresh_proof)).encode()))
+    refresh = dict(predecessor="agent_runtime", intent=intent, body=body,
+                   refresh_request_digest=domain_digest(REFRESH_REQUEST, body))
     return {
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.auth.session_grant_issuer_record.v1"},
         "covers_vectors": ["ak.vector.auth.session_grant_issuer_record.v1", "ak.vector.session_grant.accepted_device_possession.v1"],
@@ -203,6 +216,7 @@ def build_fixture(previous: dict) -> dict:
         "dpop_kat": {"public_test_seed_hex": SEED.hex(), "session_grant": secret, "method": "GET", "uri": "https://station.example/_arkret/self/account", "iat": 1786190400, "jti": "opaque-kat-dpop-1", "nonce": "server-dpop-nonce", "proof_jwt": dpop, "expected_ath": ath(secret)},
         "accepted_device_possession": {"public_test_seed_hex": DEVICE_SEED.hex(), "public_key_b64u": device_public, "intent": possession_intent, "proof": proof, "signing_input_utf8": proof_input.decode()},
         "agent_initial_proof": agent_initial_proof,
+        "agent_refresh": refresh,
     }
 
 

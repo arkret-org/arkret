@@ -293,11 +293,22 @@ DEFAULT_RECOVERY_CLASSES = frozenset(
 )
 
 
+def signature_modes(operation, security, prefix="ak.self."):
+    """Select RFC 9421 modes, including conditional high-security session PoP."""
+    modes = set()
+    if "HttpMessageSignature" in security:
+        modes.add("http_signature")
+    if operation.startswith(prefix) and "SessionGrantAuth" in security:
+        modes.add("session_http_signature")
+    return modes
+
+
 def outcome_override(operation, reason, code):
     """Only these observable contexts supersede the registered defaults."""
     if (operation, reason) == ("ak.gate.account.recovery_completion_grant.command.issue.v1", "proof_invalid"):
         return "unauthenticated", "reauthenticate_or_recover"
-    if (operation, reason, code) == ("ak.self.recovery_session.command.create.v1", None, "auth_expired"):
+    if operation in {"ak.self.recovery_session.command.create.v1", "ak.gate.account.session_grant.command.refresh.v1"} and (
+            reason, code) == (None, "auth_expired"):
         return "auth_expired", "reauthenticate_or_recover"
     return None
 
@@ -343,7 +354,7 @@ def error_responses(
     projection: dict[str, Any],
     mapping: dict[str, Any],
     codes: dict[str, Any],
-    outcomes=(),
+    outcomes=(), session_prefix="ak.self.",
 ) -> None:
     """Project reachable top-level HTTP code statuses without altering typed bindings."""
     validate_operation_http_contract(row)
@@ -354,6 +365,8 @@ def error_responses(
         for alternative in binding.get("security", default_security)
         for scheme in alternative
     }
+    if signature_modes(row["operation"], security, session_prefix):
+        errors.update(projection.get("http_message_signature_bindings", []))
     if security:
         errors.update(projection["protected_bindings"])
     if "SessionGrantAuth" in security:
@@ -361,7 +374,8 @@ def error_responses(
     if row.get("body_class") == "non_streaming_json" and binding.get("requestBody"):
         errors.update(projection["json_request_body"])
     if binding.get("parameters") or binding.get("requestBody"):
-        errors.update(projection.get("parameterized_bindings", []))
+        item_reasons = {item["reason_code"] for item in mapping.get("response_carrier_reasons", [])}
+        errors.update(set(projection.get("parameterized_bindings", [])) - item_reasons)
     if any(p.get("in") == "query" for p in binding.get("parameters", [])):
         errors.update(projection.get("query_parameters", ["query_invalid"]))
     if is_write_operation(row["operation"]):
@@ -409,11 +423,10 @@ def error_responses(
                         "schema": {"$ref": "#/components/schemas/Problem"}
                     }
                 }
-            if status == "429":
-                response["headers"] = {
-                    "Retry-After": {"required": True, "schema": {"type": "string"}}
-                }
             result[status] = response
+    if "429" in result and "$ref" not in result["429"]:
+        headers = result["429"].setdefault("headers", {})
+        headers.setdefault("Retry-After", {"required": True, "schema": {"type": "string"}})
     if "503" in result and "$ref" not in result["503"]:
         result["503"].setdefault("headers", {})["Retry-After"] = {
             "$ref": "#/components/headers/RetryAfter"

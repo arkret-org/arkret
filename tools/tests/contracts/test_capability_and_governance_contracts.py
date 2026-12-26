@@ -2540,7 +2540,7 @@ class SessionGrantKatTests(unittest.TestCase):
     def test_changed_refresh_intent_cannot_fork_after_first_commit(self):
         ledger, _ = self._issue()
         self._refresh(ledger)
-        with self.assertRaisesRegex(GrantError, "predecessor_terminal"):
+        with self.assertRaisesRegex(GrantError, "grant_already_consumed"):
             self._refresh(ledger, {"purpose": "different"})
         self.assertEqual(len(ledger.records), 2)
 

@@ -661,5 +661,43 @@
       ],
       "reason_code": "signature_window_invalid"
     }
+  ],
+  "refresh_dispatch": {
+    "new_dpop_same_body": "replay",
+    "station_changed": "proof_invalid",
+    "expired_uncommitted": "proof_invalid",
+    "resigned_after_consumption": "grant_already_consumed",
+    "successor_with_old_proof": "proof_invalid",
+    "successor_with_bound_proof": "rotate"
+  },
+  "signature_recovery": [
+    {
+      "cut": "active",
+      "now": "2026-08-08T12:59:59.999Z",
+      "signatures": 2,
+      "accepted": 1,
+      "records": 1
+    },
+    {
+      "cut": "expiry",
+      "now": "2026-08-08T13:00:00.000Z",
+      "signatures": 1,
+      "accepted": 0,
+      "records": 1
+    },
+    {
+      "cut": "elapsed",
+      "now": "2026-08-08T13:00:00.001Z",
+      "signatures": 1,
+      "accepted": 0,
+      "records": 1
+    },
+    {
+      "cut": "rotated",
+      "now": "2026-08-08T13:00:00.001Z",
+      "signatures": 2,
+      "accepted": 1,
+      "records": 2
+    }
   ]
 }

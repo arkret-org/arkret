@@ -813,16 +813,12 @@
               "const": "managed_actor"
             },
             "actor_id": {
-              "allOf": [
+              "oneOf": [
                 {
-                  "$ref": "./common-ids.schema.json#/$defs/actor_id"
+                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
                 },
                 {
-                  "properties": {
-                    "kind": {
-                      "const": "account"
-                    }
-                  }
+                  "$ref": "./common-ids.schema.json#/$defs/ghost_actor"
                 }
               ]
             }

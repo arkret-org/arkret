@@ -4249,8 +4249,8 @@
         "unsupported_optional": "omit ak.profile.signal_peer_relay.v1 and ak.peer.signal.command.relay.v1; local Signal and durable federation remain independently usable"
       },
       "additional_requirements": {
-        "encrypted_only_must": "Every relayed item MUST be ak.schema.signal_envelope.v1; plaintext or unencrypted ephemeral inputs fail closed with signal_plaintext_forbidden.",
-        "source_authority_must": "Source MUST authenticate exact-account current device authority and producer signature at local ingress and freshly before queued outbound dispatch, together with current scope/membership/action/TTL and MLS basis.",
+        "encrypted_only_must": "Every relayed item MUST be ak.schema.signal_envelope.v1; missing encrypted_payload rejects the batch with 422. A visible plaintext group yields signal_plaintext_forbidden only in local item outcomes. Relay drops ineligible envelopes silently.",
+        "source_authority_must": "Source MUST authenticate current Account or managed Realm endpoint authority and producer signature at local ingress and freshly before queued outbound dispatch, together with current scope/membership/action/TTL and MLS basis.",
         "destination_admission_must": "Destination MUST authenticate peer source/body, sender routing projection, closed proof transcript/digest and outer scope/StreamCommit/current membership/action/TTL/MLS basis; it MUST NOT require a remote device directory, producer signature verification, remote PCR replay or an MLS public-tree tracker to relay.",
         "recipient_authentication_must": "Relay acceptance is not device authentication. Recipient MUST independently verify current exact-account device trust, producer signature, winning MLS state and active-leaf actor/device/key/authorization binding, AAD/AEAD, plaintext schema and replay before display or effects; known revoked authority fails even before leaf Remove.",
         "single_hop_must": "A destination MUST NOT relay a peer-received SignalEnvelope to a third service. The original sender-side service performs one direct request per eligible destination service.",

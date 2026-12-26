@@ -513,5 +513,19 @@
       "inventory_delta": 0,
       "projection_delta": 0
     }
-  ]
+  ],
+  "consume_admission": {
+    "roles": [
+      "human",
+      "agent",
+      "realm"
+    ],
+    "writer_inactive": "revision_unavailable",
+    "incorrect_instance": "keypackage_unknown",
+    "pending": "keypackage_welcome_binding_pending",
+    "mismatch": "keypackage_welcome_binding_mismatch",
+    "fork": "keypackage_already_consumed",
+    "accepted_writer": "G2",
+    "replay_writer": "G3"
+  }
 }

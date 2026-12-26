@@ -18,8 +18,9 @@ def endpoint_validator():
 
 def sender_domain(endpoint):
     endpoint_validator().validate(endpoint)
-    if endpoint["actor_id"]["kind"] != "account":
-        raise ValueError("Signal requires a verified Account Device or Agent endpoint")
+    if endpoint["actor_id"]["kind"] != "account" and not (
+            endpoint["actor_id"]["kind"] == "realm" and endpoint["endpoint"]["kind"] == "device"):
+        raise ValueError("Signal requires an Account endpoint or a Realm Device")
     if len(unb64(endpoint["signature_key_base64url"])) != 32:
         raise ValueError("Signal leaf key must be canonical raw Ed25519")
     return jcs(endpoint)

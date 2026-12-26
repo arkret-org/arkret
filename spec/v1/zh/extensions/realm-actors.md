@@ -106,6 +106,8 @@ Service 管理身份与 Bot 业务身份必须分离。业务原签来自当前 
 
 ## 7. 管理 Service 转交
 
+Bot 暂停或退役、设备删撤或轮换、管理换代、Applet 卸载或 runtime 围栏、成员移除均须在阻断本地接纳与出站的同一事务推进公开 realm 流的 current_key_access_revision。按[Signal 准入](../sync/signal.md)校验获胜提交覆盖该修订。Remove 前拒绝落后提交，Remove 后拒绝已移除叶。交接后仅当前治理站可作为受管 Signal 来源。
+
 现任 Service 的更新和 owner 状态命令不得在 Event 上携业务 authorization_ref。治理站核验当前安装、注册实例、Service 原签和同一 Bot 的当前管理关系。仅在这两类私有原件的 ServiceHistoricalSigningKey 中，authorization_ref 记录该 Bot 的 realm_actor_state 前态来源 CommittedEventRef，必须属于本群控制流，且 commit_id 等于原签的 expected_commit_id。此来源不授予业务权限，不替代移交所需的治理许可。
 
 带 new_service_id 的更新仅允许前态 owner_status 为 paused，现任 Service 原签申请移交给同 applet_id 下不同且已安装的有效 Service。management_authorization_grant_id 须来自本群治理方并精确绑定 bot_id 和 new_service_id。核验新端点集持钥证明及新服务 new_service_acceptance_signature。域标签 `ak.realm_actor_manager_acceptance_signature.v1` 加换行，拼接 RFC8785_JCS({expected_commit_id,bot_id,new_service_id,new_registration_event_id,next_control_generation,active_endpoint_keys})，由新登记服务签署。缺任一材料拒绝。

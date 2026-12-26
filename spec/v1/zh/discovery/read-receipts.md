@@ -49,8 +49,7 @@ plaintext 解密后使用闭合对象 `ak.schema.read_receipt.v1`
 
 接收方只有在验证 Signal proof、StreamCommit basis、MLS epoch/AAD、TTL 并成功解密后，才能更新
 UI。relay attestation 不能替代 sender device proof。任何把 receipt target 或精确 kind 放到
-外层的旧明文 envelope MUST 以 `schema_violation` 或
-`signal_plaintext_forbidden` 拒绝。
+外层的信封或缺失 `encrypted_payload` 的信封一律整批返回 422 `schema_violation`。仅结构完备且通过可见成员门、但群组未启用 MLS 时，self 返回 200 逐项 `failed_precondition` 与 `signal_plaintext_forbidden`。
 
 ### 2.2 计数与呈现
 

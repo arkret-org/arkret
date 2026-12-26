@@ -7081,12 +7081,60 @@ def websocket_signal_fixture_digest_error(frame: Any) -> str | None:
     return None
 
 
+def websocket_open_result(frame, state):
+    """Resolve one attempt after decoding, before mutating channel state."""
+    from .core import schema_validator
+    schema = ARTIFACTS / "schemas/websocket-frame.schema.json"
+    if (not schema_validator(schema, "#/$defs/client_frame").is_valid(frame)
+            or frame["kind"] != "open" or not state.get("welcomed", True)):
+        return 1002
+    if state.get("reauth_expired"):
+        return 1008
+    if state.get("reused"):
+        return "channel_key_reused"
+    if state.get("drain"):
+        return "temporarily_unavailable"
+    if "operation" not in frame:
+        return "operation_selector_required"
+    operation = frame["operation"]
+    branches = {f"ak.self.{family}.stream.subscribe.v1": family for family in ("account", "committed_event", "signal")}
+    if operation not in branches or not state.get("advertised", True):
+        return "unsupported_operation_version"
+    if state.get("full") or (branches[operation] != "committed_event" and state.get(branches[operation] + "_open")):
+        return "rate_limited"
+    selected = schema_validator(schema, "#/$defs/open")
+    shape = copy.deepcopy(frame)
+    for name in ("after", "wait_for"):
+        if isinstance(shape.get("parameters", {}).get(name), str):
+            shape["parameters"][name] = "ak:cursor:YWJj"
+    if not selected.is_valid(shape):
+        return "param_invalid"
+    if not selected.is_valid(frame):
+        return "cursor_invalid"
+    if state.get("cursor_kind", branches[operation]) != branches[operation] or state.get("ttl_exceeded"):
+        return "cursor_invalid"
+    if state.get("cursor_remaining_ms", 1) <= 0:
+        return "cursor_expired"
+    if not state.get("chain_matches", True):
+        return "cursor_integrity_invalid"
+    return "opened" if state.get("authorized", True) else "capability_denied"
+
+
 def check_websocket_binding_fixture(lint: Lint) -> None:
     """Execute the in-tree, tool-neutral portion of the WebSocket binding suite."""
     path = ARTIFACTS / "fixtures" / "websocket-binding-fixture.json"
     data = load_json(lint, path)
     if not isinstance(data, dict):
         return
+
+    attempts = data.get("open_admission", [])
+    expected = {"reuse", "drain", "missing", "unknown", "unversioned", "http", "unadvertised", "full",
+                "signal_limit", "wrong_family", "missing_parameters", "invalid", "expired", "integrity_invalid", "denied"}
+    if {row.get("name") for row in attempts} != expected or len(attempts) != len(expected):
+        lint.fail(path, "incomplete WebSocket open admission matrix")
+    for row in attempts:
+        if websocket_open_result(row["mutated_input"], row["conditions"]) != row["result"]:
+            lint.fail(path, f"incorrect WebSocket open admission: {row['name']}")
 
     discovery_cases = data.get("discovery_cases")
     if not isinstance(discovery_cases, list):
@@ -8893,7 +8941,11 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                     or node.get("sender_kind") == "agent"
                     or "agent_authorization_event_id" in node
                 )
-                is_agent_proof = node.get("proof_kind") == "agent_key_proof"
+                is_agent_proof = (
+                    node.get("proof_kind") == "agent_key_proof"
+                    or node.get("context") == "ak.agent_session_refresh_proof.v1"
+                    or {"agent_account_id", "agent_key_authorization_event_id", "session_grant_digest"} <= node.keys()
+                )
                 is_agent_direct_contact_signer = set(node) == {
                     "verification_method",
                     "public_key_base64url",
@@ -8963,6 +9015,8 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                     for marker in (
                         '"kind":"agent_runtime"',
                         '"proof_kind":"agent_key_proof"',
+                        '"context":"ak.agent_session_refresh_proof.v1"',
+                        '"agent_key_authorization_event_id":',
                         '"target_agent_verification_method":',
                         '"agent_verification_method":',
                         '"producer_signer":',

@@ -495,6 +495,8 @@ G_auth SHOULD 在 200 响应附单个 `Source-Service-ID`，值为自身 DidCore
 3. 签名路径缺 Signature 或 Signature-Input 返回 401 http_signature_required。检查单值、必需头、目的、签名结构、算法与场景覆盖集，错误返回 401 http_signature_invalid。时间参数按 §8.3 返回 401 signature_window_invalid。以上检查不依赖业务正文。随后按本节核原始摘要与规范 JSON，语法损坏、重复键、乱序、多余空白、非规范数字、非 NFC、流首 BOM、键值中原样或转义 U+FEFF 均返回 401 http_signature_invalid。通用 JSON 中间件不得抢先返回业务 400 或 422。
 4. 除前述会话认证外，摘要和规范字节通过后才可按受签头、签名参数和既有可信绑定取钥。禁止从未认证正文选择密钥或查安装。权威依赖暂不可达返回 503 temporarily_unavailable，确证密钥无效或验签失败通常返回 401 http_signature_invalid。唯一的操作级例外是 [联邦提交](./federation.md) ak.peer.events.command.submit.v1，当前签名方法已撤销、无法解析、未获授权或密码学验签失败沿用 signature_invalid。该例外不改变缺签名、时间窗、摘要和规范字节错误的优先级，也不允许从历史幂等结果恢复权限。按场景核已认证主体的交叉绑定及披露资格，再校验业务 Schema（422 schema_violation）、重算 ID、验证内层 proof、授权及业务幂等。Bot 预览按 [Applet §7](../extensions/applet-integration.md) 先核作用域和 Service 再查安装。传输失败不得占用业务槽或修改业务状态。
 
+共享原因只取 `http_projection.http_message_signature_bindings`。显式 HttpMessageSignature 分支须与签名场景操作并集一致。高安全策略只在前缀 `ak.self.` 且含 SessionGrantAuth 的操作启用会话单签。两者可达性取并集，恢复行按实际签名模式分开。默认 DPoP、预签名和其它无签名分支均不挂载签名恢复。联邦提交的裸验签特例不覆盖前置结构、摘要、窗口或 nonce 拒绝。
+
 本节的三项签名失败名称均为必填 `reason_code`。按[错误分派](./api-conventions.md)核对 HTTP 401 的基础 `type`、原因与恢复类别，禁止解析 `detail`。缺签名（含纯 bearer）使用 `unauthenticated + http_signature_required` 和 `reauthenticate_or_recover`，验证错误使用 `signature_invalid + http_signature_invalid` 和 `fail_terminal_no_retry`，两者均禁止自动重提。时效错误使用 `auth_expired + signature_window_invalid` 和 `refresh_auth_and_retry`。这些失败不占业务幂等键或对象标识，不执行 PSI、出站代理或安装状态披露。
 
 ### 8.3 时效窗口与重放（normative）
@@ -503,7 +505,7 @@ G_auth SHOULD 在 200 响应附单个 `Source-Service-ID`，值为自身 DidCore
 
 仅超窗允许一次自动重提。服务、Provider、Applet、受管设备与 Realm 无 SessionGrant 时禁止调用会话刷新。校时后用当前有效 Ed25519 密钥、新 16 字节 CSPRNG nonce 与合法整数秒 `created`、`expires` 重签相同规范字节。保持业务身份、`Idempotency-Key`、`object_id` 和 Applet 的 `stable_delivery_authentication_binding`、`delivery_authentication_record_digest`。无法保持则停止。MIMI lookup、notify、proxy_download 虽无幂等键，窗口失败先于业务执行，仍适用一次限制。
 
-高安全会话 `client_session_pop` 的 grant 有效时只用绑定密钥重签外层，已到期则先按适用刷新合同轮换一次再用新绑定密钥签署。禁止重签内层 `Event.producer_proof`，原业务键不变。合计最多自动重提一次，再失败立即停止并报告时钟或排队故障。
+仅完整 JSON Problem 同时给出 401、`auth_expired`、`signature_window_invalid` 和 `refresh_auth_and_retry` 时允许重签。拒绝不占传输 nonce。无会话 `http_signature` 禁止刷新会话。高安全 `session_http_signature` 的 grant 仍有效时只用绑定密钥重签外层。若本地已完成轮换，须核有效后继的同链、主体、受众、端点与所需授权，仅用后继重签外层。恰好到期或已过期且无有效后继，或已撤销、失权时停止自动重提，走完整重新认证与 issue，禁止以过期前驱首次轮换。恢复会话不能轮换。禁止重签内层 `Event.producer_proof`，原业务键不变。合计最多自动重提一次，再失败立即停止并报告时钟或排队故障。
 
 `created` / `expires` 的判据由 canonical 合同的 `ak.http_signature.freshness.v1` 持有，
 **九个签名场景无一例外地共用这一份**。令 `now` 为接收方本次校验使用的当前 Unix 秒：
@@ -568,6 +570,8 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 
 #### 9.1.1 Binding completeness index
 
+擦除回执按签发者和回执号定位，必填查询参数 `issuer_id` 参与受签 `@target-uri`，不得推断或退回裸 ID。
+
 <!-- BEGIN GENERATED OPERATION FIELD TABLE -->
 | Operation | HTTP | Required | Optional | Constraints |
 | --- | --- | --- | --- | --- |
@@ -630,7 +634,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.peer.contact.command.submit.v1` | `POST /_arkret/peer/contacts` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body; response_schema_ref=schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body |
 | `ak.peer.current_state.read.exact.v1` | `POST /_arkret/peer/current-state/exact` | - | - | request_schema_ref=schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body; response_schema_ref=schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body |
 | `ak.peer.erasure_receipt.command.submit.v1` | `POST /_arkret/peer/erasure-receipts` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/erasure-receipt.schema.json; response_schema_ref=schemas/erasure-receipt-operations.schema.json#/$defs/erasure_receipt_submit_response_body |
-| `ak.peer.erasure_receipt.resource.get.v1` | `GET /_arkret/peer/erasure-receipts/{receipt_id}` | `receipt_id` (path) | - | response_schema_ref=schemas/erasure-receipt.schema.json |
+| `ak.peer.erasure_receipt.resource.get.v1` | `GET /_arkret/peer/erasure-receipts/{receipt_id}` | `receipt_id` (path), `issuer_id` (query) | - | response_schema_ref=schemas/erasure-receipt.schema.json |
 | `ak.peer.events.command.submit.v1` | `POST /_arkret/peer/events` | - | `Idempotency-Key` (header) | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body; response_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body |
 | `ak.peer.invites.command.submit.v1` | `POST /_arkret/peer/invites` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/invite-delivery-request.schema.json; response_schema_ref=schemas/invite-delivery-request.schema.json#/$defs/invite_delivery_response_body |
 | `ak.peer.keys.keypackage_claim.read.resolve.v1` | `POST /_arkret/peer/keys/keypackage-claims/resolve` | - | - | request_schema_ref=schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_request_body; response_schema_ref=schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body |

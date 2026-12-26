@@ -1845,7 +1845,16 @@ def check_digest_construction_registration(lint: Lint) -> None:
         if not isinstance(row, dict) or row.get("primitive") != "canonical_json_sha256":
             continue
         where = f"domain_separations[{index}]"
+        transcript_refs = {
+            "ak.agent_session_refresh.intent.v1": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionRefreshIntent",
+            "ak.session_grant_refresh.request.v1": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody",
+        }
+        expected_ref = transcript_refs.get(row.get("domain"))
         unknown = set(row) - _CANONICAL_DIGEST_ROW_KEYS
+        if expected_ref:
+            unknown.discard("schema_ref")
+            if row.get("schema_ref") != expected_ref:
+                lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} requires {expected_ref}")
         required = _CANONICAL_DIGEST_ROW_KEYS - {"kat_absence_reason", "owner_report"}
         missing = required - set(row)
         if unknown or missing:
@@ -1895,6 +1904,11 @@ def check_digest_construction_registration(lint: Lint) -> None:
                 _check_byte_exact_digest_kat(lint, where, row, target, expected_prefix or "")
             for transcript, expected_digest in pairs:
                 _check_digest_kat_binding_fields(lint, where, row, transcript)
+                if expected_ref:
+                    from .core import schema_validator
+                    file, _, fragment = expected_ref.partition("#")
+                    if not schema_validator(ARTIFACTS / file, "#" + fragment).is_valid(transcript):
+                        lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} transcript violates {expected_ref}")
                 canonical = json.dumps(
                     transcript, ensure_ascii=False, separators=(",", ":"), sort_keys=True
                 ).encode("utf-8")

@@ -283,6 +283,8 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation` �
 
 ### 3.2 Sender-constrained（proof-of-possession）会话出示
 
+同一操作含多个认证分支时按实际凭据互斥选择。默认 `session_grant` 只验证 DPoP，高安全会话选择 `session_http_signature`，独立服务或受管设备选择 `http_signature`。仅有 PresignParam 时走预签名验证，失败同形 404。多分支下无凭据或混带选择器返回裸 401 unauthenticated。
+
 `ak.session.grant` 已把短期 `session_public_key` / `cnf.jkt` 绑定到 principal / device / audience（见 [`../crypto-media/device-lifecycle.md` §1 / §3](../crypto-media/device-lifecycle.md)）。按 RFC 9449 §7.1，DPoP-bound token 必须用 `Authorization: DPoP` 出示；把同一 token 放入 `Bearer` scheme 会绕开 token-type signal，不能因旁边另有 proof header 而合法化。
 
 客户端用 grant-binding key 签 DPoP / request proof；Account Authority以唯一issuer ledger分配opaque credential并认证
@@ -410,6 +412,8 @@ HTTP 成功响应没有跨 operation 的通用 envelope 或 `ok` discriminator�
 流式 endpoint MAY 使用 newline-delimited JSON、SSE 或 WebSocket frame，但 frame 合同由对应 transport binding 独立定义，不得把本节 HTTP body 规则机械套入 WebSocket、gRPC 或 MQ。成功建立的 subscribe stream 若需要指示客户端延迟重连，MUST 使用 control frame 上的 `reconnect_after_ms`。
 
 ## 5. RFC 9457 HTTP 错误响应
+
+签名原因由 `operations-error-mapping.json` 的 `http_projection.http_message_signature_bindings` 统一投影到显式签名和高安全会话可达操作。仅实际走签名路径时可使用。HEAD 仅描述可达状态，无正文，不自动重签。分派见[传输绑定 §8](./service-http-binding.md)。
 
 Arkret v1 HTTP endpoint 的 4xx／5xx 错误响应有正文时 MUST 只使用 [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457)，并设置 `Content-Type: application/problem+json`；该行为不依赖请求的 `Accept`，也不存在旧私有错误 envelope 的 content-negotiation 双轨。
 

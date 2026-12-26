@@ -1114,8 +1114,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1206,8 +1207,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1356,8 +1358,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1416,8 +1419,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/AppletPingResponseBody'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1520,8 +1524,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1596,8 +1601,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1818,8 +1824,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -1928,8 +1935,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2204,8 +2212,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2293,8 +2302,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2412,8 +2422,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2504,8 +2515,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5221,8 +5233,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5326,8 +5339,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5518,7 +5532,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
-            (identity_method_evidence_invalid), signature_invalid, unauthenticated.
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid (identity_method_evidence_invalid),
+            signature_invalid, auth_expired (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5627,8 +5642,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5718,8 +5734,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5808,8 +5825,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5910,8 +5928,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5999,8 +6018,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6094,8 +6114,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6203,8 +6224,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6329,8 +6351,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6453,8 +6476,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6529,11 +6553,11 @@ paths:
       summary: Submit a signed hard-erasure receipt package.
       description: Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and
         validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical
-        input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted
-        receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting
-        key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify
-        proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate
-        erasure.
+        input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted
+        (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only
+        and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority
+        or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained
+        stub before atomic acceptance. Never initiate erasure.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6569,8 +6593,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6644,6 +6669,11 @@ paths:
         required: true
         schema:
           $ref: ../schemas/erasure-receipt-operations.schema.json#/$defs/receipt_id
+      - in: query
+        name: issuer_id
+        required: true
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
       responses:
         '200':
           description: Exact receipt and retained-stub package.
@@ -6658,14 +6688,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '400':
-          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing),
+            invalid_request (query_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6702,6 +6734,10 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
+      description: Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the
+        accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary
+        authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable
+        as not_found.
   /_arkret/peer/events:
     post:
       operationId: ak.peer.events.command.submit.v1
@@ -6800,8 +6836,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include signature_invalid (challenge_proof_invalid), unauthenticated
-            (did_proof_required), signature_invalid (historical_did_evidence_invalid), signature_invalid (member_identity_proof_invalid),
-            signature_invalid, unauthenticated.
+            (did_proof_required), signature_invalid (historical_did_evidence_invalid), signature_invalid (http_signature_invalid),
+            unauthenticated (http_signature_required), signature_invalid (member_identity_proof_invalid), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -6944,8 +6981,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -7052,8 +7090,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -7178,8 +7217,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -7298,8 +7338,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8174,8 +8215,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8289,8 +8331,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8420,8 +8463,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8526,8 +8570,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8626,8 +8671,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8720,8 +8766,9 @@ paths:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8810,7 +8857,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
-            (identity_method_evidence_invalid), signature_invalid, unauthenticated.
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid (identity_method_evidence_invalid),
+            signature_invalid, auth_expired (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8907,8 +8955,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -9007,8 +9056,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -9117,8 +9167,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -9251,7 +9302,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Missing, invalid or expired authentication. Registered reasons include unauthenticated (did_proof_required).
+          description: Missing, invalid or expired authentication. Registered reasons include unauthenticated (did_proof_required),
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), auth_expired
+            (signature_window_invalid).
           content:
             application/problem+json:
               schema:
@@ -9346,8 +9399,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -9458,8 +9512,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -9560,8 +9615,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -9668,8 +9724,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -9779,8 +9836,9 @@ paths:
           description: Registered reasons include temporarily_unavailable (service_unavailable), temporarily_unavailable
             (webvh_witness_proofs_unavailable).
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -9879,8 +9937,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -9964,8 +10023,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -10051,8 +10111,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10129,8 +10190,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10208,8 +10270,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -10322,8 +10385,9 @@ paths:
           description: Registered reasons include temporarily_unavailable (service_identity_provider_unavailable),
             temporarily_unavailable (service_unavailable), temporarily_unavailable (webvh_witness_proofs_unavailable).
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -10399,8 +10463,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
+            (signature_window_invalid), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -10498,7 +10563,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10579,7 +10645,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10666,7 +10733,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10727,7 +10795,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10834,7 +10903,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -10930,7 +11000,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11009,7 +11080,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11113,7 +11185,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11204,7 +11277,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11285,7 +11359,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11393,7 +11468,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11470,7 +11546,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11575,7 +11652,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11663,7 +11741,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -11737,7 +11816,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated, signature_invalid
+            (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -11839,7 +11920,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated, signature_invalid
+            (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
@@ -11939,7 +12022,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12049,7 +12133,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12164,7 +12249,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12262,7 +12348,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12398,7 +12485,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12502,7 +12590,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12704,7 +12793,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12818,7 +12908,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
         '409':
@@ -12869,7 +12960,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), auth_expired (turn_credential_expired), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), auth_expired (turn_credential_expired),
+            unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -12970,7 +13063,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13117,7 +13211,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13218,7 +13313,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13317,7 +13413,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13398,7 +13495,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13474,7 +13572,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13550,7 +13649,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13644,7 +13744,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13763,7 +13864,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13846,7 +13948,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -13945,7 +14048,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14058,7 +14162,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14168,7 +14273,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14286,7 +14392,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14401,7 +14508,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14545,7 +14653,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14651,7 +14760,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14728,7 +14838,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14835,7 +14946,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -14934,7 +15046,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15034,7 +15147,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15145,8 +15259,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, signature_invalid (challenge_proof_invalid),
-            unauthenticated (did_proof_required), signature_invalid (identity_method_evidence_invalid), signature_invalid
-            (member_identity_proof_invalid), signature_invalid (proof_invalid), signature_invalid, unauthenticated
+            unauthenticated (did_proof_required), signature_invalid (http_signature_invalid), unauthenticated (http_signature_required),
+            signature_invalid (identity_method_evidence_invalid), signature_invalid (member_identity_proof_invalid),
+            signature_invalid (proof_invalid), signature_invalid, auth_expired (signature_window_invalid), unauthenticated
             (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
@@ -15370,7 +15485,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15462,7 +15578,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15549,7 +15666,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15648,7 +15766,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15734,7 +15853,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15804,7 +15924,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -15910,7 +16031,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16045,7 +16167,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16129,7 +16252,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16249,7 +16373,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16357,7 +16482,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16469,7 +16595,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (untrusted_backup_signature).
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated, signature_invalid
+            (untrusted_backup_signature).
           content:
             application/problem+json:
               schema:
@@ -16578,7 +16706,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16678,7 +16807,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16781,7 +16911,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16874,7 +17005,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -16976,14 +17108,16 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            endpoint_revoked_or_fenced (device_unauthorized).
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), account_state_blocked (agent_paused), capability_denied, endpoint_revoked_or_fenced
+            (device_unauthorized).
           content:
             application/problem+json:
               schema:
@@ -16995,7 +17129,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict (keypackage_already_consumed).
+          description: Possible registered errors include duplicate_conflict (keypackage_already_consumed), failed_precondition
+            (keypackage_welcome_binding_mismatch), failed_precondition (keypackage_welcome_binding_pending).
           content:
             application/problem+json:
               schema:
@@ -17036,7 +17171,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -17077,7 +17213,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17177,7 +17314,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17262,7 +17400,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17355,7 +17494,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17465,7 +17605,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17550,7 +17691,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17640,7 +17782,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17760,7 +17903,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17856,7 +18000,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -17954,7 +18099,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18056,7 +18202,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18146,8 +18293,9 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid (identity_method_evidence_invalid), signature_invalid, unauthenticated (soft_logged_out),
-            unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid
+            (identity_method_evidence_invalid), signature_invalid, auth_expired (signature_window_invalid), unauthenticated
+            (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18247,7 +18395,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18352,7 +18501,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18445,7 +18595,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18575,7 +18726,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18678,7 +18830,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18772,7 +18925,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18856,7 +19010,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18976,7 +19131,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19071,7 +19227,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19168,7 +19325,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19248,7 +19406,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19322,7 +19481,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19414,7 +19574,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19499,7 +19660,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19599,7 +19761,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19694,7 +19857,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19782,7 +19946,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19861,7 +20026,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -19962,7 +20128,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -20032,15 +20199,15 @@ paths:
               $ref: '#/components/schemas/SignalBatchSubmitRequestBody'
       responses:
         '200':
-          description: One ordered outcome per envelope, even if all are rejected. Unknown and undisclosed scopes
-            have identical errors.
+          description: One ordered outcome per envelope including all-rejected batches. Opaque target and participant
+            denials use capability_denied with signal_class_denied.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignalBatchSubmitResponseBody'
         '400':
           description: Malformed JSON. Registered reasons include invalid_request (json_invalid), invalid_request
-            (param_invalid), invalid_request (param_missing), invalid_request (signal_ttl_out_of_range).
+            (param_missing).
           content:
             application/problem+json:
               schema:
@@ -20048,7 +20215,8 @@ paths:
         '401':
           description: Missing, invalid or expired authentication. Registered reasons include account_state_blocked
             (account_deactivated), account_state_blocked (account_erased), account_state_blocked (account_locked),
-            unauthenticated (did_proof_required), unauthenticated (soft_logged_out).
+            unauthenticated (did_proof_required), signature_invalid (http_signature_invalid), unauthenticated (http_signature_required),
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out).
           content:
             application/problem+json:
               schema:
@@ -20066,26 +20234,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (signal_class_denied).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (signal_plaintext_forbidden).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include invalid_request (unsupported_content_encoding).
+          description: Caller or current endpoint blocked. Registered reasons include account_state_blocked (account_suspended).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '429':
-          description: Possible registered errors include rate_limited.
+          description: Request admission limit exceeded.
           content:
             application/problem+json:
               schema:
@@ -20095,15 +20250,9 @@ paths:
               required: true
               schema:
                 type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable
-            (signal_rail_unavailable), temporarily_unavailable.
+          description: Signal rail unavailable before dispatch. Registered reasons include temporarily_unavailable
+            (service_unavailable), temporarily_unavailable (signal_rail_unavailable).
           content:
             application/problem+json:
               schema:
@@ -20111,6 +20260,18 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
+        '415':
+          description: Possible registered errors include invalid_request (unsupported_content_encoding).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/self/signals/subscribe:
     get:
       operationId: ak.self.signal.stream.subscribe.v1
@@ -20147,7 +20308,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -20213,7 +20375,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -20310,7 +20473,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid,
+            auth_expired (signature_window_invalid), unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:

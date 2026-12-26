@@ -1711,7 +1711,7 @@
       "file": "schemas/websocket-frame.schema.json",
       "fragment": "#/$defs/client_frame",
       "status": "active",
-      "description": "Closed client-to-server WebSocket frame union."
+      "description": "Client direction gate. Open validates only the addressable open_envelope before channel admission."
     },
     {
       "schema": "ak.schema.websocket_close_frame.v1",
@@ -1789,7 +1789,12 @@
       "file": "schemas/websocket-frame.schema.json",
       "fragment": "#/$defs/open",
       "status": "active",
-      "description": "Client channel-open union with operation-specific closed parameters."
+      "description": "Complete statically valid account, events or signal subscription after channel selection.",
+      "consumer_binding": {
+        "kind": "dynamic_schema_ref",
+        "selector": "open.operation",
+        "normative_ref": "zh/sync/websocket-binding.md#5-channel-open"
+      }
     },
     {
       "schema": "ak.schema.websocket_opened_frame.v1",

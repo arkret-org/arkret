@@ -226,6 +226,8 @@ Account Authority 从 durable onboarding checkpoint 取得 account subject、冻
 
 ### 2.1.3 SessionGrant 不确定结果与身份边界
 
+发网前持久化完整已签刷新正文与前驱引用，超时、503 或断连后仅换新鲜 DPoP。已到期且未完成轮换的凭据不可首次轮换，应重新认证并调用 issue。已取得有效后继时仅可按当前后继权限重签外层。
+
 **认证事务与既有会话隔离（normative）**：显式登录、服务账号注册、OIDC callback 和
 AccountHandoff continuation 由当前认证事务独占其页面与 continuation。客户端 MUST 先等待安全存储
 hydration 完成，再验证 callback state 并使用该事务冻结的 issuer/client/redirect、nonce、PKCE 与
@@ -471,7 +473,7 @@ POST /_arkret/gate/account/logout
 
 **吊销传播与生效语义(normative)**：Account Authority 内部可同步调用或异步重试 Principal-side 终结，但对客户端返回成功前 MUST 至少保证 Auth-side grant 轮换链已不可续。Station 对会话有效性的唯一判据是 issuer grant ledger 的 session-grant 内省结果，不存在第二份本地 session 授权记录；Auth-side grant/会话被吊销后，Station MUST 在下一次权威查询得到 `active=false` 并 fail closed。实现 MAY 缓存内省结果，但该有界缓存的绝对 TTL（≤120s）就是吊销生效的唯一上界，MUST NOT 由任何本地记录另行延长；敏感 operation MUST 旁路缓存取 fresh 结果，高安全 profile SHOULD 采用更短 TTL。Auth Server / Station MUST NOT 依赖对方主动 push 吊销；Account Authority 是客户端可见的编排边界。
 
-**轮换链单次 successor 与重用即妥协(normative)**：一次逻辑 refresh 只能产生一个 successor。轮换 MUST 在同一 issuer transaction 创建 successor 并把 predecessor 标记为 `superseded`。使用相同 `(predecessor_grant_id, refresh_request_digest)` 与 byte-identical intent 的 exact replay MUST 返回已记录的同一 successor；不得把它误判为第二次消费。对同一已 superseded grant 使用不同 request identity 或不同 canonical intent 再次发起轮换 MUST 拒(`grant_already_consumed` 或 `duplicate_conflict`)，且 SHOULD 视为凭证泄露信号并吊销整条轮换链。
+**轮换链单次后继**。按[双摘要和重放顺序](./key-management.md#refresh-digests)核验。新鲜 DPoP 加相同已签正文可恢复已提交的原后继，即使原内层证明或前驱已到期。未落账且首次证明窗口过期时返回 401 proof_invalid。须确认未落账且前驱仍有效才可新签。合法换用后继时须绑定新凭据摘要，混用旧证明不得撤链。已消费前驱上通过绑定校验的异摘要轮换为 400 duplicate_conflict 与 grant_already_consumed，原子撤销整链。
 
 **与 soft logout 的区别**：soft logout 可凭 §4 登记的 account/device/PCR recovery authority 恢复；hard logout 终结 grant 链 + `browser_session`，恢复 MUST 重新走完整认证。
 
@@ -583,10 +585,14 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 
 1. 先按[服务签名](../sync/service-http-binding.md)核验 RFC 9421 和受签 `Idempotency-Key`。缺签名、验签或摘要及规范字节错误、超窗依次对应 401 的 `unauthenticated + http_signature_required`、`signature_invalid + http_signature_invalid`、`auth_expired + signature_window_invalid`。信任域拒绝为 `403 capability_denied`，结构错误为 `422 schema_violation`。均不得查回执或占槽。
 2. 按 (Source-Service-ID, operation, Idempotency-Key) 查本来源槽。同规范正文逐字节返回冻结的 200（包括拒绝），异文返回 `409 duplicate_conflict`，不得覆写。
-3. 新键先核 `Source-Service-ID` 等于 `receipt.issuer_id`、签发者有权覆盖主体、触发与存储边界，且签发时有获权签署方法。失败冻结 `erasure_receipt_authority_invalid` 拒绝，禁止探测接纳账本。
-4. 已接纳的 `receipt_id` 同规范字节冻结 `status=duplicate`，异文返回 `409 duplicate_conflict` 且不占新槽。
+3. 新键先核传输来源与受签 `receipt.issuer_id` 逐字一致，签发者有权覆盖主体、触发与存储边界，至少一个签署方法由该签发者控制且在 issued_at（缺省取 completed_at）有效。失败冻结 `erasure_receipt_authority_invalid` 拒绝，禁止查接纳分区。
+4. 唯一 mint_authority 取受签 `receipt.issuer_id`，只查 `(receipt.issuer_id, receipt.receipt_id)`。同签发者同号同完整规范字节冻结 `status=duplicate`，异文返回 `409 duplicate_conflict` 且不占新槽。不同获权签发者同号独立接纳，禁止跨分区比较。
 5. 逐项核对证明、触发（账号擦除须精确匹配已接纳的 `erasure_pending`）、主体、范围、终态、hold 与验证链接。失配冻结 `erasure_receipt_proof_invalid` 拒绝，修正须换新键。
 6. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。回执不能发起删除。
+
+提交、本地签发与审计落库均须逐条以 Ed25519 验证 `UTF8("ak.erasure_receipt.payload.v1\n") || JCS(receipt_without_proofs)`，含上述有效授权签署方法。原签字节、摘要、验证链接和删除审计桩按同一复合键封存，禁止重建。
+
+GET 回执需先验签、检查信任域并校验受签查询串。缺 issuer_id 返回 400 param_missing，非法或重复分别返回 param_invalid、query_invalid。只可读取指定签发者已接纳的原件。逐记录核验签发者本人、本接收站、触发与边界的权威对端（Account Authority 或治理站），或当前具有该主体及存储边界审计授权的调用方。未知、隐藏与越权均返回同形 404 not_found。
 
 **Fail-closed 校验（normative）**。接受回执前 MUST 校验闭合 schema、原始签名和签署时授权链，逐项核对 trigger、subject、存储边界及声明的终态。若有内联链接，还须结合可验证原件检查摘要、提交包含关系与删改授权。签发资格成立后，缺少必需证据、证明验签失败或任何链接冲突时，MUST 以 `erasure_receipt_proof_invalid` 拒绝，将擦除视为未完成，不得据此标记已擦除、释放 legal hold 或停止重试。跨站传输确认仅证明接收，不能替代接收方独立签署的终态回执。
 
@@ -619,6 +625,8 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
   （如 `gdpr_request`）。
 
 ## 9. Session Revocation
+
+刷新证明绑定失配不得撤链。仅在通过当前授权与原签重验后，已替代前驱上不同的已签正文摘要才触发 §4.1 的重复消费撤链。
 
 用户或服务可撤销：
 

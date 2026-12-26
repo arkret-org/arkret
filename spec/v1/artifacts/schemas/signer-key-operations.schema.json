@@ -21,33 +21,6 @@
       },
       "additionalProperties": false
     },
-    "station_signing_key": {
-      "type": "object",
-      "required": [
-        "actor",
-        "verification_method",
-        "public_key_base64url",
-        "authorization_ref"
-      ],
-      "properties": {
-        "actor": {
-          "$ref": "#/$defs/signing_account_actor_id"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "format": "uri"
-        },
-        "public_key_base64url": {
-          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
-          "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "authorization_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        }
-      },
-      "additionalProperties": false
-    },
     "query_signing_key": {
       "type": "object",
       "required": [

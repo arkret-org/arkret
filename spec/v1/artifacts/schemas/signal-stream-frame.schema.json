@@ -98,7 +98,7 @@
       ],
       "properties": {
         "key": {
-          "$ref": "./signer-key-operations.schema.json#/$defs/station_signing_key"
+          "$ref": "#/$defs/signal_delivery_signing_key"
         },
         "product_authority": {
           "oneOf": [
@@ -114,7 +114,84 @@
           "$ref": "./call-invitation-operations.schema.json#/$defs/invitation_envelope"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "properties": {
+                  "actor": {
+                    "properties": {
+                      "kind": {
+                        "const": "realm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "product_authority": {
+                "$ref": "#/$defs/product_authority",
+                "required": [
+                  "applet"
+                ],
+                "properties": {
+                  "owner_actions": {
+                    "maxItems": 0
+                  },
+                  "profile_actions": {
+                    "maxItems": 0
+                  },
+                  "grants": {
+                    "minItems": 2
+                  },
+                  "current_grants": {
+                    "minItems": 2
+                  }
+                },
+                "if": {
+                  "required": [
+                    "current_matches_historical"
+                  ],
+                  "properties": {
+                    "current_matches_historical": {
+                      "const": true
+                    }
+                  }
+                },
+                "else": {
+                  "required": [
+                    "current_grants",
+                    "current_product_policies"
+                  ],
+                  "properties": {
+                    "applet": {
+                      "required": [
+                        "current_management_policies"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "product_authority": {
+                "not": {
+                  "required": [
+                    "applet"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "product_authority": {
       "type": "object",
@@ -186,9 +263,18 @@
         "current_matches_historical": {
           "type": "boolean",
           "description": "True when normalized current authority cut equals historical cut, allowing omission of current_grants and current_product_policies."
+        },
+        "applet": {
+          "$ref": "#/$defs/applet_product_authority"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "agent",
+          "applet"
+        ]
+      }
     },
     "agent_product_authority": {
       "type": "object",
@@ -410,6 +496,86 @@
         },
         "authority_expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "signal_delivery_signing_key": {
+      "type": "object",
+      "required": [
+        "actor",
+        "verification_method",
+        "public_key_base64url",
+        "authorization_ref"
+      ],
+      "properties": {
+        "actor": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            }
+          ],
+          "x-arkret-identifier-role": "polymorphic_reference"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
+        },
+        "public_key_base64url": {
+          "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes",
+          "description": "Canonical unpadded base64url of exactly 32 Ed25519 public-key bytes; this is public material, not reusable current authorization.",
+          "x-arkret-member-role": "binary_encoding"
+        },
+        "authorization_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_product_authority": {
+      "type": "object",
+      "required": [
+        "applet_id",
+        "service_id",
+        "registration_epoch",
+        "historical_management_policies"
+      ],
+      "properties": {
+        "applet_id": {
+          "$ref": "./common-ids.schema.json#/$defs/applet_id"
+        },
+        "service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "registration_epoch": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "historical_management_policies": {
+          "type": "array",
+          "items": {
+            "$ref": "./policy.schema.json",
+            "properties": {
+              "policy_kind": {
+                "const": "applet"
+              }
+            }
+          },
+          "maxItems": 64
+        },
+        "current_management_policies": {
+          "type": "array",
+          "items": {
+            "$ref": "./policy.schema.json",
+            "properties": {
+              "policy_kind": {
+                "const": "applet"
+              }
+            }
+          },
+          "maxItems": 64
         }
       },
       "additionalProperties": false

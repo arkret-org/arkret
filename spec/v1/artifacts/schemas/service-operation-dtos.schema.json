@@ -3156,7 +3156,8 @@
         },
         "request_canonical_digest": {
           "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Domain ak.agent_session_refresh.intent.v1 over AgentSessionRefreshIntent. The issuer replay key uses ak.session_grant_refresh.request.v1 over the complete signed body."
         },
         "audience_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -3508,7 +3509,8 @@
             "accepted",
             "scope_ref",
             "envelope_digest",
-            "error_code"
+            "error_code",
+            "reason_code"
           ],
           "properties": {
             "accepted": {
@@ -3521,19 +3523,159 @@
               "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
             },
             "error_code": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_]*$"
+              "enum": [
+                "capability_denied",
+                "signature_invalid",
+                "invalid_request",
+                "failed_precondition",
+                "rate_limited",
+                "temporarily_unavailable"
+              ]
             },
             "reason_code": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_]*$"
+              "enum": [
+                "signal_class_denied",
+                "proof_invalid",
+                "signal_ttl_out_of_range",
+                "param_invalid",
+                "signal_plaintext_forbidden",
+                "mls_governance_binding_stale",
+                "signal_scope_rate_limited",
+                "signal_delivery_unavailable"
+              ]
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "signal_class_denied"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "capability_denied"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "proof_invalid"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "signature_invalid"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "signal_ttl_out_of_range"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "param_invalid"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "invalid_request"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "signal_plaintext_forbidden"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "failed_precondition"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "mls_governance_binding_stale"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "failed_precondition"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "signal_scope_rate_limited"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "rate_limited"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason_code": {
+                    "const": "signal_delivery_unavailable"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "error_code": {
+                    "const": "temporarily_unavailable"
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -4181,6 +4323,34 @@
         }
       },
       "x-arkret-name-role": "request_body"
+    },
+    "AgentSessionRefreshIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_account_id",
+        "agent_key_authorization_event_id",
+        "audience_id",
+        "session_grant_digest",
+        "verification_method"
+      ],
+      "properties": {
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "agent_key_authorization_event_id": {
+          "$ref": "./account-operations.schema.json#/$defs/event_id"
+        },
+        "audience_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "session_grant_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        }
+      }
     }
   }
 }

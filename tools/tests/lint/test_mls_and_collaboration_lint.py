@@ -1766,9 +1766,10 @@ class KeyPackageAndServiceBoundaryLintTests(unittest.TestCase):
         for field,value in [('actor',signer_tests.SelfSignerResultTests().request()['queries'][0]['actor']),('verification_method','did:web:alice.example#key')]:
             self.assertFalse(validator.is_valid({**key,field:value}))
         self.assertFalse(validator.is_valid({'public_key_base64url':'A'*43}))
-        self.assertEqual(set(s['$defs']['station_signing_key']['required']),{'actor','verification_method','public_key_base64url','authorization_ref'})
+        self.assertNotIn('station_signing_key', s['$defs'])
         signal=_keypackage_boundary_load('schemas/signal-stream-frame.schema.json')
-        self.assertIn('signer-key-operations.schema.json#/$defs/station_signing_key',json.dumps(signal))
+        self.assertEqual(set(signal['$defs']['signal_delivery_signing_key']['required']),
+                         {'actor', 'verification_method', 'public_key_base64url', 'authorization_ref'})
 
     def test_expiry_does_not_revoke_captured_welcome_key_material(self):
         fixture=_keypackage_boundary_load('fixtures/keypackage-lifecycle-fixture.json')['expiry_security_case']

@@ -1965,7 +1965,8 @@
       "applies_to": [
         "state_resolution",
         "auth_decision",
-        "http"
+        "http",
+        "response_body"
       ],
       "description": "A decrypting media service token request, join, media admission, or capture Start found an applicable MLS coverage barrier unsatisfied: either an activated parent-scope chat MLS group has not yet covered its current key_access_revision, or (outside exact creator-endpoint voluntary first-leg token bootstrap on a ringing never-admitted Call) the Call-dedicated MLS group {kind:'call',parent_scope,call_id} is not yet created on token/join or has not yet covered its current call_key_access_revision (for capture Start, a confirmed uncreated Call group fails with failed_precondition while lagging coverage on either applicable axis fails with mls_governance_binding_stale). Neither axis's coverage proves the other. Media policy fields such as media_service_decryption_allowed and plaintext_visible_services are authorized from the current accepted policy projection and never advance key_access_revision. Receivers MUST refuse to act until winning Commits cover all applicable revisions. See zh/crypto-media/media-service-binding.md §3/§8.2, zh/crypto-media/call-state.md §5, and zh/crypto-media/encryption-and-audit.md §2.4.1.",
       "status": "active",
@@ -2419,7 +2420,8 @@
       "applies_to": [
         "auth_decision",
         "service_call",
-        "http"
+        "http",
+        "response_body"
       ],
       "description": "Holder or controller proof verification failed. Only the registered recovery completion grant outcome for expired frozen proof after excluding accepted and pending results uses unauthenticated and reauthenticate_or_recover.",
       "status": "active",
@@ -3309,16 +3311,11 @@
     {
       "code": "signal_plaintext_forbidden",
       "applies_to": [
-        "service_call",
-        "client_sync",
-        "http"
+        "response_body"
       ],
-      "description": "Sub-reason for failed_precondition when any plaintext broadcast envelope is submitted or received. Signal is encrypted-only in every scope; implementations MUST fail closed and MUST NOT advertise Signal for a scope unless they can verify its MLS basis, AAD, and proof. See zh/sync/signal.md §1 and §3.",
+      "description": "The visible target lacks an accepted MLS genesis. Missing ciphertext is a request schema violation.",
       "status": "active",
-      "scope": "both",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry"
+      "scope": "both"
     },
     {
       "code": "snapshot_capacity_exceeded",
@@ -3940,13 +3937,14 @@
       "response_status": 400,
       "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
-        "http"
+        "http",
+        "response_body"
       ]
     },
     {
       "code": "grant_already_consumed",
       "scope": "endpoint",
-      "description": "Session-grant rotation targeted a grant that was already single-use consumed (rotated). Treated as a credential-compromise signal; the rotation chain SHOULD be terminated. See account-lifecycle §4.1.",
+      "description": "Session-grant rotation targeted a grant that was already single-use consumed (rotated). Treated as a credential-compromise signal; the rotation chain MUST be atomically revoked. See account-lifecycle §4.1.",
       "status": "active",
       "problem_code": "duplicate_conflict",
       "response_status": 400,
@@ -4178,11 +4176,8 @@
       "scope": "service_call",
       "description": "ak.self.signal.command.send.v1 rejected the envelope because an outer-visible signal_class, current participant/membership/scope authority, or Realm policy gate failed. The Station cannot inspect encrypted product kind or target; all such outer admission failures use this non-enumerating code without naming the failed input.",
       "status": "active",
-      "problem_code": "capability_denied",
-      "response_status": 403,
-      "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
-        "http"
+        "response_body"
       ]
     },
     {
@@ -4190,11 +4185,8 @@
       "scope": "service_call",
       "description": "ak.self.signal.command.send.v1 rejected the outer envelope lifetime because it is absent when required or outside the service's advertised signal_class-specific range.",
       "status": "active",
-      "problem_code": "invalid_request",
-      "response_status": 400,
-      "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
-        "http"
+        "response_body"
       ]
     },
     {
@@ -5480,6 +5472,48 @@
       ],
       "description": "A WebSocket open attempted to reuse a key already reserved on this physical connection. Only the new attempt fails.",
       "status": "active"
+    },
+    {
+      "code": "keypackage_welcome_binding_pending",
+      "scope": "mls_keypackage",
+      "applies_to": [
+        "http"
+      ],
+      "description": "The eligible unconsumed claim has matching static coordinates and no negative terminal but no winning Welcome binding yet. Preserve the signed intent for deferred retry.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "retry_exact_backoff"
+    },
+    {
+      "code": "keypackage_welcome_binding_mismatch",
+      "scope": "mls_keypackage",
+      "applies_to": [
+        "http"
+      ],
+      "description": "The unconsumed claim has a static coordinate mismatch, a negative terminal or a contradictory winning Welcome binding. Quarantine the intent without authorizing key disposal.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "code": "signal_scope_rate_limited",
+      "scope": "service_call",
+      "description": "Outer per-sender, endpoint and scope limit rejected one envelope.",
+      "status": "active",
+      "applies_to": [
+        "response_body"
+      ]
+    },
+    {
+      "code": "signal_delivery_unavailable",
+      "scope": "service_call",
+      "description": "The authorized scope projection or individual local fanout is unavailable.",
+      "status": "active",
+      "applies_to": [
+        "response_body"
+      ]
     }
   ],
   "vocabulary": {

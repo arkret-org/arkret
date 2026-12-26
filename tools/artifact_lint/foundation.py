@@ -2295,7 +2295,7 @@ ERROR_TRANSLATION_REQUIRED_KEYS = frozenset(
 ERROR_TRANSLATION_OPTIONAL_KEYS = frozenset(
     {"downstream_reason_code", "entry_reason_code"}
 )
-from tools.pipeline.operation_http_contract import DEFAULT_RECOVERY_CLASSES, outcome_override
+from tools.pipeline.operation_http_contract import DEFAULT_RECOVERY_CLASSES, outcome_override, signature_modes
 
 
 def operation_http_contract_errors(rows: Any) -> list[str]:
@@ -2331,6 +2331,8 @@ def _operation_reachable_error_codes(
         if isinstance(alternative, dict)
         for scheme in alternative
     }
+    if signature_modes(row["operation"], security):
+        raw_codes.update(projection.get("http_message_signature_bindings", []))
     if security:
         raw_codes.update(projection.get("protected_bindings", []))
     if "SessionGrantAuth" in security:
@@ -5422,6 +5424,11 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         "ak.peer.mimi.key_material.exchange.request.v1",
         "ak.open.mimi.identifier.read.lookup.v1",
     }
+    for operation in operation_rows:
+        schemes = {key for branch in operation["http_binding"]["security"] for key in branch}
+        if signature_modes(operation["operation"], schemes):
+            mapped_codes.setdefault(operation["operation"], set()).update(
+                mappings["http_projection"]["http_message_signature_bindings"])
     actual_mimi_signature_operations = {
         operation_id
         for operation_id, codes in mapped_codes.items()
@@ -6153,6 +6160,10 @@ def select_recovery(
     attempts: int,
 ) -> str | None:
     """Missing evidence, explicit null reason_code, unknown branch, or exhausted budget stops writes."""
+    if reason == "signature_window_invalid" and (
+            response.get("status") != 401 or response.get("recovery_class") != "refresh_auth_and_retry"
+            or not all(response.get(k) for k in ("title", "detail"))):
+        return None
     if reason in {"signature_window_invalid", "session_grant_replay_expired", "session_grant_replay_terminal"}:
         if response.get("reason_code") != reason or response.get("type") != "https://arkret.org/problems/" + code:
             return None

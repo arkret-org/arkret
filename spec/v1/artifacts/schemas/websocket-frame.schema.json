@@ -715,7 +715,7 @@
           "$ref": "#/$defs/authenticate"
         },
         {
-          "$ref": "#/$defs/open"
+          "$ref": "#/$defs/open_envelope"
         },
         {
           "$ref": "#/$defs/close"
@@ -821,6 +821,31 @@
         }
       },
       "additionalProperties": false
+    },
+    "open_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "channel_key"
+      ],
+      "properties": {
+        "kind": {
+          "const": "open"
+        },
+        "channel_key": {
+          "$ref": "#/$defs/channel_key"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[!-~]+$"
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
     }
   }
 }

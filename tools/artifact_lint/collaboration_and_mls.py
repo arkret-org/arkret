@@ -837,7 +837,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
         "governance_writer": "current_governance_station_only",
         "governance_input": "verified_current_governance_station_committed_projection",
         "product_policy_owner": "recipient_after_decryption",
-        "self_denial_carrier": "problem_details#signal_class_denied",
+        "self_denial_carrier": "outcomes[i].reason_code#signal_class_denied",
         "peer_denial_carrier": "opaque_per_item_drop",
         "delivery_denial_carrier": "no_authenticated_data_frame",
         "unknown_or_stale_rule": "fail_closed_bounded_pending_within_signal_ttl_then_drop_without_governance_write",
@@ -873,7 +873,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     errors = load_json(lint, DIRECT_CONVERSATION_ADMISSION_ERRORS)
     code = _direct_conversation_admission_find(errors.get("reason_codes") if isinstance(errors, dict) else None, "code", "signal_class_denied") or {}
     description = str(code.get("description", ""))
-    if code.get("response_status") != 403 or "non-enumerating" not in description or "cannot inspect encrypted product kind" not in description:
+    if code.get("applies_to") != ["response_body"] or "problem_code" in code or "non-enumerating" not in description or "cannot inspect encrypted product kind" not in description:
         lint.fail(DIRECT_CONVERSATION_ADMISSION_ERRORS, "signal_class_denied must describe only outer-visible non-enumerating failure")
 
     fixture = load_json(lint, SIGNAL_FIXTURE)
@@ -886,7 +886,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     for product, prefix in (("ak.typing.broadcast", "typing"), ("ak.receipt.broadcast", "receipt"), ("ak.call.signal.send", "call")):
         positive = cases.get(f"{prefix}_outer_valid", {})
         negative = cases.get(f"{prefix}_participant_revoked", {})
-        if positive.get("product_action") != product or positive.get("expected") != "eligible_for_recipient_decryption" or negative.get("product_action") != product or negative.get("expected_self_problem") != "signal_class_denied" or negative.get("expected_peer") != "opaque_per_item_drop" or negative.get("expected_delivery") != "no_authenticated_data_frame":
+        if positive.get("product_action") != product or positive.get("expected") != "eligible_for_recipient_decryption" or negative.get("product_action") != product or negative.get("expected_self_outcome") != dict(accepted=False, error_code="capability_denied", reason_code="signal_class_denied") or negative.get("expected_peer") != "opaque_per_item_drop" or negative.get("expected_delivery") != "no_authenticated_data_frame":
             lint.fail(SIGNAL_FIXTURE, f"{product} requires positive and outer participant-failure cases")
     if cases.get("ciphertext_kind_invisible", {}).get("station_may_infer_product_action") is not False:
         lint.fail(SIGNAL_FIXTURE, "encrypted product kind must be invisible to Station")

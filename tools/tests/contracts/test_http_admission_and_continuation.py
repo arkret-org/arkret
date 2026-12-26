@@ -146,7 +146,7 @@ class AdmissionContracts(unittest.TestCase):
         for row in self.rows:
             if row["operation"] != op:
                 continue
-            kind = row["visible_discriminator_fields"]["request.kind"]
+            kind = row["visible_discriminator_fields"].get("request.kind")
             if kind not in ("ak.agent.action_reject", "ak.agent.participation.set"):
                 continue
             request = dict(kind=kind, payload={})

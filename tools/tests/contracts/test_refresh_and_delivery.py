@@ -1,0 +1,455 @@
+"""Current admission boundaries with independent signatures and issuer state."""
+
+from copy import deepcopy
+from hashlib import sha256
+import json
+import unittest
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from tools.artifact_lint.fixtures import websocket_signal_fixture_digest_error
+from tools.generators.lib.session_grant_reference import (
+    GrantError, IssuerLedger, b64u, jcs_text, sign_dpop, strict_base64url, timestamp, verify_dpop,
+)
+from tools.tests.contracts.test_http_admission_and_continuation import read, validator
+
+
+def digest(data):
+    return "sha256:" + sha256(data).hexdigest()
+
+
+def wire(value):
+    return jcs_text(value).encode()
+
+
+def transcript(domain, value):
+    return domain.encode() + b"\n" + wire(value)
+
+
+KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+START = "2026-08-08T12:00:00.000Z"
+LATER = "2026-08-08T12:03:00.000Z"
+URI = "https://station.example/_arkret/gate/accounts/session-grants/refresh"
+DTO = "schemas/service-operation-dtos.schema.json#/$defs/"
+
+
+class RefreshContracts(unittest.TestCase):
+    def setUp(self):
+        fixture = read("fixtures/session-grant-issuance-fixture.json")
+        self.vectors = {v["name"]: v for v in fixture["accepted_vectors"]}
+        self.refresh = fixture["agent_refresh"]
+        self.body = deepcopy(self.refresh["body"])
+        self.auth = read("fixtures/auth-session-proof-fixture.json")
+        self.results = self.auth["refresh_dispatch"]
+        self.start("agent_runtime")
+
+    def start(self, branch):
+        v = self.vectors[branch]
+        self.ledger = IssuerLedger()
+        self.seen = set()
+        self.meta = v["metadata"]
+        self.issuer = self.meta["issuer_id"]
+        self.secret = self.ledger.issue(self.meta, "issue", {}, START, holder_current=True,
+                                        random_source=lambda n: bytes.fromhex(v["random_bytes_hex"]))["session_grant"]
+        self.assertEqual(self.secret, v["session_grant"])
+
+    def rotate(self, body, now=START, secret=None):
+        secret = secret or self.secret
+        meta = self.ledger.exact_record(self.issuer, secret)[1]["metadata"]
+        moment = int(timestamp(now).timestamp())
+        dpop = sign_dpop(bytes(range(32, 64)), secret, "POST", URI, moment, "attempt-" + str(len(self.seen)), "nonce")
+        verify_dpop(dpop, secret, meta, "POST", URI, moment, self.seen, "nonce")
+        successor = dict(meta, id=meta["id"][:-2] + str(20 + self.ledger.draws),
+                         not_before=now, expires_at="2026-08-08T14:00:00.000Z")
+        return self.ledger.refresh(self.issuer, secret, successor, body, now, holder_current=True,
+                                   runtime_public_key=KEY.public_key(),
+                                   random_source=lambda n: bytes([90 + self.ledger.draws]) * n)
+
+    def resign(self, secret):
+        body = deepcopy(self.body)
+        proof = body["agent_session_refresh_proof"]
+        del proof["signature"]
+        intent = dict(self.refresh["intent"], session_grant_digest=digest(secret.encode("ascii")),
+                      agent_account_id=body["agent_account_id"])
+        proof.update(issued_at=LATER, expires_at="2026-08-08T12:05:00.000Z",
+                     request_canonical_digest=digest(transcript("ak.agent_session_refresh.intent.v1", intent)))
+        proof["signature"] = b64u(KEY.sign(transcript(proof["context"], proof)))
+        return body
+
+    def test_signed_refresh_replay_and_fork(self):
+        intent = self.refresh["intent"]
+        validator(DTO + "AgentSessionRefreshIntent").validate(intent)
+        validator(DTO + "SessionGrantRefreshRequestBody").validate(self.body)
+        self.assertEqual(intent["session_grant_digest"], digest(self.secret.encode("ascii")))
+        proof = dict(self.body["agent_session_refresh_proof"])
+        signature = strict_base64url(proof.pop("signature"), 64)
+        KEY.public_key().verify(signature, transcript("ak.agent_session_refresh_proof.v1", proof))
+        self.assertEqual(proof["request_canonical_digest"], digest(transcript("ak.agent_session_refresh.intent.v1", intent)))
+        first = digest(transcript("ak.session_grant_refresh.request.v1", self.body))
+        self.assertEqual(first, self.refresh["refresh_request_digest"])
+        success = self.rotate(self.body)
+        self.ledger = IssuerLedger.restore(self.ledger.export())
+        self.assertEqual(self.results["new_dpop_same_body"], "replay")
+        self.assertEqual(success, self.rotate(self.body, LATER))
+        self.assertEqual(len(self.seen), 2)
+        renewed = self.resign(self.secret)
+        self.assertEqual(proof["request_canonical_digest"], renewed["agent_session_refresh_proof"]["request_canonical_digest"])
+        self.assertNotEqual(first, digest(transcript("ak.session_grant_refresh.request.v1", renewed)))
+        with self.assertRaisesRegex(GrantError, self.results["resigned_after_consumption"]):
+            self.rotate(renewed, LATER)
+        self.assertEqual(self.ledger.draws, 2)
+        self.assertEqual({r["state"] for r in self.ledger.records.values()}, {"revoked"})
+
+    def test_uncommitted_expiry_and_predecessor_binding(self):
+        with self.assertRaisesRegex(GrantError, self.results["expired_uncommitted"]):
+            self.rotate(self.body, LATER)
+        self.assertEqual(self.ledger.draws, 1)
+        successor = self.rotate(self.resign(self.secret), LATER)["session_grant"]
+        snapshot = self.ledger.export()
+        with self.assertRaisesRegex(GrantError, self.results["successor_with_old_proof"]):
+            self.rotate(self.body, LATER, successor)
+        altered = deepcopy(self.body)
+        altered["agent_session_refresh_proof"]["audience_id"] = self.issuer
+        with self.assertRaisesRegex(GrantError, "audience_mismatch"):
+            self.rotate(altered, LATER)
+        self.body["agent_account_id"]["station_id"] = self.issuer
+        changed = self.resign(self.secret)
+        self.assertNotEqual(changed["agent_session_refresh_proof"]["request_canonical_digest"],
+                            self.body["agent_session_refresh_proof"]["request_canonical_digest"])
+        with self.assertRaisesRegex(GrantError, self.results["station_changed"]):
+            self.rotate(changed, LATER)
+        self.assertEqual(snapshot, self.ledger.export())
+        self.body = self.refresh["body"]
+        self.assertEqual(self.results["successor_with_bound_proof"], "rotate")
+        self.rotate(self.resign(successor), LATER, successor)
+        self.assertEqual(self.ledger.draws, 3)
+
+    def test_window_retry_requires_live_credential(self):
+        for cut in self.auth["signature_recovery"]:
+            self.start("issuer_a_standard")
+            now = cut["now"]
+            secret = self.secret
+            request = dict(idempotency_key="stable", object_id="event", inner=wire(self.body))
+            signatures = []
+            def sign_attempt(token):
+                nonce = len(signatures).to_bytes(16, "big")
+                message = nonce + sha256(token.encode()).digest() + wire(dict(request, inner=digest(request["inner"])))
+                signature = KEY.sign(message)
+                KEY.public_key().verify(signature, message)
+                signatures.append(signature)
+                return deepcopy(request)
+
+            attempts = [sign_attempt(secret)]
+            if cut["cut"] == "rotated":
+                prior = self.rotate({}, LATER)
+                self.assertEqual(prior, self.rotate({}, now))
+                secret = prior["session_grant"]
+            try:
+                self.ledger.introspect(self.issuer, secret, self.meta["audience_id"], now)
+            except GrantError as exc:
+                self.assertEqual(str(exc), "expired")
+                with self.assertRaisesRegex(GrantError, "expired"):
+                    self.rotate({}, now)
+            else:
+                attempts.append(sign_attempt(secret))
+            self.assertEqual(len(set(signatures)), cut["signatures"])
+            self.assertEqual(attempts, [request] * cut["signatures"])
+            self.assertEqual(len(attempts) - 1, cut["accepted"])
+            self.assertEqual(len(self.ledger.records), cut["records"])
+            self.assertEqual(self.ledger.draws, cut["records"])
+        for branch, failure in (("issuer_a_standard", "revoked"), ("recovery_candidate", "failed_precondition")):
+            self.start(branch)
+            if failure == "revoked":
+                self.ledger.revoke(self.vectors[branch]["session_grant_ref"], caller_current=True)
+            with self.assertRaisesRegex(GrantError, failure):
+                self.rotate({})
+            self.assertEqual(self.ledger.draws, 1)
+
+
+KP = "schemas/keypackage-operations.schema.json#/$defs/"
+MATERIAL = read("fixtures/keypackage-write-transcript-fixture.json")
+DEVICE_FRAME = json.loads(next(c["wire_utf8"] for c in read("fixtures/websocket-binding-fixture.json")["frame_schema_cases"]
+                               if c["name"] == "signal_data"))
+APPLET = read("fixtures/applet-management-source-fixture.json")["governance_delivery_kats"]
+PARENT, CHILD = [r["event"]["payload"]["grant"] for r in APPLET["source_rows"][:2]]
+D = next(x["signed_receipt"]["recipient_durable_receipt"] for x in MATERIAL["cases"] if "signed_receipt" in x)
+
+
+def endpoint(role):
+    if role == "agent":
+        return D["recipient_actor_id"], D["recipient_endpoint"], D["signature"]["verification_method"]
+    device = DEVICE_FRAME["payload"]["sender_endpoint"]
+    if role == "realm":
+        return CHILD["subject"], device, "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd#" + device["device_id"]
+    key = DEVICE_FRAME["delivery_authority"]["key"]
+    return key["actor"], device, key["verification_method"]
+
+
+def signed(obj, method, key=KEY):
+    unsigned = {k: v for k, v in obj.items() if k != "signature"}
+    signature = b64u(key.sign(transcript(unsigned["domain"], unsigned)))
+    return dict(unsigned, signature=dict(verification_method=method, signature=signature))
+
+
+def verify(obj, key):
+    unsigned = dict(obj)
+    signature = strict_base64url(unsigned.pop("signature")["signature"], 64)
+    key.verify(signature, transcript(obj["domain"], unsigned))
+
+
+class ConsumeContracts(unittest.TestCase):
+    def test_private_claim_binding_and_handoff(self):
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        cases = MATERIAL["consume_admission"]
+        for role in cases["roles"]:
+            actor, device, method = endpoint(role)
+            request = signed(dict(D, recipient_actor_id=actor, recipient_endpoint=device,
+                                  recipient_id=actor.get("account_id", {}).get("station_id", D["recipient_id"]),
+                                  effective_scope=APPLET["effect_scope"]), method)
+            validator(KP + "recipient_mls_durable_receipt").validate(request)
+            pending = {request["claim_id"]: wire(request)}
+            ledger = {}
+            claim = dict(request)
+            binding = {}
+            writer = cases["accepted_writer"]
+            station = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64)))
+            station_method = ("did:webvh:z6mkfixtureg2:g2.example#service" if role == "realm" else
+                              request["recipient_id"].replace("ak:did_core:", "did:") + ":station.example#service")
+
+            def consume(d, *, active=True, ready=True, negative=False, timely=True):
+                if (d["recipient_actor_id"], d["recipient_endpoint"]) != (actor, device):
+                    return "capability_denied"
+                if not active:
+                    return "device_unauthorized"
+                try:
+                    verify(d, KEY.public_key())
+                except InvalidSignature:
+                    return "signature_invalid"
+                if not ready:
+                    return "revision_unavailable"
+                if any(claim[k] != d[k] for k in ("claim_id", "recipient_actor_id", "recipient_endpoint",
+                                                   "authorization_event_id")):
+                    return "keypackage_unknown"
+                identity = digest(wire(d))
+                if ledger:
+                    if identity != ledger["response"]["consume_receipt"]["request_digest"]:
+                        return "keypackage_already_consumed"
+                    return ledger["response"]
+                if negative or any(claim[k] != d[k] for k in ("claim_request_token", "keypackage_ref",
+                                                              "recipient_id", "effective_scope")):
+                    return "keypackage_welcome_binding_mismatch"
+                if not binding:
+                    return "keypackage_welcome_binding_pending"
+                if not timely or any(d[k] != value for k, value in binding.items()):
+                    return "keypackage_welcome_binding_mismatch"
+                complete = signed(dict(domain="ak.keypackage.consume_receipt.v1", request_digest=identity,
+                                       recipient_durable_receipt=d, consumed_at="2026-07-22T00:00:01.000Z"),
+                                  station_method, station)
+                validator(KP + "keypackage_consume_receipt").validate(complete)
+                public = station.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+                projection = {k: v for k, v in complete.items() if k != "recipient_durable_receipt"}
+                response = dict(consume_receipt=projection, consume_signing_key=dict(
+                    verification_method=station_method, public_key_base64url=b64u(public)))
+                ledger.update(writer=writer, response=response)
+                return response
+
+            self.assertEqual(consume(request, active=False, ready=False), "device_unauthorized")
+            self.assertEqual(consume(request, ready=False), cases["writer_inactive"])
+            self.assertEqual(consume(dict(request, mls_epoch="2")), "signature_invalid")
+            claim["authorization_event_id"] = DEVICE_FRAME["delivery_authority"]["key"]["authorization_ref"]
+            self.assertEqual(consume(request), cases["incorrect_instance"])
+            claim.update(request)
+            self.assertEqual(consume(request, negative=True), cases["mismatch"])
+            self.assertEqual(consume(signed(dict(request, keypackage_ref=digest(b"other")), method)), cases["mismatch"])
+            self.assertEqual(consume(request), cases["pending"])
+            for field in ("welcome_delivery_id", "welcome_digest", "mls_epoch"):
+                binding.update({field: "other"})
+                self.assertEqual(consume(request), cases["mismatch"])
+                binding[field] = request[field]
+            self.assertEqual(consume(request, timely=False), cases["mismatch"])
+            self.assertFalse(ledger)
+            first = consume(json.loads(pending[request["claim_id"]]))
+            validator(KP + "keypackages_consume_response_body").validate(first)
+            frozen = wire(first)
+            writer = cases["replay_writer"]
+            binding.clear()
+            self.assertEqual(consume(signed(dict(request, mls_epoch="2"), method)), cases["fork"])
+            self.assertEqual(consume(request, active=False), "device_unauthorized")
+            self.assertEqual(wire(consume(request)), frozen)
+            self.assertEqual(ledger["writer"], cases["accepted_writer"])
+            full = dict(first["consume_receipt"], recipient_durable_receipt=request)
+            self.assertEqual(full["request_digest"], digest(wire(request)))
+            self.assertEqual(full["signature"]["verification_method"], first["consume_signing_key"]["verification_method"])
+            verify(full, station.public_key())
+            del pending[request["claim_id"]]
+            self.assertFalse(pending)
+
+
+SIGNALS = read("fixtures/signal-batch-results-fixture.json")
+WS = "schemas/websocket-frame.schema.json#/$defs/server_frame"
+STREAM = "schemas/signal-stream-frame.schema.json#/$defs/signal"
+
+
+def realm_product(envelope):
+    parent, child = deepcopy(PARENT), deepcopy(CHILD)
+    for depth, grant in enumerate((parent, child), 1):
+        grant.update(status="active", authority_depth=depth, authority_root_ref=parent["issuer_authority_refs"][0],
+                     actions=["ak.message.create", "ak.message.stream.send", "ak.typing.broadcast"])
+    parent["id"] = child["issuer_authority_refs"][0]["grant_id"]
+    child["id"] = "ak:grant:" + "A" * 44
+    applet = parent["constraints"][0]
+    return dict(current_realm_head=dict(stream_ref=envelope["scope_ref"], stream_position=5,
+                                        commit_id=envelope["authority_commit_id"]),
+                grants=[parent, child], owner_actions=[], profile_actions=[], historical_product_policies=[],
+                current_matches_historical=True, applet=dict(applet_id=applet["applet_id"],
+                service_id=parent["subject"]["service_id"], registration_epoch=applet["registration_epoch"],
+                historical_management_policies=[]))
+
+
+def signal_header(envelope):
+    header = {k: v for k, v in envelope.items() if k not in {"proof", "encrypted_payload"}}
+    header.update({k: v for k, v in envelope["encrypted_payload"].items() if k != "ciphertext"})
+    return wire(header)
+
+
+def signal_cipher(domain):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from tools.generators.lib.content_history import expand
+    root = expand(bytes(range(32)), "ak.signal.root.v1", b"", 32)
+    scope = APPLET["effect_scope"]["realm_id"].encode()
+    exported = expand(root, "exported", sha256(scope).digest(), 32)
+    return AESGCM(expand(exported, "ak.signal.key.v1", domain, 16))
+
+
+def leaf(frame):
+    key = frame["delivery_authority"]["key"]
+    return dict(actor_id=key["actor"], endpoint=frame["payload"]["sender_endpoint"],
+                authorization_event_id=key["authorization_ref"], signature_key_base64url=key["public_key_base64url"])
+
+
+def make_frame(role):
+    from tools.generators.lib.signal_endpoint import sender_domain
+    frame = deepcopy(DEVICE_FRAME)
+    env = frame["payload"]
+    actor, device, method = endpoint(role)
+    env.update(sender_actor_id=actor, sender_endpoint=device, scope_ref=APPLET["effect_scope"],
+               sent_at="2026-09-21T00:00:00.000Z", expires_at="2026-09-21T00:02:00.000Z")
+    frame["delivery_authority"]["key"].update(actor=actor, verification_method=method)
+    if role == "realm":
+        frame["delivery_authority"]["product_authority"] = realm_product(env)
+    payload = dict(kind="ak.typing", payload_sequence="7", typing=True, ttl_ms=8000,
+                   target_ref=dict(kind="strand", strand_id="ak:strand:" + "A"*44))
+    cipher = signal_cipher(sender_domain(leaf(frame)))
+    env["encrypted_payload"]["ciphertext"] = b64u(cipher.encrypt(bytes(12), wire(payload), signal_header(env)))
+    del env["proof"]
+    binding = dict(context="ak.signal_proof.v1", verification_method=method, created_at=env["sent_at"],
+                   sender_actor_id=actor, sender_endpoint=device, envelope_digest=digest(wire(env)))
+    env["proof"] = dict(verification_method=method, signature=b64u(KEY.sign(transcript(binding["context"], binding))))
+    return frame
+
+
+def product_allowed(product, actor, required):
+    if not product or "applet" not in product or len(wire(product)) > 32768:
+        return False
+    installation = product["applet"]
+    for cut in ("historical", "current"):
+        same = cut == "historical" or product.get("current_matches_historical")
+        grants = product["grants"] if same else product["current_grants"]
+        management = installation[("historical" if same else cut) + "_management_policies"]
+        policies = product[("historical" if same else cut) + "_product_policies"]
+        if len(grants) != 2 or any(p["effect"] == "deny" for p in management + policies):
+            return False
+        parent, child = grants
+        if (child["subject"] != actor or parent["subject"] != child["issuer_actor_id"]
+                or parent["subject"]["service_id"] != installation["service_id"]
+                or child["issuer_authority_refs"] != [dict(kind="grant", grant_id=parent["id"])]):
+            return False
+        for grant in grants:
+            constraint = grant["constraints"][0]
+            if (grant["status"] != "active" or not required.issubset(grant["actions"])
+                    or grant["realm_id"] != actor["realm_actor_id"]["realm_id"]
+                    or constraint["executed_by"] != grant["subject"]
+                    or any(constraint[k] != installation[k] for k in ("applet_id", "registration_epoch"))):
+                return False
+    return True
+
+
+class DeliveryContracts(unittest.TestCase):
+    def test_signed_delivery_and_leaf_equality(self):
+        from tools.generators.lib.content_history import unb64
+        from tools.generators.lib.signal_endpoint import verified_sender_domain
+
+        for role in SIGNALS["delivery_checks"]["roles"]:
+            frame = make_frame(role)
+            env, authority = frame["payload"], frame["delivery_authority"]
+            validator("schemas/signal-envelope.schema.json#").validate(env)
+            validator(WS).validate(frame)
+            line = dict(kind="signal", envelope=env, delivery_authority=authority)
+            validator(STREAM).validate(line)
+            self.assertIsNone(websocket_signal_fixture_digest_error(frame))
+            extra = dict(authority, recipient_account_id=endpoint("human")[0]["account_id"])
+            self.assertFalse(validator(STREAM).is_valid(dict(line, delivery_authority=extra)))
+            self.assertFalse(validator(WS).is_valid(dict(frame, delivery_authority=extra)))
+            accepted = deepcopy(leaf(frame))
+            domain = verified_sender_domain(leaf(frame), accepted)
+            encrypted = env["encrypted_payload"]
+            plaintext = signal_cipher(domain).decrypt(unb64(encrypted["nonce"]), unb64(encrypted["ciphertext"]),
+                                                      signal_header(env))
+            validator("schemas/signal-typing.schema.json#").validate(json.loads(plaintext))
+            for field in ("authorization_ref", "public_key_base64url", "verification_method", "actor"):
+                wrong = deepcopy(frame)
+                key = wrong["delivery_authority"]["key"]
+                if field == "authorization_ref":
+                    key[field] = D["authorization_event_id"]
+                    with self.assertRaises(ValueError):
+                        verified_sender_domain(leaf(wrong), accepted)
+                else:
+                    key[field] = endpoint("agent" if role != "agent" else "human")[0] if field == "actor" else "invalid"
+                    self.assertIsNotNone(websocket_signal_fixture_digest_error(wrong))
+            if role == "realm":
+                from tools.generators.lib.content_history import did_key
+                bare = did_key(unb64(authority["key"]["public_key_base64url"]), b"\xed\x01").split("#")[0]
+                self.assertEqual(env["proof"]["verification_method"], bare + "#" + env["sender_endpoint"]["device_id"])
+                self.assertEqual(env["scope_ref"]["realm_id"], env["sender_actor_id"]["realm_actor_id"]["realm_id"])
+                for actor in (PARENT["issuer_actor_id"], PARENT["subject"], {"kind": "ghost"}):
+                    changed = dict(env, sender_actor_id=actor)
+                    self.assertIsNotNone(websocket_signal_fixture_digest_error(dict(frame, payload=changed)))
+                for device in (endpoint("agent")[1], dict(env["sender_endpoint"], device_id="other")):
+                    self.assertIsNotNone(websocket_signal_fixture_digest_error(
+                        dict(frame, payload=dict(env, sender_endpoint=device))))
+                self.assertFalse(validator(STREAM).is_valid(dict(line, envelope=dict(env, sender_endpoint=endpoint("agent")[1]))))
+                self.assertFalse(validator(STREAM).is_valid(dict(line, delivery_authority=dict(
+                    authority, product_authority=dict(authority["product_authority"], current_scope_head={})))))
+
+    def test_managed_delivery_requires_both_authority_cuts(self):
+        frame = make_frame("realm")
+        actor = frame["payload"]["sender_actor_id"]
+        product = frame["delivery_authority"]["product_authority"]
+        for required in ({"ak.typing.broadcast"}, {"ak.message.stream.send", "ak.message.create"}):
+            self.assertTrue(product_allowed(product, actor, required))
+            for failure in SIGNALS["delivery_checks"]["realm_failures"]:
+                changed = deepcopy(product)
+                if failure == "grant_gap":
+                    changed["grants"].pop()
+                if failure == "missing_applet":
+                    del changed["applet"]
+                if failure == "management_denial":
+                    changed["applet"]["historical_management_policies"] = [dict(effect="deny")]
+                if failure == "inactive_installation":
+                    changed["applet"]["registration_epoch"] = digest(b"reinstalled")
+                if failure in {"current_denial", "historical_denial"}:
+                    changed.update(current_matches_historical=False, current_grants=deepcopy(changed["grants"]),
+                                   current_product_policies=[])
+                    changed["applet"]["current_management_policies"] = []
+                    changed["current_grants" if failure == "current_denial" else "grants"][1]["actions"] = []
+                gates = dict(source="G", head_fresh=True, handoff_complete=True, fenced=False, generation=2,
+                             revision=5, leaves=1)
+                gates.update({"wrong_governor": dict(source="other"), "stale_head": dict(head_fresh=False),
+                              "incomplete_handoff": dict(handoff_complete=False), "fenced": dict(fenced=True),
+                              "old_generation": dict(generation=1), "revision_gap": dict(revision=6),
+                              "removed_leaf": dict(leaves=0)}.get(failure, {}))
+                self.assertFalse(gates["source"] == "G" and gates["head_fresh"] and gates["handoff_complete"]
+                                 and not gates["fenced"] and gates["generation"] == 2 and gates["revision"] <= 5
+                                 and gates["leaves"] == 1 and product_allowed(changed, actor, required), failure)

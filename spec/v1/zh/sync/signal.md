@@ -36,7 +36,7 @@ Signal 始终是短 TTL encrypted-only transport，不是 Event 或 durable obje
 - 自有 Agent 使用 account 与 `{kind:"agent_runtime",verification_method}`。bare DID 同样投影至 Agent 的 principal_id，端点方法、proof 方法和当前已接纳的 `ak.agent.key.authorize` 运行钥方法逐字相等。
 - 受管 Bot 或桥接网关使用 realm 与 device。只能进入所属业务 Realm，严禁进入 Sidecar。核实该 Realm 的 `realm_actor_state.active_endpoint_keys` 中对应设备的 `device_public_key_did` 逐字等于 proof 方法的 bare DID，片段逐字等于端点 device_id。
 
-端点标签不证明分类或授权。source 与 recipient 独立核对当前完整 ActorId、Station 或所属 Realm、端点授权和实际 MLS 叶。不得从入口、受众、裸 principal 或控制者设备推定身份。destination 仅按已认证传输与外层结构准入，不查询远端授权或代验生产者签名。
+端点标签不证明分类或授权。source 与 recipient 独立核对当前完整 ActorId、Station 或所属 Realm、端点授权和实际 MLS 叶。不得从入口、受众、裸 principal 或控制者设备推定身份。对 Account 发送者，destination 不查询远端授权或代验生产者签名。对 Realm 发送者，须按 §3 核对当前治理站、公开名册及原签。
 
 Signal 的 raw key MUST 按已验证端点实例派生；所有 MLS scope 都使用当前 epoch、不可交付的
 `ak.signal.root.v1` exporter root。`SignalSenderDomain` 复用
@@ -196,9 +196,30 @@ account sender MAY 在该 namespace 内仅存 device/scope 子键，但 MUST 校
 ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立序列域；设备标识碰撞或复用
 不得使一个已验证账号压制另一个账号的合法序列。
 
-部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_ms` 下限 `20000`；`self/signals` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signals`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "outcomes": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`outcomes` 长度必须等于 `signals`；相同索引的项必须回显该信封的完整 `scope_ref` 及其规范化 `envelope_digest`，包括被拒项）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `outcomes[i]` 返回 `{accepted: true|false, scope_ref, envelope_digest, ...}`（Sidecar 仅由 H 本地投递。Realm 按 `(destination_station, scope_ref.realm_id)` 分组复用单 Realm `POST /_arkret/peer/signals/relay` 转发）。
+客户端 `POST /_arkret/self/signals` 提交闭合 `{"signals":[...]}`，发送前按信封边界拆批。以下整批检查依次执行，失败不分发任何项，不返回 outcomes。
 
-外层失败整批零分发。外层通过后，时效、设备或 Agent 撤权、成员、类别及 MLS 基座按项独立判定，即使全部拒绝也返回 HTTP 200。成功项仅含 `accepted: true`、`scope_ref`、`envelope_digest`。未知与无权披露的作用域必须返回相同的 `error_code` 和 `reason_code`（包括缺省状态）。
+1. SessionGrant 或 DPoP 缺失、失效、过期为 401。账号受限、端点撤权或围栏、Agent 暂停、停用或运行钥授权失效、无操作入口权限为 403。会话或连接总限流为 429 rate_limited，必带 Retry-After 响应头及 retry_after_ms。
+2. 规范正文超过 1 MiB 或更低的公告值（最低 66,048 字节），或任一信封超过 65,536 字节为 413 payload_too_large。非法 UTF-8、JSON 或非规范输入为 400 invalid_request 与 json_invalid。数组非 1 至 64 项或任一信封结构不闭合一律为 422 schema_violation，包括缺 encrypted_payload、外层明文字段和 §1 禁止的主体组合。
+3. 仅在逐项处理之前整站实时通道不可用且确定零分发时返回 503 temporarily_unavailable 与 signal_rail_unavailable，按 retry_exact_backoff 退避。
+
+通过后即使全部失败也必须返回 HTTP 200，正文仅含 server_received_at 和等长保序的 outcomes。每项必含 accepted、原 scope_ref 及 `envelope_digest = "sha256:" + lowerhex(SHA-256(JCS(envelope 去掉 proof)))`。成功项无其它字段。失败项另必填 error_code 和 reason_code，按下表首个命中行决定。每项独立，站点不解密或猜测产品动作。
+
+| 顺序与条件 | error_code | reason_code |
+|---|---|---|
+| 1 完整发送者或端点与当前会话不等，含 self 提交 Realm | capability_denied | signal_class_denied |
+| 2 当前方法不等或 Ed25519 验签失败 | signature_invalid | proof_invalid |
+| 3 跨度非正或超过 setup 120 秒、moderation 60 秒、session 本站公告上限 | invalid_request | signal_ttl_out_of_range |
+| 4 sent_at 相对接收时刻不在 (-300s, +30s] 或接收时已到期 | invalid_request | param_invalid |
+| 5 未知、无披露权、成员或参与者失效、Sidecar、控制人、Agent scope、类别或策略门未过 | capability_denied | signal_class_denied |
+| 5 已证当前或历史关联但必要治理投影暂不可读 | temporarily_unavailable | signal_delivery_unavailable |
+| 6 可见且合格但群组尚无已接纳 MLS genesis | failed_precondition | signal_plaintext_forbidden |
+| 7 提交锚点超过 signal_commit 窗口 | invalid_request | param_invalid |
+| 7 历史切面无成员或类别资格 | capability_denied | signal_class_denied |
+| 7 冻结、归档、终止、锚点异流、获胜 MLS 状态或修订不足 | failed_precondition | mls_governance_binding_stale |
+| 8 单主体、端点及作用域限流 | rate_limited | signal_scope_rate_limited |
+| 8 单项本地扇出暂不可用 | temporarily_unavailable | signal_delivery_unavailable |
+
+前四步禁止读取目标，未过可见性门禁止披露后续原因。修订过旧时须先同步治理与 MLS，仍需发送才用新密钥和新 nonce 重建。写入本地实时总线即为 accepted，远端中继失败不得回滚或暴露拓扑。Sidecar 仅 H 本地投递。
 
 `POST /_arkret/peer/signals/relay` 外层认证、信任域、端点或请求策略失败返回 401／403，非法 JSON 返回 400，整批超过 1 MiB 返回 413，闭合结构错误、非 1..128 项或混合 Realm 返回 422，均零处理。通过后逐项静默丢弃不合格信封，未知目标、无收件人、全过期和有投递均只返回空 HTTP 204。两端均不自动重试、不持久化回执。
 
@@ -216,6 +237,13 @@ handoff 后未变化的 scope head 可以继续有效，但 MUST 由连续、已
 projection 不得生成第二份 membership / capability ledger。可执行向量为
 `ak.vector.signal.scope_authority_cuts.v1`。
 
+**受管 Realm 设备**。仅限本 Realm，禁止 Direct Conversation、PCR、Sidecar。`delivery_authority.key` 的 actor、verification_method 必须逐字匹配发送者和证明，方法为 `<device_public_key_did>#<device_id>`，裸 did:key 解码公钥须等于 public_key_base64url。authorization_ref 必须为当前代际授权该设备、公钥和作用域的 create 或 update 控制事件。
+
+- 当前治理站 G 在 Applet transaction 接纳、出站和每次本地投递时同切面重核来源 Service 签名及安装三元组、无 runtime 围栏、私有 realm_control 所证 Bot 归属与当前管理者、owner_status 和 governance_status 均 active、当前 control_generation 及未过期 active_endpoint_keys。另验下列公开门与原签。
+- 异站 H 仅接纳经 RFC 9421 认证的当前 G。无需私有流或新增查询。要求连续交接验签闭合、公开 realm 头满足 `ak.time_tolerance.project_head_freshness.v1`。在 authority_commit_id 与当前头两处均须 join、安装有效、无围栏、Service 父与 Realm 终端子 Grant 及 Realm 和 Applet 策略允许外层类别。获胜 MLS 提交的 `governance_binding.key_access_revision >= current_key_access_revision`，group_state_ref、epoch 和 aead_profile 均相等。由唯一活跃叶的 `roster_add_record.claim_attestation` 核对完整 Actor、端点、authorization_event_id 与叶签名公钥，验证原签。任一缺失或过期均不投递。
+- 终端独立核闭合结构、时间窗、主体与方法、公钥及 Signal 原签，用本地已验当前 MLS 叶重核以上四元组及已知撤权和修订。以相同授权事件重建 SignalSenderDomain，核 AAD、AEAD、明文 Schema 与产品权限。全部通过后才按完整主体、设备和规范作用域推进序号或展示，失败无业务副作用。
+- Typing 要求 `ak.typing.broadcast`，MessageStream 同时要求 `ak.message.stream.send` 和 `ak.message.create`。Realm 的 product_authority 必含 applet，排斥 agent，owner_actions 与 profile_actions 为空。历史和当前 grants 各含匹配本 Realm、applet_id、service_id、registration_epoch 的 Service 父及 Realm 终端子链。两个切面均求普通产品策略与完整 applet 管理策略的 execute 及具体动作交集。每组管理策略最多 64 项，仅 current_matches_historical 为真时可复用历史组。证据不完整或总计超过 32 KiB 必须省略整个产品投影，禁止展示。
+
 ### 3.1 三层准入职责
 
 Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT 因函数复用而把三个角色的
@@ -225,8 +253,8 @@ Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT �
 
 | 角色 | 必须独立验证的材料与边界 |
 | --- | --- |
-| sender / source Station local ingress | exact AccountId 的 current accepted device 或 Agent 原生授权、端点签名 key 和 producer signature；Realm/scope、可验证 StreamCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
-| destination Station peer ingress | 已认证 source service 对 request body 的 HTTP 签名、source 与完整 sender ActorId 的 routing projection、closed schema、proof transcript 结构/digest、Realm/scope/StreamCommit/current membership/class action/TTL 与外层 MLS/AAD basis。不得把远端设备信任或 producer 验签作为 relay 前置。 |
+| sender / source Station local ingress | exact AccountId 的 current accepted device 或 Agent 原生授权，或受管 Realm 设备的治理授权、端点签名 key 和 producer signature；Realm/scope、可验证 StreamCommit、current membership、class action、TTL 与外层 MLS/AAD basis。账号 session 不替代设备授权。 |
+| destination Station peer ingress | 已认证 source service 对 request body 的 HTTP 签名、source 与完整 sender ActorId 的 routing projection、closed schema、proof transcript 结构/digest、Realm/scope/StreamCommit/current membership/class action/TTL 与外层 MLS/AAD basis。Account 分支不得把远端设备信任或 producer 验签作为 relay 前置。Realm 分支另核当前治理站、公开名册及设备签名。 |
 | recipient 自己 Station 的 authenticated self 投递 | 发出每个 exact envelope 前完成 current signer/device/Agent、撤销、fence、expiry、成员与 action gate，输出绑定收件账号及连接代际的 delivery_authority；不可用则不投递。 |
 | recipient 客户端 | 核对本连接 exact delivery_authority、producer signature、exact scope/group/epoch/winning state、active leaf 的完整 ActorId/device/key/authorization transition binding、AAD、AEAD、plaintext schema 与 replay/high-water；全部通过后才能展示或产生业务副作用。 |
 
@@ -240,7 +268,7 @@ stale 的 basis 不能靠猜测补全。该检查不要求 Station 取得 MLS se
 或 leaf-directory tracker；recipient 仍 MUST 用自己的 verified MLS state 独立完成完整绑定。
 短 TTL 和允许乱序不授予旧 epoch 或另一 fork 的接收宽限。
 
-对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。四项密文产品动作 `ak.call.signal.send`、`ak.message.stream.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 non-enumerating Problem Details `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/StreamCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、流式预览、receipt 还是 call。
+对 Direct Conversation，Station 外层只看 closed `SignalEnvelope` 中的 `signal_class`、Realm/scope、sender、Commit、时间与 MLS basis，以及已验证的当前 participant 投影。四项密文产品动作 `ak.call.signal.send`、`ak.message.stream.send`、`ak.receipt.broadcast`、`ak.typing.broadcast` 不映射到 Event submit，也不从 ciphertext 推断为 Station 可见的 kind-specific capability。self send 的外层 participant/class 拒绝统一用 HTTP 200 逐项 `capability_denied` 与 `signal_class_denied`，不暴露失败的 participant 输入；peer ingress 对单项失败 opaque drop，recipient delivery 不发 data frame，均无 Event/StreamCommit 写入。recipient 解密并验证后按 plaintext profile 对 exact kind 与 target 执行产品策略；失败不得展示或产生业务副作用，也不能回填一个服务端 reason。`signal_class=setup|moderation|session` 是外层唯一 class discriminator，不能据此推断密文里是 typing、流式预览、receipt 还是 call。
 
 客户端只消费自己 Account Station 的已认证 Signal stream。Station 在 self ingress / peer ingress 及投递时读取同一个 current governance Station 已签发事实的验证投影，并执行各自时间边界的只读 fresh gate；客户端 MUST NOT 为每个 Signal 下载或重放 membership、capability、StreamCommit checkpoint，也不得以本地尚未取得完整治理历史阻塞解密。客户端仍核对订阅来源、Realm/scope、可信当前签名 key 与本地 MLS 的 exact leaf/group/epoch/state binding，验证 producer signature、AAD/AEAD、TTL、plaintext schema 与 replay。服务器治理结果不替代这些端到端检查。
 
@@ -261,7 +289,7 @@ exact recipient Account 和当前连接会话执行完整 current gate；排队�
 可有界合并尚在途的相同求值，但完成结果不能供未来帧或重连复用；本合同不承诺免除服务器远端查询。
 
 客户端 MUST 只消费自己 Station 的当前认证 subscribe 连接中的 `{kind:"signal", envelope, delivery_authority}`。
-delivery_authority.recipient_account_id MUST 等于该连接的完整 AccountId；key.actor/method MUST 与 envelope
+收件人唯一取自该连接绑定的完整 AccountId，delivery_authority 禁止重复携带收件账号。key.actor 与 verification_method MUST 与 envelope
 sender/proof 逐字相等，并以 exact key 和 authorization_ref 核对本地已验证 MLS leaf transition。
 连接关闭、账号/session/安装代际改变后，原连接尚在本地队列的帧 MUST 丢弃；已知撤销优先于已收到的成功
 结果。客户端 MUST NOT 为该帧另发 signer self RPC，也不得持久缓存 delivery_authority 作为未来授权。
@@ -273,15 +301,14 @@ sender/proof 逐字相等，并以 exact key 和 authorization_ref 核对本地�
 根据 ciphertext 推断 kind 或 Strand。该投影沿既有 authenticated self frame 消费，不新增 RPC、
 Event、Commit、授权租约或可写 ledger；客户端 MUST NOT 为它逐帧下载或重放完整治理历史。
 
-两种投影均逐字绑定本帧 `authority_commit_id` 与 `sent_at`，`current_scope_head` 必须属于签名指定的流。接收端只消费与该流匹配的分支。
+两种投影均逐字绑定本帧 `authority_commit_id` 与 `sent_at`。私人流的 `current_scope_head` 必须属于签名指定的流。接收端只消费与该流匹配的分支。
 
 **私人流。** H 对每一帧密文使用相同的只读取材规则，交付 `kind:"sidecar"` 分支。H 不解密，不按明文种类或目标选择证据。分别按原依据在 `sent_at` 与当前投递切面为同一发送者提供 `historical_sender`、`current_sender`，并给出当前已关联上下文的完整去重集合 `attached_context_refs`。证据不可核实或整体超过 32 KiB 时省略整个投影，不能截短集合。客户端在完成验签和解密后执行以下检查。
 
 - 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 H 按[联邦批次](./federation.md)的 `ak.time_tolerance.project_head_freshness.v1` 计算剩余量。`project_expires_at` 不晚于 G 原截止、H 当次投递时间加剩余量和各上游截止。接收端不得重置预算、推定新的请求起点或延长截止。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
 - `key_scope` 只投影当次授权允许的三个相关动作的子集。Agent 输入提示须两次均含 `ak.typing.broadcast`，流式预览须两次均含 `ak.message.stream.send` 与 `ak.sidecar.write`。主人按本流主人资格求值。两种明文的 `target_ref.source_context_ref` 均须命中完整集合，并与本地已知关联和当前可见性一致。缺失、失效或冲突时不展示，不从来源项目授权补全。
 
-**Realm（含 Direct）。** `current_realm_head`、`current_scope_head` 是最终投递 gate 在同一只读一致性 cut 观察的已验证 head。
-Realm scope 的两个 current head MUST 相同。Station MUST 证明原 basis 及其依赖的完整覆盖，
+**Realm（含 Direct）。** 仅携带最终投递 gate 在同一只读一致性切面观察的已验证 `current_realm_head`，必须属于信封指定 Realm。原依据及发送时间直接取自信封，禁止重复携带。Station MUST 证明原 basis 及其依赖的完整覆盖，
 按原 `sent_at` 输出 exact sender 的完整有效 `grants`，按投递时刻输出完整有效 `current_grants`；
 两组均涵盖固定产品动作集合 `ak.message.stream.send`、`ak.message.create`、`ak.typing.broadcast`
 的所有匹配 grant，包括 deny、quarantine、require_review。有效资格要求
@@ -333,12 +360,10 @@ active leaf 的 accepted transition binding。已知 revoked、expired、fenced
 拒绝。TTL 不延长授权有效期；同 epoch secret 的其他持有者可以派生公开 sender domain 的 key，
 因此 AEAD 成功、leaf 存在、source service 签名均不能代替 producer signature 和设备信任。
 
-local `POST /_arkret/self/signals` 收到 `expires_at` 已过期的 envelope MUST 以 `param_invalid`
-拒绝；peer request 内过期 item 按 §4.3 静默丢弃，recipient 也必须丢弃。不能把 local ingress
+local `POST /_arkret/self/signals` 收到 `expires_at` 已过期的 envelope MUST 逐项以 `invalid_request` 与 `param_invalid` 拒绝；peer request 内过期 item 按 §4.3 静默丢弃，recipient 也必须丢弃。不能把 local ingress
 的明确错误移植为 peer per-item 结果，也不能把 peer 的 opaque 成功当作设备已认证。
 
-不存在 plaintext branch。任何 MLS-backed scope 的 plaintext signal / 未加密 ephemeral 输入
-MUST 以 `signal_plaintext_forbidden` fail closed。
+不存在 plaintext branch。明文外层输入按 §2 整批拒绝，禁止将结构缺失归为逐项失败。
 
 conformance（`ak.vector.signal.device_authorization_domain.v1`）至少覆盖：
 
@@ -366,7 +391,7 @@ encrypted signal 时，才能为该 scope 广告 Signal；否则必须撤下 sco
 
 ### 4.1 Local send / subscribe
 
-`send` 接受一个 `SignalEnvelope`。canonical HTTP binding 的 `subscribe` 使用独立
+`send` 按 §2 接受闭合信封批次。canonical HTTP binding 的 `subscribe` 使用独立
 `GET /_arkret/self/signals/subscribe` NDJSON response，并输出
 [`SignalStreamFrame`](../../artifacts/schemas/signal-stream-frame.schema.json)：data frame
 固定为 `{kind:"signal", envelope, delivery_authority}`，control frame 只允许 `call_media_lease`、`heartbeat`、`drain` 与
@@ -441,7 +466,7 @@ clock skew、endpoint、canonical body 与最小披露规则与 §8.3 相同。
 ### 4.3 Source 与 destination admission
 
 source 对每个 envelope MUST 先完成与 local `send` 相同的 §3 source admission，包括 exact
-AccountId 的 current device 或 Agent 原生授权 与 producer signature，再按当前 accepted joined-member ActorId 的封闭路由投影
+AccountId 的设备或 Agent 原生授权，或 §3 的 Realm 设备治理授权及相应 producer signature，再按当前 accepted joined-member ActorId 的封闭路由投影
 计算 destination service 集。source 只向至少托管一个 scope 内 active member
 的 service 发一份 request；request 不携带 member、principal、device 或精确产品 target 列表。
 一个 Realm 的多个 destination 由 source 分别直发，不能串成 relay chain。若 envelope 经短期排队，
@@ -463,7 +488,7 @@ destination 在任何 local fanout 前 MUST：
    重算移除 proof 的 envelope digest、以外层 `sent_at` 注入 `created_at` 重建的闭合签名绑定对象
    transcript 与 header 结构，再验证 `authority_commit_id`、sender 在 signed scope/basis 的资格与
    current membership、三值 `signal_class` action gate、TTL、外层 accepted epoch/state/ciphersuite basis。
-   这些是结构、完整性和 transport admission 检查，**不是** producer signature 的密码学验证。
+   Realm 发送者另须按 §3 核对当前 G、公开名册和原签。以下仅对 Account 发送者的 peer ingress 适用。
    destination MUST NOT 查询远端 current device directory、重放远端 PCR 或维护 MLS public-tree /
    leaf tracker 来决定 relay；也不得借用本地同 principal/device、另一 Station 的账号目录验签；
 5. 只按外层 `scope_ref` 计算本地 eligible devices，并执行 成员资格、

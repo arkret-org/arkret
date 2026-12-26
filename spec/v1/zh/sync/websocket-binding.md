@@ -182,7 +182,7 @@ message 一律以 `1002` 拒绝。禁止一个 message 放多个 JSON value。We
 1 MiB hard ceiling 的最小值；超限立即以 `1009` 关闭，不得先分配无界 buffer。
 
 解析器必须在 schema validation 前拒绝 duplicate member；然后按方向使用
-`ak.schema.websocket_server_frame.v1` 或 `ak.schema.websocket_client_frame.v1` 验证。全部
+`ak.schema.websocket_server_frame.v1` 或 `ak.schema.websocket_client_frame.v1` 验证。客户端 open 仅在方向层匹配 `#/$defs/open_envelope`。必须有 kind 和合法 channel_key，禁止其它顶层字段，允许省略 operation 或 parameters。若出现，operation 必须是 1 至 128 字节无空白可见 ASCII 字符串，parameters 必须是对象，内部成员在通道层检查。其余
 object 都是 `additionalProperties=false`；字符串、selector array、credential、pending
 bytes/frames 与 reconnect delay 上限由 schema 固定。JSON Schema 的 `maxLength` 计 code
 point，不替代上述 UTF-8 byte gate。
@@ -195,8 +195,7 @@ point，不替代上述 UTF-8 byte gate。
 
 每种 kind 的 schema registry id 是
 `ak.schema.websocket_<kind>_frame.v1`；全集使用 `ak.schema.websocket_frame.v1`。未知 kind、
-错误方向、缺 required field、unknown field、duplicate member、非 canonical operation id
-或连接状态违规使用 `1002`；只有 byte 超限使用 `1009`。业务 operation 错误使用 `error`
+错误方向、方向层必填字段缺失、未知顶层字段、重复成员、非法 selector 类型或字符、welcome 前 open 均使用 `1002`。字节超限使用 `1009`。重认证到期未通过使用 `1008`。以上连接级失败均不占用 channel_key。业务 operation 错误使用 `error`
 frame，不依赖 WebSocket reason string 传递完整诊断。
 
 `data`、channel-scoped `control` / `error`、`close`、`closed`、`open` 与 `opened` 必须带
@@ -227,21 +226,26 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 - signal：`parameters={}`。
 
 这些字段与 canonical HTTP operation 的 query/header 语义一致；`wait_for` 对应
-`X-Arkret-Wait-For`。任何别名、未知参数或超限 selector 在 frame schema 阶段拒绝。服务端
+`X-Arkret-Wait-For`。参数别名、未知参数或超限 selector 在通道内按所选操作校验。服务端
 重新执行 session、device、scope、Realm selector 与 capability authorization，不能因为连接
 已认证而跳过 operation authorization。
 
 `open.operation` 是 WebSocket 的强制 operation selector：缺失时 channel-scoped
 `error.error_code` MUST 为 `operation_selector_required`；值未注册、未公告为 exact
-`(operation, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation），或与该 channel 的
-frame/parameter family 不匹配时 MUST 为
+`(operation, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation）、无版本或非当前版本时 MUST 为
 `unsupported_operation_version`。这两项检查 MUST 先于 `parameters` 解码和业务授权；服务端
 不得从参数 shape、无版本别名或相邻版本推导。连接级 challenge/welcome 不选择业务
 operation，不适用该字段。
 
 连接级大小、UTF-8、重复键、方向 Schema 和 welcome 后状态检查通过后，服务端先在本物理连接原子保留新 `channel_key`。已出现的键（未决、已打开、失败、已关闭）只对本次尝试回一帧 `{kind:"error",channel_key,error:{error_code:"channel_key_reused",message}}`，不发 `closed`，原请求可继续完成。不得改变原操作、过滤器、游标、ACK、活跃槽或其它通道，不得复活已关通道。
 
-新键依次检查连接 drain 停接、上述选择器、`max_channel_count`（未决与活跃合计）、参数与游标、会话及业务授权。满额回 `rate_limited`，不得驱逐健康通道。成功返回 `opened` 并冻结操作与过滤器。失败和关闭释放活跃槽，已使用键的墓碑保留到物理连接结束。独立连接可用同名键。
+首次保留后严格依次执行下列检查。任一步失败仅发一帧通道 error，不追加 closed，不改变兄弟通道或物理连接。释放本次占用的并发槽，保留失败键墓碑至断开。
+
+1. 已发送连接级 drain 时拒绝新键，使用 `temporarily_unavailable`，`retry_after_ms` 取生效的 `reconnect_after_ms`。
+2. 核验上述选择器，包含本站当前公告的 WebSocket 订阅对。
+3. 其它 pending 与 opened 合计已达 `max_channel_count`，或同类 account、signal 达上限，返回 `rate_limited`，不驱逐已有通道。
+4. 按已选操作匹配 `#/$defs/open`（`ak.schema.websocket_open_frame.v1`）的完整三分支契约。缺 parameters、错族、未知键、缺必填组合或非字符串 after、wait_for 返回 `param_invalid`。先检查非游标结构，再对字符串游标依次检查语法、种类与 TTL 上限（`cursor_invalid`）、到期（`cursor_expired`）、句柄和会话链绑定（`cursor_integrity_invalid`）。
+5. 重验会话、端点、作用域、可见性与权限，通过才返回 opened 并冻结操作与过滤器。
 
 客户端可以同时打开一个 account channel、零或多个 events channel和一个 signal channel；
 部署可以把 events channel 数限制得更低，但必须在 advertised `max_channel_count` 和 operation
@@ -316,8 +320,7 @@ WebSocket `error.error` 使用本 binding 的 closed transport error body
 另带 `channel_key`；connection-scoped `error` 禁止该字段。`closed` 表示该 channel 终止，
 不等于 cursor checkpoint或Signal delivery receipt。
 
-服务部署 drain 时应先停止接受新 channel，发送 connection-scoped drain control，并在
-`close_at` 前给现有 durable channel有限 checkpoint时间。客户端收到连接关闭后：
+服务部署 drain 时应先停止接受新 channel，发送 connection-scoped drain control，并在 `close_at` 前给现有 durable channel 有限的 checkpoint 时间。drain 时复用键仍优先返回 `channel_key_reused`，新键执行 §5 退避拒绝。客户端收到连接关闭后：
 
 1. 持久化已完成处理的 durable cursor；
 2. 遵守 `reconnect_after_ms`；
@@ -357,6 +360,8 @@ reason string 若出现必须是 UTF-8、最多 123 bytes、不得含 grant、pr
 fallback；没有该 profile时不得在Arkret discovery中广告WebTransport。
 
 ## 10. Conformance
+
+双通道对照必须分别验证方向外壳、完整订阅形状、键保留、drain、选择器、满额、参数和游标、授权的顺序。检查失败通道不推进其它通道 ACK 或游标。
 
 声明本 profile的实现必须覆盖：
 

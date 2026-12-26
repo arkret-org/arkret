@@ -92,7 +92,8 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
             effective = dict(binding, parameters=shared.get("parameters", []) + binding.get("parameters", []))
             effective["responses"] = binding.setdefault("responses", {})
             error_responses(row, effective, document.get("security", []), error_mapping["http_projection"],
-                            error_operations[operation_id], codes, error_mapping["error_outcomes"])
+                            error_operations[operation_id], codes, error_mapping["error_outcomes"],
+                            policy["applies_to_operation_id_prefix"])
         methods[path, method] = (operation_id, binding)
 
     shared_items = copy.deepcopy(source["path_items"])

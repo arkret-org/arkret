@@ -441,7 +441,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 - 发布一条 `ak.audit.erasure_receipt`（durable_event）；
 - 通过 `ak.peer.erasure_receipt.command.submit.v1`（`POST /_arkret/peer/erasure-receipts`）直接投递不可变的签名回执给所有曾接收过该 scope 内容的 peer Station；
 - 为每个 destination 写入有上限的 durable outbox。只有经过 RFC 9421 传输认证且 `receipt_id` 匹配的 `accepted` 或 `duplicate` 确认才可关闭该项投递。网络不明时使用相同 `Idempotency-Key` 与逐字节相同 body 重试；
-- 通过 `ak.peer.erasure_receipt.resource.get.v1`（`GET /_arkret/peer/erasure-receipts/{receipt_id}`）向 issuer、receiver 或显式授权 auditor 返回原签名回执。未知、隐藏与未授权统一 `not_found`，不得提供可枚举列表。
+- 通过 `ak.peer.erasure_receipt.resource.get.v1` 按 `GET /_arkret/peer/erasure-receipts/{receipt_id}?issuer_id=<did_core_id>` 读取。接纳及留存证据按受签 issuer_id 与 receipt_id 复合建键。按[回执授权](../identity/account-lifecycle.md)逐记录检查签发者、接收权威或审计授权。不可见与未知统一 404 not_found。
 
 **接收方验证与反馈**。在任何删除或持久化确认之前，接收方 MUST 验证服务间传输，要求 `Source-Service-ID == receipt.issuer_id`，并按[账号生命周期](../identity/account-lifecycle.md)校验回执 schema、签名链、签发时权限、内联证据和授权事实与声明终态的一致性。若本地存有该范围的 blob、projection 或 cache，按 `scope.storage_boundary` 执行本地删除，并回传自己签署的 `ak.audit.erasure_receipt` 反馈实际结果。legal hold、retention 冲突或备份不可达等未完成结果 MUST 按实际状态记录为 `partially_completed` 或 `blocked_by_legal_hold`。
 

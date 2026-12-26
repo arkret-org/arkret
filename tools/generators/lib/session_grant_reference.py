@@ -245,6 +245,45 @@ def verify_dpop(proof: str, secret: str, metadata: dict[str, Any], method: str, 
     seen.add(key)
 
 
+AGENT_INTENT = "ak.agent_session_refresh.intent.v1"
+REFRESH_REQUEST = "ak.session_grant_refresh.request.v1"
+REFRESH_PROOF = "ak.agent_session_refresh_proof.v1"
+
+
+def domain_digest(domain, transcript):
+    return "sha256:" + hashlib.sha256((domain + "\n" + jcs_text(transcript)).encode()).hexdigest()
+
+
+def refresh_intent(body, secret):
+    proof = body["agent_session_refresh_proof"]
+    return dict(agent_account_id=body["agent_account_id"],
+                agent_key_authorization_event_id=body["agent_key_authorization_event_id"],
+                audience_id=proof["audience_id"], session_grant_digest=credential_digest(secret),
+                verification_method=proof["verification_method"])
+
+
+def verify_refresh_binding(metadata, secret, body, public_key):
+    """Verify immutable bindings before looking at replay or acting on possible reuse."""
+    try:
+        intent = refresh_intent(body, secret)
+        holder = metadata["holder_binding"]
+        if intent["audience_id"] != metadata["audience_id"]:
+            raise GrantError("audience_mismatch")
+        proof = dict(body["agent_session_refresh_proof"])
+        signature = strict_base64url(proof.pop("signature"), 64)
+        if (not public_key or proof["context"] != REFRESH_PROOF
+                or intent["agent_account_id"] != metadata["account_id"]
+                or intent["agent_key_authorization_event_id"] != holder["agent_key_authorization_event_id"]
+                or intent["verification_method"] != holder["verification_method"]
+                or "ak:did_core:" + intent["verification_method"].split("#")[0].removeprefix("did:") != metadata["account_id"]["principal_id"]
+                or proof["request_canonical_digest"] != domain_digest(AGENT_INTENT, intent)):
+            raise GrantError("proof_invalid")
+        public_key.verify(signature, (REFRESH_PROOF + "\n" + jcs_text(proof)).encode())
+        return proof
+    except (InvalidSignature, KeyError, TypeError) as exc:
+        raise GrantError("proof_invalid") from exc
+
+
 class IssuerLedger:
     """A serializable single logical issuer ledger with exact operation replay."""
 
@@ -363,20 +402,44 @@ class IssuerLedger:
 
     def refresh(self, issuer: str, predecessor_secret: str, successor: dict[str, Any],
                 intent: dict[str, Any], now: str, *, holder_current: bool,
+                runtime_public_key: Ed25519PublicKey | None = None,
                 random_source: Callable[[int], bytes] = secrets.token_bytes) -> dict[str, Any]:
         if not holder_current:
             raise GrantError("unauthenticated")
         with self._lock:
-            predecessor_key, predecessor = self.exact_record(issuer, predecessor_secret)
-            if predecessor["metadata"]["credential_class"] != "standard":
-                raise GrantError("recovery_refresh_forbidden")
+            try:
+                predecessor_key, predecessor = self.exact_record(issuer, predecessor_secret)
+            except GrantError as exc:
+                raise GrantError("session_grant_not_found") from exc
+            metadata = predecessor["metadata"]
+            if metadata["credential_class"] != "standard":
+                raise GrantError("failed_precondition")
+            agent = metadata["holder_binding"]["kind"] == "agent_runtime"
+            if agent != ("agent_session_refresh_proof" in intent):
+                raise GrantError("proof_invalid")
+            proof = verify_refresh_binding(metadata, predecessor_secret, intent, runtime_public_key) if agent else None
             canonical = jcs_text(intent)
-            key = (issuer, "refresh", predecessor_key[1] + ":" + hashlib.sha256(canonical.encode()).hexdigest())
+            key = (issuer, predecessor_key[1], domain_digest(REFRESH_REQUEST, intent))
             replay = self._replay(key, canonical, now)
             if replay is not None:
                 return replay
-            if self._record_status(predecessor, now) != "active":
-                raise GrantError("predecessor_terminal")
+            if predecessor["state"] == "superseded":
+                for (authority, _), record in self.records.items():
+                    if (authority == issuer and
+                            record["metadata"]["session_chain_handle"] == metadata["session_chain_handle"]):
+                        record["state"] = "revoked"
+                raise GrantError("grant_already_consumed")
+            if predecessor["state"] == "revoked":
+                raise GrantError("revoked")
+            if timestamp(now) >= timestamp(metadata["expires_at"]):
+                raise GrantError("expired")
+            if timestamp(now) < timestamp(metadata["not_before"]):
+                raise GrantError("failed_precondition")
+            if proof:
+                issued, expires = timestamp(proof["issued_at"]), timestamp(proof["expires_at"])
+                if (not 0 < (expires - issued).total_seconds() <= 300 or timestamp(now) >= expires
+                        or (issued - timestamp(now)).total_seconds() > 30):
+                    raise GrantError("proof_invalid")
             for field in ("issuer_id", "account_id", "audience_id", "session_chain_handle", "session_anchor_at", "credential_class", "holder_binding", "device_binding", "scope_details"):
                 if successor.get(field) != predecessor["metadata"].get(field):
                     raise GrantError("refresh_ceiling_changed")

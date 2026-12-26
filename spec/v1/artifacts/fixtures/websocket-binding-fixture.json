@@ -883,5 +883,193 @@
         "result": "opened"
       }
     ]
-  }
+  },
+  "open_admission": [
+    {
+      "name": "reuse",
+      "conditions": {
+        "reused": true,
+        "drain": true,
+        "full": true
+      },
+      "result": "channel_key_reused",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming"
+      }
+    },
+    {
+      "name": "drain",
+      "conditions": {
+        "drain": true,
+        "full": true
+      },
+      "result": "temporarily_unavailable",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming"
+      }
+    },
+    {
+      "name": "missing",
+      "conditions": {
+        "full": true
+      },
+      "result": "operation_selector_required",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming"
+      }
+    },
+    {
+      "name": "unknown",
+      "conditions": {},
+      "result": "unsupported_operation_version",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "unknown"
+      }
+    },
+    {
+      "name": "unversioned",
+      "conditions": {},
+      "result": "unsupported_operation_version",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe"
+      }
+    },
+    {
+      "name": "http",
+      "conditions": {},
+      "result": "unsupported_operation_version",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.events.command.submit.v1"
+      }
+    },
+    {
+      "name": "unadvertised",
+      "conditions": {
+        "advertised": false
+      },
+      "result": "unsupported_operation_version",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1"
+      }
+    },
+    {
+      "name": "full",
+      "conditions": {
+        "full": true
+      },
+      "result": "rate_limited",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1",
+        "parameters": {
+          "stream_refs": []
+        }
+      }
+    },
+    {
+      "name": "signal_limit",
+      "conditions": {
+        "signal_open": true
+      },
+      "result": "rate_limited",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1"
+      }
+    },
+    {
+      "name": "wrong_family",
+      "conditions": {},
+      "result": "param_invalid",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1",
+        "parameters": {
+          "stream_refs": []
+        }
+      }
+    },
+    {
+      "name": "missing_parameters",
+      "conditions": {},
+      "result": "param_invalid",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1"
+      }
+    },
+    {
+      "name": "invalid",
+      "conditions": {
+        "cursor_kind": "events"
+      },
+      "result": "cursor_invalid",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.account.stream.subscribe.v1",
+        "parameters": {
+          "after": "ak:cursor:YWNjountY3Vyc29yLTAwMDE"
+        }
+      }
+    },
+    {
+      "name": "expired",
+      "conditions": {
+        "cursor_remaining_ms": 0
+      },
+      "result": "cursor_expired",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.account.stream.subscribe.v1",
+        "parameters": {
+          "after": "ak:cursor:YWNjountY3Vyc29yLTAwMDE"
+        }
+      }
+    },
+    {
+      "name": "integrity_invalid",
+      "conditions": {
+        "chain_matches": false
+      },
+      "result": "cursor_integrity_invalid",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.account.stream.subscribe.v1",
+        "parameters": {
+          "after": "ak:cursor:YWNjountY3Vyc29yLTAwMDE"
+        }
+      }
+    },
+    {
+      "name": "denied",
+      "conditions": {
+        "authorized": false
+      },
+      "result": "capability_denied",
+      "mutated_input": {
+        "kind": "open",
+        "channel_key": "incoming",
+        "operation": "ak.self.signal.stream.subscribe.v1",
+        "parameters": {}
+      }
+    }
+  ]
 }
