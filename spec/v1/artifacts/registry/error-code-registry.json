@@ -4426,17 +4426,14 @@
     {
       "code": "cursor_expired",
       "scope": "endpoint",
-      "description": "A valid cursor has now >= expires_at, regardless of handle or session. Rebuild only the affected baseline. For account erasure peer snapshots only, return 410 and restart from the first page.",
+      "description": "A valid cursor has now >= expires_at, regardless of handle or session. Rebuild only the affected baseline.",
       "status": "active",
       "problem_code": "stream_resync_required",
       "response_status": 409,
       "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
         "http"
-      ],
-      "response_status_by_operation": {
-        "ak.peer.account_status.erasure_peers.read.resolve.v1": 410
-      }
+      ]
     },
     {
       "code": "cursor_integrity_invalid",
@@ -5336,13 +5333,13 @@
       ]
     },
     {
-      "code": "cursor_context_mismatch",
+      "code": "erasure_feedback_origin_superseded",
       "scope": "endpoint",
-      "description": "An unexpired erasure peer snapshot cursor is unknown or bound to another authenticated request context. Discard it without disclosing peer data.",
+      "description": "An event-branch single-hop erasure feedback receipt was submitted to a former or non-governing Station after governance handoff activation and was not accepted before freeze. Re-resolve the current governing Station via RealmAuthorityBundle and deliver the unchanged original signed receipt there.",
       "status": "active",
-      "problem_code": "capability_denied",
-      "response_status": 403,
-      "default_recovery_class": "fail_terminal_no_retry",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
       "applies_to": [
         "http"
       ]

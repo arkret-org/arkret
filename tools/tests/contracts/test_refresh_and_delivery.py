@@ -82,6 +82,26 @@ class ReceiptDelivery:
             for rid, in self.db.execute("SELECT id FROM awaiting").fetchall():
                 self.enqueue(rid, origin, "single_hop_feedback")
                 self.db.execute("DELETE FROM awaiting WHERE id=?", (rid,))
+            stale = self.db.execute(
+                """SELECT id, destination FROM deliveries
+                   WHERE role='single_hop_feedback'
+                     AND state IN ('pending_delivery', 'awaiting_origin_reverification')
+                     AND destination != ?""",
+                (origin,),
+            ).fetchall()
+            for rid, old_dest in stale:
+                self.db.execute(
+                    "UPDATE deliveries SET state='superseded_origin' WHERE id=? AND destination=?",
+                    (rid, old_dest),
+                )
+                if origin == self.service:
+                    token = sha256(wire([self.service, rid, origin])).hexdigest()
+                    self.db.execute(
+                        "INSERT OR REPLACE INTO deliveries VALUES(?,?,?,?, 'settled_local')",
+                        (rid, origin, "single_hop_feedback", token),
+                    )
+                else:
+                    self.enqueue(rid, origin, "single_hop_feedback")
 
     def pending(self):
         return self.db.execute("""SELECT id, destination, role, token, body
@@ -90,6 +110,8 @@ class ReceiptDelivery:
     def settle(self, row, result):
         if result in {"accepted", "duplicate"}:
             state = "delivered"
+        elif result == "erasure_feedback_origin_superseded":
+            state = "awaiting_origin_reverification"
         elif result in {"erasure_receipt_authority_invalid", "erasure_receipt_proof_invalid"}:
             state = "quarantined_rejected"
         elif result in {"duplicate_conflict", "schema_violation", "capability_denied"}:
@@ -100,6 +122,131 @@ class ReceiptDelivery:
             self.db.execute("UPDATE deliveries SET state=? WHERE id=? AND destination=? AND state='pending_delivery'",
                             (state, row[0], row[1]))
         return self.db.execute("SELECT state FROM deliveries WHERE token=?", (row[3],)).fetchone()[0]
+
+
+class EventGovernorNode:
+    """Reference Realm governance node tracking event-branch erasure propagation across handoff."""
+
+    def __init__(self, service_id):
+        self.service_id = service_id
+        self.role = "replica"
+        self.frozen = False
+        self.superseded = False
+        self.replay_slots = {}
+        self.ledger = None
+
+    def start_propagation(self, t_start, affected_peers, lower_bounds, self_receipts):
+        self.role = "governor"
+        self.ledger = dict(
+            t_start=t_start,
+            origin_at_start=self.service_id,
+            affected_peers=sorted(affected_peers),
+            lower_bounds={k: sorted(v) for k, v in lower_bounds.items()},
+            accepted={
+                (r["issuer_id"], r["receipt_id"]): deepcopy(r)
+                for r in self_receipts
+            },
+        )
+
+    def _canonical_ledger_bytes(self, state):
+        return wire(dict(
+            t_start=state["t_start"],
+            origin_at_start=state["origin_at_start"],
+            affected_peers=state["affected_peers"],
+            lower_bounds=state["lower_bounds"],
+            accepted=sorted(state["accepted"].values(), key=lambda r: (r["issuer_id"], r["receipt_id"])),
+        ))
+
+    def freeze_for_handoff(self):
+        assert self.role == "governor" and not self.superseded
+        self.frozen = True
+        payload = deepcopy(self.ledger)
+        return payload, digest(self._canonical_ledger_bytes(payload))
+
+    def complete_outgoing_handoff(self):
+        assert self.frozen
+        self.frozen = False
+        self.superseded = True
+        self.role = "former_governor"
+
+    def import_handoff_state(self, exported, expected_digest):
+        if digest(self._canonical_ledger_bytes(exported)) != expected_digest:
+            raise ValueError("handoff private_state_digest mismatch")
+        self.ledger = deepcopy(exported)
+
+    def activate_handoff(self):
+        assert self.ledger is not None
+        self.role = "governor"
+        self.frozen = False
+        self.superseded = False
+
+    def settle_local_replica_receipt(self, receipt):
+        assert self.role == "governor" and self.ledger is not None
+        pair = (receipt["issuer_id"], receipt["receipt_id"])
+        self.ledger["accepted"].setdefault(pair, deepcopy(receipt))
+
+    def submit_feedback(self, caller, idempotency_key, receipt_bytes):
+        receipt = json.loads(receipt_bytes)
+        if receipt["issuer_id"] != caller:
+            return 200, dict(status="rejected", reason_code="erasure_receipt_authority_invalid")
+        pair = (receipt["issuer_id"], receipt["receipt_id"])
+        if self.frozen:
+            return 503, "revision_unavailable"
+        if self.role != "governor":
+            if self.superseded and self.ledger and pair in self.ledger["accepted"]:
+                if wire(self.ledger["accepted"][pair]) == receipt_bytes:
+                    return 200, dict(status="duplicate", receipt_id=receipt["receipt_id"])
+                return 409, "duplicate_conflict"
+            if self.superseded:
+                return 409, "erasure_feedback_origin_superseded"
+            return 503, "revision_unavailable"
+        slot_key = (caller, idempotency_key)
+        if slot_key in self.replay_slots:
+            prior_bytes, prior_resp = self.replay_slots[slot_key]
+            if prior_bytes != receipt_bytes:
+                return 409, "duplicate_conflict"
+            return 200, deepcopy(prior_resp)
+        if pair in self.ledger["accepted"]:
+            if wire(self.ledger["accepted"][pair]) != receipt_bytes:
+                return 409, "duplicate_conflict"
+            resp = dict(status="duplicate", receipt_id=receipt["receipt_id"])
+            self.replay_slots[slot_key] = (receipt_bytes, resp)
+            return 200, resp
+        allowed_issuers = set(self.ledger["affected_peers"])
+        if caller not in allowed_issuers:
+            resp = dict(status="rejected", reason_code="erasure_receipt_authority_invalid")
+            self.replay_slots[slot_key] = (receipt_bytes, resp)
+            return 200, resp
+        self.ledger["accepted"][pair] = deepcopy(receipt)
+        resp = dict(status="accepted", receipt_id=receipt["receipt_id"])
+        self.replay_slots[slot_key] = (receipt_bytes, resp)
+        return 200, resp
+
+    def converged(self):
+        if self.role != "governor" or self.ledger is None:
+            return False
+        accepted = list(self.ledger["accepted"].values())
+        superseded_ids = {r["supersedes_receipt_id"] for r in accepted if "supersedes_receipt_id" in r}
+        winners = [r for r in accepted if r["receipt_id"] not in superseded_ids]
+        by_issuer = {}
+        for r in winners:
+            by_issuer.setdefault(r["issuer_id"], []).append(r)
+        expected = set(self.ledger["affected_peers"]) | {self.ledger["origin_at_start"]}
+        if not expected.issubset(by_issuer.keys()):
+            return False
+        for issuer in expected:
+            group = by_issuer[issuer]
+            manifest = group[0]["applicable_storage_boundaries"]
+            if not set(self.ledger["lower_bounds"].get(issuer, ())).issubset(manifest):
+                return False
+            if not manifest:
+                if len(group) != 1 or group[0]["outcome"] != "no_applicable_boundaries":
+                    return False
+            else:
+                covered = {r["scope"]["storage_boundary"] for r in group if r["outcome"] == "completed"}
+                if covered != set(manifest):
+                    return False
+        return True
 
 
 class ErasureDeliveryContracts(unittest.TestCase):
@@ -147,6 +294,7 @@ class ErasureDeliveryContracts(unittest.TestCase):
         from tools.tests.contracts.erasure_snapshot import HOME, ORIGIN, signed_result, status_record
         from tools.tests.contracts.test_http_admission_and_continuation import EDGE
 
+        successor = "ak:did_core:web:successor-origin.example"
         body = signed_result(status_record(), HOME, ["account_private_store"])
         for case in EDGE["erasure_propagation"]["delivery"]["transitions"]:
             with self.subTest(case=case):
@@ -165,12 +313,167 @@ class ErasureDeliveryContracts(unittest.TestCase):
                         key = Ed25519PrivateKey.generate()
                         self.assertNotEqual(key.sign(outer(row, 1)), key.sign(outer(replay, 2)))
                     self.assertEqual(site.settle(replay, "duplicate"), "delivered")
+                elif case["expected"] == "awaiting_origin_reverification":
+                    self.assertFalse(site.pending())
+                    site.resolve_origin(successor)
+                    site = site.restart()
+                    retargeted, = site.pending()
+                    self.assertEqual((retargeted[0], retargeted[1], retargeted[2], retargeted[4]),
+                                     (row[0], successor, "single_hop_feedback", row[4]))
+                    self.assertNotEqual(retargeted[3], row[3])
+                    self.assertEqual(site.settle(retargeted, "accepted"), "delivered")
                 elif case["expected"].startswith("quarantined"):
                     self.assertEqual(site.settle(row, "accepted"), case["expected"])
                 self.assertFalse(site.pending())
                 self.assertEqual(site.db.execute("SELECT body, outcome FROM originals").fetchall(),
                                  [(wire(body), "completed")])
                 site.db.close()
+
+    def test_event_erasure_feedback_across_governance_handoff(self):
+        from tools.tests.contracts.test_http_admission_and_continuation import EDGE
+
+        handoff_cfg = EDGE["erasure_propagation"]["delivery"]["governance_handoff"]
+        template = EDGE["erasure_propagation"]["empty_manifest"]["receipt"]
+        g0_id = "ak:did_core:web:governor-0.example"
+        g1_id = "ak:did_core:web:governor-1.example"
+        g2_id = "ak:did_core:web:governor-2.example"
+        replica_id = "ak:did_core:web:replica-gz.example"
+
+        def event_receipt(issuer, number, *, boundaries=("blob_store",), outcome="completed",
+                          supersedes=None, hold_ref=None):
+            rec = deepcopy(template)
+            rec["receipt_id"] = f"ak:receipt:01970e58-0004-7000-8000-{number:012d}"
+            rec["issuer_id"] = issuer
+            rec["applicable_storage_boundaries"] = list(boundaries)
+            if boundaries:
+                rec["outcome"] = outcome
+                rec["scope"] = dict(storage_boundary=boundaries[0])
+                rec["erased_classes"] = []
+            else:
+                rec["outcome"] = "no_applicable_boundaries"
+            if supersedes is not None:
+                rec["supersedes_receipt_id"] = supersedes
+            if hold_ref is not None:
+                rec["legal_hold_ref"] = hold_ref
+            return rec
+
+        # Scenario 1: Crash across G0 -> G1 handoff, freeze window 503, post-handoff 409 superseded,
+        # re-target to G1, plus former governor G0 late hold-release H2 submitted to G1.
+        g0 = EventGovernorNode(g0_id)
+        g1 = EventGovernorNode(g1_id)
+        g0_hold = event_receipt(g0_id, 1, outcome="blocked_by_legal_hold", hold_ref="hold-g0")
+        g1_exec = event_receipt(g1_id, 2)
+        r_exec = event_receipt(replica_id, 3)
+
+        g0.start_propagation(
+            t_start=400,
+            affected_peers=[g0_id, g1_id, replica_id],
+            lower_bounds={g0_id: ["blob_store"], g1_id: ["blob_store"], replica_id: ["blob_store"]},
+            self_receipts=[g0_hold],
+        )
+        # G1 delivers its feedback to G0 before freeze; HTTP response is lost before G1 marks delivered.
+        g1_box = ReceiptDelivery(g1_id)
+        g1_box.seal(g1_exec, origin=g0_id)
+        g1_row, = g1_box.pending()
+        self.assertEqual(g0.submit_feedback(g1_id, g1_row[3], g1_row[4]),
+                         (200, dict(status="accepted", receipt_id=g1_exec["receipt_id"])))
+
+        # Replica seals feedback targeting G0 and crashes before sending.
+        r_box = ReceiptDelivery(replica_id)
+        r_box.seal(r_exec, origin=g0_id)
+        r_box = r_box.restart()
+
+        # Freeze window: both G0 (frozen) and G1 (unactivated) return 503 revision_unavailable.
+        exported, state_digest = g0.freeze_for_handoff()
+        r_row, = r_box.pending()
+        self.assertEqual(
+            g0.submit_feedback(replica_id, r_row[3], r_row[4]),
+            (handoff_cfg["freeze_window_status"], handoff_cfg["freeze_window_reason"]),
+        )
+        self.assertEqual(
+            g1.submit_feedback(replica_id, r_row[3], r_row[4]),
+            (handoff_cfg["freeze_window_status"], handoff_cfg["freeze_window_reason"]),
+        )
+        self.assertEqual(r_box.settle(r_row, "503"), "pending_delivery")
+
+        # Tampered private_state is rejected; valid private_state preserves original t_start.
+        with self.assertRaises(ValueError):
+            g1.import_handoff_state(dict(exported, t_start=999), state_digest)
+        g1.import_handoff_state(exported, state_digest)
+        g0.complete_outgoing_handoff()
+        g1.activate_handoff()
+        self.assertEqual(g1.ledger["t_start"], 400)
+
+        # Pre-freeze accepted replay to G0 still returns duplicate; self-accession on G1 settles locally.
+        self.assertEqual(g0.submit_feedback(g1_id, g1_row[3], g1_row[4]),
+                         (200, dict(status="duplicate", receipt_id=g1_exec["receipt_id"])))
+        g1_box.resolve_origin(g1_id)
+        self.assertFalse(g1_box.pending())
+        self.assertEqual(
+            g1_box.db.execute("SELECT destination, state FROM deliveries ORDER BY destination").fetchall(),
+            [(g0_id, "superseded_origin"), (g1_id, "settled_local")],
+        )
+
+        # Cold-restarted replica sends stale row to G0 -> 409 erasure_feedback_origin_superseded (no void archive).
+        r_box = r_box.restart()
+        stale_row, = r_box.pending()
+        code, reason = g0.submit_feedback(replica_id, stale_row[3], stale_row[4])
+        self.assertEqual((code, reason),
+                         (handoff_cfg["superseded_origin_status"], handoff_cfg["superseded_origin_reason"]))
+        self.assertNotIn((replica_id, r_exec["receipt_id"]), g0.ledger["accepted"])
+        self.assertEqual(r_box.settle(stale_row, reason), "awaiting_origin_reverification")
+        self.assertFalse(r_box.pending())
+
+        # Replica re-verifies RealmAuthorityBundle -> G1, re-targets without re-erasure, and converges.
+        r_box.resolve_origin(g1_id)
+        r_box = r_box.restart()
+        g1_target_row, = r_box.pending()
+        self.assertEqual((g1_target_row[1], g1_target_row[4]), (g1_id, wire(r_exec)))
+        code, body = g1.submit_feedback(replica_id, g1_target_row[3], g1_target_row[4])
+        self.assertEqual((code, body["status"]), (200, "accepted"))
+        self.assertEqual(r_box.settle(g1_target_row, body["status"]), "delivered")
+        self.assertFalse(g1.converged())
+
+        # Former governor G0 releases its legal hold after handoff and submits H2 to current governor G1.
+        g0_release = event_receipt(g0_id, 4, supersedes=g0_hold["receipt_id"])
+        g0_box = ReceiptDelivery(g0_id)
+        g0_box.seal(g0_release, origin=g1_id)
+        rel_row, = g0_box.pending()
+        code, body = g1.submit_feedback(g0_id, rel_row[3], rel_row[4])
+        self.assertEqual((code, body["status"]), (200, "accepted"))
+        self.assertEqual(g0_box.settle(rel_row, body["status"]), "delivered")
+        self.assertTrue(g1.converged())
+
+        # Scenario 2: Chained handoff G1 -> G2 while a replica's empty proof is still pending_delivery to G0.
+        g2 = EventGovernorNode(g2_id)
+        exp2, dig2 = g1.freeze_for_handoff()
+        g2.import_handoff_state(exp2, dig2)
+        g1.complete_outgoing_handoff()
+        g2.activate_handoff()
+        late_peer = "ak:did_core:web:replica-late.example"
+        g2.ledger["affected_peers"].append(late_peer)
+        g2.ledger["lower_bounds"][late_peer] = []
+        late_empty = event_receipt(late_peer, 5, boundaries=())
+        late_box = ReceiptDelivery(late_peer)
+        late_box.seal(late_empty, origin=g0_id)
+        for old_node in (g0, g1):
+            cur_row, = late_box.pending()
+            self.assertEqual(old_node.submit_feedback(late_peer, cur_row[3], cur_row[4]),
+                             (409, "erasure_feedback_origin_superseded"))
+            self.assertEqual(late_box.settle(cur_row, "erasure_feedback_origin_superseded"),
+                             "awaiting_origin_reverification")
+            late_box.resolve_origin(g1_id if old_node is g0 else g2_id)
+        final_row, = late_box.pending()
+        self.assertEqual(final_row[1], g2_id)
+        code, body = g2.submit_feedback(late_peer, final_row[3], final_row[4])
+        self.assertEqual((code, body["status"]), (200, "accepted"))
+        self.assertEqual(late_box.settle(final_row, body["status"]), "delivered")
+        self.assertTrue(g2.converged())
+        self.assertEqual(
+            late_box.db.execute("SELECT COUNT(*) FROM originals").fetchone()[0], 1
+        )
+        for box in (g1_box, r_box, g0_box, late_box):
+            box.db.close()
 
 
 class RefreshContracts(unittest.TestCase):

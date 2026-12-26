@@ -287,33 +287,28 @@ class ErasureStation:
             self.start, self.transport, self.tracking = now, set(peers), dict.fromkeys(peers, "waiting")
             self.main = next(iter(self.tasks.values()))
 
-    def await_home(self, record, now, mandatory):
+    def seal_account_wave(self, record, sealed, now, mandatory, keys):
+        from tools.tests.contracts.erasure_snapshot import digest, verify_manifest
+
         assert self.origin == self.name == record["account_authority_id"]
         assert self.home == record["account_id"]["station_id"] and mandatory and self.tasks
         if self.start is not None:
             return
-        self.record_bytes = json.dumps(record, sort_keys=True).encode()
-        self.snapshot_state = "awaiting_home_snapshot"
+        if sealed["manifest"]["record_digest"] != digest(record):
+            raise ValueError("record digest mismatch")
+        floors = verify_manifest(sealed["manifest"], sealed["peers"], record["account_id"], self.origin, keys)
         self.start = now
         self.main = next(iter(self.tasks.values()))
         if self.name != self.home:
             self.tracking[self.home] = "waiting"
             self.lower_bounds[self.home] = set(mandatory)
-
-    def seal_home(self, pages, keys):
-        from tools.tests.contracts.erasure_snapshot import assemble
-
-        if self.snapshot_state == "sealed":
-            return
-        snapshot = assemble(pages, json.loads(self.record_bytes), keys)
         home_result = self.manifests.get((self.home, self.trigger, "item"))
         if home_result is not None and not self.lower_bounds.get(self.home, set()).issubset(home_result):
             raise ValueError("home custody conflict")
-        for entry in snapshot["peers"]:
-            peer = entry["service_id"]
-            self.lower_bounds[peer] = set(entry["mandatory_storage_boundaries"])
+        for peer, bounds in floors.items():
+            self.lower_bounds[peer] = set(bounds)
             self.tracking[peer] = "waiting"
-        self.snapshot = snapshot
+        self.snapshot = deepcopy(sealed)
         self.transport = set(self.tracking)
         self.snapshot_state = "sealed"
 
@@ -324,11 +319,6 @@ class ErasureStation:
             self.transport.discard(peer)
 
     def receive(self, receipt, key, condition="valid"):
-        if (self.snapshot_state == "awaiting_home_snapshot" and condition in {"valid", "foreign", "proof"}
-                and receipt.issuer not in {self.name, self.home}
-                and (receipt.trigger, receipt.subject) == (self.trigger, "item")):
-            self.snapshot_wake = True
-            return 503, "temporarily_unavailable"
         if (condition == "valid" and self.start is not None and receipt.issuer != self.name
                 and (receipt.issuer not in self.tracking or (receipt.trigger, receipt.subject) != (self.trigger, "item"))):
             condition = "foreign"
@@ -426,7 +416,6 @@ class DispatchContracts(unittest.TestCase):
         source = ErasureStation(s.ORIGIN, trigger, home=s.HOME)
         source.verify_origin(s.ORIGIN)
         source.authorize(facts)
-        source.await_home(record, 0, {"blob_store"})
         workers = {}
         for name in s.VECTOR["history"]:
             peer = "ak:did_core:web:" + name + ".example"
@@ -436,40 +425,32 @@ class DispatchContracts(unittest.TestCase):
             site.verify_origin(s.ORIGIN)
             site.authorize(facts, manifest=("blob_store",) if active else ())
             workers[name] = deepcopy(site.feedback[1, s.ORIGIN])
-        home.accept(record)
+        sealed = home.seal_internal(record)
+        keys = s.history(s.HOME)
+        tampered = deepcopy(sealed)
+        tampered["manifest"]["total_peer_count"] += 1
+        with self.assertRaises(ValueError):
+            source.seal_account_wave(record, tampered, 0, {"blob_store"}, keys)
+        self.assertIsNone(source.snapshot)
+        source.seal_account_wave(record, sealed, 0, {"blob_store"}, keys)
         early = workers["departed"]
         outsider = replace(early, issuer="ak:did_core:web:unknown.example")
         for failure in ("401", "403", "422"):
             self.assertEqual(source.receive(early, "first", failure), failure)
-        self.assertFalse(source.snapshot_wake)
-        for receipt in (early, outsider):
-            self.assertEqual(source.receive(receipt, "first"), (s.VECTOR["awaiting_home_snapshot"],
-                                                              "temporarily_unavailable"))
-        self.assertTrue(source.snapshot_wake)
-        self.assertFalse(source.evidence.slots or source.transport)
-        self.assertEqual(len(source.evidence.ledger), 1)
         self.check_rejected_feedback(source, replace(early, issuer=s.HOME), "erasure_receipt_proof_invalid")
         self.check_rejected_feedback(source, replace(early, trigger="event"), "erasure_receipt_authority_invalid")
+        self.check_rejected_feedback(source, outsider, "erasure_receipt_authority_invalid")
         result = TerminalReceipt(s.HOME, 1, trigger)
         self.assertEqual(json.loads(source.receive(result, "home"))["status"], "accepted")
-        self.assertFalse(source.transport)
-        self.assertEqual(source.aggregate(9, 10)[:2], ("waiting", "erasure_pending"))
-        source = deepcopy(source)
-        keys = s.history(s.HOME)
-        with self.assertRaises(ValueError):
-            source.seal_home([], keys)
-        self.assertEqual(source.aggregate(10, 10)[:2], ("incomplete", "erasure_pending"))
-        self.assertIsNone(source.snapshot)
-        page = home.resolve(s.ORIGIN, s.binding(record))[1]
-        source.seal_home([page], keys)
         self.assertEqual(source.tracking[s.HOME], "completed")
         self.assertEqual(source.transport, {s.HOME, *home.outbox})
         self.assertEqual(source.snapshot, home.sealed)
         self.assertIsNot(source.snapshot, home.sealed)
-        self.assertEqual(json.loads(source.receive(early, "first"))["status"], s.VECTOR["early_replay"][0])
-        self.assertEqual(json.loads(source.receive(outsider, "first"))["reason_code"], s.VECTOR["early_replay"][1])
+        self.assertEqual(source.aggregate(9, 10)[:2], ("waiting", "erasure_pending"))
+        source = deepcopy(source)
+        self.assertEqual(json.loads(source.receive(early, "first"))["status"], "accepted")
         for name in ("route_only", "in_flight"):
-            source.receive(workers[name], "ack")
+            self.assertEqual(json.loads(source.receive(workers[name], "ack-" + name))["status"], "accepted")
         active = workers["active_custody"]
         self.check_rejected_feedback(source, replace(early, issuer=active.issuer), "erasure_receipt_proof_invalid")
         self.assertEqual(source.expire(11, 10), "incomplete")
@@ -1054,7 +1035,7 @@ class DispatchContracts(unittest.TestCase):
         session = {op for op, row in OPS.items() if op.startswith("ak.self.") and
                    any("SessionGrantAuth" in b for b in row["http_binding"]["security"])}
         self.assertEqual((len(explicit), len(session), len(explicit | session), len(OPS.keys() - explicit - session)),
-                         (91, 99, 164, 32))
+                         (90, 99, 163, 32))
         reason = "signature_window_invalid"
         payload = dict(problem("auth_expired", "refresh_auth_and_retry", reason_code=reason), status=401)
         for name, row in OPS.items():

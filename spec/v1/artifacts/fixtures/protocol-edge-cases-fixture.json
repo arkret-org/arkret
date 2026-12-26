@@ -3494,10 +3494,10 @@
     }
   ],
   "http_selectors": {
-    "operations": 196,
+    "operations": 195,
     "public": 13,
     "scenarios": {
-      "service_to_service": 76,
+      "service_to_service": 75,
       "client_session_pop": 99,
       "applet_managed_device": 23,
       "push_gateway_delivery": 2
@@ -3725,8 +3725,9 @@
     },
     "home_snapshot": {
       "accepted_at": "2026-08-07T00:01:00.000Z",
-      "page_size": 256,
+      "max_response_bytes": 8388608,
       "peer_count": 300,
+      "large_peer_count": 14000,
       "history": [
         "departed",
         "route_only",
@@ -3739,22 +3740,32 @@
         "swapped_pages",
         "substitution",
         "mixed_manifests",
+        "mixed_receipt_digests",
         "wrong_record",
         "changed_signature",
-        "changed_lower_bound"
+        "changed_lower_bound",
+        "intermediate_only"
       ],
       "unauthorized": 404,
-      "awaiting_home_snapshot": 503,
-      "early_replay": [
-        "accepted",
-        "erasure_receipt_authority_invalid"
-      ],
       "cursor_errors": {
         "cursor_invalid": 400,
-        "cursor_context_mismatch": 403,
-        "cursor_expired": 410
+        "cursor_integrity_invalid": 400,
+        "cursor_expired": 409
       },
-      "proof_context": "ak.account_erasure_peer_manifest_proof.v1"
+      "proof_context": "ak.account_erasure_peer_manifest_proof.v1",
+      "status_gap_recovery": {
+        "authorized_histories": [
+          "active_custody",
+          "departed",
+          "route_only",
+          "in_flight"
+        ],
+        "rejected_callers": [
+          "unlisted_outsider",
+          "same_principal_other_station",
+          "expired_retention"
+        ]
+      }
     },
     "delivery": {
       "entries": [
@@ -3797,6 +3808,10 @@
           "expected": "pending_delivery"
         },
         {
+          "result": "erasure_feedback_origin_superseded",
+          "expected": "awaiting_origin_reverification"
+        },
+        {
           "result": "accepted",
           "expected": "delivered"
         },
@@ -3824,7 +3839,13 @@
           "result": "capability_denied",
           "expected": "quarantined_conflict"
         }
-      ]
+      ],
+      "governance_handoff": {
+        "freeze_window_status": 503,
+        "freeze_window_reason": "revision_unavailable",
+        "superseded_origin_status": 409,
+        "superseded_origin_reason": "erasure_feedback_origin_superseded"
+      }
     }
   },
   "genesis_endpoint_delivery": [

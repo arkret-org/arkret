@@ -494,7 +494,7 @@ class ProblemDispatch(unittest.TestCase):
                 code = self.codes[reason]
                 if "problem_code" not in code:
                     continue
-                status = str(code.get("response_status_by_operation", {}).get(op, code["response_status"]))
+                status = str(code["response_status"])
                 parent = code["problem_code"]
                 if op == "ak.gate.account.recovery_completion_grant.command.issue.v1" and reason == "proof_invalid":
                     parent = "unauthenticated"
@@ -512,11 +512,6 @@ class ProblemDispatch(unittest.TestCase):
         for op in consumers:
             responses = self.responses(op)
             self.assertIn("cursor_invalid", responses["400"]["description"])
-            if op == "ak.peer.account_status.erasure_peers.read.resolve.v1":
-                self.assertIn("cursor_context_mismatch", responses["403"]["description"])
-                self.assertIn("cursor_expired", responses["410"]["description"])
-                self.assertNotIn("cursor_expired", responses["409"]["description"])
-                continue
             self.assertIn("cursor_integrity_invalid", responses["400"]["description"])
             self.assertIn("cursor_expired", responses["409"]["description"])
             if OPS[op]["http"].startswith("HEAD "):

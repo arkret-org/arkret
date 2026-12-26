@@ -60,7 +60,7 @@ Station-to-Station 请求必须绑定 exact source/destination service identity�
 
 #### 2.2.3 Deployment-internal channel
 
-公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。独立部署的 Account Authority 与 Station 通过内部认证通道双向验证服务签名，不共享私钥或直接读取对方账本。
+公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。同一逻辑 Station 部署内拆分的 Account Authority（如 Coauth）与所属 Station（如 Coland）运行在内部互信基础上，不共享数据库、配置或私钥，通过部署内私有 REST API 交互；本规范不规定该内部私有接口路径与内部鉴权细节，亦不得为同站内部交互新增或借用公开 `/_arkret/peer/*` 操作。
 
 `peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[`mls-keypackage-claim.md` §1.3](../crypto-media/mls-keypackage-claim.md#13-普通-mls-join-admission-与首叶许可接替normative)验证。
 
@@ -125,19 +125,19 @@ Station-to-Station binding。
 
 当一个已登记公开 `/_arkret/*` 入口操作（`entry_operation`）在服务端处理或后台耐久收敛过程中，需要跨越独立持久服务角色与身份边界调用一个或多个已登记公开 `/_arkret/*` 下游操作（`sub_operations`）时，该跨服务协调边 **MUST** 在 `contract-registry.json#/operation_registry/coordination_relations` 中闭合登记（并原样投影至 `operation-registry.json`）：
 
-- **必须登记的跨持久服务协调范围**：凡跨越独立持久服务职责的 `/_arkret/*` 服务端协调边——包括 `Account Authority ↔ Identity Registry`（注册期 DID 创世提交）、`Account Authority ↔ Station`（PCR 创世准入、配对批准 Event 提交、`AccountStatusRecord` 与物理擦除回执收敛）、`Station ↔ Account Authority`（恢复安全事务完结时的权威账号状态校验）、`Station ↔ Push Gateway`（推送安装交接与盲化唤醒派发）、`Station ↔ Applet Service`（受管配置同步执行与撤销/事务耐久外发）、`Station ↔ Media Service`（通话媒体焦点凭证签发中继）以及 `Station ↔ Peer Station`（跨站治理转发、已提交复制、入群准备预览与 Agent 动作结算）——无论是请求内同步联调（`execution_coupling: "synchronous_inline"`）还是本地事务落盘后的耐久 outbox 异步收敛（`execution_coupling: "durable_outbox_async"`），均 MUST 逐条登记唯一 `ak.coordination_relation.<domain>.<action>.v1` 记录。
+- **必须登记的跨持久服务协调范围**：凡跨越独立外部服务角色或独立站点身份边界的 `/_arkret/*` 服务端协调边——包括 `Station ↔ Identity Registry`（注册期 DID 创世提交）、`Station ↔ Push Gateway`（推送安装交接与盲化唤醒派发）、`Station ↔ Applet Service`（受管配置同步执行与撤销/事务耐久外发）、`Station ↔ Media Service`（通话媒体焦点凭证签发中继）以及 `Station ↔ Peer Station`（跨站治理转发、已提交复制、入群准备预览、Agent 动作结算、跨站 `AccountStatusRecord` 扇出／补链与物理擦除回执收敛）——无论是请求内同步联调（`execution_coupling: "synchronous_inline"`）还是本地事务落盘后的耐久 outbox 异步收敛（`execution_coupling: "durable_outbox_async"`），均 MUST 逐条登记唯一 `ak.coordination_relation.<domain>.<action>.v1` 记录。
 - **单条记录的闭合字段与错误翻译**：每条 `coordination_relations` 记录 MUST 闭合声明 `relation`、`entry_service_kind`、`target_service_kind`、`entry_operation`、`sub_operations[]`、`execution_coupling`、`request_receipt_binding`、`durable_owner`、`fence_transition`、`crash_recovery_owner`、`terminal_success_boundary` 与非空 `error_translations[]`。其中 `entry_operation` 与 `sub_operations[]` MUST 分别属于 `entry_service_kind` 与 `target_service_kind` 已登记提供的 `/_arkret/*` 操作；每条 `error_translations[]` 的下游与入口 `(HTTP status, error_code, reason_code?)` 及 `recovery_class` 均 MUST 在 `error-code-registry.json` 与 `operations-error-mapping.json` 中真实可达，由 `tools/artifact_lint` 机械核验。
-- **严格排除的内部通道与客户端编排边界**：§2.2.3 所述的同一 TCB 内部函数、私有存储事务以及不暴露为公开 `/_arkret/*` 操作的部署内认证内省通道，**MUST NOT** 混入 `coordination_relations`；由客户端 SDK 自行串联多次独立 HTTP 请求的多步流程属于客户端编排，也不登记为服务端 `coordination_relations`。
+- **严格排除的内部通道与客户端编排边界**：§2.2.3 所述的同一逻辑 Station TCB 内部函数、私有存储事务以及同站 `Account Authority ↔ Station` 之间不暴露为公开 `/_arkret/*` 操作的部署内互信私有 REST API，**MUST NOT** 混入 `coordination_relations`，亦不得伪装为同站自调 `/_arkret/peer/*`；由客户端 SDK 自行串联多次独立 HTTP 请求的多步流程属于客户端编排，也不登记为服务端 `coordination_relations`。
 - **闭合 `body_class` 与不可变 `.v1` 演进**：每条公开 operation 均 MUST 声明闭合 `body_class`（`non_streaming_json` / `streaming_ndjson` / `binary_stream`），且所有请求体与只读响应/视图 DTO（`*View`、`*Page`、`*ResponseBody`）均无例外执行 `additionalProperties: false`；`v1.0.0` 冻结后的增量能力演进严格遵循 [`api-conventions.md` §11.3](./api-conventions.md#113-v100-冻结后的不可变-v1-符号与零例外闭合-schema-演进合同normative)，通过 `ServiceDescribe` 能力协商引入新符号而非原地改写已发布的 `.v1` DTO。
 
-**擦除协调。** 以下四条关系均为 station 到 station 的 `durable_outbox_async`。完整方向、责任方及错误翻译见[操作注册表](../../artifacts/registry/operation-registry.json)的 coordination_relations。入口成功只确认申请已冻结、状态已接纳或 Event 已提交。错误翻译只供后台恢复与告警分派，不改写已返回的 202、已生效状态或已签 StreamCommit。
+**擦除协调。** 以下四条关系均为跨独立站点边界（station 到外部 peer station）的 `durable_outbox_async`。原归属站内部 `Account Authority ↔ Station` 的围栏封口、受影响外站名单同步与本站各存储边界擦除汇总走 §2.2.3 部署内私有 REST API，先完成内部封口再启动对外站扇出。完整方向、责任方及错误翻译见[操作注册表](../../artifacts/registry/operation-registry.json)的 coordination_relations。入口成功只确认申请已冻结、状态已接纳或 Event 已提交。错误翻译只供后台恢复与告警分派，不改写已返回的 202、已生效状态或已签 StreamCommit。
 
 | 入口 | 持久责任及调用方向 |
 | --- | --- |
-| `ak.gate.account.erasure_request.command.create.v1` | O 发布原签状态给 H，经本章 §3.3 取齐 H 的受签快照并封口，再向全部应收站提交主回执。 |
-| `ak.peer.account_status.command.submit.v1` | 缺前驱向 O 解析连续记录。仅 H 向冻结的各站复制原状态。非源站独立核权后将本地结果单跳提交 O。 |
-| `ak.self.events.command.submit.v1` | G 本地准入撤回或裁剪事件并签发提交后，向受影响站扇出主回执。 |
-| `ak.peer.events.command.submit.v1` | authority_forward 在 G 准入后同样扇出。committed_replication 在副本站经 committed_event 扫描补链、独立核权，核实当前治理站后单跳提交反馈。 |
+| `ak.gate.account.erasure_request.command.create.v1` | 原归属站在部署内完成 `erasure_pending` 封口与受签受影响外站清单冻结后，向全部外部应收站发布原签状态并提交主回执。 |
+| `ak.peer.account_status.command.submit.v1` | 外部接收站遇缺前驱向原归属站 `account_status.read.resolve` 补齐连续记录（含擦除保留期内名单授权的在途站与历史站），独立核权后将本地终态结果单跳提交源站。 |
+| `ak.self.events.command.submit.v1` | G 本地准入撤回或裁剪事件并签发提交后，向受影响外站扇出主回执。 |
+| `ak.peer.events.command.submit.v1` | authority_forward 在 G 准入后同样扇出。committed_replication 在副本站经 committed_event 扫描补链、独立核权，核实当前治理站（含收到 `409 erasure_feedback_origin_superseded` 后重验交接链改投现任 G）后单跳提交反馈。 |
 
 提交统一使用 `ak.peer.erasure_receipt.command.submit.v1`。该操作不得通过直接或间接协调调用触发任何写入型下游操作。`ak.peer.erasure_receipt.resource.get.v1` 只可按已知 `(issuer_id, receipt_id)` 授权取回，不能发现未知原件。持久交付、重试与隔离遵循[跨站擦除](../models/realm-and-space.md)。
 
@@ -363,13 +363,6 @@ stream head 的下一 position 拉取 tail。Snapshot 通过 `page_digests[]` �
 
 `ak.peer.current_state.read.exact.v1` 使用 `POST /_arkret/peer/current-state/exact`，使用本人 strand_watch selector 和 exact 响应；来源 Account Station、current governor、同 cut 肯定未写入、handoff 完整导入与最终交付验证见 [Strand §8.3.1](../models/strand-and-message.md#831-跨站本人精确-watch-读取normative)。只使用 S2S 签名，不接受本人 session 凭证转发或 snapshot 缺项推断。
 
-**擦除应收站快照。** `ak.peer.account_status.erasure_peers.read.resolve.v1` 使用 `POST /_arkret/peer/account-status/erasure-peers/resolve`。仅账号权威 O 可向原归属站 H 读取[账号生命周期 §3.1](../identity/account-lifecycle.md)的冻结切片。按顺序处理如下。
-
-1. 按 §8 验签、信任域和目的服务 H，校验闭合请求 account_authority_id、account_id、account_status_record_id 与可选 cursor。查快照前核验完整账号所属站为 H、本地确有该账号与所述权威的绑定且 Source-Service-ID 等于该权威。任一失败同返 `404 not_found`。
-2. 合法来源遇 H 尚未接纳 erasure_pending，返 `409 failed_precondition`，不得据此假设空集。若已接纳另一记录号，同状态码及类型加 `account_status_record_fork`。暂不可达返 `503 temporarily_unavailable`。
-3. 首页省略 cursor。续页绑定签名来源、目的、operation、账号权威、完整 AccountId、状态记录号及 peers_digest。沿用[游标校验顺序](./client-sync.md)，语法非法为 `400 invalid_request` 与 `cursor_invalid`。仅本操作对合法过期返回 `410 stream_resync_required` 与 `cursor_expired`，有效期内未知或绑定失配返回 `403 capability_denied` 与 `cursor_context_mismatch`，均不得重发原游标。丢弃失效游标，从首页重新取证。
-4. 每页原样携带同一 manifest、从零开始的 page_index、至多 256 项 peers 和 has_more。仅非末页在 has_more 前携带 next_cursor。末页禁止空页，唯独空表固定为一页空数组。
-
 #### 3.3.1.1 Discovery 投影
 
 Directory、Invite 和分享链接只能提供 `realm_id`、authority locator candidate 和必要的 bootstrap hint。
@@ -462,8 +455,6 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 - 四个场景共有的必需项由 canonical 合同的 `common_contract` 持有，并已逐条展开进下面
   每个场景块；本页不另列一份摘要清单，避免出现第二份可独立漂移的副本。
   签名覆盖的 `@method` 与 `@target-uri` 唯一确定接收方用于授权、幂等和审计的操作 ID。
-
-`ak.peer.account_status.erasure_peers.read.resolve.v1` 属于 `ak.http_signature.scenario.service_to_service.v1`，必须签署方法、完整目标 URI、authority、正文摘要及源和目的服务标识。跨域时另签双向信任域。不得以部署共享凭据调用。
 
 一般 Station-to-Station 服务签名（`/_arkret/peer/*` 与其它登记的 service-to-service 面）
 适用的必需项：
@@ -635,7 +626,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.gate.account.device_revoke_approval.command.issue.v1` | `POST /_arkret/gate/account/device-revoke-approvals` | - | - | request_schema_ref=schemas/security-transaction.schema.json#/$defs/device_revoke_approval_request_body; response_schema_ref=schemas/security-transaction.schema.json#/$defs/device_revoke_approval |
 | `ak.gate.account.erasure_request.command.create.v1` | `POST /_arkret/gate/account/erasure-requests` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body |
 | `ak.gate.account.erasure_request.command.recover.v1` | `POST /_arkret/gate/account/erasure-requests/recover` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_recover_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body |
-| `ak.gate.account.erasure_request.resource.get.v1` | `GET /_arkret/gate/account/erasure-requests/{request_id}` | `request_id` (path) | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body |
+| `ak.gate.account.erasure_request.resource.get.v1` | `GET /_arkret/gate/account/erasure-requests/{request_id}` | `request_id` (path) | `cursor` (query) | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body |
 | `ak.gate.account.identity_creation.command.abandon.v1` | `POST /_arkret/gate/account/identity-creations/abandon` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/identity_abandonment_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/identity_abandonment_response_body |
 | `ak.gate.account.read.onboarding.v1` | `GET /_arkret/gate/account/onboarding` | - | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_onboarding_state |
 | `ak.gate.account.recovery_completion_grant.command.issue.v1` | `POST /_arkret/gate/account/recovery-completion-grants/issue` | - | - | request_schema_ref=schemas/recovery-authority.schema.json#/$defs/recovery_completion_grant_request_body; response_schema_ref=schemas/recovery-authority.schema.json#/$defs/issue_recovery_completion_grant_response_body |
@@ -653,7 +644,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.open.realm_authority_bundle.read.resolve.v1` | `POST /_arkret/open/realm-authority-bundles/resolve` | - | - | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/realm_authority_bundle_request_body; response_schema_ref=schemas/realm-authority-bundle.schema.json |
 | `ak.open.service.resolution.resource.get.v1` | `GET /_arkret/open/services/{service_id}/resolution` | `service_id` (path) | - | response_schema_ref=schemas/identity-resolution.schema.json#/$defs/authenticated_service_resolution |
 | `ak.peer.account_status.command.submit.v1` | `POST /_arkret/peer/account-status` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_status_publication; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_status_publication_response_body |
-| `ak.peer.account_status.erasure_peers.read.resolve.v1` | `POST /_arkret/peer/account-status/erasure-peers/resolve` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_response_body |
 | `ak.peer.account_status.read.resolve.v1` | `POST /_arkret/peer/account-status/resolve` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/account_status_resolve_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/account_status_resolve_response_body |
 | `ak.peer.agent.action_request.command.settle.v1` | `POST /_arkret/peer/agent-action-requests/settle` | - | - | request_schema_ref=schemas/agent-operations.schema.json#/$defs/peer_agent_action_request_settle_request_body; response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_action_request_decision |
 | `ak.peer.applet.configuration.command.submit.v1` | `POST /_arkret/peer/applets/{applet_id}/configurations` | `applet_id` (path) | - | request_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/peer_applet_configuration_request_body; response_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body |

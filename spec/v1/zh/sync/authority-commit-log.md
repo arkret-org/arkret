@@ -236,6 +236,8 @@ content-history §10.1的scope恢复私有账本必须随合法Realm handoff完�
 
 同理，G0 持久维护的 `(controller_actor_id, realm_id, request_event_id)` 统一 Agent 动作请求终态裁决账本（同时包含 `approved` 与 `closed_expired` 两类终态，对应 `agent_action_request_decision` current state）MUST 纳入 `RealmAuthorityHandoff` 的 `private_state`（计入 `private_state_digest`）完整移交 G1，并由 G1 在签署 acceptance 与激活前逐条验真导入，确保 G1 激活后既不会遗忘 `approved`／`closed_expired` 终态，也不会将已结请求误判为 `never_written`。`G0 -> G1` 交接在途期间，H 在收口本地待办或重发过期结算（`agent.action_request.command.settle.v1`）前 MUST 等待 G1 激活完毕，并对当前 G 先执行 `current_state.read.exact` 回读确认（见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md#926-三种审批形状的边界normative)）。 封写、导入激活与 G 的批准及私账封口共用治理锁序。私账必须覆盖同一流头下的新增封口，原样移交首次时间与决定，封口不得补造 StreamCommit、revision 或在账本、交接材料及日志中补存未披露的 request_id。
 
+同理，获准交接的普通 Collaboration（及符合 §8.1 资格的独立 Organization PCR）在 `G0` 冻结切面持有的**事件分支硬擦除传播追踪账本**（[跨站擦除 §2.6.2](../models/realm-and-space.md)）MUST 一并纳入同一 `private_state`（计入 `private_state_digest`）完整移交 `G1`：包含每笔已提交撤回／裁剪触发的原始 `t_start`（交接绝不重置七日传播计时窗）、冻结的 `AffectedPeers` 与逐站必留下界 `B_origin(R)`、`G0` 自身已封存的原签执行回执，以及封写切面前 `G0` 已验签接纳的全部对端 `ErasureReceipt` 原件（含已被解除保留后继取代的阻断原件 `H1`）。`G0` 一旦封写即停止接纳新的事件单跳反馈（未决期返 `503 revision_unavailable`，交接生效后返 `409 erasure_feedback_origin_superseded`），确保切面后在途或迟到反馈不落入 `G0` 死角而直接改投 `G1`。`G1` 在签署 acceptance 与激活前 MUST 逐张独立重验迁入回执的原签、触发引用、清单一致性与必留下界；若 `G1` 自身原本处于该触发的 `AffectedPeers` 中，激活事务将 `G1` 本地已封存的终态回执或零义务证明直接并入传播账本结清（零自发网络包），并对封写前已迁入、重启后又由副本站改投重送的同 `(issuer_id, receipt_id)` 原字节幂等返回 `200 duplicate`。
+
 新 generation 在每条已有 stream 上的第一个 Commit 必须以前一 generation 导入的该 stream final head 为 predecessor。旧方在 handoff 生效后永久拒绝新写；新方在未完整导入前不得启动。
 
 ### 8.1 PCR 治理归属与交接资格（normative）

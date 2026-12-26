@@ -4072,75 +4072,322 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
 
     def test_signed_erasure_snapshot_pages(self):
         from copy import deepcopy
-        from cryptography.exceptions import InvalidSignature
-        from jsonschema import ValidationError
         from tools.tests.contracts import erasure_snapshot as s
 
         record = s.status_record()
         home = s.HomeIndex(record)
-        request = s.binding(record)
         self.assertEqual(s.DOMAIN, (s.VECTOR["proof_context"] + "\n").encode())
-        self.assertEqual(s.SIZE, 256)
-        for source, body in [(s.HOME, request), (s.ORIGIN, dict(request, account_authority_id=s.HOME)),
-                             (s.ORIGIN, dict(request, account_id=dict(home.account, station_id=s.ORIGIN)))]:
-            self.assertEqual(home.resolve(source, body), (s.VECTOR["unauthorized"], "not_found"))
-        self.assertEqual(home.reads, 0)
-        self.assertEqual(home.resolve(s.ORIGIN, request), (409, "failed_precondition"))
+        self.assertEqual(s.MAX_RESPONSE_BYTES, 8_388_608)
         self.assertFalse(home.register(dict(home.account, station_id=s.ORIGIN), "unrelated"))
-        peers = [f"ak:did_core:web:peer{i:03d}.example" for i in range(s.VECTOR["peer_count"])]
+        peers = [f"ak:did_core:web:peer{i:05d}.example" for i in range(s.VECTOR["peer_count"])]
         for i, peer in enumerate(reversed(peers)):
             home.register(home.account, peer, ["blob_store"] if i == 0 else [])
-        home.accept(record)
-        before = s.wire(home.sealed)
+        sealed = home.seal_internal(record)
+        before = s.wire(sealed)
         home = deepcopy(home)
         self.assertFalse(home.register(home.account, "late"))
-        home.accept(record)
-        self.assertEqual(s.wire(home.sealed), before)
+        self.assertEqual(s.wire(home.seal_internal(record)), before)
         self.assertEqual(set(home.outbox), set(peers))
         self.assertEqual(set(home.outbox.values()), {s.wire(record)})
-        self.assertEqual(home.resolve(s.ORIGIN, dict(request, account_status_record_id="fork")),
-                         (409, "account_status_record_fork"))
-        first = home.resolve(s.ORIGIN, request)[1]
-        follow = dict(request, cursor=first["next_cursor"])
-        s.validator(s.ACCOUNT + "account_erasure_peers_resolve_request_body").validate(follow)
-        second = home.resolve(s.ORIGIN, follow)[1]
-        self.assertEqual([len(page["peers"]) for page in (first, second)], [256, 44])
-        self.assertFalse(s.PAGE.is_valid(dict(second, next_cursor=first["next_cursor"])))
-        self.assertFalse(s.PAGE.is_valid({k: v for k, v in first.items() if k != "next_cursor"}))
-        for cursor, now, reason in (("bad", 0, "cursor_invalid"), (follow["cursor"], 10, "cursor_expired"),
-                                    ("ak:cursor:unknown", 0, "cursor_context_mismatch")):
-            self.assertEqual(home.resolve(s.ORIGIN, dict(request, cursor=cursor), now),
-                             (s.VECTOR["cursor_errors"][reason], reason))
-        self.assertEqual(home.resolve(s.HOME, follow, 10), (404, "not_found"))
-        first = home.resolve(s.ORIGIN, request, 11)[1]
-        second = home.resolve(s.ORIGIN, dict(request, cursor=first["next_cursor"]), 11)[1]
-        keys = s.history(s.HOME)
-        self.assertEqual(s.assemble([first, second], record, keys), home.sealed)
+
+        application = dict(
+            account_id=home.account,
+            request_id="ak:request:01970e58-0004-7000-8000-000000000001",
+            recorded_at=record["issued_at"],
+            retention_expires_at="2027-01-01T00:00:00.000Z",
+        )
+        issuers = sorted({s.HOME, s.ORIGIN, *peers})
+        active_peer = peers[-1]
+        receipts = [
+            s.signed_result(
+                record,
+                issuer,
+                ["blob_store"] if issuer in {s.HOME, s.ORIGIN, active_peer} else [],
+                number=idx + 1,
+            )
+            for idx, issuer in enumerate(issuers)
+        ]
+        # Force deterministic multi-page 2D packing across peers-only, transition, and receipts-only pages.
+        svc = s.HolderErasureStatusService(application, max_response_bytes=16_000, cursor_ttl=10)
+        tok = svc.issue_token("jkt-holder-1", expires_at=15)
+        self.assertEqual(svc.get_status(application["request_id"], "bad", "jkt-holder-1"), (401, "unauthenticated"))
+        self.assertEqual(svc.get_status(application["request_id"], tok, "jkt-other"), (401, "unauthenticated"))
+        svc.update_state("completed", sealed=sealed, receipts=receipts)
+
+        first = svc.get_status(application["request_id"], tok, "jkt-holder-1", now=0)[1]
+        self.assertTrue(first["has_more"])
+        self.assertTrue(first["peers"])
+        self.assertEqual(first["receipts"], [])
+
+        # Token expires mid-pagination; holder rotates token via recover and continues with the same cursor.
+        self.assertEqual(
+            svc.get_status(application["request_id"], tok, "jkt-holder-1", cursor=first["next_cursor"], now=16),
+            (401, "erasure_status_token_expired"),
+        )
+        self.assertEqual(svc.recover_token("jkt-other", now=5), (404, "not_found"))
+        code, rotated = svc.recover_token("jkt-holder-1", now=5, ttl=50)
+        self.assertEqual(code, 200)
+
+        pages = [first]
+        cursor = first["next_cursor"]
+        while cursor is not None:
+            code, page = svc.get_status(application["request_id"], rotated, "jkt-holder-1", cursor=cursor, now=5)
+            self.assertEqual(code, 200)
+            pages.append(page)
+            cursor = page.get("next_cursor")
+        self.assertGreaterEqual(len(pages), 4)
+        self.assertFalse(s.STATUS.is_valid(dict(pages[-1], next_cursor=first["next_cursor"])))
+        self.assertFalse(s.STATUS.is_valid({k: v for k, v in first.items() if k != "next_cursor"}))
+
+        for bad_cursor, now, reason in (
+            ("bad", 5, "cursor_invalid"),
+            ("ak:cursor:" + ("Z" * 43), 5, "cursor_integrity_invalid"),
+            (first["next_cursor"], 10, "cursor_expired"),
+        ):
+            self.assertEqual(
+                svc.get_status(application["request_id"], rotated, "jkt-holder-1", cursor=bad_cursor, now=now),
+                (s.VECTOR["cursor_errors"][reason], reason),
+            )
+        self.assertEqual(svc.recover_token("jkt-holder-1", now=100), (404, "not_found"))
+        long_lived = svc.issue_token("jkt-holder-1", expires_at=120)
+        self.assertEqual(svc.get_status(application["request_id"], long_lived, "jkt-holder-1", now=100), (404, "not_found"))
+
+        keys = s.history(s.ORIGIN, s.HOME, *peers)
+        self.assertTrue(s.offline_complete(pages, s.ORIGIN, keys))
+
         for mutation in s.VECTOR["mutations"]:
-            pages = deepcopy([first, second])
+            mutated = deepcopy(pages)
             if mutation == "missing_page":
-                pages.pop()
+                mutated.pop()
             elif mutation == "duplicate_page":
-                pages[1] = pages[0]
+                mutated[1] = mutated[0]
             elif mutation == "swapped_pages":
-                pages.reverse()
+                mutated[0], mutated[1] = mutated[1], mutated[0]
             elif mutation == "substitution":
-                pages[-1]["peers"][-1]["service_id"] = "ak:did_core:web:substitute.example"
+                mutated[0]["peers"][0]["service_id"] = "ak:did_core:web:substitute.example"
             elif mutation == "mixed_manifests":
-                pages[-1]["manifest"]["total_peer_count"] += 1
+                mutated[-1]["affected_peer_manifest"]["total_peer_count"] += 1
+            elif mutation == "mixed_receipt_digests":
+                mutated[-1]["receipts_digest"] = s.digest(["different-cut"])
             elif mutation == "wrong_record":
-                with self.assertRaises(ValueError):
-                    s.assemble(pages, dict(record, status_sequence=5), keys)
-                continue
+                mutated[0]["affected_peer_manifest"]["status_sequence"] += 1
             elif mutation == "changed_signature":
-                for page in pages:
-                    page["manifest"]["proof"]["signature"] = s.b64u(bytes(64))
+                for p in mutated:
+                    p["affected_peer_manifest"]["proof"]["signature"] = s.b64u(bytes(64))
             elif mutation == "changed_lower_bound":
-                pages[-1]["peers"][-1]["mandatory_storage_boundaries"] = []
+                for p in mutated:
+                    for entry in p["peers"]:
+                        if entry["mandatory_storage_boundaries"]:
+                            entry["mandatory_storage_boundaries"] = []
+            elif mutation == "intermediate_only":
+                mutated = [mutated[0]]
             else:
                 self.fail(mutation)
-            with self.subTest(mutation=mutation), self.assertRaises((ValueError, InvalidSignature, ValidationError)):
-                s.assemble(pages, record, keys)
+            with self.subTest(mutation=mutation):
+                self.assertFalse(s.offline_complete(mutated, s.ORIGIN, keys))
+
+    def test_holder_erasure_response_budget_boundaries_and_large_fanout(self):
+        from tools.tests.contracts import erasure_snapshot as s
+
+        record = s.status_record()
+        application = dict(
+            account_id=record["account_id"],
+            request_id="ak:request:01970e58-0004-7000-8000-000000000002",
+            recorded_at=record["issued_at"],
+            retention_expires_at="2027-01-01T00:00:00.000Z",
+        )
+        home = s.HomeIndex(record)
+        peer_a = "ak:did_core:web:alpha.example"
+        peer_b = "ak:did_core:web:beta.example"
+        home.register(home.account, peer_a, ["blob_store", "search_index"])
+        home.register(home.account, peer_b, [])
+        sealed = home.seal_internal(record)
+        hold = s.signed_result(
+            record, peer_a, ["blob_store", "search_index"], boundary="blob_store",
+            outcome="blocked_by_legal_hold", number=1, legal_hold_ref="hold-01",
+        )
+        release = s.signed_result(
+            record, peer_a, ["blob_store", "search_index"], boundary="blob_store",
+            outcome="completed", number=2, supersedes=hold["receipt_id"],
+        )
+        idx_receipt = s.signed_result(
+            record, peer_a, ["blob_store", "search_index"], boundary="search_index", number=3
+        )
+        receipts = [
+            s.signed_result(record, s.HOME, ["account_private_store"], number=4),
+            s.signed_result(record, s.ORIGIN, ["account_private_store"], number=5),
+            hold,
+            release,
+            idx_receipt,
+            s.signed_result(record, peer_b, [], number=6),
+        ]
+        probe_svc = s.HolderErasureStatusService(application)
+        tok = probe_svc.issue_token("jkt-holder-1", expires_at=50)
+        probe_svc.update_state("completed", sealed=sealed, receipts=receipts)
+        single_page = probe_svc.get_status(application["request_id"], tok, "jkt-holder-1")[1]
+        exact_bytes = len(s.wire(single_page))
+        self.assertFalse(single_page["has_more"])
+        self.assertNotIn(hold["receipt_id"], {r["receipt_id"] for r in single_page["receipts"]})
+        self.assertIn(release["receipt_id"], {r["receipt_id"] for r in single_page["receipts"]})
+
+        # Exact byte-budget fit stays single-page; reducing budget by 1 byte splits deterministically.
+        exact_svc = s.HolderErasureStatusService(application, max_response_bytes=exact_bytes)
+        tok_exact = exact_svc.issue_token("jkt-holder-1", expires_at=50)
+        exact_svc.update_state("completed", sealed=sealed, receipts=receipts)
+        p_exact = exact_svc.get_status(application["request_id"], tok_exact, "jkt-holder-1")[1]
+        self.assertEqual((len(s.wire(p_exact)), p_exact["has_more"]), (exact_bytes, False))
+
+        plus_one_svc = s.HolderErasureStatusService(application, max_response_bytes=exact_bytes - 1)
+        tok_split = plus_one_svc.issue_token("jkt-holder-1", expires_at=50)
+        plus_one_svc.update_state("completed", sealed=sealed, receipts=receipts)
+        split_pages = []
+        cur = None
+        while True:
+            _, pg = plus_one_svc.get_status(application["request_id"], tok_split, "jkt-holder-1", cursor=cur)
+            self.assertLessEqual(len(s.wire(pg)), exact_bytes - 1)
+            split_pages.append(pg)
+            if not pg["has_more"]:
+                break
+            cur = pg["next_cursor"]
+        self.assertGreaterEqual(len(split_pages), 2)
+        keys = s.history(s.ORIGIN, s.HOME, peer_a, peer_b)
+        self.assertTrue(s.offline_complete(split_pages, s.ORIGIN, keys))
+
+        # Full 8 MiB budget with 14,000 external peers + 14,002 receipts (~10+ MB total) paginates cleanly.
+        large_count = s.VECTOR["large_peer_count"]
+        large_home = s.HomeIndex(record)
+        large_peers = [f"ak:did_core:web:large-peer-{i:05d}.example" for i in range(large_count)]
+        for p in large_peers:
+            large_home.register(large_home.account, p, [])
+        large_sealed = large_home.seal_internal(record)
+        template_sig = [dict(verification_method=s.method(s.HOME), signature=s.b64u(bytes(64)))]
+        large_receipts = [
+            s.signed_result(record, s.HOME, ["account_private_store"], number=1),
+            s.signed_result(record, s.ORIGIN, ["account_private_store"], number=2),
+        ] + [
+            dict(
+                schema="ak.schema.erasure_receipt.v1",
+                receipt_id=f"ak:receipt:01970e58-0004-7000-8000-{i + 10:012d}",
+                trigger=dict(
+                    kind="account_status_record",
+                    account_status_record_id=record["account_status_record_id"],
+                ),
+                issuer_id=p,
+                subject=dict(kind="principal", subject_ref=record["account_id"]["principal_id"]),
+                applicable_storage_boundaries=[],
+                outcome="no_applicable_boundaries",
+                completed_at=s.NOW,
+                proofs=template_sig,
+            )
+            for i, p in enumerate(large_peers)
+        ]
+        large_svc = s.HolderErasureStatusService(application, max_response_bytes=s.MAX_RESPONSE_BYTES)
+        tok_large = large_svc.issue_token("jkt-holder-1", expires_at=50)
+        large_svc.update_state("erasure_pending", sealed=large_sealed, receipts=large_receipts)
+        large_pages = []
+        cur = None
+        total_wire = 0
+        while True:
+            code, pg = large_svc.get_status(application["request_id"], tok_large, "jkt-holder-1", cursor=cur)
+            self.assertEqual(code, 200)
+            size = len(s.wire(pg))
+            self.assertLessEqual(size, s.MAX_RESPONSE_BYTES)
+            total_wire += size
+            large_pages.append(pg)
+            if not pg["has_more"]:
+                break
+            cur = pg["next_cursor"]
+        self.assertGreater(total_wire, s.MAX_RESPONSE_BYTES)
+        self.assertGreaterEqual(len(large_pages), 2)
+        assembled = s.assemble_holder_pages(large_pages)
+        self.assertEqual(len(assembled["peers"]), large_count)
+        self.assertEqual(len(assembled["receipts"]), large_count + 2)
+
+    def test_account_erasure_inflight_and_historical_status_gap_resolution(self):
+        from tools.tests.contracts import erasure_snapshot as s
+
+        chain = s.status_chain()
+        record = chain[-1]
+        home = s.HomeIndex(record)
+        peers = {
+            kind: f"ak:did_core:web:{kind}.example"
+            for kind in s.VECTOR["status_gap_recovery"]["authorized_histories"]
+        }
+        outsider = "ak:did_core:web:unlisted_outsider.example"
+        other_station = "ak:did_core:web:same_principal_other_station.example"
+
+        authority = s.AccountStatusAuthority(chain, retention_until=50)
+        authority.grant_relationship(home.account, peers["active_custody"])
+        authority.grant_relationship(home.account, peers["departed"])
+        authority.revoke_relationship(home.account, peers["departed"])
+        other_account = dict(home.account, station_id=other_station)
+        authority.grant_relationship(other_account, other_station)
+
+        for kind, service in peers.items():
+            home.register(home.account, service, ["blob_store"] if kind == "active_custody" else [])
+
+        # Before erasure sealing, in-flight (lost business packet) and departed peers cannot enumerate status.
+        req_from_1 = dict(
+            account_authority_id=s.ORIGIN,
+            account_id=home.account,
+            from_status_sequence=1,
+            limit=10,
+        )
+        for denied in (peers["in_flight"], peers["departed"], peers["route_only"], outsider, other_station):
+            self.assertEqual(authority.resolve(denied, req_from_1, now=0), (404, "not_found"))
+
+        sealed = home.seal_internal(record)
+        keys = s.history(s.ORIGIN, s.HOME, *peers.values())
+        authority.seal_erasure(sealed, keys)
+
+        # Unlisted outsiders, cross-station same-principal services, and post-retention calls stay 404 not_found.
+        self.assertEqual(authority.resolve(outsider, req_from_1, now=1), (404, "not_found"))
+        self.assertEqual(authority.resolve(other_station, req_from_1, now=1), (404, "not_found"))
+        self.assertEqual(authority.resolve(peers["in_flight"], req_from_1, now=50), (404, "not_found"))
+
+        # In-flight peer (genesis gap 1..3) and departed peer (middle gap 2..3) backfill contiguously and converge.
+        primary = s.signed_result(record, s.ORIGIN, ["account_private_store"], number=1)
+        replicas = {
+            "in_flight": s.PeerStatusReplica(peers["in_flight"], home.account, s.ORIGIN, keys, admitted=()),
+            "departed": s.PeerStatusReplica(peers["departed"], home.account, s.ORIGIN, keys, admitted=(chain[0],)),
+            "route_only": s.PeerStatusReplica(peers["route_only"], home.account, s.ORIGIN, keys, admitted=()),
+            "active_custody": s.PeerStatusReplica(
+                peers["active_custody"], home.account, s.ORIGIN, keys,
+                local_boundaries=("blob_store",), admitted=(chain[0], chain[1]),
+            ),
+        }
+        # Receiving primary ErasureReceipt alone never triggers deletion or empty proof before status chain verification.
+        self.assertEqual(replicas["in_flight"].receive_primary_receipt(primary), "accepted_evidence_only")
+        self.assertFalse(replicas["in_flight"].fenced or replicas["in_flight"].feedback)
+
+        all_receipts = [
+            s.signed_result(record, s.HOME, ["account_private_store"], number=1),
+            primary,
+        ]
+        for kind, replica in replicas.items():
+            self.assertEqual(
+                replica.receive_status_publication(record, authority, now=5, page_limit=1),
+                (200, "converged"),
+            )
+            self.assertEqual(list(replica.ledger), [1, 2, 3])
+            self.assertEqual(replica.deletions, 1 if kind == "active_custody" else 0)
+            self.assertEqual(len(replica.feedback), 1)
+            expected_outcome = "completed" if kind == "active_custody" else "no_applicable_boundaries"
+            self.assertEqual(replica.feedback[0]["outcome"], expected_outcome)
+            all_receipts.extend(replica.feedback)
+
+        application = dict(
+            account_id=home.account,
+            request_id="ak:request:01970e58-0004-7000-8000-000000000003",
+            recorded_at=record["issued_at"],
+            retention_expires_at="2027-01-01T00:00:00.000Z",
+        )
+        holder_svc = s.HolderErasureStatusService(application)
+        tok = holder_svc.issue_token("jkt-holder-1", expires_at=20)
+        holder_svc.update_state("completed", sealed=sealed, receipts=all_receipts)
+        code, final_page = holder_svc.get_status(application["request_id"], tok, "jkt-holder-1", now=5)
+        self.assertEqual(code, 200)
+        self.assertTrue(s.offline_complete([final_page], s.ORIGIN, keys))
 
     def test_offline_erasure_coverage(self):
         from copy import deepcopy
@@ -4153,44 +4400,73 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             home = s.HomeIndex(record)
             for service in peers:
                 home.register(home.account, service, ["blob_store"] if service == peer else [])
-            home.accept(record)
+            sealed = home.seal_internal(record)
             keys = s.history(origin, s.HOME, *peers)
-            page = home.resolve(origin, s.binding(record))[1]
-            snap = s.assemble([page], record, keys)
-            application = dict(account_id=home.account, request_id="ak:request:01970e58-0004-7000-8000-000000000001",
-                               recorded_at=record["issued_at"], retention_expires_at="2027-01-01T00:00:00.000Z")
+            application = dict(
+                account_id=home.account,
+                request_id="ak:request:01970e58-0004-7000-8000-000000000001",
+                recorded_at=record["issued_at"],
+                retention_expires_at="2027-01-01T00:00:00.000Z",
+            )
             issuers = sorted({s.HOME, origin, *peers})
-            receipts = [s.signed_result(record, issuer, [] if issuer == route else ["blob_store"])
-                        for issuer in issuers]
-            body = dict(application=application, erasure_state="completed", affected_peer_snapshot=snap,
-                        receipts=receipts)
+            receipts = s.winning_receipts([
+                s.signed_result(record, issuer, [] if issuer == route else ["blob_store"])
+                for issuer in issuers
+            ])
+            body = dict(
+                application=application,
+                erasure_state="completed",
+                affected_peer_manifest=sealed["manifest"],
+                peers=sealed["peers"],
+                total_receipt_count=len(receipts),
+                receipts_digest=s.digest(receipts),
+                receipts=receipts,
+                has_more=False,
+            )
             s.STATUS.validate(body)
             self.assertTrue(s.offline_complete(body, origin, keys))
             self.assertFalse(s.offline_complete(body, origin, {}))
-            self.assertFalse(s.STATUS.is_valid(dict(body, receipts=[])))
-            self.assertFalse(s.STATUS.is_valid({k: v for k, v in body.items() if k != "affected_peer_snapshot"}))
+            self.assertFalse(s.STATUS.is_valid(dict(body, total_receipt_count=0, receipts=[])))
+            self.assertFalse(s.STATUS.is_valid({k: v for k, v in body.items() if k != "affected_peer_manifest"}))
             for state in ("accepted", "withdrawn"):
                 self.assertFalse(s.STATUS.is_valid(dict(body, erasure_state=state)))
             for i, issuer in enumerate(issuers):
-                for replacement in ([], [s.signed_result(record, issuer, ["blob_store"], outcome="partially_completed")],
-                                    [s.signed_result(record, issuer, ["blob_store", "search_index"])],
-                                    [s.signed_result(record, issuer, [], number=2), receipts[i]]):
-                    changed = receipts[:i] + replacement + receipts[i + 1:]
-                    self.assertFalse(s.offline_complete(dict(body, receipts=changed), origin, keys))
+                for replacement in (
+                    [],
+                    [s.signed_result(record, issuer, ["blob_store"], outcome="partially_completed")],
+                    [s.signed_result(record, issuer, ["blob_store", "search_index"])],
+                    [s.signed_result(record, issuer, [], number=2), receipts[i]],
+                ):
+                    changed = s.winning_receipts(receipts[:i] + replacement + receipts[i + 1:])
+                    candidate = dict(
+                        body,
+                        total_receipt_count=len(changed),
+                        receipts_digest=s.digest(changed),
+                        receipts=changed,
+                    )
+                    self.assertFalse(s.offline_complete(candidate, origin, keys))
                 if issuer != route:
                     changed = receipts.copy()
                     changed[i] = s.signed_result(record, issuer, [])
-                    self.assertFalse(s.offline_complete(dict(body, receipts=changed), origin, keys))
+                    changed = s.winning_receipts(changed)
+                    candidate = dict(
+                        body,
+                        total_receipt_count=len(changed),
+                        receipts_digest=s.digest(changed),
+                        receipts=changed,
+                    )
+                    self.assertFalse(s.offline_complete(candidate, origin, keys))
             changed = deepcopy(body)
             changed["receipts"][0]["proofs"][0]["signature"] = s.b64u(bytes(64))
+            changed["receipts_digest"] = s.digest(changed["receipts"])
             self.assertFalse(s.offline_complete(changed, origin, keys))
             if peers:
                 changed = deepcopy(body)
-                changed["affected_peer_snapshot"]["peers"][0]["service_id"] = "ak:did_core:web:other.example"
+                changed["peers"][0]["service_id"] = "ak:did_core:web:other.example"
                 self.assertFalse(s.offline_complete(changed, origin, keys))
             else:
-                self.assertEqual(snap["manifest"]["peers_digest"], s.digest([]))
-                self.assertEqual((page["page_index"], page["peers"], page["has_more"]), (0, [], False))
+                self.assertEqual(sealed["manifest"]["peers_digest"], s.digest([]))
+                self.assertEqual((body["peers"], body["has_more"]), ([], False))
 
     def test_signed_empty_manifest_is_private_evidence(self):
         from cryptography.exceptions import InvalidSignature

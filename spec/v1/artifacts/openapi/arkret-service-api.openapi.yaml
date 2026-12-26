@@ -3338,30 +3338,34 @@ paths:
         required: true
         schema:
           $ref: ../schemas/account-operations.schema.json#/$defs/request_id
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque cursor from the previous page of the same frozen erasure evidence cut.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
       security:
       - ErasureStatusAuth: []
         DpopProof: []
-      summary: Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md
-        section 8.1.
-      description: Read the original erasure application and its signed receipts with its holder-bound token. See
-        zh/identity/account-lifecycle.md section 8.1. Include each current signed boundary winner and each verified
-        empty peer's sole no_applicable_boundaries original in UTF-8 ascending (issuer_id, scope.storage_boundary
-        ?? "") order. The hold-release successor wins even when delivered first or tied in time. After erasure_pending,
-        completion requires verified manifests from the authority, home Station and every affected peer, nonempty
-        authority and home manifests and completed winners for all actual boundaries. Missing, partial or held outcomes
-        remain erasure_pending. Only the original authorized holder within retention receives affected_peer_snapshot.
-        Require it after sealing and for completion. Verify the home signature, full ordered digest, expected issuers,
-        signed winners and mandatory storage coverage. Missing pages or unresolved downstream failures keep erasure_pending.
+      summary: Read the original erasure application and bounded slices of affected peers and signed receipts.
+      description: Read the original erasure application and deterministic 8 MiB-bounded slices of affected external
+        peers and winning signed erasure receipts over a frozen read cut using its holder-bound token. See zh/identity/account-lifecycle.md
+        section 8.1. Drain peers[] in strict UTF-8 service_id order before emitting receipts[] in UTF-8 ascending
+        (issuer_id, scope.storage_boundary ?? "") order. Bind cursor to the holder key thumbprint and frozen cut
+        headers (erasure_state, affected_peer_manifest, total_receipt_count, receipts_digest) so pagination survives
+        token rotation via recover within retention.
       responses:
         '200':
-          description: Read the original erasure application and its signed receipts with its holder-bound token.
-            See zh/identity/account-lifecycle.md section 8.1.
+          description: Frozen erasure evidence cut header with an 8 MiB-bounded slice of affected external peers
+            and winning signed erasure receipts.
           content:
             application/json:
               schema:
                 $ref: ../schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body
         '400':
-          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -3381,6 +3385,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -5368,119 +5378,6 @@ paths:
       x-arkret-idempotency-carrier:
         kind: header
         header_name: Idempotency-Key
-  /_arkret/peer/account-status/erasure-peers/resolve:
-    post:
-      operationId: ak.peer.account_status.erasure_peers.read.resolve.v1
-      parameters: []
-      security:
-      - HttpMessageSignature: []
-        SourceServiceId: []
-        DestinationServiceId: []
-        SourceTrustDomain: []
-        DestinationTrustDomain: []
-        ContentDigest: []
-      summary: Resolve one immutable page of the home Station's affected erasure peers.
-      description: Only the bound Account Authority may read this home Station's signed erasure_pending snapshot.
-        Authenticate service signatures and destination before lookup. Hide unrelated callers and accounts as 404
-        not_found. Return 409 failed_precondition before acceptance, with account_status_record_fork for a different
-        accepted record. Freeze the full ordered vector before paging. Bind cursor to both services, operation,
-        authority, account, record and peers_digest. On expiry discard the cursor and restart from page zero.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_request_body
-      responses:
-        '200':
-          description: Signed manifest and up to 256 peers in strict service ID order.
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/account-operations.schema.json#/$defs/account_erasure_peers_resolve_response_body
-        '404':
-          description: Non-enumerating unknown, unrelated, or unauthorized account outcome.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '400':
-          description: Possible registered errors include invalid_request (cursor_invalid), invalid_request (json_invalid),
-            invalid_request (param_invalid), invalid_request (param_missing).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
-            (http_signature_invalid), unauthenticated (http_signature_required), signature_invalid, auth_expired
-            (signature_window_invalid), unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include capability_denied, capability_denied (cursor_context_mismatch).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include failed_precondition (account_status_record_fork), failed_precondition.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '410':
-          description: Possible registered errors include stream_resync_required (cursor_expired).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include invalid_request (unsupported_content_encoding).
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              required: true
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/RetryAfter'
   /_arkret/peer/account-status/resolve:
     post:
       operationId: ak.peer.account_status.read.resolve.v1
@@ -5497,7 +5394,11 @@ paths:
 
         The Account Authority returns original signed AccountStatusRecords in
 
-        status_sequence order and does not expose unknown accounts to unrelated callers.
+        status_sequence order to exact-AccountId peers and, within retention,
+
+        external peers sealed in the home Station''s erasure manifest, without
+
+        exposing unknown accounts to unrelated callers.
 
         '
       requestBody:
@@ -6740,29 +6641,31 @@ paths:
         ContentDigest: []
       summary: Submit a signed hard-erasure receipt package.
       description: Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and
-        validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical
-        input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted
-        (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only
-        and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority
-        or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a
-        known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept
-        otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently
-        verified local deletion authority can start execution. A non-origin station sends its terminal receipt once
-        to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic
-        outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer,
-        trigger and subject. At atomic start freeze all affected peers, including historical ones, separately from
-        boundaries provably still held under mandatory retention. Only an affected non-origin, non-home peer with
-        an empty lower bound may attest no_applicable_boundaries after fenced verification of all nine boundaries
-        including holds. Omit scope, erased_classes, supersedes_receipt_id, legal_hold_ref and verification_linkage.
-        No Realm audit event. Reject unrelated issuers as erasure_receipt_authority_invalid. Reject lower-bound
-        violations, inconsistent manifests, competing outcomes or any second distinct receipt alongside an empty
-        proof as erasure_receipt_proof_invalid. Neither rejection changes accepted evidence or tracking. Only a
-        legal hold release may supersede a blocked receipt by supersedes_receipt_id. The successor wins in either
-        order. A verified empty proof clears even late manifest timeouts without creating a boundary slot. Convergence
-        requires all manifests and every actual boundary winner. Before the account peer snapshot is sealed, authenticated
-        early feedback for the issued trigger from outside the authority and home returns 503 temporarily_unavailable
-        before replay or ledger writes. Accepting evidence never emits a receipt. Retry the same bytes and key after
-        transport loss. Quarantine terminal rejection or conflict without reopening physical tasks.
+        validate the request before accessing the source-scoped replay slot. For event-branch single-hop feedback
+        from a non-governing replica during an unactivated RealmAuthorityHandoff freeze window return HTTP 503 temporarily_unavailable
+        (revision_unavailable) before replay or ledger writes; once governance has moved to a successor Station,
+        return HTTP 409 failed_precondition (erasure_feedback_origin_superseded) unless replaying an exact original
+        already accepted before freeze. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID
+        against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id)
+        pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting
+        key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify
+        issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid.
+        Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical
+        deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin
+        station sends its terminal receipt once to the verified current origin, never in response to another receipt.
+        Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries
+        against all accepted receipts for this issuer, trigger and subject. At atomic start freeze all affected
+        peers, including historical and pre-fence in-flight ones, separately from boundaries provably still held
+        under mandatory retention. Only an affected non-origin, non-home peer with an empty lower bound may attest
+        no_applicable_boundaries after fenced verification of all nine boundaries including holds. Omit scope, erased_classes,
+        supersedes_receipt_id, legal_hold_ref and verification_linkage. No Realm audit event. Reject unrelated issuers
+        as erasure_receipt_authority_invalid. Reject lower-bound violations, inconsistent manifests, competing outcomes
+        or any second distinct receipt alongside an empty proof as erasure_receipt_proof_invalid. Neither rejection
+        changes accepted evidence or tracking. Only a legal hold release may supersede a blocked receipt by supersedes_receipt_id.
+        The successor wins in either order. A verified empty proof clears even late manifest timeouts without creating
+        a boundary slot. Convergence requires all manifests and every actual boundary winner. Accepting evidence
+        never emits a receipt. Retry the same bytes and key after transport loss. Quarantine terminal rejection
+        or conflict without reopening physical tasks.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6785,7 +6688,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErasureReceiptSubmitResponseBody'
         '409':
-          description: Idempotency conflict. Invalid receipt evidence is rejected in the HTTP 200 result.
+          description: Idempotency conflict or superseded event-feedback governance origin. Invalid receipt evidence
+            is rejected in the HTTP 200 result. Registered reasons include failed_precondition (erasure_feedback_origin_superseded).
           content:
             application/problem+json:
               schema:
@@ -6847,7 +6751,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:

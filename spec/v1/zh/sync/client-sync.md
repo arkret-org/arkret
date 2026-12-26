@@ -384,8 +384,6 @@ cursor 必须绑定 issuer、account/device、cursor_kind、query-scope digest�
 
 服务 MUST 按以下顺序校验，所有接受注册 v1 Cursor 类型的 surface 共用本合同，不按错误文本分派；其它业务自行登记的 continuation 结构仍受其 closed schema 与专属合同约束，不能冒充本类型：
 
-仅[账号擦除快照解析](./service-http-binding.md)在步骤 2 和 3 分别投影为 `410 stream_resync_required` 与 `cursor_expired`、`403 capability_denied` 与 `cursor_context_mismatch`。校验顺序不变。
-
 先认证调用方并核验操作资格，失败按认证合同返回 401 或 403。带目标的请求（含邀请上下文和等待头）必须先将目标不存在与无披露权合并为同形 `404 not_found`，HEAD 无正文。不得借非法、跨站或已过期的令牌探测目标。请求正文缺少必填字段、类型错误或未知成员按 `422 schema_violation` 拒绝。外层查询或头参数错误按 `400 invalid_request` 与 `param_invalid` 拒绝。已提供字符串的令牌词法约束归以下第一阶段，即使它也出现在请求 Schema 中。
 
 1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `400 invalid_request` 与 `reason_code=cursor_invalid`（`fail_terminal_no_retry`），即使同时已过期。
@@ -408,6 +406,7 @@ v1 不提供公开游标撤销操作。同一有效会话内可继续使用原�
 - MLS 名册 peer 页（[`api-conventions.md` §7.2](./api-conventions.md)）：绑定已认证来源站、查询 Actor 与切面，不造 `session_chain_handle`。
 - 服务签名、公开目录查询、受管设备及其他原生非会话身份：按各自认证主体与范围校验，不造 `session_chain_handle`。
 - 恢复清单分页（[`key-management.md`](../identity/key-management.md)）：仍绑定原 grant、holder、会话与快照。
+- 持有人擦除状态分页（[`account-lifecycle.md` §8.1](../identity/account-lifecycle.md)）：绑定签发服务、操作、`request_id`、完整 `AccountId`、原持有人公钥指纹 `cnf_jkt` 与冻结读取切面摘要，不绑定短命 `erasure_status_token` 实例；经 `recover` 换发新读票后可继续同一未过期切面，逻辑到期时间不得晚于 `retention_expires_at`。
 - 写后读 barrier（`cursor_kind="barrier"`）：按其独立目标与适用主体核验，不得当作普通分页。
 
 分页不产生隐式 ACK。所有 GET 列表及下列 POST 只读操作遵守[API 约定](./api-conventions.md)的零业务变更边界。校验通过并成功返回非末页时才可持久化续读所需的有界辅助状态。输出和持久化前均复核当前授权，服务重启后须能按原切面续页。同链刷新不续期，失败不得另建切面、延长原期限、删除有效句柄或推进任何位置。客户端仅重建对应基线，保留已验 StreamCommit、非空 MLS 私态及未消费交付 ACK。末页 `has_more=false` 必须省略 `next_cursor`。物理快照可以共享，到期后执行有界 GC。

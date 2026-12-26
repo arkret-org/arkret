@@ -436,7 +436,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 #### 2.6.2 跨 Station Erasure Receipt Fanout（normative）
 
-**回执仅存证。** `ak.audit.erasure_receipt` 只证明签发者在所声明存储边界的执行终态。接收站对 `ak.peer.erasure_receipt.command.submit.v1` 按[账号生命周期 §8](../identity/account-lifecycle.md)验传输、签发资格、原签、触发引用与内联证据。若与已持有的权威原件冲突则冻结证明拒绝。仅缺本地删除决定且其它验证通过时按 `(receipt.issuer_id, receipt.receipt_id)` 封存原件并返回 200 accepted。接纳不发起删除、改变可见性或生成反馈。
+**回执仅存证。** `ak.audit.erasure_receipt` 只证明签发者在所声明存储边界的执行终态。接收站对 `ak.peer.erasure_receipt.command.submit.v1` 按[账号生命周期 §8](../identity/account-lifecycle.md)验传输、任期状态、签发资格、原签、触发引用与内联证据。事件分支中已封写待交接或已移交治理权的旧治理站对非现任源站发来的单跳反馈分别返回 `503 revision_unavailable` 或 `409 erasure_feedback_origin_superseded`（仅封写前已持久入账的原件允许幂等重放），严禁在卸任后新收存单跳反馈使发送方误判已送达现任治理站。现任源站或接收现任源站主扇出的副本站在仅缺本地删除决定且其它验证通过时，按 `(receipt.issuer_id, receipt.receipt_id)` 封存原件并返回 200 accepted。接纳不发起删除、改变可见性或生成反馈。
 
 **独立执行。** 站点 S 只能按以下独立核实的权威事实及本地硬擦除保留规则建立删除任务。
 
@@ -461,7 +461,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 **传播时限与收齐条件。** 仅 O 追踪。事件分支 `t_start` 为 O 将权威触发、本地各边界任务及主回执与面向全部受影响对端的持久出站意图原子落盘的事务时刻。超时窗口 `erasure_propagation_window_ms` 默认七天。传输结果未知时以原 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 才关闭传输重试，不关闭反馈计时。
 
-账号分支 `t_start` 是 O 签发 erasure_pending 并提交本地任务和状态发布意图的时刻。H 在接纳时封口只增历史索引，O 在验齐全部原签分页后才原子冻结应收集合和主回执投递。此前即使本地全部完成也不能收齐，匹配已签触发与主体的非 O、H 早到反馈经传输与结构检查后返 503 temporarily_unavailable，不占槽、不入账。见[账号生命周期 §§3.1、8](../identity/account-lifecycle.md)。
+账号分支 `t_start` 是原归属站 TCB 签发 `erasure_pending`、内部封口受签 `manifest` 与外部 `peers` 并提交本站任务及跨站发布意图的时刻。部署内 `Account Authority ↔ Station` 经私有通道完成封口后才对外扇出，见[账号生命周期 §§3.1、8](../identity/account-lifecycle.md)。
 
 事件分支 O 在 `t_start` 同一事务中分别冻结 `AffectedPeers`（不含 O）和各站 `B_origin(R)`。不得广播给无关节点。对关联候选站 P，只有持久权威记录正面证明 P 从未持有且从未获准接收本次目标字节、状态或账号绑定，才可排除。
 
@@ -477,15 +477,16 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 **持久交付。** [服务绑定 §2.2.5](../sync/service-http-binding.md)的四条擦除关系覆盖账号申请、状态接纳、本机事件准入及对端转发／复制。签发者必须在同一事务中封存不可变原签字节、执行终态或空证明围栏终态和对应持久外发意图。唯一键为 `(local_receipt_id, destination)`，每个目标冻结独立 Idempotency-Key。
 
-- O 的 `primary_fanout` 在事件起点或账号快照封口时为每个受影响站写入 `pending_delivery`。账号主回执先就绪时持久关联待封口的传播账本，禁止提前按局部名单外发。
-- 已核源站的非源站以 `single_hop_feedback` 写入发往 O 的 `pending_delivery`。账号源站取原签 record.account_authority_id。仅接到外站回执不得触发任何回执投递。
-- 事件源站尚未核实时，同事务保存 `pending_origin_feedback(local_receipt_id, trigger, subject)`，状态 `awaiting_origin_verification`。恢复后经 `ak.open.realm_authority_bundle.read.resolve.v1` 从创世逐任验通交接链。本站已接任则本地结清，零外发。否则原子迁移至当前唯一治理站的待投行，重复核源不得重复入队。
+- O 的 `primary_fanout` 在事件起点或账号封口时为每个外部受影响站写入 `pending_delivery`。
+- 已核源站的非源站以 `single_hop_feedback` 写入发往 O 的 `pending_delivery`。账号源站固定取原签 `record.account_authority_id`（对应原归属站入口）。仅接到外站回执不得触发任何回执投递。
+- **事件分支源站核实与跨治理交接改投（normative）**：封存时尚未核实源站的副本站在同事务保存 `pending_origin_feedback(local_receipt_id, trigger, subject)`（`awaiting_origin_verification`）；对于已锁定旧治理站 `G0` 为 `pending_delivery` 的事件 `single_hop_feedback` 行，在进程冷启动恢复、传输超时或 `503` 退避重发前、以及收到 `409 failed_precondition`（`reason_code="erasure_feedback_origin_superseded"`）时，同样 MUST 经 `ak.open.realm_authority_bundle.read.resolve.v1` 从创世连续验通双签交接链复核当前唯一治理站 `G_curr`。若 `G_curr` 即本站（副本站自身已合法接任治理权），原子取消待外发行并将本地已封存原件直接记入本域传播账本完成结清，零网络外发；若 `G_curr` 已变更为另一站（含连续换任 `G0 -> G1 -> G2`），在同一本地事务将旧目标待投行置为 `cancelled_authority_lost`，并保持内层原签回执字节与 `receipt_id` 完全不变，按 `(local_receipt_id, destination=G_curr)` 唯一派生新 `Idempotency-Key` 原子入队一次 `pending_delivery`（重复核源不得重复入队）。旧治理站 `G0` 封写前若存在 `blocked_by_legal_hold` 边界 `H1` 并在交接后依法解除保留，`G0` 作为历史持有站将带 `supersedes_receipt_id=H1` 的新回执 `H2` 单跳投递给当时核实的现任治理站。
 
-首次发包前崩溃也须主动扫描恢复，不得依赖远端猜编号。所有重试保留内层原签字节、编号和幂等键。
+首次发包前崩溃也须主动扫描恢复，不得依赖远端猜编号。同一 `(local_receipt_id, destination)` 的重试保留内层原签字节、编号和幂等键。
 
 | 结果 | 持久迁移 |
 | --- | --- |
-| 超时、断连、5xx 或 429 | 保持 pending_delivery，按有界指数退避并遵守 Retry-After。响应丢失后精确重放，槽过期后按签发者和编号查重。 |
+| 超时、断连、5xx（含交接未决 `503 revision_unavailable`）或 429 | 保持 pending_delivery，按有界指数退避并遵守 Retry-After；事件反馈在重发前按需复核现任治理站。响应丢失后精确重放，槽过期后按签发者和编号查重（若旧站封写前已收并随交接迁入新站，新站按 `(issuer_id, receipt_id)` 返回 200 duplicate）。 |
+| 409 failed_precondition 与 `erasure_feedback_origin_superseded` | resync_state_and_rebase，不进入隔离态、不重做物理任务或改签原件；立即重验 `RealmAuthorityBundle` 交接链并将待投目标原子迁移至现任治理站（本站接任则本地结清）。 |
 | 401 auth_expired 与 signature_window_invalid | refresh_auth_and_retry，仅更新外层 RFC 9421 签名及 created、expires、nonce，继续覆盖原键和 Content-Digest，至多自动重发一次。 |
 | 200 accepted 或 duplicate | 认证且编号匹配才置 delivered。错号告警退避。主回执送达绝不消除对端反馈等待。 |
 | 200 rejected 与资格或证明拒绝原因 | quarantined_rejected，停止自动重试并告警。 |

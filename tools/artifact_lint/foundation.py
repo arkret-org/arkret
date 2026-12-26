@@ -2371,8 +2371,7 @@ def _operation_reachable_error_codes(
                         context, raw_codes_parent["http_status"]
                     )
                 )
-                status = int(reason_row.get("response_status_by_operation", {}).get(
-                    row["operation"], reason_row.get("response_status", parent_status)))
+                status = int(reason_row.get("response_status", parent_status))
                 top_statuses.setdefault(parent, set()).add(status)
                 reason_info[token] = (parent, status)
             else:
@@ -6051,8 +6050,7 @@ def compile_outcomes(
         if not override and action != detail.get("default_recovery_class", base["default_recovery_class"]):
             raise ValueError("unregistered recovery_class")
         if "response_status" in detail:
-            status_row = dict(detail, http_status=detail.get("response_status_by_operation", {}).get(
-                op_id, detail["response_status"]))
+            status_row = dict(detail, http_status=detail["response_status"])
         else:
             status_row = base
         http_status = _derive_http_status(status_row, row.get("status_context"))

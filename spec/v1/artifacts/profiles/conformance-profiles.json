@@ -3221,11 +3221,6 @@
         },
         {
           "direction": "provide",
-          "operation": "ak.peer.account_status.erasure_peers.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation": "ak.peer.committed_event.read.scan.v1",
           "binding_kind": "http_json"
         },
