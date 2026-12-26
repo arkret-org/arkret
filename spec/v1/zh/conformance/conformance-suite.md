@@ -55,7 +55,6 @@ Profile 分两类（分类口径唯一以 [`conformance-profiles.json`](../../ar
 - `ak.profile.station_events_api.v1`
 - `ak.profile.station.v1`
 - `ak.profile.federation_minimal.v1`
-- `ak.profile.identity_registry.v1`
 - `ak.profile.applet_service.v1`
 - `ak.profile.enterprise_client.v1`
 - `ak.profile.agent_runtime.v1`

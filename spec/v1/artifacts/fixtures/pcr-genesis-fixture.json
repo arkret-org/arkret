@@ -69,7 +69,11 @@
       }
     },
     "canonical_payload_json": "{\"account_generation_certificate\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"anchor_algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"anchor_device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"anchor_device_pop_signature\":\"pMmvZ2Z415tBB9imdRqIpmQkrKElCKsNYuqu3jJYZaiYGpg_YJcWIjDSCUlJ2qfv2fHwUYEQQnj-A4d7TzvPAQ\",\"anchor_hpke_key\":\"j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8\",\"anchor_signing_key\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"authority_proof\":{\"device_witnesses\":[],\"method\":\"did_root\",\"signatures\":[\"fG8Eah6YsLQXtrzAjjhwWAilyhoIw1jhZkht9ct6AHcE4HYSuL7hbXxliaJNMY2R46SES9Qi9OUdqiLryevlAw\"],\"signer_kids\":[\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"]},\"device_generation\":1,\"initial_recovery_policy\":{\"cooldown_ms\":0,\"custody_mode\":\"self_custodial\",\"expires_at\":null,\"methods\":[{\"kind\":\"did_root\"}],\"not_before\":\"2026-08-09T00:00:00.000Z\",\"policy_digest\":\"sha256:8d38c33239c3b5a3d91266df7dcc1867b020efa16297c0b79b82080a05e11310\",\"policy_revision\":1},\"issued_at\":\"2026-08-09T00:00:00.000Z\",\"previous_generation_cert_digest\":null,\"previous_policy_digest\":null},\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"authorization_binding_kind\":\"registration_anchor\",\"authorized_by\":\"ak:did_core:webvh:z6mkfixture\",\"authorized_device_generation\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"not_before\":\"2026-08-09T00:00:00.000Z\"}",
-    "payload_digest": "sha256:4251f0b9c5205af6c2b00acc76fedb8ba99f66e0bade622ded018682bc6f05da"
+    "payload_digest": "sha256:4251f0b9c5205af6c2b00acc76fedb8ba99f66e0bade622ded018682bc6f05da",
+    "account_id": {
+      "principal_id": "ak:did_core:webvh:z6mkfixture",
+      "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+    }
   },
   "founding_device_descriptor": {
     "descriptor_version": 1,

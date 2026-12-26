@@ -72,13 +72,6 @@
       "value": "ak:event:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       "category": "deliberate_negative_vector",
       "reason": "The negative vector tagged_digest_unassigned_suite_zero deliberately exercises suite_header rejection (unsupported_digest_algorithm) on a malformed typed-ID token."
-    },
-    {
-      "pointer": "tagged-digest-terminal-sextet-fixture.json#/negative_cases/10/input",
-      "position": "value",
-      "value": "ak:organization_registration_challenge:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF",
-      "category": "deliberate_negative_vector",
-      "reason": "The negative vector pad_bits_32_byte_43_char_challenge_nonzero_low_2_bits_f deliberately exercises canonical_pad_bits rejection (non_canonical_base64url_pad_bits) on a malformed typed-ID token."
     }
   ]
 }

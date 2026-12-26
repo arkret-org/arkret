@@ -253,8 +253,6 @@ Arkret v1 只有一个 principal device model：DID 是 identity-root key log；
 
 ### 5.1 PCR genesis 与首设备（normative）
 
-本节同样适用于已发布 DID 注册：初始账号与 PCR 未存在时，必须由注册时已验证 terminal 的当前 active update key 授权完整 unit，不能要求旧 inception key。`account-lifecycle.md` §2.1.2a 的完整 `proof + published_identity` 分支仍执行本节全部 create-once／首设备／lease 门；它不发布 DID。已有 accepted PCR 不得凭当前 DID key 再次 genesis。
-
 首次创建 Human PCR 必须按[密钥管理 §5.0.1](../identity/key-management.md)提交同一完整账号 Actor 的封闭有序单元：
 
 1. 位置 0 的 `ak.realm.create` 由注册时有效的根更新钥签名，目的为 `principal_control`。`FoundingDeviceDescriptor` 只承诺首设备材料与第二槽完整 payload 摘要，禁止携带注册控制证明摘要。仅由该 create 的 Event ID 派生 PCR Realm ID。

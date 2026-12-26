@@ -2740,11 +2740,11 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
     def test_unknown_snake_prefix_is_rejected(self) -> None:
         failures = self._run(
             self.registry,
-            pattern_carriers("^ak:organization_registration_challenges:[0-9a-f]{64}$"),
+            pattern_carriers("^ak:realm_authority_handoffs:[0-9a-f]{64}$"),
         )
         self.assertTrue(
             any(
-                "ak:organization_registration_challenges:" in failure for failure in failures
+                "ak:realm_authority_handoffs:" in failure for failure in failures
             ),
             failures,
         )
@@ -2752,11 +2752,11 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
     def test_unknown_kebab_prefix_is_rejected(self) -> None:
         failures = self._run(
             self.registry,
-            pattern_carriers("^ak:organization-registration-challenge:[0-9a-f]{64}$"),
+            pattern_carriers("^ak:realm-authority-handoff:[0-9a-f]{64}$"),
         )
         self.assertTrue(
             any(
-                "ak:organization-registration-challenge:" in failure for failure in failures
+                "ak:realm-authority-handoff:" in failure for failure in failures
             ),
             failures,
         )
@@ -2764,10 +2764,10 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
     def test_spelling_drift_inside_a_registered_family_is_rejected(self) -> None:
         failures = self._run(
             self.registry,
-            pattern_carriers("^ak:organization_registration_reciept:[0-9a-f]{64}$"),
+            pattern_carriers("^ak:signer_evidnece:[0-9a-f]{64}$"),
         )
         self.assertTrue(
-            any("ak:organization_registration_reciept:" in failure for failure in failures),
+            any("ak:signer_evidnece:" in failure for failure in failures),
             failures,
         )
 
@@ -2895,18 +2895,19 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
             failures,
         )
 
-    def test_organization_special_forms_are_registered(self) -> None:
+    def test_special_forms_are_registered_without_retired_provider_prefixes(self) -> None:
         prefixes, errors = lint_artifacts.registered_typed_id_wire_prefixes(self.registry)
         self.assertEqual(errors, [])
         self.assertEqual(
-            prefixes.get("ak:organization_registration_challenge:"),
-            "organization_registration_challenge",
+            prefixes.get("ak:realm_authority_handoff:"),
+            "realm_authority_handoff",
         )
         self.assertEqual(
-            prefixes.get("ak:organization_registration_receipt:"),
-            "organization_registration_receipt",
+            prefixes.get("ak:signer_evidence:"),
+            "signer_evidence",
         )
-        self.assertNotIn("ak:service-registration:", prefixes)
+        self.assertNotIn("ak:service_registration_receipt:", prefixes)
+        self.assertNotIn("ak:organization_registration_receipt:", prefixes)
 
 
 class RegistryMetaSchemasDeclarativeTest(unittest.TestCase):

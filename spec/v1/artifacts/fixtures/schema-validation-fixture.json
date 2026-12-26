@@ -1307,66 +1307,25 @@
           "identity": {
             "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
             "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
-            "registration_key": {
-              "service_kind": "station",
-              "public_base_url": "https://alice.example.net/"
-            },
+            "service_kind": "station",
+            "public_base_url": "https://alice.example.net/",
             "signing_key_refs": [
               "kms:key/signing-1"
             ],
             "active_signing_key_ref": "kms:key/signing-1",
             "control_key_ref": "kms:key/control-1",
             "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
+            "log_head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
             "last_verified_at": "2026-10-01T00:00:00.000Z"
           },
           "did_document": {
             "id": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net"
-          },
-          "registration_receipt": {
-            "registration_receipt_id": "ak:service_registration_receipt:ARLdhgVESvYkuq0RKmUFilmW4S8-E1GS4M3CVO65Gr8J",
-            "registration_key": {
-              "service_kind": "station",
-              "public_base_url": "https://alice.example.net/"
-            },
-            "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-            "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
-            "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
-            "log_head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-            "control_key_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-            "issued_at": "2026-10-01T00:00:00.000Z",
-            "provider_id": "ak:did_core:webvh:z6mkfixtureproviderexample",
-            "proof": {
-              "verification_method": "did:webvh:z6mkfixtureproviderexample:provider.example.net#key-1",
-              "created_at": "2026-10-01T00:00:00.000Z",
-              "signature": "q6agZ6btouf1Wxg3R0trqtlYAB4CjZBBo-jmfU0dHFCtB5zq1cIXH4szdKLDq_iezdAaC0wOgxmYpe2GHZ8QBw"
-            }
           },
           "stored_at": "2026-10-01T00:00:00.000Z"
         },
         "webvh_history_entries": [
           {
             "versionId": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS"
-          }
-        ],
-        "receipt_chains": [
-          {
-            "registration_receipt_id": "ak:service_registration_receipt:ARLdhgVESvYkuq0RKmUFilmW4S8-E1GS4M3CVO65Gr8J",
-            "registration_key": {
-              "service_kind": "station",
-              "public_base_url": "https://alice.example.net/"
-            },
-            "service_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-            "did": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net",
-            "version_id": "1-QmbaWmNSvFWTHwJC5GLuisFK4ZpB65U3L4fipE8qPyjTbS",
-            "log_head_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-            "control_key_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-            "issued_at": "2026-10-01T00:00:00.000Z",
-            "provider_id": "ak:did_core:webvh:z6mkfixtureproviderexample",
-            "proof": {
-              "verification_method": "did:webvh:z6mkfixtureproviderexample:provider.example.net#key-1",
-              "created_at": "2026-10-01T00:00:00.000Z",
-              "signature": "q6agZ6btouf1Wxg3R0trqtlYAB4CjZBBo-jmfU0dHFCtB5zq1cIXH4szdKLDq_iezdAaC0wOgxmYpe2GHZ8QBw"
-            }
           }
         ],
         "exported_at": "2026-10-01T00:00:00.000Z"

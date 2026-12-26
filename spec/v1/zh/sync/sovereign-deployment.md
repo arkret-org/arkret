@@ -149,18 +149,17 @@ Sovereign client(在 `ak.profile.sovereign_deployment.v1` 语境下)逐条强制
 
 ## 3.1 DID Policy
 
-Sovereign 部署 MUST 在内部使用既有 DID 方法。组织与服务主体 SHOULD 使用私有或 allowlist 范围内的 `did:webvh` / `did:web`；仅当 policy 明确允许时，MAY 为外部协作方接受 `did:plc`。
+Sovereign 部署 MUST 在内部使用既有内置 DID 方法。组织与服务主体 SHOULD 使用私有或 allowlist 范围内的 `did:webvh` / `did:web`；仅当 policy 明确允许时，MAY 为外部联邦站点接受允许信任域内的 `did:webvh`。
 
 部署 MUST 按 [`../identity/identity-did.md` §4.1](../identity/identity-did.md) 定义 resolver policy。它是 Station 与客户端的**本地部署配置**，不是 Event、不进入任何 Realm history，也不由调用方经任何 operation 提交（同文 §7）。sovereign 部署在 §4.1 之上还 MUST 声明：一组 trust root（稳定 `did_core_id` allowlist）、是否允许公共 resolver，以及只允许 ephemeral 用途的 method（默认 `did:key`）。
 
 规则：
 
 - trust root 是稳定 `did_core_id` allowlist，不是 resolver locator、bare DID 或 verification-method DID URL。对候选 bare `did` 做准入时，verifier MUST 先按已登记 method adapter 计算 `project(did)`，再与 root 逐字节比较；`did:webvh` root 因此只保留 SCID，MUST NOT 拼接 hosting domain/path。
-- 命中 trust root 只回答“这个稳定身份是否可作为信任根”，不提供公钥或解析地址，也不证明控制权。密码学验证仍 MUST 消费候选 `did` / verification-method DID URL 以及受批准 resolver、witness/watcher、离线 bundle或已接受 binding 提供的 method evidence，并验证 `project(did) == matched trust_root`。调用点若只有 `did_core_id`、没有可验证的 `did` / key binding / method evidence，MUST fail closed，不得从 Core ID 反向拼造 DID。
-- 除非 policy 明确允许该 method 与 trust root，否则客户端 MUST NOT 通过公共 resolver 端点解析内部主体。
-- 内部 DID Document 与 method 历史 MUST 从受批准的 resolver / witness / watcher / 离线 bundle 获取。
-- 仅当 policy 允许且权限链已验证时，MAY 为外部协作方接受公共 DID 方法。
-- policy 不允许公共 resolver 时，`did:plc` 等本质依赖公共 directory 的方法 MUST NOT 直接查询公共 PLC directory；其 DID Document 与操作历史 MUST 经受批准的 PLC mirror、审计日志 source 或离线 bundle 解析（与上条内部主体同一约束）。无可用受批准来源时 MUST fail closed，不得回退到公共 resolver。
+- 命中 trust root 只回答“这个稳定身份是否可作为信任根”，不提供公钥或解析地址，也不证明控制权。密码学验证仍 MUST 消费候选 `did` / verification-method DID URL 以及受批准托管源、witness、离线 bundle 或已接受 binding 提供的 method evidence，并验证 `project(did) == matched trust_root`。调用点若只有 `did_core_id`、没有可验证的 `did` / key binding / method evidence，MUST fail closed，不得从 Core ID 反向拼造 DID。
+- 除非 policy 明确允许该 method 与 trust root，否则客户端 MUST NOT 通过公共网络解析内部主体。
+- 内部 DID Document 与 method 历史 MUST 从受批准的托管源、witness 或离线 bundle 获取。
+- 仅当 policy 允许且权限链已验证时，MAY 为外部联邦协作方接受允许信任域内的 `did:webvh`。
 - 涉及关联风险的外部协作 SHOULD 使用 pairwise DID。
 - 指向公共 Station sync surface / Directory 的 经 method 验证的 DID 服务入口 或 bootstrap hint 在未 allowlist 时 MUST 被忽略；DID Document service endpoint 也不得绕过该规则。
 

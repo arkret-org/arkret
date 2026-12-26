@@ -786,8 +786,6 @@ FIXTURE_BUILD = (
     ("regenerate_detached_object_signature_kat", ("resolution-commitment-fixture.json",), ("detached-object-signature-kat",)),
     ("generate_mimi_key_material_fixture",
      ("keypackage-lifecycle-fixture.json", "mls-keypackage-endpoint-kat-fixture.json"), ("mimi-key-material-claim",)),
-    ("generate_published_did_registration_fixture",
-     ("pcr-genesis-fixture.json", "content-bound-event-id-fixture.json"), ("published-did-registration",)),
     ("regenerate_mls_governance_binding_fixture", (), ("mls-governance-binding-closure",)),
     ("regenerate_agent_authority_evidence_fixture",
      ("tools/generators/lib/agent-station-history.json", "tools/generators/lib/agent-controller-history.json",

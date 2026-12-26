@@ -260,6 +260,34 @@ def main() -> None:
         )
     data["coverage_cases"] = coverage_cases(witness_keys)
     data["cryptographic_vectors"] = [build_vector(witness_keys)]
+    data["schema_validation_cases"] = [
+        {
+            "case_id": "witness_backed_webvh_log_evidence_receipt_is_valid",
+            "name": "witness_backed_webvh_log_evidence_receipt_is_valid",
+            "schema_ref": "schemas/did-binding-contracts.schema.json#/$defs/evidence_receipt",
+            "expect_valid": True,
+            "semantic_outcome": "accept",
+            "notes": "Retained did:webvh binding evidence receipt carrying sorted verified witness rows and the canonical witness_proofs_digest.",
+            "instance": {
+                "kind": "ak.did.binding_evidence.v1",
+                "method": "webvh",
+                "document_digest": "sha256:" + "11" * 32,
+                "method_proofs": [
+                    {
+                        "kind": "webvh_log",
+                        "history_head": data["cryptographic_vectors"][0]["expected"]["version_id"],
+                        "witnesses": [
+                            {
+                                "witness_did": f"did:key:{multikeys[0]}",
+                                "controlling_organization_did": "did:webvh:z6mkfixturestationa:station-a.example",
+                            }
+                        ],
+                        "witness_proofs_digest": "sha256:" + "22" * 32,
+                    }
+                ],
+            },
+        }
+    ]
     data["description"] = (
         "Conformance vectors for the did:webvh witness rail. cryptographic_vectors[] contains "
         "a deterministic, field-exact inception whose SCID, versionId, controller proof, witness "

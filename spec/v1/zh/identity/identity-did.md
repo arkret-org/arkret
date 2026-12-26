@@ -98,7 +98,7 @@ did ≅ did_core_id + method-specific resolution
 human DID MUST 使用满足 registry `role_requirements.human_principal_anchor` 的 active adapter；当前只有
 `did:webvh`。relocation、DID-root recovery 与 ongoing governance 分别由独立 role requirement 推导，不能
 反向成为 human 锚点准入条件。`did:key` 仅保留在设备密钥、Agent/service evidence 与显式 ephemeral
-pairwise actor 等各自封闭合同中，不创建 human Account/PCR。`did:web`、`did:key`、`did:pkh`、`did:plc` 与其它 method 不属于 v1 human principal 创建面，Realm / organization
+pairwise actor 等各自封闭合同中，不创建 human Account/PCR。`did:web`、`did:key` 与任何未登记为内置 active adapter 的 method 均不属于 v1 human principal 创建面，Realm / organization
 本地 policy 不得把它们加入该封闭 allowlist。（设备不在此列——设备不是独立 DID 主体，其密钥是所属
 principal `did` 下的 verification method，见 [`../crypto-media/device-lifecycle.md` §4](../crypto-media/device-lifecycle.md)。）
 
@@ -155,9 +155,8 @@ did:webvh:<scid>:<host-and-path>
 | 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。运行端签名方法仅以此 DID 为身份基址，片段和公钥按[运行端授权](./agent-key-lifecycle.md#11-agent-runtime-授权与-sessionnormative)核验，不属于出生锚自证方法。 |
 | 组织 DID | `did:webvh` | v1 core MUST-support；治理 / 合规部署强制可验证 history chain。 |
 | Station 服务 DID | 仅 `did:webvh:1.0` | `ak.profile.station.v1` 的注册、接纳及历史授权核验必须满足 `role_requirements.station`，禁止降级为无历史的 `did:web`。服务身份托管方与冻结证据保管方须在各自证据保留期内保存从创世到目标版本的连续 `did.jsonl` 与全部适用的 `did-witness.json`。轮钥后仍按原时点验证；仅有当前文档、历史链断裂或缺必要见证均不得认定历史授权。 |
-| 其他 Service DID（仅限角色合同允许的方法） | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险或外部互通服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
-| 钱包、AT Protocol 或其它 interop identity | interop extension 自有 method | 可以作为外部 claim/bridge identity，但不进入 v1 principal 创建 allowlist；需要 Arkret principal 时必须另建 `did:webvh` principal 并走显式业务绑定。 |
-| 高安全或隔离部署 | `did:webvh` | sovereign / enclave / 内网部署可以收紧 resolver trust roots 与 witness 集合，不得本地扩展长期 principal method allowlist。 |
+| 其他 Service DID（仅限角色合同允许的方法） | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险辅助服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
+| 高安全或隔离部署 | `did:webvh` | sovereign / enclave / 内网部署可以收紧 resolver trust roots 与 witness 集合，不得本地扩展长期 principal method allowlist，亦不接入外部第三方 DID 平台。 |
 
 ### 3.1.1 DID method 选择决策树
 
@@ -168,25 +167,21 @@ flowchart TB
     Q1{"DID 用途？"}
 
     Q1 -- "Station" --> STATION["仅 did:webvh:1.0"]
-    Q1 -- "非 Station service endpoint<br/>(Policy / Media)" --> SVC["did:webvh<br/>(v1 core 默认 service method)<br/>did:web 仅显式 no-history profile"]
+    Q1 -- "非 Station service endpoint<br/>(Policy / Media / Push / Directory)" --> SVC["did:webvh<br/>(v1 core 默认 service method)<br/>did:web 仅显式 no-history profile"]
 
     Q1 -- "human principal" --> PRINCIPAL["did:webvh 唯一 / default / MTI<br/>did:key、did:web 不可作 human anchor"]
 
-    Q1 -- "organization / Agent" --> GOVERNED["按 ongoing DID governance 角色合同"]
+    Q1 -- "organization" --> GOVERNED["did:webvh:1.0<br/>按 ongoing DID governance 角色合同"]
 
-    Q1 -- "设备 / Agent 密钥 / service evidence" --> KEY["did:key<br/>仅 deterministic local expansion<br/>无账号 / PCR / 设备目录"]
-
-    Q1 -- "钱包 / 链上账号绑定<br/>(interop extension)" --> PKH["did:pkh<br/>仅当钱包控制权就是业务身份根"]
-
-    Q1 -- "AT Protocol 互通<br/>(interop extension)" --> PLC["did:plc adapter<br/>独立 interop extension profile"]
+    Q1 -- "设备 / 自有 Agent 出生锚 / witness 公钥" --> KEY["did:key<br/>deterministic local expansion"]
 
 ```
 
 读图要点：
 
-- `did:key` 与 `did:web` 都不是 human anchor：human 注册命中任一 method 时 MUST 在 schema 与角色准入阶段以 `unsupported_did_method` fail closed；`did:web` 作为 service 使用时必须声明 no-history trust profile。
+- `did:key` 与 `did:web` 都不是 human anchor：human 注册命中任一 method 时 MUST 在 schema 与角色准入阶段以 `unsupported_did_method` fail closed；`did:web` 作为辅助 service 使用时必须声明 no-history trust profile。
 - `did:webvh` hosting 暂时不可达时 MAY 进入 cache-only degraded mode；该模式只消费此前已验证的本地 evidence，不得 live fallback 到 `did:web`。
-- `did:pkh` / `did:plc` 等是 interop extension identity，不属于 v1 principal 创建面。
+- v1 不支持外部身份提供方，也不接入第三方外部 DID 平台。
 
 ### 3.2 标识域名与服务域名的解耦
 
@@ -223,8 +218,7 @@ Arkret v1 core conformance 要求如下：
   - `did:key` MUST NOT 作为 human identity anchor，也没有 `registration_anchor_kind` 分支；human 注册与 PCR genesis 命中它时 MUST 以 `unsupported_did_method` fail closed。它继续用于已登记的 deterministic local expansion、设备/Agent 密钥与 service evidence，但这些角色合同不得升级为 human Account/PCR。
   - `did:web` MUST NOT 作为 human identity anchor。它没有 `registration_anchor_kind` 分支，human 注册与 PCR genesis 都不接受它；命中时 MUST 以 `unsupported_did_method` fail closed。它继续可用于已登记的 current / no-history service resolution 与外部互通，并且 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。
 - `did:webvh` 的 history/pre-rotation 只开启 relocation 与可选 DID-root recovery 能力；它们不是 human anchor 的统一准入门槛。organization、Agent 与 service 是否要求持续 DID governance 由各自角色合同决定。
-- AT Protocol interop（`did:plc`）、wallet binding（`did:pkh`）、KERI 等 method 可以由 extension 解析为外部 claim；要进入 human anchor 或其它角色集合，必须先在 adapter registry 登记对应能力与 bootstrap trust，而不能由 implementation-local policy 增加。
-- 实现 MUST NOT 将任何外部 DID Document 重写为 Arkret 私有 DID method。
+- v1 不支持外部身份提供方或接入第三方外部 DID 平台；要引入新的内置 DID 方法，必须先在 `did_method_adapter_registry` 登记对应客观属性、信任模型与 conformance vector，不得由实现本地策略自行扩充。
 
 ### 3.4 `did:webvh` 作为 v1 core 默认
 
@@ -391,28 +385,12 @@ authority 的调用**；device / capability / membership / recovery 等由 human
 - **freshness 以观测时刻计**：evidence age 从 witness proof 被**观测**的时刻起算，
   而不是从任何 Arkret 层记录被签发的时刻起算；重新签发一份旧观测不构成刷新。
 
-#### 3.4.3 Witness evidence 在 Arkret 层的承载（normative）
+#### 3.4.3 Witness evidence 的验证与摘要承载（normative）
 
-Arkret 层用 `identity-receipt.schema.json`
-承载 witness 观测结论，
-经 `ak.root.identity.receipt.read.list.v1` 以**闭合 discriminator 的 tagged union** 返回。
-
-该 receipt 与 `ak.schema.identity_receipt.v1` 是**两个不同的对象族**，不得合并：
-后者的 `witness_role ∈ {writer, witness, replica}` 描述的是 DID **registry consensus group** 中的复制角色，
-并绑定 `seq` + `accepted_entry_digest`；前者描述的是 **did:webvh method witness** 在某个 `versionId` 上的观测，
-绑定 `version_id` + witness `did:key` + controlling organization + `observed_at`。
-两者用同一个英文词表达不同含义，因此 discriminator 是必需的，verifier MUST 按 `schema` 常量分支，
-不得靠"哪些可选字段恰好出现"来猜测语义。
-
-见证回执请求使用必填 `did`，可按 `version_id` 只选择特定的 did:webvh 方法版本；共识组回执仍按其本身的序号及角色解释。服务接受 `cursor` 与 `limit` 查询参数；同一个不透明 Cursor 仅可在相同 DID 和版本过滤条件下续页。页结果含 `has_more`，后续页存在时给出 `next_cursor`。`threshold_met` 若存在，评估整个请求的冻结集合。
-
-
-receipt 是 Arkret 层的**可缓存、可审计**承载，**MUST NOT** 替代 method conformance：
-verifier 仍 MUST 直接验证标准 `did-witness.json` proof、entry hash chain 与 controller proof。
-`IdentityReceiptListResponseBody.threshold_met` 同理只是便利信号；其缺席 MUST NOT 被读作 `true`。
+verifier MUST 直接验证与 `did.jsonl` 分离发布的标准 `did-witness.json` proof、entry hash chain 与 controller proof，并在 [`did-binding-contracts.schema.json`](../../artifacts/schemas/did-binding-contracts.schema.json) 的 `evidence_receipt`（`webvh_log` 行）中以确定性排序记录末条实际批准者列表 `witnesses` 与匹配记录数组的 JCS SHA-256 `witness_proofs_digest`；v1 不另设独立的注册表共识组回执对象族或公开回执列表接口。
 
 §3.4.1–§3.4.3 的可执行证据是 `ak.vector.identity.did_webvh_witness_rail.v1`
-（见 [`../conformance/conformance-vectors.md` §22.6](../conformance/conformance-vectors.md)
+（见 [`../conformance/conformance-vectors.md`](../conformance/conformance-vectors.md)
 与 [`did-webvh-witness-fixture.json`](../../artifacts/fixtures/did-webvh-witness-fixture.json)），
 其负向用例逐条固定上述 fail-closed 矩阵，包括 alias 键、overlay 字段污染、
 threshold 不满足、同源 controlling organization 与 stale evidence。
@@ -454,15 +432,9 @@ verification 侧反向执行——「把 log entry 当作字符串，把从 DID 
 其正例覆盖 `state` 内含字面 `{SCID}` 时的整树替换结果，
 负例覆盖只替换顶层字段而在 `state` 中残留 `{SCID}` 的 entry。
 
-### 3.5 Interop Adapter Extension Profiles
+### 3.5 内置 DID 方法封闭边界（normative）
 
-下列 method 在 v1 core 中**不要求**实现，作为可选 interop extension profile 提供：
-
-- **`did:plc` adapter** — AT Protocol 互通；需要 PLC directory / mirror / audit source。
-- **`did:pkh`** — 钱包 / 链上账号绑定；需要 chain-specific verification。
-- **`did:keri` 与其他 KERI 系列** — KERI 部署的 raw evidence 保留与 normalized view 映射。
-
-声明这些 adapter 的部署 MUST 在 `service/describe.identity_methods` 中显式列出，并在 conformance profile 中说明 trust roots、outage 策略与 mirror 来源。
+v1 的 DID 方法集合封闭为 [`contract-registry.json#/did_method_adapter_registry`](../../artifacts/registry/contract-registry.json) 登记的三项内置 active adapter（`did:webvh:1.0`、`did:web:1`、`did:key:1`）。v1 不支持外部身份提供方，亦不提供面向第三方外部 DID 平台的互操作扩展适配器；遇到未登记的 DID method 时解析器与准入层 MUST 统一以 `unsupported_did_method` fail closed。
 
 ### 3.6 Trust Domain
 
@@ -483,69 +455,40 @@ verification 侧反向执行——「把 log entry 当作字符串，把从 DID 
 
 ### 3.7 服务身份自举（Service Identity Bootstrap）
 
-一个服务的 `service_id` 与其签名私钥是同一事实的两面：service DID 是该服务签发的一切凭据（`SessionGrant`、StreamCommit、claim attestation）、其派生子身份（如 `{service_id}:users:<id>`）以及 §3.6 `trust_domain` 的稳定根。因此 service identity MUST 在服务生命周期内稳定，MUST NOT 在每次启动时重新生成——重新生成会使此前签发的所有凭据与派生身份成为无根孤儿。
+一个服务的 `service_id` 与其签名私钥是同一事实的两面：service DID 是该服务签发的一切凭据（`SessionGrant`、StreamCommit、claim attestation）、其派生子身份以及 §3.6 `trust_domain` 的稳定根。因此 service identity MUST 在服务生命周期内稳定，MUST NOT 在每次启动时重新生成——重新生成会使此前签发的所有凭据与派生身份成为无根孤儿。
 
-本节规范服务如何获得并持有自身 service identity。目标是让部署**无需人工 mint DID 字符串即可启动**，同时以 fail-closed 纪律防止身份被代持或被静默替换。约束按重要性排列：
+v1 不支持外部服务身份提供方（External Service Identity Provider），也不定义跨服务的服务身份托管注册协议；每个持有 `did:webvh` 服务身份的服务部署（如 `coland`/`coauth`）均在自身部署边界内自持密钥并直接托管发布自身的 `did.jsonl`（与适用的 `did-witness.json`）。目标是让部署**无需人工 mint DID 字符串即可启动**，同时以 fail-closed 纪律防止身份被代持或被静默替换。约束按重要性排列：
 
-- **I-1 密钥自持**：每个服务 MUST 自行生成自身 service DID 的签名私钥，私钥 MUST NOT 离开该服务的信任边界。一个服务 MAY 作为另一主体 `did:webvh` 的 **hosting**（存放公开 `did.jsonl` 日志、代为发布 inception / rotation 条目），但 MUST NOT 生成或持有该主体的控制私钥；被托管方的 inception / rotation 条目 MUST 由被托管方用自己的密钥签名后提交。违反此约束会使 hosting 方能够伪造被托管方签发的凭据，等于消除签发方与验证方之间的信任边界。
+- **I-1 密钥自持与本地托管**：每个服务 MUST 自行生成自身 service DID 的签名与控制私钥，私钥 MUST NOT 离开该服务的信任边界。同一逻辑 Station 部署内 `coauth` 与 `coland` 若协同托管 `did:webvh` 发布路径，走部署内互信私有接口，不得由另一组件生成或代持控制私钥。
 
-- **I-2 持久身份与 Provider mapping 是真相源，config 不含 DID**：部署配置 MUST NOT 接受、复制或 pin 本服务的 `service_id`。运行时只从已验证的本地 `service_identity` 记录、外部 Service Identity Provider 的稳定 registration mapping，或可验证 identity bundle 恢复 DID。配置只声明网络 endpoint、Provider transport credential 和 key/bundle backend。所有 wire `service_id`、issuer 和 audience 均使用 SDK `DidCoreId` 强类型。
+- **I-2 持久身份与恢复包是真相源，config 不含 DID**：部署配置 MUST NOT 接受、复制或 pin 本服务的 `service_id`。运行时只从已验证的本地 `service_identity` 持久记录或可验证灾难恢复包（[`service-identity-bundle.schema.json`](../../artifacts/schemas/service-identity-bundle.schema.json)）恢复 DID。配置只声明网络 endpoint 与 key/bundle backend。所有 wire `service_id`、issuer 和 audience 均使用 SDK `DidCoreId` 强类型。
 
-- **I-3 显式 first-provisioning 门仅适用于 B 类**："持久层无 service identity" 对自身就是 Provider 的部署可能是真正首次部署，也可能是数据灾难；没有外部权威能区分两者。因此 B 类生产部署仅在显式一次性 `first-provisioning` 信号存在时 MAY 创建新 DID。开发模式 MAY 自动 provision。B 类有可验证 bundle 时 MUST 恢复原 DID；无 bundle、无记录、无信号时 MUST fail closed。A 类不使用该信号：它先按 `ServiceRegistrationResolveRequestBody {service_kind, public_base_url}` 查询外部 Provider，mapping 存在则校验本地 control/signing key binding 后回填原 DID，明确 not-found 才提交 client-signed inception，传输失败时进入 waiting 且绝不 mint。
+- **I-3 显式 first-provisioning 门**：持久层无 `service_identity` 记录可能是真正首次部署，也可能是数据库灾难；生产部署仅在显式一次性 `first-provisioning` 信号存在时 MAY 创建新 DID（开发模式 MAY 自动 provision）。存在可验证 identity bundle 时 MUST 恢复原 DID；无 bundle、无记录、无信号时 MUST fail closed。
 
-- **I-4 native-history service pre-rotation**：使用 `did:webvh` 的 service DID inception 与每次 rotation MUST 同时持有恰好一把 active update key 和一把本服务预生成的 next update key。`updateKeys` 与 `nextKeyHashes` 均恰含一项；`nextKeyHashes[0]` MUST 是 next update key Multikey 文本按 [`key-management.md` §5.0.1](./key-management.md) 相同的 sha2-256 multihash + Base58BTC 规则所得承诺。Provider / resolver 接受后继 entry 前 MUST 验证其 `updateKeys[0]` 命中前一 entry 的 `nextKeyHashes[0]`，并将被替换 key 标为 spent；缺少承诺、数量不为一或 commitment 不匹配 MUST fail closed 为 `service_registration_denied` / reason=`service_prerotation_invalid`。Provider 不得生成、接收或托管 next private key。显式 no-history `did:web` service 不携带这些 webvh-only 参数，必须以 current-document evidence 与 no-history trust profile 验证，不能伪造 pre-rotation 能力。
+- **I-4 native-history service pre-rotation**：使用 `did:webvh` 的 service DID inception 与每次 rotation MUST 同时持有恰好一把 active update key 和一把本服务预生成的 next update key。`updateKeys` 与 `nextKeyHashes` 均恰含一项；`nextKeyHashes[0]` MUST 是 next update key Multikey 文本按 [`key-management.md` §5.0.1](./key-management.md) 相同的 sha2-256 multihash + Base58BTC 规则所得承诺。接受后继 entry 前 MUST 验证其 `updateKeys[0]` 命中前一 entry 的 `nextKeyHashes[0]`，并将被替换 key 标为 spent；缺少承诺、数量不为一或 commitment 不匹配 MUST fail closed（`service_prerotation_invalid`）。显式 no-history `did:web` 辅助服务不携带这些 webvh-only 参数，必须以 current-document evidence 与 no-history trust profile 验证，不能伪造 pre-rotation 能力。
 
-Service Identity Provider 的标准操作是：
+同一个 `(service_kind, public_base_url)` 绑定在服务正常生命周期内映射到同一个稳定 DID；重启、数据库重连和 key rotation 都不得静默更换它。离线灾难恢复使用 [`service-identity-bundle.schema.json`](../../artifacts/schemas/service-identity-bundle.schema.json)：`identity.identity` 只保存服务标识、`service_kind`、`public_base_url`、密钥引用、版本与日志头摘要，禁止携带任何私钥字节。恢复方必须按时间正序逐条验证 `webvh_history_entries` 的原生日志链、控制证明与预轮换承诺，核对最终 DID 文档、`version_id` 与 `log_head_digest` 一致后方可恢复，任一不符即停止恢复。若部署要求数据库灾难后仍保持可轮换的同一 DID，其密钥后端与恢复包基础设施 MUST 同时保留当前与下一代 control key 引用。
 
-- `ak.root.identity.service_registration.command.ensure.v1` → `POST /_arkret/root/identity/service-registrations/ensure`；
-- `ak.root.identity.service_registration.read.resolve.v1` → `POST /_arkret/root/identity/service-registrations/resolve`。请求体使用 `ServiceRegistrationResolveRequestBody`，包含 `service_kind` 和 `public_base_url`，禁止使用查询参数。
-
-注册键由 registry 限定的 `service_kind` 与 canonical `public_base_url` 组成。同一个注册键 MUST 永远映射到同一个 DID；普通 ensure、重启、数据库重连和 key rotation 都不得改变它。Provider MUST 验证 client-signed `did:webvh` inception 内声明的 service type / endpoint 与注册键完全相等，MUST 以 `UNIQUE(service_kind, public_base_url)` 和单事务先查后建保证并发幂等，并且在 mapping 行缺失时扫描现存托管 DID Document：任何 document 已声明同一注册键都必须返回 `service_identity_conflict`，不得创建第二 DID。`client_audit_correlation` 只用于审计关联，不是并发正确性的来源。
-
-离线恢复使用 [service-identity-bundle.schema.json](../../artifacts/schemas/service-identity-bundle.schema.json)。
-`identity.identity` 只保存服务标识、注册信息、密钥引用与版本信息，禁止私钥。活动签名引用必须属于签名引用列表。
-可选的 `provider` 保存外部提供方名称 `name` 与规范化的 `public_base_url`，两者均不能替代回执签发方的身份验证。
-恢复方必须按时间正序逐条验证 did:webvh 原生日志和对应的注册回执，核对注册键、服务身份、
-版本与日志头。末条回执必须等于当前回执，最终文档必须与包内 DID 文档一致。任一不符即停止恢复。
-
-`ServiceRegistrationReceipt` 采用 Arkret 统一 Ed25519 裸签名，不引入 Data Integrity cryptosuite 例外。transcript 只能按下列步骤构造：
-
-1. 令 `receipt_claims` 为不含 `registration_receipt_id` 与 `proof` 的对象 `{registration_key, service_id, did, version_id, log_head_digest, control_key_digest, issued_at, provider_id}`；`registration_receipt_id = "ak:service_registration_receipt:" || hex(SHA-256(canonical_json(receipt_claims)))`。
-2. 令 `document` 为包含 `registration_receipt_id`、但删除整个 `proof` 后的完整 receipt；`payload_digest = "sha256:" || hex(SHA-256(canonical_json(document)))`。
-3. Ed25519 MUST 签 `UTF8(context + LF) || canonical_json({context:"ak.service_registration_receipt_proof.v1", payload_digest, provider_id, registration_receipt_id, verification_method, created_at, domain?, audience?})`。`created_at` MUST 等于 receipt `issued_at`；代码块 / 对象书写顺序不构成 byte order，key 顺序唯一由 [`encoding.md` §2](../conformance/encoding.md) 决定。
-4. `provider_id` MUST 是 Provider 的稳定 service `did_core_id`。消费者 MUST 取得 Provider 当前 `did`，用已登记 method adapter 验证其 method-native history 并要求 `project(did) == provider_id`；`verification_method` 的 bare controller DID MUST 等于该 `did`，且该 method 在 receipt 签发时属于对应 DID Document 的 `assertionMethod`。不得把 `provider_id` 当作可解析 DID，也不得把 VM controller DID 与它直接作字符串相等比较；transport bearer、mTLS、HTTPS 成功或 proof 结构校验均不得替代密码学验证。identity bundle 的离线恢复同样 MUST 完成上述验证。
-
-Provider 是 hosting 方而非控制者。transport bearer、mTLS 或内网凭据只认证部署通道；inception、rotation、endpoint update 与 registration-key migration 仍 MUST 由服务持有的 WebVH control/update key 签名。Provider 不得生成、接收或托管调用方私钥。服务自身必须持久化 active signing key ref、active control key ref、**next control key material**、version 与 receipt；B 类若要求数据库灾难后保持 DID，其可验证 identity bundle backend MUST 同时保存当前与下一代 control key material，否则不得声称可保持 DID。
-
-运行时状态至少区分 `Ready`、`DegradedStored`、`WaitingProvider`、`RegistrationKeyDrift`、`RotationMaterialLost` 与 `Faulted`。已有并验证过的本地记录在 Provider 短暂不可用时 MAY 以 `DegradedStored` 提供普通签发/验证流程，但 MUST 禁止身份变更；本地为空且 Provider 不可达时进入 `WaitingProvider`，readiness=false，Service Describe 返回 `503 service_identity_unavailable` 与 `Retry-After`，Provider 恢复后自动重试，无需重启。`public_base_url` 漂移进入 `RegistrationKeyDrift`，继续用原 DID 服务但不得静默 ensure；只有 control-key-signed `migrate-base` 可以原子重绑同一 DID。已验证当前 DID 但 next control key material 丢失时进入 `RotationMaterialLost`：普通签发 / 验证可继续且 readiness 保持，所有 rotation、endpoint update 与 registration-key migration MUST 禁止并持续告警，直到从可验证 bundle 恢复匹配承诺的 key；不得生成新 key 绕过既有承诺。
+运行时状态至少区分 `Ready`、`RegistrationKeyDrift`、`RotationMaterialLost` 与 `Faulted`。`public_base_url` 漂移进入 `RegistrationKeyDrift`，继续用原 DID 服务但不得静默重建新 DID；只有经当前预承诺 control key 签署的显式迁移操作可原子更新服务入口。已验证当前 DID 但 next control key material 丢失时进入 `RotationMaterialLost`：普通签发 / 验证可继续且 readiness 保持，所有 rotation 与 endpoint 变更 MUST 禁止并持续告警，直到恢复匹配承诺的密钥材料；不得生成新 key 绕过既有承诺。
 
 Profile 分层（承接 §3.4 的 witness 要求，不新增语义）：
 
 - `personal_node` / `small_team`：自举产出的 `did:webvh` 若仅由宿主自身见证（self-witness），属 §3.4.2 基线表的单 witness 降级——MUST 向用户暴露降级状态；MUST NOT 把 self-witness 宣称为具备外部见证的信任强度。
 - `organization` / `high_security_organization` / `sovereign_deployment`：自举产出的 service identity MUST 满足 §3.4.2 基线表对应 profile 的 ≥2 distinct-organization witness（及高保障 profile 的 log-backed witness）要求，MUST NOT 以宿主自见证作为高风险控制判断的唯一依据。
 
-> 错误是否进入 registry 取决于观察者。Provider/服务对调用方的 wire 响应使用 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中的 `temporarily_unavailable`、`service_identity_provider_unavailable`、`service_registration_denied`、`service_identity_conflict`。
->
-> 本机启动监督器的 `service_identity_provider_ambiguous`、`service_identity_provider_not_configured`、`service_identity_key_mismatch`、`service_registration_restore_failed`、`service_identity_first_provisioning_required`、`service_identity_registration_key_drift` 是 operator-facing diagnostic，不是 wire code；其中 drift 继续服务，不能笼统描述为“启动失败”。
+> 本机启动监督器的 `service_identity_key_mismatch`、`service_identity_first_provisioning_required`、`service_identity_registration_key_drift` 是 operator-facing diagnostic，不是 wire code；其中 drift 继续服务，不能笼统描述为“启动失败”。
 
 ## 4. Identity Resolution Infrastructure
 
-Arkret 把身份解析抽象为 `Identity Resolution Infrastructure`，而不是要求所有 DID method 都部署同一种 Identity Registry。不同 DID method 的解析状态来源不同：
+Arkret v1 的内置 DID 方法各自通过方法定义的标准载体直接解析，不依赖外部身份提供方或独立的公共可写 Identity Registry：
 
 | DID method | 是否需要公共 Identity Registry | 需要的解析 / 验证能力 |
 | --- | --- | --- |
-| `did:webvh` | 不需要公共 registry（high-trust profile 默认 method）。 | `did.jsonl` history、SCID、entry hash chain、controller proof、watcher / witness evidence、HTTPS / DNS 校验。 |
-| `did:web` | 不需要公共 registry。 | HTTPS / DNS / 域名治理、TLS / PKI、method-specific DID Document 获取与校验。无历史链——只能反映"当前 DID Document 状态"。 |
-| `did:key` | 不需要。 | 本地 method resolver 从 DID 字符串展开 DID Document；适合作为测试、一次性邀请、bootstrap 或设备公钥的自描述 key material。它不投影为任何 Realm actor principal。设备身份仍由 `device_id` + 长期 principal 下的 authorization 表达。 |
-| `did:pkh` | 不需要 Arkret registry。 | CAIP-10 / chain-specific account validation、wallet proof、chain namespace policy；通常不支持 DID document update / deactivation。 |
-| `did:plc` | 需要可接受的 PLC directory / mirror / audit source（AT Protocol interop adapter）。 | 验证 PLC operation chain、genesis / previous op hash、rotation keys、recovery state、DID Document、service bindings 和 directory transparency evidence。仅在声明 AT 互通 profile 的部署中需要。 |
-| 其他现有 DID method（KERI 等） | 取决于 method。 | extension MAY 保留 raw DID Document 与 method-specific proof 并映射为外部 claim view；不得据此创建 v1 principal。 |
+| `did:webvh` | 不需要（各站点自身部署实现并按标准 HTTPS 发布）。 | `did.jsonl` history、SCID、entry hash chain、controller proof、`did-witness.json` witness evidence、HTTPS / DNS 校验。 |
+| `did:web` | 不需要。 | HTTPS / DNS / 域名治理、TLS / PKI、method-specific DID Document 获取与校验。无历史链——只能反映“当前 DID Document 状态”，仅限显式 no-history 辅助服务角色。 |
+| `did:key` | 不需要。 | 本地 method resolver 从 DID 字符串确定性展开公钥材料；用于测试、bootstrap、设备公钥、自有 Agent 出生锚或 witness 公钥，不创建 human Account/PCR。 |
 
-使用 `did:key` 或 `did:pkh` 不表示“不需要身份解析”。它只表示通常不需要公共可写 registry。
-客户端、Auth Server、Station 和 Policy / Authz 仍然必须具备对应 DID method 的
-resolver / verifier，供 [`did-usage-and-verification.md` §4](./did-usage-and-verification.md)
-列出的权威验证触发场景确认 DID 控制状态、服务委托和 method 限制。普通对象读取、主体比较、
-授权 selector 匹配和命中既有 key binding 的 Event 验签不因此触发解析。
+使用 `did:key` 不表示“不需要身份校验”：客户端、Account Authority、Station 和 Policy / Authz 仍然必须具备对应内置 DID method adapter，供 [`did-usage-and-verification.md` §4](./did-usage-and-verification.md) 列出的权威验证触发场景确认 DID 控制状态、服务委托和 method 限制。普通对象读取、主体比较、授权 selector 匹配和命中既有 key binding 的 Event 验签不因此触发解析。
 
 ### 4.1 Resolver Policy
 
@@ -563,9 +506,8 @@ Resolver policy MUST 至少定义：
   一个 `long_lived_principal` 条件代替。`method_policy[*].role` MUST 逐字取
   `contract-registry.json#/did_method_adapter_registry` 的 `role_requirements` 键名，且 MUST 恰好等于该 method 的
   active adapter 属性所满足的那组角色——policy 不得声明 adapter 属性不支持的角色，也不得省略
-  adapter 属性已经满足的角色。没有 active adapter row 的 method（如 `did:plc`）`role` MUST 是空数组。
-  human anchor 当前只有 `did:webvh`，它同时是 default 与 MTI。deployment policy 只能收紧，不能增加任何角色的 method。
-- trust roots：webvh witness / watcher、DNS / HTTPS trust、PLC directory / mirror（仅 AT 互通）、KERI watcher、chain namespace allowlist 等。
+  adapter 属性已经满足的角色。human anchor 当前只有 `did:webvh`，它同时是 default 与 MTI。deployment policy 只能收紧，不能增加任何角色的 method。
+- trust roots：webvh witness、DNS / HTTPS trust 等。
 - method capability：该 method 是否支持 rotation、recovery、deactivation、service endpoint、historical resolution、witness evidence。
 - privacy handling：是否允许公开解析、是否需要 holder-approved proof、pairwise DID 是否禁止 directory 查询。
 - cache rules：缓存 MUST 绑定 DID、method、resolver trust domain、document hash / history head、evidence set 和 expiry。
@@ -619,28 +561,11 @@ Resolver policy MUST 至少定义：
 不得再用 `account_registration`、`principal_control_realm` 这类同义键各写一遍。
 角色缺席已由 `role` 数组表达，policy 不得另写 `did_root_recovery: "unsupported"` 之类的重复条目。
 
-声明 AT Protocol interop profile 的部署 MAY 在同一 policy 中加入 `did:plc` 适配器：
-
-```json fragment
-{
-  "did:plc": {
-    "role": [],
-    "directory": ["https://web.plc.directory"],
-    "operation_history_required": true,
-    "interop_claim_boundary": "atproto"
-  }
-}
-```
-`did:plc` 在 v1 没有 active adapter row，因此它的 `role` MUST 是空数组：该 DID 只在 AT 互通边界内
-被当作外部 claim，不承担任何 registered role，Arkret 自身的默认创建路径也不签发 `did:plc`。
-要让它进入任何角色集合，必须先按 §10 登记 adapter 与 bootstrap trust，而不是在 policy 里写一个
-`long_lived_principal` 之类的单一条件把 role 推导绕过去。
-
-> **关于 `did:webvh` outage policy 字段命名**：v1 resolver policy MUST NOT 接受 `fallback_to_did_web`。`did:web` human anchor 是独立注册选择，不是 webvh outage 时可切换的信任根。任何把已有 webvh principal 临时按 did:web 解析的配置都 MUST `schema_violation`。
+> **关于 `did:webvh` outage policy 字段命名**：v1 resolver policy MUST NOT 接受 `fallback_to_did_web`。`did:web` 不是 human anchor，也不是 webvh outage 时可切换的信任根。任何把已有 webvh principal 临时按 did:web 解析的配置都 MUST `schema_violation`。
 
 ### 4.2 Resolution 的 PCR 持久化与审计发布
 
-Human 首次账号初始化不要求 DID 同时首次发布。已有且已轮换的 `did:webvh` 依 `account-lifecycle.md` §2.1.2a 完成独立 current 验证、完整注册锚与本账号唯一 PCR／首设备／session；不能以 proof-only 绑定替代创世，不重新发布外部 DID。注册后的 immutable creation anchor 与日常设备权威规则相同。
+Human 首次账号初始化通过 `account-lifecycle.md` §2.1.2 的 `identity_creation` 一次性完成本部署托管的 `did:webvh:1.0` 发布、完整注册锚与本账号唯一 PCR／首设备／首次会话初始化。注册后的 immutable creation anchor 与日常设备权威规则贯穿账号生命周期。
 
 principal 创建时，注册方 MUST 接收 `did`，用 method adapter 验证其 inception/current control、method history 与本地 trust policy，并确认 `project(did)` 逐字等于待创建的 `did_core_id`。验证通过后，PCR genesis 的 `initial_resolution` MUST 同时承诺 `did`、`method_history_head` 与 `version_id`；服务端不得只把它留在临时注册会话或私有账号表。
 
@@ -736,51 +661,10 @@ Station MUST 通过 §4.2 的 immutable creation anchor 和完整 AccountId 选�
 
 该结果 MUST NOT 携带 method history、projection attestation、PCR genesis/current Event、StreamCommit 或其它 portable evidence。普通登录与 PCR 定位 MUST NOT 调用审计接口作为结果验证前置；审计与 peer/服务器外部验证角色的既有证据接口和密码学规则保持不变。本接口不提供 generation-0 governance Station、公钥或媒体服务路由授权；这两类自己 Station 已验证结果分别由 [server-trusted-results.md §5.8、§5.9](../sync/server-trusted-results.md) 的登记载体承担。
 
-### 4.3 Identity Receipt 签名 transcript
-
-`accepted_entry_digest` MUST 为 `SHA-256(RFC8785-JCS(exact_complete_accepted_method_entry))`，原像包含 method entry 的全部控制证明；不得使用 PCR Event digest、去 proof 投影或只对 DID Document 取 hash。收据 MUST 绑定精确的 `subject_did` 与 `seq`；同一位置的不同 digest 不得合并计入同一 byte-consensus quorum。
-
-`identity-receipt.schema.json` 的 `signature` 是非 Event detached proof。其
-`payload_digest = sha256(canonical_json(receipt_without_signature))`；Ed25519 的输入必须是 `UTF8(context + LF)` 与以下对象的 JCS 字节的拼接：
-
-```json fragment
-{
-  "context": "ak.identity_receipt_proof.v1",
-  "payload_digest": "sha256:<64-hex>",
-  "registry_id": "ak:did_core:webvh:<registry-core>",
-  "subject_did": "did:webvh:<subject>",
-  "verification_method": "did:webvh:<registry>#<key-id>",
-  "created_at": "<canonical RFC3339 timestamp>"
-}
-```
-该对象族的 `subject_did` 承载 method-native DID，不是稳定业务主键。签名 transcript MUST 使用 schema 与 registry 登记的 `subject_did`，不得改写为 `did`；稳定主体由 adapter 投影并与预期 principal 交叉核对。
-
-`domain` 与 `audience` 按该顺序在存在时追加。`context` 是 verifier 构造的固定对象族
-domain tag，不进入 receipt wire body。`signature.created_at` 必须与 receipt 顶层
-`created_at` 相等；`signature.verification_method` 的 DID URL base 必须经 registry service 当前
-`did` 的 adapter 解析并投影为 `registry_id`，且该 method 必须是当前有效的 assertion
-method；不得把 fragment 拼到 `registry_id`。顶层 `audience` 与 proof `audience` 必须同时缺失，或同时为相同的单个
-字符串；此对象族禁止 array audience。Verifier 必须先重算并常量时间比较
-`payload_digest`，再构造上述 binding object，按注册域前缀验证 Ed25519 签名。直接签 receipt body、遗漏
-`context`、复用 `ak.event_proof.v1` 或只签 proof 字段都必须拒绝。
-
-### 4.4 DID 日志的返回形态（normative）
+### 4.3 DID 日志的原生表示（normative）
 
 **Arkret 不为 DID 日志定义任何自有的 entry 信封、序号、哈希链或 proof transcript。**
-DID method 已经提供了这些：`did:webvh` 有 `versionId`、entryHash 链与 Data Integrity proof，
-按其 method specification 验证即可。
-
-`GET /_arkret/root/identity/logs`（[`../sync/service-surface.md` §3.1.3](../sync/service-surface.md)）
-MUST 逐字返回该 DID 的 **method-native** 日志条目：
-
-- `method` 字段声明该日志属于哪个 DID method，消费方据此分派解析与验证；
-- `entries[]` 是**原样**的 method-native 条目，Arkret MUST NOT 重新编号、重新链接、
-  重新签名或以任何方式重解释它们；
-- 验证完全按该 method 的规范进行；本规范不复述、不改写其前像。
-
-**没有原生历史的 method（`did:web`）MUST 如实报告**：`native_history_supported=false` 且 `entries` 为空。
-服务端 MUST NOT 合成该 method 并不具备的条目、序号或哈希链——那不会凭空产生它没有的安全性，
-只会把"此 method 无可验证历史"这一事实包装得看不出来。
+`did:webvh:1.0` 托管方通过标准 HTTPS 路径发布的 `did.jsonl` MUST 逐条保持 **method-native** 原始日志条目（`versionId`、entryHash 链与 Data Integrity proof），Arkret MUST NOT 重新编号、重新链接、重新签名或重解释它们；验证完全按 DIF `did:webvh:1.0` 方法规范执行。没有原生历史的方法（`did:web`）`native_history_supported=false`，服务端 MUST NOT 为其合成伪历史条目、序号或哈希链。
 
 ## 5. Resolver、Station Account Authority 与组织授权
 
@@ -794,7 +678,7 @@ DID 解析、登录认证和组织数据授权是三个不同职责：
 
 一个组织 MAY 在自建 Station 的认证 TCB 内部署独立认证组件；该组件对协议参与者透明，v1 principal 创建仍受封闭 method/profile 集约束。典型流程是：
 
-1. 用户提交 registry 唯一允许的长期 human principal `did:webvh`、handle、邀请链接或组织账号；Realm-local pairwise `did:key` profile 不创建 Account/PCR。interop method 只作为外部 claim。
+1. 用户通过本站点注册创建唯一允许的长期 human principal `did:webvh`、使用 handle、邀请链接或组织账号；Realm-local pairwise `did:key` profile 不创建 Account/PCR。
 2. Station Account Authority 对 human 注册固定使用 `did:webvh:1.0` adapter 并验证完整 history/witness；`did:web` 的 DNS/WebPKI current-document bootstrap 与 `did:key` deterministic local expansion 只用于各自已登记的非 human-registration 角色，不得扩大注册 method 集。
 3. Station Account Authority 解析 DID Document，校验 method history、witness / directory evidence、service delegation 和可接受的 trust domain；客户端核对已认证服务、账号及用户提交的密钥/操作绑定，消费服务器结果。
 4. 用户用 DID 控制密钥、设备密钥、passkey / OIDC 绑定证明或组织要求的 VC presentation 完成登录绑定。
@@ -880,48 +764,41 @@ Arkret MUST NOT：
 
 ## 7. Method-Specific Operations
 
-DID 更新 MUST 使用对应 DID method 的 operation 格式、授权规则和提交通道。Arkret 不定义通用的自有 DID operation patch 格式。
+DID 更新 MUST 使用对应 DID method 的原生 operation 格式与授权规则。Arkret 不定义通用的自有 DID operation patch 格式，也不在公开协议层暴露跨服务 Identity Registry 写入端点；同一逻辑 Station 部署内 `coauth` 与 `coland` 之间的 `did:webvh` 托管写入走部署内私有接口。控制权 proof 始终是 method-native log entry 的组成部分，resolver policy、trust roots 与 witness 要求来自验证方本地配置和已验证状态，不得由调用方自报。
 
-Identity Resolution Surface MAY 提供统一 API 来提交或查询 method-specific operation，但请求体 MUST 明确不含 `did:` 前缀的 `did_method` 与完整 raw operation。控制权 proof 是 raw operation 的 method-native 组成部分；统一 wrapper 不得再附加一套 method-neutral proof。resolver policy、trust roots 与 witness 要求来自接收方配置和已验证状态，不得由调用方自报。
-
-示例：
+示例（`did:webvh:1.0` 原生日志条目）：
 
 ```json fragment
 {
-  "did": "did:webvh:zQ3shExampleScid:alice.example",
-  "did_method": "webvh",
-  "sequence": 1,
-  "operation": {
-    "versionId": "1-<entry-hash>",
-    "versionTime": "2026-07-15T00:00:00Z",
-    "parameters": {
-      "scid": "zQ3shExampleScid",
-      "method": "did:webvh:1.0",
-      "updateKeys": ["z6Mk..."]
-    },
-    "state": {
-      "id": "did:webvh:zQ3shExampleScid:alice.example"
-    },
-    "proof": [{
-      "type": "DataIntegrityProof",
-      "cryptosuite": "eddsa-jcs-2022",
-      "verificationMethod": "did:key:z6Mk...#z6Mk...",
-      "proofPurpose": "assertionMethod",
-      "proofValue": "z..."
-    }]
-  }
+  "versionId": "1-<entry-hash>",
+  "versionTime": "2026-07-15T00:00:00Z",
+  "parameters": {
+    "scid": "zQ3shExampleScid",
+    "method": "did:webvh:1.0",
+    "updateKeys": ["z6Mk..."],
+    "nextKeyHashes": ["Qm..."]
+  },
+  "state": {
+    "id": "did:webvh:zQ3shExampleScid:alice.example"
+  },
+  "proof": [{
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "verificationMethod": "did:key:z6Mk...#z6Mk...",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z..."
+  }]
 }
 ```
-Resolver / registry / adapter MUST 拒绝：
+托管方、resolver 与 adapter MUST 拒绝：
 
 - 签名无效
-- `did_method` 与 DID 的 method component 不一致，或 registry 没有该 method 的显式 adapter
-- method-specific operation 不符合对应 DID method 规范
-- history head / previous operation 不匹配
-- operation 与本地 resolver policy、trust roots 或 allowed role 冲突
+- method-specific 条目不符合对应 DID method 规范（或缺失预轮换承诺、SCID 不符）
+- history head / previous entry 不匹配或出现同位置分叉
+- 条目与本地 resolver policy、trust roots 或 allowed role 冲突
 - method 不支持该操作却被当作支持处理
 
-相同 native operation 可以由冷端一次签名后提交给多个 registry / witness。接收方不得要求 Provider-specific challenge 才接受控制操作；重放与并发安全由 native operation identity、canonical bytes、previous head / sequence CAS、逐字节幂等和 sibling fork 检测共同保证。所有验证 MUST 在任何 DID Document、history、receipt 或 cache 写入之前完成。
+所有验证 MUST 在任何 DID Document、history 或 cache 写入之前完成。
 
 ## 8. Organization Principal Ownership
 
@@ -1096,137 +973,6 @@ bootstrap-only delegation 不授予 change；完整私有原件与审计仍须�
 2. 恢复事件必须绑定 incident id、旧 history head、新 key set、失效 key set、原因和生效延迟。
 3. 客户端在 cooldown 内 SHOULD 显示高风险状态；高风险 Realm MAY 冻结组织 admin 动作，直到 recovery witness / approval 完成。
 
-### 8.4 外部 Organization DID 的本地 registration（normative）
-
-一个已在别处发布、成熟的 Organization DID 要进入本部署的管理范围，唯一 canonical 路径是
-`ak.root.identity.organization_registration.*` family。该 family 有意与个人 account 注册和
-service identity registration 分开：三者的主体模型不同，混用会把互不相干的生命周期绑在一起。
-
-**先分清五件事。** 它们经常被混为一谈，规范逐一划界：
-
-| 概念 | 含义 | 不蕴含 |
-|---|---|---|
-| resolution | 解析 DID Document 与 method history | 不证明任何人控制它 |
-| control verification | 证明调用方在某个 pinned version 上持有控制权或治理 quorum | 不建立持久状态 |
-| local registration | 本部署保存可审计的 organization binding 与本地管理委派 | 不托管 method history，不使本部署成为 controller |
-| Realm relationship | 由 `ak.realm.organization` statement 表达 | 不因本地 registration 自动获得 |
-| service delegation | organization → service DID 的 purpose/scope/validity | 另行验证，registration 不代替 |
-
-`ak.self.realm_organization.read.list.v1` 只是既有 Realm relationship 的投影。
-**能解析或能引用，不产生本地管理权**——规范必须堵住"可见 ⇒ 可管理"的权限升级。
-
-**为什么不复用 service registration。** 结构先例可以借：root identity 下的 operation 位置、
-ensure 的幂等姿态与 resource.get 的只读分工、pinned `version_id + log_head_digest + control_key_digest`、
-闭合 receipt claims，以及 receipt id / payload digest / Ed25519 裸签名 / signing-time issuer authority 的
-transcript 构造方式。但主体不可借：`ServiceRegistrationResolveRequestBody {service_kind, public_base_url}`、
-service type/endpoint 校验、`service_id` 主体名、Provider 默认托管 service DID history 的含义，
-以及 `ak.service_registration_receipt_proof.v1` context 都不适用于组织。
-把 organization 冒充 service 会让"本部署托管它的历史"这一含义随命名一起被继承。
-
-**两阶段是裁决结果，不是可选项。** `prepare` 由 registry 签发并记住 single-use challenge，
-绑定 `purpose` / `audience` / `origin` / `trust_domain` / `nonce` / `organization_id: did_core_id` /
-`organization_did` / `requested_scopes` / `local_admin_subject_id` 与 ≤300 秒窗口；registry 在签发前 MUST 独立验证
-`organization_did` 并要求 `project(organization_did) == organization_id`，首次使用即消费；`ensure` 才提交 proof。
-若把 challenge 折叠进 ensure，challenge 就由调用方自报，接收方既无法确定 freshness
-也无法保证单次消费。`prepare` 刻意不幂等：每次调用铸新 nonce。
-
-消费与安全重试 MUST 同时成立：registry MUST 在消费 challenge 的同一事务内持久化
-`(challenge_id, canonical_request_digest, outcome)`。此后只有 canonical bytes 完全相同的
-`ensure` 重试可以返回该既有 outcome；同一 `challenge_id` 携带不同 digest、或已消费但找不到
-匹配成功 ledger 的请求 MUST `organization_registration_challenge_invalid`。因此“single-use”
-禁止第二个意图，**不**把网络超时后的 byte-identical 安全重试变成错误。
-
-**proof MUST 绑定受益管理员。** control proof 的签名 transcript 是
-`canonical_json({context:'ak.organization_registration_control_proof.v1', challenge_id,
-organization_id, organization_did, local_admin_subject_id, version_id, log_head_digest, verification_method, created_at})`。
-其中 `organization_id` 是稳定 `did_core_id`，`organization_did` 是当前 published Organization DID；`ensure.organization_did` MUST
-逐字等于 challenge 所载值，且 verifier MUST 独立要求 `project(organization_did) == organization_id`。
-`local_admin_subject_id` 必须同时出现在 challenge 与 proof 中，且 `ensure` MUST 拒绝与所引用 challenge
-不一致的值（`organization_registration_challenge_invalid`）。
-**只绑定 organization 与 version 的 proof 不说明谁受益**：任何拿到该 proof 的人都能提交 `ensure`
-把自己填进 `local_admin_subject_id`，从而取得该组织的管理 scope。这是必须在合同层堵死的转交攻击，
-不能留给实现自行加固。
-
-**registration generation 让终态与幂等共存。** `organization_id` 是稳定 key，
-但终态是**按 generation** 成立的：receipt 与 outcome 携带 `registration_generation`（从 1 起单调递增）。
-
-- 重放当前 generation 中已成功消费 challenge 的 byte-identical 同一请求 → 从 challenge
-  consumption ledger 返回既有 receipt，`created=false`；相同 challenge 的不同请求不是幂等重试；
-- `revoke` 结束第 N 代；此后的 `ensure` 开启第 N+1 代（`created=true`），既不复活 N，也不与 N 冲突；
-- 改变 `local_admin_subject_id` 或 scope 集合的 `ensure` 同样开启新 generation——所授予的委派已不是
-  前一份 receipt 所证明的那一个；
-- 任一 `ensure` 开启 N+1 时，registry MUST 在同一原子事务内先把仍为 current 的 N
-  终止为 `revoked`（reason `organization_registration_superseded`），再以单调 CAS 推进
-  current-generation pointer。不得存在 N 与 N+1 同时 active 的窗口。授权方 MUST 同时验证
-  receipt 的 generation 等于 registry 当前 generation 且当前状态为 `active`；旧 receipt 即使其
-  不可变签名载荷仍写着 `status=active`，在 current pointer 推进后也不再授予任何 scope；
-- `refresh` 永远不开新 generation，只在当前 generation 内换新的 `version_id`；
-  对 `revoked` generation 执行 refresh MUST 返回 `organization_registration_revoked`。
-
-没有 generation 时，"`revoked` 是终态"与"`ensure` 按 `organization_id` 幂等"互相矛盾，
-实现只能在"返回旧终态"、"报 duplicate conflict"、"非法复活终态"之间自行选择——三者会产生不同的 wire 行为。
-
-**receipt 构造唯一。** `OrganizationRegistrationReceipt` 沿用 Arkret Ed25519 裸签名，且两个摘要
-不得把自身包含进输入：
-
-1. `receipt_claims` 精确为不含 `registration_receipt_id` 与 `proof` 的对象
-   `{organization_id, organization_did, registration_generation, version_id, log_head_digest, control_proof_kind,
-   control_key_digest, local_admin_subject_id, delegated_scopes, status, issued_at, expires_at,
-   issuer_id}`；`registration_receipt_id = "ak:organization_registration_receipt:" ||
-   hex(SHA-256(canonical_json(receipt_claims)))`。
-2. `document` 是加入 `registration_receipt_id`、但删除整个 `proof` 后的完整 receipt；
-   `proof.payload_digest = "sha256:" || hex(SHA-256(canonical_json(document)))`。
-3. Ed25519 MUST 签
-   `UTF8(context + LF) || canonical_json({context:"ak.organization_registration_receipt_proof.v1", payload_digest,
-   issuer_id, registration_receipt_id, organization_id, organization_did, verification_method, created_at,
-   domain?, audience?})`；`created_at` MUST 等于 `issued_at`。任何实现把 receipt id 或 proof
-   递归放回各自摘要输入都会得到不可构造的自引用合同，MUST 拒绝。
-
-**proof discriminator 封闭。** `OrganizationControlProof.proof_kind` 只有
-`resolved_verification_method` 与 `governance_quorum`，二者都描述**已发布的成熟 DID**。
-新建 Organization DID 属独立的 organization inception / governance ceremony，
-在本 family 中没有成员——接收方不必猜测某个 proof 主张的是既有控制权还是新建。
-按 §8.1，witness 不是 quorum：witness 证明历史可见性，治理结果证明治理授权，
-`governance_quorum` 分支 MUST NOT 用 witness attestation 充数。
-
-**生命周期唯一。** receipt 的 `status` 是封闭三值：
-
-- `active`：控制证据现行有效；
-- `stale`：pinned version 因 controller rotation 不再反映当前控制权，或 receipt 已过 `expires_at`。
-  低风险只读可继续，**高风险路径 MUST fail closed**（`organization_registration_stale`）直到 refresh 成功。
-  选择"转 stale"而不是"自动失效"或"保持有效"，是因为前者会让攻击者靠触发一次轮换即强制解绑，
-  后者会让被窃取后完成轮换的组织继续保有绑定；
-- `revoked`：终态。本地撤销，或外部 DID 被 deactivated 时**强制**转入——已停用的 DID 无法再被控制，
-  refresh 永远不可能成功，因此不能停留在可刷新的 `stale`。重建关系只能走新的 `ensure`。
-
-`prepare`、`ensure` 与 `refresh` 请求都 MUST 携带 `organization_id: did_core_id` 和 current published
-`organization_did`，并在接受前满足 `project(organization_did) == organization_id`；outcome 与 receipt 同时记录两者。
-`refresh` 可在同一 core 下更新 `organization_did` / `version_id`，不创建新 organization identity。
-`revoke` 请求则是 core-only：只用 `organization_id` 定址且禁止调用方提交 `organization_did`；其 outcome / receipt
-回显既有 binding 记录的 `organization_did`。`revoke` 只撤销本地 binding，不修改、不停用、不批注外部 DID 的
-method history——本部署不控制它。
-
-**scope 闭合。** `delegated_scopes` 取自封闭集合
-`organization_profile_manage` / `organization_realm_endorse` / `organization_service_delegate`，
-且 `ensure` 携带的集合 MUST 与 challenge 所载逐项一致。开放的 scope 词表会让部署凭空铸出
-组织从未同意的管理权。持有 scope 是"日后可以做某事"的许可，不是动作本身：
-registration 本身不创建 Realm、成员、governance-Station authority、capability 或 service delegation。
-
-**不可枚举。** `resource.get` 对"无权管理"与"不存在"MUST 返回同一个 `did_not_found`，
-否则该查询会成为枚举本部署绑定了哪些组织的侧信道。
-
-**handle 只是附加证据。** organization handle / domain claim 可增强发现与展示，
-MUST NOT 替代 DID control 或 quorum proof——运营某个域名的人并不因此成为该组织 DID 的 controller。
-`handle_attestation` 绑定 `subject`（MUST 等于 `organization_id`）、`issuer`、`audience`、
-`status` 与有效期；其 `status` 是签发时自述，接收方仍 MUST 查询 issuer 当前撤销状态。
-
-witness evidence 的 method 形状、proof 位置与 Arkret freshness 由 §3.4.1–§3.4.3 唯一裁决，
-本节不另立 witness 字段。
-
-本节的可执行证据是 `ak.vector.identity.organization_registration.v1`
-（见 [`../conformance/conformance-vectors.md` §22.5](../conformance/conformance-vectors.md)
-与 [`organization-registration-fixture.json`](../../artifacts/fixtures/organization-registration-fixture.json)）。
-
 ## 9. 验证规则
 
 节点接受写入前始终校验 wire schema、actor `did_core_id` 语法、签名、事件所引用的 auth-state / key
@@ -1241,8 +987,7 @@ MUST 校验：
 5. service endpoint 或 service delegation 与当前 Realm policy、destination binding 和
    plaintext-visible service policy 一致。
 6. DID 未被 deactivated、quarantined 或本地 policy 禁止。
-7. `did:key`、`did:pkh` 等受限 method 未被用于 policy 禁止的长期 principal、组织或高风险
-   service 角色。
+7. `did:key`、`did:web` 等受限内置 method 未被用于角色合同或本地 policy 禁止的长期 human principal、组织或 Station 角色。
 8. Pairwise/private DID 不被强制公开 `alsoKnownAs`。
 
 命中已接受 binding 的普通 Event 不重复执行 1–8；它验证 Event proof 与 pinned key binding，
@@ -1259,9 +1004,9 @@ Arkret v1 对 DID 实现要求如下：
   DID method 是 `did:webvh`，显式 no-history service profile MAY 使用 registry-derived service
   allowlist 中的 `did:web`。deployment policy 只能收紧这些集合，不能增加任何角色的 method；
   `did:webvh` outage 只允许 cache-only degraded mode。
-- Method adapter conformance tests MUST 覆盖 `did:webvh`、`did:web`、`did:key`，并且 MUST 覆盖 `did:webvh` 的完整 human 注册锚正例以及 `did:key`、`did:web` human 注册的 `unsupported_did_method` 早拒绝；声明 AT Protocol interop profile 的实现 MUST 额外覆盖 `did:plc` adapter；声明 wallet interop profile 的实现 MUST 额外覆盖 `did:pkh`。
+- Method adapter conformance tests MUST 覆盖 `did:webvh`、`did:web`、`did:key`，并且 MUST 覆盖 `did:webvh` 的完整 human 注册锚正例以及 `did:key`、`did:web` human 注册的 `unsupported_did_method` 早拒绝。
 - `did_core_id` / `did` projection、resolution Event、Profile current projection 与选择性 StreamCommit/current state evidence MUST 有正负向 conformance coverage；身份等价只由相同 `did_core_id` 建立。
-- Normalized principal view MUST 保留 raw document hash、method-specific proof、current control keys、service bindings、arkret bindings 和 evidence；不得丢弃外部 DID 的原始语义。
+- Normalized principal view MUST 保留 raw document hash、method-specific proof、current control keys、service bindings、arkret bindings 和 evidence。
 - 无法验证 method history 的 adapter 只能声明 limited trust profile，并且 MUST NOT 被默认用于高风险组织、service delegation 或长期 principal 创建。
 
 ## Foreign Human signer metadata and NativeAudit (Normative)

@@ -407,7 +407,7 @@
       "crypto_verifiable": "Admitted by cryptographic verification of the payload against group/key state (MLS epoch and key material) and its policy preconditions. Reducer MUST verify the cryptographic binding; not a user capability. Fail-closed.",
       "delegated_pcr_genesis": "Admitted only for a PCR ak.realm.create carrying both executed_by and authorization_ref. A purpose=principal_control create carrying only one of the two matches no variant and is denied with zero writes. For purpose=agent_control the immutable accepted controller-authored ak.agent.provision is resolved by its whole-value claim of retype(this EventId, realm); the genesis MUST NOT carry a backward agent_provision ref, which would create an EventId cycle. The verifier cross-binds the complete actor/controller AccountIds, PCR delegation and provision payload before materializing Agent status. An explicitly organization-governed purpose=principal_control branch proves its separate accepted organization authority. A self-principal or generic realm.create capability substitution is rejected. This class never authorizes a following device-authorize slot by itself. Organization principal_control genesis has no Human founding_device_descriptor. Its existing EventAdmissionSubmission and approval_signatures carry finite root/governance approval for the exact executor Event, or the original DID authorization_ref resolves an explicit principal_control_realm_bootstrap delegation. The native one-create unit atomically binds the unique full Account/PCR, original source/current, verified organization and actual producer evidence, consumed approval nonce and first outcome; structure, SSO, a generic realm.create capability or Coauth-local row alone never proves that closure. See identity-did section 8. Organization Genesis additionally freezes the original organization_genesis_signer_fact as the unique deterministic public projection of that native source; its original Commit binds the existing producer_signer_fact_digest. Only that Genesis certificate is public; change approval/source remains under the original trusted-governor/private-handoff model.",
       "deny": "Explicit fail-closed admission branch. Selection always rejects the Event as failed_precondition/schema_violation and MUST NOT consult capabilities or alternate proof paths.",
-      "registration_anchor": "Admitted only for self-principal PCR genesis: a purpose=principal_control ak.realm.create carrying neither executed_by nor authorization_ref. The create carries no DID-inception Event reference, because DID inception is method-native material and not an Arkret Event. Registration-time DID control evidence is the frozen typed principal_registration_anchor carried by the genesis submission: the verifier rebuilds the registration-time DID, terminal version / history head, normalized DID Document and then-active update key from that one anchor, recomputes SHA-256 over its RFC 8785 JCS bytes and requires the result to equal the selected registration control proof registration_anchor_digest. It validates the branch-specific historical adapter/method evidence (accepted_at for identity_creation or validated_at for published_did) and project(did)=actor_id; current DID state after registration is irrelevant. The selector only routes to this verifier and proves no authorization: a create that reaches it without the complete ordered genesis unit, anchor and durable private genesis evidence and signed Station commits is still rejected with zero writes.",
+      "registration_anchor": "Admitted only for self-principal PCR genesis: a purpose=principal_control ak.realm.create carrying no authorization_ref and proven directly by the principal's registration-time did:webvh identity-creation anchor, together with the founding ak.device.authorize and initial ak.policy.set in the same atomic genesis unit.",
       "pcr_recovery": "Admitted only for ak.device.reanchor under the account-local lineage's accepted PCR recovery policy/session and monotonic generation CAS. did_root is merely one optional policy-enabled factor. A current DID proof without the matching account-local lineage and policy cannot enter this class.",
       "direct_conversation_agent_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_agent_provision pointing to an accepted ak.agent.provision Event. Used solely for the controller-to-own-Agent Direct Conversation branch, which has no Contact round. The verifier cross-binds participants to exactly that controller and Agent, requires the Direct Conversation profile rather than a PCR profile, checks the controller binding is current, and fixes founder = controller so the Agent runtime key never needs Direct Conversation founding scope. This role is structurally exclusive with direct_conversation_contact_round and with the Agent PCR agent_provision role.",
       "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle with the immutable initial round identity, original establishment and both authenticated directional currents. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 5 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
@@ -10437,10 +10437,6 @@
         }
       },
       {
-        "schema": "ak.schema.identity_receipt.v1",
-        "file": "schemas/identity-receipt.schema.json"
-      },
-      {
         "schema": "ak.schema.identity_resolution.v1",
         "file": "schemas/identity-resolution.schema.json",
         "status": "active",
@@ -11918,42 +11914,6 @@
         "description": "MLS-profile scoped reference such as KeyPackage IDs; validated by the E2EE profile, not by the generic typed-UUIDv7. payload_pattern is the core-registered outer value space the profile MUST stay inside; the profile MAY narrow it further but MUST NOT accept an octet outside it."
       },
       {
-        "kind": "organization_registration_challenge",
-        "wire_form": "ak:organization_registration_challenge:<43-char-base64url-no-pad>",
-        "payload_pattern": "[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]",
-        "status": "active",
-        "storage_recommendation": "Store the 32 raw challenge octets together with the challenge consumption ledger row; it is registry-local single-use state, never a federated object ID and never a native UUID column.",
-        "description": "Single-use Organization registration control challenge identifier issued by ak.root.identity.organization_registration.command.prepare.v1. It is registry-allocated, neither content-addressed nor Event-derived, and it never denotes a durable protocol object.",
-        "allocation": {
-          "method": "registry_csprng_random",
-          "entropy_bits": 256,
-          "payload_encoding": "32 random octets rendered as 43-character unpadded Base64URL with zero terminal pad bits",
-          "derivation_from_request_forbidden": true,
-          "uniqueness_scope": [
-            "issuing_registry_id"
-          ],
-          "uniqueness_rule": "The registry MUST atomically reserve the value before returning it and MUST reallocate on any collision with a live or consumed ledger row; a challenge value is never reissued.",
-          "single_use": true,
-          "consumption_rule": "The registry MUST consume the challenge inside the same transaction that persists (challenge_id, canonical_request_digest, outcome).",
-          "replay_key": [
-            "challenge_id",
-            "canonical_request_digest"
-          ],
-          "replay_rule": "Only a byte-identical retry may return the recorded outcome; the same challenge_id carrying any different canonical_request_digest, or a consumed challenge_id with no matching successful ledger row, MUST be rejected with organization_registration_challenge_invalid.",
-          "validity_window_ms_maximum": 300000,
-          "security_rationale": "A caller-chosen or request-derived challenge would let the caller pick freshness and defeat single-use consumption, so the registry mints the full 256-bit value itself and binds the outcome to the exact canonical request bytes."
-        }
-      },
-      {
-        "kind": "organization_registration_receipt",
-        "wire_form": "ak:organization_registration_receipt:<44-char-base64url-no-pad>",
-        "payload_pattern": "[A-Za-z0-9_-]{44}",
-        "status": "active",
-        "content_addressed": true,
-        "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
-        "description": "Content-addressed OrganizationRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt_claims)) as 44-character unpadded Base64URL, where receipt_claims omits registration_receipt_id and proof."
-      },
-      {
         "kind": "pseudonym",
         "wire_form": "ak:pseudonym:<scope_id>:<random>",
         "payload_pattern": "[a-z0-9_]+:[A-Za-z0-9_-]+",
@@ -11987,15 +11947,6 @@
         "content_addressed": true,
         "storage_recommendation": "Store the decoded 33-byte suite-tagged digest.",
         "description": "Content-addressed realm_snapshot canonical body identifier."
-      },
-      {
-        "kind": "service_registration_receipt",
-        "wire_form": "ak:service_registration_receipt:<44-char-base64url-no-pad>",
-        "payload_pattern": "[A-Za-z0-9_-]{44}",
-        "status": "active",
-        "content_addressed": true,
-        "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
-        "description": "Content-addressed ServiceRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt claims)) as 44-character unpadded Base64URL."
       },
       {
         "kind": "signer_evidence",
@@ -12817,18 +12768,6 @@
           "ak.peer.realm_join.read.bootstrap.v1",
           "ak.peer.realm_join.read.preview.v1",
           "ak.peer.signal.command.relay.v1",
-          "ak.root.identity.did_operation.command.submit.v1",
-          "ak.root.identity.document.read.resolve.v1",
-          "ak.root.identity.log.read.list.v1",
-          "ak.root.identity.organization_registration.command.ensure.v1",
-          "ak.root.identity.organization_registration.command.prepare.v1",
-          "ak.root.identity.organization_registration.command.revoke.v1",
-          "ak.root.identity.organization_registration.resource.get.v1",
-          "ak.root.identity.read.resolve.v1",
-          "ak.root.identity.receipt.read.list.v1",
-          "ak.root.identity.service_registration.command.ensure.v1",
-          "ak.root.identity.service_registration.read.resolve.v1",
-          "ak.self.agent.resource.get.v1",
           "ak.self.blob.resource.get.v1",
           "ak.self.blob.resource.head.v1",
           "ak.self.committed_event.resource.get.v1",
@@ -18440,24 +18379,6 @@
         "surface_class": "core"
       },
       {
-        "surface": "identity_registry",
-        "operations": [
-          "ak.root.identity.read.describe.v1",
-          "ak.root.identity.read.resolve.v1",
-          "ak.root.identity.document.read.resolve.v1",
-          "ak.root.identity.log.read.list.v1",
-          "ak.root.identity.receipt.read.list.v1",
-          "ak.root.identity.did_operation.command.submit.v1",
-          "ak.root.identity.service_registration.command.ensure.v1",
-          "ak.root.identity.service_registration.read.resolve.v1",
-          "ak.root.identity.organization_registration.command.prepare.v1",
-          "ak.root.identity.organization_registration.command.ensure.v1",
-          "ak.root.identity.organization_registration.resource.get.v1",
-          "ak.root.identity.organization_registration.command.revoke.v1"
-        ],
-        "surface_class": "core"
-      },
-      {
         "surface": "security_transactions",
         "operations": [
           "ak.self.security_transaction.command.create.v1",
@@ -19802,7 +19723,7 @@
         "operation": "ak.gate.account.identity_creation.command.abandon.v1",
         "http_only_variant": true,
         "http": "POST /_arkret/gate/account/identity-creations/abandon",
-        "notes": "Explicit one-step abandonment with a fresh holder-bound account handoff obtained for this confirmation. Validate exact request_id, principal_id, did_version_id, live lease/fence against the durable onboarding checkpoint and confirm PCR was never accepted. The client displays the fixed consequences before sending. Atomically record one orphan tombstone, suppress the checkpoint and release the lease; exact replay returns the same terminal outcome, while an accepted-PCR race returns identity_creation_already_accepted with zero writes. The frozen reservation binding_kind determines consequences: the new-DID branch retains the provisional orphan-anchor rule; published_did cancels only the local initialization attempt with no external DID write, global tombstone or loss of DID usability. Both require PCR-never-accepted and reconciliation of any uncertain dispatch before atomically tombstoning the attempt, suppressing its checkpoint and releasing the lease; exact replay returns the original branch-bound outcome.",
+        "notes": "Explicit one-step abandonment with a fresh holder-bound account handoff obtained for this confirmation. Validate exact request_id, principal_id, did_version_id, live lease/fence against the durable onboarding checkpoint and confirm PCR was never accepted. The client displays the fixed consequences before sending. Atomically record one provisional orphan-anchor tombstone, suppress the checkpoint and release the lease; exact replay returns the same terminal outcome, while an accepted-PCR race returns identity_creation_already_accepted with zero writes.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "request_id",
@@ -19827,7 +19748,7 @@
             "notes": "Authorization is `DPoP <account_handoff_grant>` and MUST match the DPoP header key. The presented handoff MUST be a fresh one from a successful re-authentication later than frozen reservation creation; the authentication strength behind it is deployment governance."
           },
           "summary": "Explicitly abandon a provisional identity whose PCR was never accepted.",
-          "description": "Directly performs explicit provisional-identity abandonment in one\ntransaction using a fresh holder-bound account handoff: verifies\nexact request_id, principal_id, did_version_id, live lease/fence and\nPCR-never-accepted, records the branch-appropriate tombstone,\nsuppresses the reserved_identity_creation checkpoint on every\nholder-readable surface, and releases the identity-creation lease.\nAny step failing means zero writes.\n\nIf the PCR was accepted before confirmation the request fails with\nidentity_creation_already_accepted and abandons nothing: an\nestablished identity is removed through account deletion, not\nthrough provisional-identity abandonment.\n\nReplaying the same request_id returns the recorded terminal outcome\nand never produces a second tombstone. For identity_creation the\nabandoned entry 0 remains a permanently unusable orphan anchor; for\npublished_did only the local initialization attempt is canceled.\n",
+          "description": "Directly performs explicit provisional-identity abandonment in one transaction using a fresh holder-bound account handoff: verifies exact request_id, principal_id, did_version_id, live lease/fence and PCR-never-accepted, records the provisional orphan-anchor tombstone, suppresses the reserved_identity_creation checkpoint on every holder-readable surface, and releases the identity-creation lease. Any step failing means zero writes.\n\nIf the PCR was accepted before confirmation the request fails with identity_creation_already_accepted and abandons nothing: an established identity is removed through account deletion, not through provisional-identity abandonment.\n\nReplaying the same request_id returns the recorded terminal outcome and never produces a second tombstone. The abandoned entry 0 remains a permanently unusable orphan anchor.\n",
           "responses": {
             "200": {
               "description": "Recorded terminal outcome of the explicit abandonment.",
@@ -20295,7 +20216,7 @@
       {
         "operation": "ak.gate.account.command.register.v1",
         "http": "POST /_arkret/gate/account/register",
-        "notes": "Complete Human account initialization. Exactly one closed request branch is identity_creation or proof together with published_identity; a proof alone never binds an account. Both require authenticated AccountHandoff plus matching DPoP, live account initialization lease/fence, a complete WebVH registration anchor, dedicated evidence draft, root-authorized ordered PCR genesis, founding device and initial Standard session intent. The new-DID branch preserves exact registry publication and its accepted_at; the published branch independently validates high-tier current control and external witness/freshness, never writes or replays a DID operation to a registry, and freezes validated_at instead. Its control proof signs the exact self-omitting canonical request digest under ak.account_registration_control_proof.v1. Method evidence owner, authenticated exact result transfer and Station admission responsibilities follow account-lifecycle sections 2.1.2 and 2.1.2a. Both paths enforce complete AccountId create-once, no partial genesis, no second PCR, durable exact recovery and a branch/lease/fence-bound receipt. Success requires both genesis commits and the first Standard grant; published_did receipt operation_status is accepted and exact retries return the original outcome. Existing accounts use accepted-device pairing or accepted-policy recovery, never genesis or current DID takeover. No private key material is accepted. Authorization uses account_handoff_grant. PCR id is derived only by retyping create event_id, and accepted initial_resolution retains the same verified DID/head/version.",
+        "notes": "Complete Human account initialization via station-hosted did:webvh identity_creation. Requires authenticated AccountHandoff plus matching DPoP, live identity_creation lease/fence, a complete WebVH registration anchor, dedicated evidence draft, root-authorized ordered PCR genesis, founding device and initial Standard session intent. Enforces complete AccountId create-once, no partial genesis, no second PCR, durable exact recovery and a lease/fence-bound receipt. Success requires genesis commits and the first Standard grant; exact retries return the original outcome. Existing accounts use accepted-device pairing or accepted-policy recovery, never genesis or current DID takeover. No private key material is accepted. Authorization uses account_handoff_grant. PCR id is derived only by retyping create event_id, and accepted initial_resolution retains the same verified DID/head/version.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "canonical_hash",
@@ -20337,7 +20258,7 @@
           "x-arkret-auth": {
             "public_metadata": false,
             "holder_bound_authorization": true,
-            "notes": "All branches require the appropriate AccountHandoff and matching DPoP in addition to the native body proofs."
+            "notes": "Requires AccountHandoff and matching DPoP in addition to the native identity_creation body proofs."
           },
           "summary": "Bind or create a deployment-local account record for a principal.",
           "description": "Auth Server lifecycle operation. The request uses principal_id rather\nthan did and never accepts a bare handle. display_name is only a\nbootstrap display field; if persisted it lands in Actor Profile\ndisplay_name via the canonical profile path.\n\nIn the account-first identity_creation branch, the client sends the\nexact reserved unpublished DID operation. The Account Authority verifies\nthe current holder/lease/fence and a fresh proof signed by the\ndid:webvh entry-0 parameters.updateKeys[0] root, then submits the DID\noperation internally and writes the service-account binding only after\naccepted or byte-identical duplicate resolution. Identity root material\nis never accepted. The operation is idempotent by account, principal_id,\nand canonical operation digest.\n\nRegister MAY return signed handle-claim evidence or digest/ref in the\nAccountRegisterResponseBody, but handle issuance, approval, assignment, re-signing,\nand revocation remain issuer/coauth/deployment-governance strands.\n",
@@ -23713,590 +23634,6 @@
         }
       },
       {
-        "operation": "ak.root.identity.did_operation.command.submit.v1",
-        "did_authority": {
-          "evidence_class": "method_successor",
-          "freshness_profile": "ak.did_freshness.method_successor.v1"
-        },
-        "http": "POST /_arkret/root/identity/did-operations",
-        "notes": "The wrapper carries one DID method-native operation. did_method is the bare method discriminator and MUST equal the DID method component. Controller/update/recovery authorization comes only from the native operation; transport authentication is admission-only. Unsupported methods, generic replace/patch/document fallbacks, stale heads, and sibling forks fail closed. Exact canonical-operation retries are duplicate-success without a second history append.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "protocol_sequence",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "DID operation accepted",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.document.read.resolve.v1",
-        "http": "GET /_arkret/root/identity/documents/resolve",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityDocumentView",
-        "notes": "",
-        "http_binding": {
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "did",
-              "in": "query",
-              "required": true,
-              "schema": {
-                "type": "string",
-                "pattern": "^did:[a-z0-9]+:[^\\s#?]+$"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "DID Document plus normalized view and method evidence",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.log.read.list.v1",
-        "http": "GET /_arkret/root/identity/logs",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityLogListResponseBody",
-        "notes": "",
-        "http_binding": {
-          "parameters": [
-            {
-              "name": "did",
-              "in": "query",
-              "required": true,
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did"
-              }
-            },
-            {
-              "name": "cursor",
-              "in": "query",
-              "required": false,
-              "description": "Opaque cursor from the previous page of the same query.",
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/cursor"
-              }
-            },
-            {
-              "name": "limit",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 200,
-                "default": 100
-              }
-            }
-          ],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "DID key log",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "collection_contract": {
-          "pagination_mode": "bounded_snapshot",
-          "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
-          "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
-          "ack_mechanism": "none_read_only_snapshot_cursor",
-          "failure_recovery_action": "discard_cursor_and_refetch_first_page"
-        }
-      },
-      {
-        "operation": "ak.root.identity.organization_registration.command.ensure.v1",
-        "did_authority": {
-          "evidence_class": "ongoing_governance",
-          "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-        },
-        "http": "POST /_arkret/root/identity/organization-registrations/ensure",
-        "notes": "Establish the local binding for an external, already-published Organization DID. The request MUST carry stable organization_id as did_core_id plus the current published did; the receiver independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The referenced challenge MUST bind both identifiers, local_admin_subject and the requested scope set, and the method-native control transcript MUST bind organization_id, did, the pinned version_id/log_head_digest and that challenge context. The outcome and signed receipt echo both identifiers; the receipt also binds version_id and control_key_digest so the accepted control state remains auditable. Creating a new Organization DID is a separate inception ceremony and has no member here. Idempotency is per generation: replaying the current generation's byte-identical request returns created=false, while a request after revoke, or one that changes local_admin_subject or the scope set, opens registration_generation+1 with created=true. This operation registers a reference and local administrative delegation only: it does not host the DID's method history, make this deployment the controller, or create Realm, membership, governance-Station authority, capability or service delegation. Re-prove on renewal against the locked current generation and latest verified DID head. Require the same local administrator and scope set. Reject a revoked binding or stale challenge. Replay of an already accepted intent cannot issue a second receipt or advance the generation.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Existing or newly established local organization binding",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "400": {
-              "description": "Challenge, control proof or governance quorum rejected",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            },
-            "409": {
-              "description": "Same idempotency identity submitted with different canonical content",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "422": {
-              "description": "Requested delegated scope is outside the closed scope set or unsupported here",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          },
-          "description": "Establish the local binding for an external, already-published Organization DID. The request MUST carry stable organization_id as did_core_id plus the current published did; the receiver independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The referenced challenge MUST bind both identifiers, local_admin_subject and the requested scope set, and the method-native control transcript MUST bind organization_id, did, the pinned version_id/log_head_digest and that challenge context. The outcome and signed receipt echo both identifiers; the receipt also binds version_id and control_key_digest so the accepted control state remains auditable. Creating a new Organization DID is a separate inception ceremony and has no member here. Idempotency is per generation: replaying the current generation's byte-identical request returns created=false, while a request after revoke, or one that changes local_admin_subject or the scope set, opens registration_generation+1 with created=true. This operation registers a reference and local administrative delegation only: it does not host the DID's method history, make this deployment the controller, or create Realm, membership, governance-Station authority, capability or service delegation. Re-prove on renewal against the locked current generation and latest verified DID head. Require the same local administrator and scope set. Reject a revoked binding or stale challenge. Replay of an already accepted intent cannot issue a second receipt or advance the generation."
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.organization_registration.command.prepare.v1",
-        "did_authority": {
-          "evidence_class": "ongoing_governance",
-          "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-        },
-        "http": "POST /_arkret/root/identity/organization-registrations/prepare",
-        "notes": "Issue a single-use control challenge for an external, already-published Organization DID. The request MUST carry stable organization_id as did_core_id and the current published did; before issuing the challenge the registry independently resolves and validates did with the registered method adapter and requires project(did)=organization_id. The response challenge echoes and binds both identifiers together with purpose, audience, origin, trust domain, nonce, requested scopes, beneficiary local_admin_subject and a window of at most 300 seconds. Two phases are mandatory: the registry remembers this challenge, then ensure supplies a method-native proof over the same control transcript. Folding the challenge into ensure would let the caller supply its own, defeating freshness and single use. The challenge MUST be consumed on first successful use. Deliberately not idempotent: every call mints a fresh nonce, and the caller MUST prove against the newest challenge.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "none",
-        "retry_safe": false,
-        "uncertain_outcome": {
-          "strategy": "reissue_material",
-          "operation": "ak.root.identity.organization_registration.command.prepare.v1",
-          "requires_fresh_request_identity": true
-        },
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallengeRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Single-use control challenge bound to purpose, audience, origin, trust domain and nonce",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            },
-            "422": {
-              "description": "Requested delegated scope is outside the closed scope set or unsupported here",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.organization_registration.command.revoke.v1",
-        "did_authority": {
-          "evidence_class": "ongoing_governance",
-          "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-        },
-        "http": "POST /_arkret/root/identity/organization-registrations/revoke",
-        "notes": "Withdraw the local binding by stable organization_id did_core_id only, returning the current binding outcome with a receipt whose status=revoked and created=false. No did is required because revoke addresses the already-bound local identity rather than resolving or proving fresh external control. This local act does not modify, deactivate or annotate the external DID's method history. revoked is terminal for the generation; re-establishing the relationship requires a fresh ensure with did, a new challenge and a new control proof.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Terminal revoked receipt for the local binding, with created=false",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.organization_registration.resource.get.v1",
-        "http": "GET /_arkret/root/identity/organization-registrations/{organization_id}",
-        "notes": "Read the local binding by stable organization_id did_core_id without creating or mutating state; returns created=false. The outcome includes the current published did and signed receipt, with project(did)=organization_id and receipt/control-state bindings defined by OrganizationRegistrationResponseBody and OrganizationRegistrationReceipt. Only bindings the caller is authorised to manage or see are returned. A caller with no such authorisation MUST receive the same not-found answer as for an organization that was never registered, so the query cannot enumerate which organizations a deployment has bound.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
-        "http_binding": {
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "organization_id",
-              "in": "path",
-              "required": true,
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Local organization binding the caller is authorised to see, with created=false",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.read.resolve.v1",
-        "did_authority": {
-          "evidence_class": "current_external_claim",
-          "freshness_profile": "ak.did_freshness.current_external_claim.v1"
-        },
-        "http": "POST /_arkret/root/identity/resolve",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityResolveRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityResolveResponseBody",
-        "notes": "The configured Account Station provides verified public identity resolution to its clients through this standard operation. Clients bind the exact DID/subject/purpose to their trusted Station context without fetching method history. A server or independent verifier admitting external resolver material validates the native method evidence and historical authority; remote self-assertions are not trusted. Registration before an Account session requires the expected authenticated registration service/issuer binding. Requested evidence must be derived from verified state or fail closed.",
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "SourceTrustDomain": [],
-              "DestinationTrustDomain": [],
-              "ContentDigest": []
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "DID resolution result",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.receipt.read.list.v1",
-        "http": "GET /_arkret/root/identity/receipts",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityReceiptListResponseBody",
-        "notes": "",
-        "http_binding": {
-          "parameters": [
-            {
-              "name": "did",
-              "in": "query",
-              "required": true,
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did"
-              }
-            },
-            {
-              "name": "version_id",
-              "in": "query",
-              "required": false,
-              "description": "Restrict method-native witness receipts to the exact did:webvh versionId.",
-              "schema": {
-                "openapi_reference": "../schemas/identity-resolution.schema.json#/$defs/resolution_commitment/properties/version_id"
-              }
-            },
-            {
-              "name": "cursor",
-              "in": "query",
-              "required": false,
-              "description": "Opaque cursor from the previous page of the same query.",
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/cursor"
-              }
-            },
-            {
-              "name": "limit",
-              "in": "query",
-              "required": false,
-              "schema": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 200,
-                "default": 100
-              }
-            }
-          ],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": []
-            }
-          ],
-          "responses": {
-            "200": {
-              "description": "Identity receipts",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "collection_contract": {
-          "pagination_mode": "bounded_snapshot",
-          "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
-          "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
-          "ack_mechanism": "none_read_only_snapshot_cursor",
-          "failure_recovery_action": "discard_cursor_and_refetch_first_page"
-        }
-      },
-      {
         "operation": "ak.self.recovery_policy.resource.get.v1",
         "http": "GET /_arkret/self/recovery-policy",
         "notes": "Read the currently accepted ak.schema.recovery_policy.v1 projection for the authenticated or explicitly selected principal. Returns active_policy=null when no accepted policy exists; does not publish, rotate, or revoke policy state.",
@@ -24479,161 +23816,6 @@
               }
             }
           }
-        }
-      },
-      {
-        "operation": "ak.root.identity.read.describe.v1",
-        "http": "GET /_arkret/root/identity/describe",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "service_describe",
-        "response_schema_ref": "schemas/service-describe.schema.json",
-        "notes": "",
-        "http_binding": {
-          "parameters": [],
-          "security": [],
-          "responses": {
-            "200": {
-              "description": "Identity registry metadata",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            }
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.service_registration.command.ensure.v1",
-        "did_authority": {
-          "evidence_class": "ongoing_governance",
-          "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-        },
-        "http": "POST /_arkret/root/identity/service-registrations/ensure",
-        "notes": "Idempotently return or create the service identity bound to the canonical (service_kind, public_base_url) registration key. The client supplies did plus the client-controlled signed did:webvh inception operation; the Provider verifies the proof, requires state.id=did, projects did to the returned service_id did_core_id, and never receives private key material. Provider persistence MUST enforce UNIQUE(service_kind, public_base_url) and MUST reject an existing hosted document that declares the same key even when the mapping row is absent.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "idempotency_mechanism": "object_id",
-        "retry_safe": true,
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
-        },
-        "http_binding": {
-          "parameters": [],
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "description": "Existing or newly created stable service registration",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "400": {
-              "description": "Signed inception or registration-key binding rejected",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "409": {
-              "description": "Registration key or hosted document conflicts with another service identity",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        }
-      },
-      {
-        "operation": "ak.root.identity.service_registration.read.resolve.v1",
-        "http": "POST /_arkret/root/identity/service-registrations/resolve",
-        "notes": "Read the service registration bound to the canonical (service_kind, public_base_url) key without creating or mutating identity state.",
-        "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody",
-        "http_binding": {
-          "security": [
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": [],
-              "ContentDigest": []
-            }
-          ],
-          "parameters": [],
-          "responses": {
-            "200": {
-              "description": "Stable service registration bound to the requested key",
-              "content": {
-                "application/json": {
-                  "operation_schema": "response"
-                }
-              }
-            },
-            "404": {
-              "openapi_reference": "#/components/responses/NotFound"
-            },
-            "503": {
-              "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            }
-          },
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/json": {
-                "operation_schema": "request"
-              }
-            }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
-          }
-        },
-        "request_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody",
-        "durable_effect": {
-          "kind": "none",
-          "rationale": "read_only_service_registration_resolution"
         }
       },
       {
@@ -25213,18 +24395,13 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_get_response_body",
-        "notes": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity.",
+        "notes": "Controller Human device and holder-bound Agent runtime receive distinct, closed projections selected by authenticated SessionGrant caller identity.",
         "http_binding": {
-          "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection. Only the owning Account Authority may supply authorization_event_id. Sign @query when present. Session selectors with this parameter return 400 param_invalid. Unrelated verified services and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
+          "description": "Controller Human device and holder-bound Agent runtime receive distinct, closed projections selected by authenticated SessionGrant caller identity. Runtime sessions always receive the exact runtime_self projection; owner devices receive key_state. Unrelated callers and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
           "security": [
             {
               "SessionGrantAuth": [],
               "DpopProof": []
-            },
-            {
-              "HttpMessageSignature": [],
-              "SourceServiceId": [],
-              "DestinationServiceId": []
             }
           ],
           "parameters": [
@@ -25234,15 +24411,6 @@
               "required": true,
               "schema": {
                 "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
-              }
-            },
-            {
-              "name": "authorization_event_id",
-              "in": "query",
-              "required": false,
-              "description": "Owning Account Authority only. Cover @query. Select one exact historical or current authorization.",
-              "schema": {
-                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/event_id"
               }
             }
           ],
@@ -25255,13 +24423,6 @@
                 }
               }
             }
-          }
-        },
-        "auth_requirements": {
-          "service_signature": {
-            "standard": "RFC 9421 HTTP Message Signature",
-            "bearer_only_allowed": false,
-            "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
           }
         }
       },
@@ -31040,131 +30201,6 @@
     },
     "coordination_relations": [
       {
-        "relation": "ak.coordination_relation.account_authority.did_inception_publish.v1",
-        "entry_service_kind": "station",
-        "target_service_kind": "identity_registry",
-        "entry_operation": "ak.gate.account.command.register.v1",
-        "sub_operations": [
-          "ak.root.identity.did_operation.command.submit.v1"
-        ],
-        "execution_coupling": "synchronous_inline",
-        "request_receipt_binding": "identity_creation.did_inception_operation canonical digest and root control signature under ak.account_registration_control_proof.v1 bind the exact published DID version_id and receipt into initial_resolution.",
-        "durable_owner": "Account Authority initialization lease ledger fences the account-to-principal reservation before DID log submission; Identity Registry owns the append-only DID log entry.",
-        "fence_transition": "lease_reserved -> did_inception_published -> pcr_genesis_pending",
-        "crash_recovery_owner": "Account Authority replays the frozen identical DID inception operation under canonical_hash full_body idempotency until receipt confirmation or deterministic terminal conflict.",
-        "terminal_success_boundary": "Identity Registry returns an accepted DID operation receipt matching the frozen initial_resolution version_id and subsequent PCR genesis admission plus initial Standard SessionGrant commit complete.",
-        "error_translations": [
-          {
-            "sub_operation": "ak.root.identity.did_operation.command.submit.v1",
-            "downstream_http_status": 409,
-            "downstream_error_code": "duplicate_conflict",
-            "entry_http_status": 409,
-            "entry_error_code": "duplicate_conflict",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.root.identity.did_operation.command.submit.v1",
-            "downstream_http_status": 503,
-            "downstream_error_code": "temporarily_unavailable",
-            "entry_http_status": 503,
-            "entry_error_code": "temporarily_unavailable",
-            "recovery_class": "retry_exact_backoff"
-          },
-          {
-            "sub_operation": "ak.root.identity.did_operation.command.submit.v1",
-            "downstream_http_status": 429,
-            "downstream_error_code": "rate_limited",
-            "entry_http_status": 429,
-            "entry_error_code": "rate_limited",
-            "recovery_class": "retry_exact_backoff"
-          }
-        ]
-      },
-      {
-        "relation": "ak.coordination_relation.account_authority.pcr_genesis_admission.v1",
-        "entry_service_kind": "station",
-        "target_service_kind": "station",
-        "entry_operation": "ak.gate.account.command.register.v1",
-        "sub_operations": [
-          "ak.peer.events.command.submit.v1",
-          "ak.peer.account_status.command.submit.v1"
-        ],
-        "execution_coupling": "synchronous_inline",
-        "request_receipt_binding": "Root-authorized ordered PCR genesis unit (ak.realm.create slot 0, ak.device.authorize slot 1) and signed initial AccountStatusRecord bind the exact AccountId, founding_device_descriptor, and verified DID resolution.",
-        "durable_owner": "Account Authority owns the immutable account-to-principal binding ledger and status_sequence; Account Station owns the Principal Control Realm authority stream and replica AccountStatusRecord head.",
-        "fence_transition": "did_anchor_verified -> pcr_genesis_committed -> account_binding_active",
-        "crash_recovery_owner": "Account Authority re-submits the frozen genesis unit and initial AccountStatusRecord from its durable registration journal before issuing or replaying the initial SessionGrant.",
-        "terminal_success_boundary": "Account Station returns both contiguous PCR genesis StreamCommits and acknowledges the initial active AccountStatusRecord, and Account Authority durably commits the AccountBindingReceipt and initial Standard SessionGrant.",
-        "error_translations": [
-          {
-            "sub_operation": "ak.peer.events.command.submit.v1",
-            "downstream_http_status": 409,
-            "downstream_error_code": "failed_precondition",
-            "entry_http_status": 409,
-            "entry_error_code": "failed_precondition",
-            "entry_reason_code": "pcr_genesis_conflict",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.peer.account_status.command.submit.v1",
-            "downstream_http_status": 409,
-            "downstream_error_code": "duplicate_conflict",
-            "entry_http_status": 409,
-            "entry_error_code": "duplicate_conflict",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.peer.events.command.submit.v1",
-            "downstream_http_status": 503,
-            "downstream_error_code": "temporarily_unavailable",
-            "entry_http_status": 503,
-            "entry_error_code": "temporarily_unavailable",
-            "recovery_class": "retry_exact_backoff"
-          }
-        ]
-      },
-      {
-        "relation": "ak.coordination_relation.account_authority.device_pairing_admission.v1",
-        "entry_service_kind": "station",
-        "target_service_kind": "station",
-        "entry_operation": "ak.gate.account.device_pairing.command.approve.v1",
-        "sub_operations": [
-          "ak.peer.events.command.submit.v1"
-        ],
-        "execution_coupling": "synchronous_inline",
-        "request_receipt_binding": "Caller-signed ak.device.authorize Event bytes, device_pairing_request_id, and approving device authority cut bind the exact StreamCommit returned by the Account Station.",
-        "durable_owner": "Account Authority owns the single-consumption pairing request ledger; Account Station owns the PCR authority stream and device authorization current state.",
-        "fence_transition": "pairing_claim_matched -> pcr_authorize_fenced -> pairing_approved_committed",
-        "crash_recovery_owner": "Account Authority replays the frozen ak.device.authorize submission against Account Station using canonical_hash full_body idempotency until the unique StreamCommit is recorded.",
-        "terminal_success_boundary": "Account Station returns the covering PCR StreamCommit for authorize_event and Account Authority persists the terminal pairing approval outcome for exact replay.",
-        "error_translations": [
-          {
-            "sub_operation": "ak.peer.events.command.submit.v1",
-            "downstream_http_status": 409,
-            "downstream_error_code": "failed_precondition",
-            "entry_http_status": 409,
-            "entry_error_code": "failed_precondition",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.peer.events.command.submit.v1",
-            "downstream_http_status": 409,
-            "downstream_error_code": "duplicate_conflict",
-            "entry_http_status": 409,
-            "entry_error_code": "duplicate_conflict",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.peer.events.command.submit.v1",
-            "downstream_http_status": 503,
-            "downstream_error_code": "temporarily_unavailable",
-            "entry_http_status": 503,
-            "entry_error_code": "temporarily_unavailable",
-            "recovery_class": "retry_exact_backoff"
-          }
-        ]
-      },
-      {
         "relation": "ak.coordination_relation.account_authority.status_erasure_propagation.v1",
         "entry_service_kind": "station",
         "target_service_kind": "station",
@@ -31811,90 +30847,6 @@
             "recovery_class": "retry_exact_backoff"
           }
         ]
-      },
-      {
-        "relation": "ak.coordination_relation.account_authority.agent_session_issue_projection.v1",
-        "entry_service_kind": "station",
-        "target_service_kind": "station",
-        "entry_operation": "ak.gate.account.session_grant.command.issue.v1",
-        "sub_operations": [
-          "ak.self.agent.resource.get.v1"
-        ],
-        "execution_coupling": "synchronous_inline",
-        "request_receipt_binding": "Bind the signed target, full Agent and controller Accounts, owning authority, exact authorization Event and proof method to one authenticated home Station control cut.",
-        "durable_owner": "Home Station owns PCR history and verified birth. Account Authority owns the grant, proof and replay ledger.",
-        "fence_transition": "Verify holder, lifecycle and exact current authorization before any replay, credential issue or rotation.",
-        "crash_recovery_owner": "Account Authority repeats the signed read with a fresh transport proof before resolving the frozen operation. No grant mutation on unavailable evidence.",
-        "terminal_success_boundary": "Commit only a holder-bound grant capped by the independently verified effective authorization expiry.",
-        "error_translations": [
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 404,
-            "downstream_error_code": "not_found",
-            "entry_http_status": 401,
-            "entry_error_code": "signature_invalid",
-            "entry_reason_code": "proof_invalid",
-            "recovery_class": "fail_terminal_no_retry"
-          },
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 503,
-            "downstream_error_code": "temporarily_unavailable",
-            "entry_http_status": 503,
-            "entry_error_code": "temporarily_unavailable",
-            "recovery_class": "retry_exact_backoff"
-          },
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 429,
-            "downstream_error_code": "rate_limited",
-            "entry_http_status": 429,
-            "entry_error_code": "rate_limited",
-            "recovery_class": "retry_exact_backoff"
-          }
-        ]
-      },
-      {
-        "relation": "ak.coordination_relation.account_authority.agent_session_refresh_projection.v1",
-        "entry_service_kind": "station",
-        "target_service_kind": "station",
-        "entry_operation": "ak.gate.account.session_grant.command.refresh.v1",
-        "sub_operations": [
-          "ak.self.agent.resource.get.v1"
-        ],
-        "execution_coupling": "synchronous_inline",
-        "request_receipt_binding": "Bind the signed target, full Agent and controller Accounts, owning authority, exact authorization Event and proof method to one authenticated home Station control cut.",
-        "durable_owner": "Home Station owns PCR history and verified birth. Account Authority owns the grant, proof and replay ledger.",
-        "fence_transition": "Verify holder, lifecycle and exact current authorization before any replay, credential issue or rotation.",
-        "crash_recovery_owner": "Account Authority repeats the signed read with a fresh transport proof before resolving the frozen operation. No grant mutation on unavailable evidence.",
-        "terminal_success_boundary": "Commit only a holder-bound grant capped by the independently verified effective authorization expiry.",
-        "error_translations": [
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 404,
-            "downstream_error_code": "not_found",
-            "entry_http_status": 403,
-            "entry_error_code": "endpoint_revoked_or_fenced",
-            "entry_reason_code": "device_unauthorized",
-            "recovery_class": "reauthenticate_or_recover"
-          },
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 503,
-            "downstream_error_code": "temporarily_unavailable",
-            "entry_http_status": 503,
-            "entry_error_code": "temporarily_unavailable",
-            "recovery_class": "retry_exact_backoff"
-          },
-          {
-            "sub_operation": "ak.self.agent.resource.get.v1",
-            "downstream_http_status": 429,
-            "downstream_error_code": "rate_limited",
-            "entry_http_status": 429,
-            "entry_error_code": "rate_limited",
-            "recovery_class": "retry_exact_backoff"
-          }
-        ]
       }
     ],
     "success_shape_kind_definitions": {
@@ -31930,13 +30882,6 @@
         "service_kind": "directory_service",
         "evidence_kind": "reference_implementation",
         "evidence_ref": "flagon:crates/server/src/query/describe.rs#SUPPORTED_OPERATION_BUNDLES",
-        "independent_gates": []
-      },
-      {
-        "prototype_id": "ak.deployment_prototype.coland_identity_registry.v1",
-        "service_kind": "identity_registry",
-        "evidence_kind": "reference_implementation",
-        "evidence_ref": "coland:crates/http/src/routing/identity/mod.rs#protocol_router",
         "independent_gates": []
       },
       {
@@ -32045,18 +30990,6 @@
           {
             "operation": "ak.gate.account.session_grant.command.refresh.v1",
             "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.document.read.resolve.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.read.describe.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.read.resolve.v1",
-            "binding_kind": "http_json"
           }
         ]
       },
@@ -32077,63 +31010,6 @@
           },
           {
             "operation": "ak.find.directory.realm.read.search.v1",
-            "binding_kind": "http_json"
-          }
-        ]
-      },
-      {
-        "operation_bundle_id": "ak.operation_bundle.identity_registry.http_core.v1",
-        "service_kind": "identity_registry",
-        "deployment_evidence": [
-          "ak.deployment_prototype.coland_identity_registry.v1"
-        ],
-        "members": [
-          {
-            "operation": "ak.root.identity.did_operation.command.submit.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.document.read.resolve.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.log.read.list.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.organization_registration.command.ensure.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.organization_registration.command.prepare.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.organization_registration.command.revoke.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.organization_registration.resource.get.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.read.describe.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.read.resolve.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.receipt.read.list.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.service_registration.command.ensure.v1",
-            "binding_kind": "http_json"
-          },
-          {
-            "operation": "ak.root.identity.service_registration.read.resolve.v1",
             "binding_kind": "http_json"
           }
         ]
@@ -33404,7 +32280,7 @@
         "required_extension_members": [
           "service_kind"
         ],
-        "service_kind_source": "registry/service-kind-registry.json valid_in=service_registration_key",
+        "service_kind_source": "registry/service-kind-registry.json valid_in=service_did_endpoint",
         "reverse_binding": true,
         "owner": "schemas/service-operation-dtos.schema.json#/$defs/ServiceDidEndpoint"
       },
@@ -36184,12 +35060,6 @@
           "DevicePairingStatusResponseBody": {
             "openapi_reference": "../schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body"
           },
-          "DidOperationSubmitRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody"
-          },
-          "DidOperationSubmitResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/DidOperationSubmitResponseBody"
-          },
           "DirectConversationResolveRequestBody": {
             "openapi_reference": "../schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_request_body"
           },
@@ -36238,18 +35108,6 @@
           },
           "IdentityAbandonmentResponseBody": {
             "openapi_reference": "../schemas/account-operations.schema.json#/$defs/identity_abandonment_response_body"
-          },
-          "IdentityDocumentView": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/IdentityDocumentView"
-          },
-          "IdentityLogListResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/IdentityLogListResponseBody"
-          },
-          "IdentityReceiptListResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/IdentityReceiptListResponseBody"
-          },
-          "IdentityResolveResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/IdentityResolveResponseBody"
           },
           "InviteDeliveryRequestBody": {
             "openapi_reference": "../schemas/invite-delivery-request.schema.json"
@@ -36422,21 +35280,6 @@
           "MlsSelfRosterAuthorityReadResponseBody": {
             "openapi_reference": "../schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body"
           },
-          "OrganizationRegistrationChallenge": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge"
-          },
-          "OrganizationRegistrationChallengeRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallengeRequestBody"
-          },
-          "OrganizationRegistrationEnsureRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody"
-          },
-          "OrganizationRegistrationResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody"
-          },
-          "OrganizationRegistrationRevokeRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRevokeRequestBody"
-          },
           "PeerKeyPackagesClaimCommandResponseBody": {
             "openapi_reference": "../schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_command_response_body"
           },
@@ -36562,15 +35405,6 @@
           },
           "ServiceDescribe": {
             "openapi_reference": "../schemas/service-describe.schema.json"
-          },
-          "ServiceRegistrationEnsureRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody"
-          },
-          "ServiceRegistrationResolveRequestBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody"
-          },
-          "ServiceRegistrationResponseBody": {
-            "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationResponseBody"
           },
           "SessionGrantRefreshRequestBody": {
             "openapi_reference": "../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody"

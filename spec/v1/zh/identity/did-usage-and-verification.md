@@ -42,7 +42,7 @@ method successor、显式启用的 DID-root recovery。历史验证不得查询�
 controller 替代旧 key；current controller 也不得仅凭 `did_core_id` 相同取得既有 PCR、membership、grant、
 contact、session 或 account lifecycle authority。
 
-本文件的 DID authority verifier、方法历史与 accepted binding store 义务适用于接纳外部材料的 Station、registry、联邦服务及独立审计者。普通客户端通过自己的已认证 Station 消费结果，核对完整账号、subject、purpose 与 freshness，不实现这些历史 verifier 或持久证据闭包；详见 [服务器信任与结果消费](../sync/server-trusted-results.md)。普通客户端自己 Station 的首次接入与重连同样不承担方法历史 verifier，按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 核对显式信任起点与持久认证绑定。客户端本地签署及端到端密钥/消息认证继续执行。
+本文件的 DID authority verifier、方法历史与 accepted binding store 义务适用于接纳外部材料的 Station、联邦服务及独立审计者。普通客户端通过自己的已认证 Station 消费结果，核对完整账号、subject、purpose 与 freshness，不实现这些历史 verifier 或持久证据闭包；详见 [服务器信任与结果消费](../sync/server-trusted-results.md)。普通客户端自己 Station 的首次接入与重连同样不承担方法历史 verifier，按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 核对显式信任起点与持久认证绑定。客户端本地签署及端到端密钥/消息认证继续执行。
 
 MLS roster 的冻结 attestor closure 也遵循上述角色合同：own Account Station 验证完整方法历史并
 给普通客户端返回绑定 exact 页／原签名用途的公钥；客户端独立验 manifest、逐条收件站 claim 证明签名和 RFC leaf，
@@ -139,13 +139,13 @@ DID freshness 是正交维度；高风险只要求其**实际授权根**新鲜�
 
 | 证据类别 | 封闭触发场景 | 必须验证的内容 | freshness |
 | --- | --- | --- | --- |
-| `registration_control` | human principal 注册、把已发布 DID 首次绑定到新建 PCR | 注册时 current `did` control proof、adapter 投影、bootstrap trust、method head/version、control-key digest、PCR genesis receipt | 注册 challenge 窗口内同步验证；accepted 后冻结为历史证据。 |
+| `registration_control` | human principal 注册与新建 PCR 创世 | 注册时 current `did` control proof、adapter 投影、bootstrap trust、method head/version、control-key digest、PCR genesis receipt | 注册租约窗口内同步验证；accepted 后冻结为历史证据。 |
 | `accepted_at_history` | 首次重放 PCR genesis、历史 device/Agent/service authorization 或历史 receipt，且本地没有其 pinned evidence | 证据所钉 accepted-at position 的 DID/core 投影、key、method evidence 与 receipt/StreamCommit lineage | 以被钉时点为准；不得要求 current head 或 current controller。 |
 | `pcr_authority` | 已登记 carrier 直接验证 PCR accepted authority，而不读取 current DID | PCR genesis / StreamCommit / accepted authorization lineage 与其 pinned signer evidence | 以 carrier 固定的 exact StreamCommit basis 为准；不创建 current-DID refresh。 |
 | `current_external_claim` | 当前外部身份 badge/claim、当前 DID delegation/controller 声明 | 最新 method state、current controller/delegation、deactivation 与调用点 policy | 调用点登记的 current profile。失败只使该 claim stale/unavailable。 |
 | `method_successor` | `ak.identity.resolution.update`、webvh relocation、DID rotation/deactivation publication | 从 PCR accepted resolution head 到候选 head 的 method-native successor、same-core projection、current PCR author 与 CAS | 同步刷新或 fail closed；PCR author 与 method successor 缺一不可。 |
 | `optional_did_root_recovery` | 账号的 accepted recovery policy 明确启用了 DID-root factor，且该 factor 正在被使用 | policy opt-in、current DID root/history、pre-rotation、recovery session、PCR generation CAS | 同步刷新或 fail closed；未启用时 current root proof 必须拒绝。 |
-| `ongoing_governance` | 仅限已登记的 `organization` 与 `service` 操作，其角色合同明确把 DID controller/delegation/key state 定为持续 authority（当前封闭为四项组织注册操作与一项服务注册操作） | 角色、purpose、current delegation/key、history、policy 与 audience | 按已登记具体 operation 核验，禁止按主体角色自动开启刷新；人类与自有 Agent 的 PCR 操作均不得要求持续 DID 委托（Realm Bot 保持独立受管 Realm 主体路径，不并入 Agent）。 |
+| `ongoing_governance` | 仅限显式登记的 `organization` 与 `service` 持续 DID 控制操作，其角色合同明确把 DID controller/delegation/key state 定为持续 authority（当前公开操作登记集为空集） | 角色、purpose、current delegation/key、history、policy 与 audience | 按已登记具体 operation 核验，禁止按主体角色自动开启刷新；人类与自有 Agent 的 PCR 操作均不得要求持续 DID 委托（Realm Bot 保持独立受管 Realm 主体路径，不并入 Agent）。 |
 
 下列操作对 human principal 与用户管理（自有）Agent **均不创建 `ongoing_governance` 或未登记的 DID authority call**：普通或高风险 Event 写入、device 或 Agent 运行钥 authorize/revoke、PCR-policy recovery、capability grant/revoke、MLS commit、membership/join/invite、session 签发或恢复、账号暂停/恢复/停用/擦除、Contact 与既有 AccountId / ActorId 使用。自有 Agent 保留不可变 `did:key` 出生证明、原主人 PCR `ak.agent.provision`、同站 Agent PCR 创世、当前运行钥授权（`pcr_authority`）及历史 `accepted_at_history` 核验；证明签发站自身的服务密钥验证仍按原服务合同执行，受管 Realm Bot（`actor_id.kind="realm"`）不并入 Agent。它们必须验证 fresh PCR、device、Agent key authorization、recovery policy、capability、MLS、account 或 service authority；外部 DID host 不可达不得改变这些状态。
 

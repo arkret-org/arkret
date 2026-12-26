@@ -1528,8 +1528,6 @@ class CeremonyComposition(unittest.TestCase):
         cases = (
             ("mls-cross-station-welcome-replication", "mls_commit_item_with_welcomes_valid",
              ("event_submission", "event"), "ak.mls.commit"),
-            ("published-did-registration", "complete_published_registration",
-             ("published_identity", "pcr_genesis_unit", "events", 1), "ak.device.authorize"),
             ("security-transaction-resilience", "single_submit_recovery_receipt",
              ("recovery_unit", "events", 0, "event"), "ak.device.reanchor"),
         )

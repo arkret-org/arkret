@@ -508,7 +508,7 @@ class ProblemDispatch(unittest.TestCase):
 
     def test_cursor_surfaces(self):
         consumers = cursor_consumers(self.catalog, self.docs, self.api)
-        self.assertEqual(len(consumers), 31)
+        self.assertEqual(len(consumers), 29)
         for op in consumers:
             responses = self.responses(op)
             self.assertIn("cursor_invalid", responses["400"]["description"])

@@ -951,7 +951,7 @@ SECURITY_TRANSACTION_PATH = (
     TEST_REQUEST_MATERIAL_SUPPLY_LINT_ARTIFACTS / "schemas" / "security-transaction.schema.json"
 ).resolve()
 
-DID_OPERATION_ROW = "ak.exemption.request_material_supply.root_submit_did_operation.v1"
+DID_OPERATION_ROW = "ak.exemption.request_material_supply.gate_register_identity_creation_did_operation.v1"
 
 
 class RequestMaterialSupplyLintTest(unittest.TestCase):
@@ -998,7 +998,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
         self.assertTrue(
             any(
-                "ak.root.identity.did_operation.command.submit.v1" in error
+                "ak.gate.account.command.register.v1" in error
                 and "operation" in error
                 for error in errors
             ),

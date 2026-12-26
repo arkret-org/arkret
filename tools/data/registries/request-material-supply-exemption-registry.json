@@ -42,16 +42,6 @@
   },
   "exemptions": [
     {
-      "exemption_id": "ak.exemption.request_material_supply.root_submit_did_operation.v1",
-      "status": "active",
-      "kind": "request_input",
-      "operation": "ak.root.identity.did_operation.command.submit.v1",
-      "json_path_prefix": "operation",
-      "disposition": "external_form",
-      "rationale": "Carries a did:webvh log operation in the external DID method's native wire shape rather than an Arkret envelope. The object structure is defined by the did:webvh:1.0 specification and verified by the registered DID method adapter.",
-      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
       "exemption_id": "ak.exemption.request_material_supply.gate_register_identity_creation_did_operation.v1",
       "status": "active",
       "kind": "request_input",
@@ -59,16 +49,6 @@
       "json_path_prefix": "identity_creation.principal_registration_anchor.registration_did_operation.operation",
       "disposition": "external_form",
       "rationale": "Carries the external method-native did:webvh genesis log operation embedded in the webvh_registration branch of registration-time identity creation, verified under the did:webvh:1.0 adapter contract.",
-      "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
-    },
-    {
-      "exemption_id": "ak.exemption.request_material_supply.published_did_register_native_operation.v1",
-      "status": "active",
-      "kind": "request_input",
-      "operation": "ak.gate.account.command.register.v1",
-      "json_path_prefix": "published_identity.principal_registration_anchor.registration_did_operation.operation",
-      "disposition": "external_form",
-      "rationale": "Carries the original did:webvh log operation in the external method-native wire shape defined by did:webvh:1.0 inside the complete webvh_registration anchor. The receiving authority verifies primary cryptographic material and currentness directly.",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {

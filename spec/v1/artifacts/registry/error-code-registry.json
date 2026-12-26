@@ -3249,16 +3249,10 @@
     {
       "code": "service_prerotation_invalid",
       "applies_to": [
-        "identity_resolution",
-        "service_call",
-        "http"
+        "identity_resolution"
       ],
-      "description": "A service did:webvh inception or rotation omitted the sole next-key commitment, supplied more than one update/next key, or failed to open the previous nextKeyHashes commitment. Providers and resolvers MUST fail closed as service_registration_denied.",
-      "status": "active",
-      "scope": "both",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry"
+      "description": "A service did:webvh inception or rotation omitted the sole next-key commitment, supplied more than one update/next key, or failed the predecessor nextKeyHashes commitment check.",
+      "status": "active"
     },
     {
       "code": "service_route_fork",
@@ -3753,16 +3747,10 @@
     {
       "code": "webvh_cache_too_stale",
       "applies_to": [
-        "auth_decision",
-        "service_call",
-        "http"
+        "identity_resolution"
       ],
       "description": "A did:webvh resolver cache entry exceeded the per-entry maximum evidence age, even if the global cache-only outage window has not expired. High-risk writes, service delegation, capability reconstruction, and snapshot witness acceptance MUST fail closed. See zh/identity/identity-did.md §5.",
-      "status": "active",
-      "scope": "both",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry"
+      "status": "active"
     },
     {
       "code": "webvh_witness_controlling_organization_unverified",
@@ -4508,42 +4496,6 @@
       ]
     },
     {
-      "code": "did_already_exists",
-      "scope": "endpoint",
-      "description": "A DID operation attempted to create or register a DID that already exists under the registry's uniqueness rules.",
-      "status": "active",
-      "problem_code": "duplicate_conflict",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "did_not_found",
-      "scope": "endpoint",
-      "description": "The requested DID cannot be found under the active identity registry and anti-enumeration policy.",
-      "status": "active",
-      "problem_code": "not_found",
-      "response_status": 404,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "did_revoked",
-      "scope": "endpoint",
-      "description": "The requested DID exists in historical registry state but has been deactivated, revoked, or superseded.",
-      "status": "active",
-      "problem_code": "not_found",
-      "response_status": 410,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
       "code": "keypackage_already_consumed",
       "scope": "endpoint",
       "description": "An MLS KeyPackage claim/consume/revoke operation targeted a KeyPackage that has already been consumed by a Welcome.",
@@ -4665,13 +4617,14 @@
     },
     {
       "code": "unsupported_did_method",
-      "scope": "endpoint",
-      "description": "The DID method is syntactically valid but not supported by the active identity registry or resolver policy.",
+      "scope": "both",
+      "description": "The DID method is syntactically valid but not supported by the active Arkret DID method adapter or registration policy.",
       "status": "active",
       "problem_code": "unsupported",
       "response_status": 422,
       "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
+        "identity_resolution",
         "http"
       ]
     },
@@ -4724,120 +4677,12 @@
       ]
     },
     {
-      "code": "service_identity_provider_unavailable",
-      "scope": "service_call",
-      "description": "The configured Service Identity Provider is temporarily unreachable or unavailable. Callers may retry without changing the registration request.",
-      "status": "active",
-      "problem_code": "temporarily_unavailable",
-      "response_status": 503,
-      "default_recovery_class": "retry_exact_backoff",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "service_registration_denied",
-      "scope": "both",
-      "description": "A service-registration request is well formed but its signed inception, service type, canonical public base, or control proof violates the Provider profile.",
-      "status": "active",
-      "problem_code": "invalid_request",
-      "response_status": 400,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "service_identity_conflict",
-      "scope": "both",
-      "description": "The service registration key or declared public base is already bound to a different DID, inception operation, or control root. Providers MUST return this error instead of minting a fork.",
-      "status": "active",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
       "code": "history_not_visible",
       "scope": "both",
       "description": "The requested Event range, backfill window, or preview field is not visible to the caller under the target Event's T0 history_access and the current safety policy. Non-enumerating surfaces MAY map this to not_found. See zh/governance/history-visibility.md.",
       "status": "active",
       "problem_code": "capability_denied",
       "response_status": 403,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "organization_registration_challenge_invalid",
-      "scope": "endpoint",
-      "description": "The referenced organization registration challenge is unknown, expired, already consumed without an exact successful-replay ledger match, or its purpose / audience / origin / trust_domain / local_admin_subject / requested_scopes binding does not match the submitted request. On first success the registry atomically records (challenge_id, canonical_request_digest, outcome): a byte-identical retry returns that outcome, while the same challenge with a different digest fails here rather than authorising a second intent.",
-      "status": "active",
-      "problem_code": "invalid_request",
-      "response_status": 400,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "organization_registration_control_proof_invalid",
-      "scope": "endpoint",
-      "description": "The method-native control proof fails verification, was produced under a different signing context, does not bind the submitted challenge / organization / version_id, or its signer is not in the organization DID's control relationship at the pinned version. Resolvability of the DID is never accepted in place of this proof.",
-      "status": "active",
-      "problem_code": "signature_invalid",
-      "response_status": 400,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "organization_registration_quorum_not_met",
-      "scope": "endpoint",
-      "description": "proof_kind=governance_quorum but fewer than min_signature_count distinct valid governance signatures were supplied, or two signatures resolve to the same verification method. JSON Schema cannot compare the array length against the declared threshold, so the receiver enforces it and fails closed rather than accepting a partial quorum.",
-      "status": "active",
-      "problem_code": "invalid_request",
-      "response_status": 400,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "unsupported_organization_registration_scope",
-      "scope": "endpoint",
-      "description": "A requested delegated scope is outside the closed organization registration scope set, or this deployment does not offer it. The scope vocabulary is closed so that a deployment cannot mint administrative authority the organization never consented to.",
-      "status": "active",
-      "problem_code": "unsupported",
-      "response_status": 422,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "organization_registration_revoked",
-      "scope": "endpoint",
-      "description": "The local organization binding generation is revoked, which is terminal. This also covers an older generation atomically terminated with reason organization_registration_superseded when a new current generation was opened. Refresh MUST NOT revive it, and a receipt from it MUST NOT authorize after the current-generation pointer advances: a binding withdrawn locally, superseded by changed admin/scopes, or forced to revoked because the external DID was deactivated can only be replaced by a fresh registration with a new challenge and proof.",
-      "status": "active",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "organization_registration_stale",
-      "scope": "endpoint",
-      "description": "The organization binding is stale â€” the pinned version no longer reflects current control after a controller rotation, or the receipt has passed expires_at â€” and the attempted operation is on a high-risk path. Low-risk reads may still proceed; high-risk paths MUST fail closed until a successful refresh, so that one first-time proof cannot authorise the relationship indefinitely.",
-      "status": "active",
-      "problem_code": "failed_precondition",
-      "response_status": 409,
       "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
         "http"

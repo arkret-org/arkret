@@ -397,7 +397,8 @@
         "webvh_witness_proofs_unavailable",
         "webvh_witness_evidence_stale",
         "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
+        "test_signing_material_denied",
+        "unsupported_did_method"
       ],
       "description": "Single-submit registration freezes canonical bytes before external work. Lease loss before freeze or takeover before completion yields failed_precondition with identity_creation_lease_fenced. Invalid control or anchor proof yields signature_invalid with proof_invalid. Different bytes for a reservation yield duplicate_conflict. A fresh valid same-holder handoff on the same live lease and fence requires no new root signature. The Account Authority verifies both signed Station commits over authenticated private handoff before binding. It obtains a fresh exact-intent current-device allow through the owning Station private TCB before issuing the first Standard grant from the durable issuer ledger. device_revoked and device_revoked create no grant or issuer-ledger outcome. Completed exact replay with fresh DPoP and a matching unexpired, unrevoked handoff (including the consumed original) returns only the recorded response.",
       "codes": []
@@ -1012,150 +1013,6 @@
       "codes": []
     },
     {
-      "operation": "ak.root.identity.did_operation.command.submit.v1",
-      "http_alias": "POST /_arkret/root/identity/did-operations",
-      "operation_specific": [
-        "unsupported_did_method",
-        "did_already_exists",
-        "failed_precondition",
-        "service_prerotation_invalid",
-        "webvh_cache_too_stale",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.document.read.resolve.v1",
-      "http_alias": "GET /_arkret/root/identity/documents/resolve",
-      "operation_specific": [
-        "current_did_authority_unavailable",
-        "did_not_found",
-        "did_revoked",
-        "unsupported_did_method",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.log.read.list.v1",
-      "http_alias": "GET /_arkret/root/identity/logs",
-      "operation_specific": [
-        "cursor_expired",
-        "cursor_integrity_invalid",
-        "did_not_found",
-        "cursor_invalid",
-        "unsupported_did_method"
-      ],
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.ensure.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations/ensure",
-      "operation_specific": [
-        "organization_registration_challenge_invalid",
-        "organization_registration_control_proof_invalid",
-        "organization_registration_quorum_not_met",
-        "unsupported_organization_registration_scope",
-        "duplicate_conflict",
-        "did_not_found",
-        "organization_registration_revoked",
-        "organization_registration_stale",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "description": "Establishes the local binding after verifying a method-native control or governance-quorum proof against a consumed challenge and a pinned resolved version. Every failure mode is a distinct registered code so a caller can tell a stale challenge from a bad proof from an insufficient quorum without parsing prose.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.prepare.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations/prepare",
-      "operation_specific": [
-        "did_not_found",
-        "unsupported_organization_registration_scope",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "description": "Issues a single-use control challenge for a resolvable external Organization DID. An unresolvable DID fails closed rather than yielding a challenge no proof could ever satisfy.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.revoke.v1",
-      "http_alias": "POST /_arkret/root/identity/organization-registrations/revoke",
-      "operation_specific": [
-        "did_not_found",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "description": "Withdraws the local binding only. Revoking an already-revoked binding is idempotent and returns the existing terminal receipt rather than an error.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.resource.get.v1",
-      "http_alias": "GET /_arkret/root/identity/organization-registrations/{organization_id}",
-      "operation_specific": [
-        "did_not_found"
-      ],
-      "description": "Callers without authority over a binding receive the same did_not_found answer as for an organization that was never registered, so the read surface cannot be used to enumerate a deployment's organization relationships.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.read.resolve.v1",
-      "http_alias": "POST /_arkret/root/identity/resolve",
-      "operation_specific": [
-        "current_did_authority_unavailable",
-        "did_not_found",
-        "did_revoked",
-        "unsupported_did_method",
-        "webvh_cache_too_stale",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.receipt.read.list.v1",
-      "http_alias": "GET /_arkret/root/identity/receipts",
-      "operation_specific": [
-        "cursor_expired",
-        "cursor_integrity_invalid",
-        "cursor_invalid"
-      ],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
       "operation": "ak.self.recovery_policy.resource.get.v1",
       "http_alias": "GET /_arkret/self/recovery-policy",
       "operation_specific": [
@@ -1189,7 +1046,8 @@
         "recovery_proof_kind_not_allowed",
         "recovery_proof_kind_unimplemented",
         "recovery_session_challenge_mismatch",
-        "recovery_session_not_pending"
+        "recovery_session_not_pending",
+        "current_did_authority_unavailable"
       ],
       "codes": [
         "recovery_session_not_pending"
@@ -1202,47 +1060,6 @@
       "operation_specific": [
         "not_found",
         "recovery_evidence_unbound"
-      ],
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.read.describe.v1",
-      "http_alias": "GET /_arkret/root/identity/describe",
-      "operation_specific": [],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.service_registration.command.ensure.v1",
-      "http_alias": "POST /_arkret/root/identity/service-registrations/ensure",
-      "operation_specific": [
-        "service_identity_provider_unavailable",
-        "service_registration_denied",
-        "service_identity_conflict",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
-      ],
-      "description": "The Provider verifies a client-signed WebVH inception and returns the stable mapping for the canonical registration key. Conflicting control roots or hosted-document declarations fail closed.",
-      "codes": []
-    },
-    {
-      "operation": "ak.root.identity.service_registration.read.resolve.v1",
-      "http_alias": "POST /_arkret/root/identity/service-registrations/resolve",
-      "operation_specific": [
-        "service_identity_provider_unavailable",
-        "did_not_found",
-        "webvh_witness_parameter_malformed",
-        "webvh_witness_proof_invalid",
-        "webvh_witness_threshold_not_met",
-        "webvh_witness_proofs_unavailable",
-        "webvh_witness_evidence_stale",
-        "webvh_witness_controlling_organization_unverified",
-        "test_signing_material_denied"
       ],
       "codes": []
     },
@@ -1378,7 +1195,7 @@
         "not_found",
         "revision_unavailable"
       ],
-      "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection. Only the owning Account Authority may supply authorization_event_id. Sign @query when present. Session selectors with this parameter return 400 param_invalid. Unrelated verified services and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
+      "description": "Controller and holder-bound Agent runtime receive distinct, closed projections selected by authenticated session caller identity; runtime sessions always receive the exact self projection. Unrelated callers and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
       "codes": []
     },
     {
@@ -4405,132 +4222,6 @@
       "recovery_class": "refresh_auth_and_retry"
     },
     {
-      "operation": "ak.root.identity.did_operation.command.submit.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.document.read.resolve.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.log.read.list.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.ensure.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.prepare.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.command.revoke.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.organization_registration.resource.get.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.read.resolve.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.receipt.read.list.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
       "operation": "ak.self.recovery_policy.resource.get.v1",
       "auth_branch": "session_http_signature",
       "client_selected_auth_mode": "session_http_signature",
@@ -4576,34 +4267,6 @@
       "operation": "ak.self.recovery_session.resource.get.v1",
       "auth_branch": "session_http_signature",
       "client_selected_auth_mode": "session_http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.service_registration.command.ensure.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.root.identity.service_registration.read.resolve.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
       "status_context": "default",
       "error_code": "auth_expired",
       "reason_code": "signature_window_invalid",
@@ -4744,20 +4407,6 @@
       "operation": "ak.self.agent.read.list.v1",
       "auth_branch": "session_http_signature",
       "client_selected_auth_mode": "session_http_signature",
-      "status_context": "default",
-      "error_code": "auth_expired",
-      "reason_code": "signature_window_invalid",
-      "visible_discriminator_fields": {},
-      "request_inputs": [],
-      "response_required": [],
-      "response_schema_ref": "schemas/http-problem-details.schema.json",
-      "max_automatic_resubmissions": 1,
-      "recovery_class": "refresh_auth_and_retry"
-    },
-    {
-      "operation": "ak.self.agent.resource.get.v1",
-      "auth_branch": "http_signature",
-      "client_selected_auth_mode": "http_signature",
       "status_context": "default",
       "error_code": "auth_expired",
       "reason_code": "signature_window_invalid",

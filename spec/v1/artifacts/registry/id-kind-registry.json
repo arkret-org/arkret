@@ -180,42 +180,6 @@
       "description": "MLS-profile scoped reference such as KeyPackage IDs; validated by the E2EE profile, not by the generic typed-UUIDv7. payload_pattern is the core-registered outer value space the profile MUST stay inside; the profile MAY narrow it further but MUST NOT accept an octet outside it."
     },
     {
-      "kind": "organization_registration_challenge",
-      "wire_form": "ak:organization_registration_challenge:<43-char-base64url-no-pad>",
-      "payload_pattern": "[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]",
-      "status": "active",
-      "storage_recommendation": "Store the 32 raw challenge octets together with the challenge consumption ledger row; it is registry-local single-use state, never a federated object ID and never a native UUID column.",
-      "description": "Single-use Organization registration control challenge identifier issued by ak.root.identity.organization_registration.command.prepare.v1. It is registry-allocated, neither content-addressed nor Event-derived, and it never denotes a durable protocol object.",
-      "allocation": {
-        "method": "registry_csprng_random",
-        "entropy_bits": 256,
-        "payload_encoding": "32 random octets rendered as 43-character unpadded Base64URL with zero terminal pad bits",
-        "derivation_from_request_forbidden": true,
-        "uniqueness_scope": [
-          "issuing_registry_id"
-        ],
-        "uniqueness_rule": "The registry MUST atomically reserve the value before returning it and MUST reallocate on any collision with a live or consumed ledger row; a challenge value is never reissued.",
-        "single_use": true,
-        "consumption_rule": "The registry MUST consume the challenge inside the same transaction that persists (challenge_id, canonical_request_digest, outcome).",
-        "replay_key": [
-          "challenge_id",
-          "canonical_request_digest"
-        ],
-        "replay_rule": "Only a byte-identical retry may return the recorded outcome; the same challenge_id carrying any different canonical_request_digest, or a consumed challenge_id with no matching successful ledger row, MUST be rejected with organization_registration_challenge_invalid.",
-        "validity_window_ms_maximum": 300000,
-        "security_rationale": "A caller-chosen or request-derived challenge would let the caller pick freshness and defeat single-use consumption, so the registry mints the full 256-bit value itself and binds the outcome to the exact canonical request bytes."
-      }
-    },
-    {
-      "kind": "organization_registration_receipt",
-      "wire_form": "ak:organization_registration_receipt:<44-char-base64url-no-pad>",
-      "payload_pattern": "[A-Za-z0-9_-]{44}",
-      "status": "active",
-      "content_addressed": true,
-      "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
-      "description": "Content-addressed OrganizationRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt_claims)) as 44-character unpadded Base64URL, where receipt_claims omits registration_receipt_id and proof."
-    },
-    {
       "kind": "pseudonym",
       "wire_form": "ak:pseudonym:<scope_id>:<random>",
       "payload_pattern": "[a-z0-9_]+:[A-Za-z0-9_-]+",
@@ -249,15 +213,6 @@
       "content_addressed": true,
       "storage_recommendation": "Store the decoded 33-byte suite-tagged digest.",
       "description": "Content-addressed realm_snapshot canonical body identifier."
-    },
-    {
-      "kind": "service_registration_receipt",
-      "wire_form": "ak:service_registration_receipt:<44-char-base64url-no-pad>",
-      "payload_pattern": "[A-Za-z0-9_-]{44}",
-      "status": "active",
-      "content_addressed": true,
-      "storage_recommendation": "Store the decoded 33-byte suite-tagged receipt-claims digest or the complete typed content-addressed identifier.",
-      "description": "Content-addressed ServiceRegistrationReceipt identifier encoding 0x01 || SHA-256(canonical_json(receipt claims)) as 44-character unpadded Base64URL."
     },
     {
       "kind": "signer_evidence",

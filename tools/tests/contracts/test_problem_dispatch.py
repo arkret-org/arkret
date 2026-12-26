@@ -1010,23 +1010,12 @@ class DispatchContracts(unittest.TestCase):
     def test_issuer_coordination_errors(self):
         name = "ak.self.agent.resource.get.v1"
         params = OPS[name]["http_binding"]["parameters"]
-        self.assertEqual([(p["name"], p["required"]) for p in params if p["in"] == "query"],
-                         [("authorization_event_id", False)])
-        for status, reasons in {"400": ["query_invalid", "param_invalid"], "404": ["not_found"],
-                                "503": ["revision_unavailable"]}.items():
+        self.assertEqual([(p["name"], p["required"]) for p in params if p["in"] == "query"], [])
+        for status, reasons in {"404": ["not_found"], "503": ["revision_unavailable"]}.items():
             for reason in reasons:
                 self.assertIn(reason, self.responses(name)[status]["description"])
         rows = [r for r in self.compiled if r["operation"] == name and r["reason_code"] == "signature_window_invalid"]
-        self.assertEqual({r["auth_branch"] for r in rows}, {"http_signature", "session_http_signature"})
-        for action, failure in (("issue", (401, "proof_invalid")), ("refresh", (403, "device_unauthorized"))):
-            rel, = [r for r in self.catalog["coordination_relations"] if r["relation"].endswith(
-                ".agent_session_" + action + "_projection.v1")]
-            self.assertEqual(rel["entry_operation"], f"ak.gate.account.session_grant.command.{action}.v1")
-            self.assertEqual(rel["sub_operations"], [name])
-            self.assertEqual(rel["execution_coupling"], "synchronous_inline")
-            self.assertEqual({t["downstream_http_status"]: (t["entry_http_status"],
-                              t.get("entry_reason_code", t["entry_error_code"])) for t in rel["error_translations"]},
-                             {404: failure, 429: (429, "rate_limited"), 503: (503, "temporarily_unavailable")})
+        self.assertEqual({r["auth_branch"] for r in rows}, {"session_http_signature"})
 
     def test_shared_signature_modes(self):
         scenarios = read("registry/contract-registry.json")["http_signature_contract_registry"]["scenarios"]
@@ -1035,7 +1024,7 @@ class DispatchContracts(unittest.TestCase):
         session = {op for op, row in OPS.items() if op.startswith("ak.self.") and
                    any("SessionGrantAuth" in b for b in row["http_binding"]["security"])}
         self.assertEqual((len(explicit), len(session), len(explicit | session), len(OPS.keys() - explicit - session)),
-                         (90, 99, 163, 32))
+                         (78, 99, 152, 31))
         reason = "signature_window_invalid"
         payload = dict(problem("auth_expired", "refresh_auth_and_retry", reason_code=reason), status=401)
         for name, row in OPS.items():

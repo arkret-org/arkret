@@ -2123,14 +2123,6 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             if isinstance(member, dict) and isinstance(member.get("operation"), str)
         }
 
-    identity_surface = surface_operations.get("identity_registry", set())
-    identity_core = exact_http_members("ak.operation_bundle.identity_registry.http_core.v1")
-    if identity_core != identity_surface:
-        lint.fail(
-            operation_path,
-            "identity_registry.http_core must exactly project Coland's mounted identity_registry surface",
-        )
-
     directory_surface = surface_operations.get("directory_discovery", set())
     directory_public_read = exact_http_members("ak.operation_bundle.directory_service.public_read.v1")
     expected_public_read = {
@@ -2184,11 +2176,11 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             if member.get("binding_kind") != "http_json":
                 lint.fail(operation_path, f"Station role {name} requires an HTTP/JSON binding for {op}")
     principal_core = exact_http_members("ak.operation_bundle.station.core_base.v1")
-    leaked_role_operations = sorted(principal_core & (identity_surface | directory_surface))
+    leaked_role_operations = sorted(principal_core & directory_surface)
     if leaked_role_operations:
         lint.fail(
             operation_path,
-            "station.http_core leaks identity/directory role operations: "
+            "station.http_core leaks directory role operations: "
             f"{leaked_role_operations}",
         )
 
@@ -4294,7 +4286,7 @@ def suite_tagged_content_address_kinds(registry: dict[str, Any]) -> dict[str, bo
             and row.get("content_addressed") is True
             and row.get("payload_pattern") == SUITE_TAGGED_CONTENT_ADDRESS_PAYLOAD
         ):
-            kinds[row["kind"]] = row["kind"] in {"stream_commit", "signer_evidence", "endpoint_bundle", "service_registration_receipt", "organization_registration_receipt"}
+            kinds[row["kind"]] = row["kind"] in {"stream_commit", "signer_evidence", "endpoint_bundle"}
     return kinds
 
 

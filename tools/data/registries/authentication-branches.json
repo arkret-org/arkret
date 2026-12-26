@@ -16,7 +16,6 @@
         "ak.open.principal.resolution.resource.get.v1",
         "ak.open.realm_authority_bundle.read.resolve.v1",
         "ak.open.service.resolution.resource.get.v1",
-        "ak.root.identity.read.describe.v1",
         "ak.server.read.describe.v1"
       ]
     },
@@ -70,7 +69,6 @@
         "ak.peer.realm_join.read.bootstrap.v1",
         "ak.peer.realm_join.read.preview.v1",
         "ak.peer.signal.command.relay.v1",
-        "ak.root.identity.read.resolve.v1",
         "ak.self.committed_event.stream.subscribe.v1"
       ]
     },
@@ -133,12 +131,6 @@
         "ak.peer.mimi.strand.command.update.v1",
         "ak.peer.realm_actor.material.read.resolve.v1",
         "ak.peer.realm_authority.command.handoff.v1",
-        "ak.root.identity.did_operation.command.submit.v1",
-        "ak.root.identity.organization_registration.command.ensure.v1",
-        "ak.root.identity.organization_registration.command.prepare.v1",
-        "ak.root.identity.organization_registration.command.revoke.v1",
-        "ak.root.identity.service_registration.command.ensure.v1",
-        "ak.root.identity.service_registration.read.resolve.v1",
         "ak.self.current_state.read.exact.v1",
         "ak.self.events.command.submit.v1",
         "ak.self.keys.keypackages.command.claim.v1",
@@ -184,11 +176,6 @@
         "ak.edge.applet.read.ping.v1",
         "ak.edge.applet.realm.read.resolve.v1",
         "ak.edge.applet.third_party_location.read.resolve.v1",
-        "ak.root.identity.document.read.resolve.v1",
-        "ak.root.identity.log.read.list.v1",
-        "ak.root.identity.organization_registration.resource.get.v1",
-        "ak.root.identity.receipt.read.list.v1",
-        "ak.self.agent.resource.get.v1",
         "ak.self.blob.resource.get.v1",
         "ak.self.blob.resource.head.v1",
         "ak.self.committed_event.resource.get.v1",

@@ -112,13 +112,10 @@ class PolicyPublicationTest(unittest.TestCase):
             member.validate(value)
             self.assertFalse(member.is_valid(dict(value, unknown=True)))
 
-    def test_bundle_rejects_missing_identity_and_receipts(self):
-        prefix = "#/properties/identity/properties/"
-        for pointer in (prefix + "identity", prefix + "registration_receipt",
-                        "#/properties/receipt_chains/items"):
-            checked = validator("service-identity-bundle", pointer)
-            self.assertFalse(checked.is_valid({}))
-            self.assertFalse(checked.is_valid({"private_key": "forbidden"}))
+    def test_bundle_rejects_missing_identity_and_private_keys(self):
+        checked = validator("service-identity-bundle", "#/properties/identity/properties/identity")
+        self.assertFalse(checked.is_valid({}))
+        self.assertFalse(checked.is_valid({"private_key": "forbidden"}))
 
 
 # --- Suite section: check_agent_direct_authorization_schema ---
@@ -150,52 +147,11 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         branches = defs["agent_get_response_body"]["oneOf"]
         projected = [defs[branch["$ref"].split("/")[-1]] for branch in branches]
         self.assertEqual([branch["properties"]["projection_kind"]["const"] for branch in projected],
-                         ["controller", "issuer", "runtime_self"])
+                         ["controller", "runtime_self"])
         for branch in projected:
             self.assertIn("projection_kind", branch["required"])
             self.assertFalse(branch["additionalProperties"])
-
-    def test_issuer_history_and_current_presence(self):
-        from itertools import combinations
-        from tools.tests.contracts.test_http_admission_and_continuation import validator
-        from tools.generators import regenerate_agent_authority_evidence_fixture as ids
-
-        sample = read("fixtures/agent-authority-evidence-fixture.json")["cases"][0]
-        state = sample["evidence"]["state"]
-        authorization = state["key_authorization_event"]
-        commit = next(c for c in state["commits"] if c["event_id"] == authorization["event_id"])
-        authority = state["authorization"]
-        birth = dict(provision_event_id=ids.CONTROLLER["authorize_event"]["event_id"],
-                     genesis_event_id=state["pcr_genesis_event"]["event_id"],
-                     requested_scope_digest="sha256:" + "a" * 64)
-        view = dict(projection_kind="issuer", agent_account_id=sample["producer_event"]["actor_id"]["account_id"],
-                    controller_account_id=ids.CONTROLLER["endpoint"]["bundle"]["account_id"],
-                    principal_control_realm_id=authorization["scope_ref"]["realm_id"],
-                    control_commit_id=commit["commit_id"], lifecycle="active", verified_birth=birth)
-        triple = dict(current_key_authorization=dict(event=authorization, commit=commit),
-                      current_signer_evidence=dict(authenticated_signer_evidence=sample["authenticated_signer_evidence"]),
-                      current_effective_expires_at="2026-09-25T00:00:00.000Z")
-        validate = validator("schemas/agent-operations.schema.json#/$defs/agent_get_response_body")
-        for status in ("active", "paused", "deactivated"):
-            validate.validate(dict(view, lifecycle=status))
-        for size in (1, 2):
-            for subset in combinations(triple, size):
-                self.assertFalse(validate.is_valid(dict(view, **{k: triple[k] for k in subset})))
-        unknown = dict(authorization_event_id=authorization["event_id"], status="unknown")
-        known = dict(unknown, status="current", public_key=authority["public_key"],
-                     verification_method=authority["public_key"]["verification_method"],
-                     accepted_at=commit["committed_at"], effective_expires_at=triple["current_effective_expires_at"])
-        validate.validate(dict(view, evaluated_authorization=unknown))
-        for status in ("revoked", "generation_fenced", "superseded", "expired"):
-            validate.validate(dict(view, evaluated_authorization=dict(known, status=status)))
-        for invalid in (None, known, dict(unknown, public_key=known["public_key"]), dict(known, status="other")):
-            self.assertFalse(validate.is_valid(dict(view, evaluated_authorization=invalid)))
-        active = dict(view, **triple, evaluated_authorization=known)
-        validate.validate(active)
-        self.assertFalse(validate.is_valid(dict(active, current_key_authorization={"commit": commit})))
-        self.assertFalse(validate.is_valid(dict(active, evaluated_authorization=dict(known, status="expired"))))
-        for name in ("agent_controller_view", "agent_runtime_self_view"):
-            self.assertNotIn("evaluated_authorization", read("schemas/agent-operations.schema.json")["$defs"][name]["properties"])
+            self.assertNotIn("evaluated_authorization", branch["properties"])
 
     def test_runtime_requires_one_uncached_owner_chain_and_full_source(self):
         defs = read("schemas/agent-operations.schema.json")["$defs"]
@@ -203,7 +159,7 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         fields = runtime["properties"]
         self.assertEqual(set(runtime["required"]), set(fields))
         self.assertEqual(fields["current_key_authorization"]["$ref"],
-                         defs["agent_issuer_view"]["properties"]["current_key_authorization"]["$ref"])
+                         defs["key_state"]["properties"]["current_key_authorization"]["$ref"])
         self.assertEqual(fields["endpoint_bundle_ref"]["$ref"],
                          "./common-ids.schema.json#/$defs/endpoint_bundle_ref")
         bundles = fields["endpoint_auth_bundles"]

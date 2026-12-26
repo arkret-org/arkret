@@ -61,8 +61,11 @@ class EventAdmissionContractTest(unittest.TestCase):
         grant = history["hpke_grant"]["grant"]
         recovery = history["recovery_checkpoint"]
         request = {key: grant[key] for key in ("recipient", "recipient_hpke_key_base64url", "history_cut", "expires_at")}
-        example = read("fixtures/published-did-registration-fixture.json")[
-            "request"]["published_identity"]["pcr_genesis_unit"]["events"][0]
+        example = next(
+            c["complete_wire_event"]
+            for c in read("fixtures/content-bound-event-id-fixture.json")["cases"]
+            if c["case_id"] == "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected"
+        )
         payloads = {
             "ak.mls.history_request": request,
             "ak.mls.history_grant": grant,
@@ -230,8 +233,11 @@ class EventAdmissionContractTest(unittest.TestCase):
                     # Use the regenerated original Human create. A principal-
                     # control selector without its founding descriptor is not
                     # a positive Human registration-anchor example.
-                    event = copy.deepcopy(read("fixtures/published-did-registration-fixture.json")
-                        ["request"]["published_identity"]["pcr_genesis_unit"]["events"][0])
+                    event = copy.deepcopy(next(
+                        c["complete_wire_event"]
+                        for c in read("fixtures/content-bound-event-id-fixture.json")["cases"]
+                        if c["case_id"] == "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected"
+                    ))
                     self.assertEqual(event["kind"], row["event_kind"])
                     missing_descriptor = copy.deepcopy(event)
                     del missing_descriptor["payload"]["object"]["founding_device_descriptor"]

@@ -493,17 +493,6 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "rule_id": "ak.naming.local_derivation.account_registration_control_proof_log_head_digest.v1",
-      "schema": "schemas/account-operations.schema.json",
-      "path": "/$defs/account_registration_control_proof",
-      "forbidden": "log_head_digest",
-      "authoritative_source": {
-        "field": "did_version_id"
-      },
-      "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
-      "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
-    },
-    {
       "rule_id": "ak.naming.local_derivation.identity_creation_control_proof_log_head_digest.v1",
       "schema": "schemas/account-operations.schema.json",
       "path": "/$defs/identity_creation_control_proof",
@@ -511,18 +500,7 @@
       "authoritative_source": {
         "field": "did_version_id"
       },
-      "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
-      "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
-    },
-    {
-      "rule_id": "ak.naming.local_derivation.didwebvhidentitymethodevidence_log_head_digest.v1",
-      "schema": "schemas/service-operation-dtos.schema.json",
-      "path": "/$defs/DidWebvhIdentityMethodEvidence",
-      "forbidden": "log_head_digest",
-      "authoritative_source": {
-        "field": "version_id"
-      },
-      "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
+      "derivation": "No hidden alternate digest is added to the closed identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {

@@ -572,7 +572,6 @@ class RefreshContracts(unittest.TestCase):
         self.assertEqual(self.issuer, fixture["authority"])
         self.assertEqual(self.meta["account_id"]["station_id"], fixture["home"])
         self.assertNotEqual(self.issuer, fixture["home"])
-        translations = read("registry/operation-registry.json")["coordination_relations"]
         for row in fixture["dispatch"]:
             for operation in ("issue", "refresh"):
                 with self.subTest(status=row["status"], operation=operation):
@@ -581,13 +580,9 @@ class RefreshContracts(unittest.TestCase):
                     status = row["status"]
                     result = None
                     try:
-                        if status in {"revision_unavailable", "not_found"}:
-                            relation, = [r for r in translations if r["relation"].endswith(
-                                f".agent_session_{operation}_projection.v1")]
-                            translation, = [t for t in relation["error_translations"]
-                                            if t["downstream_http_status"] == (404 if status == "not_found" else 503)]
-                            result = translation.get("entry_reason_code", translation["entry_error_code"])
-                        elif status == "unknown":
+                        if status == "revision_unavailable":
+                            result = "temporarily_unavailable"
+                        elif status in {"not_found", "unknown"}:
                             result = "proof_invalid" if operation == "issue" else "device_unauthorized"
                         else:
                             current = self.original

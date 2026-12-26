@@ -49,13 +49,13 @@ ak.profile.<name>.v<major>
 | 层级 | 含义 | 典型内容 |
 | --- | --- | --- |
 | Minimal interop floor | 仅声称 v1 Event Store interop 时的最小声明。 | `ak.profile.core_event_store.v1`：Event Envelope、逐 stream authority commit log、events submit/get/list/checkpoint/backfill、标准错误。 |
-| Stable profile catalog | v1 stable catalog 中可独立声明的实现 profile，不构成默认全量包。 | `chat_mvp`、`kanban_mvp`、`minimal_client`、`full_client`、`station`、`identity_registry`、`blob_node`、`push_gateway`、`federation_minimal`、`sovereign_client` 等。 |
+| Stable profile catalog | v1 stable catalog 中可独立声明的实现 profile，不构成默认全量包。 | `chat_mvp`、`kanban_mvp`、`minimal_client`、`full_client`、`station`、`blob_node`、`push_gateway`、`federation_minimal`、`sovereign_client` 等。 |
 | Extension（v1 interop） | 在 v1 stable / extension catalog 中可独立声明，但**只在显式 opt-in 时启用**。未声明的实现遇到这些能力 MUST fail closed。 | `ak.profile.binding.websocket.v1`（可选实时多路复用 WebSocket 绑定，不替代必选 HTTP/JSON 绑定）、`ak.profile.encoding.cbor.v1`、`ak.profile.hash.blake3.v1`（编码 / 哈希扩展：只有对端显式声明后才启用，未声明一侧遇到该编码或哈希 MUST fail closed）。 |
 | Interop staging extension | **不属于 v1 core interop floor**，跟踪外部演进标准；声明 v1 core 的实现 MAY 完全省略。 | MIMI interop、Applet integration、Agent protocol bridge 等；这些 profile 在外部标准定型后将被稳定版本固定取代。 |
 
 Document、File、Poll 在 v1 MVP 中默认是 extension profile，不是 core 标准对象。实现不得因为未来可能标准化这些类型，就在 v1 wire contract 中要求对端支持专用对象类型。
 
-Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0`（v1 core 唯一 human 注册锚及 MTI/default service adapter）、`did:web`（只作显式 no-history service adapter；human 注册 MUST 以 `unsupported_did_method` 早拒绝）与 `did:key`（用于 deterministic local expansion、设备/Agent 密钥与 service evidence）。human anchor 的封闭集合只有 `did:webvh`，且 `principal_registration_anchor` 只有 `webvh_registration` 正例；`did:key` 与 `did:web` 均有早拒绝负例。角色资格 MUST 从 `contract-registry.json#/did_method_adapter_registry` 的 active adapter 客观属性与 `role_requirements` 推导；profile 的 `allowed_principal_methods` 与 `allowed_service_methods` 是该推导结果的受检副本，不是独立真相源。承担外部身份接纳/解析的 Station、Registry 与独立审计角色 MUST 支持 `did:webvh:1.0` witness / SCID / entry hash chain 验证；full/e2ee 客户端消费自己 Station 的结果，保留 subject、账号、用途与端到端密钥绑定检查，不重放方法历史，MLS roster 也无例外：own Station 验 frozen closure，客户端消费精确 self 公钥结果并独立验治理 manifest、逐条收件站 claim 证明及 RFC leaf，必验 `ak.vector.mls.roster_client_roles.v1`；自己 Station 的首次接入、重连与认证绑定变化也 MUST 按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 执行，不能以接入为由恢复历史 verifier。符合性验证须覆盖正常首次接入、预配身份不符、认证权威变化、持久状态重载、并发不同绑定不得覆盖和陌生 redirect 拒绝。以下方法证据验证规则约束接纳该外部证据的服务器/审计角色；method evidence 中的 `parameters.method` MUST 精确等于 `did:webvh:1.0`，缺失或未知版本 MUST `unsupported_did_method`，不得按“当前最新版”解释。组织高保证实现 SHOULD 声明 `ak.profile.organization_high_assurance_identity.v1` 并要求 `did:webvh` witness evidence threshold ≥ 1；`watchers` 只按 adapter 登记为 accepted-but-not-consumed，不参与 authorization。AT Protocol 互通实现 SHOULD 额外声明 `ak.profile.public_network_identity.v1` 并支持 `did:plc` adapter；该 adapter 只产生外部 interop claim，不扩展 v1 principal 创建 allowlist。
+Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0`（v1 core 唯一 human 注册锚及 MTI/default service adapter）、`did:web`（只作显式 no-history service adapter；human 注册 MUST 以 `unsupported_did_method` 早拒绝）与 `did:key`（用于 deterministic local expansion、设备/Agent 密钥与 service evidence）。human anchor 的封闭集合只有 `did:webvh`，且 `principal_registration_anchor` 只有 `webvh_registration` 正例；`did:key` 与 `did:web` 均有早拒绝负例。角色资格 MUST 从 `contract-registry.json#/did_method_adapter_registry` 的 active adapter 客观属性与 `role_requirements` 推导；profile 的 `allowed_principal_methods` 与 `allowed_service_methods` 是该推导结果的受检副本，不是独立真相源。承担外部身份接纳/解析的 Station 与独立审计角色 MUST 支持 `did:webvh:1.0` witness / SCID / entry hash chain 验证；full/e2ee 客户端消费自己 Station 的结果，保留 subject、账号、用途与端到端密钥绑定检查，不重放方法历史，MLS roster 也无例外：own Station 验 frozen closure，客户端消费精确 self 公钥结果并独立验治理 manifest、逐条收件站 claim 证明及 RFC leaf，必验 `ak.vector.mls.roster_client_roles.v1`；自己 Station 的首次接入、重连与认证绑定变化也 MUST 按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 执行，不能以接入为由恢复历史 verifier。符合性验证须覆盖正常首次接入、预配身份不符、认证权威变化、持久状态重载、并发不同绑定不得覆盖和陌生 redirect 拒绝。以下方法证据验证规则约束接纳该外部证据的服务器/审计角色；method evidence 中的 `parameters.method` MUST 精确等于 `did:webvh:1.0`，缺失或未知版本 MUST `unsupported_did_method`，不得按“当前最新版”解释。组织高保证实现 SHOULD 声明 `ak.profile.organization_high_assurance_identity.v1` 并要求 `did:webvh` witness evidence threshold ≥ 1；`watchers` 只按 adapter 登记为 accepted-but-not-consumed，不参与 authorization。v1 不支持外部身份提供方或接入外部第三方 DID 平台。
 
 v1 的首轮互操作验收 SHOULD 拆成三个可运行闭环：
 
@@ -95,11 +95,7 @@ Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系�
 这不免除客户端的完整 profile conformance 要求，也不允许调用未被目标服务公告的操作。
 能力描述尚未取得表示检查未完成，不等同于服务器已明确不支持。
 
-身份托管、服务器内部的 DID method 解析验证、向客户端公开通用解析 API 是不同能力。
-WebVH 托管提供签名历史文件，内部解析验证读取并验证方法材料；二者不自动意味着公告了
-`ak.root.identity.read.resolve.v1`。使用该公开 API 时，按其提供方的 role-scoped Describe
-检查 exact pair；`authentication_metadata.account_authority.gate_account_base_url` 只选择账号准入路径，
-不能作为该解析 API 已公告或可调用的证据。业务操作返回的已验证身份结果仍按
+身份托管与服务器内部的 DID method 解析验证属于 Station 的部署内底座能力：WebVH 托管按标准 HTTPS 路径提供签名历史文件（`did.jsonl` 与 `did-witness.json`），内部解析验证直接读取并校验这些标准方法材料，不单独设立公开通用 Identity Registry 解析服务角色。`authentication_metadata.account_authority.gate_account_base_url` 只选择账号准入路径；业务操作返回的已验证身份结果仍按
 [服务器信任与结果消费](../sync/server-trusted-results.md) 处理。
 
 ### 2.1.1 Profile 数量约束与 Composition 路线（normative for new profiles）
@@ -327,28 +323,7 @@ SHOULD 支持：
 Station MUST NOT 成为 Realm 状态的 canonical 真相源。
 Station MUST NOT 将非 E2EE 的私有内容或可还原的派生明文转发给未列入相应 DID 委托或 Realm policy `plaintext_visible_services` 的服务。
 
-## 9. Identity Registry Node
-
-`ak.profile.identity_registry.v1` 适用于 DID 文档与 key log 服务。
-
-MUST 支持：
-
-- DID resolve
-- DID log fetch
-- DID operation submit
-- cold identity-root / current active update-authority verification（含 method-native pre-rotation 与 spent-key 规则）
-- `key_log` validation
-- receipt publication
-- method adapter metadata
-
-SHOULD 支持：
-
-- witness-only mode
-- read replica mode
-- raw DID document preservation
-- normalized principal view
-
-## 9a. Account Authority capability
+## 9. Account Authority capability
 
 登录因子验证、短期会话授权与 session-grant 生命周期管理属于 `ak.profile.station.v1` 的 Account Authority capability。`coauth` 是可部署在 Station 认证 TCB 内的 reference component，但不声明公开 role profile、service kind、service registration 或 role-local Describe。
 
@@ -954,7 +929,6 @@ Identity profile MUST 额外提供：
 - key rotation vector
 - recovery vector
 - pairwise DID unlinkability checks
-- AT Protocol interop profile MUST 额外提供 `did:plc` adapter vector
 
 Applet Service / Bridge profile MUST 额外提供：
 
@@ -994,7 +968,6 @@ Feature discovery MUST 使用
 - `station_events_api`
 - `station`
 - `federation_minimal`
-- `identity_registry`
 - `blob_node`
 - `push_gateway`
 - `applet_service`

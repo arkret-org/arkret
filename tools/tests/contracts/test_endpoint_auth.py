@@ -2625,7 +2625,6 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
 
         self.assertEqual(errors(), [])
         for name, selector, required in (
-            ("ak.root.identity.service_registration.read.resolve.v1", "SourceServiceId", True),
             ("ak.peer.current_state.read.exact.v1", "SourceServiceId", True),
             ("ak.self.current_state.read.exact.v1", "SourceServiceId", True),
             ("ak.self.current_state.read.exact.v1", "ManagedDeviceMetadata", True),
@@ -3828,7 +3827,7 @@ class OperationBundleInclusionTest(unittest.TestCase):
                 self.assertTrue(operation_bundle_inclusion_errors([self.bundle("lifecycle", ["issue", "activate"], [target])]))
 
     def test_cross_role_inclusion_is_rejected_without_banning_cross_role_pairs(self):
-        child = self.bundle("issuer", ["issue"], role="identity_registry")
+        child = self.bundle("issuer", ["issue"], role="directory_service")
         parent = self.bundle("lifecycle", ["issue", "activate"])
         self.assertEqual([], operation_bundle_inclusion_errors([child, parent]))
         parent["included_operation_bundle_ids"] = [child["operation_bundle_id"]]
@@ -4341,8 +4340,7 @@ class SelectorMatrixTests(unittest.TestCase):
                for h in headers):
             return deny
         groups = {g for g, names in self.selectors.items() if names & headers}
-        if (len(groups) > 1 or (name == "ak.self.agent.resource.get.v1" and "destination-service-id" in headers
-                                and groups & {"session", "managed_device"})):
+        if len(groups) > 1:
             return deny
         if presign:
             if "presign" in allowed and "authorization" in headers:
@@ -4420,50 +4418,13 @@ class SelectorMatrixTests(unittest.TestCase):
                                                  dict(self.managed, operations=[material]), self.contract)
 
     def test_issuer_selector_and_disclosure(self):
-        from tools.tests.contracts.test_http_admission_and_continuation import read
-
         name = "ak.self.agent.resource.get.v1"
-        case = read("fixtures/auth-session-proof-fixture.json")["issuer_projection"]
-        home, owner = case["home"], case["authority"]
-        self.assertNotEqual(home, owner)
         service = {"source-service-id", "destination-service-id"} | self.proofs
-        self.assertEqual(self.select(name, service), "service")
+        self.assertEqual(self.select(name, service), self.fixture["mixed"])
+        self.assertEqual(self.select(name, {"authorization", "dpop"}), "session")
+        self.assertEqual(self.select(name, {"authorization", "X-Arkret-Wait-For"} | self.proofs, high=True), "session")
         for header in ("authorization", "dpop", "arkret-managed-device"):
-            for head in ("source-service-id", "destination-service-id"):
-                self.assertEqual(self.select(name, {head, header} | self.proofs, high=True), self.fixture["mixed"])
-
-        def read_projection(source, *, role="issuer", registered=True, agent=True, born=True,
-                            station=home, controller_station=home, agent_owner=owner, controller_owner=owner,
-                            query=1, readable=True, trusted=True, covered=True):
-            if role == "issuer" and query and not covered:
-                return 401, "http_signature_invalid"
-            if not trusted:
-                return 403, "capability_denied"
-            if query not in (0, 1):
-                return 400, "query_invalid"
-            if role != "issuer":
-                return (400, "param_invalid") if query else (200, role)
-            if not registered:
-                return 404, "not_found"
-            if not readable:
-                return 503, "revision_unavailable"
-            if not (agent and born and station == controller_station == home and source == agent_owner == controller_owner):
-                return 404, "not_found"
-            return 200, "evaluated" if query else "issuer"
-
-        for change in (dict(registered=False), dict(agent=False), dict(born=False), dict(station=owner),
-                       dict(controller_station=owner), dict(agent_owner=home), dict(controller_owner=home)):
-            self.assertEqual(read_projection(owner, **change), (404, "not_found"))
-        self.assertEqual(read_projection(home), (404, "not_found"))
-        self.assertEqual(read_projection(owner, covered=False), (401, "http_signature_invalid"))
-        self.assertEqual(read_projection(owner, trusted=False), (403, "capability_denied"))
-        self.assertEqual(read_projection(owner, readable=False), (503, "revision_unavailable"))
-        self.assertEqual(read_projection(owner), (200, "evaluated"))
-        self.assertEqual(read_projection(home, agent_owner=home, controller_owner=home, query=0), (200, "issuer"))
-        for role in ("runtime_self", "controller"):
-            self.assertEqual(read_projection(None, role=role), (400, "param_invalid"))
-            self.assertEqual(read_projection(None, role=role, query=2), (400, "query_invalid"))
-            self.assertEqual(read_projection(None, role=role, query=0), (200, role))
+            self.assertEqual(self.select(name, {"source-service-id", header} | self.proofs, high=True), self.fixture["mixed"])
 
     def test_each_triggered_component_is_required(self):
         cases = {

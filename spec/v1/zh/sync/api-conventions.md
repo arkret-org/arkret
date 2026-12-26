@@ -89,7 +89,7 @@ Blob 上传、媒体下载和二进制 stream MAY 使用其他 content type，�
 ak.<surface>.<domain-or-subject...>.<kind>.<action>.v1
 ```
 
-`<surface>` MUST 是 `self`、`gate`、`root`、`find`、`peer`、`open`、`edge` 之一；主题至少占一段，每段 MUST 使用 [`common-fields.md` 的 symbol segment 词法](../models/common-fields.md#2-类型记法)。唯一的根元数据 operation 是 `ak.server.read.describe.v1`，其唯一 HTTP binding 为 `GET /_arkret/describe`；其中 `server` 不是第八个 URL trust surface，URL trust surface 不得使用 `server`。
+`<surface>` MUST 是 `self`、`gate`、`find`、`peer`、`open`、`edge` 之一；主题至少占一段，每段 MUST 使用 [`common-fields.md` 的 symbol segment 词法](../models/common-fields.md#2-类型记法)。唯一的根元数据 operation 是 `ak.server.read.describe.v1`，其唯一 HTTP binding 为 `GET /_arkret/describe`；其中 `server` 不是第七个 URL trust surface，URL trust surface 不得使用 `server`。
 
 `<kind>` MUST 取下表固定集合。`<action>` 是该 kind 内的业务动作，MUST 描述协议效果，不得为表达 transport binding 而采用只描述传输、不描述协议效果的纯 HTTP method 名称 `post` / `put` / `patch`。`get` / `delete` 作为 `resource` kind 下的协议动作词保留语义合法性，但当前 v1 公开 HTTP 绑定仅登记 `resource.get`（`GET`）、`resource.head`（`HEAD`）与 `resource.replace`（`PUT`），不注册任何 HTTP `DELETE` 或 `PATCH` 绑定。
 

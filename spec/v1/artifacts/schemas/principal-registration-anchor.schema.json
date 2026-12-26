@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/principal-registration-anchor.schema.json",
   "title": "Arkret Principal Registration Anchor",
-  "description": "Closed WebVH registration anchor for a v1 human principal. It is the single primary method-native material that human registration and PCR genesis both consume. v1 human registration supports exactly the active did:webvh adapter and anchor_kind=webvh_registration; every other DID method, including did:key and did:web, fails closed with unsupported_did_method before method-specific parsing. The anchor carries originals, never receipts: a verifier reconstructs did, method_history_head, version_id, the exact normalized DID document and the root verification method/key from the branch material alone, offline, without a current resolver, a database row or an Account Authority attestation. registration_did_evidence and identity_creation_control_proof keep their own registration anti-replay and control-intent roles and never substitute for this object. Adding another branch requires a separately registered publication-proof or independent-witness trust model, threat model and conformance vectors. Complete canonical anchor bytes MUST NOT exceed 1 MiB.",
+  "description": "Closed WebVH registration anchor for a v1 human principal. It is the single primary method-native material that human registration and PCR genesis both consume. v1 human registration supports exactly the active did:webvh adapter and anchor_kind=webvh_registration; every other DID method, including did:key and did:web, fails closed with unsupported_did_method before method-specific parsing. The anchor carries originals, never receipts: a verifier reconstructs did, method_history_head, version_id, the exact normalized DID document and the root verification method/key from the branch material alone, offline, without a current resolver, a database row or an Account Authority attestation. registration_did_evidence and identity_creation_control_proof keep their own registration anti-replay and control-intent roles and never substitute for this object. Complete canonical anchor bytes MUST NOT exceed 1 MiB.",
   "oneOf": [
     {
       "$ref": "#/$defs/webvh_registration_anchor"
@@ -11,7 +11,7 @@
   "$defs": {
     "webvh_registration_anchor": {
       "type": "object",
-      "description": "did:webvh registration anchor. log_entries is the gap-free native history from inception through the registration entry: log_entries[i].versionId MUST carry version number i+1, and registration_did_operation adds only the did/did_method/seq wrapper around the terminal entry; new-DID publication matches the registry-accepted wrapper, while published-DID registration verifies existing native material without asserting a prior Arkret registry submission. witness_records is the complete did-witness.json record set every witness policy active in that interval requires. The verifier re-executes the registered did:webvh:1.0 adapter over log_entries - SCID derivation, every entry-hash link and predecessor versionId anchor, every controller proof, rotation authorization against the preceding nextKeyHashes commitment, and every applicable witness threshold - and only then derives, from the verified terminal entry alone: did from registration_did_operation.did, version_id from terminal versionId, method_history_head as sha256 over RFC 8785 JCS of that terminal entry, the root control key from terminal parameters.updateKeys[0], and the root verification method from the terminal entry proof whose multikey is that same key. The derived did, method_history_head and version_id MUST equal the PCR genesis initial_resolution values byte-for-byte, and the derived root verification method and key MUST be the ones the genesis root producer proof used. A resolver summary, a partial log range, a bare current DID document or a caller-asserted head is not this anchor.",
+      "description": "did:webvh registration anchor. log_entries is the gap-free native history from inception through the registration entry: log_entries[i].versionId MUST carry version number i+1, and registration_did_operation wraps the terminal entry with did, did_method and sequence. witness_records is the complete did-witness.json record set every witness policy active in that interval requires. The verifier re-executes the registered did:webvh:1.0 adapter over log_entries - SCID derivation, every entry-hash link and predecessor versionId anchor, every controller proof, rotation authorization against the preceding nextKeyHashes commitment, and every applicable witness threshold - and only then derives, from the verified terminal entry alone: did from registration_did_operation.did, version_id from terminal versionId, method_history_head as sha256 over RFC 8785 JCS of that terminal entry, the root control key from terminal parameters.updateKeys[0], and the root verification method from the terminal entry proof whose multikey is that same key. The derived did, method_history_head and version_id MUST equal the PCR genesis initial_resolution values byte-for-byte, and the derived root verification method and key MUST be the ones the genesis root producer proof used. A resolver summary, a partial log range, a bare current DID document or a caller-asserted head is not this anchor.",
       "required": [
         "anchor_kind",
         "registration_did_operation",
@@ -24,8 +24,8 @@
           "const": "webvh_registration"
         },
         "registration_did_operation": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/DidOperationSubmitRequestBody",
-          "description": "Exact registration-time did:webvh operation wrapper. For identity_creation it matches the registry-accepted operation; for published_identity it wraps the existing verified native terminal entry as frozen primary material and MUST NOT be submitted to a registry or treated as a registry receipt. did_method MUST equal webvh, did MUST be the canonical did:webvh identifier this anchor establishes and is the anchor's only copy of that DID, seq when present MUST equal the version number of the terminal entry, and operation MUST be canonically equal to the last log_entries element. previous_event_digest MUST be absent: inside an anchor the predecessor is carried as the preceding log_entries elements, so a digest of it would be a mirror of material already present. The wrapper therefore states an invariant rather than offering a second, independently choosable copy of the registration entry."
+          "$ref": "#/$defs/webvh_registration_operation",
+          "description": "Exact registration-time did:webvh operation wrapper. did_method MUST equal webvh, did MUST be the canonical did:webvh identifier this anchor establishes and is the anchor's only copy of that DID, sequence when present MUST equal the version number of the terminal entry, and operation MUST be canonically equal to the last log_entries element."
         },
         "log_entries": {
           "type": "array",
@@ -47,6 +47,35 @@
         "normalized_did_document": {
           "$ref": "./did-binding-contracts.schema.json#/$defs/normalized_did_document",
           "description": "Exact normalized DID document projection of the verified terminal entry state. Its did MUST equal registration_did_operation.did. The verifier recomputes the normalized projection from the terminal entry state and rejects any divergence instead of trusting this member; it holds the principal's own published verification methods, not the method-native update key, so a root key MUST NOT be selected from here."
+        }
+      },
+      "additionalProperties": false
+    },
+    "webvh_registration_operation": {
+      "type": "object",
+      "description": "Closed registration-time wrapper binding the canonical did:webvh identifier and sequence to the method-native log entry.",
+      "required": [
+        "did",
+        "did_method",
+        "operation"
+      ],
+      "properties": {
+        "did": {
+          "$ref": "./common-ids.schema.json#/$defs/webvh_did",
+          "x-arkret-did-boundary": "registration_or_binding"
+        },
+        "did_method": {
+          "const": "webvh"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "operation": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Method-native did:webvh:1.0 log entry object verified under the registered adapter contract."
         }
       },
       "additionalProperties": false

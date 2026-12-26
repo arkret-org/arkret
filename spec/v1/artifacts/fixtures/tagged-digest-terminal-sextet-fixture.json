@@ -1000,16 +1000,6 @@
       "expected_error": "non_canonical_base64url_pad_bits"
     },
     {
-      "case_id": "pad_bits_32_byte_43_char_challenge_nonzero_low_2_bits_f",
-      "carrier_kind": "organization_registration_challenge_32_byte",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge/properties/challenge_id",
-      "canonical_peer": "ak:organization_registration_challenge:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE",
-      "input": "ak:organization_registration_challenge:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF",
-      "expect_valid": false,
-      "failure_layer": "canonical_pad_bits",
-      "expected_error": "non_canonical_base64url_pad_bits"
-    },
-    {
       "case_id": "pad_bits_64_byte_86_char_signature_nonzero_low_4_bits_b",
       "carrier_kind": "raw_64_byte_base64url",
       "schema_ref": "schemas/string-profiles.schema.json#/$defs/ed25519_signature",

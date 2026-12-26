@@ -15,7 +15,7 @@ from typing import Any
 from .core import ARTIFACTS, ROOT, Lint, load_json, load_yaml
 
 
-SURFACES = frozenset({"self", "gate", "root", "find", "peer", "open", "edge"})
+SURFACES = frozenset({"self", "gate", "find", "peer", "open", "edge"})
 KINDS = frozenset({"read", "stream", "resource", "command", "exchange"})
 HTTP_METHODS = frozenset({"get", "head", "post", "put", "options"})
 SNAKE = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*\Z")

@@ -79,7 +79,7 @@ Arkret 的身份与发布模型借鉴 atprotocol 的几个方向：
 但 Arkret 不等同于 atprotocol：
 
 - atprotocol 主要面向公开 record 与 PDS；Arkret 面向多方协作 Realm、授权状态、私有内容、E2EE 和企业治理。
-- Arkret v1 唯一可注册长期用户身份方法是 `did:webvh`（提供可审计 DID 控制历史，抵御 DNS / TLS 单点失陷）；`did:web` 只用于显式 no-history service，`did:key` 只用于 deterministic local expansion 与 service evidence。设备自身没有 DID；设备公钥可以使用 `did:key` 作自描述 key material。`did:pkh`（钱包）、`did:plc`（AT Protocol interop）、KERI 等 method 只作为外部 interop claim，不属于 v1 principal 创建面。
+- Arkret v1 唯一可注册长期用户身份方法是 `did:webvh`（提供可审计 DID 控制历史，抵御 DNS / TLS 单点失陷，由各站点自身部署实现并发布）；`did:web` 只用于显式 no-history 辅助服务，`did:key` 只用于 deterministic local expansion、自有 Agent 出生锚与 service/witness 公钥证据。设备自身没有 DID；v1 不支持外部身份提供方或接入第三方 DID 平台。
 - Arkret 的 Event 记录协作事实，不是公开内容分发 record。
 - Arkret 把 Realm policy、capability、Applet、Agent、MLS 和受托明文服务边界都纳入同一协作协议边界。
 

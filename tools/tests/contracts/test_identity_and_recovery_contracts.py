@@ -148,120 +148,47 @@ class CurrentPrincipalSchemaTests(unittest.TestCase):
             self.assertFalse(validator.is_valid(changed))
 
 
-# --- Suite section: check_published_did_registration_contract ---
-"""Lock complete registration shapes, time roles and control-intent binding."""
-import base64
-from copy import deepcopy
+# --- Suite section: check_single_branch_identity_creation_registration_contract ---
+"""Lock single-branch station-hosted identity_creation registration shapes and evidence boundaries."""
 import json
+from pathlib import Path
 import unittest
 
-from cryptography.exceptions import InvalidSignature
-if __package__ in (None, ""):
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from tools.generators.lib.native_proof import Ed25519PublicKey
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
 
-from tools.generators.generate_published_did_registration_fixture import ART, OUT, DOMAIN, build, jcs, request_digest
-
-
-def unb64(value):
-    return base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
-
-
-class PublishedDidRegistrationContract(unittest.TestCase):
+class IdentityCreationRegistrationContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.fixture = json.loads(OUT.read_text(encoding='utf-8'))
-        docs = [json.loads(p.read_text(encoding='utf-8')) for p in (ART / 'schemas').glob('*.json')]
-        cls.registry = Registry().with_resources((d['$id'], Resource.from_contents(d)) for d in docs)
-        cls.account = json.loads((ART / 'schemas/account-operations.schema.json').read_text(encoding='utf-8'))['$defs']
+        art = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
+        cls.account = json.loads((art / "schemas/account-operations.schema.json").read_text(encoding="utf-8"))["$defs"]
+        cls.evidence_schema = json.loads((art / "schemas/registration-did-evidence.schema.json").read_text(encoding="utf-8"))
 
-    def test_deterministic_fixture(self):
-        self.assertEqual(self.fixture, build())
-
-    def test_positive_and_negative_closed_schema_cases(self):
-        for row in self.fixture['schema_validation_cases']:
-            with self.subTest(row['name']):
-                validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/' + row['schema_ref']}, registry=self.registry)
-                errors = list(validator.iter_errors(row['instance']))
-                self.assertEqual(not errors, row['expect_valid'], [e.message for e in errors])
-
-    def test_signature_covers_each_proof_member_and_domain(self):
-        proof = deepcopy(self.fixture['request']['proof'])
-        signature = unb64(proof.pop('signature'))
-        key = Ed25519PublicKey.from_public_bytes(unb64(self.fixture['control_public_key']))
-        key.verify(signature, DOMAIN + jcs(proof))
-        for member in proof:
-            with self.subTest(member=member):
-                changed = deepcopy(proof)
-                del changed[member]
-                with self.assertRaises(InvalidSignature):
-                    key.verify(signature, DOMAIN + jcs(changed))
-        with self.assertRaises(InvalidSignature):
-            key.verify(signature, b'ak.identity_creation_control_proof.v1\n' + jcs(proof))
-
-    def test_canonical_intent_covers_every_initialization_member(self):
-        request = self.fixture['request']
-        self.assertEqual(request_digest(request), request['proof']['request_canonical_digest'])
-        for member in request['published_identity']:
-            with self.subTest(member=member):
-                changed = deepcopy(request)
-                del changed['published_identity'][member]
-                self.assertNotEqual(request_digest(changed), request['proof']['request_canonical_digest'])
-        for member in ('principal_id', 'did'):
-            changed = deepcopy(request)
-            changed['proof'][member] += ':other'
-            self.assertNotEqual(request_digest(changed), request['proof']['request_canonical_digest'])
+    def test_register_request_is_single_branch_identity_creation(self):
+        req = self.account["account_register_request_body"]
+        self.assertEqual(req["required"], ["identity_creation"])
+        self.assertNotIn("published_identity", req["properties"])
+        self.assertNotIn("proof", req["properties"])
+        self.assertNotIn("published_identity_registration", self.account)
+        self.assertNotIn("account_registration_control_proof", self.account)
 
     def test_success_cannot_omit_initialization(self):
-        outcome = self.account['account_register_response_body']
-        self.assertTrue({'pcr_genesis_commits', 'issued_session', 'binding_receipt'} <= set(outcome['required']))
-        receipt = self.account['account_binding_receipt']
-        self.assertNotIn('proof', receipt['properties'])
-        self.assertNotIn('status_proof', self.account['own_handle_status']['properties'])
-        for host in ('account_view', 'account_register_response_body'):
-            self.assertEqual(self.account[host]['properties']['primary_handle_claim'],
-                             {'$ref': '#/$defs/own_handle_status'})
-        self.assertTrue({'identity_creation_lease_handle', 'lease_fence'} <= set(receipt['required']))
+        outcome = self.account["account_register_response_body"]
+        self.assertTrue({"pcr_genesis_commits", "issued_session", "binding_receipt"} <= set(outcome["required"]))
+        receipt = self.account["account_binding_receipt"]
+        self.assertNotIn("proof", receipt["properties"])
+        self.assertNotIn("binding_kind", receipt["properties"])
+        self.assertNotIn("status_proof", self.account["own_handle_status"]["properties"])
+        for host in ("account_view", "account_register_response_body"):
+            self.assertEqual(
+                self.account[host]["properties"]["primary_handle_claim"],
+                {"$ref": "#/$defs/own_handle_status"},
+            )
+        self.assertTrue({"identity_creation_lease_handle", "lease_fence"} <= set(receipt["required"]))
 
-    def test_reservation_preserves_branch_and_validation_phase(self):
-        reserved = self.account['reserved_identity_creation']
-        self.assertIn('binding_kind', reserved['required'])
-        self.assertIn('did_validated', self.account['identity_creation_lease']['properties']['state']['enum'])
-        self.assertIn('binding_kind', self.account['identity_abandonment_response_body']['required'])
-
-    def test_accepted_evidence_rejects_mixed_acceptance_times(self):
-        draft = self.fixture['request']['published_identity']['registration_did_evidence_draft']
-        evidence = dict(draft, validated_at='2026-08-09T00:00:01.000Z')
-        validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/registration-did-evidence.schema.json#/$defs/published_registration_did_evidence'}, registry=self.registry)
-        self.assertFalse(list(validator.iter_errors(evidence)))
-        for changed in (dict(evidence, accepted_at=evidence['validated_at']), draft):
-            self.assertTrue(list(validator.iter_errors(changed)))
-
-    def test_evidence_signature_is_separate_and_digest_bound(self):
-        evidence = self.fixture['request']['published_identity']['registration_did_evidence_draft']
-        control = evidence['control_proof']
-        from tools.generators.generate_published_did_registration_fixture import digest
-        transcript = {key: evidence[key] for key in ('principal_id', 'did', 'adapter_version', 'method_history_head', 'version_id', 'control_key_digest')}
-        transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), verification_method=control['verification_method'], created_at=control['created_at'])
-        header = base64.urlsafe_b64encode(jcs({'alg': 'Ed25519'})).decode().rstrip('=')
-        signature = control['signature']
-        message = b'ak.registration_did_evidence_control_proof.v1\n' + jcs(transcript)
-        key = Ed25519PublicKey.from_public_bytes(unb64(self.fixture['control_public_key']))
-        key.verify(unb64(signature), message)
-        changed = deepcopy(transcript)
-        changed['method_evidence_digest'] = 'sha256:' + '0' * 64
-        wrapped = (header + '.' + base64.urlsafe_b64encode(message).decode().rstrip('=')).encode()
-        with self.assertRaises(InvalidSignature):
-            key.verify(unb64(signature), wrapped)
-        with self.assertRaises(InvalidSignature):
-            key.verify(unb64(signature), jcs(transcript))
-        bad = b'ak.registration_did_evidence_control_proof.v1\n' + jcs(changed)
-        with self.assertRaises(InvalidSignature):
-            key.verify(unb64(signature), bad)
+    def test_lease_and_evidence_exclude_external_validation_branch(self):
+        self.assertNotIn("did_validated", self.account["identity_creation_lease"]["properties"]["state"]["enum"])
+        self.assertNotIn("binding_kind", self.account["reserved_identity_creation"]["properties"])
+        self.assertNotIn("binding_kind", self.account["identity_abandonment_response_body"]["properties"])
+        self.assertNotIn("published_registration_did_evidence", self.evidence_schema["$defs"])
 
 
 # --- Suite section: device_recovery_scope_convergence ---
@@ -1989,12 +1916,7 @@ from tools.artifact_lint import core
 
 
 TEST_DID_FRESHNESS_ONGOING_GOVERNANCE_ARTIFACTS = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
-EXPECTED_ONGOING_GOVERNANCE_OPERATIONS = {
-    "ak.root.identity.organization_registration.command.ensure.v1",
-    "ak.root.identity.organization_registration.command.prepare.v1",
-    "ak.root.identity.organization_registration.command.revoke.v1",
-    "ak.root.identity.service_registration.command.ensure.v1",
-}
+EXPECTED_ONGOING_GOVERNANCE_OPERATIONS: set[str] = set()
 
 
 def resolve_did_freshness_for_action(
@@ -2033,37 +1955,14 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
         self.assertNotIn("organization, Agent and service", profile["description"])
         self.assertNotIn("organization、Agent 或 service", self.prose)
 
-    def test_exact_three_organization_and_one_service_positive_call_sites(self) -> None:
+    def test_no_public_operation_enables_ongoing_governance_by_default(self) -> None:
         ongoing_sites = [
             row
             for row in self.freshness["call_sites"]
             if row["evidence_class"] == "ongoing_governance"
             or row["freshness_profile"] == "ak.did_freshness.ongoing_governance.v1"
         ]
-        self.assertEqual(len(ongoing_sites), 4)
-        for row in ongoing_sites:
-            self.assertEqual(row["site_kind"], "operation")
-            self.assertEqual(row["evidence_class"], "ongoing_governance")
-            self.assertEqual(row["freshness_profile"], "ak.did_freshness.ongoing_governance.v1")
         self.assertEqual({row["site_id"] for row in ongoing_sites}, EXPECTED_ONGOING_GOVERNANCE_OPERATIONS)
-
-        org_ops = [op for op in EXPECTED_ONGOING_GOVERNANCE_OPERATIONS if ".organization_registration." in op]
-        svc_ops = [op for op in EXPECTED_ONGOING_GOVERNANCE_OPERATIONS if ".service_registration." in op]
-        self.assertEqual(len(org_ops), 3)
-        self.assertEqual(len(svc_ops), 1)
-
-        catalog_ops = {
-            row["operation"]: row
-            for row in self.catalog["operation_registry"]["operations"]
-        }
-        for op_id in sorted(EXPECTED_ONGOING_GOVERNANCE_OPERATIONS):
-            with self.subTest(operation_id=op_id):
-                did_auth = catalog_ops[op_id]["did_authority"]
-                self.assertEqual(did_auth["evidence_class"], "ongoing_governance")
-                self.assertEqual(
-                    did_auth["freshness_profile"],
-                    "ak.did_freshness.ongoing_governance.v1",
-                )
 
     def test_agent_live_and_historical_actions_never_trigger_ongoing_governance(self) -> None:
         by_key = {

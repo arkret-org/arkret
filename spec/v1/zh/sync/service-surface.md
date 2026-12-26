@@ -101,7 +101,7 @@ Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的
 
 ## 3. 通用服务描述接口
 
-所有可发现服务提供 `GET /_arkret/describe`。根 Describe 是固定的 HTTP/JSON 发现操作，其可达性由本节和 operation registry 直接登记。响应只广告本部署真实实现的业务 bundle，集合可以为空。独立挂载的身份注册、目录和 Applet 子端点继续使用各自的子服务 Describe。HTTP/JSON 是 v1 core binding。其它 transport 对其已登记的 operation 保留相应的认证、授权、幂等、分页、错误和流控语义，适用范围见 [Transport Bindings §3](./transport-bindings.md#3-binding-requirements)。
+所有可发现服务提供 `GET /_arkret/describe`。根 Describe 是固定的 HTTP/JSON 发现操作，其可达性由本节和 operation registry 直接登记。响应只广告本部署真实实现的业务 bundle，集合可以为空。独立挂载的目录和 Applet 子端点继续使用各自的子服务 Describe。HTTP/JSON 是 v1 core binding。其它 transport 对其已登记的 operation 保留相应的认证、授权、幂等、分页、错误和流控语义，适用范围见 [Transport Bindings §3](./transport-bindings.md#3-binding-requirements)。
 
 ### 3.0 Describe response claim levels
 
@@ -140,31 +140,31 @@ unresolved，MUST NOT 回退到相邻或更新的 release。空集合或无法�
 
 ### 3.1 Identity Resolution Surface
 
-Identity surface 处理 method-native DID 状态，不处理 Realm Event finality。
+v1 不设立独立的外部 Identity Registry 服务角色或 `/_arkret/*` 通用 S2S 注册表接口；DID method-native 状态在各站点（如 `coland`/`coauth`）部署内实现并按方法标准通过 HTTPS 发布，与 Realm Event finality 解耦：
 
-#### 3.1.1 描述 registry
+#### 3.1.1 能力与策略边界
 
-返回 method、proof suite、历史能力与大小限制。
+Station 的本地 DID 解析策略只消费内置已登记 method adapter（`did:webvh:1.0`、`did:web:1`、`did:key:1`），不接入第三方外部 DID 平台。
 
 #### 3.1.2 获取当前 DID Document
 
-必须返回可独立验证的当前 method state；携带的旧文档或 TLS 可达性不构成 freshness。
+验证方通过方法定义的标准 HTTPS 载体取得并独立验证当前 method state；携带的旧文档或单纯 TLS 可达性不构成 freshness。已接纳主体的公开最小解析投影通过 `ak.open.principal.resolution.resource.get.v1` 与 `ak.open.service.resolution.resource.get.v1` 提供。
 
 #### 3.1.3 获取 DID 日志
 
-有历史的方法返回从已知 head 到目标 head 的连续原生日志；无历史的方法必须显式声明其信任限制。
+`did:webvh:1.0` 托管方按 DIF 标准 HTTPS 路径直接发布连续原生 `did.jsonl` 日志；无历史的方法（`did:web`）显式声明无历史信任限制。
 
-#### 3.1.4 提交 DID 更新
+#### 3.1.4 站内 DID 托管写入
 
-DID operation 的 admission、receipt 和 witness 语义属于 DID method，不产生 StreamCommit。
+同一逻辑 Station 部署内 Account Authority（如 `coauth`）与所属 Station（如 `coland`）之间的 `did:webvh` 发布与更新走部署内互信私有接口，不定义为公开跨服务协议操作，也不产生 StreamCommit。
 
-#### 3.1.5 获取 receipt / witness 证明
+#### 3.1.5 获取 witness 证明
 
-Receipt 仅证明 identity registry/witness 对 method operation 的观察，不证明 Realm admission。
+`did:webvh:1.0` 见证证明通过与 `did.jsonl` 同源路径分离发布的标准 `did-witness.json` 提供，仅证明见证者对方法版本的签名观察，不证明 Realm admission。
 
 #### 3.1.6 写入确认建议
 
-高保证部署可以要求 method 自身的多 witness 策略；这不恢复 Realm 的分布式共识。
+高保证部署可以按 deployment profile 要求 method-native 多见证策略；这不恢复 Realm 的分布式共识。
 
 ## 4. Events API
 

@@ -132,7 +132,7 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.realm_actor_material_signature.v1",
         "ak.realm_owner_transfer_acceptance_signature.v1", "ak.applet.configuration_outcome.v1",
         "ak.device_revoke_approval.v1", "ak.controller_account_gate.v1",
-        "ak.account_registration_control_proof.v1", "ak.recovery_policy_approval.signature.v1",
+        "ak.recovery_policy_approval.signature.v1",
         "ak.identity_creation_control_proof.v1",
         "ak.keypackage.claim_terminal_receipt.v1", "ak.keypackage.consume_receipt.v1",
         "ak.mls.recipient_durable_receipt.v1", "ak.keypackage_claim_attestation.v1",

@@ -78,7 +78,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
              {"manifest": snapshot, "next_cursor": "ak:cursor:YWJj"}, ("manifest",)),
         ]
 
-        for view in ("key_state", "agent_issuer_view"):
+        for view in ("key_state", "agent_runtime_self_view"):
             samples.append(("agent-operations", view + "/properties/current_key_authorization",
                             evidence["peer_scan"]["committed_events"][0], ("commit",)))
 

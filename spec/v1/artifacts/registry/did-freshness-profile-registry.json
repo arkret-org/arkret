@@ -113,46 +113,10 @@
   "call_sites": [
     {
       "site_kind": "operation",
-      "site_id": "ak.root.identity.did_operation.command.submit.v1",
-      "evidence_class": "method_successor",
-      "freshness_profile": "ak.did_freshness.method_successor.v1"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.root.identity.organization_registration.command.ensure.v1",
-      "evidence_class": "ongoing_governance",
-      "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.root.identity.organization_registration.command.prepare.v1",
-      "evidence_class": "ongoing_governance",
-      "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.root.identity.organization_registration.command.revoke.v1",
-      "evidence_class": "ongoing_governance",
-      "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.root.identity.read.resolve.v1",
-      "evidence_class": "current_external_claim",
-      "freshness_profile": "ak.did_freshness.current_external_claim.v1"
-    },
-    {
-      "site_kind": "operation",
       "site_id": "ak.self.recovery_session.proof.command.submit.v1",
       "evidence_class": "optional_did_root_recovery",
       "freshness_profile": "ak.did_freshness.optional_did_root_recovery.v1",
       "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"
-    },
-    {
-      "site_kind": "operation",
-      "site_id": "ak.root.identity.service_registration.command.ensure.v1",
-      "evidence_class": "ongoing_governance",
-      "freshness_profile": "ak.did_freshness.ongoing_governance.v1"
     },
     {
       "site_kind": "event_kind",

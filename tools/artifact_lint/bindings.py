@@ -535,7 +535,6 @@ def check_service_describe_alignment(lint: Lint) -> None:
         return
     describe_bindings = [
         ("/_arkret/describe", "get"),
-        ("/_arkret/root/identity/describe", "get"),
         ("/_arkret/find/directory/describe", "get"),
         ("/_arkret/edge/applets/describe", "get"),
     ]
@@ -621,7 +620,6 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
         )
 
     expected = {
-        "ak.root.identity.did_operation.command.submit.v1": ("DidOperationSubmitRequestBody", "DidOperationSubmitResponseBody"),
         "ak.gate.account.session_grant.command.issue.v1": ("SessionGrantRequestBody", "SessionGrantResponseBody"),
         "ak.gate.account.session_grant.command.refresh.v1": ("SessionGrantRefreshRequestBody", "SessionGrantResponseBody"),
     }
@@ -894,7 +892,6 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
     public_metadata_operations = {
         "ak.server.read.describe.v1",
         "ak.open.mimi.provider_directory.resource.get.v1",
-        "ak.root.identity.read.describe.v1",
         "ak.open.principal.resolution.resource.get.v1",
         "ak.open.service.resolution.resource.get.v1",
         "ak.open.realm_authority_bundle.read.resolve.v1",

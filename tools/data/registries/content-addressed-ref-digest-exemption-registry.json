@@ -262,66 +262,6 @@
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.service_operation_dtos_organizationregistrationreceipt_control_key_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/service-operation-dtos.schema.json",
-        "json_path": "$.$defs.OrganizationRegistrationReceipt.properties",
-        "digest_field": "control_key_digest",
-        "content_addressed_refs": [
-          "registration_receipt_id"
-        ]
-      },
-      "preimage": "Digest of the active control/update key or governance key set head; the receipt id is SHA-256(canonical_json(receipt_claims))",
-      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.service_operation_dtos_organizationregistrationreceipt_log_head_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/service-operation-dtos.schema.json",
-        "json_path": "$.$defs.OrganizationRegistrationReceipt.properties",
-        "digest_field": "log_head_digest",
-        "content_addressed_refs": [
-          "registration_receipt_id"
-        ]
-      },
-      "preimage": "Digest of the Organization DID log head at version_id; the receipt id is SHA-256(canonical_json(receipt_claims))",
-      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.service_operation_dtos_serviceregistrationreceipt_control_key_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/service-operation-dtos.schema.json",
-        "json_path": "$.$defs.ServiceRegistrationReceipt.properties",
-        "digest_field": "control_key_digest",
-        "content_addressed_refs": [
-          "registration_receipt_id"
-        ]
-      },
-      "preimage": "Digest of the active control/update public key at version_id; the receipt id is SHA-256(canonical_json(receipt claims))",
-      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.service_operation_dtos_serviceregistrationreceipt_log_head_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/service-operation-dtos.schema.json",
-        "json_path": "$.$defs.ServiceRegistrationReceipt.properties",
-        "digest_field": "log_head_digest",
-        "content_addressed_refs": [
-          "registration_receipt_id"
-        ]
-      },
-      "preimage": "Digest of the service DID log head at version_id; the receipt id is SHA-256(canonical_json(receipt claims))",
-      "spec_anchor": "spec/v1/zh/identity/identity-did.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.stream_commit_producer_signer_fact.v1",
       "status": "active",
       "kind": "distinct_preimage",

@@ -638,6 +638,33 @@
         "decision": "reject",
         "error_code": "param_invalid"
       }
+    },
+    {
+      "case_id": "reject_service_did_without_single_key_prerotation",
+      "name": "reject_service_did_without_single_key_prerotation",
+      "note": "Service did:webvh entries must maintain single-key pre-rotation with exactly one update key and one nextKeyHashes commitment (identity-did.md section 3.4.3).",
+      "input": {
+        "service_role": true,
+        "published_entry": {
+          "versionId": "1-QmcLQFWBGJzDb3yvVEanEBiit18J4aiWCZSZ6xiX8cHhTa",
+          "versionTime": "2026-07-15T00:00:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "z6mkfixturestationa",
+            "updateKeys": [
+              "z6MktiAojPDKXTWTn2SUx2j649MeZ2xQSFaZWVz6Wy3Vyk5d"
+            ],
+            "nextKeyHashes": []
+          },
+          "state": {
+            "id": "did:webvh:z6mkfixturestationa:station-a.example"
+          }
+        }
+      },
+      "expected": {
+        "decision": "reject",
+        "error_code": "service_prerotation_invalid"
+      }
     }
   ]
 }

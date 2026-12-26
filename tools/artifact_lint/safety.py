@@ -766,6 +766,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
         "device_recovery",
         "recovery_transaction",
         "encoding",
+        "identity_resolution",
     }
     non_http_wire_or_internal_tokens = {
         "ok",

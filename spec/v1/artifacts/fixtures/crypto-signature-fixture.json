@@ -728,18 +728,6 @@
       ],
       "source_carrier": "fixtures/lightweight-ghost-admission-audit-fixture.json#/signed_current"
     },
-    "ak.account_registration_control_proof.v1": {
-      "context": {},
-      "input_sha256": "cd72616121c553eaf9ffc3eb2283024df82a093bc6387a40e422b56bfe51b6ad",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "9e730e8f38467496a5eb9dba200d673b79657d2851fe4fb0bb2f8ed24c0ffa9d5cce2ded0aa52ceb6be9cf53615a9d8990ef277221ceaef8c00e68e17100cd04",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/published-did-registration-fixture.json#/request/proof"
-    },
     "ak.realm_owner_transfer_acceptance_signature.v1": {
       "context": {
         "created_at": "2026-09-24T00:00:20.000Z",
@@ -1539,7 +1527,6 @@
       "case_id": "event_cases_root_device_authorize",
       "name": "root_device_authorize",
       "event_kind": "ak.device.authorize",
-      "source": "fixtures/published-did-registration-fixture.json#/request/published_identity/pcr_genesis_unit/events/1",
       "scope_ref": {
         "kind": "realm",
         "realm_id": "ak:realm:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS"
@@ -1556,7 +1543,8 @@
         "exact_retry",
         "reject_stale",
         "reject_bad_proof"
-      ]
+      ],
+      "source": "fixtures/pcr-genesis-fixture.json#/founding_authorize"
     },
     {
       "case_id": "event_cases_root_device_reanchor",

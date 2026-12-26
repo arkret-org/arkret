@@ -2663,7 +2663,7 @@ def check_read_scope_schema_closure(lint: Lint) -> None:
 CLASSIFIED_OPEN_OBJECT_SLOTS: dict[tuple[str, str], str] = {
     # External standards with method- or RFC-defined extension surfaces.
     ("http-problem-details.schema.json", "#"): "external_standard",
-    ("service-operation-dtos.schema.json", "/$defs/DidOperationSubmitRequestBody/properties/operation"): "external_standard",
+    ("principal-registration-anchor.schema.json", "/$defs/webvh_registration_operation/properties/operation"): "external_standard",
     ("event-payload.schema.json", "/$defs/applet_bridge_error_payload/properties/external_ref"): "external_standard",
     # Explicitly governed dynamic extension slots.
     ("event-payload.schema.json", "/$defs/schema_define_state_payload/properties/value"): "registered_extension_slot",
@@ -2776,7 +2776,6 @@ def check_open_object_classification(lint: Lint) -> None:
 
 def check_signed_object_closure(lint: Lint) -> None:
     envelope_path = ARTIFACTS / "schemas" / "encrypted-envelope.schema.json"
-    identity_path = ARTIFACTS / "schemas" / "identity-receipt.schema.json"
 
     envelope = load_json(lint, envelope_path)
     if isinstance(envelope, dict):
@@ -2791,9 +2790,6 @@ def check_signed_object_closure(lint: Lint) -> None:
                     f"encrypted envelope {name} additionalProperties must be false",
                 )
 
-    identity = load_json(lint, identity_path)
-    if isinstance(identity, dict) and identity.get("additionalProperties") is not False:
-        lint.fail(identity_path, "identity receipt root additionalProperties must be false")
 
 
 def check_derived_signature_projection_closure(lint: Lint) -> None:

@@ -6860,7 +6860,6 @@
                   "ak.schema.high_risk_authority_proof.v1",
                   "ak.schema.holder_quarantine.v1",
                   "ak.schema.http_problem_details.v1",
-                  "ak.schema.identity_receipt.v1",
                   "ak.schema.identity_resolution.v1",
                   "ak.schema.invite.v1",
                   "ak.schema.invite_delivery.v1",
@@ -9253,7 +9252,6 @@
                 "type": "string",
                 "enum": [
                   "station",
-                  "identity_registry",
                   "directory_service",
                   "push_gateway",
                   "applet_service",

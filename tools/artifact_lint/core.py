@@ -964,6 +964,7 @@ _SUPPLY_CALLER_SIGNED_SCHEMAS = frozenset(
         # The installer signs this event, including the independently resolved
         # DID epoch evidence (applet-schema, installation authoring).
         "registration_event",
+        "registration_did_evidence_draft",
         "keypackages_claim_service_binding",
         "schemas/recovery-receipt.schema.json",
     }

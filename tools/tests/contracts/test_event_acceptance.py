@@ -1679,8 +1679,19 @@ from jsonschema import ValidationError
 
 from tools.artifact_lint.core import schema_validator
 from tools.artifact_lint.fixtures import base58btc_decode
-from tools.generators.generate_published_did_registration_fixture import digest, request_digest, jcs
+import base64
+import hashlib
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.generators.lib.reference_json import jcs_bytes as jcs
 from tools.generators.lib.content_history import unb64
+
+
+def digest(obj):
+    return "sha256:" + hashlib.sha256(jcs(obj)).hexdigest()
+
+
+def b64u(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
 
 
 def key(multikey):
@@ -1691,10 +1702,132 @@ def key(multikey):
 
 
 def partition(request):
-    if "published_identity" in request:
-        return request["published_identity"], request["proof"], "ak.account_registration_control_proof.v1"
     unit = request["identity_creation"]
     return unit, unit["control_proof"], "ak.identity_creation_control_proof.v1"
+
+
+def build_identity_creation_fixture_request():
+    genesis = document("fixtures/pcr-genesis-fixture.json")
+    cb = document("fixtures/content-bound-event-id-fixture.json")
+    cs = document("fixtures/crypto-signature-fixture.json")
+    create_event = deepcopy(
+        next(
+            c["complete_wire_event"]
+            for c in cb["cases"]
+            if c["case_id"] == "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected"
+        )
+    )
+    authorize_row = next(
+        c
+        for c in cs["event_cases"]
+        if c["case_id"] == "event_cases_root_device_authorize"
+    )
+    authorize_event = {
+        "actor_id": deepcopy(create_event["actor_id"]),
+        "created_at": authorize_row["created_at"],
+        "kind": "ak.device.authorize",
+        "payload": deepcopy(genesis["founding_authorize"]["payload"]),
+        "scope_ref": deepcopy(authorize_row["scope_ref"]),
+        "event_id": authorize_row["expected_event_id"],
+        "producer_proof": {
+            "verification_method": authorize_row["verification_method"],
+            "created_at": authorize_row["created_at"],
+            "signature": authorize_row["expected_signature"],
+        },
+    }
+    policy_value = deepcopy(genesis["initial_recovery_policy"])
+    policy_payload = {
+        "policy_id": policy_value["policy_id"],
+        "value": policy_value,
+    }
+    device_signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    root_signer = Ed25519PrivateKey.from_private_bytes(
+        bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    )
+    policy_unsigned = {
+        "actor_id": deepcopy(create_event["actor_id"]),
+        "created_at": create_event["created_at"],
+        "kind": "ak.policy.set",
+        "payload": policy_payload,
+        "scope_ref": deepcopy(authorize_event["scope_ref"]),
+    }
+    policy_digest_bytes = hashlib.sha256(jcs(policy_unsigned)).digest()
+    policy_event_id = "ak:event:" + b64u(b"\x01" + policy_digest_bytes)
+    device_vm = authorize_event["producer_proof"]["verification_method"]
+    policy_proof_binding = {
+        "context": "ak.event_proof.v1",
+        "actor_id": deepcopy(create_event["actor_id"]),
+        "event_digest": "sha256:" + policy_digest_bytes.hex(),
+        "verification_method": device_vm,
+        "created_at": create_event["created_at"],
+    }
+    policy_sig = b64u(device_signer.sign(b"ak.event_proof.v1\n" + jcs(policy_proof_binding)))
+    policy_event = dict(
+        policy_unsigned,
+        event_id=policy_event_id,
+        producer_proof={
+            "verification_method": device_vm,
+            "created_at": create_event["created_at"],
+            "signature": policy_sig,
+        },
+    )
+    anchor = deepcopy(genesis["principal_registration_anchor_evidence"]["anchor"])
+    proof = deepcopy(genesis["identity_creation_control_transcript"]["signed_object"])
+    doc_digest = digest(anchor["registration_did_operation"]["operation"]["state"])
+    method_evidence = {
+        "kind": "ak.did.binding_evidence.v1",
+        "method": "webvh",
+        "document_digest": doc_digest,
+        "method_proofs": [
+            {
+                "kind": "webvh_log",
+                "history_head": genesis["principal_registration_anchor_evidence"]["derivations"]["method_history_head"],
+                "witnesses": [],
+                "witness_proofs_digest": digest([]),
+            }
+        ],
+    }
+    draft_core = {
+        "principal_id": proof["principal_id"],
+        "did": proof["did"],
+        "adapter_version": "did:webvh:1.0",
+        "method_history_head": genesis["principal_registration_anchor_evidence"]["derivations"]["method_history_head"],
+        "version_id": proof["did_version_id"],
+        "control_key_digest": proof["control_key_digest"],
+    }
+    root_vm = create_event["producer_proof"]["verification_method"]
+    draft_binding = {
+        **draft_core,
+        "context": "ak.registration_did_evidence_control_proof.v1",
+        "method_evidence_digest": digest(method_evidence),
+        "verification_method": root_vm,
+        "created_at": create_event["created_at"],
+    }
+    draft_sig = b64u(
+        root_signer.sign(b"ak.registration_did_evidence_control_proof.v1\n" + jcs(draft_binding))
+    )
+    evidence_draft = {
+        **draft_core,
+        "method_evidence": method_evidence,
+        "control_proof": {
+            "verification_method": root_vm,
+            "created_at": create_event["created_at"],
+            "signature": draft_sig,
+        },
+    }
+    return {
+        "identity_creation": {
+            "identity_creation_lease_handle": proof["identity_creation_lease_handle"],
+            "lease_fence": proof["lease_fence"],
+            "principal_registration_anchor": anchor,
+            "registration_did_evidence_draft": evidence_draft,
+            "control_proof": proof,
+            "pcr_genesis_unit": {
+                "events": [create_event, authorize_event, policy_event],
+            },
+            "initial_session": deepcopy(genesis["initial_session_request"]["value"]),
+        }
+    }
 
 
 def accept(request, writes):
@@ -1706,7 +1839,7 @@ def accept(request, writes):
     genesis = create["payload"]["object"]
     device = authorize["payload"]
     descriptor = genesis["founding_device_descriptor"]
-    root_id = unit["principal_registration_anchor"]["log_entries"][-1]["parameters"]["updateKeys"][0]
+    root_id = unit["principal_registration_anchor"]["registration_did_operation"]["operation"]["parameters"]["updateKeys"][0]
     root = key(root_id)
     realm = create["event_id"].replace("ak:event:", "ak:realm:")
     method = genesis["initial_resolution"]["did"] + "#" + descriptor["device_id"]
@@ -1738,8 +1871,6 @@ def accept(request, writes):
                      + jcs({k: v for k, v in value.items() if k != "signature_proof"}))
     for event, signer in zip(events, (root, candidate, candidate), strict=True):
         verify_event(event, signer)
-    if "published_identity" in request and request_digest(request) != proof["request_canonical_digest"]:
-        raise ValueError("request digest")
     root.verify(unb64(proof["signature"]), domain.encode() + b"\n"
                 + jcs({k: v for k, v in proof.items() if k != "signature"}))
     writes.update(realm=realm, positions=list(range(len(events))), device=descriptor, policy=value,
@@ -1749,9 +1880,9 @@ def accept(request, writes):
 class RegistrationUnit(unittest.TestCase):
     def test_no_backward_commitment(self):
         fixture = document("fixtures/pcr-genesis-fixture.json")
+        request = build_identity_creation_fixture_request()
         for candidate in (fixture["founding_device_descriptor"], fixture["founding_authorize"]["payload"],
-                          document("fixtures/published-did-registration-fixture.json")["request"]
-                          ["published_identity"]["pcr_genesis_unit"]["events"][0]["payload"]):
+                          request["identity_creation"]["pcr_genesis_unit"]["events"][0]["payload"]):
             for forbidden in (b'"pcr_realm_id"', b'"event_id"', b'"envelope_digest"'):
                 self.assertNotIn(forbidden, jcs(candidate))
 
@@ -1760,42 +1891,41 @@ class RegistrationUnit(unittest.TestCase):
         mutations = [r for r in fixture["mutation_cases"] if r["case_id"].startswith("registration_")
                      or r.get("mutation") in ("missing_policy", "did:key")]
         self.assertEqual(len(mutations), 17)
-        for row in document("fixtures/published-did-registration-fixture.json")["schema_validation_cases"][:2]:
-            request = row["instance"]
-            state = {}
-            accept(request, state)
-            self.assertEqual(state["positions"], [0, 1, 2])
-            self.assertEqual(state["positions"], fixture["unit_contract"]["stream_positions"])
-            self.assertNotIn("session", state)
-            for mutation in mutations:
-                with self.subTest(branch=row["name"], mutation=mutation["case_id"]):
-                    bad = deepcopy(request)
-                    unit, proof, _ = partition(bad)
-                    events = unit["pcr_genesis_unit"]["events"]
-                    change = mutation["mutation"]
-                    if change == "missing_policy":
-                        events.pop()
-                    else:
-                        values = {
-                            "did:key": events[1]["payload"]["device_public_key_did"],
-                            "root_method": events[0]["producer_proof"]["verification_method"],
-                            "root_policy_method": events[0]["producer_proof"]["verification_method"],
-                            "core_fragment": proof["principal_id"] + "#" + events[1]["payload"]["device_id"],
-                            "executor": events[0]["actor_id"],
-                            "predecessor": [dict(id=events[0]["event_id"], role="bootstrap_genesis", critical=True)],
-                            "extra_certificate": {}, "mismatched_policy": 1,
-                            "wrong_external_realm": "ak:realm:" + "A" * 44, "wrong_realm": "ak:realm:" + "B" * 44,
-                        }
-                        obj = dict(genesis_unit=unit["pcr_genesis_unit"], control_proof=proof)
-                        *parts, field = mutation["field"].replace("[", ".").replace("]", "").split(".")
-                        for part in parts:
-                            obj = obj[int(part) if part.isdigit() else part]
-                        obj[field] = values[change]
-                    writes = {}
-                    self.assertEqual(mutation["expected"], "reject_zero_writes")
-                    with self.assertRaises((ValueError, ValidationError)):
-                        accept(bad, writes)
-                    self.assertEqual(writes, {})
+        request = build_identity_creation_fixture_request()
+        state = {}
+        accept(request, state)
+        self.assertEqual(state["positions"], [0, 1, 2])
+        self.assertEqual(state["positions"], fixture["unit_contract"]["stream_positions"])
+        self.assertNotIn("session", state)
+        for mutation in mutations:
+            with self.subTest(branch="identity_creation", mutation=mutation["case_id"]):
+                bad = deepcopy(request)
+                unit, proof, _ = partition(bad)
+                events = unit["pcr_genesis_unit"]["events"]
+                change = mutation["mutation"]
+                if change == "missing_policy":
+                    events.pop()
+                else:
+                    values = {
+                        "did:key": events[1]["payload"]["device_public_key_did"],
+                        "root_method": events[0]["producer_proof"]["verification_method"],
+                        "root_policy_method": events[0]["producer_proof"]["verification_method"],
+                        "core_fragment": proof["principal_id"] + "#" + events[1]["payload"]["device_id"],
+                        "executor": events[0]["actor_id"],
+                        "predecessor": [dict(id=events[0]["event_id"], role="bootstrap_genesis", critical=True)],
+                        "extra_certificate": {}, "mismatched_policy": 1,
+                        "wrong_external_realm": "ak:realm:" + "A" * 44, "wrong_realm": "ak:realm:" + "B" * 44,
+                    }
+                    obj = dict(genesis_unit=unit["pcr_genesis_unit"], control_proof=proof)
+                    *parts, field = mutation["field"].replace("[", ".").replace("]", "").split(".")
+                    for part in parts:
+                        obj = obj[int(part) if part.isdigit() else part]
+                    obj[field] = values[change]
+                writes = {}
+                self.assertEqual(mutation["expected"], "reject_zero_writes")
+                with self.assertRaises((ValueError, ValidationError)):
+                    accept(bad, writes)
+                self.assertEqual(writes, {})
 
 
 if __name__ == "__main__":

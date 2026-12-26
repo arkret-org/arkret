@@ -2964,8 +2964,7 @@
       "applies_to_profiles": [
         "ak.profile.e2ee_client.v1",
         "ak.profile.full_client.v1",
-        "ak.profile.station.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Complete recovery units freeze one canonical millisecond authoring checkpoint shared byte-for-byte by both Event created_at values and both producer-proof created_at values; mismatch, non-canonical time, a missing pre-signing floor, or a checkpoint outside the applicable window is rejected before any write. Valid units advance the device generation only through Committed results on the unique lawful PCR Realm stream. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
@@ -3053,19 +3052,6 @@
       ]
     },
     {
-      "vector": "ak.vector.identity.organization_registration.v1",
-      "status": "active",
-      "domain": "identity",
-      "applies_to_fixtures": [
-        "organization-registration-fixture.json"
-      ],
-      "description": "Registering an external Organization DID separates resolution, control verification, local registration, Realm relationship and service delegation; being resolvable or referenceable yields no local administrative authority. prepare/ensure is two-phase by decision: the registry issues and remembers a single-use challenge bound to purpose, audience, origin, trust domain, nonce, local_admin_subject and a window of at most 300 seconds, and the control proof binds that beneficiary to block redirection. Challenge consumption atomically records the canonical request digest and outcome, so only a byte-identical retry is idempotent; the same challenge under a different digest fails closed. proof_kind is a closed two-member discriminator over mature DIDs, witness attestation is never a governance quorum, requested scopes MUST match the challenge, and quorum proofs MUST meet the declared threshold. registration_generation reconciles idempotency with terminal revocation: replacement atomically terminates the old current generation and advances a monotonic current pointer, so an old receipt cannot authorize after supersession. Status is the closed triple active/stale/revoked with rotation mapping to stale and DID deactivation forcing revoked, and revoked is terminal against refresh.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/organization-registration-fixture.json",
-        "spec/v1/zh/identity/identity-did.md"
-      ]
-    },
-    {
       "vector": "ak.vector.identity.pcr_genesis.v1",
       "status": "active",
       "domain": "identity",
@@ -3082,7 +3068,7 @@
       "status": "reserved",
       "domain": "identity",
       "applies_to_profiles": [
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every PCR outward carrier has an exact registered operation/direction/schema/pointer/policy reverse edge; private kinds have none, and shared-Realm Actor Profile resolution merges unknown, unauthorized and wrong-selector failures. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
@@ -3118,24 +3104,11 @@
       "status": "reserved",
       "domain": "identity",
       "applies_to_profiles": [
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The unauthenticated principal-resolution response contains only a service-attested current projection and method-history evidence; every PCR id, Event, receipt, StreamCommit and history field is forbidden. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/identity-did.md"
-      ]
-    },
-    {
-      "vector": "ak.vector.identity.published_did_registration.v1",
-      "status": "active",
-      "domain": "identity",
-      "applies_to_fixtures": [
-        "published-did-registration-fixture.json"
-      ],
-      "description": "Complete published-DID registration requires frozen lease, primary anchor, separate control/evidence proofs, ordered PCR genesis and initial session. Proof-only, partial genesis, branch substitution and mixed registry/validation time roles reject. Schema/control signature vectors are not live method or product acceptance.",
-      "source_refs": [
-        "spec/v1/zh/identity/account-lifecycle.md",
-        "spec/v1/artifacts/fixtures/published-did-registration-fixture.json"
       ]
     },
     {
@@ -3170,7 +3143,7 @@
       "status": "reserved",
       "domain": "identity",
       "applies_to_profiles": [
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical recovery-policy submission shape, closed method-entry validity, PCR allowlist/reducer admission, acceptance-basis materialization and fail-closed retry semantics. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
@@ -3184,8 +3157,7 @@
       "applies_to_profiles": [
         "ak.profile.e2ee_client.v1",
         "ak.profile.full_client.v1",
-        "ak.profile.station.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Without a pre-existing independent authority an in-place same-DID handoff after secret compromise is refused and the DID must be re-minted; with one, only a two-entry staged handoff with durable checkpoints is accepted, and the old policy key is revoked last, after re-anchor, new policy, re-wrapped backup envelopes and pointer advance, with idempotent resume from any crash point. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
@@ -3222,7 +3194,7 @@
       "domain": "identity",
       "applies_to_profiles": [
         "ak.profile.full_client.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "The did, key_id and trust_domain reserved-identifier rules of test-material-registry.json are matched independently and by their own typed-identifier semantics; matching one does not imply the others; the words test, fixture, did:key and example reserve nothing on their own and a deployment domain that merely shares a tail is not refused.",
       "source_refs": [
@@ -3237,7 +3209,7 @@
       "domain": "identity",
       "applies_to_profiles": [
         "ak.profile.full_client.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "description": "Published test signing material registered in test-material-registry.json is refused on every formal verification, authorization and trust-admission path even when the signature verifies; the fingerprint is taken over algorithm-defined public key bytes so renaming or re-encoding does not evade it; the refusal leaves no verified binding, cache entry or accepted auth state and offers no weaker path; unlisted material is unaffected; the isolated conformance harness is the only place the material may execute.",
       "source_refs": [

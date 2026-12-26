@@ -1264,7 +1264,6 @@
     "ak.profile.federation_minimal.v1",
     "ak.profile.signal_peer_relay.v1",
     "ak.profile.signal_message_stream.v1",
-    "ak.profile.identity_registry.v1",
     "ak.profile.blob_node.v1",
     "ak.profile.push_gateway.v1",
     "ak.profile.push_gateway.blind_wakeup.v1",
@@ -1315,7 +1314,6 @@
       "ak.profile.directory_service.v1",
       "ak.profile.federation_minimal.v1",
       "ak.profile.signal_peer_relay.v1",
-      "ak.profile.identity_registry.v1",
       "ak.profile.blob_node.v1",
       "ak.profile.push_gateway.v1",
       "ak.profile.push_gateway.blind_wakeup.v1",
@@ -1384,8 +1382,7 @@
           "ak.profile.kanban_mvp.v1",
           "ak.profile.minimal_client.v1",
           "ak.profile.e2ee_client.v1",
-          "ak.profile.federation_minimal.v1",
-          "ak.profile.identity_registry.v1"
+          "ak.profile.federation_minimal.v1"
         ]
       },
       "tier_1_product_extensions": {
@@ -1454,7 +1451,6 @@
     }
   },
   "identity_extension_profiles": [
-    "ak.profile.public_network_identity.v1",
     "ak.profile.organization_high_assurance_identity.v1",
     "ak.profile.principal_control_realm.v1",
     "ak.profile.direct_conversation_realm.v1"
@@ -1516,8 +1512,6 @@
     "ak.profile.signal_peer_relay.v1": "server",
     "ak.profile.signal_message_stream.v1": "client",
     "ak.profile.binding.websocket.v1": "interop",
-    "ak.profile.identity_registry.v1": "directory",
-    "ak.profile.public_network_identity.v1": "directory",
     "ak.profile.organization_high_assurance_identity.v1": "directory",
     "ak.profile.blob_node.v1": "gateway",
     "ak.profile.push_gateway.v1": "gateway",
@@ -2191,8 +2185,7 @@
         "pcr-genesis-fixture.json"
       ],
       "optional_extensions": [
-        "ak.profile.organization_high_assurance_identity.v1",
-        "ak.profile.public_network_identity.v1"
+        "ak.profile.organization_high_assurance_identity.v1"
       ],
       "feature_discovery": {
         "required": [
@@ -2744,11 +2737,6 @@
         },
         {
           "direction": "consume",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
           "operation": "ak.self.actor_private_events.command.submit.v1",
           "binding_kind": "http_json"
         }
@@ -3085,8 +3073,7 @@
       "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.policy.v1",
-        "ak.schema.handle_claim.v1",
-        "ak.schema.identity_receipt.v1"
+        "ak.schema.handle_claim.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json"
@@ -3715,50 +3702,53 @@
         "ak.schema.strand.v1"
       ],
       "required_fixtures": [
-        "privacy-security-fixture.json",
-        "session-grant-issuance-fixture.json",
-        "capability-relinquish-authoring-fixture.json",
-        "mls-roster-client-roles-fixture.json",
-        "governance-result-consumption-roles-fixture.json",
-        "strand-watch-current-read-fixture.json",
-        "registered-atomic-units-fixture.json",
         "account-data-cas-convergence-fixture.json",
-        "notification-inbox-account-data-fixture.json",
-        "client-sync-fixture.json",
-        "realm-invite-link-proof-kat-fixture.json",
-        "realm-join-candidate-locator-fixture.json",
-        "current-signer-contact-endpoint-fixture.json",
         "account-status-issuer-ledger-fixture.json",
         "actor-private-events-submit-fixture.json",
-        "contact-current-state-fixture.json",
-        "invite-new-source-quota-fixture.json",
-        "keypackage-lifecycle-fixture.json",
-        "signer-key-historical-coordinate-fixture.json",
+        "applet-command-discovery-fixture.json",
         "applet-device-scope-fixture.json",
         "applet-managed-actor-fixture.json",
-        "managed-governance-fixture.json",
         "applet-management-source-fixture.json",
         "applet-revoke-atomic-fixture.json",
-        "applet-command-discovery-fixture.json",
-        "realm-actor-signature-kat-fixture.json",
         "auth-session-proof-fixture.json",
-        "service-protocol-version-bootstrap-fixture.json",
+        "capability-relinquish-authoring-fixture.json",
+        "client-sync-fixture.json",
+        "contact-current-state-fixture.json",
         "content-history-fixture.json",
-        "key-backup-hardening-fixture.json",
-        "keypackage-recipient-claim-read-fixture.json",
-        "mls-creator-bootstrap-recovery-fixture.json",
-        "mls-roster-authority-fixture.json",
+        "current-signer-contact-endpoint-fixture.json",
+        "did-binding-digest-fixture.json",
+        "did-webvh-witness-fixture.json",
+        "governance-result-consumption-roles-fixture.json",
         "identity-recovery-kdf-fixture.json",
-        "recovery-transcript-fixture.json",
+        "independent-admission-fixture.json",
+        "invite-new-source-quota-fixture.json",
+        "key-backup-hardening-fixture.json",
+        "keypackage-lifecycle-fixture.json",
+        "keypackage-recipient-claim-read-fixture.json",
+        "long-text-content-fixture.json",
+        "managed-governance-fixture.json",
+        "mls-creator-bootstrap-recovery-fixture.json",
         "mls-governance-binding-closure-fixture.json",
+        "mls-roster-authority-fixture.json",
+        "mls-roster-client-roles-fixture.json",
+        "notification-inbox-account-data-fixture.json",
+        "privacy-security-fixture.json",
+        "private-client-state-fixture.json",
         "push-notify-outcome-fixture.json",
         "read-receipt-scope-policy-fixture.json",
-        "signal-sequence-high-water-fixture.json",
-        "signal-batch-results-fixture.json",
-        "long-text-content-fixture.json",
+        "realm-actor-signature-kat-fixture.json",
+        "realm-invite-link-proof-kat-fixture.json",
+        "realm-join-candidate-locator-fixture.json",
+        "recovery-transcript-fixture.json",
         "redaction-fixture.json",
+        "registered-atomic-units-fixture.json",
+        "service-protocol-version-bootstrap-fixture.json",
+        "session-grant-issuance-fixture.json",
+        "signal-batch-results-fixture.json",
+        "signal-sequence-high-water-fixture.json",
+        "signer-key-historical-coordinate-fixture.json",
         "space-rank-rebalance-fixture.json",
-        "private-client-state-fixture.json"
+        "strand-watch-current-read-fixture.json"
       ],
       "required_vectors": [
         "ak.vector.authority_commit_projection.result_consumption_roles.v1",
@@ -4260,139 +4250,16 @@
         "scope_authority_cut_must": "Signal proof and AEAD bind the accepted head of the exact content stream."
       }
     },
-    "ak.profile.identity_registry.v1": {
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.document.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.log.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.receipt.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.did_operation.command.submit.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_event_kinds": [
-        "ak.identity.resolution.update"
-      ],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.identity_resolution.v1",
-        "ak.schema.identity_receipt.v1",
-        "ak.schema.handle_claim.v1"
-      ],
-      "required_fixtures": [
-        "privacy-security-fixture.json",
-        "did-webvh-v1-fixture.json",
-        "did-binding-digest-fixture.json",
-        "did-webvh-witness-fixture.json",
-        "independent-admission-fixture.json",
-        "published-did-registration-fixture.json",
-        "identity-recovery-kdf-fixture.json",
-        "recovery-transcript-fixture.json"
-      ],
-      "optional_extensions": [
-        "did:web_adapter",
-        "did:key_adapter",
-        "did:keri_future_adapter"
-      ],
-      "feature_discovery": {
-        "required": [
-          "supported_did_methods",
-          "resolver_policy",
-          "registry_visibility"
-        ],
-        "unsupported_optional": "return unsupported_did_method"
-      }
-    },
-    "ak.profile.public_network_identity.v1": {
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.document.read.resolve.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.identity_receipt.v1",
-        "ak.schema.handle_claim.v1"
-      ],
-      "required_fixtures": [],
-      "optional_extensions": [
-        "did:plc_directory_mirror",
-        "did:plc_transparency_audit"
-      ],
-      "feature_discovery": {
-        "required": [
-          "did:plc",
-          "plc_directory_policy",
-          "resolver_cache_policy"
-        ],
-        "unsupported_optional": "return unsupported_did_method"
-      }
-    },
     "ak.profile.organization_high_assurance_identity.v1": {
       "enforcement_phases": [
         "conformance",
         "startup_claim_guard"
       ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.document.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.log.read.list.v1",
-          "binding_kind": "http_json"
-        }
-      ],
+      "operation_requirements": [],
       "required_event_kinds": [],
       "rejected_event_kinds": [],
       "required_schemas": [
-        "ak.schema.identity_receipt.v1",
+        "ak.schema.identity_resolution.v1",
         "ak.schema.handle_claim.v1"
       ],
       "required_fixtures": [
@@ -4400,8 +4267,7 @@
       ],
       "optional_extensions": [
         "did:webvh_witness",
-        "did:webvh_watcher",
-        "keri_adapter"
+        "did:webvh_watcher"
       ],
       "feature_discovery": {
         "required": [
@@ -5460,11 +5326,6 @@
         },
         {
           "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
         },
@@ -5485,8 +5346,7 @@
         }
       ],
       "inherits": [
-        "ak.profile.station.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "required_event_kinds": [
         "ak.capability.grant",
@@ -5535,11 +5395,6 @@
         {
           "direction": "provide",
           "operation": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5853,11 +5708,6 @@
           "direction": "consume",
           "operation": "ak.server.read.describe.v1",
           "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
         }
       ],
       "inherits": [
@@ -5866,8 +5716,7 @@
       "required_event_kinds": [],
       "rejected_event_kinds": [],
       "required_schemas": [
-        "ak.schema.policy.v1",
-        "ak.schema.identity_receipt.v1"
+        "ak.schema.policy.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json"
@@ -6039,8 +5888,7 @@
         }
       ],
       "inherits": [
-        "ak.profile.station.v1",
-        "ak.profile.identity_registry.v1"
+        "ak.profile.station.v1"
       ],
       "required_event_kinds": [
         "ak.policy.set"
@@ -6052,7 +5900,6 @@
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",
-        "organization-registration-fixture.json",
         "realm-organization-fixture.json"
       ],
       "optional_extensions": [
@@ -6194,11 +6041,6 @@
         {
           "direction": "provide",
           "operation": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation": "ak.root.identity.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],

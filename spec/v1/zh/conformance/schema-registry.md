@@ -126,7 +126,6 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile` 必�
 | `ak.schema.grant_constraint.v1` | Grant Constraint |
 | `ak.schema.resource_selector.v1` | Resource Selector |
 | `ak.schema.identity_resolution.v1` | did_core_id/did resolution、PCR evidence 与 AuthenticatedServiceResolution |
-| `ak.schema.identity_receipt.v1` | Identity Receipt |
 | `ak.schema.handle_claim.v1` | Handle Claim |
 | `ak.schema.realm_join_candidate.v1` | Realm join candidate routing hint |
 | `ak.schema.media_metadata.v1` | Media Metadata |

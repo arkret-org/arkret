@@ -4193,7 +4193,7 @@ _PAST_PARTICIPLE_EVENT_TERMINALS = frozenset({"accepted", "accessed", "rejected"
 def event_role_errors(events: list[dict[str, Any]], actions: list[dict[str, Any]]):
     targets = {row["action"]: row["target_event_kinds"] for row in actions}
     active = {row["event_kind"]: row for row in events if row.get("status") == "active"}
-    http_surfaces = {"self", "peer", "gate", "edge", "root", "open", "find", "server"}
+    http_surfaces = {"self", "peer", "gate", "edge", "open", "find", "server"}
 
     for kind, row in active.items():
         parts = kind.split(".")

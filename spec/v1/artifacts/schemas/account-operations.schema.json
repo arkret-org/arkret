@@ -302,156 +302,16 @@
       },
       "uniqueItems": true
     },
-    "account_registration_control_proof": {
-      "type": "object",
-      "description": "Fresh current-control authorization for complete single-shot published-DID account registration. It is valid only with published_identity. The request_canonical_digest binds that complete branch, including its CSPRNG identity_creation_lease_id, lease_fence, full anchor, evidence draft, ordered genesis and initial session. The signature is UTF8(ak.account_registration_control_proof.v1 followed by LF) followed by RFC8785_JCS of this complete object with only signature omitted. No method-derived field is injected into the signed object. The verified terminal active update key signs; the verifier independently checks high-tier currentness before first registration admission. The explicit anchor/genesis/session/lease fields are reconstructed from the frozen published_identity request and separately compared at Station PCR admission; request_canonical_digest does not substitute for these bindings.",
-      "required": [
-        "proof_kind",
-        "purpose",
-        "request_canonical_digest",
-        "account_subject",
-        "principal_id",
-        "did",
-        "did_version_id",
-        "control_key_digest",
-        "registration_anchor_digest",
-        "pcr_realm_id",
-        "realm_create_payload_digest",
-        "founding_authorize_payload_digest",
-        "initial_session_request_digest",
-        "genesis_unit_kinds",
-        "identity_creation_lease_handle",
-        "lease_fence",
-        "dpop_jkt",
-        "audience_id",
-        "origin",
-        "trust_domain",
-        "verification_method",
-        "signature_algorithm",
-        "signature"
-      ],
-      "properties": {
-        "proof_kind": {
-          "const": "did_bound_signature"
-        },
-        "purpose": {
-          "const": "account_binding_for_published_did"
-        },
-        "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 over RFC 8785 JCS of the complete account_register_request_body with proof.request_canonical_digest and proof.signature omitted."
-        },
-        "account_subject": {
-          "$ref": "#/$defs/non_empty_string",
-          "description": "Service account subject this identity is being bound to. Signed so the proof cannot be replayed to bind the same identity to a different account."
-        },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Stable did_core_id equal to project(did)."
-        },
-        "did": {
-          "$ref": "#/$defs/did",
-          "description": "Complete DID resolved by the Account Authority and signed by the holder; it MUST equal the register request did byte-for-byte.",
-          "x-arkret-did-boundary": "registration_or_binding"
-        },
-        "did_version_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ],
-          "description": "Adapter-defined versionId of the entry whose current active update key signed this proof.",
-          "x-arkret-identifier-category": "external_system_identifier"
-        },
-        "control_key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 over the canonical multikey bytes of the verified current active update key."
-        },
-        "registration_anchor_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 over RFC 8785 JCS of the complete principal_registration_anchor. The verifier recomputes it from the submitted anchor."
-        },
-        "pcr_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Principal Control Realm id obtained only by retyping the exact root-signed ak.realm.create event_id; it is not derived from principal_id and MUST equal the pcr_genesis_unit create Event's retyped id."
-        },
-        "realm_create_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "Canonical digest of the ak.realm.create payload only. Event ids and envelope digests MUST NOT be added as separate proof members; the existing request_canonical_digest still commits the complete closed request."
-        },
-        "founding_authorize_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "Canonical digest of the founding ak.device.authorize payload only. Event ids and envelope digests MUST NOT be added as separate proof members; the existing request_canonical_digest still commits the complete closed request."
-        },
-        "initial_session_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 digest of RFC 8785 JCS InitialSessionGrantIntent. The embedded session_public_key MUST thumbprint to dpop_jkt; this binds the first Standard grant intent without turning it into a separate root-signed object."
-        },
-        "genesis_unit_kinds": {
-          "$ref": "#/$defs/pcr_genesis_unit_kinds"
-        },
-        "identity_creation_lease_handle": {
-          "$ref": "#/$defs/identity_creation_lease_handle"
-        },
-        "lease_fence": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "dpop_jkt": {
-          "$ref": "#/$defs/dpop_jkt",
-          "description": "DPoP holder thumbprint bound to the authenticated AccountHandoff and live lease."
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "origin": {
-          "$ref": "./common-ids.schema.json#/$defs/web_origin"
-        },
-        "trust_domain": {
-          "$ref": "./common-ids.schema.json#/$defs/trust_domain"
-        },
-        "verification_method": {
-          "$ref": "#/$defs/did_url",
-          "description": "Exact control-key verification method derived from the validated terminal anchor entry, including a method-native did:key controller method when applicable. It is not a device key or a DID Document authentication/assertion method."
-        },
-        "signature_algorithm": {
-          "const": "Ed25519",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
-        }
-      },
-      "additionalProperties": false,
-      "$comment": "The method adapter derives the canonical pinned version/entry commitment. control_key_digest serves bounded evidence consumers, and signed method transcript positions are reconstructed from the pinned entry; caller-supplied digest mirrors are rejected.",
-      "x-arkret-signature-domain": "ak.account_registration_control_proof.v1"
-    },
     "reserved_identity_creation": {
       "type": "object",
-      "description": "Server-persisted identity-creation checkpoint, readable only by the authenticated current holder of the owning service account's identity-creation lease. It is NOT public: an unfinished reservation would otherwise leak that a specific account is mid-registration, and abandoning it would leave a permanent public trace. Once registration completes the public artifact is the published method-native anchor itself, so this checkpoint never needs to become public. It contains the exact unpublished or already-published registration anchor, never recovery words, seed material, private keys, or an encrypted root export.",
+      "description": "Server-persisted identity-creation checkpoint, readable only by the authenticated current holder of the owning service account's identity-creation lease. It is NOT public: an unfinished reservation would otherwise leak that a specific account is mid-registration, and abandoning it would leave a permanent public trace. Once registration completes the public artifact is the published method-native anchor itself, so this checkpoint never needs to become public. It contains the exact registration anchor, never recovery words, seed material, private keys, or an encrypted root export.",
       "required": [
-        "binding_kind",
         "principal_id",
         "did",
         "registration_anchor_digest",
         "principal_registration_anchor"
       ],
       "properties": {
-        "binding_kind": {
-          "type": "string",
-          "enum": [
-            "identity_creation",
-            "published_did"
-          ],
-          "description": "Frozen reservation purpose. It cannot be switched by renewal, takeover, replay or abandonment."
-        },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
@@ -493,12 +353,11 @@
             "active",
             "reserved",
             "did_published",
-            "did_validated",
             "pcr_accepted",
             "account_bound",
             "completed"
           ],
-          "description": "Account-Authority-authored durable identity-creation saga state. Clients MUST derive their onboarding phase from this value and MUST NOT infer a phase from local checkpoint presence. reserved_identity MUST be absent only in active and present in every later state. identity_creation uses did_published; published_did uses did_validated, meaning durable independent validation, never registry acceptance. These alternatives cannot be converted into one another."
+          "description": "Account-Authority-authored durable identity-creation saga state. Clients MUST derive their onboarding phase from this value and MUST NOT infer a phase from local checkpoint presence. reserved_identity MUST be absent only in active and present in every later state."
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
@@ -995,7 +854,6 @@
     "account_binding_receipt": {
       "type": "object",
       "required": [
-        "binding_kind",
         "account_authority_id",
         "account_subject",
         "principal_id",
@@ -1009,14 +867,6 @@
         "issued_at"
       ],
       "properties": {
-        "binding_kind": {
-          "type": "string",
-          "enum": [
-            "published_did",
-            "identity_creation"
-          ],
-          "description": "Frozen registration branch: new DID publication or complete already-published DID account initialization."
-        },
         "account_authority_id": {
           "$ref": "#/$defs/did_core_id"
         },
@@ -1049,7 +899,7 @@
         },
         "identity_creation_lease_handle": {
           "$ref": "#/$defs/identity_creation_lease_handle",
-          "description": "Required in both registration branches; identifies the account initialization lease/fence."
+          "description": "Identifies the account identity-creation lease handle bound to this registration."
         },
         "lease_fence": {
           "type": "integer",
@@ -1063,7 +913,7 @@
             "accepted",
             "duplicate"
           ],
-          "description": "identity_creation preserves the exact registry accepted/duplicate status. published_did uses accepted for the first durable validation acceptance and replays that same value; it never claims publication or invents a registry duplicate."
+          "description": "Preserves the exact durable DID hosting accepted/duplicate status for the frozen inception anchor."
         },
         "registration_anchor_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -1074,27 +924,6 @@
         }
       },
       "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "binding_kind": {
-                "const": "published_did"
-              }
-            },
-            "required": [
-              "binding_kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "operation_status": {
-                "const": "accepted"
-              }
-            }
-          }
-        }
-      ],
       "description": "Authenticated registration result bound to the frozen local command. Not a transferable authority proof."
     },
     "account_registration_policy_evidence": {
@@ -1243,57 +1072,22 @@
     },
     "account_register_request_body": {
       "type": "object",
-      "description": "Complete Human account initialization. Exactly one closed branch: identity_creation, or proof together with published_identity. A proof alone is invalid. Both branches establish one account-local PCR, its founding device and initial Standard session under the same live account/holder/lease/fence. Read the principal and DID from the branch control proof. Require project(did)=principal_id and exact agreement with the independent method evidence and anchor. Top-level device_id is forbidden; the device is bound inside the genesis descriptor and initial_session.",
+      "description": "Complete Human account initialization via station-hosted did:webvh identity_creation. Establishes one account-local PCR, its founding device and initial Standard session under the live account/holder/lease/fence. Read the principal and DID from identity_creation.control_proof; require project(did)=principal_id and exact agreement with the independent method evidence and anchor. Top-level device_id is forbidden; the device is bound inside the genesis descriptor and initial_session.",
       "properties": {
         "display_name": {
           "$ref": "#/$defs/display_name"
-        },
-        "published_identity": {
-          "$ref": "#/$defs/published_identity_registration"
         },
         "identity_creation": {
           "$ref": "#/$defs/identity_creation_registration"
         },
         "policy_evidence": {
           "$ref": "#/$defs/account_registration_policy_evidence"
-        },
-        "proof": {
-          "$ref": "#/$defs/account_registration_control_proof"
         }
       },
-      "oneOf": [
-        {
-          "required": [
-            "proof",
-            "published_identity"
-          ],
-          "not": {
-            "required": [
-              "identity_creation"
-            ]
-          }
-        },
-        {
-          "required": [
-            "identity_creation"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "proof"
-                ]
-              },
-              {
-                "required": [
-                  "published_identity"
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "identity_creation"
+      ]
     },
     "account_register_response_body": {
       "type": "object",
@@ -1941,11 +1735,10 @@
     },
     "identity_abandonment_response_body": {
       "type": "object",
-      "description": "Exact terminal outcome of explicitly abandoning the frozen local registration reservation before any PCR acceptance. identity_creation retains the orphan-anchor rule. published_did cancels only this account initialization attempt and tombstones its request: it never deactivates, globally tombstones or makes the external DID unusable. Both suppress the old holder-readable checkpoint and release the lease atomically; unresolved PCR dispatch must be reconciled first.",
+      "description": "Exact terminal outcome of explicitly abandoning the frozen local identity-creation reservation before any PCR acceptance. Retains the provisional orphan-anchor rule, suppresses the old holder-readable checkpoint and releases the lease atomically; unresolved PCR dispatch must be reconciled first.",
       "required": [
         "request_id",
         "account_subject",
-        "binding_kind",
         "principal_id",
         "did_version_id",
         "abandoned_at"
@@ -1957,16 +1750,9 @@
         "account_subject": {
           "$ref": "#/$defs/account_subject"
         },
-        "binding_kind": {
-          "type": "string",
-          "enum": [
-            "identity_creation",
-            "published_did"
-          ]
-        },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "Principal of the abandoned local reservation. Only binding_kind=identity_creation has provisional orphan-anchor consequences; published_did retains its independent DID and may start a fresh authorized registration."
+          "description": "Principal of the abandoned local identity-creation reservation, recorded in the provisional orphan-anchor tombstone."
         },
         "did_version_id": {
           "allOf": [
@@ -2016,42 +1802,6 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
-    },
-    "published_identity_registration": {
-      "type": "object",
-      "required": [
-        "identity_creation_lease_handle",
-        "lease_fence",
-        "principal_registration_anchor",
-        "registration_did_evidence_draft",
-        "pcr_genesis_unit",
-        "initial_session"
-      ],
-      "properties": {
-        "identity_creation_lease_handle": {
-          "$ref": "#/$defs/identity_creation_lease_handle"
-        },
-        "lease_fence": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "principal_registration_anchor": {
-          "$ref": "./principal-registration-anchor.schema.json"
-        },
-        "registration_did_evidence_draft": {
-          "$ref": "./registration-did-evidence.schema.json#/$defs/registration_did_evidence_draft",
-          "description": "Dedicated client registration-evidence control signature over the full terminal-derived method evidence. It is distinct from the outer account_registration_control_proof, is not primary method material, and must bind the same verified anchor coordinates and applicable witness evidence."
-        },
-        "pcr_genesis_unit": {
-          "$ref": "./principal-operations.schema.json#/$defs/pcr_genesis_unit"
-        },
-        "initial_session": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/InitialSessionGrantIntent"
-        }
-      },
-      "additionalProperties": false,
-      "description": "Complete already-published Human DID account initialization material. Submitted together with the outer proof, never alone. The live lease/fence reserves this Station account initialization, not publication of another DID. The exact anchor, evidence draft, ordered PCR genesis and initial session are all bound by proof.request_canonical_digest. No DID operation is published, replayed to a registry or hosted by this branch."
     },
     "own_handle_status": {
       "type": "object",

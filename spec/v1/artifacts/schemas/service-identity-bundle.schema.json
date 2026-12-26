@@ -2,13 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/service-identity-bundle.schema.json",
   "title": "Arkret Service Identity Recovery Bundle",
-  "description": "Verifiable disaster-recovery bundle for one service DID. Private key bytes are never carried; key references resolve through the configured key backend.",
+  "description": "Verifiable disaster-recovery bundle for one self-hosted service DID. Private key bytes are never carried; key references resolve through the configured key backend.",
   "type": "object",
   "required": [
     "schema",
     "identity",
     "webvh_history_entries",
-    "receipt_chains",
     "exported_at"
   ],
   "properties": {
@@ -17,11 +16,10 @@
     },
     "identity": {
       "type": "object",
-      "description": "Stored service identity, DID document and current registration receipt. Consumers must verify their cross-bindings before restore.",
+      "description": "Stored service identity and verified W3C DID Document. Consumers must verify their cross-bindings against webvh_history_entries before restore.",
       "required": [
         "identity",
         "did_document",
-        "registration_receipt",
         "stored_at"
       ],
       "properties": {
@@ -30,11 +28,13 @@
           "required": [
             "service_id",
             "did",
-            "registration_key",
+            "service_kind",
+            "public_base_url",
             "signing_key_refs",
             "active_signing_key_ref",
             "control_key_ref",
             "version_id",
+            "log_head_digest",
             "last_verified_at"
           ],
           "properties": {
@@ -45,26 +45,16 @@
               "$ref": "./common-ids.schema.json#/$defs/did",
               "x-arkret-did-boundary": "registration_or_binding"
             },
-            "registration_key": {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody"
+            "service_kind": {
+              "type": "string",
+              "enum": [
+                "station"
+              ]
             },
-            "provider": {
-              "type": "object",
-              "required": [
-                "name",
-                "public_base_url"
-              ],
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "pattern": "\\S",
-                  "x-arkret-member-role": "external_label"
-                },
-                "public_base_url": {
-                  "$ref": "./service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody/properties/public_base_url"
-                }
-              },
-              "additionalProperties": false
+            "public_base_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://[^?#]+/$"
             },
             "signing_key_refs": {
               "type": "array",
@@ -84,7 +74,13 @@
               "pattern": "\\S"
             },
             "version_id": {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt/properties/version_id"
+              "type": "string",
+              "pattern": "^(?!ak:)",
+              "minLength": 1,
+              "x-arkret-identifier-category": "external_system_identifier"
+            },
+            "log_head_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
             "last_verified_at": {
               "$ref": "./time.schema.json#/$defs/timestamp"
@@ -95,9 +91,6 @@
         "did_document": {
           "type": "object",
           "description": "W3C DID Core document verified against the final did:webvh state."
-        },
-        "registration_receipt": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt"
         },
         "stored_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -111,13 +104,6 @@
       "items": {
         "type": "object",
         "description": "Method-native did:webvh log entry. Verify inception and each successor in order under the DID method."
-      }
-    },
-    "receipt_chains": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "./service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt"
       }
     },
     "exported_at": {

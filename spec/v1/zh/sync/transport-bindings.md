@@ -87,9 +87,6 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | Operation | 语义 |
 | --- | --- |
 | `ak.server.read.describe.v1` | 返回服务 DID、service type、profile、feature、binding 与限制。 |
-| `ak.root.identity.read.resolve.v1` | 解析 DID，返回 DID document 与 normalized principal view。 |
-| `ak.root.identity.log.read.list.v1` | 获取 DID key log。 |
-| `ak.root.identity.did_operation.command.submit.v1` | 提交 DID 更新操作。 |
 | `ak.self.events.command.submit.v1` | endpoint-specific closed union：普通 Event、MLS Commit、五 Event DC founding 原子 unit。 |
 | `ak.self.committed_event.resource.get.v1` | 按 ID 读取单个 Event。 |
 | `ak.self.committed_event.read.scan.v1` | 按获准的单个 authority stream 与 `stream_position` 连续查询 Event；不使用 cursor。 |

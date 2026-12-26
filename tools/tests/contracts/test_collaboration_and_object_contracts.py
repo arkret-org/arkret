@@ -5103,8 +5103,8 @@ identity-did.md section 4.1 tells deployments to derive every role method set
 from did-method-adapter-registry.json, and then its own example contradicted
 both the registry and the bullet directly above it: did:key was handed
 ``human_anchor_immutable`` plus ``allow_for_human_anchor`` admissions while the
-registry carries ``human_principal_anchor=false`` for it, and the did:plc block
-used the ``long_lived_principal`` condition the bullet forbids by name. Each
+registry carries ``human_principal_anchor=false`` for it, and an unregistered method
+block cannot claim roles or use a ``long_lived_principal`` condition. Each
 mutation below is a state the document was actually in, or the neighbouring
 drift the same gate has to catch.
 """
@@ -5205,15 +5205,18 @@ class ResolverPolicyRegistryAlignmentTest(unittest.TestCase):
 
     def test_unregistered_method_claiming_a_role_fails(self) -> None:
         errors = self._errors(
-            ('    "role": [],\n    "directory"', '    "role": ["interop_principal"],\n    "directory"')
+            (
+                '    "did:key": {\n      "role": [],\n      "human_anchor_admission": "unsupported_did_method"\n    }',
+                '    "did:key": {\n      "role": [],\n      "human_anchor_admission": "unsupported_did_method"\n    },\n    "did:example": {\n      "role": ["service"]\n    }',
+            )
         )
         self.assertFails(errors, "has no active adapter row, so role must be []")
 
     def test_long_lived_principal_condition_fails(self) -> None:
         errors = self._errors(
             (
-                '    "interop_claim_boundary": "atproto"\n',
-                '    "long_lived_principal": "interop_only"\n',
+                '    "did:key": {\n      "role": [],\n      "human_anchor_admission": "unsupported_did_method"\n    }',
+                '    "did:key": {\n      "role": [],\n      "human_anchor_admission": "unsupported_did_method",\n      "long_lived_principal": "forbidden"\n    }',
             )
         )
         self.assertFails(errors, "restates role admission through ['long_lived_principal']")
@@ -5289,7 +5292,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
         # The retired device authorization possession transcript owned two null
         # constants (scopes and recovery_session_id) and its core owned Ed25519.
-        self.assertEqual(checked, 102, "review schema authority inventory changes")
+        self.assertEqual(checked, 97, "review schema authority inventory changes")
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:
@@ -5990,8 +5993,6 @@ class WireBoundaries(unittest.TestCase):
             self.assertFalse(response.is_valid({**last, **change}))
         defs = self.docs["service-operation-dtos.schema.json"]["$defs"]
         for owner, field, maximum in (("EffectiveGrantSnapshot", "grants", 200),
-                                      ("IdentityLogListResponseBody", "entries", 200),
-                                      ("IdentityReceiptListResponseBody", "receipts", 200),
                                       ("DeviceMessagesGetResponseBody", "deliveries", 100)):
             self.assertEqual(defs[owner]["properties"][field]["maxItems"], maximum)
         self.assertEqual(defs["EffectiveGrantsRequestBody"]["properties"]["limit"],

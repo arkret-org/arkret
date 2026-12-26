@@ -908,7 +908,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
         def widen(document) -> None:
             self._row(document, "ak.agent_session_refresh_proof.v1")[
                 "schema_ref"
-            ] = "schemas/service-operation-dtos.schema.json"
+            ] = "schemas/account-operations.schema.json"
 
         errors = self._run_with_mutations({TEST_PROOF_CONTEXT_CLOSURE_LINT_REGISTRY: widen})
         self.assertAnyContains(errors, "tighten schema_ref to the object family it describes")
