@@ -1881,6 +1881,9 @@
               "ak:event:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
             ]
           },
+          "applicable_storage_boundaries": [
+            "canonical_log_minimization"
+          ],
           "outcome": "completed",
           "erased_classes": [
             "canonical_payload_bytes",
@@ -1891,7 +1894,7 @@
           "proofs": [
             {
               "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-              "signature": "SvWVLSS-twtfasWutQZhGk0jcc-Tk_rcEuDx01OF-MEub5CpTm3NKiu7-TKWm6kh7x1LR6CHYGHcctag-EuTDg"
+              "signature": "y0lU4jLc1qYbDxv6NNzmp2IdlVLR_9W8ROWRIYtV12N0Nb1ognc4QwI8FbmFHzlPjHFImas9DKQaO-AsyRISAA"
             }
           ],
           "verification_linkage": {
@@ -1908,16 +1911,16 @@
         },
         "created_at": "2026-11-08T00:00:00.000Z",
         "kind": "ak.audit.erasure_receipt",
-        "event_id": "ak:event:AWykeTmjSeuly0KXrsPXnfLuQTy7KpIfWmjCO1CFIddp",
+        "event_id": "ak:event:AXzf_uq-9O3jscP4Qfwjb62sX4IZqIwSUV9ED2WgPe7V",
         "producer_proof": {
           "verification_method": "did:web:fixture.example#producer",
           "created_at": "2026-11-08T00:00:00.000Z",
-          "signature": "2EPWt6hn0B3Sd-KbLpLWuvy9-_s6eRD8WBiPHrt-c0QWsH6_9f5938dKjPoGX_vwYjklsNJ6_1vAq4wBwknxBw"
+          "signature": "A8lBniklYaFPUg7QMRKp_-zyjx8zbPilTdiG0PHohuGHb3qiZs2fkWWctdG0hqKWH5wfqEBwqfmKsszU71TaBQ"
         }
       },
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:AWykeTmjSeuly0KXrsPXnfLuQTy7KpIfWmjCO1CFIddp",
-      "expected_signature": "2EPWt6hn0B3Sd-KbLpLWuvy9-_s6eRD8WBiPHrt-c0QWsH6_9f5938dKjPoGX_vwYjklsNJ6_1vAq4wBwknxBw",
+      "expected_event_id": "ak:event:AXzf_uq-9O3jscP4Qfwjb62sX4IZqIwSUV9ED2WgPe7V",
+      "expected_signature": "A8lBniklYaFPUg7QMRKp_-zyjx8zbPilTdiG0PHohuGHb3qiZs2fkWWctdG0hqKWH5wfqEBwqfmKsszU71TaBQ",
       "prestate": {
         "verified_authority": {
           "kind": "ak.audit.erasure_receipt",
@@ -1933,11 +1936,11 @@
           "branch": "service_attested",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:AWykeTmjSeuly0KXrsPXnfLuQTy7KpIfWmjCO1CFIddp",
+        "confirmed_event_id": "ak:event:AXzf_uq-9O3jscP4Qfwjb62sX4IZqIwSUV9ED2WgPe7V",
         "commits": {}
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:AWykeTmjSeuly0KXrsPXnfLuQTy7KpIfWmjCO1CFIddp",
+        "accepted_event_id": "ak:event:AXzf_uq-9O3jscP4Qfwjb62sX4IZqIwSUV9ED2WgPe7V",
         "owner": "durable_fact_no_current_projection",
         "writes": []
       },

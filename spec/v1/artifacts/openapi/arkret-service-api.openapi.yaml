@@ -3344,7 +3344,9 @@ paths:
       summary: Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md
         section 8.1.
       description: Read the original erasure application and its signed receipts with its holder-bound token. See
-        zh/identity/account-lifecycle.md section 8.1.
+        zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary.
+        Completion requires verified manifests and completed outcomes for every expected boundary including the
+        authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.
       responses:
         '200':
           description: Read the original erasure application and its signed receipts with its holder-bound token.
@@ -6629,7 +6631,11 @@ paths:
         otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently
         verified local deletion authority can start execution. A non-origin station sends its terminal receipt once
         to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic
-        outbox commit.
+        outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer,
+        trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes
+        as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by
+        supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer
+        boundaries.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6807,9 +6813,10 @@ paths:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
       description: Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the
-        accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary
-        authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable
-        as not_found.
+        accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin,
+        or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable
+        as not_found. Check each original independently, including superseded records. Audit grants must cover both
+        subject and the exact storage boundary.
   /_arkret/peer/events:
     post:
       operationId: ak.peer.events.command.submit.v1
@@ -9205,6 +9212,20 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
+      description: Authenticated member Station supplies request_id, realm_id, complete member_account_id and its
+        accepted current opening membership_commit_id. The source rechecks the same current member at the accepted
+        cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads.
+        Bootstrap requires a complete current snapshot. Only the first member snapshot request may declare known_endpoint_bundle_refs.
+        Return endpoint_auth_bundles only for an uncached Genesis signer reference, with exactly one matching original.
+        Never disclose on a snapshot page continuation or content_intent. Missing required evidence returns 503
+        revision_unavailable. Verify the original at Genesis acceptance and install it with all verified snapshot
+        pages atomically. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event,
+        present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently
+        verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join
+        business history, replay head movement or public PCR disclosure. The Station must reject any private Realm
+        as a peer bootstrap target or history source. Private history and its minimum creation evidence remain on
+        the owner Station. The mutually exclusive content_intent request returns only a current bounded session
+        ceiling for the exact owning Station request.
   /_arkret/peer/realm-joins/preview:
     post:
       operationId: ak.peer.realm_join.read.preview.v1
@@ -11728,16 +11749,28 @@ paths:
       operationId: ak.self.agent.resource.get.v1
       description: Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed
         projections selected by authenticated caller identity. Service signatures authorize the issuer view only
-        for the enrolled owning Account Authority; runtime sessions always receive the exact self projection.
+        for the enrolled owning Account Authority; runtime sessions always receive the exact self projection. Only
+        the owning Account Authority may supply authorization_event_id. Sign @query when present. Session selectors
+        with this parameter return 400 param_invalid. Unrelated verified services and unknown Agents return indistinguishable
+        404 not_found. An unavailable control cut returns 503 revision_unavailable.
       security:
       - SessionGrantAuth: []
         DpopProof: []
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
       parameters:
       - in: path
         name: agent_id
         required: true
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
+      - name: authorization_event_id
+        in: query
+        required: false
+        description: Owning Account Authority only. Cover @query. Select one exact historical or current authorization.
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/event_id
       responses:
         '200':
           description: Agent projection
@@ -11746,7 +11779,8 @@ paths:
               schema:
                 $ref: ../schemas/agent-operations.schema.json#/$defs/agent_get_response_body
         '400':
-          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing),
+            invalid_request (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -11792,7 +11826,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:

@@ -3021,7 +3021,7 @@ def _check_machine_projections(
                 or pointer == "fixtures/final-conformance-closure-fixture.json#/cases/0/required_components"
             ):
                 expected = expected - {
-                    "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri",
+                    "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri", "@query",
                 }
             if len(value) != len(declared):
                 lint.fail(target, f"{scenario_id}: duplicate component in {fragment}")

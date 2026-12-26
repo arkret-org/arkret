@@ -697,7 +697,7 @@
       "operation_specific": [
         "duplicate_conflict"
       ],
-      "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit.",
+      "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer boundaries.",
       "codes": [],
       "response_carrier_reasons": [
         {
@@ -716,7 +716,7 @@
       "operation_specific": [
         "not_found"
       ],
-      "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found.",
+      "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Audit grants must cover both subject and the exact storage boundary.",
       "codes": []
     },
     {
@@ -1373,9 +1373,10 @@
       "operation": "ak.self.agent.resource.get.v1",
       "http_alias": "GET /_arkret/self/agents/{agent_id}",
       "operation_specific": [
-        "not_found"
+        "not_found",
+        "revision_unavailable"
       ],
-      "description": "Read the distinct authenticated controller, owning issuer, or exact current holder-bound Runtime projection. Unrelated callers see not_found.",
+      "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection. Only the owning Account Authority may supply authorization_event_id. Sign @query when present. Session selectors with this parameter return 400 param_invalid. Unrelated verified services and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
       "codes": []
     },
     {
@@ -2678,7 +2679,8 @@
         "not_found",
         "erasure_status_token_expired"
       ],
-      "codes": []
+      "codes": [],
+      "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary. Completion requires verified manifests and completed outcomes for every expected boundary including the authority, home Station and affected peers. Held, partial or missing results remain erasure_pending."
     },
     {
       "operation": "ak.self.agent.action_request.read.list.v1",
@@ -4723,6 +4725,20 @@
       "operation": "ak.self.agent.read.list.v1",
       "auth_branch": "session_http_signature",
       "client_selected_auth_mode": "session_http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.self.agent.resource.get.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
       "status_context": "default",
       "error_code": "auth_expired",
       "reason_code": "signature_window_invalid",

@@ -447,7 +447,21 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 **源发与反馈。** 唯一协调站 O 是账号状态记录签发站，或事件所属 Realm 经权威链验证的当前治理站。只有 O 向曾接收该范围内容的其它站扇出主回执。每个非源站仅在独立任务达到终态、封存本地回执且核实 O 后，按 `(local_receipt_id, destination=O)` 至多入队一次，使用相同提交操作向 O 单跳反馈。收到反馈的 O 只存证并更新该站追踪，非源站收到第三方回执只存证。禁止据此删除、重签、转发或回复另一张回执。
 
-**传播时限。** 仅 O 追踪传播。`t_start` 为 O 将本轮权威触发、主回执与各目标的有界持久出站意图原子落盘的事务时刻。网络结果不明时以相同 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 可关闭传输重试，不能关闭反馈计时。窗口为 `[t_start, t_start + erasure_propagation_window_ms)`，默认七天。O 验证对端本人签发且匹配触发与主体的终态反馈后记录实际 outcome，也可经授权按 `GET /_arkret/peer/erasure-receipts/{receipt_id}?issuer_id=<did_core_id>` 取回核实。届满未收到有效反馈则该站标记 timed_out，整体标记 incomplete。迟到有效反馈仍可存证并清除相应超时标记。审计和界面应区分反馈到达与实际删除结果，禁止改写原件。
+**受签清单与解除保留。** S 在依据独立决定规划本地任务的同一事务中，以签发者、触发和主体冻结实际负有擦除义务的全部边界。每个边界建立一个持久任务。每张原签回执必须携带逐字相同的 `applicable_storage_boundaries`，仅列 Schema 登记的九类边界中的适用项，非空、按 UTF-8 字节严格升序、无重复且包含本张 scope.storage_boundary。不列未持有边界、对象、路径、保留引用或摘要。
+
+每个边界只允许以下两种历史，所有出现的字段均入原签。
+
+- 首次直接完成、部分完成或被保留阻断，均不带 `supersedes_receipt_id`。阻断必须带 legal_hold_ref。完成或部分完成即永久关闭该任务。
+- 仅已签发阻断回执 H1 且依法解除保留时，允许一次补删并以新编号签发完成或部分完成回执 H2。H2 必须用 `supersedes_receipt_id` 指向同签发者、同触发、同主体、同边界的 H1，且 `H2.completed_at >= H1.completed_at`。禁止自环、竞争后继、时间倒挂、第三张回执及重开任务。
+
+接收方先按账号生命周期 §8 验签、核资格、查重，再在同一接纳事务内核对清单、已知交付下界及上述关系。存在冲突时冻结 HTTP 200 rejected 与 erasure_receipt_proof_invalid，不修改任何已接纳原件或当前结果。仅收到一张合法回执即取其结果。先到的 H2 立即胜出并登记已取代的前驱号，不等待 H1。H1 迟到时仍核对配对关系，合法则返回 accepted 并保管两份原件。即使两者时间相同也始终取 H2，不按到达顺序或编号排序。禁止重开删除、重签或回声。
+
+**传播时限与收齐条件。** 仅 O 追踪。`t_start` 为 O 将权威触发、本地各边界任务及主回执与面向全部受影响对端的持久出站意图原子落盘的事务时刻。超时窗口 `erasure_propagation_window_ms` 默认七天。传输结果未知时以原 Idempotency-Key 和原正文重试。只有经认证且 receipt_id 匹配的 accepted 或 duplicate 才关闭传输重试，不关闭反馈计时。
+
+1. O 自身应收集合为本地清单。对每个受影响站 R，按持久化并确认的复制或状态交付事实确定最小边界下界 B_origin(R)。即使下界为空，仍为 manifest_pending，不得按空集收齐。
+2. 仅接纳 R 本人签发、匹配触发与主体且清单覆盖该下界的回执。首张合法回执锁定 R 的完整应收集合 B_expected(R)，转为 manifest_verified。按 ID 经授权取回的原件须通过同样核验。
+3. 对 O 和全部 R，逐站逐应收边界取胜出回执。任一清单未就绪或边界缺证时，截止前 propagation_state 为 waiting；达到截止仍缺项则缺项标 timed_out，整体为 incomplete。迟到合法反馈清除对应超时。全部清单已确认且每个应收边界都有当前终态时才为 converged，单站部分送达不足以收齐。
+4. 反馈收齐允许 blocked_by_legal_hold 或 partially_completed。只有已收齐且全部胜出结果为 completed 才可报告全部删除完成。分项披露留置及其引用、部分完成与缺证，禁止改写审计原件。
 
 **回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 

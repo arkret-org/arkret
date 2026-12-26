@@ -4107,7 +4107,7 @@
     {
       "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "http": "POST /_arkret/peer/erasure-receipts",
-      "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit.",
+      "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer boundaries.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -4130,7 +4130,7 @@
           }
         ],
         "summary": "Submit a signed hard-erasure receipt package.",
-        "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit.",
+        "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up the accepted (receipt.issuer_id, receipt.receipt_id) pair. Return duplicate for identical bytes under that issuer only and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify issuer proofs and inline linkage. Reject a conflict with a known authoritative trigger as erasure_receipt_proof_invalid. Without a local deletion decision, accept otherwise valid evidence with HTTP 200 accepted and no physical deletion or feedback. Only independently verified local deletion authority can start execution. A non-origin station sends its terminal receipt once to the verified origin, never in response to another receipt. Only the origin tracks propagation from atomic outbox commit. Verify the frozen applicable_storage_boundaries against all accepted receipts for this issuer, trigger and subject and the known delivery lower bound. Reject inconsistent manifests or competing outcomes as erasure_receipt_proof_invalid. Only the single legal hold release may supersede the blocked receipt by supersedes_receipt_id. The successor wins in either order. Feedback converges only across all expected peer boundaries.",
         "parameters": [
           {
             "in": "header",
@@ -4187,7 +4187,7 @@
     {
       "operation": "ak.peer.erasure_receipt.resource.get.v1",
       "http": "GET /_arkret/peer/erasure-receipts/{receipt_id}",
-      "notes": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found.",
+      "notes": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Audit grants must cover both subject and the exact storage boundary.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/erasure-receipt.schema.json",
@@ -4240,7 +4240,7 @@
             }
           }
         },
-        "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, trigger or boundary authority, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found."
+        "description": "Authenticate the complete target URI. Require exactly one issuer_id query parameter. Read the accepted (issuer_id, receipt_id) pair and frozen stub only for its issuer, receiver, verified trigger origin, or a currently authorized auditor of this exact scope. Unknown and unauthorized pairs are indistinguishable as not_found. Check each original independently, including superseded records. Audit grants must cover both subject and the exact storage boundary."
       },
       "auth_requirements": {
         "service_signature": {
@@ -5187,7 +5187,7 @@
     {
       "operation": "ak.peer.realm_join.read.bootstrap.v1",
       "http": "POST /_arkret/peer/realm-joins/bootstrap",
-      "notes": "Authenticated member Station supplies request_id, realm_id, complete member_account_id and its accepted current opening membership_commit_id. The source rechecks the same current member at the accepted cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads. Bootstrap requires a complete current snapshot. Existing request and response byte limits remain; no paging, chunks or new operation is introduced. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event, present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join business history, replay head movement or public PCR disclosure. The Station must reject any private Realm as a peer bootstrap target or history source. Private history and its minimum creation evidence remain on the owner Station. The mutually exclusive content_intent request returns only a current bounded session ceiling for the exact owning Station request.",
+      "notes": "Authenticated member Station supplies request_id, realm_id, complete member_account_id and its accepted current opening membership_commit_id. The source rechecks the same current member at the accepted cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads. Bootstrap requires a complete current snapshot. Only the first member snapshot request may declare known_endpoint_bundle_refs. Return endpoint_auth_bundles only for an uncached Genesis signer reference, with exactly one matching original. Never disclose on a snapshot page continuation or content_intent. Missing required evidence returns 503 revision_unavailable. Verify the original at Genesis acceptance and install it with all verified snapshot pages atomically. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event, present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join business history, replay head movement or public PCR disclosure. The Station must reject any private Realm as a peer bootstrap target or history source. Private history and its minimum creation evidence remain on the owner Station. The mutually exclusive content_intent request returns only a current bounded session ceiling for the exact owning Station request.",
       "body_class": "non_streaming_json",
       "max_items": 64,
       "success_shape_kind": "typed_response",
@@ -5224,7 +5224,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Authenticated member Station supplies request_id, realm_id, complete member_account_id and its accepted current opening membership_commit_id. The source rechecks the same current member at the accepted cut and returns a fresh nonce-bound authority bundle, one original signed Snapshot and its visible heads. Bootstrap requires a complete current snapshot. Only the first member snapshot request may declare known_endpoint_bundle_refs. Return endpoint_auth_bundles only for an uncached Genesis signer reference, with exactly one matching original. Never disclose on a snapshot page continuation or content_intent. Missing required evidence returns 503 revision_unavailable. Verify the original at Genesis acceptance and install it with all verified snapshot pages atomically. The response producer_signer_fact is the original durable fact for authority_bundle.genesis_event, present exactly when its genesis_commit has producer_signer_fact_digest. The member Station independently verifies and atomically retains that exact original and fact with the bootstrap anchor; this grants no pre-join business history, replay head movement or public PCR disclosure. The Station must reject any private Realm as a peer bootstrap target or history source. Private history and its minimum creation evidence remain on the owner Station. The mutually exclusive content_intent request returns only a current bounded session ceiling for the exact owning Station request."
       },
       "auth_requirements": {
         "service_signature": {
@@ -6898,11 +6899,16 @@
       "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_get_response_body",
       "notes": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity.",
       "http_binding": {
-        "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection.",
+        "description": "Controller, owning Account Authority, and holder-bound Agent runtime receive distinct, closed projections selected by authenticated caller identity. Service signatures authorize the issuer view only for the enrolled owning Account Authority; runtime sessions always receive the exact self projection. Only the owning Account Authority may supply authorization_event_id. Sign @query when present. Session selectors with this parameter return 400 param_invalid. Unrelated verified services and unknown Agents return indistinguishable 404 not_found. An unavailable control cut returns 503 revision_unavailable.",
         "security": [
           {
             "SessionGrantAuth": [],
             "DpopProof": []
+          },
+          {
+            "HttpMessageSignature": [],
+            "SourceServiceId": [],
+            "DestinationServiceId": []
           }
         ],
         "parameters": [
@@ -6912,6 +6918,15 @@
             "required": true,
             "schema": {
               "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
+            }
+          },
+          {
+            "name": "authorization_event_id",
+            "in": "query",
+            "required": false,
+            "description": "Owning Account Authority only. Cover @query. Select one exact historical or current authorization.",
+            "schema": {
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/event_id"
             }
           }
         ],
@@ -6924,6 +6939,13 @@
               }
             }
           }
+        }
+      },
+      "auth_requirements": {
+        "service_signature": {
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false,
+          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
         }
       }
     },
@@ -12308,7 +12330,7 @@
     {
       "operation": "ak.gate.account.erasure_request.resource.get.v1",
       "http": "GET /_arkret/gate/account/erasure-requests/{request_id}",
-      "notes": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+      "notes": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary. Completion requires verified manifests and completed outcomes for every expected boundary including the authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body",
@@ -12334,7 +12356,7 @@
           }
         ],
         "summary": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
-        "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+        "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1. Project only signed current winners sorted by issuer and boundary. Completion requires verified manifests and completed outcomes for every expected boundary including the authority, home Station and affected peers. Held, partial or missing results remain erasure_pending.",
         "responses": {
           "200": {
             "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
@@ -13323,6 +13345,90 @@
           "entry_http_status": 503,
           "entry_error_code": "temporarily_unavailable",
           "entry_reason_code": "revision_unavailable",
+          "recovery_class": "retry_exact_backoff"
+        }
+      ]
+    },
+    {
+      "relation": "ak.coordination_relation.account_authority.agent_session_issue_projection.v1",
+      "entry_service_kind": "station",
+      "target_service_kind": "station",
+      "entry_operation": "ak.gate.account.session_grant.command.issue.v1",
+      "sub_operations": [
+        "ak.self.agent.resource.get.v1"
+      ],
+      "execution_coupling": "synchronous_inline",
+      "request_receipt_binding": "Bind the signed target, full Agent and controller Accounts, owning authority, exact authorization Event and proof method to one authenticated home Station control cut.",
+      "durable_owner": "Home Station owns PCR history and verified birth. Account Authority owns the grant, proof and replay ledger.",
+      "fence_transition": "Verify holder, lifecycle and exact current authorization before any replay, credential issue or rotation.",
+      "crash_recovery_owner": "Account Authority repeats the signed read with a fresh transport proof before resolving the frozen operation. No grant mutation on unavailable evidence.",
+      "terminal_success_boundary": "Commit only a holder-bound grant capped by the independently verified effective authorization expiry.",
+      "error_translations": [
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 404,
+          "downstream_error_code": "not_found",
+          "entry_http_status": 401,
+          "entry_error_code": "signature_invalid",
+          "entry_reason_code": "proof_invalid",
+          "recovery_class": "fail_terminal_no_retry"
+        },
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 503,
+          "downstream_error_code": "temporarily_unavailable",
+          "entry_http_status": 503,
+          "entry_error_code": "temporarily_unavailable",
+          "recovery_class": "retry_exact_backoff"
+        },
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 429,
+          "downstream_error_code": "rate_limited",
+          "entry_http_status": 429,
+          "entry_error_code": "rate_limited",
+          "recovery_class": "retry_exact_backoff"
+        }
+      ]
+    },
+    {
+      "relation": "ak.coordination_relation.account_authority.agent_session_refresh_projection.v1",
+      "entry_service_kind": "station",
+      "target_service_kind": "station",
+      "entry_operation": "ak.gate.account.session_grant.command.refresh.v1",
+      "sub_operations": [
+        "ak.self.agent.resource.get.v1"
+      ],
+      "execution_coupling": "synchronous_inline",
+      "request_receipt_binding": "Bind the signed target, full Agent and controller Accounts, owning authority, exact authorization Event and proof method to one authenticated home Station control cut.",
+      "durable_owner": "Home Station owns PCR history and verified birth. Account Authority owns the grant, proof and replay ledger.",
+      "fence_transition": "Verify holder, lifecycle and exact current authorization before any replay, credential issue or rotation.",
+      "crash_recovery_owner": "Account Authority repeats the signed read with a fresh transport proof before resolving the frozen operation. No grant mutation on unavailable evidence.",
+      "terminal_success_boundary": "Commit only a holder-bound grant capped by the independently verified effective authorization expiry.",
+      "error_translations": [
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 404,
+          "downstream_error_code": "not_found",
+          "entry_http_status": 403,
+          "entry_error_code": "endpoint_revoked_or_fenced",
+          "entry_reason_code": "device_unauthorized",
+          "recovery_class": "reauthenticate_or_recover"
+        },
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 503,
+          "downstream_error_code": "temporarily_unavailable",
+          "entry_http_status": 503,
+          "entry_error_code": "temporarily_unavailable",
+          "recovery_class": "retry_exact_backoff"
+        },
+        {
+          "sub_operation": "ak.self.agent.resource.get.v1",
+          "downstream_http_status": 429,
+          "downstream_error_code": "rate_limited",
+          "entry_http_status": 429,
+          "entry_error_code": "rate_limited",
           "recovery_class": "retry_exact_backoff"
         }
       ]

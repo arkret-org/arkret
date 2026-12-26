@@ -52,6 +52,7 @@ Arkret v1 中不存在独立的 UUIDv7 Blob 元数据线上对象或可变 Blob 
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
 - 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
 - 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- 仅发行方读取 Agent 并指定授权事件时还须覆盖 `@query`。
 - MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
 <!-- END ak-http-signature-covered-set -->
 

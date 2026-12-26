@@ -3497,7 +3497,7 @@
     "operations": 195,
     "public": 13,
     "scenarios": {
-      "service_to_service": 74,
+      "service_to_service": 75,
       "client_session_pop": 99,
       "applet_managed_device": 23,
       "push_gateway_delivery": 2
@@ -3601,6 +3601,134 @@
         "feedback": 1,
         "outcome": "blocked_by_legal_hold"
       }
-    ]
-  }
+    ],
+    "multi_boundary": {
+      "manifest": [
+        "blob_store",
+        "search_index"
+      ],
+      "arrival_orders": [
+        [
+          "index"
+        ],
+        [
+          "index",
+          "hold"
+        ],
+        [
+          "index",
+          "hold",
+          "release"
+        ],
+        [
+          "release",
+          "index",
+          "hold"
+        ],
+        [
+          "release",
+          "index"
+        ]
+      ],
+      "states": [
+        [
+          "incomplete",
+          "erasure_pending"
+        ],
+        [
+          "converged",
+          "erasure_pending"
+        ],
+        [
+          "converged",
+          "completed"
+        ],
+        [
+          "converged",
+          "completed"
+        ],
+        [
+          "converged",
+          "completed"
+        ]
+      ]
+    }
+  },
+  "genesis_endpoint_delivery": [
+    {
+      "cache": false,
+      "mutation": "none",
+      "result": "installed"
+    },
+    {
+      "cache": true,
+      "mutation": "none",
+      "result": "installed"
+    },
+    {
+      "cache": true,
+      "mutation": "lost",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "missing",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "unavailable",
+      "result": "revision_unavailable"
+    },
+    {
+      "cache": false,
+      "mutation": "different_bytes",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "wrong_key",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "extra",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "foreign",
+      "result": "reject"
+    },
+    {
+      "cache": true,
+      "mutation": "extra",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "revoked_later",
+      "result": "installed"
+    },
+    {
+      "cache": false,
+      "mutation": "generation_advanced",
+      "result": "installed"
+    },
+    {
+      "cache": false,
+      "mutation": "equivocation",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "bad_proof",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "wrong_floor",
+      "result": "reject"
+    }
+  ]
 }

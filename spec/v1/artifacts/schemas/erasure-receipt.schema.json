@@ -11,6 +11,7 @@
     "issuer_id",
     "subject",
     "scope",
+    "applicable_storage_boundaries",
     "outcome",
     "erased_classes",
     "completed_at",
@@ -39,6 +40,16 @@
       "$ref": "#/$defs/scope",
       "x-arkret-member-role": "own_boundary_scope"
     },
+    "applicable_storage_boundaries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/scope/properties/storage_boundary"
+      },
+      "description": "Frozen signed manifest for this issuer, trigger and subject. Strict UTF-8 ascending order. Must include scope.storage_boundary."
+    },
     "outcome": {
       "type": "string",
       "enum": [
@@ -47,6 +58,10 @@
         "blocked_by_legal_hold"
       ],
       "x-arkret-outcome-scope": "one_storage_boundary_erasure_execution_attempt"
+    },
+    "supersedes_receipt_id": {
+      "$ref": "#/properties/receipt_id",
+      "description": "Required only on the single completion after release of a legal hold. References the blocked predecessor for this issuer, trigger, subject and boundary. No self-reference or time regression."
     },
     "erased_classes": {
       "type": "array",
@@ -148,7 +163,12 @@
       "then": {
         "required": [
           "legal_hold_ref"
-        ]
+        ],
+        "not": {
+          "required": [
+            "supersedes_receipt_id"
+          ]
+        }
       }
     }
   ],

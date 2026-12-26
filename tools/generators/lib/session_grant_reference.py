@@ -338,6 +338,15 @@ def check_runtime(metadata, authorization: RuntimeAuthorization | None, now: str
         raise GrantError("agent_key_authorization_expired")
 
 
+def capped_grant(metadata, authorization):
+    if metadata["holder_binding"]["kind"] != "agent_runtime":
+        return metadata
+    cutoff = authorization.effective_expires_at
+    if timestamp(metadata["expires_at"]) <= cutoff:
+        return metadata
+    return dict(metadata, expires_at=cutoff.isoformat(timespec="milliseconds").replace("+00:00", "Z"))
+
+
 class IssuerLedger:
     """A serializable single logical issuer ledger with exact operation replay."""
 
@@ -424,7 +433,7 @@ class IssuerLedger:
                 return replay
             if not timestamp(metadata["not_before"]) <= timestamp(now) < timestamp(metadata["expires_at"]):
                 raise GrantError("credential_time_invalid")
-            outcome = self._insert(metadata, random_source)
+            outcome = self._insert(capped_grant(metadata, authorization), random_source)
             self.operations[key] = {"intent": canonical, "record_key": [metadata["issuer_id"], metadata["id"]], "outcome": copy.deepcopy(outcome)}
             return outcome
 
@@ -510,7 +519,8 @@ class IssuerLedger:
                 raise GrantError("refresh_holder_changed")
             if not timestamp(successor["not_before"]) <= timestamp(now) < timestamp(successor["expires_at"]):
                 raise GrantError("credential_time_invalid")
-            outcome = self._insert(successor, random_source, previous_id=predecessor_key[1])
+            outcome = self._insert(capped_grant(successor, authorization), random_source,
+                                   previous_id=predecessor_key[1])
             predecessor["state"] = "superseded"
             predecessor["successor_id"] = successor["id"]
             self.operations[key] = {"intent": canonical, "record_key": [issuer, successor["id"]], "outcome": copy.deepcopy(outcome)}

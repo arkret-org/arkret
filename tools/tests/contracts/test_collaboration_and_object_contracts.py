@@ -6036,6 +6036,22 @@ class WireBoundaries(unittest.TestCase):
         peer = self.validator("realm-join-intake.schema.json#/$defs/peer_bootstrap_response_body")
         continuation = dict(request_id="ak:request:019a0000-0000-7000-8000-000000000002", snapshot_page=page)
         peer.validate(continuation)
+        from tools.generators.regenerate_agent_authority_evidence_fixture import CONTROLLER
+
+        entry = CONTROLLER["endpoint"]
+        self.assertFalse(peer.is_valid(dict(continuation, endpoint_auth_bundles=[entry])))
+        first_request = self.validator("realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body")
+        body = dict(request_id=continuation["request_id"], realm_id=CONTROLLER["authorize_event"]["scope_ref"]["realm_id"],
+                    member_account_id=entry["bundle"]["account_id"],
+                    membership_commit_id="ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl")
+        first_request.validate(body)
+        ref = entry["endpoint_bundle_ref"]
+        first_request.validate(dict(body, known_endpoint_bundle_refs=[ref]))
+        for invalid in (None, [], [ref, ref]):
+            self.assertFalse(first_request.is_valid(dict(body, known_endpoint_bundle_refs=invalid)))
+        following = dict(body, snapshot_id=manifest["snapshot_id"], cursor=cursor, governance_generation="0")
+        first_request.validate(following)
+        self.assertFalse(first_request.is_valid(dict(following, known_endpoint_bundle_refs=[ref])))
         self.assertFalse(peer.is_valid(dict(continuation, snapshot=dict(manifest=manifest, page=page))))
         self.assertFalse(peer.is_valid(dict(continuation, authority_bundle={})))
 

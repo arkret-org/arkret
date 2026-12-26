@@ -124,6 +124,8 @@ Contact 列表的 peer_endpoint 只提供首次 exact device selector，不代�
 
 **交付和验证。** endpoint_bundle_ref 为 `ak:endpoint_bundle:<44-char-base64url>`（`0x01 || SHA-256(RFC8785_JCS(bundle))` 的 44 字符无填充 Base64URL），外层字典不入摘要。查询、转发、复制、历史读取、领包和名册在现有响应或请求携带 endpoint_auth_bundles，按 ID 升序唯一，精确覆盖所需未缓存原件，不得夹带无关账号。known_endpoint_bundle_refs 只表达请求者已持有的原件，不表达权限。仅在已明确缓存时可省略原件，引用始终保留。超过既有页限不得截断证明。明确缓存只免原件传输，不省略签名引用。活性证明在原需验站签的边界验证；self 不重复交付站点私有来源，本站须先验站签，客户端另验用户链与本地围栏。目录、转发证明、KeyPackage claim 和 signer 结果涉及上述用户端点时必须绑定该 ID，服务签名覆盖绑定。相同上下文所有引用一致。对缓存只复用静态验链；缺证、异文、冲突、身份或权限不符一律拒绝，不更新状态。
 
+成员站接收[创世首包](../sync/authority-commit-log.md)时，按 `known_endpoint_bundle_refs` 的精确命中取静态已验缓存，未命中只取 `endpoint_auth_bundles` 中唯一匹配原包。核对字典键、事实引用和重算 ID，在创世提交时执行 VerifyUserAuthBundle。验证完整账号、SCID、did_webvh_control_proof、从第一代起的连续世代及恢复策略摘要链、至签署端点的委托链、候选与签发双签以及 `not_before <= accepted_at < expires_at`。导出的 32 字节公钥须与签署事实逐字相符并验通创世原签。事后撤销、过期或换代不否定原签。只固定历史静态前缀，不要求今日 VerifyServerLiveness，也不授予实时权限。同代异锚与同版异策分别按 account_generation_equivocation 和 recovery_policy_equivocation 拒绝，禁止覆盖已固定前缀。
+
 接纳站、复制站及最终客户端分别执行 VerifyUserAuthBundle。独立导出终端公钥，核准完整主体、方法、端点、用途及原授权坐标，验证实际 Event.producer_proof 或 SignalEnvelope.proof。实时接纳、续签和新秘密分发另需 VerifyServerLiveness，核对 H 对精确 ID 和请求上下文的未过期 active 证明、现有 PCR 与群权限、所有时间窗及本地围栏。历史读取按原 Commit、fact 与原提交切面验证，不使用今天的活性替代历史证据。静态正确不等于当前获准。
 
 规范向量包括 `ak.vector.endpoint_auth.uaa_chain_and_compaction.v1`、`ak.vector.endpoint_auth.multi_generation_recovery_policy.v1`、`ak.vector.mls.leaf_credential_all_entrypoints_guard.v1`、`ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1`。

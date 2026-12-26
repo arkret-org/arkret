@@ -2203,14 +2203,16 @@
             "withdrawn",
             "erasure_pending",
             "completed"
-          ]
+          ],
+          "description": "After erasure_pending, report completed only when the authority, home Station and every affected peer have verified manifests and completed every expected boundary. Missing, partial and held outcomes remain erasure_pending."
         },
         "receipts": {
           "type": "array",
           "items": {
             "$ref": "./erasure-receipt.schema.json"
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "description": "One original signed winner per responding issuer and boundary in ascending UTF-8 (issuer_id, scope.storage_boundary) order. The hold-release successor wins even when delivered first or tied in time."
         }
       },
       "additionalProperties": false,

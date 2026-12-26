@@ -104,6 +104,14 @@ class TerminalReceipt:
     boundary: str = "blob_store"
     outcome: str = "completed"
     legal_hold_ref: str | None = None
+    manifest: tuple[str, ...] = ("blob_store",)
+    supersedes: int | None = None
+    completed_at: int = 0
+
+    def follows(self, prior):
+        return (prior.outcome == "blocked_by_legal_hold" and prior.supersedes is None
+                and self.outcome in {"completed", "partially_completed"}
+                and self.supersedes == prior.number and self.completed_at >= prior.completed_at)
 
 
 class ErasureStation:
@@ -122,13 +130,77 @@ class ErasureStation:
         self.start = None
         self.transport = set()
         self.tracking = {}
+        self.manifests = {}
+        self.lower_bounds = {}
+        self.winners = {}
+        self.reserved = {}
 
-    def authorize(self, facts, hold=None, released=False):
+    def consistent(self, receipt):
+        group = receipt.issuer, receipt.trigger, receipt.subject
+        known = self.manifests.get(group)
+        if (receipt.manifest != tuple(sorted(set(receipt.manifest))) or receipt.boundary not in receipt.manifest
+                or known is not None and known != receipt.manifest or receipt.number == receipt.supersedes):
+            return False
+        if self.name == self.origin and group[1:] == (self.trigger, "item"):
+            if not self.lower_bounds.get(receipt.issuer, set()).issubset(receipt.manifest):
+                return False
+        slot = group + (receipt.boundary,)
+        reserved = self.reserved.get((receipt.issuer, receipt.number))
+        if reserved and reserved != slot:
+            return False
+        if receipt.supersedes is not None:
+            key = receipt.issuer, receipt.supersedes
+            prior = self.evidence.ledger.get(key)
+            if (receipt.outcome == "blocked_by_legal_hold" or self.reserved.get(key, slot) != slot
+                    or prior and (prior.trigger, prior.subject, prior.boundary) != slot[1:]):
+                return False
+        current = self.winners.get(slot)
+        return current is None or current.follows(receipt) or receipt.follows(current)
+
+    def record(self, receipt):
+        group = receipt.issuer, receipt.trigger, receipt.subject
+        slot = group + (receipt.boundary,)
+        self.manifests[group] = receipt.manifest
+        if receipt.supersedes is not None:
+            self.reserved[receipt.issuer, receipt.supersedes] = slot
+        if slot not in self.winners or receipt.follows(self.winners[slot]):
+            self.winners[slot] = receipt
+
+    def aggregate(self, now, window):
+        results = []
+        missing = set()
+        for issuer in sorted({self.name, *self.tracking}):
+            group = issuer, self.trigger, "item"
+            if group not in self.manifests:
+                missing.add((issuer, "manifest_pending"))
+                continue
+            for boundary in self.manifests[group]:
+                current = self.winners.get(group + (boundary,))
+                if current is None:
+                    missing.add((issuer, boundary))
+                else:
+                    results.append(current)
+        if missing:
+            state = "incomplete" if now >= self.start + window else "waiting"
+        else:
+            state = "converged"
+        deleted = not missing and all(r.outcome == "completed" for r in results)
+        return state, "completed" if deleted else "erasure_pending", results, missing
+
+    def authorize(self, facts, hold=None, released=False, manifest=("blob_store",)):
+        if not manifest or tuple(sorted(set(manifest))) != manifest:
+            raise ValueError("invalid manifest")
+        if self.manifests.get((self.name, self.trigger, "item"), manifest) != manifest:
+            raise ValueError("changed manifest")
+        for boundary in manifest:
+            self.execute(facts, boundary, manifest, hold if boundary == "blob_store" else None, released)
+
+    def execute(self, facts, boundary, manifest, hold, released):
         required = {"account_status_record": {"authority_signature", "sequence", "erasure_pending"},
                     "event": {"governance", "producer_proof", "admission", "StreamCommit", "redact"}}
         if not (required[self.trigger] | {"retention", "subject_match"}) <= facts:
             return
-        key = self.name, self.trigger, "item", "blob_store"
+        key = self.name, self.trigger, "item", boundary
         prior = self.tasks.get(key)
         if prior and not (prior.legal_hold_ref and released and not hold):
             return
@@ -136,8 +208,11 @@ class ErasureStation:
         self.readable = self.presign = False
         if not hold:
             self.deletions += 1
-        result = TerminalReceipt(self.name, prior.number + 1 if prior else 1, self.trigger,
+        number = 1 + sum(issuer == self.name for issuer, _ in self.evidence.ledger)
+        result = TerminalReceipt(self.name, number, self.trigger, boundary=boundary, manifest=manifest,
+                                 supersedes=prior.number if prior else None,
                                  outcome="blocked_by_legal_hold" if hold else "completed", legal_hold_ref=hold)
+        self.record(result)
         self.tasks[key] = result
         self.evidence.ledger[self.name, result.number] = result
         self.enqueue(result)
@@ -165,14 +240,21 @@ class ErasureStation:
             self.transport.discard(peer)
 
     def receive(self, receipt, key, condition="valid"):
+        if (condition == "valid" and (receipt.issuer, RECEIPT, key) not in self.evidence.slots
+                and (receipt.issuer, receipt.number) not in self.evidence.ledger and not self.consistent(receipt)):
+            condition = "proof"
         response = self.evidence.submit(receipt.issuer, key, receipt, condition)
         if not isinstance(response, bytes) or json.loads(response)["status"] != "accepted":
             return response
+        self.record(receipt)
         if not self.tasks and len(self.pending) < 16:
             self.pending.add((receipt.trigger, receipt.subject))
         if (self.name == self.origin and receipt.issuer in self.tracking
                 and (receipt.trigger, receipt.subject) == (self.trigger, "item")):
-            self.tracking[receipt.issuer] = receipt.outcome
+            group = receipt.issuer, receipt.trigger, receipt.subject
+            if all(group + (b,) in self.winners for b in receipt.manifest):
+                self.tracking[receipt.issuer] = (self.winners[group + (receipt.boundary,)].outcome
+                                                if len(receipt.manifest) == 1 else "converged")
         return response
 
     def expire(self, now, window):
@@ -239,6 +321,81 @@ class DispatchContracts(unittest.TestCase):
                         self.common.validate(payload)
                         if result != "approval_required":
                             self.assertFalse(self.common.is_valid(dict(payload, action="ak.space.update")))
+
+    def test_manifest_and_hold_ordering(self):
+        fixture = EDGE["erasure_propagation"]
+        inputs = fixture["multi_boundary"]
+        manifest = tuple(inputs["manifest"])
+        start = fixture["t_start"]
+        window = fixture["erasure_propagation_window_ms"]
+        deadline = start + window
+        facts = {"authority_signature", "sequence", "erasure_pending", "retention", "subject_match"}
+        peer = ErasureStation("R", "account_status_record")
+        peer.verify_origin("O")
+        peer.authorize(facts, hold="legal", manifest=manifest)
+        self.assertEqual((peer.deletions, len(peer.feedback)), (1, 2))
+        peer.authorize(facts, released=True, manifest=manifest)
+        peer.authorize(facts, released=True, manifest=manifest)
+        self.assertEqual((peer.deletions, len(peer.feedback)), (2, 3))
+        hold, index, release = [peer.feedback[i, "O"] for i in (1, 2, 3)]
+        self.assertTrue(release.follows(hold))
+        self.assertEqual(hold.completed_at, release.completed_at)
+
+        def origin():
+            station = ErasureStation("O", peer.trigger)
+            station.verify_origin("O")
+            station.authorize(facts)
+            station.commit_wave({"R"}, start)
+            return station
+
+        rows = dict(hold=hold, index=index, release=release)
+        for order, expected in zip(inputs["arrival_orders"], inputs["states"], strict=True):
+            station = origin()
+            self.assertEqual(station.aggregate(deadline, window)[3], {("R", "manifest_pending")})
+            for name in order:
+                result = station.receive(rows[name], name)
+                self.assertEqual(json.loads(result)["status"], "accepted")
+                self.assertEqual(station.receive(rows[name], name), result)
+            state, physical, winners, missing = station.aggregate(deadline, window)
+            self.assertEqual([state, physical], expected)
+            if missing:
+                self.assertEqual(missing, {("R", "blob_store")})
+                self.assertEqual(station.aggregate(deadline - 1, window)[0], "waiting")
+                self.assertEqual(station.expire(deadline, window), "incomplete")
+                station.receive(hold, "late")
+                self.assertEqual(station.aggregate(deadline, window)[:2], ("converged", "erasure_pending"))
+                self.assertEqual(station.tracking["R"], "converged")
+                station.receive(release, "released")
+                self.assertEqual(station.aggregate(deadline, window)[:2], ("converged", "completed"))
+            if "release" in order:
+                self.assertEqual(winners, [station.main, release, index])
+                if "hold" in order:
+                    self.assertEqual(station.evidence.ledger["R", hold.number], hold)
+            self.assertEqual(station.deletions, 1)
+            self.assertFalse(station.feedback)
+        station = origin()
+        station.lower_bounds["R"] = {"blob_store"}
+        invalid = replace(index, manifest=("search_index",))
+        self.assertEqual(json.loads(station.receive(invalid, "omitted"))["reason_code"],
+                         "erasure_receipt_proof_invalid")
+        self.assertNotIn(("R", peer.trigger, "item"), station.manifests)
+        station.receive(index, "index")
+        station.receive(replace(hold, completed_at=1), "blocked")
+        for idx, bad in enumerate((release, replace(release, supersedes=None), replace(release, supersedes=3),
+                                   replace(release, manifest=("blob_store",)), replace(index, number=4),
+                                   replace(hold, number=5, supersedes=1))):
+            key = "bad-" + str(idx)
+            response = station.receive(bad, key)
+            self.assertEqual(json.loads(response)["reason_code"], "erasure_receipt_proof_invalid")
+            self.assertEqual(station.receive(bad, key), response)
+        partial = replace(release, outcome="partially_completed", completed_at=1)
+        station.receive(partial, "partial")
+        self.assertEqual(station.aggregate(deadline, window)[:2], ("converged", "erasure_pending"))
+        conflict = station.receive(replace(release, number=4, completed_at=2), "fork")
+        self.assertEqual(json.loads(conflict)["reason_code"], "erasure_receipt_proof_invalid")
+        self.assertEqual(station.aggregate(deadline, window)[2], [station.main, partial, index])
+        self.assertEqual(len(station.evidence.ledger), 4)
+        self.assertFalse(station.feedback)
 
     def test_erasure_authority_and_propagation(self):
         fixture = EDGE["erasure_propagation"]
@@ -558,6 +715,27 @@ class DispatchContracts(unittest.TestCase):
                                                  409, "failed_precondition", reason, {},
                                                  problem("failed_precondition", recovery, reason_code=reason), 0), recovery)
 
+    def test_issuer_coordination_errors(self):
+        name = "ak.self.agent.resource.get.v1"
+        params = OPS[name]["http_binding"]["parameters"]
+        self.assertEqual([(p["name"], p["required"]) for p in params if p["in"] == "query"],
+                         [("authorization_event_id", False)])
+        for status, reasons in {"400": ["query_invalid", "param_invalid"], "404": ["not_found"],
+                                "503": ["revision_unavailable"]}.items():
+            for reason in reasons:
+                self.assertIn(reason, self.responses(name)[status]["description"])
+        rows = [r for r in self.compiled if r["operation"] == name and r["reason_code"] == "signature_window_invalid"]
+        self.assertEqual({r["auth_branch"] for r in rows}, {"http_signature", "session_http_signature"})
+        for action, failure in (("issue", (401, "proof_invalid")), ("refresh", (403, "device_unauthorized"))):
+            rel, = [r for r in self.catalog["coordination_relations"] if r["relation"].endswith(
+                ".agent_session_" + action + "_projection.v1")]
+            self.assertEqual(rel["entry_operation"], f"ak.gate.account.session_grant.command.{action}.v1")
+            self.assertEqual(rel["sub_operations"], [name])
+            self.assertEqual(rel["execution_coupling"], "synchronous_inline")
+            self.assertEqual({t["downstream_http_status"]: (t["entry_http_status"],
+                              t.get("entry_reason_code", t["entry_error_code"])) for t in rel["error_translations"]},
+                             {404: failure, 429: (429, "rate_limited"), 503: (503, "temporarily_unavailable")})
+
     def test_shared_signature_modes(self):
         scenarios = read("registry/contract-registry.json")["http_signature_contract_registry"]["scenarios"]
         verify_signature_projection(MAPPING, self.catalog, scenarios, self.api)
@@ -565,7 +743,7 @@ class DispatchContracts(unittest.TestCase):
         session = {op for op, row in OPS.items() if op.startswith("ak.self.") and
                    any("SessionGrantAuth" in b for b in row["http_binding"]["security"])}
         self.assertEqual((len(explicit), len(session), len(explicit | session), len(OPS.keys() - explicit - session)),
-                         (89, 99, 163, 32))
+                         (90, 99, 163, 32))
         reason = "signature_window_invalid"
         payload = dict(problem("auth_expired", "refresh_auth_and_retry", reason_code=reason), status=401)
         for name, row in OPS.items():

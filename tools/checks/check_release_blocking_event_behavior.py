@@ -72,13 +72,17 @@ def erasure_receipt(pre, payload, checks):
             or payload['scope']['storage_boundary'] != pre['storage_boundary']
             or payload['scope']['realm_id'] != pre['realm_id']):
         return rejected('receipt_binding', **observed)
+    boundaries = payload["applicable_storage_boundaries"]
+    if (boundaries != sorted(set(boundaries)) or pre["storage_boundary"] not in boundaries
+            or payload.get("supersedes_receipt_id") == payload["receipt_id"]):
+        return rejected('receipt_binding', **observed)
     unsigned = {key: value for key, value in payload.items() if key != 'proofs'}
     public_key = Ed25519PublicKey.from_public_bytes(unb64(pre['public_key_base64url']))
     for proof in payload['proofs']:
         if proof['verification_method'] != pre['verification_method'] or set(proof) != {'verification_method', 'signature'}:
             continue
         try:
-            public_key.verify(unb64(proof['signature']), jcs(unsigned))
+            public_key.verify(unb64(proof['signature']), b'ak.erasure_receipt.payload.v1\n' + jcs(unsigned))
         except InvalidSignature:
             continue
         return accepted(stream_ref=checks['stream_ref'], **observed)

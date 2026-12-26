@@ -110,10 +110,18 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         schema = read("schemas/realm-join-intake.schema.json")
         response = schema["$defs"]["peer_bootstrap_response_body"]
         self.assertEqual(list(response["properties"]), [
-            "request_id", "authority_bundle", "producer_signer_fact", "snapshot",
+            "request_id", "authority_bundle", "producer_signer_fact", "endpoint_auth_bundles", "snapshot",
             "content_intent", "membership_commit_id", "scope_details", "snapshot_page",
         ])
         self.assertFalse(response["additionalProperties"])
+        bundles = response["properties"]["endpoint_auth_bundles"]
+        self.assertEqual(bundles["$ref"], "./endpoint-auth-bundle.schema.json#/$defs/dictionary")
+        self.assertEqual(bundles["maxItems"], 1)
+        for alternative in response["oneOf"][1:]:
+            self.assertIn({"required": ["endpoint_auth_bundles"]}, alternative["not"]["anyOf"])
+        for name in ("peer_preview_response_body", "self_preview_response_body", "self_prepare_response_body"):
+            self.assertNotIn("endpoint_auth_bundles", schema["$defs"][name]["properties"])
+        self.assertNotIn("endpoint_auth_bundles", read("schemas/realm-authority-bundle.schema.json")["properties"])
         self.assertEqual(response["properties"]["producer_signer_fact"]["$ref"],
             "./authority-commit-operations.schema.json#/$defs/historical_producer_signer_fact")
         # Evaluate the actual schema's conditional presence rule separately
@@ -238,6 +246,9 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             "request_id", "realm_id", "member_account_id", "membership_commit_id",
         ])
         self.assertFalse(request["additionalProperties"])
+        known = request["properties"]["known_endpoint_bundle_refs"]
+        self.assertEqual((known["minItems"], known["maxItems"], known["uniqueItems"]), (1, 64, True))
+        self.assertEqual(known["items"]["$ref"], "./common-ids.schema.json#/$defs/endpoint_bundle_ref")
         commit = request["properties"]["membership_commit_id"]
         self.assertEqual(commit["$ref"], "./common-ids.schema.json#/$defs/stream_commit_id")
         self.assertIn("ak.member.state{join}", commit["description"])

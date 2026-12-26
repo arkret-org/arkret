@@ -200,6 +200,17 @@ exact Realm／scope 绑定，再在安装 bootstrap 锚点的同一事务保管�
 自己 Station 的既有原件／signer-key 入口按 [server-trusted-results §5.6](./server-trusted-results.md#56-按次-current-与精确历史签名公钥)
 的精确创世成员来源独立验 producer，不能自行执行治理发现或使用裸 verified。
 
+**创世证书包。** 首包只服务已验成员快照。治理站在接纳创世或合法私有交接导入时封存原签署事实 F 和所引原包。没有引用时不交付包。F 有 endpoint_bundle_ref 时，仅当本次首包请求的 `known_endpoint_bundle_refs` 精确包含该引用才省略包，否则必须返回单项 `endpoint_auth_bundles`。必要的原件缺失或摘要不符，返回 503 temporarily_unavailable 与 revision_unavailable。不得换用新证书、去掉摘要或改签。
+
+成员站在持久化前逐项验证以下事实。
+
+1. 验证从创世至现任的治理链、current_assertion 的 nonce 与签名、创世 Event 和 Commit 的内容地址及任期零治理原签。
+2. 核对 F 的出现条件与 `SHA-256(RFC8785_JCS(F))`。F 有引用时按[联邦首包](./federation.md)核对字典是否恰好覆盖。已声明缓存却缺原件也须拒绝。
+3. 对原包重算 ID，在 `F.accepted_at == genesis_commit.committed_at` 的历史截点执行[端点验链](../crypto-media/device-key-directory.md)。核对完整账号、方法和导出公钥，验证原始 producer_proof。
+4. 核快照所有页与签名、可见流头覆盖本次 opening join Commit，retention_and_history_floor 精确等于该次加入的 expected_floor。
+
+全部成功后，在同一事务保管新增已验原包、创世原件与事实、快照物化状态及 replica_stream_anchors。任一步失败不得新增缓存、写入创世、推进锚点或改变待锚定状态。不得重放创世 reducer、降低 readable_floor 或解锁入群前业务历史。
+
 ## 8. 治理 Station 更换
 
 仅旧治理站 G0 在线的普通 Collaboration 和已验证独立组织来源的 Organization PCR 可按 §§8.1–8.2 交接。同一 Station DID 换机不进入本流程。准备期只有 G0 可写，可随时取消。双方 MUST 先核当前控制者授权、任期、逐流头、候选 G1 身份与角色、保密条件、容量及全部适用域的导出、验证和导入能力。只用模拟材料演练，禁止预传真实业务原件、私账或密钥。预检失败零效果。

@@ -810,5 +810,51 @@
         0
       ]
     }
+  },
+  "issuer_projection": {
+    "home": "ak:did_core:webvh:z6mkfixtureserviceexample",
+    "authority": "ak:did_core:webvh:z6mkfixtureauthaexample",
+    "dispatch": [
+      {
+        "status": "current",
+        "issue": "issued",
+        "refresh": "rotated"
+      },
+      {
+        "status": "revoked",
+        "issue": "device_revoked",
+        "refresh": "device_revoked"
+      },
+      {
+        "status": "generation_fenced",
+        "issue": "device_generation_fenced",
+        "refresh": "device_generation_fenced"
+      },
+      {
+        "status": "superseded",
+        "issue": "device_unauthorized",
+        "refresh": "device_unauthorized"
+      },
+      {
+        "status": "expired",
+        "issue": "agent_key_authorization_expired",
+        "refresh": "agent_key_authorization_expired"
+      },
+      {
+        "status": "unknown",
+        "issue": "proof_invalid",
+        "refresh": "device_unauthorized"
+      },
+      {
+        "status": "not_found",
+        "issue": "proof_invalid",
+        "refresh": "device_unauthorized"
+      },
+      {
+        "status": "revision_unavailable",
+        "issue": "temporarily_unavailable",
+        "refresh": "temporarily_unavailable"
+      }
+    ]
   }
 }

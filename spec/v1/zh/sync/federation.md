@@ -167,6 +167,10 @@ H 在加入、提交资格变更、治理交接以及 Station DID 方法发布�
 
 #### 4.1.1 Realm fanout 目标集合与持久 intent（normative）
 
+**成员站创世首包。** `ak.peer.realm_join.read.bootstrap.v1` 先验服务签名、来源等于 member_account_id.station_id、目标为允许引导的非私有 Realm，并在当前快照切面重验完整成员账号和 membership_commit_id 仍对应有效 opening join。Human／Agent PCR 与 Sidecar 均禁止。仅通过上述门的首包快照请求可带 `known_endpoint_bundle_refs`，只声明已完成静态验链的缓存，不增加披露权。冷站省略。数组限 1 至 64 项，按 UTF-8 字节严格升序且唯一。空数组、null、乱序、重复或错支均为 422 schema_violation。
+
+仅含 authority_bundle 和 snapshot 的首包按[创世原件合同](./authority-commit-log.md)交付原事实。该事实有用户锚定引用且未明确缓存时，`endpoint_auth_bundles` 必须恰含一个匹配原包，每项规范字节不超过 262,144，首包总预算不超过 8,388,608 字节。无事实、无引用或已声明缓存时必须省略，禁止夹带其他成员或历史事件的包。content_intent 与 snapshot_id、cursor、governance_generation 续页请求禁带缓存声明，对应响应禁带字典。公开 RealmAuthorityBundle、入群前 prepare 和双方 preview 均不增加此披露。
+
 首次接受本地 Actor 所签 Event 的 Station 是该 Event 实时 push 的唯一编排方；通过 peer 接收面收到该 Event 的 remote Station MUST 验证、持久化并服务其本地成员，但 MUST NOT 因该次 peer ingress 再创建第二轮实时 fanout。缺失副本通过 frontier probe、pull、backfill 或 snapshot 修复，不能靠接收方无界转广播。
 
 **跨任期补扫与撤回存根。** 成员站在每页 `ak.peer.committed_event.read.scan.v1` 前 MUST 从创世原件及连续、双签的 `RealmAuthorityHandoff` 链验证并固定当前治理站和代际 `(G_auth, gen_auth)`。本页扫描及所需的全部精确读只能发往 G_auth。页内每个历史提交按自己的 `gen_commit = commit.governance_generation <= gen_auth` 核验，按交接链中该任期的治理公钥验证 StreamCommit 签名与前驱连续性，按原生产者的历史签名材料验证原 Event 及适用的 `historical_producer_signer_fact`。

@@ -1158,7 +1158,7 @@ def _scenario_components(
     # Both registered delivery KATs are same-domain Applet POSTs.
     # The service scenario also covers cross-domain and provider requests.
     components.difference_update({
-        "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri",
+        "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri", "@query",
     })
     components.discard(None)
     if not components:

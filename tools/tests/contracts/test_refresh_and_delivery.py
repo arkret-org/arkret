@@ -95,6 +95,62 @@ class RefreshContracts(unittest.TestCase):
         return self.ledger.issue(meta, "fresh", meta["holder_binding"], now, holder_current=True,
                                  authorization=current or authorization, random_source=lambda n: b"x" * n)["session_grant"]
 
+    def test_issuer_read_before_commit(self):
+        fixture = self.auth["issuer_projection"]
+        self.assertEqual(self.issuer, fixture["authority"])
+        self.assertEqual(self.meta["account_id"]["station_id"], fixture["home"])
+        self.assertNotEqual(self.issuer, fixture["home"])
+        translations = read("registry/operation-registry.json")["coordination_relations"]
+        for row in fixture["dispatch"]:
+            for operation in ("issue", "refresh"):
+                with self.subTest(status=row["status"], operation=operation):
+                    self.start("agent_runtime")
+                    before = self.ledger.export()
+                    status = row["status"]
+                    result = None
+                    try:
+                        if status in {"revision_unavailable", "not_found"}:
+                            relation, = [r for r in translations if r["relation"].endswith(
+                                f".agent_session_{operation}_projection.v1")]
+                            translation, = [t for t in relation["error_translations"]
+                                            if t["downstream_http_status"] == (404 if status == "not_found" else 503)]
+                            result = translation.get("entry_reason_code", translation["entry_error_code"])
+                        elif status == "unknown":
+                            result = "proof_invalid" if operation == "issue" else "device_unauthorized"
+                        else:
+                            current = self.original
+                            if status == "superseded":
+                                current = replace(current, event_id=self.runtime["replacement_event_id"])
+                            if status in {"revoked", "generation_fenced"}:
+                                current = replace(current, key_status="fenced" if status == "generation_fenced" else status)
+                            now = self.original.certificate_expires_at if status == "expired" else START
+                            if operation == "issue":
+                                secret = self.issue_runtime(self.original, now, current=current)
+                                result = "issued"
+                            else:
+                                secret = self.rotate(self.body, now, authorization=current)["session_grant"]
+                                result = "rotated"
+                            granted = self.ledger.exact_record(self.issuer, secret)[1]["metadata"]
+                            self.assertEqual(granted["expires_at"], self.original.certificate_expires_at)
+                    except GrantError as exc:
+                        result = str(exc)
+                    self.assertEqual(result, row[operation])
+                    if status != "current":
+                        self.assertEqual(before, self.ledger.export())
+        for field in ("certificate_expires_at", "authorize_expires_at", "controller_ceiling"):
+            self.start("agent_runtime")
+            cut = self.original.certificate_expires_at
+            current = replace(self.live, **{field: cut})
+            with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+                self.issue_runtime(current, cut)
+            with self.assertRaisesRegex(GrantError, "agent_key_authorization_expired"):
+                self.rotate(self.body, cut, authorization=current)
+            self.assertEqual(self.ledger.draws, 1)
+        invalid = deepcopy(self.body)
+        invalid["agent_session_refresh_proof"]["signature"] = b64u(bytes(64))
+        with self.assertRaisesRegex(GrantError, "proof_invalid"):
+            self.rotate(invalid, authorization=replace(self.live, agent_status="paused", key_status="revoked"))
+
     def test_runtime_admission_cuts(self):
         original = self.original
         new_event = self.runtime["replacement_event_id"]

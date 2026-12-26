@@ -4041,9 +4041,11 @@
         "issuer_id",
         "subject",
         "scope",
+        "applicable_storage_boundaries",
         "outcome",
         "erased_classes",
-        "completed_at"
+        "completed_at",
+        "supersedes_receipt_id"
       ],
       "preimage_construction": "canonical_json_sha256",
       "prefix_form": "UTF8(domain + LF)"

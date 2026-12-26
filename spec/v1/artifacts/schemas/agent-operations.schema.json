@@ -377,7 +377,7 @@
     },
     "agent_current_signer_evidence": {
       "type": "object",
-      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_id MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
+      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. Derive the evidence reference locally from SHA-256(RFC8785-JCS(authenticated_signer_evidence)). authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
       "required": [
         "authenticated_signer_evidence"
       ],
@@ -1062,8 +1062,6 @@
         "principal_control_realm_id",
         "control_commit_id",
         "lifecycle",
-        "current_key_authorization",
-        "current_signer_evidence",
         "verified_birth"
       ],
       "properties": {
@@ -1087,16 +1085,92 @@
         },
         "current_key_authorization": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
-          "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
+          "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP.",
+          "required": [
+            "event",
+            "commit"
+          ]
         },
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"
         },
         "verified_birth": {
           "$ref": "#/$defs/agent_verified_birth"
+        },
+        "current_effective_expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Minimum of the optional authorization expiry, endpoint certificate expiry and controller ceiling at this cut."
+        },
+        "evaluated_authorization": {
+          "$ref": "#/$defs/agent_issuer_evaluated_authorization"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "current_key_authorization": [
+          "current_signer_evidence",
+          "current_effective_expires_at"
+        ],
+        "current_signer_evidence": [
+          "current_key_authorization",
+          "current_effective_expires_at"
+        ],
+        "current_effective_expires_at": [
+          "current_key_authorization",
+          "current_signer_evidence"
+        ]
+      },
+      "description": "Owning Account Authority only. Include the current triple exactly for a live authorization at the same control cut. Include evaluated_authorization exactly for an explicit authorization_event_id query, including when no live authorization exists.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "evaluated_authorization"
+            ],
+            "properties": {
+              "evaluated_authorization": {
+                "properties": {
+                  "status": {
+                    "const": "current"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "current_key_authorization",
+              "current_signer_evidence",
+              "current_effective_expires_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "evaluated_authorization"
+            ],
+            "properties": {
+              "evaluated_authorization": {
+                "properties": {
+                  "status": {
+                    "const": "expired"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "current_key_authorization",
+                "current_signer_evidence",
+                "current_effective_expires_at"
+              ]
+            }
+          }
+        }
+      ]
     },
     "agent_runtime_self_view": {
       "type": "object",
@@ -1640,6 +1714,65 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "request_body"
+    },
+    "agent_issuer_evaluated_authorization": {
+      "description": "Exact PCR lookup for this Agent. Known evidence verifies possession only. Evaluate revocation, generation or parent fencing, replacement, expiry and current authority in order. Method must equal public_key.verification_method.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "authorization_event_id",
+            "status"
+          ],
+          "properties": {
+            "authorization_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
+            },
+            "status": {
+              "const": "unknown"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "authorization_event_id",
+            "status",
+            "verification_method",
+            "public_key",
+            "accepted_at",
+            "effective_expires_at"
+          ],
+          "properties": {
+            "authorization_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
+            },
+            "status": {
+              "enum": [
+                "revoked",
+                "generation_fenced",
+                "superseded",
+                "expired",
+                "current"
+              ]
+            },
+            "verification_method": {
+              "$ref": "./event-envelope.schema.json#/$defs/proof/properties/verification_method"
+            },
+            "public_key": {
+              "$ref": "#/$defs/agent_runtime_public_key"
+            },
+            "accepted_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            },
+            "effective_expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

@@ -22,7 +22,11 @@ see_also:
 
 ## 1. Surface 分层
 
-响应绑定按调用身份分流。主人设备和 Agent Runtime 使用 SessionGrant 与 DPoP；发行方分支使用已登记的 owning Account Authority HTTP Message Signature、Source-Service-ID 与 Destination-Service-ID，签名覆盖调用方法与目标，由接收方按唯一 HTTP 绑定确定精确操作。目标 Agent 本身不提供发行方权限。三个成功投影的结构和当前授权验证见 [`agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key)。
+响应绑定按调用身份分流。主人设备和 Agent Runtime 使用 SessionGrant 与 DPoP；发行方分支使用已登记的 owning Account Authority HTTP Message Signature、Source-Service-ID 与 Destination-Service-ID，签名覆盖调用方法与目标，由接收方按唯一 HTTP 绑定确定精确操作。目标 Agent 本身不提供发行方权限。
+
+`ak.self.agent.resource.get.v1` 的服务分支复用 §8 的 `service_to_service.v1`。接收方 H 先核目的为本服务，按已验证服务历史、签署时有效的 assertionMethod 和已登记的专用方法核来源及签名。跨域签入两侧信任域头，同域省略。独立服务 DID 和同一 DID 下获准的专用方法均可，禁止硬编码本地 DID 或方法片段。此入口不接受共享 Bearer。任一来源或目的服务头与 Authorization、DPoP 或受管设备身份混带，直接裸 401 unauthenticated，禁止回退。签名缺失、无效、越窗按 §8 先行拒绝，跨域未获准为 403 capability_denied。
+
+仅发行方可指定单个 `authorization_event_id`。查询串重复或非法返回 400 query_invalid，合法参数用于主人或运行端会话时在读投影前返回 400 param_invalid。验签通过后，未获发行方资格与目标不可见同为 404 not_found。三个成功投影的结构和当前授权验证见 [`agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key)。
 
 - `/_arkret/gate/*` 是无 Realm 会话前置流程；它不能接纳 Realm Event。
 - `/_arkret/self/*` 由已认证主体调用其登记的 own Station：Account 使用自己的 Account Station；Realm Actor 仅在明确登记的原生角色中直达所属 Realm 当前治理方，不伪造账号或授予一般 Service self 权。
@@ -447,6 +451,7 @@ parameters 与时效窗口数值都**只在那里编辑**；本页与其它正�
 <!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
 - 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
 - 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- 发行方读取 Agent 并指定授权事件时还须覆盖 `@query`，不得用去掉查询串的 URI 替代。
 - MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
 <!-- END ak-http-signature-covered-set -->
 
@@ -691,7 +696,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.agent.command.provision.v1` | `POST /_arkret/self/agents` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_provision_request_body; response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_provision_response_body |
 | `ak.self.agent.participation.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}/participation` | `agent_id` (path) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_participation_response_body |
 | `ak.self.agent.read.list.v1` | `GET /_arkret/self/agents` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_page |
-| `ak.self.agent.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}` | `agent_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_get_response_body |
+| `ak.self.agent.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}` | `agent_id` (path) | `authorization_event_id` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_get_response_body |
 | `ak.self.applet.command.install.v1` | `POST /_arkret/self/applets/install` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_response_body |
 | `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/{applet_id}/revoke` | `applet_id` (path), `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_revoke_response_body |
 | `ak.self.applet.configuration.command.submit.v1` | `POST /_arkret/self/applets/{applet_id}/configurations` | `applet_id` (path) | - | request_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body; response_schema_ref=schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body |
