@@ -2295,17 +2295,7 @@ ERROR_TRANSLATION_REQUIRED_KEYS = frozenset(
 ERROR_TRANSLATION_OPTIONAL_KEYS = frozenset(
     {"downstream_reason_code", "entry_reason_code"}
 )
-DEFAULT_RECOVERY_CLASSES = frozenset(
-    {
-        "retry_exact_backoff",
-        "refresh_auth_and_retry",
-        "resync_state_and_rebase",
-        "await_external_gate",
-        "isolate_scope_degrade",
-        "reauthenticate_or_recover",
-        "fail_terminal_no_retry",
-    }
-)
+from tools.pipeline.operation_http_contract import DEFAULT_RECOVERY_CLASSES, outcome_override
 
 
 def operation_http_contract_errors(rows: Any) -> list[str]:
@@ -2368,6 +2358,8 @@ def _operation_reachable_error_codes(
         if token in active_reasons:
             reason_row = active_reasons[token]
             parent = reason_row.get("problem_code")
+            if override := outcome_override(row["operation"], token, parent):
+                parent = override[0]
             if isinstance(parent, str) and parent in active_top_codes:
                 raw_codes_parent = active_top_codes[parent]
                 parent_status = int(
@@ -6004,9 +5996,14 @@ def compile_outcomes(
             if not isinstance(reason, str) or reason not in reason_set or reason not in allowed[op_id]:
                 raise ValueError(f"unregistered reason_code {reason!r} on {op_id}")
         base = code_rows[code]
+        override = outcome_override(op_id, reason, code)
+        if override:
+            if (code, action) != override or row["max_automatic_resubmissions"] != 0:
+                raise ValueError(f"invalid contextual outcome on {op_id}")
+            detail = {}
         if detail.get("problem_code", code) != code:
             raise ValueError("reason and problem type disagree")
-        if action != detail.get("default_recovery_class", base["default_recovery_class"]):
+        if not override and action != detail.get("default_recovery_class", base["default_recovery_class"]):
             raise ValueError("unregistered recovery_class")
         status_row = dict(detail, http_status=detail["response_status"]) if "response_status" in detail else base
         http_status = _derive_http_status(status_row, row.get("status_context"))

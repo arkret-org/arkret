@@ -163,7 +163,7 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 
 协议保留 [Schema 注册表](../../artifacts/registry/schema-registry.json) 的全部 schema 与协议内置 $id。`ak.schema.define` 即使定义字节相同也不得使用保留 ID，`current_schema_definition` 不得出现同名行。对象创建／更新及擦除前态均须先按集合划分 `schema_refs`：Strand 仅允许内置 `ak.schema.calendar_event.v1`，Space 不允许内置项。抢注或绑定其他内置项均为 422 `schema_violation`，零写入。内置项直接使用协议定义，禁止查 Realm 表。其余 ID 按精确 $id 解析同 Realm 严格早于本次提交的定义，缺失返回 409 `dependency_missing`，零写入。分区和结果不受数组顺序影响。
 
-内置 Profile 不贡献可保留扩展路径，受管键视为显式声明且禁止保留。已绑定日历的 Strand 即使同时引用标注允许保留 calendar 的自定义定义，也须擦除 `metadata.fields.calendar`。请求保留该键因目标已提交的 Profile 约束而失败，返回 409 `failed_precondition`（`redaction_preserve_invalid_path`），零写入。静态非法路径仍为 422。
+内置 Profile 不贡献可保留扩展路径，受管键视为显式声明且禁止保留。已绑定日历的 Strand 即使同时引用标注允许保留 calendar 的自定义定义，也须擦除 `metadata.fields.calendar`。请求保留该键因目标已提交的 Profile 约束而失败，返回 409 `failed_precondition`（`redaction_preserve_not_strict_subset`），零写入。静态非法路径仍为 422。
 
 - Strand 只识别 `properties.metadata.properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=strand_metadata_fields` 的子树根 `properties.<key>`，路径唯一为 `metadata.fields.<key>`。禁用 stage_reason、stage_note、stage_explanation、stage_comment、status。
 - Space 只识别 `properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=space_fields` 的子树根 `properties.<key>`，路径唯一为 `fields.<key>`，禁用 rank。

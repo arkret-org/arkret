@@ -280,6 +280,62 @@ def idempotency_carrier(
     return {"kind": "header", "header_name": headers[0]}
 
 
+DEFAULT_RECOVERY_CLASSES = frozenset(
+    {
+        "retry_exact_backoff",
+        "refresh_auth_and_retry",
+        "resync_state_and_rebase",
+        "await_external_gate",
+        "isolate_scope_degrade",
+        "reauthenticate_or_recover",
+        "fail_terminal_no_retry",
+    }
+)
+
+
+def outcome_override(operation, reason, code):
+    """Only these observable contexts supersede the registered defaults."""
+    if (operation, reason) == ("ak.gate.account.recovery_completion_grant.command.issue.v1", "proof_invalid"):
+        return "unauthenticated", "reauthenticate_or_recover"
+    if (operation, reason, code) == ("ak.self.recovery_session.command.create.v1", None, "auth_expired"):
+        return "auth_expired", "reauthenticate_or_recover"
+    return None
+
+
+def problem_codes(registry, mapping):
+    """Validate every selected reason, including buckets unused by this deployment."""
+    codes = {r["code"]: r for r in registry["codes"]}
+    reasons = {r["code"]: r for r in registry["reason_codes"]}
+    if codes.keys() & reasons.keys():
+        raise ValueError("overlapping Problem and reason namespaces")
+    selected = {name for row in mapping["operations"] for name in row["operation_specific"]}
+    for bucket, names in mapping["http_projection"].items():
+        if bucket != "issuance_operations":
+            selected.update(names)
+    for name in sorted(selected):
+        if name in reasons:
+            reason = reasons[name]
+            parent = codes.get(reason.get("problem_code"), {})
+            if (not parent.get("type_uri") or parent.get("status") != "active"
+                    or "http" not in reason["applies_to"] or "audit_log" in reason["applies_to"]):
+                raise ValueError(f"invalid HTTP Problem parent or carrier for {name}")
+            codes[name] = dict(reason, http_status=reason.get("response_status"))
+        validate_problem(name, codes)
+    return codes
+
+
+def validate_problem(name, codes):
+    entry = codes.get(name, {})
+    status = entry.get("http_status")
+    parent = codes.get(entry.get("problem_code", name), {})
+    if (entry.get("status") != "active" or type(status) is not int or not 400 <= status <= 599
+            or entry.get("default_recovery_class") not in DEFAULT_RECOVERY_CLASSES
+            or parent.get("status") != "active" or not parent.get("type_uri")
+            or ("problem_code" in entry and entry.get("response_status") != status)):
+        raise ValueError(f"missing or invalid HTTP Problem projection for {name}")
+    return entry
+
+
 def error_responses(
     row: dict[str, Any],
     binding: dict[str, Any],
@@ -287,6 +343,7 @@ def error_responses(
     projection: dict[str, Any],
     mapping: dict[str, Any],
     codes: dict[str, Any],
+    outcomes=(),
 ) -> None:
     """Project reachable top-level HTTP code statuses without altering typed bindings."""
     validate_operation_http_contract(row)
@@ -316,22 +373,33 @@ def error_responses(
     context = "session_issuance_or_refresh" if issuance else "protected_resource"
     by_status: dict[str, list[str]] = defaultdict(list)
     for name in sorted(errors):
-        row_code = codes.get(name)
-        if (
-            not row_code
-            or row_code["status"] != "active"
-            or (row_code.get("scope") == "service_call" and name not in mapping["operation_specific"])
-        ):
-            continue
+        row_code = validate_problem(name, codes)
         status = row_code.get("http_status_by_context", {}).get(context, row_code["http_status"])
-        if 400 <= status <= 599:
-            problem = row_code.get("problem_code", name)
-            by_status[str(status)].append(problem if problem == name else f"{problem} ({name})")
+        problem = row_code.get("problem_code", name)
+        override = outcome_override(row["operation"], name if problem != name else None, problem)
+        if override:
+            matches = [r for r in outcomes if r["operation"] == row["operation"]
+                       and r["reason_code"] == (name if problem != name else None)
+                       and (problem != name or r["error_code"] == name)]
+            if (len(matches) != 1 or (matches[0]["error_code"], matches[0]["recovery_class"]) != override
+                    or matches[0]["max_automatic_resubmissions"] != 0):
+                raise ValueError(f"missing or invalid outcome override for {name}")
+            problem = matches[0]["error_code"]
+            status = validate_problem(problem, codes)["http_status"]
+        if type(status) is not int or not 400 <= status <= 599:
+            raise ValueError(f"invalid contextual status for {name}")
+        by_status[str(status)].append(problem if problem == name else f"{problem} ({name})")
 
     head = row["http"].startswith("HEAD ")
     result = binding.setdefault("responses", {})
     for status, names in sorted(by_status.items()):
-        if status not in result:
+        if status in result:
+            response = result[status]
+            description = response.get("description", "")
+            additions = [name for name in names if "(" in name and name not in description]
+            if additions:
+                response["description"] = (description + " Registered reasons include " + ", ".join(additions) + ".").strip()
+        else:
             response: dict[str, Any] = {
                 "description": "Possible registered errors include " + ", ".join(names) + "."
             }

@@ -95,6 +95,476 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "approval_required"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason_code",
+          "action",
+          "effective_min_approver_count",
+          "counted_approver_count"
+        ],
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/claim_required"
+          },
+          "title": {},
+          "status": {
+            "const": 403
+          },
+          "detail": {},
+          "instance": {},
+          "recovery_class": {
+            "const": "await_external_gate"
+          },
+          "reason_code": {
+            "$ref": "#/$defs/approval_required_problem_extensions/properties/reason_code"
+          },
+          "action": {
+            "$ref": "#/$defs/approval_required_problem_extensions/properties/action"
+          },
+          "effective_min_approver_count": {
+            "$ref": "#/$defs/approval_required_problem_extensions/properties/effective_min_approver_count"
+          },
+          "counted_approver_count": {
+            "$ref": "#/$defs/approval_required_problem_extensions/properties/counted_approver_count"
+          }
+        },
+        "additionalProperties": false,
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "title",
+            "status",
+            "detail",
+            "instance"
+          ]
+        },
+        "$ref": "#/$defs/approval_vote_deficit"
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "action"
+              ]
+            },
+            {
+              "required": [
+                "effective_min_approver_count"
+              ]
+            },
+            {
+              "required": [
+                "counted_approver_count"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "human_approval_required"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason_code",
+          "approval_request_handle"
+        ],
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/claim_required"
+          },
+          "title": {},
+          "status": {
+            "const": 403
+          },
+          "detail": {},
+          "instance": {},
+          "recovery_class": {
+            "const": "await_external_gate"
+          },
+          "reason_code": {
+            "$ref": "./agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/reason_code"
+          },
+          "approval_request_handle": {
+            "$ref": "./agent-operations.schema.json#/$defs/agent_human_approval_problem_extensions/properties/approval_request_handle"
+          }
+        },
+        "additionalProperties": false,
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "title",
+            "status",
+            "detail",
+            "instance"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "approval_request_handle"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "invite_live_target_occupied"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason_code",
+          "invite_id",
+          "create_event_id"
+        ],
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/failed_precondition"
+          },
+          "title": {},
+          "status": {
+            "const": 409
+          },
+          "detail": {},
+          "instance": {},
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          },
+          "reason_code": {
+            "$ref": "./invite.schema.json#/$defs/invite_live_target_occupied_problem_extensions/properties/reason_code"
+          },
+          "invite_id": {
+            "$ref": "./invite.schema.json#/$defs/invite_live_target_occupied_problem_extensions/properties/invite_id"
+          },
+          "create_event_id": {
+            "$ref": "./invite.schema.json#/$defs/invite_live_target_occupied_problem_extensions/properties/create_event_id"
+          }
+        },
+        "additionalProperties": false,
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "title",
+            "status",
+            "detail",
+            "instance"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "state_entry_limit_exceeded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/failed_precondition"
+          },
+          "status": {
+            "const": 409
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "snapshot_capacity_exceeded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/failed_precondition"
+          },
+          "status": {
+            "const": 409
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "cursor_expired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/stream_resync_required"
+          },
+          "status": {
+            "const": 409
+          },
+          "recovery_class": {
+            "const": "resync_state_and_rebase"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "cursor_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/invalid_request"
+          },
+          "status": {
+            "const": 400
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "cursor_integrity_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/stream_resync_required"
+          },
+          "status": {
+            "const": 400
+          },
+          "recovery_class": {
+            "const": "resync_state_and_rebase"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "param_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/invalid_request"
+          },
+          "status": {
+            "const": 400
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "recovery_evidence_unbound"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/failed_precondition"
+          },
+          "status": {
+            "const": 409
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "recovery_principal_isolation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/capability_denied"
+          },
+          "status": {
+            "const": 403
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
@@ -150,6 +620,155 @@
         "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
       },
       "x-arkret-name-role": "response_body"
+    },
+    "approval_required_problem_extensions": {
+      "type": "object",
+      "required": [
+        "reason_code",
+        "action",
+        "effective_min_approver_count",
+        "counted_approver_count"
+      ],
+      "properties": {
+        "reason_code": {
+          "const": "approval_required"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "^ak\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+        },
+        "effective_min_approver_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "x-arkret-member-role": "count"
+        },
+        "counted_approver_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7,
+          "x-arkret-member-role": "count"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "problem_extensions",
+      "$ref": "#/$defs/approval_vote_deficit"
+    },
+    "approval_vote_deficit": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 6
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective_min_approver_count": {
+                "const": 7
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counted_approver_count": {
+                "maximum": 6
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

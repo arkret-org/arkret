@@ -318,6 +318,170 @@ def description_reference_errors(mapping: dict, operations: dict, documents: dic
     return errors
 
 
+CURSOR_REASONS = {"cursor_invalid", "cursor_expired", "cursor_integrity_invalid"}
+RECOVERY_CREATE = "ak.self.recovery_session.command.create.v1"
+APPROVAL_FIELDS = ["action", "effective_min_approver_count", "counted_approver_count"]
+
+
+def reachable_schema_nodes(documents, roots):
+    """Walk only input or output schema edges, never sibling definitions or examples."""
+    from tools.pipeline.operation_http_contract import resolve_schema_reference
+
+    pending = [(node, "") for node in roots]
+    seen = set()
+    while pending:
+        node, file = pending.pop()
+        if not isinstance(node, dict) or id(node) in seen:
+            continue
+        seen.add(id(node))
+        yield node
+        ref = node.get("$ref") or node.get("openapi_reference")
+        if ref:
+            target, name = resolve_schema_reference(documents, ref, file)
+            if target is None:
+                raise ValueError(f"unresolved HTTP schema {file}: {ref}")
+            pending.append((target, name))
+        for key in ("properties", "patternProperties", "dependentSchemas"):
+            pending.extend((value, file) for value in node.get(key, {}).values())
+        for key in ("allOf", "anyOf", "oneOf", "prefixItems"):
+            pending.extend((value, file) for value in node.get(key, []))
+        for key in ("items", "additionalProperties", "contains", "if", "then", "else", "not"):
+            if isinstance(node.get(key), dict):
+                pending.append((node[key], file))
+
+
+def cursor_consumers(catalog, documents, openapi):
+    docs = {**documents, "": openapi}
+    cursor = docs["common-ids.schema.json"]["$defs"]["cursor"]
+    consumers = {entry["operation"] for entry in catalog["wait_for_bindings"]
+                 if entry["binding_kind"] == "http_json"}
+    for op in catalog["operations"]:
+        roots = []
+        if ref := op.get("request_schema_ref"):
+            roots.append({"$ref": ref})
+        path = op["http"].split(" ", 1)[1]
+        shared = openapi["paths"].get(path, {}).get("parameters", [])
+        for param in shared + op["http_binding"].get("parameters", []):
+            if param.get("in") in {"query", "header"}:
+                roots.append(param.get("schema"))
+        if any(node is cursor for node in reachable_schema_nodes(docs, roots)):
+            consumers.add(op["operation"])
+    return consumers
+
+
+def check_problem_carriers(registry, mapping, catalog, documents, openapi):
+    from jsonschema import Draft202012Validator
+    from tools.pipeline.operation_http_contract import problem_codes, resolve_schema_reference
+
+    codes = problem_codes(registry, mapping)
+    schema = Draft202012Validator(documents["http-problem-details.schema.json"])
+    denial = dict(type="https://arkret.org/problems/capability_denied", title="Denied", status=403,
+                  detail="Denied", recovery_class="fail_terminal_no_retry")
+    approval = dict(denial, type="https://arkret.org/problems/claim_required", reason_code="approval_required",
+                    recovery_class="await_external_gate", action="ak.space.update",
+                    effective_min_approver_count=2, counted_approver_count=1)
+    if (not schema.is_valid(denial) or not schema.is_valid(approval)
+            or schema.is_valid(dict(approval, counted_approver_count=2))
+            or schema.is_valid(dict(approval, policy_id="private"))
+            or any(schema.is_valid({k: v for k, v in approval.items() if k != field}) for field in APPROVAL_FIELDS)):
+        raise ValueError("approval_required must be closed and preserve other HTTP 403 branches")
+    operations = {op["operation"]: op for op in catalog["operations"]}
+    consumers = cursor_consumers(catalog, documents, openapi)
+    if any(CURSOR_REASONS.intersection(values) for values in mapping["http_projection"].values()):
+        raise ValueError("cursor rejection reasons require an input carrier")
+    if not consumers <= operations.keys():
+        raise ValueError("unregistered HTTP cursor consumer")
+    outcomes = mapping["error_outcomes"]
+    for op, reason, parent in (
+        ("ak.gate.account.recovery_completion_grant.command.issue.v1", "proof_invalid", "unauthenticated"),
+        (RECOVERY_CREATE, None, "auth_expired"),
+    ):
+        matches = [r for r in outcomes if r["operation"] == op and r["reason_code"] == reason]
+        if (len(matches) != 1 or matches[0]["error_code"] != parent
+                or matches[0]["recovery_class"] != "reauthenticate_or_recover"
+                or matches[0]["max_automatic_resubmissions"] != 0):
+            raise ValueError(f"invalid contextual recovery outcome for {op}")
+    extensions = {"invite_live_target_occupied": ["invite_id", "create_event_id"],
+                  "approval_required": APPROVAL_FIELDS, "human_approval_required": ["approval_request_handle"],
+                  "agent_request_not_expired": ["retry_after_ms"]}
+    carrier_ops = {"ak.edge.push.command.notify.v1", "ak.edge.applet.transaction.command.submit.v1",
+                   "ak.self.actor_profile.read.resolve.v1", "ak.peer.erasure_receipt.command.submit.v1"}
+    audit_only = {"keypackage_claim_rate_limited", "push_route_registration_rate_limited",
+                  "presign_expired", "presign_invalid", "presign_scope_mismatch"}
+    if {r["code"] for r in registry["reason_codes"] if r["applies_to"] == ["audit_log"]} != audit_only:
+        raise ValueError("private audit reason domain mismatch")
+    for reason in registry["reason_codes"]:
+        producer = reason.get("producer_contract")
+        if producer and "problem_code" in reason and (
+                not producer["operation_ids"] or producer["parent_code"] != reason["problem_code"]):
+            raise ValueError(f"HTTP reason disagrees with producer: {reason['code']}")
+    registered = {r["code"] for r in registry["reason_codes"] if r["status"] == "active"}
+    registered.add("rate_limited")
+    for row in mapping["operations"]:
+        name = row["operation"]
+        op = operations[name]
+        selected = set(row["operation_specific"])
+        expected = CURSOR_REASONS if name in consumers else set()
+        if selected & CURSOR_REASONS != expected:
+            raise ValueError(f"{name}: cursor recovery errors missing or extraneous: {expected ^ (selected & CURSOR_REASONS)}")
+        if name in {"ak.self.blob.resource.get.v1", "ak.self.blob.resource.head.v1"}:
+            if "not_found" not in selected or "blob_presign_invalid" in selected:
+                raise ValueError(f"{name}: bearer rejection must be non-enumerating")
+        if name.endswith(".keys.keypackages.command.claim.v1"):
+            if "claim_failed" not in selected or selected & {
+                "principal_deactivated", "last_resort_realm_affinity_violation", "last_resort_rotation_required"
+            }:
+                raise ValueError(f"{name}: target-private claim result exposed")
+        if name == "ak.edge.push.command.notify.v1" and selected != {"duplicate_conflict"}:
+            raise ValueError(f"{name}: notify failures must preserve device outcomes")
+        if name == RECOVERY_CREATE:
+            method, path = op["http"].split(" ", 1)
+            for binding in (op["http_binding"], openapi["paths"][path][method.lower()]):
+                if {k for k in binding["responses"] if k.startswith("2")} != {"200"}:
+                    raise ValueError(f"{name}: only HTTP 200 may return the creation snapshot")
+            if not {"duplicate_conflict", "recovery_principal_isolation", "recovery_evidence_unbound",
+                    "recovery_policy_mismatch", "recovery_publication_authority_invalid"} <= selected:
+                raise ValueError(f"{name}: incomplete creation conflicts")
+        if name in {"ak.self.events.command.submit.v1", "ak.peer.events.command.submit.v1"}:
+            if "approval_required" not in selected:
+                raise ValueError(f"{name}: missing approval outcome")
+        for reason in selected & extensions.keys():
+            matches = [r for r in outcomes if r["operation"] == name and r["reason_code"] == reason]
+            if len(matches) != 1 or matches[0]["response_required"] != extensions[reason]:
+                raise ValueError(f"{name}: incomplete extension outcome for {reason}")
+            if reason == "approval_required" and matches[0]["max_automatic_resubmissions"]:
+                raise ValueError(f"{name}: approval must not auto-retry")
+        if name in carrier_ops or "response_carrier_reasons" in row:
+            nodes = reachable_schema_nodes(documents, [{"$ref": op["response_schema_ref"]}])
+            fields = [n["properties"]["reason_code"] for n in nodes if "reason_code" in n.get("properties", {})]
+            declared = set()
+            for item in row.get("response_carrier_reasons", []):
+                reason, pointer = item["reason_code"], item["schema_pointer"]
+                target, _ = resolve_schema_reference(documents, pointer, "")
+                if (reason in selected or reason in declared or not any(target is field for field in fields)
+                        or reason not in target.get("enum", [target.get("const")])):
+                    raise ValueError(f"{name}: invalid response carrier {reason} at {pointer}")
+                declared.add(reason)
+            expected = {value for field in fields for value in field.get("enum", [field.get("const")])
+                        if value in registered}
+            if not declared or declared != expected:
+                raise ValueError(f"{name}: incomplete response carrier enum: {declared ^ expected}")
+    for reason, parent, status, recovery in (
+        ("cursor_invalid", "invalid_request", 400, "fail_terminal_no_retry"),
+        ("cursor_expired", "stream_resync_required", 409, "resync_state_and_rebase"),
+        ("cursor_integrity_invalid", "stream_resync_required", 400, "resync_state_and_rebase"),
+        ("approval_required", "claim_required", 403, "await_external_gate"),
+        ("state_entry_limit_exceeded", "failed_precondition", 409, "fail_terminal_no_retry"),
+        ("snapshot_capacity_exceeded", "failed_precondition", 409, "fail_terminal_no_retry"),
+        ("proof_invalid", "signature_invalid", 401, "fail_terminal_no_retry"),
+        ("recovery_evidence_unbound", "failed_precondition", 409, "fail_terminal_no_retry"),
+        ("recovery_principal_isolation", "capability_denied", 403, "fail_terminal_no_retry"),
+    ):
+        detail = codes[reason]
+        if (detail["problem_code"], detail["response_status"], detail["default_recovery_class"]) != (parent, status, recovery):
+            raise ValueError(f"incorrect Problem dispatch for {reason}")
+
+
 def check_operations_error_mapping_closure(lint: Lint) -> None:
     """Registered active HTTP Problems and their producers must agree."""
     registry_path = ARTIFACTS / "registry" / "error-code-registry.json"
@@ -375,6 +539,10 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
 
     catalog = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json") or {}
     events = load_json(lint, ARTIFACTS / "registry" / "event-kind-registry.json") or {}
+    try:
+        check_problem_carriers(registry, mapping, catalog, schema_documents(ARTIFACTS / "schemas"), openapi)
+    except (KeyError, ValueError, TypeError) as exc:
+        lint.fail(mapping_path, f"HTTP error carriers: {exc}")
     for error in description_reference_errors(
         mapping, {op["operation"]: op for op in catalog.get("operations", [])},
         schema_documents(ARTIFACTS / "schemas"),
@@ -429,12 +597,6 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 per_operation_codes.setdefault(op_name, set()).update(
                     code for code in row.get("operation_specific", []) if isinstance(code, str)
                 )
-            if row.get("operation") == "ak.self.account.stream.subscribe.v1":
-                required = {"cursor_expired", "cursor_integrity_invalid"}
-                declared = {code for code in row.get("operation_specific", []) if isinstance(code, str)}
-                missing = required - declared
-                if missing:
-                    lint.fail(mapping_path, f"Account subscribe cursor recovery errors missing: {sorted(missing)}")
             if row.get("operation") == "ak.self.keys.keypackages.command.consume.v1":
                 if "device_unauthorized" not in row.get("operation_specific", []):
                     lint.fail(mapping_path, "KeyPackage consume current Device authorization error missing: device_unauthorized")
@@ -446,8 +608,11 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 if code not in known_codes:
                     unresolved.add(code)
 
+    for row in mapping["operations"]:
+        mapped.update(item["reason_code"] for item in row.get("response_carrier_reasons", []))
     websocket_open_codes = mapping.get("websocket_open_errors")
-    if websocket_open_codes != ["operation_selector_required", "unsupported_operation_version"]:
+    if websocket_open_codes != ["operation_selector_required", "unsupported_operation_version", "param_invalid",
+                                "cursor_invalid", "cursor_expired", "cursor_integrity_invalid"]:
         lint.fail(mapping_path, "websocket_open_errors must match the WebSocket open frame contract")
     else:
         mapped.update(websocket_open_codes)
@@ -464,6 +629,10 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     # is not purely local/offline/wire-status must be mapped to at least one operation or
     # pre-dispatch producer in operations-error-mapping.json.
     non_http_only_domains = {
+        "audit_log",
+        "wire_status",
+        "namespace_registration",
+        "client_validation",
         "crypto",
         "local_clock",
         "client_sync",

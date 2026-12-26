@@ -251,6 +251,8 @@ Authority commit 预算如下：
 
 ### 4.1 Realm Snapshot 硬容量预算
 
+行与快照容量拒绝只在认证、目标披露和写准入资格通过后可见。隐藏目标统一返回 `404 not_found` 或该操作的反枚举拒绝。两项容量拒绝均为 `fail_terminal_no_retry`，禁止自动重提。原子创世、配对、安装、MIMI、Contact 与 Event 单元整笔零业务写入，不能提交前缀。
+
 每笔候选提交在同一可串行化边界校验全部受影响行、固定槽和首包。常规行的 JCS 字节数不超过 1,048,576，call_roster 和 call_moderation 分别不超过 4,190,000。新 join 写后名册最多 1,000 腿且不超过 4,100,000 字节。新 join、新增 ban、stop_track 后治理行不得超过 350,000 字节。同一在册腿首次 kick 后到下次新 join 前不得重复增容。每腿净增上界 3,823 字节，另留 4,500 字节给行公共字段，合计 4,177,500 字节。超过行门返回 409 failed_precondition，reason_code 为 state_entry_limit_exceeded，零写入。
 
 pin 和 message_reactions 每行最多 4,096 个活跃条目，先到行字节上限即停止新增，允许移除。私人 sidecar_exchange_controls 按 (realm_id, strand_id, control_event_id) 每个已接纳控制事件独立成行，无每 Strand 累计条数上限。每行 JCS 至多 1,048,576 B，按新增整行 JCS 字节计入私人 Realm 总 W，超限整笔零写入。原件留在私有审计流。actor_profile_realm_override 仅保留六条允许路径各自最后一次赋值或移除所依赖的完整原件，按 dot 去重后至多六件，依接受顺序重放。已被逐路径覆盖的个人资料断言、同成员同段被显式替换的身份断言与已匹配解除的审核断言仅按已提交检查点折叠，保留审计原件和现行修订。已安装水位及以前的旧输入仅作幂等核验，禁止并集回灌。迟到的引用按原件核验，重放后的 CAS、继续写入结果与披露范围须一致。

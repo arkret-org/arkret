@@ -2766,5 +2766,418 @@
       },
       "expected": "admit"
     }
+  ],
+  "cursor_dispatch": [
+    {
+      "case_id": "expired_bad_lexeme",
+      "input": {
+        "valid": false,
+        "now": 101
+      },
+      "expected": "cursor_invalid"
+    },
+    {
+      "case_id": "expired_excess_ttl",
+      "input": {
+        "ttl": 604800001,
+        "now": 101
+      },
+      "expected": "cursor_invalid"
+    },
+    {
+      "case_id": "expired_foreign_handle",
+      "input": {
+        "now": 100,
+        "issuer": "foreign"
+      },
+      "expected": "cursor_expired"
+    },
+    {
+      "case_id": "expired_switched_session",
+      "input": {
+        "now": 100,
+        "chain": "other"
+      },
+      "expected": "cursor_expired"
+    },
+    {
+      "case_id": "foreign_live_handle",
+      "input": {
+        "issuer": "foreign"
+      },
+      "expected": "cursor_integrity_invalid"
+    },
+    {
+      "case_id": "unknown_live_handle",
+      "input": {
+        "handle": "unknown"
+      },
+      "expected": "cursor_integrity_invalid"
+    },
+    {
+      "case_id": "new_login_same_device",
+      "input": {
+        "chain": "other"
+      },
+      "expected": "cursor_integrity_invalid"
+    },
+    {
+      "case_id": "same_chain_refresh",
+      "input": {
+        "grant": "renewed"
+      },
+      "expected": "resume"
+    },
+    {
+      "case_id": "same_chain_revoked",
+      "input": {
+        "grant": "renewed",
+        "authorized": false
+      },
+      "expected": "capability_denied"
+    },
+    {
+      "case_id": "hidden_target_invalid_cursor",
+      "input": {
+        "visible": false,
+        "valid": false
+      },
+      "expected": "not_found"
+    },
+    {
+      "case_id": "hidden_target_expired_barrier",
+      "input": {
+        "visible": false,
+        "now": 100,
+        "barrier": true
+      },
+      "expected": "not_found"
+    }
+  ],
+  "recovery_creation": [
+    {
+      "case_id": "create_pending",
+      "input": {},
+      "expected": "pending"
+    },
+    {
+      "case_id": "create_inline",
+      "input": {
+        "inline": true
+      },
+      "expected": "verified"
+    },
+    {
+      "case_id": "retry_after_proof",
+      "input": {
+        "current": "verified"
+      },
+      "expected": "pending"
+    },
+    {
+      "case_id": "retry_after_completion",
+      "input": {
+        "current": "completed",
+        "policy": false
+      },
+      "expected": "pending"
+    },
+    {
+      "case_id": "retry_after_rejection",
+      "input": {
+        "current": "rejected"
+      },
+      "expected": "pending"
+    },
+    {
+      "case_id": "lost_inline_result",
+      "input": {
+        "inline": true,
+        "current": "completed",
+        "used": true
+      },
+      "expected": "verified"
+    },
+    {
+      "case_id": "altered_body_before_possession",
+      "input": {
+        "current": "pending",
+        "same_body": false,
+        "possession": false
+      },
+      "expected": "duplicate_conflict"
+    },
+    {
+      "case_id": "another_request_on_occupied_grant",
+      "input": {
+        "current": "expired",
+        "same_request": false
+      },
+      "expected": "duplicate_conflict"
+    },
+    {
+      "case_id": "policy_then_corrected",
+      "input": {
+        "policy": false,
+        "inline": true
+      },
+      "expected": "recovery_policy_mismatch"
+    },
+    {
+      "case_id": "new_grant_consumed_nonce",
+      "input": {
+        "inline": true,
+        "used": true
+      },
+      "expected": "duplicate_conflict"
+    },
+    {
+      "case_id": "expired_grant_replay",
+      "input": {
+        "current": "pending",
+        "grant": "expired"
+      },
+      "expected": "auth_expired"
+    },
+    {
+      "case_id": "expired_snapshot",
+      "input": {
+        "current": "expired"
+      },
+      "expected": "auth_expired"
+    },
+    {
+      "case_id": "revoked_grant_replay",
+      "input": {
+        "current": "verified",
+        "grant": "revoked"
+      },
+      "expected": "unauthenticated"
+    },
+    {
+      "case_id": "other_holder_replay",
+      "input": {
+        "current": "completed",
+        "grant": "other_key"
+      },
+      "expected": "unauthenticated"
+    },
+    {
+      "case_id": "invalid_dpop",
+      "input": {
+        "current": "pending",
+        "grant": "invalid_signature"
+      },
+      "expected": "signature_invalid"
+    },
+    {
+      "case_id": "foreign_principal",
+      "input": {
+        "current": "pending",
+        "principal": false
+      },
+      "expected": "recovery_principal_isolation"
+    },
+    {
+      "case_id": "wrong_station",
+      "input": {
+        "current": "pending",
+        "station": false
+      },
+      "expected": "recovery_evidence_unbound"
+    },
+    {
+      "case_id": "wrong_candidate",
+      "input": {
+        "current": "pending",
+        "candidate": false
+      },
+      "expected": "recovery_evidence_unbound"
+    },
+    {
+      "case_id": "invalid_possession",
+      "input": {
+        "possession": false
+      },
+      "expected": "recovery_evidence_unbound"
+    },
+    {
+      "case_id": "missing_publication_authority",
+      "input": {
+        "authority": false
+      },
+      "expected": "recovery_publication_authority_invalid"
+    }
+  ],
+  "admission_problems": [
+    {
+      "case_id": "oversized_current_row",
+      "input": {
+        "row_size": 1048577
+      },
+      "expected": "state_entry_limit_exceeded"
+    },
+    {
+      "case_id": "oversized_snapshot",
+      "input": {
+        "snapshot_units": 1985
+      },
+      "expected": "snapshot_capacity_exceeded"
+    },
+    {
+      "case_id": "hidden_row",
+      "input": {
+        "row_size": 1048577,
+        "visible": false
+      },
+      "expected": "not_found"
+    },
+    {
+      "case_id": "hidden_snapshot",
+      "input": {
+        "snapshot_units": 1985,
+        "visible": false
+      },
+      "expected": "not_found"
+    },
+    {
+      "case_id": "hidden_approval",
+      "input": {
+        "votes": [
+          [
+            2,
+            1
+          ]
+        ],
+        "visible": false
+      },
+      "expected": "not_found"
+    },
+    {
+      "case_id": "ineligible_approval",
+      "input": {
+        "votes": [
+          [
+            2,
+            1
+          ]
+        ],
+        "eligible": false
+      },
+      "expected": "capability_denied"
+    },
+    {
+      "case_id": "first_unsatisfied_layer",
+      "input": {
+        "votes": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "governance_after_grant",
+      "input": {
+        "votes": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "wip_after_governance",
+      "input": {
+        "votes": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "admit_at_limit",
+      "input": {
+        "row_size": 1048576,
+        "snapshot_units": 1984,
+        "votes": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": "accept"
+    }
+  ],
+  "presign_disclosure": [
+    {
+      "case_id": "presign_invalid",
+      "audit_reason": "presign_invalid",
+      "expected_status": 404
+    },
+    {
+      "case_id": "presign_expired",
+      "audit_reason": "presign_expired",
+      "expected_status": 404
+    },
+    {
+      "case_id": "presign_scope_mismatch",
+      "audit_reason": "presign_scope_mismatch",
+      "expected_status": 404
+    }
+  ],
+  "non_http_decisions": [
+    {
+      "case_id": "handle_holder_acceptance_missing",
+      "reason": "handle_holder_acceptance_missing",
+      "producer": "client_validation"
+    },
+    {
+      "case_id": "handle_homograph_forbidden",
+      "reason": "handle_homograph_forbidden",
+      "producer": "namespace_registration"
+    },
+    {
+      "case_id": "realm_alias_taken",
+      "reason": "realm_alias_taken",
+      "producer": "namespace_registration"
+    },
+    {
+      "case_id": "realm_alias_homograph_forbidden",
+      "reason": "realm_alias_homograph_forbidden",
+      "producer": "namespace_registration"
+    }
   ]
 }

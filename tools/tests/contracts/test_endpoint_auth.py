@@ -3192,6 +3192,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
             },
         }
         error_mapping = {
+            "error_outcomes": [],
             "http_projection": {"all_bindings": [], "issuance_operations": []},
             "operations": [{"operation": "ak.self.example.read.list.v1",
                             "operation_specific": ["not_found", "audit_reason", "service_failure"]}],
@@ -3201,6 +3202,13 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
             {"code": "not_found", "http_status": 404, "status": "active", "scope": "both"},
             {"code": "service_failure", "http_status": 502, "status": "active", "scope": "service_call"},
         ]}
+        for code in error_registry["codes"]:
+            code["type_uri"] = "https://arkret.org/problems/" + code["code"]
+            code["default_recovery_class"] = "fail_terminal_no_retry"
+        with self.assertRaisesRegex(ValueError, "audit_reason"):
+            project(catalog, artifact_pipeline.current_release_tag()[1:],
+                    error_mapping=error_mapping, error_registry=error_registry)
+        error_mapping["operations"][0]["operation_specific"].remove("audit_reason")
         result = yaml.safe_load(project(catalog, artifact_pipeline.current_release_tag()[1:],
                                         error_mapping=error_mapping, error_registry=error_registry))
         self.assertEqual(result["info"]["version"], artifact_pipeline.current_release_tag()[1:])

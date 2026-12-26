@@ -8,12 +8,8 @@ from typing import Any
 
 import yaml
 
-try:
-    from tools.generators.lib.naming_metadata import owned_projection
-    from tools.pipeline.operation_http_contract import error_responses, idempotency_carrier
-except ImportError:
-    from tools.generators.lib.naming_metadata import owned_projection
-    from tools.pipeline.operation_http_contract import error_responses, idempotency_carrier
+from tools.generators.lib.naming_metadata import owned_projection
+from tools.pipeline.operation_http_contract import error_responses, idempotency_carrier, problem_codes
 
 
 DOCUMENT_NAME = "arkret-service-api.openapi.yaml"
@@ -54,10 +50,7 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
                if isinstance(value, dict) and set(value) == {"$ref"}}
     if error_mapping is not None:
         error_operations = {entry["operation"]: entry for entry in error_mapping["operations"]}
-        codes = {entry["code"]: entry for entry in error_registry["codes"]}
-        for reason in error_registry["reason_codes"]:
-            if "response_status" in reason:
-                codes[reason["code"]] = dict(reason, http_status=reason["response_status"])
+        codes = problem_codes(error_registry, error_mapping)
 
     def bind_schema(value: Any, row: dict[str, Any]) -> Any:
         if isinstance(value, list):
@@ -99,7 +92,7 @@ def project(catalog: dict[str, Any], version: str, *, schema_documents=None,
             effective = dict(binding, parameters=shared.get("parameters", []) + binding.get("parameters", []))
             effective["responses"] = binding.setdefault("responses", {})
             error_responses(row, effective, document.get("security", []), error_mapping["http_projection"],
-                            error_operations[operation_id], codes)
+                            error_operations[operation_id], codes, error_mapping["error_outcomes"])
         methods[path, method] = (operation_id, binding)
 
     shared_items = copy.deepcopy(source["path_items"])

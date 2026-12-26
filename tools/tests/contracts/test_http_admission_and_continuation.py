@@ -8,9 +8,12 @@ from unittest.mock import patch
 from tools.artifact_lint.core import ARTIFACTS, schema_validator
 from tools.artifact_lint.foundation import compile_outcomes, select_recovery
 from tools.artifact_lint.prose_lint import lint_binding_literals, lint_file
-from tools.artifact_lint.safety import description_reference_errors
+from tools.artifact_lint.safety import (
+    APPROVAL_FIELDS, CURSOR_REASONS, RECOVERY_CREATE, check_problem_carriers,
+    cursor_consumers, description_reference_errors,
+)
 from tools.artifact_lint.schemas import contact_write_errors
-from tools.pipeline.operation_http_contract import error_responses, schema_documents
+from tools.pipeline.operation_http_contract import error_responses, problem_codes, schema_documents
 
 
 def read(path):
@@ -213,7 +216,7 @@ class AdmissionContracts(unittest.TestCase):
 
     def test_reads_never_acquire_mutating_errors(self):
         projection = dict(MAPPING["http_projection"], mutating_bindings=["cas_conflict"])
-        codes = {r["code"]: r for r in REGISTRY["codes"]}
+        codes = problem_codes(REGISTRY, MAPPING)
         for op, row in OPS.items():
             if ".read." not in op:
                 continue
@@ -403,3 +406,259 @@ class DurableEffects(unittest.TestCase):
             scan.validate(request)
             self.assertFalse(scan.is_valid(dict(request, cursor="ak:cursor:token")))
             self.assertFalse(scan.is_valid(dict(request, after_position="ak:cursor:token")))
+
+
+class ProblemDispatch(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        cls.docs = schema_documents(ARTIFACTS / "schemas")
+        cls.api = yaml.safe_load((ARTIFACTS / "openapi/arkret-service-api.openapi.yaml").read_text())
+        cls.catalog = read("registry/operation-registry.json")
+        cls.codes = problem_codes(REGISTRY, MAPPING)
+        cls.schema = validator("schemas/http-problem-details.schema.json")
+        cls.compiled = compile_outcomes(MAPPING, REGISTRY)
+
+    def responses(self, op):
+        method, path = OPS[op]["http"].split()
+        return self.api["paths"][path][method.lower()]["responses"]
+
+    def check_gate(self, mapping=MAPPING, registry=REGISTRY, docs=None):
+        check_problem_carriers(registry, mapping, self.catalog, docs or self.docs, self.api)
+
+    def test_carrier_mutations(self):
+        self.check_gate()
+        for field, value in (("problem_code", None), ("response_status", 200),
+                             ("default_recovery_class", "retry_exact_backoff")):
+            registry = copy.deepcopy(REGISTRY)
+            row = next(r for r in registry["reason_codes"] if r["code"] == "state_entry_limit_exceeded")
+            if value is None:
+                del row[field]
+            else:
+                row[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.check_gate(registry=registry)
+        for reason in ("presign_expired", "queue_full", "calendar_event_cancelled",
+                       "principal_deactivated", "cursor_invalid", "not_registered"):
+            mapping = copy.deepcopy(MAPPING)
+            row = next(r for r in mapping["operations"] if r["operation"] == "ak.peer.keys.keypackages.command.claim.v1")
+            row["operation_specific"].append(reason)
+            with self.subTest(reason=reason), self.assertRaises(ValueError):
+                self.check_gate(mapping)
+        for mutation in ("wrong_pointer", "missing_carrier", "missing_extension", "unknown_projection"):
+            mapping = copy.deepcopy(MAPPING)
+            carriers = [r["response_carrier_reasons"] for r in mapping["operations"] if "response_carrier_reasons" in r]
+            if mutation == "wrong_pointer":
+                carriers[0][0]["schema_pointer"] = carriers[1][0]["schema_pointer"]
+            elif mutation == "missing_carrier":
+                carriers[0].pop()
+            elif mutation == "missing_extension":
+                next(r for r in mapping["error_outcomes"] if r["reason_code"] == "approval_required")["response_required"].pop()
+            else:
+                mapping["http_projection"]["protocol_negotiation_bindings"].append("not_registered")
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                self.check_gate(mapping)
+        docs = dict(self.docs)
+        file = "http-problem-details.schema.json"
+        docs[file] = copy.deepcopy(docs[file])
+        branch = next(b for b in docs[file]["allOf"] if b["if"]["properties"]["reason_code"]["const"] == "approval_required")
+        branch["if"] = {"properties": {"status": {"const": 403}}}
+        with self.assertRaises(ValueError):
+            self.check_gate(docs=docs)
+
+    def test_non_disclosing_producers(self):
+        reasons = {r["code"]: r for r in REGISTRY["reason_codes"]}
+        for case in EDGE["non_http_decisions"]:
+            row = reasons[case["reason"]]
+            self.assertEqual(row["applies_to"], [case["producer"]])
+            self.assertNotIn("problem_code", row)
+            self.assertFalse(any(case["reason"] in codes for codes in SPECIFIC.values()))
+        for case in EDGE["presign_disclosure"]:
+            reason = case["audit_reason"]
+            self.assertEqual(reasons[reason]["applies_to"], ["audit_log"])
+            for method in ("get", "head"):
+                op = f"ak.self.blob.resource.{method}.v1"
+                self.assertIn("not_found", SPECIFIC[op])
+                self.assertIn(str(case["expected_status"]), self.responses(op))
+                self.assertNotIn(reason, str(self.responses(op)))
+        for op in ("ak.peer.keys.keypackages.command.claim.v1", "ak.self.keys.keypackages.command.claim.v1"):
+            self.assertIn("claim_failed", SPECIFIC[op])
+            self.assertFalse({"principal_deactivated", "last_resort_realm_affinity_violation",
+                              "last_resort_rotation_required", "keypackage_claim_rate_limited"} & SPECIFIC[op])
+
+    def test_projection_is_total(self):
+        for row in MAPPING["operations"]:
+            op = row["operation"]
+            responses = self.responses(op)
+            for reason in row["operation_specific"]:
+                code = self.codes[reason]
+                if "problem_code" not in code:
+                    continue
+                status = str(code["response_status"])
+                parent = code["problem_code"]
+                if op == "ak.gate.account.recovery_completion_grant.command.issue.v1" and reason == "proof_invalid":
+                    parent = "unauthenticated"
+                    self.assertNotIn("signature_invalid (proof_invalid)", responses[status]["description"])
+                with self.subTest(op=op, reason=reason):
+                    self.assertIn(f"{parent} ({reason})", responses[status]["description"])
+            for item in row.get("response_carrier_reasons", []):
+                for status, response in responses.items():
+                    if status.startswith(("4", "5")):
+                        self.assertNotIn(f"({item['reason_code']})", response.get("description", ""))
+
+    def test_cursor_surfaces(self):
+        consumers = cursor_consumers(self.catalog, self.docs, self.api)
+        self.assertEqual(len(consumers), 30)
+        for op in consumers:
+            responses = self.responses(op)
+            self.assertIn("cursor_invalid", responses["400"]["description"])
+            self.assertIn("cursor_integrity_invalid", responses["400"]["description"])
+            self.assertIn("cursor_expired", responses["409"]["description"])
+            if OPS[op]["http"].startswith("HEAD "):
+                self.assertFalse(any("content" in r for r in responses.values()))
+        for op in ("ak.self.realm_state_snapshot.head.read.resolve.v1", "ak.self.identity.resolution_audit.read.list.v1"):
+            self.assertNotIn("409", self.responses(op))
+        for case in EDGE["cursor_dispatch"]:
+            with self.subTest(case=case["case_id"]):
+                data = case["input"]
+                retained = {"bound": ("local", "chain", 17)}
+                durable = dict(handles=retained, commits=[16, 17], private_epoch=3, pending_ack=[15])
+                before = copy.deepcopy(durable)
+                if not data.get("visible", True):
+                    result = "not_found"
+                elif not data.get("valid", True) or data.get("ttl", 1) > (3600000 if data.get("barrier") else 604800000):
+                    result = "cursor_invalid"
+                elif data.get("now", 99) >= 100:
+                    result = "cursor_expired"
+                elif retained.get(data.get("handle", "bound")) != (data.get("issuer", "local"), data.get("chain", "chain"), 17):
+                    result = "cursor_integrity_invalid"
+                elif not data.get("authorized", True):
+                    result = "capability_denied"
+                else:
+                    result = "resume"
+                self.assertEqual(result, case["expected"])
+                self.assertEqual(durable, before)
+                if result in CURSOR_REASONS:
+                    code = self.codes[result]
+                    body = problem(code["problem_code"], code["default_recovery_class"], reason_code=result)
+                    body["status"] = code["response_status"]
+                    self.schema.validate(body)
+
+    def test_approval_extensions_and_capacity(self):
+        for reason in ("snapshot_capacity_exceeded", "state_entry_limit_exceeded"):
+            bindings = {op for op, codes in SPECIFIC.items() if reason in codes}
+            self.assertEqual(len(bindings), 15)
+            for op in bindings:
+                self.assertIn(reason, self.responses(op)["409"]["description"])
+            self.schema.validate(problem("failed_precondition", "fail_terminal_no_retry", reason_code=reason))
+        self.schema.validate(problem("duplicate_conflict", "fail_terminal_no_retry"))
+        for op in SUBMIT:
+            desc = self.responses(op)["403"]["description"]
+            for token in ("capability_denied", "quota_exceeded", "account_state_blocked",
+                          "endpoint_revoked_or_fenced", "claim_required (approval_required)"):
+                self.assertIn(token, desc)
+        for case in EDGE["admission_problems"]:
+            with self.subTest(case=case["case_id"]):
+                data = case["input"]
+                deficit = next(((n, count) for n, count in data.get("votes", []) if count < n), None)
+                committed, consumed = [], set()
+                if not data.get("visible", True):
+                    result = "not_found"
+                elif not data.get("eligible", True):
+                    result = "capability_denied"
+                elif data.get("row_size", 0) > 1048576:
+                    result = "state_entry_limit_exceeded"
+                elif data.get("snapshot_units", 0) > 1984:
+                    result = "snapshot_capacity_exceeded"
+                elif deficit:
+                    result = "approval_required"
+                else:
+                    committed.append(case["case_id"])
+                    consumed.update(range(sum(count for _, count in data.get("votes", []))))
+                    result = "accept"
+                self.assertEqual(result, case["expected"])
+                self.assertEqual((len(committed), len(consumed)), (1, 1) if case["expected"] == "accept" else (0, 0))
+                if result == "approval_required":
+                    minimum, count = deficit
+                    body = problem("claim_required", "await_external_gate", reason_code=result, action="ak.space.update",
+                                   effective_min_approver_count=minimum, counted_approver_count=count)
+                    body["status"] = 403
+                    self.schema.validate(body)
+                    for field in APPROVAL_FIELDS:
+                        self.assertFalse(self.schema.is_valid({k: v for k, v in body.items() if k != field}))
+                    for field in ("policy_id", "policy_action_name", "grant_id", "approval_principal_ids"):
+                        self.assertFalse(self.schema.is_valid({**body, field: "private"}))
+                    for op in SUBMIT:
+                        mode = "session_grant" if op.startswith("ak.self.") else "http_signature"
+                        self.assertEqual(select_recovery(self.compiled, op, mode, 403, "claim_required",
+                                                         result, {}, body, 0), "await_external_gate")
+        for n in range(1, 9):
+            for count in range(9):
+                candidate = dict(body, effective_min_approver_count=n, counted_approver_count=count)
+                self.assertEqual(self.schema.is_valid(candidate), count < n)
+        for change in (dict(status=409), dict(type="https://arkret.org/problems/capability_denied"),
+                       dict(recovery_class="fail_terminal_no_retry")):
+            self.assertFalse(self.schema.is_valid({**body, **change}))
+
+    def test_recovery_creation(self):
+        responses = self.responses(RECOVERY_CREATE)
+        self.assertEqual({s for s in responses if s.startswith("2")}, {"200"})
+        self.assertIn("duplicate_conflict", responses["409"]["description"])
+        for case in EDGE["recovery_creation"]:
+            with self.subTest(case=case["case_id"]):
+                data = case["input"]
+                ledger = CreationLedger()
+                if "current" in data:
+                    ledger.create(inline=data.get("inline", False))
+                    ledger.current = data["current"]
+                if data.get("used"):
+                    ledger.nonces.add("original")
+                before = copy.deepcopy(vars(ledger))
+                result = ledger.create(**{k: v for k, v in data.items() if k not in ("current", "used")})
+                self.assertEqual(result, case["expected"])
+                if result in {"pending", "verified"}:
+                    self.assertEqual(ledger.frozen, (1, result, "challenge-1"))
+                    self.assertEqual(ledger.reservations, int(data.get("inline", False)))
+                else:
+                    code = self.codes[result]
+                    self.assertIn(str(code["http_status"]), responses)
+                if "current" in data or result not in {"pending", "verified"}:
+                    self.assertEqual(before, vars(ledger))
+                if result == "recovery_policy_mismatch":
+                    self.assertEqual(ledger.create(same_request=False, nonce="fresh"), "pending")
+
+
+class CreationLedger:
+    def __init__(self):
+        self.frozen = self.current = None
+        self.nonces = set()
+        self.reservations = 0
+        self.created = 0
+
+    def create(self, *, grant="active", principal=True, station=True, candidate=True, same_request=True,
+               same_body=True, possession=True, policy=True, authority=True, inline=False, nonce="original"):
+        if grant != "active":
+            return {"expired": "auth_expired", "invalid_signature": "signature_invalid"}.get(grant, "unauthenticated")
+        if not principal:
+            return "recovery_principal_isolation"
+        if not station or not candidate:
+            return "recovery_evidence_unbound"
+        if self.frozen:
+            if not same_request or not same_body:
+                return "duplicate_conflict"
+            return "auth_expired" if self.current == "expired" else self.frozen[1]
+        if not possession:
+            return "recovery_evidence_unbound"
+        if not authority and not inline:
+            return "recovery_publication_authority_invalid"
+        if not policy or not authority:
+            return "recovery_policy_mismatch"
+        if inline:
+            if nonce in self.nonces:
+                return "duplicate_conflict"
+            self.nonces.add(nonce)
+            self.reservations += 1
+        self.created += 1
+        self.current = "verified" if inline else "pending"
+        self.frozen = (self.created, self.current, f"challenge-{self.created}")
+        return self.current

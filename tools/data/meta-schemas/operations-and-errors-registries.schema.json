@@ -586,6 +586,29 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "response_carrier_reasons": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reason_code",
+                    "schema_pointer"
+                  ],
+                  "properties": {
+                    "reason_code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "schema_pointer": {
+                      "type": "string",
+                      "pattern": "^schemas/[a-z0-9-]+[.]schema[.]json#/.+/properties/reason_code$"
+                    }
+                  }
+                }
               }
             }
           }

@@ -235,7 +235,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation` �
 规则：
 
 - 带有 `access_token`、`session_credential`、`api_key`、`auth`、`signature` 等 query 参数的受保护 endpoint 请求 MUST 被拒绝，除非对应 endpoint 明确把该字段定义为非认证业务参数。
-- 拒绝时 SHOULD 返回 `unauthenticated` 或 `param_invalid`，并且不得把 query 中的敏感值写入普通访问日志。
+- 拒绝时 SHOULD 返回 `unauthenticated` 或 `400 invalid_request`（`reason_code=param_invalid`），并且不得把 query 中的敏感值写入普通访问日志。
 - `ak.self.blob.command.presign.v1` 是唯一标准 URL bearer 例外：它只能是单 blob、单用途、短时效、只读、可撤销的派生 token，不得等同于用户 session、API key 或长期 capability；完整约束见 [`../crypto-media/media-and-blob.md` §5.4](../crypto-media/media-and-blob.md)。
 - online principal locator 的 `#token=` fragment 同样只是客户端 handoff。`locator_token` MUST 通过 `POST /_arkret/open/invite-locators/resolve` JSON body 提交；不得出现在 URL path 或 query string。详见 [`invite-addressing.md`](./invite-addressing.md)。
 
@@ -439,7 +439,11 @@ Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#
 
 ### 5.1 标准错误码
 
-[错误注册表](../../artifacts/registry/error-code-registry.json)的 `codes` 是唯一允许的 Problem 类型。领域拒绝使用根字段 `reason_code`，由其 `problem_code` 决定基础类别，按登记的场景状态、原因状态、基础状态依次取值。操作表列出的领域名称均为原因选择器。服务端 MUST 在每份 Problem 正文给出 `recovery_class`，原因的登记值优先于基础默认值。缺失、未知或不一致时客户端不得自动重发。自动再次提交次数不得超过操作登记的 0 或 1。
+[错误注册表](../../artifacts/registry/error-code-registry.json)的 `codes` 是唯一允许的 Problem 类型。领域拒绝使用根字段 `reason_code`，由其 `problem_code` 决定基础类别，按登记的场景状态、原因状态、基础状态依次取值。操作表列出的领域名称均为原因选择器。服务端 MUST 在每份 Problem 正文给出 `recovery_class`，原因的登记值优先于基础默认值。缺失、未知或不一致时客户端不得自动重发。自动再次提交次数缺省为 0，仅允许按 `error_outcomes[]` 明确登记的有界分支重提一次。
+
+[操作错误映射](../../artifacts/registry/operations-error-mapping.json)的 `operation_specific[]` 只选择可对外返回的 Problem 类型或原因。`http_projection` 按请求和认证方式提供通用项。命中 `error_outcomes[]` 时优先采用该行的父码、恢复动作和必需扩展。持钥证明失败通常为 `401 signature_invalid` 与 `proof_invalid`，仅恢复完成授权签发在串行排除已接纳及未决结果后，可对到期的冻结证明使用 `401 unauthenticated`、`proof_invalid` 和 `reauthenticate_or_recover`。客户端必须按类型、根字段 `reason_code` 和 `recovery_class` 联合判定。
+
+`response_carrier_reasons[]` 仅登记 HTTP 200 内的业务拒绝，`schema_pointer` 从工件根目录定位响应 Schema 中的实际字段。逐项限流只约束对应项，请求级限流使用 HTTP 429。资源状态和通道帧由各自 Schema 限定。审计掩码、客户端校验及本地视图判定不得作为 HTTP 原因返回。
 
 | recovery_class | 客户端行为 |
 | --- | --- |
@@ -455,7 +459,7 @@ Blob GET／HEAD 的成功分支按 [Blob §5](../crypto-media/media-and-blob.md#
 
 - 错误语义必须使用单一标准 code。若请求体过大使用 `payload_too_large` / 413；若配额策略拒绝使用 `quota_exceeded` / 403。
 - `409 temporarily_unavailable` 的原因 `revision_stale` 表示服务可用但本地因果前沿落后，客户端可等待或 backfill；服务故障、维护或无法追赶 checkpoint 时使用 `temporarily_unavailable` / 503 并 SHOULD 返回 `Retry-After`。
-- 格式错误的 cursor 使用 `param_invalid` / 400；格式正确但已过期的 cursor 使用 `cursor_expired` / 410。
+- 外层参数错误使用 `400 invalid_request` 与 `reason_code=param_invalid`。已提供的游标字符串按 §7 和[客户端同步 §12.2](./client-sync.md)单独校验。非法令牌使用 `400 invalid_request` 与 `cursor_invalid`，合法到期使用 `409 stream_resync_required` 与 `cursor_expired`，有效期内绑定失败使用 `400 stream_resync_required` 与 `cursor_integrity_invalid`。三项均禁止自动重提。Blob HEAD 只返回对应状态和适用响应头。
 - `unsupported_feature` 用于 active 标准 kind 的 Event 结构合法、但其已登记 wire 特性或 producer 类在 v1 支持矩阵中为 unsupported（例如 MLS Commit 使用 Proposal 引用而非内联内容，见[加密与审计](../crypto-media/encryption-and-audit.md)）。current-v1 Event 没有通用 `requirements` / `critical_extensions` carrier；顶层出现它们属于 `schema_violation`，不得伪装成 feature negotiation。`unsupported_event_kind` 用于该实现声明 profile 不接收的 active 标准 `ak.*` Event kind。三种情形不得互相替代。
 - HTTP 409 只按操作登记投影。`dependency_missing` 属于 `stream_resync_required`，`revision_stale` 属于 `temporarily_unavailable`，`state_mismatch`、`epoch_mismatch`、`epoch_update_required` 与 `commit_revision_mismatch` 属于 `failed_precondition`。这些均为根字段 `reason_code`，不得作为 Problem 类型。私有 CAS 使用 `cas_conflict`，同一幂等身份异文使用 `duplicate_conflict`。不得按状态码或 `detail` 猜测恢复动作。
 - 加密 envelope 的本地完整性拒绝原因（`aad_digest_mismatch` / `payload_digest_mismatch`）的 canonical 定义在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)；它们判定的 AAD 与 payload 绑定见 [`../crypto-media/encryption-and-audit.md` §2.3](../crypto-media/encryption-and-audit.md) 与 §2.8。
@@ -553,12 +557,12 @@ cursor 内部包含一个 `cursor_kind` 字段（客户端不解析；仅供 iss
 
 上述双向 binding 的服务端 MUST 按表填充 cursor，不受本次请求方向和排序参数影响。单向列表按该 operation 登记的排序和参数续读；例如 Space 列表的 `next_cursor` 延续当前查询的下一页，不能据其字段名推断按时间排序。
 
-HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=stream` 的 cursor 只可出现在 stream / pagination context（例如 `/_arkret/self/account/subscribe` 的 `after=`、列表接口的分页参数、响应 `prev_cursor` / `next_cursor`）；`cursor_kind=barrier` 的 cursor 只可出现在本文 §8 定义的 RYW barrier context（对应 closed response schema 已登记的写接口 barrier `cursor` 字段、读接口 `X-Arkret-Wait-For` header 或等价投影）。任一 context 收到不匹配的 `cursor_kind` 时，服务端 MUST 返回 `param_invalid`。
+HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=stream` 的 cursor 只可出现在 stream / pagination context（例如 `/_arkret/self/account/subscribe` 的 `after=`、列表接口的分页参数、响应 `prev_cursor` / `next_cursor`）；`cursor_kind=barrier` 的 cursor 只可出现在本文 §8 定义的 RYW barrier context（对应 closed response schema 已登记的写接口 barrier `cursor` 字段、读接口 `X-Arkret-Wait-For` header 或等价投影）。任一 context 收到不匹配的 `cursor_kind` 时，服务端 MUST 返回 `400 invalid_request` 与 `reason_code=cursor_invalid`。
 
 规则：
 
 - 客户端 MUST 把 cursor 当作不透明字符串，禁止解析以推断排序、权限或服务身份。
-- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `param_invalid`／`cursor_invalid`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
+- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `400 invalid_request` 与 `reason_code=cursor_invalid`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `cursor_kind=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
@@ -593,9 +597,9 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 
 **列表续页的请求参数**：客户端 MUST 将原 cursor 逐字回传到该 operation 在 [OpenAPI](../../artifacts/openapi/arkret-service-api.openapi.yaml) 登记的位置，保持与签发时相同的查询范围。`ak.self.space.read.list.v1` 使用 `cursor=<next_cursor>`，`ak.self.device_messages.read.list.v1` 使用 `cursor=<next_cursor>`。只有登记了双向分页的 binding 才适用 §7.0 的方向对；发送方 MUST NOT 用未登记的参数名代替已登记的位置。单 stream 扫描使用 `after_position` / `before_position`（§7.2）。
 
-服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
+查询参数 `limit` 超出操作上限时 MUST 返回 `400 invalid_request` 与 `reason_code=param_invalid`。
 
-四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。四类本人列表也须在末页省略 `next_cursor`。排序分别为 realm_id、key、二元组（realm_id 原始 UTF-8，完整 read_scope 的 RFC 8785 JCS UTF-8，按分量依次比较，track_name 缺省不补值且不重复比较，同键唯一，续页从最后完整键之后开始）、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。四类本人列表也须在末页省略 `next_cursor`。排序分别为 realm_id、key、二元组（realm_id 原始 UTF-8，完整 read_scope 的 RFC 8785 JCS UTF-8，按分量依次比较，track_name 缺省不补值且不重复比较，同键唯一，续页从最后完整键之后开始）、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；令牌到期返回 cursor_expired，有效期内 cut 丢失或失效返回 cursor_integrity_invalid，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
 
 **有唯一重建来源的受限线路投影（normative）**：除上述四类列表分页收窄外，v1 仅在存在唯一确定重建来源时精简以下线路投影（不得扩至独立签名、账户落后错误关联、Sidecar 受众原件或独立 current 来源坐标）：
 1. Space/Strand 与本人已读页：仅在页面父键固定时省略子项 `realm_id` 或本人 `actor_id`，保留胜出设备、独立 marker、关系与可见性（未披露关系不表示无人负责）；
@@ -642,9 +646,9 @@ scan 若只收 opaque cursor，规范自己的 bootstrap 起不了步。federati
 X-Arkret-Wait-For: <cursor>
 ```
 
-如果服务在超时前到达该 cursor 描述的 authority stream position，则返回正常结果；否则，已证明可追赶的本地前沿落后使用 `revision_stale`／409，服务故障或无法证明可追赶使用 `temporarily_unavailable`／503，上游依赖超时可使用 `timeout`。不得任意附加未登记的 stream head／frontier 扩展。Account subscribe 的有效 `after` 恢复 carrier 与安装屏障按 [`client-sync.md` §12.3.2](./client-sync.md)；它不让 barrier cursor 成为 Account continuation。stream cursor 不得用于 wait-for header；服务端遇到 `cursor_kind=stream` 的 cursor 出现在 wait-for 上下文 MUST 返回 `param_invalid`。
+如果服务在超时前到达该 cursor 描述的 authority stream position，则返回正常结果；否则，已证明可追赶的本地前沿落后使用 `revision_stale`／409，服务故障或无法证明可追赶使用 `temporarily_unavailable`／503，上游依赖超时可使用 `timeout`。不得任意附加未登记的 stream head／frontier 扩展。Account subscribe 的有效 `after` 恢复 carrier 与安装屏障按 [`client-sync.md` §12.3.2](./client-sync.md)；它不让 barrier cursor 成为 Account continuation。stream cursor 不得用于 wait-for header；服务端遇到 `cursor_kind=stream` 的 cursor 出现在 wait-for 上下文 MUST 返回 `400 invalid_request` 与 `reason_code=cursor_invalid`。
 
-**Wait-for 唯一载体（normative）**：每个 `(operation, binding)` 只能有一个登记载体；机器合同为 operation registry 的 `wait_for_bindings`。HTTP Account subscribe 与 Blob GET/HEAD 使用一个 `X-Arkret-Wait-For` header；Account WebSocket open 使用每个 channel 的 `parameters.wait_for`，不是连接级 header。重复 header（即使值相同）、未登记载体、`consistency.wait_for` 及同请求多载体均 MUST 以 `param_invalid` 拒绝，不选择优先级、不忽略等待目标。未登记 binding 不因本节取得等待能力。复用 query request schema 的 operation 只有显式登记后才能使用 body 顶层 `wait_for`；当前没有已登记的通用 query operation。
+**Wait-for 唯一载体（normative）**：每个 `(operation, binding)` 只能有一个登记载体；机器合同为 operation registry 的 `wait_for_bindings`。HTTP Account subscribe 与 Blob GET/HEAD 使用一个 `X-Arkret-Wait-For` header；Account WebSocket open 使用每个 channel 的 `parameters.wait_for`，不是连接级 header。重复 header（即使值相同）、未登记载体、`consistency.wait_for` 及同请求多载体均 MUST 以 `400 invalid_request` 与 `reason_code=param_invalid` 拒绝，不选择优先级、不忽略等待目标。未登记 binding 不因本节取得等待能力。复用 query request schema 的 operation 只有显式登记后才能使用 body 顶层 `wait_for`；当前没有已登记的通用 query operation。
 
 两种 Account binding 共享 barrier 类型、当前读取权限、有效绑定与撤销校验、相关投影耐久覆盖和有界等待语义。HTTP 首帧前失败返回登记 Problem；WebSocket 按 channel 的正式错误投影关闭该 channel，不影响其它 channel。通知须先注册再检查或提供等价无丢唤醒保证；返回数据前重新核对权限和投影。已提交不等于本地投影完成；多 stream 没有共同全局进度。Account 可恢复落后只按 §12.3.2 的条件逐字回显原 `after`，重试同时保留原等待目标；任意等待超时不得制造 continuation。
 

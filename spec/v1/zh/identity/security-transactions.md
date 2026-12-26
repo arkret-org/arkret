@@ -10,17 +10,25 @@ updated: 2026-11-09
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
-见[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
+见[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。仅异步证明提交按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
 
 | 当前条件（按顺序） | 结果 |
 | --- | --- |
-| 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
-| 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
+| 创建 | 首次创建与精确重放唯一成功状态均为 HTTP `200`。首次快照通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
+| 异步证明已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
 | `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
 | `verified`、`completed` 或 `rejected` 的新摘要 | 返回 `409 failed_precondition` 与 `recovery_session_not_pending`，不改变状态 |
 | 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
 
-创建重试先认证未过期、未撤销的 RecoverySession grant 与 DPoP，再查 `(account_id, session_grant_ref, session_grant_cnf_jkt, request_id)`。完整请求规范摘要相同则原样重放首次 201 的会话、状态、挑战和摘要，不按后续状态重建，不重新消费 nonce。同键异文或其他请求复用 `(account_id, verification_method, client_nonce)` 均返回 409。内联证明按[`device-trust-and-recovery.md` §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)仅在零冷却下接纳，原子冻结政策、发布上下文、1:1 备份清单与独立挑战，登记 nonce 并保存 verified 会话及原始证明摘要。该会话拒绝任何异步提交（409），后续备份解锁与 RecoveryTransaction 继续核验原始内联证据和当前围栏。
+**创建与重放顺序（normative）**。成功只返回 HTTP `200` 与首次耐久保存的 `recovery_session_state`。读取当前状态使用同一会话的 GET。创建拒绝不占用 grant、请求标识、nonce 或备份解锁额度，不写业务状态，自动重提上限为 0。
+
+1. 先核验当前受限 `recovery_session` grant 及 DPoP 的签名、`cnf.jkt`、方法、目标、令牌摘要和新鲜度。过期返回 `401 auth_expired`，本授权无刷新链，使用 `reauthenticate_or_recover`。缺失、错类、撤销或错绑返回 `401 unauthenticated`，签名无效返回 `401 signature_invalid`。认证失败禁止查询或披露旧结果。
+2. 主体不符返回 `403 capability_denied` 与 `recovery_principal_isolation`。归属站或受限授权绑定的候选设备 ID 不符返回 `409 failed_precondition` 与 `recovery_evidence_unbound`。
+3. 在串行化边界内按 `(account_id, session_grant_ref, session_grant_cnf_jkt, request_id)` 查已接纳记录。完整请求的规范摘要覆盖候选设备 PoP 和可选内联证明。同键异文先于候选 PoP 复验返回 `409 duplicate_conflict`。同文且 `now >= existing.expires_at` 返回 `401 auth_expired`，禁止复活。否则原样返回首次冻结的 ID、初始状态、挑战、证明摘要（如有）和时间戳，即使后来已验证、完成、拒绝或轮换策略。不得重算策略、重签挑战、重复消费 nonce 或重复预留解锁额度。
+4. 同一账号和 grant 已绑定另一请求时，即使原会话已终结或到期，仍返回 `409 duplicate_conflict`。
+5. 首次创建核验候选设备的规范 Ed25519 公钥、与 DPoP 密钥分离、完整持钥转录签名及本站已接纳 PCR。失败返回 `409 failed_precondition` 与 `recovery_evidence_unbound`。
+6. 按[设备恢复 §5](../crypto-media/device-trust-and-recovery.md#5-pcr-policy-device-recovery)检查有效策略、信任域、世代和发布权限。无内联证明且无可执行发布规则时，返回 `409 failed_precondition` 与 `recovery_publication_authority_invalid`。其它策略、冷却期、方法、上下文、内联验签或时间窗不符使用同一父码与 `recovery_policy_mismatch`。未占用的有效授权可在纠正后以新请求标识和新 nonce 重签或创建 pending 会话。
+7. 内联 `(account_id, verification_method, client_nonce)` 一经接纳永久不可复用，跨请求复用返回 `409 duplicate_conflict`。原子登记唯一性、初始快照及策略、发布上下文、独立挑战与适用的备份解锁清单。并发唯一性竞争按上述顺序重读，精确重放仍返回 `200`，三种冲突均使用无子原因的 `duplicate_conflict`。异步证明和恢复交易继续按各自的实时围栏执行。
 
 ## 1. 恢复资源与接纳边界
 

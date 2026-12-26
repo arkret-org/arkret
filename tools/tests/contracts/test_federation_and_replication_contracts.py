@@ -1441,9 +1441,12 @@ class FederationRepairTest(unittest.TestCase):
         self.assertIn('invalid_membership_transition', kinds['ak.member.state']['payload'])
         mapping = load('registry/operations-error-mapping.json')
         operations = {row['operation']: row for row in mapping['operations']}
-        for operation in ('ak.self.events.command.submit.v1', 'ak.peer.events.command.submit.v1',
-                          'ak.edge.applet.transaction.command.submit.v1'):
+        for operation in ('ak.self.events.command.submit.v1', 'ak.peer.events.command.submit.v1'):
             self.assertIn('invalid_membership_transition', operations[operation]['operation_specific'])
+        batch = operations['ak.edge.applet.transaction.command.submit.v1']
+        self.assertNotIn('invalid_membership_transition', batch['operation_specific'])
+        self.assertIn('invalid_membership_transition',
+                      {row['reason_code'] for row in batch['response_carrier_reasons']})
 
     def test_revoke_membership_intent_has_no_nonexistent_remove_state(self) -> None:
         schema = load('schemas/applet-install-operations.schema.json')

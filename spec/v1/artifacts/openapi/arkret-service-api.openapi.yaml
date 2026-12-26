@@ -381,6 +381,8 @@ components:
       $ref: ../schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_request_body
     AppletTransactionResponseBody:
       $ref: ../schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body
+    ApprovalRequiredProblemExtensions:
+      $ref: ../schemas/http-problem-details.schema.json#/$defs/approval_required_problem_extensions
     BlobUploadRequestBody:
       $ref: ../schemas/blob-operations.schema.json#/$defs/blob_upload_request_body
     BlobUploadResponseBody:
@@ -1035,7 +1037,8 @@ paths:
                 $ref: '#/components/schemas/ServiceDescribe'
         '400':
           description: param_missing when a shared multi-role binding requires service_kind; param_invalid for an
-            illegal or unavailable role.
+            illegal or unavailable role. Registered reasons include invalid_request (param_invalid), invalid_request
+            (param_missing), invalid_request (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -1048,6 +1051,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable).
         '500':
           description: Possible registered errors include internal_error.
           content:
@@ -1688,8 +1692,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied (applet_registration_unauthorized),
-            capability_denied (applet_revoked), capability_denied.
+          description: Possible registered errors include capability_denied (applet_namespace_mismatch), capability_denied
+            (applet_registration_unauthorized), capability_denied (applet_revoked), capability_denied.
           content:
             application/problem+json:
               schema:
@@ -1872,13 +1876,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/BlobUploadResponseBody'
         '409':
-          description: 'duplicate_conflict: key reused for a different intent.'
+          description: 'duplicate_conflict: key reused for a different intent. Registered reasons include failed_precondition
+            (policy_revoked), failed_precondition (recording_consent_required).'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'blob_digest_mismatch: declared digest differs from received content.'
+          description: 'blob_digest_mismatch: declared digest differs from received content. Registered reasons
+            include schema_violation (blob_digest_mismatch).'
           content:
             application/problem+json:
               schema:
@@ -1898,7 +1904,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include quota_exceeded (blob_quota_exceeded), capability_denied,
-            capability_denied (media_permission_denied).
+            capability_denied (media_permission_denied), capability_denied (service_not_plaintext_visible), capability_denied
+            (transcription_denied).
           content:
             application/problem+json:
               schema:
@@ -1982,7 +1989,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
+            quota_exceeded (push_route_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -2158,7 +2166,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing), invalid_request (push_token_invalid).
+            invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -2189,7 +2197,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation, unsupported (unsupported_profile).
+          description: Possible registered errors include schema_violation.
           content:
             application/problem+json:
               schema:
@@ -2212,8 +2220,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (push_gateway_unreachable), temporarily_unavailable
-            (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -2580,8 +2587,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (proof_invalid), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2691,8 +2698,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (proof_invalid), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -2782,12 +2789,14 @@ paths:
                 $ref: '#/components/schemas/AccountDevicePairResponseBody'
         '409':
           description: The same pairing fence identity was reused with a different canonical request digest or holder.
+            Registered reasons include failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable).
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -2798,7 +2807,7 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (proof_invalid), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3019,7 +3028,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            unauthenticated (reauthentication_required), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (proof_invalid), unauthenticated (reauthentication_required), signature_invalid, unauthenticated
+            (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3110,7 +3120,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            unauthenticated (reauthentication_required), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            auth_expired (erasure_status_token_expired), unauthenticated (reauthentication_required), signature_invalid,
+            unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3122,7 +3133,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition (erasure_request_already_pending),
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -3280,8 +3292,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include auth_expired, unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include auth_expired, unauthenticated (did_proof_required), auth_expired
+            (erasure_status_token_expired), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3391,8 +3403,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (proof_invalid), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3404,7 +3416,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition, duplicate_conflict
+            (identity_creation_already_accepted), failed_precondition (identity_creation_lease_fenced).
           content:
             application/problem+json:
               schema:
@@ -3709,7 +3722,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), unauthenticated
-            (reauthentication_required), signature_invalid, unauthenticated.
+            (proof_invalid), unauthenticated (reauthentication_required), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3814,7 +3827,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            unauthenticated (reauthentication_required), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (proof_invalid), unauthenticated (reauthentication_required), signature_invalid, unauthenticated
+            (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -3935,21 +3949,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (proof_invalid), signature_invalid, unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include endpoint_revoked_or_fenced (device_revoked), duplicate_conflict,
-            failed_precondition.
+          description: Possible registered errors include duplicate_conflict (cross_domain_replay_rejected), endpoint_revoked_or_fenced
+            (device_revoked), duplicate_conflict, failed_precondition, failed_precondition (founding_device_commitment_mismatch),
+            failed_precondition (identity_creation_lease_fenced), duplicate_conflict (initial_session_request_mismatch),
+            failed_precondition (pcr_genesis_conflict), failed_precondition (pcr_genesis_unit_invalid), failed_precondition
+            (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded), failed_precondition
+            (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
+            failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -3967,7 +3986,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -3990,7 +4009,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable,
+            temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -4043,7 +4063,10 @@ paths:
                 $ref: '#/components/schemas/SessionGrantResponseBody'
         '403':
           description: Human device is unauthorized (device_unauthorized, zero grant) or Agent high-risk scope requires
-            out-of-band controller approval (claim_required).
+            out-of-band controller approval (claim_required). Registered reasons include account_state_blocked (account_deactivated),
+            account_state_blocked (account_locked), capability_denied (accountability_grant_missing), account_state_blocked
+            (agent_deactivated), account_state_blocked (agent_paused), endpoint_revoked_or_fenced (device_unauthorized),
+            claim_required (human_approval_required), capability_denied (policy_denied), account_state_blocked (principal_deactivated).
           content:
             application/problem+json:
               schema:
@@ -4051,6 +4074,10 @@ paths:
         '409':
           description: Conflicting canonical intent, terminal recorded replay, or replay record no longer decidable.
             A terminal replay carries closed session_grant_id/state details and never creates a replacement grant.
+            Registered reasons include failed_precondition (agent_key_scope_reauthorization_required), failed_precondition
+            (agent_requested_scope_commitment_invalid), failed_precondition (agent_session_scope_refresh_required),
+            endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked),
+            duplicate_conflict (session_grant_replay_indeterminate), duplicate_conflict (session_grant_replay_terminal).
           content:
             application/problem+json:
               schema:
@@ -4059,7 +4086,7 @@ paths:
                 - $ref: '#/components/schemas/SessionGrantReplayTerminalProblem'
         '410':
           description: The recorded exact-replay outcome has expired; the issuer returns its session_grant_id/state
-            and creates no replacement.
+            and creates no replacement. Registered reasons include duplicate_conflict (session_grant_replay_expired).
           content:
             application/problem+json:
               schema:
@@ -4072,8 +4099,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include auth_expired (agent_key_authorization_expired), unauthenticated
+            (did_proof_required), signature_invalid (proof_invalid), signature_invalid, unauthenticated, signature_invalid
+            (verification_method_principal_mismatch).
           content:
             application/problem+json:
               schema:
@@ -4180,6 +4208,8 @@ paths:
         '409':
           description: Conflicting refresh intent, terminal recorded successor, or replay record no longer decidable.
             A terminal replay carries closed session_grant_id/state details and never creates a second successor.
+            Registered reasons include endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced
+            (device_revoked), duplicate_conflict (session_grant_replay_indeterminate), duplicate_conflict (session_grant_replay_terminal).
           content:
             application/problem+json:
               schema:
@@ -4188,7 +4218,7 @@ paths:
                 - $ref: '#/components/schemas/SessionGrantReplayTerminalProblem'
         '410':
           description: The recorded successor has expired; the issuer returns its session_grant_id/state and creates
-            no second successor.
+            no second successor. Registered reasons include duplicate_conflict (session_grant_replay_expired).
           content:
             application/problem+json:
               schema:
@@ -4203,7 +4233,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include account_state_blocked (account_erased), auth_expired,
-            unauthenticated (did_proof_required), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            unauthenticated (did_proof_required), signature_invalid (proof_invalid), signature_invalid, unauthenticated
+            (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -4316,7 +4347,7 @@ paths:
         '409':
           description: The stable revoke request identity conflicts with a different canonical intent, or replay
             retention no longer proves whether the mutation committed. Both outcomes fail closed with zero new state
-            changes.
+            changes. Registered reasons include duplicate_conflict (session_grant_replay_indeterminate).
           content:
             application/problem+json:
               schema:
@@ -4331,7 +4362,7 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (proof_invalid), signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -4795,7 +4826,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (mimi_draft_unsupported), schema_violation.
           content:
             application/problem+json:
               schema:
@@ -4928,6 +4959,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable).
         '400':
           description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing),
             invalid_request (query_invalid).
@@ -5063,8 +5095,15 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable).
         '400':
           description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (service_route_fork).
           content:
             application/problem+json:
               schema:
@@ -5132,7 +5171,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/AccountStatusPublicationResponseBody'
         '409':
-          description: Idempotency-Key conflict or invalid account-status transition.
+          description: Idempotency-Key conflict or invalid account-status transition. Registered reasons include
+            failed_precondition (account_status_binding_rollback), failed_precondition (account_status_record_fork),
+            failed_precondition (account_status_record_stale), failed_precondition (account_status_transition_invalid),
+            failed_precondition (erasure_pending_is_terminal).
           content:
             application/problem+json:
               schema:
@@ -5441,8 +5483,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (identity_method_evidence_invalid), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -5739,13 +5781,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied (call_participant_removed), capability_denied,
+            capability_denied (media_plaintext_service_not_authorised), capability_denied (transcription_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition.
+          description: Possible registered errors include failed_precondition, failed_precondition (focus_mismatch),
+            failed_precondition (media_service_foci_required), failed_precondition (mls_governance_binding_stale),
+            failed_precondition (participant_binding_invalid), failed_precondition (policy_revoked), failed_precondition
+            (recording_consent_required).
           content:
             application/problem+json:
               schema:
@@ -5763,7 +5809,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, unsupported (unknown_focus_type).
           content:
             application/problem+json:
               schema:
@@ -5786,7 +5832,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (media_negotiation_timeout), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -6006,8 +6053,8 @@ paths:
               schema:
                 $ref: ../schemas/consent-private-operations.schema.json#/$defs/proxy_response_body
         '400':
-          description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (json_invalid), invalid_request (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -6027,6 +6074,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -6475,7 +6528,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErasureReceiptSubmitResponseBody'
         '409':
-          description: Idempotency conflict or invalid receipt package.
+          description: Idempotency conflict. Invalid receipt evidence is rejected in the HTTP 200 result.
           content:
             application/problem+json:
               schema:
@@ -6656,7 +6709,51 @@ paths:
                 $ref: ../schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body
         '409':
           description: A founding dependency failure carries the exact missing set. Other conflicts use the registered
-            Problem for the admission or replication branch.
+            Problem for the admission or replication branch. Registered reasons include failed_precondition (aead_nonce_counter_replay),
+            failed_precondition (agent_participation_ceiling_unresolved), failed_precondition (agent_participation_ceiling_widen),
+            failed_precondition (agent_pcr_genesis_declaration_missing), duplicate_conflict (agent_request_already_approved),
+            failed_precondition (agent_request_terminal_closed), failed_precondition (approval_already_consumed),
+            failed_precondition (approval_nonce_reused), failed_precondition (authority_expiry_widening), failed_precondition
+            (authority_regrant_denied), failed_precondition (backup_revision_stale), failed_precondition (calendar_tzdb_mismatch),
+            duplicate_conflict (call_already_answered), failed_precondition (call_state_terminal), failed_precondition
+            (call_state_transition_invalid), failed_precondition (challenge_failed), failed_precondition (claim_invalid),
+            failed_precondition (commit_revision_mismatch), failed_precondition (cross_realm_structural_relation),
+            stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
+            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
+            (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
+            failed_precondition (direct_conversation_invite_forbidden), failed_precondition (direct_conversation_member_count_invalid),
+            duplicate_conflict (direct_conversation_pair_materialization_conflict), failed_precondition (direct_conversation_root_mask_violation),
+            duplicate_conflict (direct_conversation_slot_already_committed), failed_precondition (direct_conversation_space_forbidden),
+            failed_precondition (direct_conversation_terminal_forbidden), failed_precondition (direct_conversation_third_party_member_forbidden),
+            failed_precondition (discussion_track_disabled), failed_precondition (epoch_mismatch), failed_precondition
+            (epoch_update_required), failed_precondition (governance_binding_mismatch), failed_precondition (grant_exceeds_issuer_authority),
+            failed_precondition (grant_validity_window_empty), failed_precondition (invalid_membership_transition),
+            failed_precondition (invite_already_terminal), failed_precondition (invite_directed_invitee_mismatch),
+            failed_precondition (invite_live_target_occupied), failed_precondition (join_rule_policy_mismatch),
+            failed_precondition (member_identity_state_mismatch), failed_precondition (member_identity_unknown_segment),
+            failed_precondition (mimi_policy_revision_mismatch), failed_precondition (mimi_room_binding_migration_proof_invalid),
+            failed_precondition (mimi_room_binding_status_transition_invalid), failed_precondition (mls_activation_irreversible),
+            failed_precondition (mls_activation_required), failed_precondition (mls_join_grant_not_applicable),
+            failed_precondition (mls_join_grant_required), failed_precondition (moderation_control_split), failed_precondition
+            (moderation_state_conflict), failed_precondition (pin_target_not_pinned), failed_precondition (policy_revision_gap),
+            failed_precondition (policy_revision_rollback), failed_precondition (policy_revoked), failed_precondition
+            (poll_already_closed), failed_precondition (poll_close_redaction_forbidden), failed_precondition (poll_immutable_field_modified),
+            failed_precondition (primary_track_required), failed_precondition (principal_control_event_kind_forbidden),
+            failed_precondition (quarantine), failed_precondition (rank_rebalance_not_needed), failed_precondition
+            (rank_rebalance_stale_snapshot), failed_precondition (realm_alias_authority_mismatch), failed_precondition
+            (realm_already_exists), failed_precondition (realm_authority_controller_mismatch), failed_precondition
+            (realm_authority_root_conflict), failed_precondition (realm_authority_root_missing), failed_precondition
+            (realm_frozen), failed_precondition (realm_link_invalid_transition), failed_precondition (realm_organization_authorization_invalid),
+            failed_precondition (realm_organization_expired), failed_precondition (recording_state_transition_invalid),
+            failed_precondition (redaction_preserve_not_strict_subset), failed_precondition (reducer_projection_failed),
+            failed_precondition (relation_replace_cross_realm_forbidden), failed_precondition (scope_ref_mismatch),
+            failed_precondition (session_focus_already_committed), failed_precondition (snapshot_capacity_exceeded),
+            failed_precondition (space_already_terminal), failed_precondition (space_has_live_dependents), failed_precondition
+            (space_not_active), failed_precondition (space_not_archived), failed_precondition (space_parent_cycle),
+            failed_precondition (space_parent_mismatch), failed_precondition (space_realm_mismatch), failed_precondition
+            (state_entry_limit_exceeded), failed_precondition (strand_already_terminal), failed_precondition (strand_not_active),
+            failed_precondition (strand_not_archived), failed_precondition (superseded_series_limit_exceeded), failed_precondition
+            (track_disabled), failed_precondition (watch_must_be_self), failed_precondition (witness_disagreement).
           content:
             application/problem+json:
               schema:
@@ -6674,22 +6771,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include signature_invalid (challenge_proof_invalid), unauthenticated
+            (did_proof_required), signature_invalid (historical_did_evidence_invalid), signature_invalid (member_identity_proof_invalid),
+            signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied (applet_e2ee_join_unauthorized), capability_denied,
-            claim_required, endpoint_revoked_or_fenced (device_unauthorized), capability_denied (history_not_visible),
-            quota_exceeded.
+          description: Possible registered errors include account_state_blocked, capability_denied (agent_grant_exceeds_key_scope),
+            capability_denied (agent_reply_not_permitted), capability_denied (applet_e2ee_join_unauthorized), claim_required
+            (approval_required), capability_denied, claim_required, endpoint_revoked_or_fenced (device_unauthorized),
+            capability_denied (direct_conversation_participant_authority_denied), capability_denied (gate_check_failed),
+            capability_denied (grant_relinquish_not_subject), capability_denied (history_not_visible), capability_denied
+            (not_member), capability_denied (poll_close_not_creator), quota_exceeded, capability_denied (recording_denied),
+            capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: Possible registered errors include not_found.
+          description: Possible registered errors include not_found, not_found (space_parent_unreadable).
           content:
             application/problem+json:
               schema:
@@ -6707,7 +6809,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation (digest_mismatch), schema_violation.
+          description: Possible registered errors include schema_violation (approval_carrier_unregistered), schema_violation
+            (calendar_activation_mismatch), schema_violation (cbor_bounds_invalid), schema_violation (cbor_not_deterministic),
+            schema_violation (digest_mismatch), schema_violation (effective_scope_reducer_managed), schema_violation
+            (event_id_digest_mismatch), schema_violation (join_policy_duplicate_gate_id), schema_violation (object_id_not_event_derived),
+            schema_violation (patch_atomic_conflict), schema_violation (patch_path_invalid), schema_violation (patch_path_reducer_managed),
+            schema_violation (patch_unset_redactable_field), schema_violation (realm_id_not_event_derived), schema_violation
+            (realm_link_self_reference), schema_violation (redaction_preserve_invalid_path), schema_violation (relation_kind_contains_derived),
+            schema_violation (relation_kind_watches_derived), schema_violation (relation_replace_same_target), schema_violation
+            (rsvp_basis_malformed), schema_violation (rsvp_occurrence_not_canonical), schema_violation, schema_violation
+            (selector_actor_wildcard_forbidden), schema_violation (selector_too_complex), schema_violation (structure_depth_exceeded),
+            schema_violation (unknown_event_kind), schema_violation (unknown_field), unsupported (unsupported_ciphersuite),
+            unsupported (unsupported_digest_algorithm), unsupported (unsupported_signature_algorithm).
           content:
             application/problem+json:
               schema:
@@ -6736,8 +6849,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
-            (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (media_negotiation_timeout), temporarily_unavailable
+            (revision_unavailable), temporarily_unavailable (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -7068,7 +7181,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (last_resort_not_supported), schema_violation,
+            unsupported (unsupported_ciphersuite).
           content:
             application/problem+json:
               schema:
@@ -7280,7 +7394,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (mimi_draft_unsupported), schema_violation.
           content:
             application/problem+json:
               schema:
@@ -7376,7 +7490,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict, failed_precondition (snapshot_capacity_exceeded),
+            failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -7394,7 +7509,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (mimi_draft_unsupported), schema_violation.
           content:
             application/problem+json:
               schema:
@@ -7586,7 +7701,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (egress_policy_denied).
           content:
             application/problem+json:
               schema:
@@ -7682,7 +7797,8 @@ paths:
                 $ref: '#/components/schemas/MimiSubmitMessageResponseBody'
         '400':
           description: mimi_e2ee_boundary_unmarked — the E2EE MIMI plaintext projection carries neither transcript_binding
-            nor an explicit e2ee_downgrade marker.
+            nor an explicit e2ee_downgrade marker. Registered reasons include invalid_request (json_invalid), invalid_request
+            (mimi_e2ee_boundary_unmarked), invalid_request (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -7696,13 +7812,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (mimi_observer_write_forbidden).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include stream_resync_required (dependency_missing), duplicate_conflict,
+            failed_precondition (mimi_governance_binding_mismatch), failed_precondition (mimi_governance_binding_missing),
             failed_precondition (mimi_policy_revision_mismatch).
           content:
             application/problem+json:
@@ -7926,7 +8043,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition (mimi_policy_revision_mismatch).
+          description: Possible registered errors include duplicate_conflict, failed_precondition (mimi_governance_binding_mismatch),
+            failed_precondition (mimi_governance_binding_missing), failed_precondition (mimi_policy_revision_mismatch),
+            failed_precondition (mimi_room_binding_migration_proof_invalid), failed_precondition (mimi_room_binding_status_transition_invalid),
+            failed_precondition (mimi_room_state_incompatible), failed_precondition (snapshot_capacity_exceeded),
+            failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -7944,7 +8065,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (mimi_draft_unsupported), schema_violation.
           content:
             application/problem+json:
               schema:
@@ -8123,7 +8244,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Required native evidence is unavailable (revision_unavailable).
+          description: Required native evidence is unavailable (revision_unavailable). Registered reasons include
+            temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -8231,13 +8353,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/MlsGroupStateMaterialResponseBody'
         '409':
-          description: An exact dependency or accepted state conflicts with the request.
+          description: An exact dependency or accepted state conflicts with the request. Registered reasons include
+            stream_resync_required (dependency_missing), failed_precondition (epoch_update_required), failed_precondition
+            (state_mismatch).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Authorized historical material is unavailable (revision_unavailable).
+          description: Authorized historical material is unavailable (revision_unavailable). Registered reasons
+            include temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -8246,13 +8371,15 @@ paths:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
         '413':
-          description: The complete response exceeds the caller or protocol byte bound (limit_exceeded).
+          description: The complete response exceeds the caller or protocol byte bound (limit_exceeded). Registered
+            reasons include payload_too_large (limit_exceeded).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: The public material digest does not match its content address (digest_mismatch).
+          description: The public material digest does not match its content address (digest_mismatch). Registered
+            reasons include schema_violation (digest_mismatch).
           content:
             application/problem+json:
               schema:
@@ -8348,13 +8475,14 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Conflicting intent, commitment or page (duplicate_conflict), or failed_precondition including
-            reason census_page_missing before first acceptance.
+            reason census_page_missing before first acceptance. Registered reasons include failed_precondition (census_page_missing).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Required native evidence is unavailable (revision_unavailable).
+          description: Required native evidence is unavailable (revision_unavailable). Registered reasons include
+            temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -8453,7 +8581,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Current winning evidence unavailable (revision_unavailable).
+          description: Current winning evidence unavailable (revision_unavailable). Registered reasons include temporarily_unavailable
+            (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -8545,13 +8674,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/MlsRosterAuthorityReadResponseBody'
         '400':
-          description: The roster pagination cursor is invalid (cursor_invalid).
+          description: The roster pagination cursor is invalid (cursor_invalid). Registered reasons include stream_resync_required
+            (cursor_integrity_invalid), invalid_request (cursor_invalid), invalid_request (json_invalid), invalid_request
+            (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Authorized history or complete attestation is unavailable (revision_unavailable).
+          description: Authorized history or complete attestation is unavailable (revision_unavailable). Registered
+            reasons include temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -8649,8 +8781,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+          description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid
+            (identity_method_evidence_invalid), signature_invalid, unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -8841,7 +8973,7 @@ paths:
                 $ref: '#/components/schemas/RealmJoinBootstrapResponseBody'
         '400':
           description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
-            (json_invalid), invalid_request (param_invalid), invalid_request (param_missing).
+            (cursor_invalid), invalid_request (json_invalid), invalid_request (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -9084,13 +9216,14 @@ paths:
 
             '
         '400':
-          description: Malformed JSON.
+          description: Malformed JSON. Registered reasons include invalid_request (json_invalid), invalid_request
+            (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Missing, invalid or expired authentication.
+          description: Missing, invalid or expired authentication. Registered reasons include unauthenticated (did_proof_required).
           content:
             application/problem+json:
               schema:
@@ -9298,19 +9431,22 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict (did_already_exists), failed_precondition.
+          description: Possible registered errors include duplicate_conflict (did_already_exists), failed_precondition,
+            failed_precondition (service_prerotation_invalid), failed_precondition (webvh_cache_too_stale), failed_precondition
+            (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
+            failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -9328,7 +9464,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation, unsupported (unsupported_did_method).
+          description: Possible registered errors include schema_violation, unsupported (unsupported_did_method),
+            schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -9351,7 +9488,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable,
+            temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -9395,19 +9533,26 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Possible registered errors include not_found (did_not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -9419,7 +9564,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include unsupported (unsupported_did_method).
+          description: Possible registered errors include unsupported (unsupported_did_method), schema_violation
+            (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -9443,7 +9589,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           description: Possible registered errors include temporarily_unavailable (current_did_authority_unavailable),
-            temporarily_unavailable (service_unavailable), temporarily_unavailable.
+            temporarily_unavailable (service_unavailable), temporarily_unavailable, temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -9573,36 +9719,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrganizationRegistrationResponseBody'
         '400':
-          description: Challenge, control proof or governance quorum rejected
+          description: Challenge, control proof or governance quorum rejected Registered reasons include invalid_request
+            (json_invalid), invalid_request (organization_registration_challenge_invalid), signature_invalid (organization_registration_control_proof_invalid),
+            invalid_request (organization_registration_quorum_not_met), invalid_request (param_invalid), invalid_request
+            (param_missing).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '409':
-          description: Same idempotency identity submitted with different canonical content
+          description: Same idempotency identity submitted with different canonical content Registered reasons include
+            failed_precondition (organization_registration_revoked), failed_precondition (organization_registration_stale),
+            failed_precondition (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
+            failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Requested delegated scope is outside the closed scope set or unsupported here
+          description: Requested delegated scope is outside the closed scope set or unsupported here Registered
+            reasons include unsupported (unsupported_organization_registration_scope), schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable), temporarily_unavailable
+            (webvh_witness_proofs_unavailable).
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -9675,14 +9831,18 @@ paths:
                 $ref: '#/components/schemas/OrganizationRegistrationChallenge'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '422':
-          description: Requested delegated scope is outside the closed scope set or unsupported here
+          description: Requested delegated scope is outside the closed scope set or unsupported here Registered
+            reasons include unsupported (unsupported_organization_registration_scope), schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable), temporarily_unavailable
+            (webvh_witness_proofs_unavailable).
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -9692,13 +9852,20 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -9756,8 +9923,11 @@ paths:
                 $ref: '#/components/schemas/OrganizationRegistrationResponseBody'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable), temporarily_unavailable
+            (webvh_witness_proofs_unavailable).
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -9767,13 +9937,20 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -9791,7 +9968,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -9835,8 +10012,10 @@ paths:
                 $ref: '#/components/schemas/OrganizationRegistrationResponseBody'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_unavailable).
         '400':
           description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing).
           content:
@@ -9992,6 +10171,7 @@ paths:
                 $ref: '#/components/schemas/IdentityResolveResponseBody'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -10001,13 +10181,21 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (webvh_cache_too_stale), failed_precondition
+            (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
+            failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -10031,7 +10219,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation, unsupported (unsupported_did_method).
+          description: Possible registered errors include schema_violation, unsupported (unsupported_did_method),
+            schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -10055,7 +10244,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           description: Possible registered errors include temporarily_unavailable (current_did_authority_unavailable),
-            temporarily_unavailable (service_unavailable), temporarily_unavailable.
+            temporarily_unavailable (service_unavailable), temporarily_unavailable, temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -10086,28 +10275,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServiceRegistrationResponseBody'
         '400':
-          description: Signed inception or registration-key binding rejected
+          description: Signed inception or registration-key binding rejected Registered reasons include invalid_request
+            (json_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request (service_registration_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Registration key or hosted document conflicts with another service identity
+          description: Registration key or hosted document conflicts with another service identity Registered reasons
+            include failed_precondition (service_identity_conflict), failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_identity_provider_unavailable),
+            temporarily_unavailable (service_unavailable), temporarily_unavailable (webvh_witness_proofs_unavailable).
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -10125,7 +10319,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -10164,8 +10358,11 @@ paths:
                 $ref: '#/components/schemas/ServiceRegistrationResponseBody'
         '404':
           $ref: '#/components/responses/NotFound'
+          description: Registered reasons include not_found (did_not_found).
         '503':
           $ref: '#/components/responses/TemporarilyUnavailable'
+          description: Registered reasons include temporarily_unavailable (service_identity_provider_unavailable),
+            temporarily_unavailable (service_unavailable), temporarily_unavailable (webvh_witness_proofs_unavailable).
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).
@@ -10175,13 +10372,20 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include unauthenticated (did_proof_required), signature_invalid,
-            unauthenticated.
+            unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include capability_denied.
+          description: Possible registered errors include capability_denied, capability_denied (test_signing_material_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -10199,7 +10403,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -10257,7 +10461,8 @@ paths:
                 $ref: '#/components/schemas/AccountDataPage'
         '400':
           description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
-            (param_invalid), invalid_request (param_missing), invalid_request (query_invalid).
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -10582,7 +10787,9 @@ paths:
                 $ref: '#/components/schemas/AccountSubscribeFrame'
         '409':
           description: Registered conflicts. Recoverable serving-prefix lag with validated after uses the exact
-            continuation carrier; other registered conflicts do not authorize recovery.
+            continuation carrier; other registered conflicts do not authorize recovery. Registered reasons include
+            stream_resync_required (cursor_expired), temporarily_unavailable (revision_stale), stream_resync_required
+            (stream_dropped).
           content:
             application/problem+json:
               schema:
@@ -10757,7 +10964,9 @@ paths:
         '409':
           description: Account Data cas_conflict requires the key and revision plus current_entry when live. ak.agent.participation.set
             requires current_revision and any current_selection. Only visible non-pending ak.agent.action_reject
-            targets disclose workflow fields with failed_precondition. Other errors use the base Problem.
+            targets disclose workflow fields with failed_precondition. Other errors use the base Problem. Registered
+            reasons include failed_precondition (account_data_key_not_backed_up), failed_precondition (aead_nonce_counter_replay),
+            failed_precondition (push_route_inline_registration_required), failed_precondition (recovery_required).
           content:
             application/problem+json:
               schema:
@@ -10779,7 +10988,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
-            capability_denied (policy_violation).
+            capability_denied (policy_violation), quota_exceeded (push_route_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -10797,7 +11006,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (unknown_field).
           content:
             application/problem+json:
               schema:
@@ -11239,13 +11448,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
+            (accountability_grant_missing), capability_denied (agent_grant_exceeds_key_scope), capability_denied.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition.
+          description: Possible registered errors include failed_precondition (agent_key_scope_reauthorization_required),
+            failed_precondition (agent_pcr_genesis_declaration_conflict), failed_precondition (agent_provisioning_already_declared),
+            failed_precondition (agent_requested_scope_commitment_invalid), failed_precondition, failed_precondition
+            (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -11413,7 +11626,8 @@ paths:
                 $ref: '#/components/schemas/AgentParticipationResponseBody'
         '400':
           description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
-            (param_invalid), invalid_request (param_missing), invalid_request (query_invalid).
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -11495,21 +11709,25 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_e2ee_join_unauthorized), capability_denied (applet_registration_unauthorized), capability_denied.
+            (applet_e2ee_join_unauthorized), capability_denied (applet_registration_unauthorized), capability_denied,
+            capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (applet_install_plan_mismatch), failed_precondition
-            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), duplicate_conflict.
+            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), duplicate_conflict,
+            failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded),
+            failed_precondition (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
+            failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -11527,7 +11745,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation (approval_carrier_unregistered), schema_violation,
+            schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -11550,7 +11769,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable,
+            temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -11591,21 +11811,22 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (webvh_witness_proof_invalid).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_registration_unauthorized), capability_denied.
+            (applet_registration_unauthorized), capability_denied, capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (applet_namespace_conflict), failed_precondition
-            (applet_registration_epoch_evidence_deactivated).
+            (applet_registration_epoch_evidence_deactivated), failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:
@@ -11623,7 +11844,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, schema_violation (webvh_witness_parameter_malformed).
           content:
             application/problem+json:
               schema:
@@ -11646,7 +11867,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable,
+            temporarily_unavailable (webvh_witness_proofs_unavailable).
           content:
             application/problem+json:
               schema:
@@ -11818,7 +12040,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
+          description: Possible registered errors include duplicate_conflict, failed_precondition, failed_precondition
+            (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -12002,8 +12225,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/EffectiveGrantSnapshot'
         '400':
-          description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (json_invalid), invalid_request (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -12018,6 +12241,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -12107,26 +12336,23 @@ paths:
             media-and-blob.md §5.4.4.1.
 
             For a visible target after signing authorization, return the routing_unlinkability_presign_forbidden
-            or direct_download_disallowed_presign_forbidden reason_code per media-and-blob section 5.4.4.1.'
+            or direct_download_disallowed_presign_forbidden reason_code per media-and-blob section 5.4.4.1. Registered
+            reasons include account_state_blocked (account_suspended), capability_denied (direct_download_disallowed_presign_forbidden),
+            capability_denied (private_attachment), capability_denied (routing_unlinkability_presign_forbidden).'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: '`not_found` — blob does not exist or is not visible to the
-
-            caller. MUST NOT differentiate between non-existence and lack of
-
-            visibility.
-
-            '
+          description: "`not_found` — blob does not exist or is not visible to the\ncaller. MUST NOT differentiate\
+            \ between non-existence and lack of\nvisibility.\n Registered reasons include not_found (blob_redacted)."
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
           description: '`service_unavailable` when an upstream authority is unavailable after visibility and signing
-            permission are confirmed.'
+            permission are confirmed. Registered reasons include temporarily_unavailable (service_unavailable).'
           content:
             application/problem+json:
               schema:
@@ -12145,6 +12371,12 @@ paths:
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
             signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (legal_hold_active).
           content:
             application/problem+json:
               schema:
@@ -12219,13 +12451,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/BlobUploadResponseBody'
         '409':
-          description: 'duplicate_conflict: key reused for a different intent.'
+          description: 'duplicate_conflict: key reused for a different intent. Registered reasons include duplicate_conflict
+            (segment_replay), failed_precondition (segment_sequence_invalid).'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'blob_digest_mismatch: declared digest differs from received content.'
+          description: 'blob_digest_mismatch: declared digest differs from received content. Registered reasons
+            include schema_violation (blob_digest_mismatch), schema_violation (segment_bounds_invalid), schema_violation
+            (segment_stream_truncated), unsupported (unsupported_attachment_scheme), unsupported (unsupported_media_policy).'
           content:
             application/problem+json:
               schema:
@@ -12431,9 +12666,9 @@ paths:
                 type: string
                 format: binary
         '400':
-          description: Possible registered errors include invalid_request (blob_presign_invalid), stream_resync_required
-            (cursor_integrity_invalid), invalid_request (cursor_invalid), invalid_request (param_invalid), invalid_request
-            (param_missing), invalid_request (query_invalid).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -12549,9 +12784,9 @@ paths:
         '404':
           description: Unknown or invisible Blob, without any Blob metadata headers or response body.
         '400':
-          description: Possible registered errors include invalid_request (blob_presign_invalid), stream_resync_required
-            (cursor_integrity_invalid), invalid_request (cursor_invalid), invalid_request (param_invalid), invalid_request
-            (param_missing), invalid_request (query_invalid).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
@@ -12614,6 +12849,12 @@ paths:
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
             capability_denied (ice_config_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (media_service_binding_uncovered).
           content:
             application/problem+json:
               schema:
@@ -12707,7 +12948,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
+            (call_moderation_unauthorised), capability_denied (call_participant_removed), capability_denied.
           content:
             application/problem+json:
               schema:
@@ -12807,53 +13049,32 @@ paths:
               schema:
                 $ref: ../schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody
         '403':
-          description: '`capability_denied` — actor lacks `ak.call.join` or
-
-            requested `desired_media` exceeds granted sub-capabilities; or
-
-            `token_issuer_unauthorised` when the issuing DID is not registered
-
-            in `realm_settings.media_service.service_id`.
-
-            '
+          description: "`capability_denied` — actor lacks `ak.call.join` or\nrequested `desired_media` exceeds granted\
+            \ sub-capabilities; or\n`token_issuer_unauthorised` when the issuing DID is not registered\nin `realm_settings.media_service.service_id`.\n\
+            \ Registered reasons include account_state_blocked (account_suspended), capability_denied (call_participant_removed),\
+            \ capability_denied (media_permission_denied), capability_denied (media_plaintext_service_not_authorised),\
+            \ capability_denied (sfu_not_allowed), capability_denied (transcription_denied)."
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: '`focus_mismatch` — requested `focus_id` differs from the
-
-            already-committed `ak.call.state.session_focus`; clients MUST
-
-            re-target the established focus rather than retrying; or
-
-            `mls_governance_binding_stale` — an activated parent-scope chat MLS
-
-            group or (outside exact creator-endpoint voluntary first-leg
-
-            bootstrap) the Call-dedicated MLS group is uncreated or has not yet
-
-            covered its current key_access_revision; or
-
-            `media_plaintext_service_not_authorised` for SFUs negotiating
-
-            decryption role without `plaintext_visible_services` entry.
-
-            '
+          description: "`focus_mismatch` — requested `focus_id` differs from the\nalready-committed `ak.call.state.session_focus`;\
+            \ clients MUST\nre-target the established focus rather than retrying; or\n`mls_governance_binding_stale`\
+            \ — an activated parent-scope chat MLS\ngroup or (outside exact creator-endpoint voluntary first-leg\n\
+            bootstrap) the Call-dedicated MLS group is uncreated or has not yet\ncovered its current key_access_revision;\
+            \ or\n`media_plaintext_service_not_authorised` for SFUs negotiating\ndecryption role without `plaintext_visible_services`\
+            \ entry.\n Registered reasons include failed_precondition (focus_mismatch), failed_precondition (media_service_foci_required),\
+            \ failed_precondition (mls_governance_binding_stale), failed_precondition (participant_binding_invalid),\
+            \ failed_precondition (policy_revoked), failed_precondition (recording_consent_required)."
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: '`unknown_focus_type` — `focus_id` resolves to a `foci[]` entry
-
-            whose `type` is unsupported by this token issuer; or
-
-            `media_service_foci_required` when `realm_settings.media_service` does
-
-            not declare explicit media foci.
-
-            '
+          description: "`unknown_focus_type` — `focus_id` resolves to a `foci[]` entry\nwhose `type` is unsupported\
+            \ by this token issuer; or\n`media_service_foci_required` when `realm_settings.media_service` does\n\
+            not declare explicit media foci.\n Registered reasons include unsupported (unknown_focus_type)."
           content:
             application/problem+json:
               schema:
@@ -12915,7 +13136,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (media_negotiation_timeout), temporarily_unavailable
+            (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -13215,7 +13437,8 @@ paths:
                 $ref: '#/components/schemas/ConsentPage'
         '400':
           description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
-            (param_invalid), invalid_request (param_missing), invalid_request (query_invalid).
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -13502,8 +13725,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactPage'
         '400':
-          description: Possible registered errors include invalid_request (cursor_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing), invalid_request (query_invalid).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -13518,6 +13742,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -13706,7 +13936,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
-            failed_precondition.
+            failed_precondition, failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -13813,7 +14043,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
-            failed_precondition.
+            failed_precondition, failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -13929,7 +14159,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
-            failed_precondition.
+            failed_precondition, failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -14047,7 +14277,8 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), failed_precondition
-            (contact_scope_stale), duplicate_conflict, failed_precondition.
+            (contact_scope_stale), duplicate_conflict, failed_precondition, failed_precondition (snapshot_capacity_exceeded),
+            failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -14161,7 +14392,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (contact_lineage_conflict), duplicate_conflict,
-            failed_precondition.
+            failed_precondition, failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -14482,7 +14713,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include endpoint_revoked_or_fenced (device_revoked), duplicate_conflict.
+          description: Possible registered errors include duplicate_conflict (device_message_id_conflict), endpoint_revoked_or_fenced
+            (device_revoked), duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -14566,8 +14798,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeviceMessagesAcknowledgementResponseBody'
         '400':
-          description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing).
+          description: Possible registered errors include invalid_request (invalid_ack_token), invalid_request (json_invalid),
+            invalid_request (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -14884,40 +15116,82 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
-            (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            (account_erased), account_state_blocked (account_locked), auth_expired, signature_invalid (challenge_proof_invalid),
+            unauthenticated (did_proof_required), signature_invalid (identity_method_evidence_invalid), signature_invalid
+            (member_identity_proof_invalid), signature_invalid (proof_invalid), signature_invalid, unauthenticated
+            (soft_logged_out), unauthenticated.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied
-            (applet_e2ee_join_unauthorized), capability_denied, claim_required, endpoint_revoked_or_fenced (device_unauthorized),
-            quota_exceeded.
+            (agent_grant_exceeds_key_scope), capability_denied (agent_reply_not_permitted), capability_denied (applet_e2ee_join_unauthorized),
+            claim_required (approval_required), capability_denied, claim_required, endpoint_revoked_or_fenced (device_unauthorized),
+            capability_denied (direct_conversation_participant_authority_denied), capability_denied (gate_check_failed),
+            capability_denied (grant_relinquish_not_subject), capability_denied (not_member), capability_denied
+            (poll_close_not_creator), quota_exceeded, capability_denied (recording_denied), capability_denied (recovery_principal_isolation),
+            capability_denied (service_not_plaintext_visible), capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '404':
-          description: Possible registered errors include not_found.
+          description: Possible registered errors include not_found, not_found (space_parent_unreadable).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (account_generation_equivocation),
-            failed_precondition (backup_revision_stale), duplicate_conflict (call_already_answered), failed_precondition
-            (commit_revision_mismatch), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced
-            (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid),
-            failed_precondition (discussion_track_disabled), duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid),
-            endpoint_revoked_or_fenced (endpoint_delegation_parent_revoked), failed_precondition (epoch_mismatch),
-            failed_precondition (epoch_update_required), failed_precondition, failed_precondition (member_identity_state_mismatch),
-            failed_precondition (mimi_policy_revision_mismatch), failed_precondition (mls_join_grant_not_applicable),
-            failed_precondition (mls_join_grant_required), failed_precondition (moderation_state_conflict), failed_precondition
-            (policy_revision_rollback), failed_precondition (quarantine), failed_precondition (rank_rebalance_stale_snapshot),
-            failed_precondition (realm_frozen), failed_precondition (recovery_policy_equivocation), failed_precondition
-            (redaction_preserve_not_strict_subset), failed_precondition (superseded_series_limit_exceeded), failed_precondition
-            (track_disabled).
+            failed_precondition (aead_nonce_counter_replay), failed_precondition (agent_key_scope_reauthorization_required),
+            failed_precondition (agent_participation_ceiling_unresolved), failed_precondition (agent_participation_ceiling_widen),
+            failed_precondition (agent_pcr_genesis_declaration_missing), duplicate_conflict (agent_request_already_approved),
+            failed_precondition (agent_request_terminal_closed), failed_precondition (approval_already_consumed),
+            failed_precondition (approval_nonce_reused), failed_precondition (authority_expiry_widening), failed_precondition
+            (authority_regrant_denied), failed_precondition (backup_revision_stale), failed_precondition (calendar_tzdb_mismatch),
+            duplicate_conflict (call_already_answered), failed_precondition (call_state_terminal), failed_precondition
+            (call_state_transition_invalid), failed_precondition (challenge_failed), failed_precondition (claim_invalid),
+            failed_precondition (commit_revision_mismatch), failed_precondition (cross_realm_structural_relation),
+            stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
+            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
+            (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
+            failed_precondition (direct_conversation_invite_forbidden), failed_precondition (direct_conversation_member_count_invalid),
+            failed_precondition (direct_conversation_root_mask_violation), duplicate_conflict (direct_conversation_slot_already_committed),
+            failed_precondition (direct_conversation_space_forbidden), failed_precondition (direct_conversation_terminal_forbidden),
+            failed_precondition (direct_conversation_third_party_member_forbidden), failed_precondition (discussion_track_disabled),
+            duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid), endpoint_revoked_or_fenced
+            (endpoint_delegation_parent_revoked), failed_precondition (epoch_mismatch), failed_precondition (epoch_update_required),
+            failed_precondition, failed_precondition (governance_binding_mismatch), failed_precondition (grant_exceeds_issuer_authority),
+            failed_precondition (grant_validity_window_empty), failed_precondition (invalid_membership_transition),
+            failed_precondition (invite_already_terminal), failed_precondition (invite_directed_invitee_mismatch),
+            failed_precondition (invite_live_target_occupied), failed_precondition (join_rule_policy_mismatch),
+            failed_precondition (member_identity_state_mismatch), failed_precondition (member_identity_unknown_segment),
+            failed_precondition (mimi_policy_revision_mismatch), failed_precondition (mimi_room_binding_migration_proof_invalid),
+            failed_precondition (mimi_room_binding_status_transition_invalid), failed_precondition (mls_activation_irreversible),
+            failed_precondition (mls_activation_required), failed_precondition (mls_join_grant_not_applicable),
+            failed_precondition (mls_join_grant_required), failed_precondition (moderation_control_split), failed_precondition
+            (moderation_state_conflict), failed_precondition (pin_target_not_pinned), failed_precondition (policy_revision_gap),
+            failed_precondition (policy_revision_rollback), failed_precondition (policy_revoked), failed_precondition
+            (poll_already_closed), failed_precondition (poll_close_redaction_forbidden), failed_precondition (poll_immutable_field_modified),
+            failed_precondition (primary_track_required), failed_precondition (principal_control_event_kind_forbidden),
+            failed_precondition (quarantine), failed_precondition (rank_rebalance_not_needed), failed_precondition
+            (rank_rebalance_stale_snapshot), failed_precondition (realm_alias_authority_mismatch), failed_precondition
+            (realm_already_exists), failed_precondition (realm_authority_controller_mismatch), failed_precondition
+            (realm_authority_root_conflict), failed_precondition (realm_authority_root_missing), failed_precondition
+            (realm_frozen), failed_precondition (realm_link_invalid_transition), failed_precondition (realm_organization_authorization_invalid),
+            failed_precondition (realm_organization_expired), failed_precondition (recording_state_transition_invalid),
+            failed_precondition (recovery_policy_equivocation), failed_precondition (recovery_policy_revision_not_monotonic),
+            failed_precondition (recovery_policy_supersedes_invalid), failed_precondition (redaction_preserve_not_strict_subset),
+            failed_precondition (reducer_projection_failed), failed_precondition (relation_replace_cross_realm_forbidden),
+            failed_precondition (scope_ref_mismatch), failed_precondition (session_focus_already_committed), failed_precondition
+            (snapshot_capacity_exceeded), failed_precondition (space_already_terminal), failed_precondition (space_has_live_dependents),
+            failed_precondition (space_not_active), failed_precondition (space_not_archived), failed_precondition
+            (space_parent_cycle), failed_precondition (space_parent_mismatch), failed_precondition (space_realm_mismatch),
+            failed_precondition (state_entry_limit_exceeded), failed_precondition (strand_already_terminal), failed_precondition
+            (strand_not_active), failed_precondition (strand_not_archived), failed_precondition (superseded_series_limit_exceeded),
+            failed_precondition (track_disabled), failed_precondition (watch_must_be_self), failed_precondition
+            (witness_disagreement).
           content:
             application/problem+json:
               schema:
@@ -14941,8 +15215,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation (avatar_blob_ref_invalid), schema_violation
-            (digest_mismatch), schema_violation, schema_violation (unsupported_profile_patch_path).
+          description: Possible registered errors include schema_violation (approval_carrier_unregistered), schema_violation
+            (avatar_blob_ref_invalid), schema_violation (calendar_activation_mismatch), schema_violation (cbor_bounds_invalid),
+            schema_violation (cbor_not_deterministic), schema_violation (digest_mismatch), schema_violation (effective_scope_reducer_managed),
+            schema_violation (event_id_digest_mismatch), schema_violation (join_policy_duplicate_gate_id), schema_violation
+            (object_id_not_event_derived), schema_violation (patch_atomic_conflict), schema_violation (patch_path_invalid),
+            schema_violation (patch_path_reducer_managed), schema_violation (patch_unset_redactable_field), schema_violation
+            (realm_id_not_event_derived), schema_violation (realm_link_self_reference), schema_violation (recovery_policy_genesis_not_v1),
+            schema_violation (recovery_proof_kind_unknown), schema_violation (redaction_preserve_invalid_path),
+            schema_violation (relation_kind_contains_derived), schema_violation (relation_kind_watches_derived),
+            schema_violation (relation_replace_same_target), schema_violation (rsvp_basis_malformed), schema_violation
+            (rsvp_occurrence_not_canonical), schema_violation, schema_violation (selector_actor_wildcard_forbidden),
+            schema_violation (selector_too_complex), schema_violation (structure_depth_exceeded), schema_violation
+            (unknown_event_kind), schema_violation (unknown_field), unsupported (unsupported_ciphersuite), unsupported
+            (unsupported_digest_algorithm), schema_violation (unsupported_profile_patch_path), unsupported (unsupported_signature_algorithm).
           content:
             application/problem+json:
               schema:
@@ -14971,8 +15257,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include temporarily_unavailable (revision_unavailable), temporarily_unavailable
-            (service_unavailable), temporarily_unavailable.
+          description: Possible registered errors include temporarily_unavailable (media_negotiation_timeout), temporarily_unavailable
+            (revision_unavailable), temporarily_unavailable (service_unavailable), temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -15043,7 +15329,8 @@ paths:
         '400':
           description: param_invalid when max_predecessor_event_count is outside 0..256, when after_resolution_event_id
             accompanies max_predecessor_event_count 0, or with reason resolution_history_ancestor_unknown when the
-            supplied ancestor is not in this account's current resolution lineage.
+            supplied ancestor is not in this account's current resolution lineage. Registered reasons include invalid_request
+            (json_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request (resolution_history_ancestor_unknown).
           content:
             application/problem+json:
               schema:
@@ -15832,7 +16119,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include duplicate_conflict, failed_precondition.
+          description: Possible registered errors include failed_precondition (backup_delete_breaks_live_key_coverage),
+            failed_precondition (backup_superseded_by_replacement), failed_precondition (challenge_expired), duplicate_conflict,
+            failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -15943,6 +16232,20 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found (series_predecessor_not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (backup_omits_in_use_secret), failed_precondition
+            (backup_superseded_by_replacement), failed_precondition (recovery_required), failed_precondition (secret_id_reused_for_different_key),
+            failed_precondition (series_chain_broken), failed_precondition (series_seq_not_monotonic).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '413':
           description: Possible registered errors include payload_too_large.
           content:
@@ -15956,7 +16259,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation, unsupported (unsupported_hpke_suite).
+          description: Possible registered errors include schema_violation (key_backup_wire_schema_required), schema_violation,
+            unsupported (unsupported_aead_profile), unsupported (unsupported_hpke_suite).
           content:
             application/problem+json:
               schema:
@@ -16137,13 +16441,14 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid, unauthenticated (soft_logged_out), unauthenticated, signature_invalid (untrusted_backup_signature).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
+            capability_denied (test_signing_material_denied).
           content:
             application/problem+json:
               schema:
@@ -16155,7 +16460,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (backup_revision_stale).
+          description: Possible registered errors include failed_precondition (backup_revision_stale), failed_precondition
+            (recovery_evidence_unbound), failed_precondition (series_chain_broken).
           content:
             application/problem+json:
               schema:
@@ -16570,7 +16876,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include unsupported (last_resort_not_supported), schema_violation,
+            unsupported (unsupported_ciphersuite).
           content:
             application/problem+json:
               schema:
@@ -16866,7 +17173,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: Possible registered errors include schema_violation.
+          description: Possible registered errors include schema_violation, unsupported (unsupported_ciphersuite).
           content:
             application/problem+json:
               schema:
@@ -17112,7 +17419,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Accepted source or required durable material is unavailable (revision_unavailable).
+          description: Accepted source or required durable material is unavailable (revision_unavailable). Registered
+            reasons include temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17195,7 +17503,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Required native evidence is unavailable (revision_unavailable).
+          description: Required native evidence is unavailable (revision_unavailable). Registered reasons include
+            temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17285,6 +17594,7 @@ paths:
                 $ref: '#/components/schemas/MlsGroupStateMaterialResponseBody'
         '503':
           description: Authorized historical public material is unavailable or inconsistent (revision_unavailable).
+            Registered reasons include temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17403,7 +17713,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Required native evidence is unavailable (revision_unavailable).
+          description: Required native evidence is unavailable (revision_unavailable). Registered reasons include
+            temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17498,7 +17809,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Current winning evidence unavailable (revision_unavailable).
+          description: Current winning evidence unavailable (revision_unavailable). Registered reasons include temporarily_unavailable
+            (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17594,7 +17906,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/MlsSelfRosterAuthorityReadResponseBody'
         '503':
-          description: Authorized history or complete attestation is unavailable (revision_unavailable).
+          description: Authorized history or complete attestation is unavailable (revision_unavailable). Registered
+            reasons include temporarily_unavailable (revision_unavailable), temporarily_unavailable (service_unavailable).
           content:
             application/problem+json:
               schema:
@@ -17603,7 +17916,9 @@ paths:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
         '400':
-          description: The roster pagination cursor is invalid (cursor_invalid).
+          description: The roster pagination cursor is invalid (cursor_invalid). Registered reasons include stream_resync_required
+            (cursor_integrity_invalid), invalid_request (cursor_invalid), invalid_request (json_invalid), invalid_request
+            (param_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:
@@ -17704,7 +18019,8 @@ paths:
                 $ref: '#/components/schemas/ReadCursorPage'
         '400':
           description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
-            (param_invalid), invalid_request (param_missing), invalid_request (query_invalid).
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -17802,7 +18118,8 @@ paths:
         '401':
           description: Possible registered errors include account_state_blocked (account_deactivated), account_state_blocked
             (account_erased), account_state_blocked (account_locked), auth_expired, unauthenticated (did_proof_required),
-            signature_invalid, unauthenticated (soft_logged_out), unauthenticated.
+            signature_invalid (identity_method_evidence_invalid), signature_invalid, unauthenticated (soft_logged_out),
+            unauthenticated.
           content:
             application/problem+json:
               schema:
@@ -18220,8 +18537,9 @@ paths:
               schema:
                 $ref: ../schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_read_response_body
         '400':
-          description: Possible registered errors include invalid_request (param_invalid), invalid_request (param_missing),
-            invalid_request (query_invalid).
+          description: Possible registered errors include stream_resync_required (cursor_integrity_invalid), invalid_request
+            (cursor_invalid), invalid_request (param_invalid), invalid_request (param_missing), invalid_request
+            (query_invalid).
           content:
             application/problem+json:
               schema:
@@ -18237,6 +18555,12 @@ paths:
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
             capability_denied (realm_state_snapshot_authority_unverified).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include stream_resync_required (cursor_expired).
           content:
             application/problem+json:
               schema:
@@ -18907,6 +19231,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (recovery_evidence_unbound).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '429':
           description: Possible registered errors include rate_limited.
           content:
@@ -18949,7 +19279,7 @@ paths:
               $ref: ../schemas/recovery-session.schema.json#/$defs/recovery_session_create_request_body
       responses:
         '200':
-          description: Recovery session created
+          description: First durable recovery session snapshot or its exact replay.
           content:
             application/json:
               schema:
@@ -18970,14 +19300,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
+            capability_denied (recovery_principal_isolation).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (recovery_policy_mismatch), failed_precondition
-            (recovery_publication_authority_invalid).
+          description: Possible registered errors include duplicate_conflict, failed_precondition (recovery_evidence_unbound),
+            failed_precondition (recovery_policy_mismatch), failed_precondition (recovery_publication_authority_invalid).
           content:
             application/problem+json:
               schema:
@@ -19072,6 +19403,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (recovery_evidence_unbound).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '429':
           description: Possible registered errors include rate_limited.
           content:
@@ -19146,9 +19483,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition, failed_precondition (recovery_policy_device_unauthorized),
-            failed_precondition (recovery_policy_mismatch), failed_precondition (recovery_policy_revoked), failed_precondition
-            (recovery_proof_kind_not_allowed), failed_precondition (recovery_session_not_pending).
+          description: Possible registered errors include failed_precondition, failed_precondition (recovery_evidence_unbound),
+            failed_precondition (recovery_policy_device_unauthorized), failed_precondition (recovery_policy_mismatch),
+            failed_precondition (recovery_policy_revoked), failed_precondition (recovery_proof_kind_not_allowed),
+            failed_precondition (recovery_session_challenge_mismatch), failed_precondition (recovery_session_not_pending).
           content:
             application/problem+json:
               schema:
@@ -19501,13 +19839,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_state_blocked (account_suspended), capability_denied.
+          description: Possible registered errors include account_state_blocked (account_suspended), account_state_blocked
+            (agent_deactivated), account_state_blocked (agent_paused), capability_denied.
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition.
+          description: Possible registered errors include failed_precondition, failed_precondition (sidecar_create_denied),
+            failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded).
           content:
             application/problem+json:
               schema:
@@ -19671,13 +20011,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignalBatchSubmitResponseBody'
         '400':
-          description: Malformed JSON.
+          description: Malformed JSON. Registered reasons include invalid_request (json_invalid), invalid_request
+            (param_invalid), invalid_request (param_missing), invalid_request (signal_ttl_out_of_range).
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: Missing, invalid or expired authentication.
+          description: Missing, invalid or expired authentication. Registered reasons include account_state_blocked
+            (account_deactivated), account_state_blocked (account_erased), account_state_blocked (account_locked),
+            unauthenticated (did_proof_required), unauthenticated (soft_logged_out).
           content:
             application/problem+json:
               schema:
@@ -19697,6 +20040,12 @@ paths:
         '403':
           description: Possible registered errors include account_state_blocked (account_suspended), capability_denied,
             capability_denied (signal_class_denied).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include failed_precondition (signal_plaintext_forbidden).
           content:
             application/problem+json:
               schema:
@@ -19761,11 +20110,8 @@ paths:
               schema:
                 $ref: ../schemas/signal-stream-frame.schema.json
         '403':
-          description: '`capability_denied` or `policy_violation` — the authenticated device
-
-            has no eligible encrypted Signal scope.
-
-            '
+          description: "`capability_denied` or `policy_violation` — the authenticated device\nhas no eligible encrypted\
+            \ Signal scope.\n Registered reasons include account_state_blocked (account_suspended)."
           content:
             application/problem+json:
               schema:

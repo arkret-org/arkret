@@ -232,7 +232,7 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
 已认证而跳过 operation authorization。
 
 `open.operation` 是 WebSocket 的强制 operation selector：缺失时 channel-scoped
-`error.code` MUST 为 `operation_selector_required`；值未注册、未公告为 exact
+`error.error_code` MUST 为 `operation_selector_required`；值未注册、未公告为 exact
 `(operation, websocket)` 对（包括只经 HTTP 或 tus 可达的 operation），或与该 channel 的
 frame/parameter family 不匹配时 MUST 为
 `unsupported_operation_version`。这两项检查 MUST 先于 `parameters` 解码和业务授权；服务端
@@ -283,9 +283,7 @@ Account/events channel 保持 canonical cursor 语义：
   才能把 cursor 用于下一连接；
 - 连接断开后客户端用最后 durable cursor 重新 `open`；
 - `dropped`、`resync_required`、catch-up 与 filter digest 规则与 HTTP binding 相同。
-- HTTP binding 的 `param_invalid`／`cursor_invalid` 组合在封闭 WebSocket
-  channel error 载体中映射为已登记的 `cursor_invalid`，以保留机器可判定的游标
-  重置语义。其它 `param_invalid` 保持原分类；接收端 MUST NOT 根据自由文本判断。
+- Account 订阅打开时的 `after` 与 `wait_for` 遵循[游标校验顺序](./client-sync.md)。HTTP 的 `400 invalid_request` 游标拒绝映射为 `cursor_invalid`，`stream_resync_required` 的 409 与 400 分别映射为 `cursor_expired` 与 `cursor_integrity_invalid`。仅在该通道发送错误帧，不影响同连接其它通道。外层参数错误保持 `param_invalid`。接收端 MUST NOT 根据自由文本判断。
 
 共享物理连接不得让一个 channel 的 cursor、error、close 或 filter 影响其它 channel。
 
@@ -314,8 +312,7 @@ channel-scoped `control(kind="drain")`，不得删除 durable account/events fra
 ## 8. Close、错误与回退
 
 WebSocket `error.error` 使用本 binding 的 closed transport error body
-`{code,message,retry_after_ms?}`，不是 HTTP `RFC 9457 Problem Details`；`code` 必须是
-`error-code-registry.json` 的 `codes[]` 中已登记的 code，未知 code fail closed。Channel-scoped `error`
+`{error_code,message,retry_after_ms?}`。该字段采用基础错误码或本绑定显式登记的通道打开原因（见 `operations-error-mapping.json` 的 `websocket_open_errors`），不附 HTTP Problem。未知值 fail closed。Channel-scoped `error`
 另带 `channel_key`；connection-scoped `error` 禁止该字段。`closed` 表示该 channel 终止，
 不等于 cursor checkpoint或Signal delivery receipt。
 

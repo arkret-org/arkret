@@ -22465,7 +22465,7 @@
               }
             },
             "409": {
-              "description": "Idempotency conflict or invalid receipt package.",
+              "description": "Idempotency conflict. Invalid receipt evidence is rejected in the HTTP 200 result.",
               "content": {
                 "application/problem+json": {
                   "schema": {
@@ -24295,7 +24295,7 @@
       {
         "operation": "ak.self.recovery_session.command.create.v1",
         "http": "POST /_arkret/self/recovery-sessions",
-        "notes": "Creates one durable recovery session owned by the exact recovery_session grant id and cnf.jkt presented as Authorization: DPoP plus matching DPoP. request_id, canonical create intent, candidate device, principal, audience and grant coordinates are immutable. Same request identity plus identical intent returns the retained session; a different intent or reuse of one grant for another session fails duplicate_conflict.",
+        "notes": "Creates one durable recovery session owned by the exact recovery_session grant id and cnf.jkt presented as Authorization: DPoP plus matching DPoP. request_id, canonical create intent, candidate device, principal, audience and grant coordinates are immutable. Same request identity plus identical intent returns only the frozen first HTTP 200 snapshot after current authorization and before expiry. Different intent, another request on the same grant or reuse of a consumed inline nonce fails duplicate_conflict.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "idempotency_mechanism": "request_id",
@@ -24330,7 +24330,7 @@
           },
           "responses": {
             "200": {
-              "description": "Recovery session created",
+              "description": "First durable recovery session snapshot or its exact replay.",
               "content": {
                 "application/json": {
                   "operation_schema": "response"
@@ -35683,6 +35683,9 @@
           },
           "AppletTransactionResponseBody": {
             "openapi_reference": "../schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body"
+          },
+          "ApprovalRequiredProblemExtensions": {
+            "openapi_reference": "../schemas/http-problem-details.schema.json#/$defs/approval_required_problem_extensions"
           },
           "BlobUploadRequestBody": {
             "openapi_reference": "../schemas/blob-operations.schema.json#/$defs/blob_upload_request_body"

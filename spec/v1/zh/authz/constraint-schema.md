@@ -568,7 +568,7 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 `"custom"` 字符串。令 N 为接纳事务同一 authority cut 下按该 grant 的 roster / relation 与既有资格
 规则得到的不同 approver 数，majority 要求 `floor(N/2)+1`，unanimous 要求 N。N 为 0、资格集合
 无法证明或整数超过 N 均不能满足要求，行使时 MUST 零写入返回 `claim_required`
-reason=`approval_required`。同一 approver 的多份签名只计一票；不得以收到的票数作为 majority
+reason=`approval_required`。可计票的缺口按[治理审批 §3.5](../models/governance-objects.md)携带动作、有效门槛与已计票数。同一 approver 的多份签名只计一票；不得以收到的票数作为 majority
 分母，也不得以任意 Realm 成员补足 grant 自己的 eligible roster。
 
 grant 的唯一审批 roster 是 `approval_principal_ids`；它声明的不同 principal 必须分别通过本节已有

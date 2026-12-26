@@ -384,10 +384,12 @@ cursor 必须绑定 issuer、account/device、cursor_kind、query-scope digest�
 
 服务 MUST 按以下顺序校验，所有接受注册 v1 Cursor 类型的 surface 共用本合同，不按错误文本分派；其它业务自行登记的 continuation 结构仍受其 closed schema 与专属合同约束，不能冒充本类型：
 
-1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `param_invalid`／`cursor_invalid`。请求对象自身违规仍按 operation schema 分类。
-2. 语法合法后核对 wire `expires_at`；`now >= expires_at` 为 `cursor_expired`，即使句柄未知或跨会话。
-3. 在本签发服务查找 `h`，核对服务、完整主体／device、适用面的私有签发会话身份（见 §12.2.1）、具体 operation、规范 query scope、cursor_kind 及与 wire 逐毫秒一致的不可变 `issued_at`／`expires_at`；未知、存储逻辑到期或任一失配为 `cursor_integrity_invalid`。共享数据库不得接受其它 issuer 的记录。正式 `filter_replaced=true` 只豁免旧详情 filter 与新 filter 的相等比较，不豁免其余校验，不修改旧句柄。
-4. 核对当前权限与历史覆盖后读取内部 progress。失败不得签发新 cut、删除句柄、写业务进度、推进 ACK 或执行任何业务副作用。
+先认证调用方并核验操作资格，失败按认证合同返回 401 或 403。带目标的请求（含邀请上下文和等待头）必须先将目标不存在与无披露权合并为同形 `404 not_found`，HEAD 无正文。不得借非法、跨站或已过期的令牌探测目标。请求正文缺少必填字段、类型错误或未知成员按 `422 schema_violation` 拒绝。外层查询或头参数错误按 `400 invalid_request` 与 `param_invalid` 拒绝。已提供字符串的令牌词法约束归以下第一阶段，即使它也出现在请求 Schema 中。
+
+1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `400 invalid_request` 与 `reason_code=cursor_invalid`（`fail_terminal_no_retry`），即使同时已过期。
+2. 语法合法后核对 wire `expires_at`；`now >= expires_at` 为 `409 stream_resync_required` 与 `cursor_expired`，即使句柄未知或跨会话。
+3. 在本签发服务查找 `h`，核对服务、完整主体／device、适用面的私有签发会话身份（见 §12.2.1）、具体 operation、规范 query scope、cursor_kind 及与 wire 逐毫秒一致的不可变 `issued_at`／`expires_at`；未知、存储逻辑到期或任一失配为 `400 stream_resync_required` 与 `cursor_integrity_invalid`。共享数据库不得接受其它 issuer 的记录。正式 `filter_replaced=true` 只豁免旧详情 filter 与新 filter 的相等比较，不豁免其余校验，不修改旧句柄。
+4. 核对当前权限与历史覆盖后读取内部 progress。失败不得签发新 cut、延长或删除有效句柄、写业务进度、推进 ACK 或执行任何业务副作用。第二、三阶段失败均为 `resync_state_and_rebase`，只重建相应基线，保留已验提交、非空 MLS 私态和未消费交付 ACK。所有游标拒绝的自动重提上限均为 0。
 
 v1 没有内联签名或 MAC，句柄查表本身就是完整性检查。每个 handle 是不可变签发实例：主体、operation、进度／冻结窗口、时间及适用面的私有签发 session 身份不可改写；相同实例重发只返回原 token 与原期限。新期限 MUST 使用不可重复的新 handle，GC 后不得重新生成旧 handle；延长物理保留不得延长逻辑期限。允许在有效实例内去重，但不得复活过期实例；窗口所需 exact snapshot 至少保留至实例原到期时刻。句柄必须具有至少 128 bit 不可猜测安全强度，词法长度本身不证明熵。
 

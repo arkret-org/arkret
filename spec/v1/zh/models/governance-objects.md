@@ -282,10 +282,9 @@ v1 **不**为本层新造错误码或 reason code。该判定属 `require_review
 补齐证据后重试是规范给出的路径，实现 MUST NOT 把它记成对该 actor 的永久拒绝，
 也 MUST NOT 降级成 `quarantine`。
 
-Problem 顶层扩展成员 MUST 携带足以让调用方行动的信息：本次的 action token 与
-`effective_min_approver_count`，以及已计入的票数。它 **MUST NOT** 枚举命中了哪些配置的 subject
-（`policy_id` / `policy_action_name`），否则一个没有 Policy 读权限的调用方会从错误信封里推断出
-Realm 内 Policy 对象的存在与命名。
+Self 与 peer 首次准入先验证身份、目标披露权和基础执行资格。隐藏目标统一返回 `404 not_found`。只有审批载体已登记且其它条件满足、唯独有效票不足时，返回 HTTP 403 与 `recovery_class=await_external_gate`，自动重提上限为 0。依次核验 grant、Realm 配置、List WIP，报告首个缺票层，不跨层相加。
+
+顶层扩展严格符合 [Problem Schema](../../artifacts/schemas/http-problem-details.schema.json) 的 `approval_required_problem_extensions`。除 `reason_code=approval_required` 外必须包含动作 `action`、该层门槛 `effective_min_approver_count` 和已计有效票数 `counted_approver_count`，满足 `0 <= counted_approver_count < effective_min_approver_count <= 8`。禁止披露 `policy_id`、`policy_action_name`、`grant_id` 和候选名单，也不得让客户端解析 `detail`。拒绝不写业务状态、不消费审批 nonce。普通 MLS 仅按[权威提交日志 §7](../sync/authority-commit-log.md)保留最小补票比较记录。
 
 **没有命中配置时的默认**：`H` 为空时本层**不施加任何审批要求**，MUST NOT fail closed。
 本层只能收紧、不能授予（[§3.3](#33-policy-与-capability-决策)），

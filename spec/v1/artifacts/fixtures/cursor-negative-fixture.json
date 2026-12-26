@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.encoding.cursor_negative.v1"
   },
-  "description": "Machine-readable negative cursor vectors for ak.vector.encoding.reject_invalid_cursor.core.v1, whose only registered source_refs are this fixture (registry/vector-registry.json). Complements the positive opaqueness vector ak.vector.encoding.cursor_opaque.core.v1: every case below is a schema-valid-looking ak:cursor: token that a conformant receiver MUST reject before advancing any server-side state. reason_code values are stable codes from error-code-registry.json (cursor_invalid is surfaced under top-level param_invalid).",
+  "description": "Machine-readable negative cursor vectors for ak.vector.encoding.reject_invalid_cursor.core.v1, whose only registered source_refs are this fixture (registry/vector-registry.json). Complements the positive opaqueness vector ak.vector.encoding.cursor_opaque.core.v1: every case below is a schema-valid-looking ak:cursor: token that a conformant receiver MUST reject before advancing any server-side state. reason_code values are stable codes from error-code-registry.json (cursor_invalid is surfaced under HTTP 400 invalid_request).",
   "vectors": [
     {
       "case_id": "vectors_ak_vector_encoding_reject_invalid_cursor_core_v1",
@@ -134,7 +134,7 @@
       "fixture_freshness_note": "All timestamps are pinned so every case stays deterministically rejectable for the spec lifetime: expired cases use year-2020 values (always past), TTL-cap and negative-TTL cases use year-2099 x values (not expired before 2099) with a violation that is checked before any now-relative comparison could differ.",
       "rules": [
         "receivers MUST reject every case before advancing subscription position, barrier wait, or any other server-side state",
-        "syntax / schema / TTL-bound failures surface as top-level param_invalid with reason_code cursor_invalid; expiry uses cursor_expired; handle lookup or cross-binding failures (not covered here, they need server state) use cursor_integrity_invalid",
+        "syntax / schema / TTL-bound failures surface as HTTP 400 invalid_request with reason_code cursor_invalid; valid expiry uses HTTP 409 stream_resync_required with cursor_expired; live handle lookup or binding failures use HTTP 400 stream_resync_required with cursor_integrity_invalid",
         "The issuer and receiver enforce at most 4,096 bytes of complete decoded JSON, including private auxiliary fields. Bound the base64url input before decoding and check the byte length before JSON parsing. Each transport independently bounds the wire token.",
         "TTL bound checks MUST validate issued_at and expires_at well-formedness first, then issued_at <= expires_at, then issued_at not in the future beyond clock skew, then expires_at - issued_at against the per-cursor_kind cap, so a corrupt issued_at cannot bypass the cap"
       ],

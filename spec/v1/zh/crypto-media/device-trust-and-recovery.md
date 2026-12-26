@@ -241,15 +241,17 @@ Client-local secret storage 的存储格式仍可使用本节的 `ak.secret_stor
 
 ## 5. PCR-Policy Device Recovery
 
-见[安全事务](../identity/security-transactions.md)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
+见[安全事务](../identity/security-transactions.md)。创建 `POST /_arkret/self/recovery-sessions`、读取 `GET /_arkret/self/recovery-sessions/{recovery_session_id}` 与异步提交 `POST /_arkret/self/recovery-sessions/{recovery_session_id}/proofs` 共用以下规则。每次提交先核对未过期且未撤销的 RecoverySession SessionGrant、冻结的 grant 引用与 DPoP JKT 以及会话期限，失权或过期返回 401，禁止回放。仅异步证明提交按 `(recovery_session_id, session_grant_ref, session_grant_cnf_jkt, request_canonical_hash)` 原子保存每次完整请求正文的规范摘要与结果至会话到期。四类证明原像和 `recovery_session_challenge_mismatch` 保持不变。
 
 | 当前条件（按顺序） | 结果 |
 | --- | --- |
-| 创建 | 通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
-| 已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
+| 创建 | 首次创建与精确重放唯一成功状态均为 HTTP `200`。首次快照通常为 `pending`，合法内联单因子证明可直接进入 `verified` |
+| 异步证明已记录的同摘要 | 原样返回该次确定性失败或 200 `{recovery_session_id, proof_summary}`，不重复计数，即使已进入 `completed` 或 `rejected` |
 | `pending` 的新摘要 | 允许纠错或换因子。成功转 `verified`，失败计数加一，达限原子转 `rejected` 并设置 `rejection_reason_code=proof_failed` |
 | `verified`、`completed` 或 `rejected` 的新摘要 | 返回 `409 failed_precondition` 与 `recovery_session_not_pending`，不改变状态 |
 | 原子 RecoveryTransaction | 仅 `verified` 可进入 `completed`，`rejected` 与 `expired` 不得恢复 |
+
+创建严格按[安全事务的创建与重放顺序](../identity/security-transactions.md)执行。先验 grant 和 DPoP，再核对主体、站和候选设备，在同一串行化边界内先查同请求与 grant 占用，再验新会话的持钥证明、PCR、策略和发布权限，最后检查内联 nonce 并原子写入。失权或到期的精确重试返回 401，不披露旧结果。同键异文、同 grant 另建、跨请求复用已消费的内联 nonce 均返回 `409 duplicate_conflict`。合法重试只回放首次 HTTP `200` 冻结快照，后续会话演进不改变该快照。
 
 全设备丢失时，账号重新登录不能替代 PCR recovery proof。基础路径由丢失前已进入 accepted StreamCommit 的
 recovery policy 授权，并由唯一的 RecoveryTransaction terminal commit
