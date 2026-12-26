@@ -565,6 +565,352 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "approval_quorum_unsatisfiable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/failed_precondition"
+          },
+          "status": {
+            "const": 409
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "http_signature_required"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/unauthenticated"
+          },
+          "status": {
+            "const": 401
+          },
+          "recovery_class": {
+            "const": "reauthenticate_or_recover"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "http_signature_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/signature_invalid"
+          },
+          "status": {
+            "const": 401
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "signature_window_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/auth_expired"
+          },
+          "status": {
+            "const": 401
+          },
+          "recovery_class": {
+            "const": "refresh_auth_and_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "blob_digest_mismatch"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/schema_violation"
+          },
+          "status": {
+            "const": 422
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          }
+        },
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership.",
+          "external_properties": [
+            "type",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "session_grant_replay_expired"
+          }
+        }
+      },
+      "then": {
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "external_properties": [
+            "type",
+            "title",
+            "status",
+            "detail",
+            "instance"
+          ],
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "reason_code",
+          "recovery_class",
+          "session_grant_id",
+          "state"
+        ],
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/duplicate_conflict"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "status": {
+            "const": 410
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "reason_code": {
+            "const": "session_grant_replay_expired"
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          },
+          "session_grant_id": {
+            "type": "string",
+            "pattern": "^ak:session_grant:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "description": "Non-secret issuer-allocated UUIDv7 record ID. It is not content-addressed and never authorizes a credential. Portable references include issuer_id."
+          },
+          "state": {
+            "const": "expired"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "reason_code"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "session_grant_replay_terminal"
+          }
+        }
+      },
+      "then": {
+        "x-arkret-external-literal-object": {
+          "specification": "RFC 9457 Problem Details for HTTP APIs",
+          "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
+          "external_properties": [
+            "type",
+            "title",
+            "status",
+            "detail",
+            "instance"
+          ],
+          "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "reason_code",
+          "recovery_class",
+          "session_grant_id",
+          "state"
+        ],
+        "properties": {
+          "type": {
+            "const": "https://arkret.org/problems/duplicate_conflict"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "status": {
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "reason_code": {
+            "const": "session_grant_replay_terminal"
+          },
+          "recovery_class": {
+            "const": "fail_terminal_no_retry"
+          },
+          "session_grant_id": {
+            "type": "string",
+            "pattern": "^ak:session_grant:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "description": "Non-secret issuer-allocated UUIDv7 record ID. It is not content-addressed and never authorizes a credential. Portable references include issuer_id."
+          },
+          "state": {
+            "enum": [
+              "revoked",
+              "superseded"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "else": {
+        "if": {
+          "not": {
+            "required": [
+              "reason_code"
+            ],
+            "properties": {
+              "reason_code": {
+                "const": "session_grant_replay_expired"
+              }
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "session_grant_id"
+            ]
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -770,5 +1116,10 @@
         }
       ]
     }
+  },
+  "not": {
+    "required": [
+      "session_grant"
+    ]
   }
 }

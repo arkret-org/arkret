@@ -495,9 +495,15 @@ G_auth SHOULD 在 200 响应附单个 `Source-Service-ID`，值为自身 DidCore
 3. 签名路径缺 Signature 或 Signature-Input 返回 401 http_signature_required。检查单值、必需头、目的、签名结构、算法与场景覆盖集，错误返回 401 http_signature_invalid。时间参数按 §8.3 返回 401 signature_window_invalid。以上检查不依赖业务正文。随后按本节核原始摘要与规范 JSON，语法损坏、重复键、乱序、多余空白、非规范数字、非 NFC、流首 BOM、键值中原样或转义 U+FEFF 均返回 401 http_signature_invalid。通用 JSON 中间件不得抢先返回业务 400 或 422。
 4. 除前述会话认证外，摘要和规范字节通过后才可按受签头、签名参数和既有可信绑定取钥。禁止从未认证正文选择密钥或查安装。权威依赖暂不可达返回 503 temporarily_unavailable，确证密钥无效或验签失败通常返回 401 http_signature_invalid。唯一的操作级例外是 [联邦提交](./federation.md) ak.peer.events.command.submit.v1，当前签名方法已撤销、无法解析、未获授权或密码学验签失败沿用 signature_invalid。该例外不改变缺签名、时间窗、摘要和规范字节错误的优先级，也不允许从历史幂等结果恢复权限。按场景核已认证主体的交叉绑定及披露资格，再校验业务 Schema（422 schema_violation）、重算 ID、验证内层 proof、授权及业务幂等。Bot 预览按 [Applet §7](../extensions/applet-integration.md) 先核作用域和 Service 再查安装。传输失败不得占用业务槽或修改业务状态。
 
+本节的三项签名失败名称均为必填 `reason_code`。按[错误分派](./api-conventions.md)核对 HTTP 401 的基础 `type`、原因与恢复类别，禁止解析 `detail`。缺签名（含纯 bearer）使用 `unauthenticated + http_signature_required` 和 `reauthenticate_or_recover`，验证错误使用 `signature_invalid + http_signature_invalid` 和 `fail_terminal_no_retry`，两者均禁止自动重提。时效错误使用 `auth_expired + signature_window_invalid` 和 `refresh_auth_and_retry`。这些失败不占业务幂等键或对象标识，不执行 PSI、出站代理或安装状态披露。
+
 ### 8.3 时效窗口与重放（normative）
 
 五个场景每次投递 MUST 新生成 16 字节密码学随机数，以无填充规范 base64url 编成唯一的带引号 `nonce` 参数。缺失、重复参数或解码再编码不一致按 §8.2 结构错误处理。验签和主体绑定成功后、业务幂等前，目的服务所有副本按认证签名主体、解析后的密钥标识与 nonce 原子占用，至少保留至 `min(expires - 1, created + 30)` 该整数秒结束。重复投递返回 401 `http_signature_invalid`，联邦提交的密码学例外不适用。存储未决返回 503 `temporarily_unavailable`，不得执行业务。重试保留业务键和原正文，重新签名。内层挑战不能替代该参数。
+
+仅超窗允许一次自动重提。服务、Provider、Applet、受管设备与 Realm 无 SessionGrant 时禁止调用会话刷新。校时后用当前有效 Ed25519 密钥、新 16 字节 CSPRNG nonce 与合法整数秒 `created`、`expires` 重签相同规范字节。保持业务身份、`Idempotency-Key`、`object_id` 和 Applet 的 `stable_delivery_authentication_binding`、`delivery_authentication_record_digest`。无法保持则停止。MIMI lookup、notify、proxy_download 虽无幂等键，窗口失败先于业务执行，仍适用一次限制。
+
+高安全会话 `client_session_pop` 的 grant 有效时只用绑定密钥重签外层，已到期则先按适用刷新合同轮换一次再用新绑定密钥签署。禁止重签内层 `Event.producer_proof`，原业务键不变。合计最多自动重提一次，再失败立即停止并报告时钟或排队故障。
 
 `created` / `expires` 的判据由 canonical 合同的 `ak.http_signature.freshness.v1` 持有，
 **九个签名场景无一例外地共用这一份**。令 `now` 为接收方本次校验使用的当前 Unix 秒：

@@ -4107,7 +4107,7 @@
     {
       "operation": "ak.peer.erasure_receipt.command.submit.v1",
       "http": "POST /_arkret/peer/erasure-receipts",
-      "notes": "Service-authenticated terminal erasure-result fanout only; it never requests or triggers deletion. Source-Service-ID MUST equal receipt.issuer. The receiver verifies the closed trigger union, receipt, issuer authority, every proof, receipt digest and exact retained-stub binding before durable acceptance. Same key and canonical body returns the byte-identical signed acceptance; different body returns duplicate_conflict with zero writes. Account erasure requires the account_status_record trigger branch to equal the accepted erasure_pending record; other erasure uses the event branch.",
+      "notes": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -4130,7 +4130,7 @@
           }
         ],
         "summary": "Submit a signed hard-erasure receipt package.",
-        "description": "Source-Service-ID must equal the receipt issuer. The receiver verifies\nissuer authority, all receipt proofs, and exact retained stub binding\nbefore deletion or acknowledgement. Idempotency-Key is\ncovered by the HTTP Message Signature; an identical retry returns the\noriginal byte-identical signed acceptance and a different body is\nduplicate_conflict with zero writes.\n",
+        "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
         "parameters": [
           {
             "in": "header",
@@ -4153,7 +4153,7 @@
         },
         "responses": {
           "200": {
-            "description": "Receiver-signed accepted or duplicate acknowledgement.",
+            "description": "Closed receiver acknowledgement (accepted, duplicate or rejected). No separate response signature.",
             "content": {
               "application/json": {
                 "operation_schema": "response"

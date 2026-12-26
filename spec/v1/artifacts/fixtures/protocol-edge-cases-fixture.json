@@ -3179,5 +3179,311 @@
       "reason": "realm_alias_homograph_forbidden",
       "producer": "namespace_registration"
     }
+  ],
+  "approval_layers": [
+    {
+      "layers": [
+        {
+          "eligible": []
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    },
+    {
+      "layers": [
+        {
+          "eligible": [],
+          "threshold": "majority"
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    },
+    {
+      "layers": [
+        {
+          "eligible": null
+        }
+      ],
+      "expected": "revision_unavailable"
+    },
+    {
+      "layers": [
+        {
+          "layer": "policy_action",
+          "resolved": false
+        }
+      ],
+      "expected": "revision_unavailable"
+    },
+    {
+      "layers": [
+        {
+          "layer": "management",
+          "resolved": false
+        }
+      ],
+      "expected": "revision_unavailable"
+    },
+    {
+      "layers": [],
+      "expected": "accepted"
+    },
+    {
+      "layers": [
+        {
+          "eligible": [
+            "a"
+          ],
+          "threshold": 2
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    },
+    {
+      "layers": [
+        {
+          "eligible": [
+            "a"
+          ]
+        }
+      ],
+      "expected": "approval_required",
+      "minimum": 1,
+      "counted": 0
+    },
+    {
+      "layers": [
+        {
+          "eligible": [
+            "a"
+          ],
+          "threshold": 1,
+          "votes": [
+            "a"
+          ]
+        }
+      ],
+      "expected": "accepted"
+    },
+    {
+      "layers": [
+        {
+          "layer": "list_wip",
+          "eligible": [
+            "initiator"
+          ]
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    },
+    {
+      "layers": [
+        {
+          "layer": "policy_action",
+          "eligible": [
+            "a",
+            "b",
+            "initiator"
+          ],
+          "threshold": 3
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    },
+    {
+      "layers": [
+        {
+          "eligible": [
+            "a",
+            "b",
+            "c"
+          ],
+          "threshold": "majority",
+          "votes": [
+            "a",
+            "a",
+            "inactive"
+          ]
+        },
+        {
+          "layer": "policy_action",
+          "resolved": false
+        }
+      ],
+      "expected": "approval_required",
+      "minimum": 2,
+      "counted": 1
+    },
+    {
+      "layers": [
+        {
+          "eligible": [
+            "a"
+          ],
+          "votes": [
+            "a"
+          ]
+        },
+        {
+          "layer": "management",
+          "eligible": [
+            "b"
+          ],
+          "threshold": 2
+        }
+      ],
+      "expected": "approval_quorum_unsatisfiable"
+    }
+  ],
+  "receipt_sequence": [
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "http_signature_required",
+      "result": "http_signature_required"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "http_signature_invalid",
+      "result": "http_signature_invalid"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "signature_window_invalid",
+      "result": "signature_window_invalid"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "capability_denied",
+      "result": "capability_denied"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "schema_violation",
+      "result": "schema_violation"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "valid",
+      "result": "accepted"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "one",
+      "condition": "valid",
+      "result": "accepted"
+    },
+    {
+      "source": "issuer",
+      "key": "initial",
+      "body": "two",
+      "condition": "valid",
+      "result": "duplicate_conflict"
+    },
+    {
+      "source": "issuer",
+      "key": "repeat",
+      "body": "one",
+      "condition": "valid",
+      "result": "duplicate"
+    },
+    {
+      "source": "issuer",
+      "key": "conflict",
+      "body": "two",
+      "condition": "valid",
+      "result": "duplicate_conflict"
+    },
+    {
+      "source": "other",
+      "key": "initial",
+      "body": "one",
+      "condition": "foreign",
+      "result": "erasure_receipt_authority_invalid"
+    },
+    {
+      "source": "other",
+      "key": "initial",
+      "body": "one",
+      "condition": "foreign",
+      "result": "erasure_receipt_authority_invalid"
+    },
+    {
+      "source": "other",
+      "key": "fresh",
+      "body": "unknown",
+      "condition": "foreign",
+      "result": "erasure_receipt_authority_invalid"
+    },
+    {
+      "source": "issuer",
+      "key": "invalid",
+      "body": "third",
+      "condition": "proof",
+      "result": "erasure_receipt_proof_invalid"
+    },
+    {
+      "source": "issuer",
+      "key": "invalid",
+      "body": "third",
+      "condition": "valid",
+      "result": "erasure_receipt_proof_invalid"
+    },
+    {
+      "source": "issuer",
+      "key": "invalid",
+      "body": "corrected",
+      "condition": "valid",
+      "result": "duplicate_conflict"
+    },
+    {
+      "source": "issuer",
+      "key": "corrected",
+      "body": "corrected",
+      "condition": "valid",
+      "result": "accepted"
+    }
+  ],
+  "authentication_and_upload_failures": [
+    {
+      "reason_code": "http_signature_required",
+      "error_code": "unauthenticated",
+      "status": 401,
+      "recovery_class": "reauthenticate_or_recover",
+      "resubmissions": 0
+    },
+    {
+      "reason_code": "http_signature_invalid",
+      "error_code": "signature_invalid",
+      "status": 401,
+      "recovery_class": "fail_terminal_no_retry",
+      "resubmissions": 0
+    },
+    {
+      "reason_code": "signature_window_invalid",
+      "error_code": "auth_expired",
+      "status": 401,
+      "recovery_class": "refresh_auth_and_retry",
+      "resubmissions": 1
+    },
+    {
+      "reason_code": "blob_digest_mismatch",
+      "error_code": "schema_violation",
+      "status": 422,
+      "recovery_class": "fail_terminal_no_retry",
+      "resubmissions": 0
+    }
   ]
 }

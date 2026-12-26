@@ -477,7 +477,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
 ```
 规则：
 
-- `Idempotency-Key` MUST 作为逐次 transaction push 的 nonce / idempotency key 使用，并进入 HTTP Message Signature transcript（见 §7.3.1）。
+- `Idempotency-Key` MUST 作为同一 transaction push 的稳定业务幂等键使用，与逐次投递重新生成的签名 `nonce` 分离，并进入 HTTP Message Signature transcript（见 §7.3.1）。
 - 幂等 identity MUST 至少绑定 `(operation, direction, Source-Service-ID, Destination-Service-ID, Idempotency-Key)`；接收方的幂等记录 MUST 同时保存 canonical body digest / `Content-Digest` 与本次验签得到的 `delivery_authentication_record`。
 - 相同幂等 identity、相同 canonical body digest 且相同 `delivery_authentication_record_digest` 的重复投递 MUST 返回原 outcome 或等价成功，不得再次执行外部副作用。
 - 相同幂等 identity 但 canonical body digest、source / destination service DID 或 `delivery_authentication_record_digest` 任一不一致时 MUST fail closed；若认证先通过则返回 `duplicate_conflict`，若签名 / source 绑定先失败则返回 §7.3.1 的认证失败 reason。
@@ -556,14 +556,11 @@ receiver MUST 从本地派生记录重算 digest，不得信任 caller 或 cache
 
 **失败码（normative）**：
 
-按 [`../sync/api-conventions.md` §5](../sync/api-conventions.md)，唯一机器判别字段是 RFC 9457
-Problem 的 `type`（`https://arkret.org/problems/{code}`）。下列三种签名失败各有自己已登记的
-code 与 `type` URI，接收方 MUST 直接返回该 code，MUST NOT 返回通用 code 再用 `reason` /
-`reason_code` 做第二次分派；consumer 也 MUST NOT 从扩展成员反推签名失败类别。
+接收方按[服务签名 §8.2–§8.3](../sync/service-http-binding.md)返回 HTTP 401。消费者精确核对 RFC 9457 的基础 `type`、必填 `reason_code` 与 `recovery_class`，禁止解析 `detail`。
 
-- 缺 `Signature` / 纯 bearer：`http_signature_required`（401，`type=https://arkret.org/problems/http_signature_required`）。
-- 签名验证失败、`Content-Digest` header profile 不符合 [`../sync/service-http-binding.md` §8.2](../sync/service-http-binding.md)、digest 不覆盖 exact HTTP content bytes、wire 本身不是 canonical JSON，或 `source_id` 与 header / transcript 不一致：`http_signature_invalid`（401，`type=https://arkret.org/problems/http_signature_invalid`）。
-- `created` / `expires` 超出时效窗口（含 replay cache evict 后的窗口外重放）：`signature_window_invalid`（401，`type=https://arkret.org/problems/signature_window_invalid`）。
+- 缺 Signature 或 Signature-Input、仅发 bearer 时使用 `unauthenticated + http_signature_required`，`reauthenticate_or_recover`，禁止自动重提。
+- 验签、必需头、覆盖集、原始字节摘要、规范 JSON 或 `source_id` 与受签头及 transcript 交叉绑定错误使用 `signature_invalid + http_signature_invalid`，`fail_terminal_no_retry`，禁止自动重提。
+- 时效窗口错误使用 `auth_expired + signature_window_invalid`，`refresh_auth_and_retry`，仅可刷新外层签名自动重提一次。保持原幂等键、稳定投递认证绑定与摘要，禁止在认证失败时披露安装状态。
 - 有限 Service 治理分支按上述 accepted source tuple 定位，不适用以下 Event.scope_ref 选择业务安装的捷径；原 pair 当前认证／key 失效仍按对应来源或签名失败拒绝，不因旧业务 parent/install 失效拒绝合法收权。普通业务 inbound 方向 exact `(applet_id,Source-Service-ID,scope_ref)` 从未存在可验证 accepted install，或 `Source-Service-ID` 与该 install registration service 不一致：`applet_registration_unauthorized`（403）。已验证 exact install 因 revoke fence / capability revoke 失效时返回 `applet_revoked`；不得搜索其它 scope 的 install 来替代，也不得把 revoked install 误报为从未授权。认证失败仍优先返回对应签名失败 code，不泄露安装状态。
 - 幂等 identity 已存在但 canonical body digest 或稳定 `delivery_authentication_record_digest` 不一致：认证成功后 MUST 返回 `duplicate_conflict`；认证未通过时 MUST 优先返回上述对应的认证失败 code，避免泄露历史 transaction 状态。
 

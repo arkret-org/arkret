@@ -2140,5 +2140,10 @@
         "expected": "deny"
       }
     ]
-  }
+  },
+  "session_replay_conflicts": [
+    "agent_key_scope_reauthorization_required",
+    "agent_session_scope_refresh_required",
+    "agent_requested_scope_commitment_invalid"
+  ]
 }

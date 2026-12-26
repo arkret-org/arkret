@@ -239,9 +239,9 @@ frame/parameter family 不匹配时 MUST 为
 不得从参数 shape、无版本别名或相邻版本推导。连接级 challenge/welcome 不选择业务
 operation，不适用该字段。
 
-成功后返回 `opened`，由当前连接唯一的 `channel_key` 关联未决 open，安装冻结的操作与过滤器。未请求、重复或已关闭的 id 不得恢复旧状态。重复 id 返回
-channel-scoped `error(code="conflict")`；该 id 仍永久占用。超过 `max_channel_count` 返回
-`rate_limited`，不得驱逐现有 channel。
+连接级大小、UTF-8、重复键、方向 Schema 和 welcome 后状态检查通过后，服务端先在本物理连接原子保留新 `channel_key`。已出现的键（未决、已打开、失败、已关闭）只对本次尝试回一帧 `{kind:"error",channel_key,error:{error_code:"channel_key_reused",message}}`，不发 `closed`，原请求可继续完成。不得改变原操作、过滤器、游标、ACK、活跃槽或其它通道，不得复活已关通道。
+
+新键依次检查连接 drain 停接、上述选择器、`max_channel_count`（未决与活跃合计）、参数与游标、会话及业务授权。满额回 `rate_limited`，不得驱逐健康通道。成功返回 `opened` 并冻结操作与过滤器。失败和关闭释放活跃槽，已使用键的墓碑保留到物理连接结束。独立连接可用同名键。
 
 客户端可以同时打开一个 account channel、零或多个 events channel和一个 signal channel；
 部署可以把 events channel 数限制得更低，但必须在 advertised `max_channel_count` 和 operation
@@ -312,7 +312,7 @@ channel-scoped `control(kind="drain")`，不得删除 durable account/events fra
 ## 8. Close、错误与回退
 
 WebSocket `error.error` 使用本 binding 的 closed transport error body
-`{error_code,message,retry_after_ms?}`。该字段采用基础错误码或本绑定显式登记的通道打开原因（见 `operations-error-mapping.json` 的 `websocket_open_errors`），不附 HTTP Problem。未知值 fail closed。Channel-scoped `error`
+`{error_code,message,retry_after_ms?}`。连接错误仅允许 20 项活跃基础码，通道错误另允许 `operations-error-mapping.json` 的 7 项 `websocket_open_errors`，扩展码仅用于打开失败。不附 HTTP Problem。未知值 fail closed。Channel-scoped `error`
 另带 `channel_key`；connection-scoped `error` 禁止该字段。`closed` 表示该 channel 终止，
 不等于 cursor checkpoint或Signal delivery receipt。
 

@@ -566,10 +566,19 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 `approval_threshold` 的封闭值为 `"majority"`、`"unanimous"` 或大于等于 1 的整数；省略时恰为
 `"unanimous"`。整数本身即所需不同 approver 的票数，不存在无参数的 `"quorum"` 或
 `"custom"` 字符串。令 N 为接纳事务同一 authority cut 下按该 grant 的 roster / relation 与既有资格
-规则得到的不同 approver 数，majority 要求 `floor(N/2)+1`，unanimous 要求 N。N 为 0、资格集合
-无法证明或整数超过 N 均不能满足要求，行使时 MUST 零写入返回 `claim_required`
-reason=`approval_required`。可计票的缺口按[治理审批 §3.5](../models/governance-objects.md)携带动作、有效门槛与已计票数。同一 approver 的多份签名只计一票；不得以收到的票数作为 majority
-分母，也不得以任意 Realm 成员补足 grant 自己的 eligible roster。
+规则得到的合格不同主体数（显式名单至多 8 人）。省略或 `unanimous` 取 M=N，`majority` 取
+M=floor(N/2)+1，整数 T 取 M=T。同一合格主体仅计一票，不能用收到的票数作分母或从名单外补人。
+
+Self 与 peer 首次接纳先核传输、会话或来源及 producer 证明，再核目标披露与基础执行权。无披露资格一律
+`404 not_found`，无执行权返回 `403 capability_denied`（`fail_terminal_no_retry`）。同一权威切面依次核验所依赖
+grant、Realm `policy_action`、`list_wip` 或受管 `management`。未命中要求的层跳过。各层独立求值，只报告首个
+失败层，不跨层相加。禁止自批层的自批、已停用、退出、失权、批准或接纳时方法无效的单票不计入 C。
+
+1. 已命中策略无法解析，或判定资格必需的权威依据暂不可复核，返回 `503 temporarily_unavailable`，`reason_code=revision_unavailable`，`recovery_class=retry_exact_backoff`。不得假设 N=0。
+2. 已证明 N=0（包括缺省一致同意）、M>N 或开放集合可用人数上界小于 M，返回 `409 failed_precondition`，`reason_code=approval_quorum_unsatisfiable`，`recovery_class=fail_terminal_no_retry`。须先变更资格或策略再新提交。
+3. 仅当门槛可达且 `0 <= C < M <= 8`，按[治理审批 §3.5](../models/governance-objects.md)返回 `403 claim_required`，`reason_code=approval_required`，`recovery_class=await_external_gate`，携带该层动作、有效门槛与已计票数。C 达标则继续。
+
+后两种拒绝均禁止自动重提。仅可补票的普通 MLS 拒绝保存[最小比较记录](../sync/authority-commit-log.md)。其它拒绝禁止返回审批扩展。失败均不写业务状态、不消费审批 nonce、不生成成功审计。
 
 grant 的唯一审批 roster 是 `approval_principal_ids`；它声明的不同 principal 必须分别通过本节已有
 current membership、action/scope capability、时间与签名资格检查。没有显式 roster 不能从
@@ -774,8 +783,7 @@ Device PCR／H 资格原件或其它私审计。后续 change 由已信 oldG 的
    （`1 <= timeout_ms <= 9007199254740991`），不接受日历 year/month 或字符串。缺省不增加本层年龄
    上限。唯一截止为 `approved_at + timeout_ms`，covering `committed_at <=` 截止才有效，零容差、含等号，
    Event 与 operation target 相同；不得用 Event.created_at、第一次接收时间或当前墙钟起算。
-   过期票不能计 quorum、消费 nonce或生成成功审计；以 `claim_required` reason=`approval_required`
-   零写入拒绝，approver 必须新 nonce 重签。溢出或无法解释 duration 同样不能放行。
+   过期票不计 quorum、不消费 nonce、不生成成功审计。按 §9.1 分派，补票须用新 nonce 重签。溢出或无法解释 duration 同样不能放行。
 6. 所有适用审批须在目标提交前满足。存在 `timeout_ms` 时，目标提交时刻不得晚于本票 `approved_at` 加该时长，等于上界仍有效。
 
 > **理由**: 没有 nonce 与完整 canonical input 绑定时,attacker 可以收集 approver 一次合法批准的签名，把它附加到任意 body hash 相同但语义不同的请求中(canonical hash 碰撞 / 上下文混淆),或把它跨 Realm / 跨 grant 重放。固定 input 集合 + nonce 是 Authority forgery 防线的必要条件。把被签字节写成逐字节公式，是因为两份实现按同一张字段表各自拼字节会得到互不验证的签名，而两边都能声称合规——那不是功能缺失，是安全原语不可互操作。

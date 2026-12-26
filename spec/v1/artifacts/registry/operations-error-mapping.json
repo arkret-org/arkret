@@ -10,6 +10,7 @@
   "websocket_open_errors": [
     "operation_selector_required",
     "unsupported_operation_version",
+    "channel_key_reused",
     "param_invalid",
     "cursor_invalid",
     "cursor_expired",
@@ -304,9 +305,10 @@
         "device_revoked",
         "device_generation_fenced",
         "policy_denied",
-        "principal_deactivated"
+        "principal_deactivated",
+        "failed_precondition"
       ],
-      "description": "Account Authority issuer-ledger session grant issuance. `principal_unknown` is returned when the required principal_id has no verified account binding; the authority must not derive or mint a DID as a fallback. Exact replay returns the byte-identical recorded live outcome after current holder/DPoP/target/digest revalidation; conflicting canonical intent is duplicate_conflict. A recorded expired outcome returns session_grant_replay_expired; revoked/superseded returns session_grant_replay_terminal; an evicted replay record returns session_grant_replay_indeterminate. None may issue a replacement under the same request identity. Proof-kind-specific validation failures remain proof_invalid or the registered Agent lifecycle/authority codes. The remediable owned-Agent content branch in owned-agent-authority section 2 returns claim_required with reason_code human_approval_required and opaque approval_request_id; accepted controller capability/delegation Events supply the retry evidence. Normal refresh does not request approval. policy_denied is an issuer refusal when a valid proof does not permit a SessionGrant for this session and intent.",
+      "description": "Account Authority issuer-ledger session grant issuance. `principal_unknown` is returned when the required principal_id has no verified account binding; the authority must not derive or mint a DID as a fallback. Exact replay returns the byte-identical recorded live outcome after current holder/DPoP/target/digest revalidation; conflicting canonical intent is duplicate_conflict. A recorded expired outcome returns session_grant_replay_expired; revoked/superseded returns session_grant_replay_terminal; an evicted replay record returns session_grant_replay_indeterminate. None may issue a replacement under the same request identity. Proof-kind-specific validation failures remain proof_invalid or the registered Agent lifecycle/authority codes. The remediable owned-Agent content branch in owned-agent-authority section 2 returns claim_required with reason_code human_approval_required and opaque approval_request_handle; accepted controller capability/delegation Events supply the retry evidence. Normal refresh does not request approval. policy_denied is an issuer refusal when a valid proof does not permit a SessionGrant for this session and intent. Expired and terminal replay use duplicate_conflict with a mandatory reason_code, session_grant_id and state. No Problem contains a grant secret.",
       "codes": []
     },
     {
@@ -363,9 +365,13 @@
         "session_grant_not_found",
         "proof_invalid",
         "device_revoked",
-        "device_generation_fenced"
+        "device_generation_fenced",
+        "failed_precondition",
+        "agent_key_scope_reauthorization_required",
+        "agent_session_scope_refresh_required",
+        "agent_requested_scope_commitment_invalid"
       ],
-      "description": "DPoP-bound issuer-ledger rotation keyed by predecessor_grant_id plus refresh_request_digest. Exact replay returns the recorded successor after current proof revalidation; a conflicting request is duplicate_conflict. One transaction creates the successor and supersedes the predecessor. A recorded successor that is expired or terminal returns the corresponding session_grant_replay_* code and never causes a second successor. The audience remains locked; logged-out or invalid holder/fresh-proof paths retain their existing errors.",
+      "description": "DPoP-bound issuer-ledger rotation keyed by predecessor_grant_id plus refresh_request_digest. Exact replay returns the recorded successor after current proof revalidation; a conflicting request is duplicate_conflict. One transaction creates the successor and supersedes the predecessor. A recorded successor that is expired or terminal returns the corresponding session_grant_replay_* code and never causes a second successor. The audience remains locked; logged-out or invalid holder/fresh-proof paths retain their existing errors. Expired and terminal replay use duplicate_conflict with a mandatory reason_code, session_grant_id and state. No Problem contains a grant secret.",
       "codes": []
     },
     {
@@ -501,7 +507,7 @@
         "http_signature_invalid",
         "signature_window_invalid"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -513,7 +519,7 @@
         "signature_window_invalid",
         "egress_policy_denied"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -526,7 +532,7 @@
         "mimi_draft_unsupported",
         "signature_window_invalid"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -544,7 +550,7 @@
         "mimi_policy_revision_mismatch",
         "duplicate_conflict"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Rejects an E2EE MIMI plaintext projection without transcript_binding or an explicit e2ee_downgrade marker with HTTP 400 mimi_e2ee_boundary_unmarked.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -560,7 +566,7 @@
         "state_entry_limit_exceeded",
         "duplicate_conflict"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Unknown, expired, source-mismatched and holder-invisible private correlations deliberately share the same not_found shape.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -582,7 +588,7 @@
         "mimi_room_binding_migration_proof_invalid",
         "mimi_room_binding_status_transition_invalid"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Missing, unexpected, kind-inconsistent and binding-mismatched room_binding_event inputs share one pre-admission failure envelope; the exact reason is audit-only.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -596,7 +602,7 @@
         "duplicate_conflict",
         "failed_precondition"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Native claim business failures use opaque claim_failed; duplicate_conflict only reports reuse of the caller own claim_request_token with another canonical digest, before target reads. failed_precondition is limited to non-secret protocol-state violations.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale signatures use 401 unauthenticated + http_signature_required, signature_invalid + http_signature_invalid and auth_expired + signature_window_invalid respectively. Only a window failure permits one fresh outer signature.",
       "codes": []
     },
     {
@@ -715,7 +721,7 @@
       "operation_specific": [
         "duplicate_conflict"
       ],
-      "description": "Receipt package admission validates service/issuer authority, proofs, digest and retained-stub binding before acknowledgement or local deletion. Same idempotency key with another canonical body is duplicate_conflict.",
+      "description": "Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate erasure.",
       "codes": [],
       "response_carrier_reasons": [
         {
@@ -745,6 +751,7 @@
         "account_state_blocked",
         "approval_carrier_unregistered",
         "approval_nonce_reused",
+        "approval_quorum_unsatisfiable",
         "approval_required",
         "authority_regrant_denied",
         "backup_revision_stale",
@@ -1825,6 +1832,7 @@
         "applet_e2ee_join_unauthorized",
         "approval_carrier_unregistered",
         "approval_nonce_reused",
+        "approval_quorum_unsatisfiable",
         "approval_required",
         "authority_regrant_denied",
         "avatar_blob_ref_invalid",
@@ -3708,6 +3716,248 @@
       "response_schema_ref": "schemas/http-problem-details.schema.json",
       "max_automatic_resubmissions": 0,
       "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.edge.applet.transaction.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_expired",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_terminal",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "agent_key_proof",
+      "client_selected_auth_mode": "agent_key_proof",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_expired",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "agent_key_proof",
+      "client_selected_auth_mode": "agent_key_proof",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_terminal",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.refresh.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_expired",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.gate.account.session_grant.command.refresh.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "session_grant_replay_terminal",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [
+        "session_grant_id",
+        "state"
+      ],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 0,
+      "recovery_class": "fail_terminal_no_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.strand.command.notify.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.media.command.proxy_download.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.consent.command.request.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.message.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.consent.command.update.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.strand.command.update.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.mimi.key_material.exchange.request.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.open.mimi.identifier.read.lookup.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
+    },
+    {
+      "operation": "ak.peer.agent.action_request.command.settle.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "signature_window_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "max_automatic_resubmissions": 1,
+      "recovery_class": "refresh_auth_and_retry"
     }
   ]
 }

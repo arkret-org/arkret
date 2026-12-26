@@ -328,7 +328,17 @@ def check_join_policy_gate_id_uniqueness(lint: Lint) -> None:
 
 
 
+def unknown_problem_types(text: str, active: set[str]) -> set[str]:
+    """Only literal RFC 9457 type slugs are checked, never URI templates."""
+    return set(re.findall(r"https://arkret[.]org/problems/([A-Za-z0-9_-]+)", text)) - active
+
+
 def check_markdown_links(lint: Lint) -> None:
+    registry = load_json(lint, ARTIFACTS / "registry/error-code-registry.json")
+    active = {row["code"] for row in registry["codes"] if row["status"] == "active"}
+    for path in [*markdown_files(), *(SPEC_ROOT / "en").rglob("*.md")]:
+        for slug in sorted(unknown_problem_types(path.read_text(encoding="utf-8"), active)):
+            lint.fail(path, f"unregistered Problem type: {slug}")
     for path in markdown_files():
         text = path.read_text(encoding="utf-8")
         for target in MARKDOWN_LINK_RE.findall(text):

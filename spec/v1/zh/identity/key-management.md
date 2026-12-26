@@ -383,7 +383,11 @@ Owned Agent 的在线权威和控制者门分别按 `ak.time_tolerance.agent_aut
 
 issuer MUST 在同一自身事务中固定 `(issuer_id,operation_or_proof_kind,request_identity)`、完整 canonical intent、独立 ID、随机 secret、全部 immutable metadata、生命周期与首次 outcome，再对外响应。secret 和可精确重放的 outcome MUST 按现有静态加密/secret-store 规则保护；只存不可恢复 hash 而重试再生 secret 不合规。
 
-同 identity 同 intent MUST 返回 byte-identical 原 ID、secret 与 outcome；同 identity 异 intent 为 duplicate_conflict 且零新记录。每次重试仍验证当前 holder/DPoP、method/target、issuer/audience 和请求摘要。GC 后无法确认首次结果时 MUST session_grant_replay_indeterminate，不得当第一次签发。
+读取或披露账本前须重验当前 holder、DPoP 或对应分支证明、方法、目标 URI、issuer、audience 和请求规范摘要，失败返回 401／403，不披露历史标识与状态。仅同身份同意图且原结果仍有效时逐字节返回原 ID、secret 与 outcome。错误均用闭合 Problem，必含 `type`、`title`、`detail`、`status`、`recovery_class`，可含 `instance`，禁止返回 `session_grant`。以下失败不自动重提、不补发或改写账本。
+
+- 签发、刷新与撤销同身份异意图返回裸 `409 duplicate_conflict`，保留期外无法证明结果则加 `reason_code=session_grant_replay_indeterminate`。撤销的 409 仅此两种。
+- 签发与刷新原结果过期返回 `410 duplicate_conflict` 与 `session_grant_replay_expired`，`state=expired`。已撤销或被替代返回 `409 duplicate_conflict` 与 `session_grant_replay_terminal`，`state` 为 `revoked` 或 `superseded`。仅这两种必须同时携带该结果的非秘密 `session_grant_id` 与 `state`，其它冲突禁止这两项。
+- 签发与刷新另允许 `409 failed_precondition`，可省略原因或指定 `agent_key_scope_reauthorization_required`、`agent_session_scope_refresh_required`、`agent_requested_scope_commitment_invalid` 之一。以上均为 `fail_terminal_no_retry`。设备围栏使用 `409 endpoint_revoked_or_fenced`、必填 `device_revoked` 或 `device_generation_fenced`，恢复类别为 `reauthenticate_or_recover`。
 
 签发与刷新 MUST 将包含规范顺序 `granted_scope` 的首次响应固定在原 outcome；精确重放只交付已固定的响应，保持原数组和原字节。
 
@@ -395,7 +399,7 @@ Human issue MUST 核完整 AccountHandoff、AcceptedDevicePossessionProof、orig
 
 durable state 只有 active/revoked/superseded，expired 由 immutable expires_at 派生。refresh MUST 在同一 issuer 事务创建独立 active successor、继承 session_chain_handle、把 predecessor 标为 superseded 并记录 successor ID。Human 和 Agent 刷新在进入证明消费及轮换事务前 MUST 要求 Authorization 和 DPoP 各恰有一个非空字段值。缺失、同值或异值重复、逗号折叠或有歧义的值均按对应字段现有认证错误拒绝，零轮换。部署入口必须保留基数供验证或直接拒绝，禁止选取首末项或从 body 回退。前驱凭据唯一来自 `Authorization: DPoP <session_grant>`，请求体不得携带 `session_grant`，且 canonical intent 不得回注原明文秘密；新 metadata 不能扩出旧 ceiling。Agent 新动作必须 fresh issue。
 
-exact refresh replay 可用 superseded predecessor 的 exact secret 定位原操作，但 MUST 重验原请求/holder/current Account、Device/Agent、DPoP；只返回原 successor，不复活 predecessor。successor 已 expired/terminal 时沿 `session_grant_replay_expired/terminal` 原错误返回，不补发。revoke/logout/当前资格级联只修改同一 issuer ledger。replay保留窗口不得短于对应 proof 的最大 retry window。
+exact refresh replay 可用 superseded predecessor 的 exact secret 定位原操作，但 MUST 重验原请求/holder/current Account、Device/Agent、DPoP；只返回原 successor，不复活 predecessor。successor 已 expired/terminal 时沿 `session_grant_replay_expired/terminal` 原错误返回，不补发。revoke/logout/当前资格级联只修改同一 issuer ledger。replay保留窗口不得短于对应 proof 的最大 retry window。 刷新还须核验唯一前驱凭据头。前驱已消费的独立错误为 `400 duplicate_conflict` 与 `grant_already_consumed`，不进入 409 联合。
 
 内省 request 是 closed XOR：`{session_grant,audience_id,proof?}` 用于 exact 授权，`{id,audience_id?,proof?}` 只用于已有管理状态资格。ID 分支的 active 不得授权另一份 token。issuer 选择来自已接纳 Account/Station 配置与认证通道，不能从 secret、caller issuer、redirect 或 ID 猜测。
 

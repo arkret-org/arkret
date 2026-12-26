@@ -221,8 +221,8 @@ approval constraint。它 MUST 在跨 grant 合并
    MUST NOT 自动施加到它覆盖集内的具体动作上，反向也一样。
 2. `T` 落在 `C.value.policy_scope` 所指的 scope 内，按该 scope 自身的包含语义判定。
 3. 分支 `policy_ref` 另需其 `policy_id` 指向的 Policy 文档在本次准入时刻对该操作**有效**：
-   在 `R` 内可解析，且落在该文档的 `not_before` / `expires_at` 窗口内。挂在已过期或已不可解析的
-   Policy 文档下的配置 MUST NOT 命中。分支 `realm_action` 没有这一项，它在 `R` 内直接生效。
+   在 `R` 内可解析，且落在该文档的 `not_before` / `expires_at` 窗口内。已证实过期的文档不命中。
+   动作与范围适用而文档无法解析时按下述求值失败处理。分支 `realm_action` 没有这一项，它在 `R` 内直接生效。
 4. 当 `C.value.approval_required=true` 时，`A` 的 approval eligibility 必须仍能在 capability action registry
    解析到登记 carrier；若 registry 与已存历史配置发生不可能的本地漂移，准入 MUST fail closed，且不得把
    该配置视为不存在。正常写入路径已在 §3.4 阻止无 carrier 配置进入历史。
@@ -276,13 +276,8 @@ approval constraint。它 MUST 在跨 grant 合并
 
 首次计票 MUST 同时满足[审批首次消费规则](../authz/constraint-schema.md)的双时点方法、公钥和用途复核及原子消费要求，包括组织创世。当前 List 资格本身不足以证明方法有效。
 
-**未满足时的拒绝形态**：`effective_approval_required=true` 而计票不足时，该操作 MUST NOT 被接受。
-准入返回既有的 RFC 9457 Problem（`type=https://arkret.org/problems/claim_required`），顶层扩展成员 `reason_code=approval_required`；
-v1 **不**为本层新造错误码或 reason code。该判定属 `require_review` 类而非 `deny` 类：
-补齐证据后重试是规范给出的路径，实现 MUST NOT 把它记成对该 actor 的永久拒绝，
-也 MUST NOT 降级成 `quarantine`。
-
-Self 与 peer 首次准入先验证身份、目标披露权和基础执行资格。隐藏目标统一返回 `404 not_found`。只有审批载体已登记且其它条件满足、唯独有效票不足时，返回 HTTP 403 与 `recovery_class=await_external_gate`，自动重提上限为 0。依次核验 grant、Realm 配置、List WIP，报告首个缺票层，不跨层相加。
+**可补票性与拒绝形态**。按[首次准入顺序](../authz/constraint-schema.md)逐层判定。开放集合只在同一切面本地权威 `current_grant` 和 `current_member` 中统计持有目标批准资格的不同非发起人。普通动作核对 (A, T) 的有效授权，`ak.applet.bot.provision` 与 `ak.realm.ghost.create` 仅认显式 `ak.realm.admin` 授权。必要依据暂不可复核返回 `503 temporarily_unavailable` 与 `revision_unavailable`。合格上界确定低于有效门槛返回 `409 failed_precondition` 与 `approval_quorum_unsatisfiable`。两者均不披露动作、名单、门槛或票数。
+只有门槛可达而有效票不足才返回 HTTP 403，`type=https://arkret.org/problems/claim_required`、`reason_code=approval_required` 和 `recovery_class=await_external_gate`。这属于 `require_review`，禁止自动重提、永久拒绝或降级为 `quarantine`。
 
 顶层扩展严格符合 [Problem Schema](../../artifacts/schemas/http-problem-details.schema.json) 的 `approval_required_problem_extensions`。除 `reason_code=approval_required` 外必须包含动作 `action`、该层门槛 `effective_min_approver_count` 和已计有效票数 `counted_approver_count`，满足 `0 <= counted_approver_count < effective_min_approver_count <= 8`。禁止披露 `policy_id`、`policy_action_name`、`grant_id` 和候选名单，也不得让客户端解析 `detail`。拒绝不写业务状态、不消费审批 nonce。普通 MLS 仅按[权威提交日志 §7](../sync/authority-commit-log.md)保留最小补票比较记录。
 
@@ -292,7 +287,7 @@ Self 与 peer 首次准入先验证身份、目标披露权和基础执行资格
 则每个未被配置过的 action 都不可执行。这一条是显式默认，不是隐式约定。
 
 与之**互补**的是求值失败：某条配置命中了，但它的 `policy_scope` 或 `policy_id` 在本次准入时刻
-无法解析，则本次判定 MUST fail closed（按未满足审批拒绝），**MUST NOT** 把不可解析的配置
+无法解析，则本次判定 MUST fail closed（503 temporarily_unavailable，reason_code=revision_unavailable），**MUST NOT** 把不可解析的配置
 当成不存在而放行。「无配置」与「配置读不出来」是两件事。
 
 **与 grant constraint 上同名字段的关系（normative）**：`policy_action.value.approval_required` 与

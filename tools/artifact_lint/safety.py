@@ -369,10 +369,30 @@ def cursor_consumers(catalog, documents, openapi):
     return consumers
 
 
+def check_websocket_errors(registry, mapping, documents):
+    base = {r["code"] for r in registry["codes"] if r["status"] == "active"}
+    reasons = {r["code"]: r for r in registry["reason_codes"] if r["status"] == "active"}
+    extra = ["operation_selector_required", "unsupported_operation_version", "channel_key_reused",
+             "param_invalid", "cursor_invalid", "cursor_expired", "cursor_integrity_invalid"]
+    reuse = reasons.get("channel_key_reused", {})
+    if (mapping["websocket_open_errors"] != extra or not set(extra) <= reasons.keys()
+            or reuse.get("applies_to") != ["client_sync"] or {"problem_code", "response_status"} & reuse.keys()):
+        raise ValueError("invalid WebSocket open errors")
+    defs = documents["websocket-frame.schema.json"]["$defs"]
+    for level, expected in (("connection_error", base), ("channel_error", base.union(extra))):
+        ref = defs[level]["properties"]["error"]["$ref"]
+        if ref != f"#/$defs/{level}_body":
+            raise ValueError(f"incorrect error carrier for {level}")
+        values = defs[level + "_body"]["properties"]["error_code"]["enum"]
+        if len(values) != len(expected) or set(values) != expected:
+            raise ValueError(f"{level} error codes disagree with transport registry")
+
+
 def check_problem_carriers(registry, mapping, catalog, documents, openapi):
     from jsonschema import Draft202012Validator
     from tools.pipeline.operation_http_contract import problem_codes, resolve_schema_reference
 
+    check_websocket_errors(registry, mapping, documents)
     codes = problem_codes(registry, mapping)
     schema = Draft202012Validator(documents["http-problem-details.schema.json"])
     denial = dict(type="https://arkret.org/problems/capability_denied", title="Denied", status=403,
@@ -416,7 +436,7 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
                 not producer["operation_ids"] or producer["parent_code"] != reason["problem_code"]):
             raise ValueError(f"HTTP reason disagrees with producer: {reason['code']}")
     registered = {r["code"] for r in registry["reason_codes"] if r["status"] == "active"}
-    registered.add("rate_limited")
+    active_base = {r["code"] for r in registry["codes"] if r["status"] == "active"}
     for row in mapping["operations"]:
         name = row["operation"]
         op = operations[name]
@@ -443,7 +463,7 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
                     "recovery_policy_mismatch", "recovery_publication_authority_invalid"} <= selected:
                 raise ValueError(f"{name}: incomplete creation conflicts")
         if name in {"ak.self.events.command.submit.v1", "ak.peer.events.command.submit.v1"}:
-            if "approval_required" not in selected:
+            if not {"approval_required", "approval_quorum_unsatisfiable", "revision_unavailable"} <= selected:
                 raise ValueError(f"{name}: missing approval outcome")
         for reason in selected & extensions.keys():
             matches = [r for r in outcomes if r["operation"] == name and r["reason_code"] == reason]
@@ -451,6 +471,17 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
                 raise ValueError(f"{name}: incomplete extension outcome for {reason}")
             if reason == "approval_required" and matches[0]["max_automatic_resubmissions"]:
                 raise ValueError(f"{name}: approval must not auto-retry")
+        for reason in selected & {"signature_window_invalid", "session_grant_replay_expired",
+                                  "session_grant_replay_terminal"}:
+            window = reason == "signature_window_invalid"
+            modes = {"http_signature"} if window else (
+                {"agent_key_proof", "account_handoff"} if name.endswith(".issue.v1") else {"session_grant"})
+            rows = [r for r in outcomes if r["operation"] == name and r["reason_code"] == reason]
+            fields = [] if window else ["session_grant_id", "state"]
+            if (len(rows) != len(modes) or {r["auth_branch"] for r in rows} != modes
+                    or any(r["max_automatic_resubmissions"] != int(window) or r["response_required"] != fields
+                           or r["client_selected_auth_mode"] != r["auth_branch"] for r in rows)):
+                raise ValueError(f"{name}: invalid recovery dispatch for {reason}")
         if name in carrier_ops or "response_carrier_reasons" in row:
             nodes = reachable_schema_nodes(documents, [{"$ref": op["response_schema_ref"]}])
             fields = [n["properties"]["reason_code"] for n in nodes if "reason_code" in n.get("properties", {})]
@@ -458,12 +489,14 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
             for item in row.get("response_carrier_reasons", []):
                 reason, pointer = item["reason_code"], item["schema_pointer"]
                 target, _ = resolve_schema_reference(documents, pointer, "")
-                if (reason in selected or reason in declared or not any(target is field for field in fields)
+                batch_limit = (name == "ak.edge.push.command.notify.v1" and reason == "rate_limited"
+                               and reason in active_base)
+                if ((reason not in registered and not batch_limit) or reason in selected or reason in declared or not any(target is field for field in fields)
                         or reason not in target.get("enum", [target.get("const")])):
                     raise ValueError(f"{name}: invalid response carrier {reason} at {pointer}")
                 declared.add(reason)
-            expected = {value for field in fields for value in field.get("enum", [field.get("const")])
-                        if value in registered}
+            expected = {value for field in fields if "enum" in field or "const" in field
+                        for value in field.get("enum", [field.get("const")])}
             if not declared or declared != expected:
                 raise ValueError(f"{name}: incomplete response carrier enum: {declared ^ expected}")
     for reason, parent, status, recovery in (
@@ -471,6 +504,11 @@ def check_problem_carriers(registry, mapping, catalog, documents, openapi):
         ("cursor_expired", "stream_resync_required", 409, "resync_state_and_rebase"),
         ("cursor_integrity_invalid", "stream_resync_required", 400, "resync_state_and_rebase"),
         ("approval_required", "claim_required", 403, "await_external_gate"),
+        ("approval_quorum_unsatisfiable", "failed_precondition", 409, "fail_terminal_no_retry"),
+        ("http_signature_required", "unauthenticated", 401, "reauthenticate_or_recover"),
+        ("http_signature_invalid", "signature_invalid", 401, "fail_terminal_no_retry"),
+        ("signature_window_invalid", "auth_expired", 401, "refresh_auth_and_retry"),
+        ("blob_digest_mismatch", "schema_violation", 422, "fail_terminal_no_retry"),
         ("state_entry_limit_exceeded", "failed_precondition", 409, "fail_terminal_no_retry"),
         ("snapshot_capacity_exceeded", "failed_precondition", 409, "fail_terminal_no_retry"),
         ("proof_invalid", "signature_invalid", 401, "fail_terminal_no_retry"),
@@ -528,6 +566,13 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 or reasons.get(code, {}).get("problem_code") not in response.get("description", "").split()
                 or "application/problem+json" not in response.get("content", {})):
             lint.fail(openapi_path, f"{response_name} must expose canonical route Problem code {code!r}")
+
+    from .prose import unknown_problem_types
+
+    for path in [ARTIFACTS / "registry/contract-registry.json", openapi_path,
+                 *(ARTIFACTS / "schemas").rglob("*.json"), *(ARTIFACTS / "fixtures").rglob("*.json")]:
+        for slug in sorted(unknown_problem_types(path.read_text(encoding="utf-8"), set(active_codes))):
+            lint.fail(path, f"unregistered Problem type: {slug}")
 
     known_codes = {
         row.get("code")
@@ -611,10 +656,7 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
     for row in mapping["operations"]:
         mapped.update(item["reason_code"] for item in row.get("response_carrier_reasons", []))
     websocket_open_codes = mapping.get("websocket_open_errors")
-    if websocket_open_codes != ["operation_selector_required", "unsupported_operation_version", "param_invalid",
-                                "cursor_invalid", "cursor_expired", "cursor_integrity_invalid"]:
-        lint.fail(mapping_path, "websocket_open_errors must match the WebSocket open frame contract")
-    else:
+    if isinstance(websocket_open_codes, list):
         mapped.update(websocket_open_codes)
         unresolved.update(set(websocket_open_codes) - known_codes)
 
@@ -680,11 +722,23 @@ def check_operations_error_mapping_closure(lint: Lint) -> None:
                 is_expectation_node = path_str.endswith((".expected", ".expected_error", ".error")) or any(
                     k in node for k in ("expected_error_code", "expected_reason_code")
                 )
+                if is_expectation_node and node.get("expected_reason_code") in reasons:
+                    parent = reasons[node["expected_reason_code"]].get("problem_code")
+                    if parent and "expected_error_code" in node and node["expected_error_code"] != parent:
+                        lint.fail(fixture_file, f"{path_str}: expected error and reason disagree")
                 if cur_op and is_expectation_node:
                     allowed_for_op = per_operation_codes[cur_op] | global_http_codes
+                    parents = {reasons[c]["problem_code"] for c in allowed_for_op
+                               if c in reasons and "problem_code" in reasons[c]}
                     for field in ("error_code", "expected_error_code", "reason_code", "expected_reason_code"):
                         val = node.get(field)
-                        if isinstance(val, str) and val in known_codes and val not in allowed_for_op:
+                        if field == "expected_error_code" and isinstance(val, str):
+                            if val not in active_codes or val not in allowed_for_op | parents:
+                                lint.fail(fixture_file, f"{path_str}.{field}: invalid Problem parent {val!r}")
+                            continue
+                        if field == "expected_reason_code" and isinstance(val, str) and val not in reasons:
+                            lint.fail(fixture_file, f"{path_str}.{field}: unregistered reason {val!r}")
+                        if isinstance(val, str) and val in known_codes and val not in allowed_for_op | parents:
                             lint.fail(
                                 fixture_file,
                                 f"{path_str}.{field} asserts {val!r} on {cur_op}, which is missing from operations-error-mapping.json",

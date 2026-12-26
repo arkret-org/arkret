@@ -410,9 +410,10 @@ G MUST 先核闭合静态 shape／inner unit／真实 public material 与 authen
 命中只返回原终局；不存在完整终局时 MUST 返回既有 `not_found` 且零新写，绝不能落入首次接纳。
 除下述普通 MLS 缺票补交外，已终局 Event 换 key 或完整原件冲突仍为 `duplicate_conflict`，不能以 Event-only 结果替代完整 unit。
 普通 MLS 的缺票是一次提交尝试的可恢复拒绝。G 在同一 Event 的接纳互斥边界内先查完整原结果，
-仅当无获胜 Commit，且其余接纳门均满足而有效票数不足时，返回既有 `claim_required` Problem，
+仅当无获胜 Commit，且其余接纳门均满足、[首个失败审批层](../authz/constraint-schema.md)已证实门槛可达而有效票不足时，返回既有 `claim_required` Problem，
 `reason_code=approval_required`。持久记录该尝试的原 key、完整 hash、原拒绝结果和补交比较摘要；
 业务写入、nonce 消费及成功审计均为零。比较摘要覆盖原提交去除 `approval_signatures` 后的全部成员（客户端保留原内联静态 `mls_group_state_material`；peer 绑定顶层原静态 `mls_group_state_material` 与已认证真实来源，排除可刷新的动态证据）。
+门槛不可达（409 `approval_quorum_unsatisfiable`）和策略或资格暂不可核验（503 `revision_unavailable`）不得留下补票比较记录，也不写业务状态、不消费审批 nonce、不生成成功审计。
 该最小记录按本节随原 source 完整交接。仅原 key 和完整 hash 命中可恢复该次拒绝，包括后续补交成功之后。
 
 客户端和转发站必须保留原 pending candidate。只有从已认证 G 对精确冻结尝试收到或查回上述缺票结果，

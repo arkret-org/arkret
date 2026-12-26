@@ -579,9 +579,16 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 - legal hold 解除后，issuer SHOULD 继续执行此前被阻塞的删除并发布一份新的 `completed` / `partially_completed` receipt（按 `subject` / `scope.storage_boundary` 取最新有效 receipt）；在解除前，`blocked_by_legal_hold` 始终是该边界的当前权威终态。
 - **UI 披露（normative）**：客户端 / admin UI MUST 在持有 `blocked_by_legal_hold` receipt 时向用户明确披露"该账号 / 数据擦除因 legal hold 暂被合法阻塞"（含 `legal_hold_ref`），MUST NOT 把它呈现为无限期 `pending` / "擦除进行中"或让用户以为流程卡死等待重试。注意它仍区别于 §8 fail-closed 校验失败（内联证据不匹配 / `proofs[]` 校验失败）导致的"擦除视为未完成"——后者 MUST 继续 fail-closed 并重试，前者是已结论的合法阻塞终态。
 
-回执提交中，签发权限不成立与证明不成立分别用 HTTP 200 的 `status=rejected` 和 `reason_code` 值 `erasure_receipt_authority_invalid`、`erasure_receipt_proof_invalid` 表达。相同幂等键异文使用请求级 `409 duplicate_conflict`。
+回执提交 `ak.peer.erasure_receipt.command.submit.v1` 依次执行下列步骤。HTTP 200 使用受认证传输和幂等键保护的闭合 JSON 接收确认，无独立响应签名。拒绝体仅含 `status=rejected`、原 `receipt_id`、`reason_code`。任何失败不得标记物理擦除完成、释放 legal hold 或停止追踪。
 
-**Fail-closed 校验（normative）**。接受回执前 MUST 校验闭合 schema、原始签名和签署时授权链，逐项核对 trigger、subject、存储边界及声明的终态。若有内联链接，还须结合可验证原件检查摘要、提交包含关系与删改授权。缺少必需证据、签名失败或任何链接冲突时，MUST 以 `erasure_receipt_proof_invalid` 拒绝，将擦除视为未完成，不得据此标记已擦除、释放 legal hold 或停止重试。跨站传输确认仅证明接收，不能替代接收方独立签署的终态回执。
+1. 先按[服务签名](../sync/service-http-binding.md)核验 RFC 9421 和受签 `Idempotency-Key`。缺签名、验签或摘要及规范字节错误、超窗依次对应 401 的 `unauthenticated + http_signature_required`、`signature_invalid + http_signature_invalid`、`auth_expired + signature_window_invalid`。信任域拒绝为 `403 capability_denied`，结构错误为 `422 schema_violation`。均不得查回执或占槽。
+2. 按 (Source-Service-ID, operation, Idempotency-Key) 查本来源槽。同规范正文逐字节返回冻结的 200（包括拒绝），异文返回 `409 duplicate_conflict`，不得覆写。
+3. 新键先核 `Source-Service-ID` 等于 `receipt.issuer_id`、签发者有权覆盖主体、触发与存储边界，且签发时有获权签署方法。失败冻结 `erasure_receipt_authority_invalid` 拒绝，禁止探测接纳账本。
+4. 已接纳的 `receipt_id` 同规范字节冻结 `status=duplicate`，异文返回 `409 duplicate_conflict` 且不占新槽。
+5. 逐项核对证明、触发（账号擦除须精确匹配已接纳的 `erasure_pending`）、主体、范围、终态、hold 与验证链接。失配冻结 `erasure_receipt_proof_invalid` 拒绝，修正须换新键。
+6. 首次有效提交原子写入接纳账本与 `status=accepted` 响应槽。回执不能发起删除。
+
+**Fail-closed 校验（normative）**。接受回执前 MUST 校验闭合 schema、原始签名和签署时授权链，逐项核对 trigger、subject、存储边界及声明的终态。若有内联链接，还须结合可验证原件检查摘要、提交包含关系与删改授权。签发资格成立后，缺少必需证据、证明验签失败或任何链接冲突时，MUST 以 `erasure_receipt_proof_invalid` 拒绝，将擦除视为未完成，不得据此标记已擦除、释放 legal hold 或停止重试。跨站传输确认仅证明接收，不能替代接收方独立签署的终态回执。
 
 ### 8.1 用户自助擦除入口（normative）
 

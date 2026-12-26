@@ -715,9 +715,8 @@ components:
     SessionGrantRefreshRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody
     SessionGrantReplayConflictProblem:
-      description: Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine
-        discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated
-        by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.
+      description: Closed issuer-ledger Problem. Revalidate current holder and proof before disclosing any recorded
+        outcome.
       x-arkret-external-literal-object:
         specification: RFC 9457 Problem Details for HTTP APIs
         anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
@@ -735,13 +734,13 @@ components:
       - title
       - status
       - detail
+      - recovery_class
       properties:
         type:
           enum:
           - https://arkret.org/problems/duplicate_conflict
-          - https://arkret.org/problems/session_grant_replay_indeterminate
-          - https://arkret.org/problems/device_revoked
-          - https://arkret.org/problems/device_generation_fenced
+          - https://arkret.org/problems/endpoint_revoked_or_fenced
+          - https://arkret.org/problems/failed_precondition
         title:
           type: string
           minLength: 1
@@ -757,19 +756,68 @@ components:
           format: uri-reference
           minLength: 1
           maxLength: 512
-        retry_after_ms:
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
         reason_code:
           type: string
           minLength: 1
           maxLength: 128
-      additionalProperties: true
+        recovery_class:
+          enum:
+          - fail_terminal_no_retry
+          - reauthenticate_or_recover
+      additionalProperties: false
+      oneOf:
+      - properties:
+          type:
+            const: https://arkret.org/problems/duplicate_conflict
+          recovery_class:
+            const: fail_terminal_no_retry
+          reason_code:
+            const: session_grant_replay_indeterminate
+        x-arkret-external-literal-object:
+          specification: RFC 9457 Problem Details for HTTP APIs
+          anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
+          reason: Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain
+            local ownership.
+          external_properties:
+          - type
+      - properties:
+          type:
+            const: https://arkret.org/problems/endpoint_revoked_or_fenced
+          recovery_class:
+            const: reauthenticate_or_recover
+          reason_code:
+            enum:
+            - device_revoked
+            - device_generation_fenced
+        required:
+        - reason_code
+        x-arkret-external-literal-object:
+          specification: RFC 9457 Problem Details for HTTP APIs
+          anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
+          reason: Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain
+            local ownership.
+          external_properties:
+          - type
+      - properties:
+          type:
+            const: https://arkret.org/problems/failed_precondition
+          recovery_class:
+            const: fail_terminal_no_retry
+          reason_code:
+            enum:
+            - agent_key_scope_reauthorization_required
+            - agent_session_scope_refresh_required
+            - agent_requested_scope_commitment_invalid
+        x-arkret-external-literal-object:
+          specification: RFC 9457 Problem Details for HTTP APIs
+          anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
+          reason: Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain
+            local ownership.
+          external_properties:
+          - type
     SessionGrantReplayExpiredProblem:
-      description: Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine
-        discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated
-        by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.
+      description: Closed issuer-ledger Problem. Revalidate current holder and proof before disclosing any recorded
+        outcome.
       x-arkret-external-literal-object:
         specification: RFC 9457 Problem Details for HTTP APIs
         anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
@@ -787,11 +835,13 @@ components:
       - title
       - status
       - detail
+      - reason_code
+      - recovery_class
       - session_grant_id
       - state
       properties:
         type:
-          const: https://arkret.org/problems/session_grant_replay_expired
+          const: https://arkret.org/problems/duplicate_conflict
         title:
           type: string
           minLength: 1
@@ -807,27 +857,18 @@ components:
           format: uri-reference
           minLength: 1
           maxLength: 512
-        retry_after_ms:
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
         reason_code:
-          type: string
-          minLength: 1
-          maxLength: 128
+          const: session_grant_replay_expired
+        recovery_class:
+          const: fail_terminal_no_retry
         session_grant_id:
           $ref: ../schemas/common-ids.schema.json#/$defs/session_grant_id
         state:
-          type: string
           const: expired
-          description: 'Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure
-            path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing
-            next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant.'
-      additionalProperties: true
+      additionalProperties: false
     SessionGrantReplayTerminalProblem:
-      description: Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine
-        discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated
-        by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.
+      description: Closed issuer-ledger Problem. Revalidate current holder and proof before disclosing any recorded
+        outcome.
       x-arkret-external-literal-object:
         specification: RFC 9457 Problem Details for HTTP APIs
         anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
@@ -845,11 +886,13 @@ components:
       - title
       - status
       - detail
+      - reason_code
+      - recovery_class
       - session_grant_id
       - state
       properties:
         type:
-          const: https://arkret.org/problems/session_grant_replay_terminal
+          const: https://arkret.org/problems/duplicate_conflict
         title:
           type: string
           minLength: 1
@@ -865,30 +908,24 @@ components:
           format: uri-reference
           minLength: 1
           maxLength: 512
-        retry_after_ms:
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
         reason_code:
-          type: string
-          minLength: 1
-          maxLength: 128
+          const: session_grant_replay_terminal
+        recovery_class:
+          const: fail_terminal_no_retry
         session_grant_id:
           $ref: ../schemas/common-ids.schema.json#/$defs/session_grant_id
         state:
-          type: string
           enum:
           - revoked
           - superseded
-      additionalProperties: true
+      additionalProperties: false
     SessionGrantRequestBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRequestBody
     SessionGrantResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody
     SessionRevokeReplayConflictProblem:
-      description: Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine
-        discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated
-        by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.
+      description: Closed issuer-ledger Problem. Revalidate current holder and proof before disclosing any recorded
+        outcome.
       x-arkret-external-literal-object:
         specification: RFC 9457 Problem Details for HTTP APIs
         anchor: https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1
@@ -906,11 +943,10 @@ components:
       - title
       - status
       - detail
+      - recovery_class
       properties:
         type:
-          enum:
-          - https://arkret.org/problems/duplicate_conflict
-          - https://arkret.org/problems/session_grant_replay_indeterminate
+          const: https://arkret.org/problems/duplicate_conflict
         title:
           type: string
           minLength: 1
@@ -926,15 +962,11 @@ components:
           format: uri-reference
           minLength: 1
           maxLength: 512
-        retry_after_ms:
-          type: integer
-          minimum: 1
-          maximum: 9007199254740991
         reason_code:
-          type: string
-          minLength: 1
-          maxLength: 128
-      additionalProperties: true
+          const: session_grant_replay_indeterminate
+        recovery_class:
+          const: fail_terminal_no_retry
+      additionalProperties: false
     SessionRevokeRequestBody:
       $ref: ../schemas/account-operations.schema.json#/$defs/session_revoke_request_body
     SessionRevokeResponseBody:
@@ -4208,8 +4240,10 @@ paths:
         '409':
           description: Conflicting refresh intent, terminal recorded successor, or replay record no longer decidable.
             A terminal replay carries closed session_grant_id/state details and never creates a second successor.
-            Registered reasons include endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced
-            (device_revoked), duplicate_conflict (session_grant_replay_indeterminate), duplicate_conflict (session_grant_replay_terminal).
+            Registered reasons include failed_precondition (agent_key_scope_reauthorization_required), failed_precondition
+            (agent_requested_scope_commitment_invalid), failed_precondition (agent_session_scope_refresh_required),
+            endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked),
+            duplicate_conflict (session_grant_replay_indeterminate), duplicate_conflict (session_grant_replay_terminal).
           content:
             application/problem+json:
               schema:
@@ -6493,19 +6527,13 @@ paths:
         DestinationTrustDomain: []
         ContentDigest: []
       summary: Submit a signed hard-erasure receipt package.
-      description: 'Source-Service-ID must equal the receipt issuer. The receiver verifies
-
-        issuer authority, all receipt proofs, and exact retained stub binding
-
-        before deletion or acknowledgement. Idempotency-Key is
-
-        covered by the HTTP Message Signature; an identical retry returns the
-
-        original byte-identical signed acceptance and a different body is
-
-        duplicate_conflict with zero writes.
-
-        '
+      description: Terminal erasure notification only. Authenticate the signed transport and Idempotency-Key and
+        validate the request before accessing the source-scoped replay slot. Replay frozen HTTP 200 bytes for identical
+        input. Check Source-Service-ID against receipt.issuer_id and issuer authority before looking up accepted
+        receipt_id. Return duplicate for identical accepted bytes and HTTP 409 duplicate_conflict for conflicting
+        key or accepted receipt content. Freeze rejected authority or proof outcomes under their own key. Verify
+        proofs, trigger, subject, holds, receipt digest and retained stub before atomic acceptance. Never initiate
+        erasure.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6522,7 +6550,7 @@ paths:
               $ref: '#/components/schemas/ErasureReceipt'
       responses:
         '200':
-          description: Receiver-signed accepted or duplicate acknowledgement.
+          description: Closed receiver acknowledgement (accepted, duplicate or rejected). No separate response signature.
           content:
             application/json:
               schema:
@@ -6713,14 +6741,14 @@ paths:
             failed_precondition (agent_participation_ceiling_unresolved), failed_precondition (agent_participation_ceiling_widen),
             failed_precondition (agent_pcr_genesis_declaration_missing), duplicate_conflict (agent_request_already_approved),
             failed_precondition (agent_request_terminal_closed), failed_precondition (approval_already_consumed),
-            failed_precondition (approval_nonce_reused), failed_precondition (authority_expiry_widening), failed_precondition
-            (authority_regrant_denied), failed_precondition (backup_revision_stale), failed_precondition (calendar_tzdb_mismatch),
-            duplicate_conflict (call_already_answered), failed_precondition (call_state_terminal), failed_precondition
-            (call_state_transition_invalid), failed_precondition (challenge_failed), failed_precondition (claim_invalid),
-            failed_precondition (commit_revision_mismatch), failed_precondition (cross_realm_structural_relation),
-            stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
-            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
-            (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
+            failed_precondition (approval_nonce_reused), failed_precondition (approval_quorum_unsatisfiable), failed_precondition
+            (authority_expiry_widening), failed_precondition (authority_regrant_denied), failed_precondition (backup_revision_stale),
+            failed_precondition (calendar_tzdb_mismatch), duplicate_conflict (call_already_answered), failed_precondition
+            (call_state_terminal), failed_precondition (call_state_transition_invalid), failed_precondition (challenge_failed),
+            failed_precondition (claim_invalid), failed_precondition (commit_revision_mismatch), failed_precondition
+            (cross_realm_structural_relation), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced
+            (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid),
+            failed_precondition (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
             failed_precondition (direct_conversation_invite_forbidden), failed_precondition (direct_conversation_member_count_invalid),
             duplicate_conflict (direct_conversation_pair_materialization_conflict), failed_precondition (direct_conversation_root_mask_violation),
             duplicate_conflict (direct_conversation_slot_already_committed), failed_precondition (direct_conversation_space_forbidden),
@@ -15148,14 +15176,14 @@ paths:
             failed_precondition (agent_participation_ceiling_unresolved), failed_precondition (agent_participation_ceiling_widen),
             failed_precondition (agent_pcr_genesis_declaration_missing), duplicate_conflict (agent_request_already_approved),
             failed_precondition (agent_request_terminal_closed), failed_precondition (approval_already_consumed),
-            failed_precondition (approval_nonce_reused), failed_precondition (authority_expiry_widening), failed_precondition
-            (authority_regrant_denied), failed_precondition (backup_revision_stale), failed_precondition (calendar_tzdb_mismatch),
-            duplicate_conflict (call_already_answered), failed_precondition (call_state_terminal), failed_precondition
-            (call_state_transition_invalid), failed_precondition (challenge_failed), failed_precondition (claim_invalid),
-            failed_precondition (commit_revision_mismatch), failed_precondition (cross_realm_structural_relation),
-            stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
-            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
-            (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
+            failed_precondition (approval_nonce_reused), failed_precondition (approval_quorum_unsatisfiable), failed_precondition
+            (authority_expiry_widening), failed_precondition (authority_regrant_denied), failed_precondition (backup_revision_stale),
+            failed_precondition (calendar_tzdb_mismatch), duplicate_conflict (call_already_answered), failed_precondition
+            (call_state_terminal), failed_precondition (call_state_transition_invalid), failed_precondition (challenge_failed),
+            failed_precondition (claim_invalid), failed_precondition (commit_revision_mismatch), failed_precondition
+            (cross_realm_structural_relation), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced
+            (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid),
+            failed_precondition (direct_conversation_binding_invalid), failed_precondition (direct_conversation_founding_unit_invalid),
             failed_precondition (direct_conversation_invite_forbidden), failed_precondition (direct_conversation_member_count_invalid),
             failed_precondition (direct_conversation_root_mask_violation), duplicate_conflict (direct_conversation_slot_already_committed),
             failed_precondition (direct_conversation_space_forbidden), failed_precondition (direct_conversation_terminal_forbidden),

@@ -367,15 +367,15 @@ HTTP Message Signature profile（仅适用于上述逐条登记的 provider-to-p
   [`../sync/service-http-binding.md` §8.3](../sync/service-http-binding.md) 的共享窗口，本节不复制其数值。
 - `keyid` MUST 是 `Source-Service-ID` 所控制的 Ed25519 verification method；接收方 MUST 用已接受的 service key binding 或已配置信任根取得它。只有新 service / key、binding invalidation 或显式 freshness 失效时才做 DID authority resolution，普通请求不得逐次在线解析。HTTP signature 只认证 provider service source，不替代 Actor DID/device 签名、MLS transcript、capability 或 Realm policy 校验。
 
-本 profile 的失败码与 [`applet-integration.md` §7.3.1](./applet-integration.md) 的逐次投递来源签名同源，按
-[`../sync/api-conventions.md` §5](../sync/api-conventions.md) 只用 RFC 9457 Problem `type` 分派，MUST NOT
-返回通用 code 再用 `reason` / `reason_code` 二次分派：
+接收方按[服务签名 §8.2–§8.3](../sync/service-http-binding.md)返回 HTTP 401。消费者精确核对 RFC 9457 的基础 `type`、必填 `reason_code` 与 `recovery_class`，禁止解析 `detail`。
 
-- 缺 `Signature` / 纯 bearer：`http_signature_required`（401）。
-- 签名验证失败、必需 header 缺失、`Content-Digest` 不覆盖 exact HTTP content bytes、wire 不是 canonical JSON，或 `Source-Service-ID` / `Provider-ID` / `MIMI-Room-URI` 与 transcript 不一致：`http_signature_invalid`（401）。
-- `created` / `expires` 超出上述时效窗口：`signature_window_invalid`（401）。
+- 缺 Signature 或 Signature-Input、仅发 bearer 时使用 `unauthenticated + http_signature_required`，`reauthenticate_or_recover`，禁止自动重提。
+- 验签、必需头、覆盖集、原始字节摘要、规范 JSON 或 `Source-Service-ID`、`Provider-ID`、`MIMI-Room-URI` 与 transcript 交叉绑定错误使用 `signature_invalid + http_signature_invalid`，`fail_terminal_no_retry`，禁止自动重提。
+- 时效窗口错误使用 `auth_expired + signature_window_invalid`，`refresh_auth_and_retry`，仅可刷新外层签名自动重提一次。
 
-这三个 code 已在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 登记，并在
+`ak.open.mimi.identifier.read.lookup.v1` 必须先认证来源，失败不求值 PSI 或泄露匹配结果。`ak.open.mimi.provider_directory.resource.get.v1` 不要求逐请求来源签名。
+
+这三个 `reason_code` 已在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 登记，并在
 [`operations-error-mapping.json`](../../artifacts/registry/operations-error-mapping.json) 中逐条挂在要求本
 signature profile 的 MIMI operation 上；`read.identifiers` 必须挂载，`read.provider_directory` 必须不挂载。
 operation id 与 error mapping 的双向闭包是机器判据。

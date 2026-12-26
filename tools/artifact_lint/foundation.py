@@ -5459,7 +5459,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
             lint.fail(mimi_fixture_path, "missing identifier-query source-signature negative vector")
         else:
             negative_codes = {
-                case.get("expected_error_code")
+                case.get("expected_reason_code")
                 for case in signature_vector.get("cases", [])
                 if isinstance(case, dict) and case.get("identifier_response_constructed") is False
             }
@@ -6153,6 +6153,9 @@ def select_recovery(
     attempts: int,
 ) -> str | None:
     """Missing evidence, explicit null reason_code, unknown branch, or exhausted budget stops writes."""
+    if reason in {"signature_window_invalid", "session_grant_replay_expired", "session_grant_replay_terminal"}:
+        if response.get("reason_code") != reason or response.get("type") != "https://arkret.org/problems/" + code:
+            return None
     if "reason_code" in response and response["reason_code"] is None:
         return None
     if "reason_code" in response and response["reason_code"] != reason:

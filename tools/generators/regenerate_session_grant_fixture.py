@@ -189,6 +189,11 @@ def build_fixture(previous: dict) -> dict:
             {"name": "optional_null_forbidden", "base_vector": "issuer_a_standard", "set": {"proof_kind": None}},
         ],
         "ledger_cases": cases,
+        "replay_problems": [
+            {"reason_code": "session_grant_replay_expired", "status": 410, "state": "expired"},
+            {"reason_code": "session_grant_replay_terminal", "status": 409, "state": "revoked"},
+            {"reason_code": "session_grant_replay_terminal", "status": 409, "state": "superseded"},
+        ],
         "scope_response_negative_cases": [
             {"name": "reversed", "granted_scope": list(reversed(recovery["scopes"])), "schema_valid": True},
             {"name": "duplicate", "granted_scope": [recovery["scopes"][0], *recovery["scopes"]], "schema_valid": False},

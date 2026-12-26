@@ -575,8 +575,8 @@
       "events_cursor": "ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAx",
       "signal_cursor": null,
       "signal_catchup": false,
-      "channel_id_reuse": "conflict",
-      "physical_connection_open": true
+      "physical_connection_open": true,
+      "channel_key_reuse": "channel_key_reused"
     }
   },
   "reauth_trace": [
@@ -782,5 +782,106 @@
         }
       }
     }
+  },
+  "open_trace": {
+    "max_channel_count": 2,
+    "steps": [
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "alpha",
+        "result": "pending"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "alpha",
+        "result": "channel_key_reused"
+      },
+      {
+        "connection": "first",
+        "command": "complete",
+        "channel_key": "alpha",
+        "result": "opened"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "beta",
+        "result": "pending"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "gamma",
+        "result": "rate_limited"
+      },
+      {
+        "connection": "first",
+        "command": "complete",
+        "channel_key": "beta",
+        "result": "opened"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "alpha",
+        "result": "channel_key_reused"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "gamma",
+        "result": "channel_key_reused"
+      },
+      {
+        "connection": "first",
+        "command": "close",
+        "channel_key": "beta",
+        "result": "closed"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "beta",
+        "result": "channel_key_reused"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "delta",
+        "result": "pending"
+      },
+      {
+        "connection": "first",
+        "command": "complete",
+        "channel_key": "delta",
+        "result": "opened"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "beta",
+        "result": "channel_key_reused"
+      },
+      {
+        "connection": "first",
+        "command": "open",
+        "channel_key": "epsilon",
+        "result": "rate_limited"
+      },
+      {
+        "connection": "second",
+        "command": "open",
+        "channel_key": "alpha",
+        "result": "pending"
+      },
+      {
+        "connection": "second",
+        "command": "complete",
+        "channel_key": "alpha",
+        "result": "opened"
+      }
+    ]
   }
 }

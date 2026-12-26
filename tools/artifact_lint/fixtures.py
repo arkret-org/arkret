@@ -7719,7 +7719,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
                 or expected_state.get("signal_catchup") is not False
                 or expected_state.get("open_channels_after_events_close")
                 != ["account-1", "signal-1"]
-                or expected_state.get("channel_id_reuse") != "conflict"
+                or expected_state.get("channel_key_reuse") != "channel_key_reused"
                 or expected_state.get("physical_connection_open") is not True
             ):
                 lint.fail(path, "multiplex_trace isolation state drift")
