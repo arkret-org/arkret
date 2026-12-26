@@ -95,7 +95,7 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 | `ak.agent.action_reject` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, rejection_handle)` | rejection-id create-once + target-state CAS |
 | `ak.agent.participation.set` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, target_scope)` | `expected_server_revision` CAS |
 | `ak.device.push_route` | `payload.account_id` | `(AccountId, device_id, push_route)` | `expected_server_revision` CAS |
-| `ak.read_cursor.advance` | `envelope.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | stream_position → HLC → device_id → advance Event ID |
+| `ak.read_cursor.advance` | `envelope.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | stream_position → HLC → JCS(endpoint) → advance Event ID |
 
 ### 3.1 Account Data（含个人 blocklist）
 
@@ -126,7 +126,7 @@ high-water。
 
 ### 3.4 Read cursor
 
-`ak.read_cursor.advance` 只接受本人账号设备原签。账号取信封 actor，Realm 取 `scope_ref.realm_id`，设备取已验证的 `producer_proof.verification_method` 片段。任一缺失、非设备签名或跨账号、跨 Realm 均拒绝。本人 marker 省略可由当前会话唯一恢复的 actor，必须保留胜出设备。该事件不使用 revision CAS。服务只在所属业务 Realm 流已持有前缀查位置。未命中统一 temporarily_unavailable，严禁跨流探测。命中但超出可读区间按 param_invalid 拒绝，均零写入。按[已读规则 §6.5](../discovery/read-receipts.md) 的唯一顺序归并。保存已验目标坐标、原 payload、胜出 advance 标识及信封 created_at，与逐身份的 winner_sequence、首次回执和待投递记录原子落盘。updated_at 只从胜出信封 created_at 派生，序号与派生时间不写入原签 payload。
+`ak.read_cursor.advance` 只接受本人完整账号原签，`envelope.actor_id.kind` 必须为 account，提交站须等于账号 station_id。Realm 主体与 Ghost 均不得写入。Human 核验当前设备授权，从已验方法片段导出 `{kind:"device",device_id}`。Owned Agent 必须处于 active，核实当前已接纳的 `ak.agent.key.authorize`、Controller 活性和会话操作 `ak.self.actor_private_events.command.submit.v1`，从已验方法导出 `{kind:"agent_runtime",verification_method}`。目标位置须在同一截点的 Agent 与当前有效 Controller 可见性交集内，只限业务 Realm 或同站已启用的个人 Sidecar 自身流。胜出 marker 省略会话绑定的账号，保留完整 endpoint。仅 Human 账号为其它活跃设备创建更新，Agent 不生成设备消息，也不投递给主人。该事件不使用 revision CAS。服务只在所属业务 Realm 流已持有前缀查位置。未命中统一 temporarily_unavailable，严禁跨流探测。命中但超出可读区间按 param_invalid 拒绝，均零写入。按[已读规则 §6.5](../discovery/read-receipts.md) 的唯一顺序归并。保存已验目标坐标、原 payload、胜出 advance 标识及信封 created_at，与逐身份的 winner_sequence、首次回执和待投递记录原子落盘。updated_at 只从胜出信封 created_at 派生，序号与派生时间不写入原签 payload。
 
 ### 3.5 Agent 私有参与度与动作请求待办
 

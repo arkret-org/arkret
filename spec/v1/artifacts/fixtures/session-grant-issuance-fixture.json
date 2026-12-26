@@ -1087,7 +1087,10 @@
   },
   "agent_initial_proof": {
     "request": {
-      "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+      "agent_account_id": {
+        "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+        "station_id": "ak:did_core:webvh:z6mkfixtureserviceexample"
+      },
       "requested_scope": [
         "ak.self.account.read.viewer.v1"
       ],
@@ -1105,14 +1108,14 @@
         "operation": "ak.gate.account.session_grant.command.issue.v1",
         "http_method": "POST",
         "canonical_target_uri": "https://station.example/_arkret/gate/account/session-grants",
-        "request_canonical_digest": "sha256:d2da9f0836f8f5eb33e51a60c4a6c26741e188cd344a47c57724d021f127d4c1",
-        "signature": "_3PhPQneuLNc8J3HIBpIIdzKR4552FzSTw4y9c8wMgAJnpO4mUoCwAxX_FXGWb-3mDxfvToCOkm3dXZwzlnhCA"
+        "request_canonical_digest": "sha256:9162331df9a0fa3e8dd57193434fcc8602e6680015d073fd358fe4d3a88bb147",
+        "signature": "fQzvF7cDEEWO6der72olimG2scMY-plmWsTbkrEmC57YZW-V1OvX7RoE1CyY_DG8vCOJLtdsoWjWjJwiH4xABw"
       }
     },
     "runtime_public_key_b64u": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-    "request_canonical_bytes_utf8": "{\"agent_key_authorization_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"agent_scope_request\":{},\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"proof\":{\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"canonical_target_uri\":\"https://station.example/_arkret/gate/account/session-grants\",\"challenge\":\"AAECAwQFBgcICQoLDA0ODw\",\"expires_at\":\"2026-09-09T00:05:00.000Z\",\"holder_jkt\":\"0YuCW4N9LKPsO0jPKKgDYo3H7HH2LkiT8YLuFGslZXI\",\"http_method\":\"POST\",\"issued_at\":\"2026-09-09T00:00:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"operation\":\"ak.gate.account.session_grant.command.issue.v1\",\"proof_kind\":\"agent_key_proof\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"},\"requested_scope\":[\"ak.self.account.read.viewer.v1\"]}",
-    "proof_canonical_bytes_utf8": "{\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"canonical_target_uri\":\"https://station.example/_arkret/gate/account/session-grants\",\"challenge\":\"AAECAwQFBgcICQoLDA0ODw\",\"expires_at\":\"2026-09-09T00:05:00.000Z\",\"holder_jkt\":\"0YuCW4N9LKPsO0jPKKgDYo3H7HH2LkiT8YLuFGslZXI\",\"http_method\":\"POST\",\"issued_at\":\"2026-09-09T00:00:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"operation\":\"ak.gate.account.session_grant.command.issue.v1\",\"proof_kind\":\"agent_key_proof\",\"request_canonical_digest\":\"sha256:d2da9f0836f8f5eb33e51a60c4a6c26741e188cd344a47c57724d021f127d4c1\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
-    "request_digest": "sha256:d2da9f0836f8f5eb33e51a60c4a6c26741e188cd344a47c57724d021f127d4c1",
+    "request_canonical_bytes_utf8": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\"},\"agent_key_authorization_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"agent_scope_request\":{},\"proof\":{\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"canonical_target_uri\":\"https://station.example/_arkret/gate/account/session-grants\",\"challenge\":\"AAECAwQFBgcICQoLDA0ODw\",\"expires_at\":\"2026-09-09T00:05:00.000Z\",\"holder_jkt\":\"0YuCW4N9LKPsO0jPKKgDYo3H7HH2LkiT8YLuFGslZXI\",\"http_method\":\"POST\",\"issued_at\":\"2026-09-09T00:00:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"operation\":\"ak.gate.account.session_grant.command.issue.v1\",\"proof_kind\":\"agent_key_proof\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"},\"requested_scope\":[\"ak.self.account.read.viewer.v1\"]}",
+    "proof_canonical_bytes_utf8": "{\"audience_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"canonical_target_uri\":\"https://station.example/_arkret/gate/account/session-grants\",\"challenge\":\"AAECAwQFBgcICQoLDA0ODw\",\"expires_at\":\"2026-09-09T00:05:00.000Z\",\"holder_jkt\":\"0YuCW4N9LKPsO0jPKKgDYo3H7HH2LkiT8YLuFGslZXI\",\"http_method\":\"POST\",\"issued_at\":\"2026-09-09T00:00:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixtureserviceexample\",\"operation\":\"ak.gate.account.session_grant.command.issue.v1\",\"proof_kind\":\"agent_key_proof\",\"request_canonical_digest\":\"sha256:9162331df9a0fa3e8dd57193434fcc8602e6680015d073fd358fe4d3a88bb147\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
+    "request_digest": "sha256:9162331df9a0fa3e8dd57193434fcc8602e6680015d073fd358fe4d3a88bb147",
     "time_cases": [
       {
         "name": "valid",

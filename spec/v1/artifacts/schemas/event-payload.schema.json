@@ -434,6 +434,9 @@
         "key_id": {
           "$ref": "#/$defs/agent_key_id"
         },
+        "runtime_installation_id": {
+          "$ref": "./common-ids.schema.json#/$defs/runtime_installation_id"
+        },
         "public_key": {
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_public_key",
           "description": "The complete canonical Ed25519 signing key authenticated by this Event. Key decodes to exactly 32 bytes. No second controller signature or independently authored key digest exists."
@@ -465,20 +468,13 @@
     },
     "agent_key_id": {
       "type": "string",
-      "description": "Stable non-typed signing-key selector within the exact Agent. The same terminal governs authorize, revoke, current authorization, authority evidence and current selector. Preserve the literal DID URL or local token vocabulary; require 1 to 256 Unicode code points and exclude the ak: typed-ID namespace. Prefer the DID URL verification method id when it fits this bound; verification_method remains its independent DID URL carrier. The selector alone grants no authority.",
       "minLength": 1,
-      "maxLength": 256,
+      "maxLength": 128,
+      "pattern": "^(?!ak:|did:)[A-Za-z0-9._:-]{1,128}$",
       "not": {
-        "pattern": "\\s"
+        "pattern": "[\\r\\n]"
       },
-      "anyOf": [
-        {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        {
-          "pattern": "^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\s\\S])"
-        }
-      ],
+      "description": "Local runtime key fragment. The birth multibase selector is forbidden at admission.",
       "x-arkret-identifier-category": "local_correlation_handle",
       "x-arkret-identifier-role": "key_selector"
     },

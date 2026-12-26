@@ -976,7 +976,8 @@ def _regex_head_excludes(body: str, forbidden: str) -> bool:
     if body.startswith("(?!"):
         end = _regex_group_end(body, 0)
         inner = body[3:end]
-        if inner and forbidden.startswith(inner):
+        if any(re.fullmatch(r"[a-zA-Z0-9:_-]+", part) and forbidden.startswith(part)
+               for part in _regex_split_alternatives(inner)):
             return True
         return _regex_head_excludes(body[end + 1:], forbidden)
     if body.startswith("("):

@@ -24,7 +24,7 @@ updated: 2026-10-19
 | 对象 / Event | Wire scope | 持久性 | 谁可见 | 推送 / 审计关系 |
 | --- | --- | --- | --- | --- |
 | Signal 密文内的 `ak.receipt.read` / `ak.schema.read_receipt.v1` | Signal Extension | 短 TTL，不进入 durable Event history | 仅能解密目标 scope 的成员 | Push Gateway MUST NOT 因 receipt 本身发通知；只能用于 unread / suppression 派生 |
-| `ak.read_cursor.advance` / `ak.schema.read_cursor.v1` | actor-private account / durable sync object | 持久保存最新阅读位置，多端同步 | 仅该 actor 的设备和授权 account aggregate 服务 | 作为 unread count、badge 与 push suppression 输入 |
+| `ak.read_cursor.advance` / `ak.schema.read_cursor.v1` | actor-private account / durable sync object | 持久保存最新阅读位置，多端同步 | 仅该账号的已授权端点和授权 account aggregate 服务 | 作为 unread count、badge 与 push suppression 输入 |
 | `ak.notification` / `ak.schema.notification.v1` | derived projection / account aggregate | 派生状态，可重建 | 目标 actor 及其设备 | 不是协议真相源；必须绑定 read cursor checkpoint、notification rule checkpoint 与 source event checkpoint |
 | `ak.audit.accessed`（schema 见 audit profile，本表不另列 `ak.schema.*`） | durable Event（审计 profile 下） | 按 audit retention 保留 | 由 Realm audit policy / capability 控制 | 记录受控读取、watch manage_others、late recovery 等访问证明；不得替代 read receipt |
 
@@ -60,7 +60,7 @@ Read receipt 的展示只回答"谁读到哪里"；未读计数是另一条派�
 
 Read Receipt 是高频信号。发送方客户端 MUST 支持语义合并：客户端 SHOULD debounce 可见区域滚动产生的更新，并且对同一 `(realm_id, read_scope, actor)` 在短窗口内只发送最新位置。默认建议窗口为 1 秒，交互结束、窗口失焦或显式“标为已读”时 SHOULD flush 最新位置。
 
-Station sync surface 看不到加密 plaintext 中的 `read_scope` / position，因此 MUST NOT 声称按 read_scope 判断新旧或做语义合并。它 MAY 仅按外层可见的 `(sender_actor_id, sender_device_id, scope_ref)` 做短窗口批处理与粗粒度限流，但不得据此丢弃某一条并声称“只保留最新”；批内顺序与最终单调合并由接收客户端解密后完成。服务端限流维度只可使用这些外层字段，Strand 维度限流由持有明文的客户端执行。超过频率时 SHOULD 返回或广播 `rate_limited` / `retry_after_ms` 语义，客户端 MUST 按退避合并后重试。
+Station sync surface 看不到加密 plaintext 中的 `read_scope` / position，因此 MUST NOT 声称按 read_scope 判断新旧或做语义合并。它 MAY 仅按外层可见的 `(sender_actor_id, sender_endpoint, scope_ref)` 做短窗口批处理与粗粒度限流，但不得据此丢弃某一条并声称“只保留最新”；批内顺序与最终单调合并由接收客户端解密后完成。服务端限流维度只可使用这些外层字段，Strand 维度限流由持有明文的客户端执行。超过频率时 SHOULD 返回或广播 `rate_limited` / `retry_after_ms` 语义，客户端 MUST 按退避合并后重试。
 
 Push Gateway MUST NOT 因 read receipt 产生通知。它只能把 receipt / marker 作为 unread count、push suppression 和 badge recompute 的输入。
 
@@ -137,7 +137,7 @@ Read Cursor 作为一种持久化的个人状态，MUST 作为加密 account dat
 
 ### 3.2 格式
 
-`ak.schema.read_cursor.v1` 由 `ak.read_cursor.advance` 唯一选定。签名 payload 只携带 `read_scope` 和 `position`。接纳时从已验证的账号设备 Event 提取完整账号、Realm 和设备标识，与胜出位置和信封创建时刻一起保管。脱离原信封的存储及设备同步必须保留全部消歧坐标。本人分页 marker 只省略已绑定的账号，切换会话或账号须丢弃未完成分页。
+`ak.schema.read_cursor.v1` 由 `ak.read_cursor.advance` 唯一选定。签名 payload 只携带 `read_scope` 和 `position`。接纳时从已验证的账号 Event 提取完整账号、Realm 和端点，与胜出位置和信封创建时刻一起保管。脱离原信封的存储及设备同步必须保留全部消歧坐标。本人分页 marker 只省略已绑定的账号，切换会话或账号须丢弃未完成分页。
 
 ```json schema=schemas/read-cursor.schema.json
 {
@@ -158,9 +158,9 @@ Read Cursor 作为一种持久化的个人状态，MUST 作为加密 account dat
 
 ### 3.3 写入合并
 
-Read Cursor 是 actor-private 持久状态，但仍然是高频更新。客户端 MUST 按 read_scope 合并，只提交相对本地已知 read cursor 单调前进的位置；在同一 `(actor_id, device_id, realm_id, read_scope)` 上的连续滚动 SHOULD 以最新位置覆盖待发送更新。默认建议将活跃阅读期间的持久写入 debounce 到 1 秒以上，或在离开 Strand、应用进入后台、手动标记已读时立即 flush。
+Read Cursor 是 actor-private 持久状态，但仍然是高频更新。客户端 MUST 按 read_scope 合并，只提交相对本地已知 read cursor 单调前进的位置；在同一 `(actor_id, endpoint, realm_id, read_scope)` 上的连续滚动 SHOULD 以最新位置覆盖待发送更新。默认建议将活跃阅读期间的持久写入 debounce 到 1 秒以上，或在离开 Strand、应用进入后台、手动标记已读时立即 flush。
 
-服务端接收 actor-private `ak.read_cursor.advance` 时 SHOULD 按 §6.5 的多设备合并规则合并，而不是保留不可见的全量游标历史。若实现需要审计，可保留最小 device、old/new position 和时间摘要；不得把共享 Realm timeline 当作 read cursor 的压缩日志。
+服务端接收 actor-private `ak.read_cursor.advance` 时 SHOULD 按 §6.5 的多设备合并规则合并，而不是保留不可见的全量游标历史。若实现需要审计，可保留最小 endpoint、old/new position 和时间摘要；不得把共享 Realm timeline 当作 read cursor 的压缩日志。
 
 ## 4. 未读计数 (Unread Notification Count)
 
@@ -299,14 +299,14 @@ state=unread, cursor=<cursor>, limit=<int>
 ```
 ### 6.5 多设备合并
 
-只合并同一完整账号、同一 Realm 与同一 read_scope 的合法游标。客户端 MUST 核对原写入账号与设备，不能由 principal 补猜 Station。Sidecar 同步位置独立，不能借挂载的 Strand 或 Relation 构造读游标或回执。查看私人消息不得推进项目已读位置或向项目发送回执，流同步确认也不表示已读。
+只合并同一完整账号、同一 Realm 与同一 read_scope 的合法游标。客户端 MUST 核对原写入账号与端点，不能由 principal 补猜 Station。Sidecar 同步位置独立，不能借挂载的 Strand 或 Relation 构造读游标或回执。查看私人消息不得推进项目已读位置或向项目发送回执，流同步确认也不表示已读。
 
-归属站 MUST 先核对完整账号、设备授权、Realm 和 read_scope。唯一合法目标流为该业务 Realm 的 `{kind:"realm",realm_id}`。控制流单条取材、控制扫描和私人流可读性均不授予业务已读权。只在这条流的已持有提交前缀内查找 position.event_id，不得查其它流来分类未命中。未复制、随机不存在、实际属于其它流或控制流等未命中必须以相同的 `temporarily_unavailable` 和相同非识别性细节零写入拒绝，客户端以相同 Event 字节重试。外层 Realm 或范围参数非法、命中但不在本人[可读区间](../governance/history-visibility.md#31-floor-必须可验证normative)内用 `param_invalid` 零写入拒绝。准入不另要求目标属于 read_scope.container_ref，未读派生仍按容器与线程隔离。
+归属站 MUST 先核对完整账号、当前端点授权及 §6.6 的主体可见性、Realm 和 read_scope。唯一合法目标流为该业务 Realm 的 `{kind:"realm",realm_id}`。控制流单条取材、控制扫描和私人流可读性均不授予业务已读权。只在这条流的已持有提交前缀内查找 position.event_id，不得查其它流来分类未命中。未复制、随机不存在、实际属于其它流或控制流等未命中必须以相同的 `temporarily_unavailable` 和相同非识别性细节零写入拒绝，客户端以相同 Event 字节重试。外层 Realm 或范围参数非法、命中但不在本人[可读区间](../governance/history-visibility.md#31-floor-必须可验证normative)内用 `param_invalid` 零写入拒绝。准入不另要求目标属于 read_scope.container_ref，未读派生仍按容器与线程隔离。
 
 归属站持久保存已验目标坐标。对同一身份按下列顺序逐项取最大值。
 
 1. 先比较同一流的 stream_position。同位置异目标属于证据冲突，停止归并并核对权威链，不得改写胜者。
-2. 同目标才比较 position.hlc。HLC 相等时比较设备 device_id，仍相等时比较原签 advance 的 Event ID。两个标识均以原始 UTF-8 无符号字节比较。updated_at 不参与排序。
+2. 同目标才比较 position.hlc，随后比较胜出候选的 `RFC8785_JCS(endpoint)`，最后比较原签 advance 的 event_id。各级均取最大值，末两级按无符号 UTF-8 字节序比较。updated_at 不参与排序。
 
 本人列表和提交回执的 marker、设备更新 content MUST 携带同一 `winner_sequence`。它是每个游标身份独立的正 uint64 规范十进制串，按数值比较。首次为 1，只有胜出 advance 身份变化才加一，落后候选不加。归属站原子持久化胜者、序号、首次回执及待投递记录。精确重试只回放首次快照。序号不得因会话、设备、分页、重启变化而重置。触顶后不得回绕，无法保证持久连续性或不能推进时以 `temporarily_unavailable` 零写入拒绝推进，先恢复权威记录。该序号仅排序已物化结果，不进入原签、不用于 CAS、跨身份比较或证明历史读权。不同接纳次序可有不同换手次数，最终胜者必须一致。参见[一致性向量 §3.13](../conformance/conformance-vectors.md)。
 
@@ -321,11 +321,15 @@ state=unread, cursor=<cursor>, limit=<int>
 其 storage owner、唯一键、winner projection、exact retry 与拒绝事务由
 [`../models/actor-private-effects.md` §3.4](../models/actor-private-effects.md#34-read-cursor) 统一闭合；§6.5 只定义 merge 比较顺序。
 
-跨设备已读同步流程：
+归属站在同一权威截点核验本人完整 AccountId 和当前签名端点。Human 取已授权设备，Owned Agent 核当前运行钥、active 生命周期、Controller 活性与提交权限，按 Agent 和 Controller 同切面可见性交集校验目标。个人 Sidecar 仅可推进已启用的同站自身流。Realm 主体及 Ghost 不得写入。
 
-1. 设备本地读到某个 read_scope 的位置后，author 并签名完整 actor-private `ak.read_cursor.advance`，以 `{"event": EventEnvelope}` 原样提交到 `POST /_arkret/self/actor-private-events`。响应的 `marker` 是首次接纳时的胜出游标，包括接纳为 no-op 的候选，精确重试重放该快照。设备读到该位置的时间由信封 `created_at` 承载（§6.1），payload 内不存在第二份时间字段。
-2. 归属站以 `ak.read_cursor.update` 发送 `ak.schema.read_cursor_update.v1`。仅在已认证本人面接受归属 Station 内部物化的消息，核对当前会话、归属站、完整收件账号、设备、内容 actor 与有效期。内容中的 device_id 属于胜出作者。updated_at 只投影胜出信封的 created_at。
-3. 对同一身份按 winner_sequence 数值取高者，忽略低者。同序比较公共投影（排除载体包装），相同去重，不同则隔离并强制用本人列表新切面核对，仍冲突须停止应用并报告。不得按到达时间、HLC 或 updated_at 猜测。新端或基线丢失时先接续认证投递，再从 `GET /_arkret/self/read-cursors` 首页取完整冻结切面，逐身份合并期间更新。缺行不删除已有更新，旧回执不是基线。掉线、投递过期或连续性不明重读列表，分页过期丢弃残页重开，账号或会话切换丢弃旧分页。列表不替代账号订阅检查点。保留胜者但不能确定未读范围时保持待核，不清零、不回退、不跨越历史下限。
+Agent 仅消费提交回执的 marker 和 `GET /_arkret/self/read-cursors` 的冻结基线。冷启动、换钥或连续性不明时从首页读到末页，游标绑定完整 Agent 账号、会话链和当前运行钥授权实例，切换后丢弃残页。新钥可读取保留历史胜出端点的 marker。Agent 没有收件设备队列，胜出更新产生零条 DeviceMessageEnvelope，禁止投向 Controller。
+
+多端同步流程如下。
+
+1. 端点本地读到某个 read_scope 的位置后，author 并签名完整 actor-private `ak.read_cursor.advance`，以 `{"event": EventEnvelope}` 原样提交到 `POST /_arkret/self/actor-private-events`。响应的 `marker` 是首次接纳时的胜出游标，包括接纳为 no-op 的候选，精确重试重放该快照。设备读到该位置的时间由信封 `created_at` 承载（§6.1），payload 内不存在第二份时间字段。
+2. 仅 Human 账号胜者变化时，归属站向该账号其它活跃设备以 `ak.read_cursor.update` 发送 `ak.schema.read_cursor_update.v1`。仅在已认证本人面接受归属 Station 内部物化的消息，核对当前会话、归属站、完整收件账号、设备、内容 actor 与有效期。内容中的 `endpoint` 属于胜出作者。updated_at 只投影胜出信封的 created_at。
+3. 对同一身份按 winner_sequence 数值取高者，忽略低者。同序比较公共投影（排除载体包装），相同去重，不同则隔离并强制用本人列表新切面核对，仍冲突须停止应用并报告。不得按到达时间、HLC 或 updated_at 猜测。Human 新端或基线丢失时先接续认证投递，再从 `GET /_arkret/self/read-cursors` 首页取完整冻结切面，逐身份合并期间更新。缺行不删除已有更新，旧回执不是基线。掉线、投递过期或连续性不明重读列表，分页过期丢弃残页重开，账号或会话切换丢弃旧分页。列表不替代账号订阅检查点。保留胜者但不能确定未读范围时保持待核，不清零、不回退、不跨越历史下限。
 4. 派生 notification 的 `state=read/unread` 不得作为共享 Realm 事实写回；需要公开已读回执时，必须使用 Realm policy 允许的 `ak.receipt.read` ephemeral / receipt stream，并与 private read cursor 分开授权。
 5. 当 read cursor 指向的 target event 对某设备不可见、缺失或被 redacted，客户端 MUST 保留 read cursor 但把对应 projection 标记为 `target_missing` / `redacted`，不得回退到更早 read cursor 造成未读计数反弹。
 

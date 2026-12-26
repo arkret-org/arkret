@@ -778,7 +778,13 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "ak.self.committed_event.read.scan.v1",
         "ak.self.events.command.submit.v1",
     }
-    expected_e2ee = {'ak.self.keys.keypackages.command.consume.v1', 'ak.self.keys.keypackage_disposal.read.resolve.v1', 'ak.self.keys.keypackages.command.upload.v1', 'ak.self.keys.keypackage_claim.read.resolve.v1'}
+    expected_e2ee = {
+        "ak.self.keys.keypackages.command.upload.v1",
+        "ak.self.keys.keypackages.command.revoke.v1",
+        "ak.self.keys.keypackages.command.consume.v1",
+        "ak.self.keys.keypackage_claim.read.resolve.v1",
+        "ak.self.keys.keypackage_disposal.read.resolve.v1",
+    }
     expected_activation = {
         "interactive_chat": expected_interactive,
         "realtime_call": {
@@ -786,12 +792,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
             "ak.self.call.invitation.command.send.v1",
             "ak.self.call.media_token.exchange.issue.v1",
         },
-        "e2ee": {
-            "ak.self.keys.keypackages.command.upload.v1",
-            "ak.self.keys.keypackages.command.consume.v1",
-            "ak.self.keys.keypackage_claim.read.resolve.v1",
-            "ak.self.keys.keypackage_disposal.read.resolve.v1",
-        },
+        "e2ee": expected_e2ee,
     }
     interactive = set((capability_sets.get("interactive_chat") or {}).get("mandatory_operations") or [])
     e2ee = set((capability_sets.get("e2ee") or {}).get("mandatory_operations") or [])
@@ -1267,7 +1268,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
     seen_branches: set[str] = set()
     selector_fields = {
         "target_device_ids",
-        "target_agent_id",
+        "target_agent_account_id",
         "target_agent_verification_method",
         "target_agent_key_authorize_event_id",
     }
@@ -1285,7 +1286,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
         required_by_branch = {
             "device": {"target_device_ids"},
             "agent": {
-                "target_agent_id",
+                "target_agent_account_id",
                 "target_agent_verification_method",
                 "target_agent_key_authorize_event_id",
             },

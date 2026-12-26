@@ -481,9 +481,9 @@
     },
     "ak.keypackage.consume_receipt.v1": {
       "context": {},
-      "input_sha256": "d963bfd9f2f59ae5d38c9d3b93da0597fe33ae74417f0313a9d2693cb6e264f8",
+      "input_sha256": "dd6872ed1f5374497f1f1d416d8a8768801a66e384f220eb27477e982553e587",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "4909f74aa4070cd76a2369f29f86233b85c2dd49c7547beba8fdec30dd1c6886751104234d1d99f215fc1f655d0dcfe56ba27e3b84f51280d2d34b8f604f530e",
+      "signature_hex": "553ef318a6cf2a36ea50ddd8cc85f9dff4240c14f085e99d848ea98d1b9a795aac6c0c2836cf6b3e783fce3857cf85dd52716b22c89e6c586a84cdec65d4df0b",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -493,9 +493,9 @@
     },
     "ak.mls.recipient_durable_receipt.v1": {
       "context": {},
-      "input_sha256": "db1737bc707e84c55ac46cc3412b17edd6ac94c36c262fd4fa83851f4be5f3d7",
+      "input_sha256": "5525e926338f7cc4fafe24c10c4ad2e75678b16ff1eb51df636838f84b8a8540",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "1391f57ea253c7e7e70f47fa8b36aeeb1fb4458ff40fcd2db6a4eff361a99c7da61587ec979784712ab14edb0d494f6ce71172627cc1f6cf713e07f1f56cbc04",
+      "signature_hex": "011a87fbc8e5fa3bbdb15aa8a9afa1823e2c69ed91b84d2a38d9a19a7fca65adee14d0f534bc48886d3026dfdac0d93a6259211e3573873272d2763244101904",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -891,9 +891,9 @@
     },
     "ak.keypackage.peer_claim_receipt.v1": {
       "context": {},
-      "input_sha256": "ab60295de50885cb4b5aa043d682238adbc22c444925dda5293a000b88b722fa",
+      "input_sha256": "22a52c9301f477cdf0c24e4c006818bdfd3c4601877ce291a1fb81b9d8f9120e",
       "public_key_hex": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
-      "signature_hex": "241769176b69bf5dfa4afa49d175b668b14b68b2b09612dc20bd4d15134d40bcb39844785b22f99ea51b4787257c9f0fc24b8471b4228193eb4cd5811b03530a",
+      "signature_hex": "487571342bf41a522431c9522b0fb810cc85e866de3588e2e061882a462b57a533432ecf1abb2dada187595e0880f2700c10e534d6e8f5d446165e6d1745fc0c",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1371,9 +1371,9 @@
     "ak.agent_session_grant_request_signature.v1": {
       "source_carrier": "fixtures/session-grant-issuance-fixture.json#/agent_initial_proof/request/proof",
       "context": {},
-      "input_sha256": "b97bebefa9a132307c685524f79e114095c2fe94c3647a4894b8305795a19064",
+      "input_sha256": "196d2fcd010265249c89d09bb3e88d931bc0d2207f9e2071e2f9646a494761cf",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "ff73e13d09deb8b35cf09dc7201a4821dcca478e79d85cd24f0e32f5cf303200099e93b8994a02c00c57fc55c659bfb7983c5fbd3a023a49b7757670ce59e108",
+      "signature_hex": "7d0cef17b70310458ee9d7abef6a258a61b6b1c318fa99665ac4db92b1260b9ed8656f95d4ebd7ed1a04d42c98fc31bcbc23892ed76ca168d68c9c221f8c4007",
       "reject": [
         "bit_flip",
         "domain_swap",

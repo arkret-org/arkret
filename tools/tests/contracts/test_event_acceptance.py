@@ -1031,7 +1031,7 @@ def reduce_effects(event, row, private, pre):
                     raise ValueError("revision")
                 revision = pre["revision"]
                 effect["revision"] = str(int(revision) + 1) if isinstance(revision, str) else revision + 1
-            elif rule == "position_then_hlc_then_device_then_event":
+            elif rule == "position_then_hlc_then_endpoint_then_event":
                 if pre["readable_position"] != payload["position"]:
                     raise ValueError("position")
                 effect["winner_sequence"] = "1"
@@ -1641,11 +1641,20 @@ class EventAcceptance(unittest.TestCase):
                 return current, sequence, "temporarily_unavailable"
             if candidate[0] < floor:
                 return current, sequence, "param_invalid"
-            if current and (current[0], *current[2:]) >= (candidate[0], *candidate[2:]):
+            def rank(row):
+                endpoint = json.dumps(row[3], sort_keys=True, separators=(",", ":")).encode()
+                return row[0], row[2], endpoint, row[4].encode()
+
+            if current and rank(current) >= rank(candidate):
                 return current, sequence, None
             return candidate, sequence + 1, None
 
-        for order in permutations(scenario["candidates"]):
+        for prefix in ("", "runtime_"):
+            self.check_cursor_orders(scenario, prefix, permutations(scenario[prefix + "candidates"]), apply)
+        self.observe(scenario)
+
+    def check_cursor_orders(self, scenario, prefix, orders, apply):
+        for order in orders:
             winner, sequence = None, 0
             for candidate in order:
                 result, next_sequence, rejection = apply(winner, sequence, candidate[1],
@@ -1653,11 +1662,10 @@ class EventAcceptance(unittest.TestCase):
                 self.assertIsNone(rejection)
                 self.assertEqual(next_sequence, sequence + int(winner != result))
                 winner, sequence = result, next_sequence
-            self.assertEqual(winner, scenario["winner"])
+            self.assertEqual(winner, scenario[prefix + "winner"])
             index = {"below_floor": [9, "below_floor"], "position_conflict": [11, "position_conflict"]}
             for target, expected in scenario["refusals"].items():
                 self.assertEqual(apply(winner, sequence, target, index, 10), (winner, sequence, expected))
-        self.observe(scenario)
 
 
 # --- Suite section: test_registration_unit ---

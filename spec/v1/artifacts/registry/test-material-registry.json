@@ -573,6 +573,13 @@
       ]
     },
     {
+      "value": "did:webvh:z6mkfixture:alice.example#ak:device:01964137-1000-7000-8000-000000000011",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000001",
       "role": "deployment_like_example",
       "sources": [
@@ -611,7 +618,6 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/encoding-fixture.json",
-        "spec/v1/artifacts/fixtures/signal-batch-results-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
       ]
     },

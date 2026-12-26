@@ -168,7 +168,7 @@ def build(name, source):
         unsigned = {k:v for k,v in envelope.items() if k != 'proof'}
         transcript = dict(context='ak.signal_proof.v1', envelope_digest=sha(canonical(unsigned)),
                           created_at=envelope['sent_at'], verification_method=proof['verification_method'])
-        transcript.update({k: envelope[k] for k in ('sender_actor_id', 'sender_device_id') if k in envelope})
+        transcript.update({k: envelope[k] for k in ('sender_actor_id', 'sender_endpoint')})
         transcript.update({k: proof[k] for k in ('domain','audience') if k in proof})
         signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         frame['delivery_authority']['key']['public_key_base64url'] = b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))

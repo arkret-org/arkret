@@ -7223,8 +7223,8 @@
         "accepted_result": "atomically store the rejection and transition only that target to rejected",
         "conflict_result": "failed_precondition or duplicate_conflict with zero durable or externally visible side effects"
       },
-      "position_then_hlc_then_device_then_event": {
-        "comparison": "On the one authorized Realm business stream compare stream_position, HLC, device_id and advance Event ID in order, taking the maximum. Compare identifiers as unsigned UTF-8 bytes.",
+      "position_then_hlc_then_endpoint_then_event": {
+        "comparison": "On the authorized stream maximize stream_position, position.hlc, RFC 8785 JCS(endpoint) and advance Event ID in that order. Compare the last two as unsigned UTF-8 bytes.",
         "accepted_result": "Store verified position, winner Event ID, created_at and winner_sequence atomically with the original response and pending deliveries.",
         "conflict_result": "No provisional writes. Reject unresolved coordinates, conflicting targets at one position and sequence exhaustion without changing the winner."
       }
@@ -7251,7 +7251,7 @@
         "tombstone": "versioned_tombstone"
       },
       "ak.private.read_cursor.v1": {
-        "merge": "position_then_hlc_then_device_then_event",
+        "merge": "position_then_hlc_then_endpoint_then_event",
         "tombstone": "none"
       }
     },
@@ -7586,7 +7586,7 @@
       },
       "ak.read_cursor.advance": {
         "state_family": "ak.private.read_cursor.v1",
-        "durable_effect": "Merge one actor/scope cursor candidate and store only the deterministic private winner.",
+        "durable_effect": "Accept current Human account devices or active Owned Agent runtimes with current key, Controller and session permission. Store the deterministic winner. Only Human updates enqueue messages to other active devices. Agent recovery reads the frozen baseline.",
         "storage_owner": {
           "kind": "account_station_private_store",
           "account_id_source": "envelope.actor_id",
@@ -7624,8 +7624,8 @@
         "field_maintenance": [
           {
             "target": "cursor",
-            "source": "payload position and HLC, with device_id from the verified producer method fragment",
-            "rule": "Only search the held realm business stream prefix. Maximize stream_position, then HLC, then device_id, then advance Event ID."
+            "source": "payload position and HLC, with endpoint from the verified Human device or active Owned Agent runtime method",
+            "rule": "Only search the held realm business stream prefix. Maximize stream_position, then HLC, then RFC 8785 JCS(endpoint), then advance Event ID. Only Human winners fan out to other active devices. Agent winners have no device queues."
           },
           {
             "target": "winner_sequence",
@@ -7639,7 +7639,7 @@
           }
         ],
         "concurrency": {
-          "kind": "position_then_hlc_then_device_then_event",
+          "kind": "position_then_hlc_then_endpoint_then_event",
           "precondition": "the owner's Station holds the exact committed coordinate (CommitStreamRef, stream_position) of both position Events",
           "accepted_write": "store the deterministic winner; a losing candidate is an accepted no-op",
           "conflict": "a position Event whose committed coordinate the Station does not hold is refused with the universal temporarily_unavailable and MUST NOT change the durable winner"
@@ -7651,8 +7651,8 @@
         },
         "rejection": {
           "conditions": [
-            "missing account actor, Realm scope, or verified device method for the authenticated caller",
-            "a hit in the Realm business stream falls outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
+            "missing account actor, Realm scope, or current authorized endpoint of the authenticated account, including Agent key, session permission and active Controller gate",
+            "a hit in the Realm business stream falls outside the readable interval (intersect Agent and Controller visibility at the same cut, including the enabled personal Sidecar stream), or realm or scope validation fails (param_invalid)",
             "the Realm business stream prefix does not contain the position (temporarily_unavailable uniformly, never probe other streams), conflicting evidence, unavailable durable winner or exhausted counter prevents advancement (temporarily_unavailable)"
           ],
           "side_effects": "zero"

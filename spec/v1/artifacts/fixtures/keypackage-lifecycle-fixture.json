@@ -107,8 +107,6 @@
             "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
           }
         },
-        "device_id": "ak:device:0199d0a6-0000-7000-8000-00000000d001",
-        "device_authorize_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
         "keypackage": "AQID",
         "capabilities": [
           "ak.content.v1"
@@ -156,7 +154,12 @@
         "endpoint_signature": {
           "verification_method": "did:key:z6MkhY7Wy7A25S8kBn4VxVZPSJb6kWZgVvr1e8QZweU5X4hE#z6MkhY7Wy7A25S8kBn4VxVZPSJb6kWZgVvr1e8QZweU5X4hE",
           "signature": "AA"
-        }
+        },
+        "endpoint": {
+          "kind": "device",
+          "device_id": "ak:device:0199d0a6-0000-7000-8000-00000000d001"
+        },
+        "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
       }
     },
     {
@@ -638,7 +641,6 @@
       "branch": "agent",
       "unsigned_request": {
         "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAg",
-        "target_agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "target_agent_verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1",
         "target_agent_key_authorize_event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
         "requester_account_id": {
@@ -654,10 +656,14 @@
         "intended_scope": {
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+        },
+        "target_agent_account_id": {
+          "principal_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         }
       },
-      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_token\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
-      "request_digest": "sha256:1ded1cb2d0f2075cb09cb343ce61545495806ff06c3ff331c12664a32f88cc1c"
+      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_token\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
+      "request_digest": "sha256:fd853157d77e189f4c6a565484a833dc3964706aa2bd4e866efb2f89321ecebe"
     }
   ],
   "security_evidence": [
@@ -1681,5 +1687,33 @@
       "expected": "invalid",
       "new_packages": 0
     }
-  ]
+  ],
+  "runtime_revocation": {
+    "authenticated_actor": {
+      "kind": "account",
+      "account_id": {
+        "principal_id": "ak:did_core:key:z6MkjR5HKx3fbzEm7U9zh1MVqznYk5fZtdamVcA16FqLZadH",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationa"
+      }
+    },
+    "request": {
+      "keypackage_refs": [
+        "sha256:6c3a35e4d4a490ae5936ed8c3f1a4d687db64e61c4e16609ffc77f870be53605"
+      ],
+      "endpoint": {
+        "kind": "agent_runtime",
+        "verification_method": "did:key:z6MkjR5HKx3fbzEm7U9zh1MVqznYk5fZtdamVcA16FqLZadH#runtime-1"
+      },
+      "agent_key_authorize_event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g"
+    },
+    "inventory": [
+      "published",
+      "last_resort_only"
+    ],
+    "expected": {
+      "state": "revoked",
+      "writes": 1,
+      "replays": 1
+    }
+  }
 }

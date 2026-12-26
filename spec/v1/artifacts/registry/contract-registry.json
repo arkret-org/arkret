@@ -7620,8 +7620,8 @@
           "accepted_result": "atomically store the rejection and transition only that target to rejected",
           "conflict_result": "failed_precondition or duplicate_conflict with zero durable or externally visible side effects"
         },
-        "position_then_hlc_then_device_then_event": {
-          "comparison": "On the one authorized Realm business stream compare stream_position, HLC, device_id and advance Event ID in order, taking the maximum. Compare identifiers as unsigned UTF-8 bytes.",
+        "position_then_hlc_then_endpoint_then_event": {
+          "comparison": "On the authorized stream maximize stream_position, position.hlc, RFC 8785 JCS(endpoint) and advance Event ID in that order. Compare the last two as unsigned UTF-8 bytes.",
           "accepted_result": "Store verified position, winner Event ID, created_at and winner_sequence atomically with the original response and pending deliveries.",
           "conflict_result": "No provisional writes. Reject unresolved coordinates, conflicting targets at one position and sequence exhaustion without changing the winner."
         }
@@ -7648,7 +7648,7 @@
           "tombstone": "versioned_tombstone"
         },
         "ak.private.read_cursor.v1": {
-          "merge": "position_then_hlc_then_device_then_event",
+          "merge": "position_then_hlc_then_endpoint_then_event",
           "tombstone": "none"
         }
       },
@@ -7983,7 +7983,7 @@
         },
         "ak.read_cursor.advance": {
           "state_family": "ak.private.read_cursor.v1",
-          "durable_effect": "Merge one actor/scope cursor candidate and store only the deterministic private winner.",
+          "durable_effect": "Accept current Human account devices or active Owned Agent runtimes with current key, Controller and session permission. Store the deterministic winner. Only Human updates enqueue messages to other active devices. Agent recovery reads the frozen baseline.",
           "storage_owner": {
             "kind": "account_station_private_store",
             "account_id_source": "envelope.actor_id",
@@ -8021,8 +8021,8 @@
           "field_maintenance": [
             {
               "target": "cursor",
-              "source": "payload position and HLC, with device_id from the verified producer method fragment",
-              "rule": "Only search the held realm business stream prefix. Maximize stream_position, then HLC, then device_id, then advance Event ID."
+              "source": "payload position and HLC, with endpoint from the verified Human device or active Owned Agent runtime method",
+              "rule": "Only search the held realm business stream prefix. Maximize stream_position, then HLC, then RFC 8785 JCS(endpoint), then advance Event ID. Only Human winners fan out to other active devices. Agent winners have no device queues."
             },
             {
               "target": "winner_sequence",
@@ -8036,7 +8036,7 @@
             }
           ],
           "concurrency": {
-            "kind": "position_then_hlc_then_device_then_event",
+            "kind": "position_then_hlc_then_endpoint_then_event",
             "precondition": "the owner's Station holds the exact committed coordinate (CommitStreamRef, stream_position) of both position Events",
             "accepted_write": "store the deterministic winner; a losing candidate is an accepted no-op",
             "conflict": "a position Event whose committed coordinate the Station does not hold is refused with the universal temporarily_unavailable and MUST NOT change the durable winner"
@@ -8048,8 +8048,8 @@
           },
           "rejection": {
             "conditions": [
-              "missing account actor, Realm scope, or verified device method for the authenticated caller",
-              "a hit in the Realm business stream falls outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
+              "missing account actor, Realm scope, or current authorized endpoint of the authenticated account, including Agent key, session permission and active Controller gate",
+              "a hit in the Realm business stream falls outside the readable interval (intersect Agent and Controller visibility at the same cut, including the enabled personal Sidecar stream), or realm or scope validation fails (param_invalid)",
               "the Realm business stream prefix does not contain the position (temporarily_unavailable uniformly, never probe other streams), conflicting evidence, unavailable durable winner or exhausted counter prevents advancement (temporarily_unavailable)"
             ],
             "side_effects": "zero"
@@ -12118,6 +12118,15 @@
         "status": "active",
         "wire_form": "ak:device:<uuidv7>",
         "description": "Device identifier (ak:device:<uuid>). A device is a typed ID scoped to an owning principal, NOT a DID and NOT an actor principal. Device keys are registered as verification methods under the owning principal DID via ak.device.authorize.",
+        "id_form": "producer_allocated",
+        "identity_authority": "producer_signature"
+      },
+      {
+        "kind": "runtime_installation",
+        "category": "identity",
+        "status": "active",
+        "wire_form": "ak:runtime_installation:<uuidv7>",
+        "description": "Physical Agent runtime installation bound atomically to one complete Agent AccountId per mint authority. Reusable across key changes for that account only. Never an endpoint or authority.",
         "id_form": "producer_allocated",
         "identity_authority": "producer_signature"
       },
@@ -22729,7 +22738,7 @@
       {
         "operation": "ak.peer.keys.keypackages.command.claim.v1",
         "http": "POST /_arkret/peer/keys/keypackages/claim",
-        "notes": "Atomic cross-Station KeyPackage claim. The destination Station is the sole atomic claim-ledger authority for its KeyPackage inventory. The authenticated source Station first validates the participant request against its exact local account/device/generation durable state; revoked fails before any remote call or inventory disclosure and is exposed only as the existing opaque claim_failed result. Request and response carry no PCR/control-history or separate signer-evidence sidecar. Every claim binds the matching accepted authorization Event id plus the signed destination claim receipt, exact selectors and KeyPackage signature; the destination checks the target against its local PCR (or local Agent current authorization) at the claim cut, and the requester verifies a device-branch signer through the peer directory attestation (purpose mls_group_admission) whose device_authorize_event_id and signing key match the claim record and KeyPackage signature, or an Agent-branch signer through its Agent signer evidence. Idempotency is scoped by (Source-Service-ID, claim_request_token) and the canonical request digest.",
+        "notes": "Atomic cross-Station KeyPackage claim. The destination Station is the sole atomic claim-ledger authority for its KeyPackage inventory. The authenticated source Station first validates the participant request against the full local actor, endpoint and current authorization instance; revoked fails before any remote call or inventory disclosure and is exposed only as the existing opaque claim_failed result. Request and response carry no PCR/control-history or separate signer-evidence sidecar. For Human and Agent requesters requester_account_id.station_id equals Source-Service-ID. Agent targets require target_agent_account_id.station_id equal to Destination-Service-ID. Every claim binds the matching accepted authorization Event id plus the signed destination claim receipt, exact selectors and KeyPackage signature; the destination checks the target against its local PCR (or local Agent current authorization) at the claim cut, and the requester verifies a device-branch signer through the peer directory attestation (purpose mls_group_admission) whose device_authorize_event_id and signing key match the claim record and KeyPackage signature, or an Agent-branch signer through its Agent signer evidence. Idempotency is scoped by (Source-Service-ID, claim_request_token) and the canonical request digest.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -24693,7 +24702,7 @@
       {
         "operation": "ak.self.account_data.read.list.v1",
         "http": "GET /_arkret/self/account-data",
-        "notes": "Lists the authenticated actor's account_data entries. content is stored verbatim and is opaque to the server. Stable ascending UTF-8 byte order by key. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+        "notes": "Lists the authenticated actor's account_data entries. content is stored verbatim and is opaque to the server. Stable ascending UTF-8 byte order by key. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds the full account and original device authorization or Agent session chain and runtime key authorization instance, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/account_data_page",
@@ -26621,7 +26630,7 @@
       {
         "operation": "ak.self.consent.read.list.v1",
         "http": "GET /_arkret/self/consents",
-        "notes": "Holder-private display of one current summary per exact peer, including empty and inactive-window entries. It does not supply a signing prestate. Stable ascending UTF-8 byte order by complete peer ActorId canonical JSON bytes. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+        "notes": "Holder-private display of one current summary per exact peer, including empty and inactive-window entries. It does not supply a signing prestate. Stable ascending UTF-8 byte order by complete peer ActorId canonical JSON bytes. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds the full account and original device authorization or Agent session chain and runtime key authorization instance, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_page",
@@ -27238,7 +27247,7 @@
       {
         "operation": "ak.self.device_messages.command.send.v1",
         "http": "POST /_arkret/self/device-messages",
-        "notes": "Enqueues caller-supplied DeviceMessageEnvelope targets into recipient device queues. The sender's exact durable device/generation state is checked in the queue transaction; revoked returns device_revoked and enqueues nothing. Each target carries a sender-assigned device_message_id copied unchanged into the stored envelope; the service deduplicates logical messages by (sender_account_id, sender_device_id, device_message_id), returning the existing outcome for identical canonical target content and duplicate_conflict/device_message_id_conflict for different content. HTTP batch replay is additionally deduplicated by (sender, Idempotency-Key). Queue pruning is only via ak.self.device_messages.command.ack.v1. Full endpoint capacity returns universal quota_exceeded before any batch queue or idempotency write; it never evicts an unacknowledged DeviceMessage or Welcome. Realm Bot or managed bridge gateway Devices cannot call this operation and are not DeviceMessage senders or recipients; their Welcome delivery uses MLS Commit submission and the existing recipient queue.",
+        "notes": "Enqueues caller-supplied DeviceMessageEnvelope targets into recipient device queues. The sender's exact durable device/generation state is checked in the queue transaction; revoked returns device_revoked and enqueues nothing. Each target carries a sender-assigned device_message_id copied unchanged into the stored envelope; the service deduplicates logical messages by (sender_account_id, sender_device_id, device_message_id) or (sender_agent_account_id, sender_agent_verification_method, device_message_id), returning the existing outcome for identical canonical target content and duplicate_conflict/device_message_id_conflict for different content. HTTP batch replay is additionally deduplicated by (sender, Idempotency-Key). Queue pruning is only via ak.self.device_messages.command.ack.v1. Full endpoint capacity returns universal quota_exceeded before any batch queue or idempotency write; it never evicts an unacknowledged DeviceMessage or Welcome. Realm Bot or managed bridge gateway Devices cannot call this operation and are not DeviceMessage senders or recipients; their Welcome delivery uses MLS Commit submission and the existing recipient queue.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -28257,7 +28266,7 @@
       {
         "operation": "ak.self.keys.keypackages.command.claim.v1",
         "http": "POST /_arkret/self/keys/keypackages/claim",
-        "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. The requester replays the original signed request with the same claim_request_token. Only the source Station may use peer outcome lookup. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Session-authenticated entry to the canonical KeyPackage claim carrier. The participant supplies the same closed device|agent|realm_device requester_authorization and stable service_binding with source/destination service DIDs used by peer claim; deployment trust domains are absent from participant-authored bytes and are bound only by the Station's verified resolution plus outer RFC 9421 headers. The local Station verifies the current durable requester authorization and exact current joined-member ActorId routing projection; local source=destination uses the same destination-authority CAS, while remote targets are durably relayed without rewriting the participant-signed body. The requester replays the original signed request with the same claim_request_token. Only the source Station may use peer outcome lookup. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "idempotency_key",
@@ -28425,7 +28434,7 @@
           "kind": "none",
           "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
         },
-        "notes": "Replay the original complete signed device revocation. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Revoke unclaimed packages or a reusable last-resort package, bound to the authenticated actor, device or Agent endpoint, current authorization Event and canonical request hash. Restore the original outcome under current disclosure checks. Disposal is independent. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -28470,7 +28479,7 @@
       {
         "operation": "ak.self.keys.keypackage_claim.read.resolve.v1",
         "http": "POST /_arkret/self/keys/keypackage-claims/resolve",
-        "notes": "Read-only recipient-side resolution of one keypackage_claim_id before a Welcome is decrypted. The caller's authenticated endpoint must be the exact endpoint of the claim record (human device: complete AccountId and device_id; Agent: the principal of the account in actor_id with its current verification method and ak.agent.key.authorize Event). The response is the byte-identical keypackages_claim_response_body serialized when the claim request was first admitted (claim_request_token, every claims[] row and the destination-signed claim_receipt), never re-signed or trimmed, so the recipient recomputes claims_digest and verifies the receipt against its own Station. Unknown, foreign, superseded-Agent and retention-expired claims are one keypackage_unknown. It changes no claim or KeyPackage state. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
+        "notes": "Read-only recipient-side resolution of one keypackage_claim_id before a Welcome is decrypted. The caller's authenticated endpoint must be the exact endpoint of the claim record (complete actor_id including both AccountId components for Human and Agent, endpoint and current authorization_event_id for all three branches). The response is the byte-identical keypackages_claim_response_body serialized when the claim request was first admitted (claim_request_token, every claims[] row and the destination-signed claim_receipt), never re-signed or trimmed, so the recipient recomputes claims_digest and verifies the receipt against its own Station. Unknown, foreign, superseded-Agent and retention-expired claims are one keypackage_unknown. It changes no claim or KeyPackage state. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
@@ -29167,7 +29176,7 @@
       {
         "operation": "ak.self.read_cursor.read.list.v1",
         "http": "GET /_arkret/self/read-cursors",
-        "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Order by the pair of raw realm_id UTF-8 and RFC 8785 JCS bytes of the full read_scope, comparing components as unsigned bytes ascending. No track_name padding or separate track comparison. Unique keys only, resume strictly after the last complete pair. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+        "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Order by the pair of raw realm_id UTF-8 and RFC 8785 JCS bytes of the full read_scope, comparing components as unsigned bytes ascending. No track_name padding or separate track comparison. Unique keys only, resume strictly after the last complete pair. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds the full account and original device authorization or Agent session chain and runtime key authorization instance, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page",

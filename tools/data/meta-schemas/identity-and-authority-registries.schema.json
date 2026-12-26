@@ -368,7 +368,8 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "online_presence"
+            "online_presence",
+            "read_cursor_sync"
           ],
           "properties": {
             "online_presence": {
@@ -377,6 +378,12 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "read_cursor_sync": {
+              "const": [
+                "ak.self.actor_private_events.command.submit.v1",
+                "ak.self.read_cursor.read.list.v1"
+              ]
             }
           }
         },

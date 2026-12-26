@@ -15,7 +15,7 @@
   "properties": {
     "device_message_id": {
       "$ref": "#/$defs/device_message_id",
-      "description": "Sender-assigned stable identity of one logical to-device message. Queue services MUST preserve it byte-for-byte across retries and redelivery. Receivers deduplicate by the exact closed sender identity and device_message_id: (sender_account_id, sender_device_id, device_message_id), (sender_agent_id, device_message_id), or (sender_station_id, device_message_id)."
+      "description": "Sender-assigned stable identity of one logical to-device message. Queue services MUST preserve it byte-for-byte across retries and redelivery. Receivers deduplicate by the exact closed sender identity and device_message_id: (sender_account_id, sender_device_id, device_message_id), (sender_agent_account_id, sender_agent_verification_method, device_message_id), or (sender_station_id, device_message_id)."
     },
     "kind": {
       "type": "string",
@@ -29,9 +29,9 @@
       "$ref": "#/$defs/device_id",
       "description": "Authoring human device. Exactly one sender endpoint branch is present: sender_account_id plus this field, the complete sender_agent_* triple, or sender_station_id. An Agent runtime has no device identity and MUST NOT be disguised as an ak:device; the restricted Station materializer likewise has a service identity rather than a fake device."
     },
-    "sender_agent_id": {
-      "$ref": "#/$defs/did_core_id",
-      "description": "Agent principal that authored this message. Present exactly when the sender is an Agent runtime, together with sender_agent_verification_method and sender_agent_key_authorize_event_id. It is the sole Agent identity carrier."
+    "sender_agent_account_id": {
+      "$ref": "./common-ids.schema.json#/$defs/account_id",
+      "description": "Complete authenticated Agent AccountId. The adapter projection of the bare DID of sender_agent_verification_method MUST equal its principal_id."
     },
     "sender_agent_verification_method": {
       "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -95,7 +95,7 @@
             "anyOf": [
               {
                 "required": [
-                  "sender_agent_id"
+                  "sender_agent_account_id"
                 ]
               },
               {
@@ -118,7 +118,7 @@
         },
         {
           "required": [
-            "sender_agent_id",
+            "sender_agent_account_id",
             "sender_agent_verification_method",
             "sender_agent_key_authorize_event_id"
           ],
@@ -165,7 +165,7 @@
               },
               {
                 "required": [
-                  "sender_agent_id"
+                  "sender_agent_account_id"
                 ]
               },
               {
@@ -257,7 +257,7 @@
         "schema",
         "realm_id",
         "actor_id",
-        "device_id",
+        "endpoint",
         "read_scope",
         "position",
         "winner_sequence",
@@ -271,12 +271,10 @@
           "$ref": "#/$defs/realm_id"
         },
         "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id",
-          "description": "Holder whose read position advanced; MUST equal the recipient principal of the enclosing envelope."
+          "$ref": "./common-ids.schema.json#/$defs/account_actor"
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id",
-          "description": "Device that authored the winning advance."
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "read_scope": {
           "$ref": "./read-cursor.schema.json#/$defs/read_scope"
@@ -292,7 +290,20 @@
           "description": "Envelope created_at of the winning ak.read_cursor.advance Event; derived, never a payload field."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "endpoint": {
+              "properties": {
+                "kind": {
+                  "const": "device"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

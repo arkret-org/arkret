@@ -136,7 +136,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
             if case.get("name") == "consume_single_claim":
                 request = dict(case["unsigned_request"])
                 request["signature"] = {
-                    "verification_method": request["recipient_agent_verification_method"],
+                    "verification_method": request["recipient_endpoint"]["verification_method"],
                     "signature": signature,
                 }
                 consume_signed_request = request

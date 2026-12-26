@@ -250,6 +250,15 @@ def main() -> None:
     key = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
     if key.public_key().public_bytes_raw() != base64.urlsafe_b64decode(claim["claim"]["public_key"]["key"] + "="):
         raise ValueError("runtime PoP conformance key changed")
+    body = claim["claim"]
+    proof = body["proof_of_possession"]
+    claim["canonical_transcript_json"] = canonical({
+        "context": "ak.agent_runtime_key_claim_proof.v1",
+        **{k: body[k] for k in ("agent_account_id", "controller_account_id", "principal_control_realm_id")},
+        **{k: body[k] for k in ("runtime_installation_id",) if k in body},
+        "public_key_digest": claim["public_key_digest"],
+        **{k: proof[k] for k in ("signature_algorithm", "created_at", "expires_at")},
+    })
     signed = key.sign(b"ak.agent_runtime_key_claim_proof.v1\n" + claim["canonical_transcript_json"].encode("utf-8"))
     agent = replace(agent, claim["claim"]["proof_of_possession"]["signature"],
                     base64.urlsafe_b64encode(signed).decode("ascii").rstrip("="))

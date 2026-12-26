@@ -352,12 +352,12 @@ class AgentBirthIdentityTest(unittest.TestCase):
         agent_vec = next(v for v in sg["accepted_vectors"] if v["name"] == "agent_runtime")
         self.assertTrue(agent_vec["metadata"]["account_id"]["principal_id"].startswith("ak:did_core:key:"))
         self.assertTrue(agent_vec["metadata"]["holder_binding"]["verification_method"].startswith("did:key:"))
-        self.assertTrue(sg["agent_initial_proof"]["request"]["principal_id"].startswith("ak:did_core:key:"))
+        self.assertTrue(sg["agent_initial_proof"]["request"]["agent_account_id"]["principal_id"].startswith("ak:did_core:key:"))
 
         # 3. keypackage-lifecycle-fixture.json
         kl = json.loads((TEST_AGENT_BIRTH_IDENTITY_ARTIFACTS / "fixtures" / "keypackage-lifecycle-fixture.json").read_text(encoding="utf-8"))
         agent_sel = next(r for r in kl["unsigned_selector_transcripts"] if r["branch"] == "agent")
-        self.assertTrue(agent_sel["unsigned_request"]["target_agent_id"].startswith("ak:did_core:key:"))
+        self.assertTrue(agent_sel["unsigned_request"]["target_agent_account_id"]["principal_id"].startswith("ak:did_core:key:"))
         self.assertTrue(agent_sel["unsigned_request"]["target_agent_verification_method"].startswith("did:key:"))
 
         # 4 & 5. keypackage-write-transcript-fixture.json & recovery-transcript-fixture.json

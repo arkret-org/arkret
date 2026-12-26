@@ -444,7 +444,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
           "station_id": "ak:did_core:webvh:z7SrvceTnL4rP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z"
         }
       },
-      "sender_device_id": "ak:device:019640ed-8000-7000-8000-000000000001",
+      "sender_endpoint": {"kind": "device", "device_id": "ak:device:019640ed-8000-7000-8000-000000000001"},
       "authority_commit_id": "ak:stream_commit:AWn8zXw0Iuqoi0snySz3P5bT_ssUZS1nwhpXchPIvk48",
       "signal_class": "session",
       "sent_at": "2026-07-30T12:00:00.000Z",

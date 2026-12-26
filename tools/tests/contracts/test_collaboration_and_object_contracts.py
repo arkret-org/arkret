@@ -436,8 +436,9 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
             with self.subTest(owner=file_name+"#"+pointer):
                 validator = self.validator(file_name, pointer)
                 validator.validate("opaque-1")
-                validator.validate("x" * 256)
-                for invalid in ("", "ak:device:example", "x" * 257):
+                limit = 128 if pointer == "/$defs/agent_key_authorization_state/properties/key_id" else 256
+                validator.validate("x" * limit)
+                for invalid in ("", "ak:device:example", "x" * (limit + 1)):
                     self.assertTrue(list(validator.iter_errors(invalid)), invalid)
 
 

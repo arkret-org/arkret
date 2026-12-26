@@ -78,8 +78,8 @@ def build(source):
                      "signal_key_hex": key(jcs(domain)).hex()})
     nonce = bytes(12)
     p1, p2 = b"first device confidential Signal", b"other device different Signal!!"
-    aad1 = jcs({"sender_actor_id": phone["actor_id"], "sender_device_id": phone["endpoint"]["device_id"]})
-    aad2 = jcs({"sender_actor_id": laptop["actor_id"], "sender_device_id": laptop["endpoint"]["device_id"]})
+    aad1 = jcs({"sender_actor_id": phone["actor_id"], "sender_endpoint": phone["endpoint"]})
+    aad2 = jcs({"sender_actor_id": laptop["actor_id"], "sender_endpoint": laptop["endpoint"]})
     result["signal_endpoint_contract"] = {
         "generated_by": "generate_signal_endpoint_fixture",
         "context_schema_ref": "schemas/content-encryption.schema.json#/$defs/endpoint",

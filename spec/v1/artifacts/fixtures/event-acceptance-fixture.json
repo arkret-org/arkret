@@ -88,35 +88,50 @@
           10,
           "old",
           "03",
-          "b",
+          {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-00000000000b"
+          },
           "c"
         ],
         [
           11,
           "new",
           "01",
-          "a",
+          {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-00000000000a"
+          },
           "a"
         ],
         [
           11,
           "new",
           "02",
-          "a",
+          {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-00000000000a"
+          },
           "a"
         ],
         [
           11,
           "new",
           "02",
-          "b",
+          {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-00000000000b"
+          },
           "a"
         ],
         [
           11,
           "new",
           "02",
-          "b",
+          {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-00000000000b"
+          },
           "b"
         ]
       ],
@@ -124,7 +139,10 @@
         11,
         "new",
         "02",
-        "b",
+        {
+          "kind": "device",
+          "device_id": "ak:device:01964137-1000-7000-8000-00000000000b"
+        },
         "b"
       ],
       "refusals": {
@@ -133,7 +151,121 @@
         "unreplicated": "temporarily_unavailable",
         "below_floor": "param_invalid",
         "position_conflict": "temporarily_unavailable"
-      }
+      },
+      "runtime_candidates": [
+        [
+          10,
+          "old",
+          "03",
+          {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-2"
+          },
+          "c"
+        ],
+        [
+          11,
+          "new",
+          "01",
+          {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+          },
+          "a"
+        ],
+        [
+          11,
+          "new",
+          "02",
+          {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+          },
+          "a"
+        ],
+        [
+          11,
+          "new",
+          "02",
+          {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-2"
+          },
+          "a"
+        ],
+        [
+          11,
+          "new",
+          "02",
+          {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-2"
+          },
+          "b"
+        ]
+      ],
+      "runtime_winner": [
+        11,
+        "new",
+        "02",
+        {
+          "kind": "agent_runtime",
+          "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-2"
+        },
+        "b"
+      ],
+      "delivery": [
+        {
+          "case": "human",
+          "eligible": true,
+          "device_updates": 1
+        },
+        {
+          "case": "agent",
+          "eligible": true,
+          "device_updates": 0
+        },
+        {
+          "case": "inactive_key",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "inactive_controller",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "paused",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "outside_intersection",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "missing_session_action",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "different_station",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "realm",
+          "eligible": false,
+          "device_updates": 0
+        },
+        {
+          "case": "ghost",
+          "eligible": false,
+          "device_updates": 0
+        }
+      ]
     }
   ],
   "event_cases": [
@@ -5491,7 +5623,7 @@
                 "kind": "realm"
               }
             ],
-            "operation": "position_then_hlc_then_device_then_event",
+            "operation": "position_then_hlc_then_endpoint_then_event",
             "winner_sequence": "1",
             "winner": {
               "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",

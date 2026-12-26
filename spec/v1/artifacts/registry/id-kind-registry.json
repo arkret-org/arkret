@@ -396,6 +396,15 @@
       "identity_authority": "producer_signature"
     },
     {
+      "kind": "runtime_installation",
+      "category": "identity",
+      "status": "active",
+      "wire_form": "ak:runtime_installation:<uuidv7>",
+      "description": "Physical Agent runtime installation bound atomically to one complete Agent AccountId per mint authority. Reusable across key changes for that account only. Never an endpoint or authority.",
+      "id_form": "producer_allocated",
+      "identity_authority": "producer_signature"
+    },
+    {
       "kind": "device_message",
       "category": "sync",
       "status": "active",

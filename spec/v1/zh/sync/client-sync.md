@@ -279,7 +279,7 @@ Realm Bot 或桥接网关的受管 Device 仅通过其原生身份使用 list／
 **恰好一次的 durable handler 副作用（normative）**：重投递是正常路径——新建订阅、补拉、cursor 重置或
 服务端重试都会把未确认的 delivery 再次交给客户端，并**原样保留** `device_message_id`。客户端 MUST 在执行
 handler 副作用**之前**查询 durable 去重记录。DeviceMessage 的键是**封闭的发送端点加 `device_message_id`**：human device
-用 `(sender_account_id, sender_device_id, device_message_id)`，Agent 用 `(sender_agent_id, device_message_id)`，
+用 `(sender_account_id, sender_device_id, device_message_id)`，Agent 用 `(sender_agent_account_id, sender_agent_verification_method, device_message_id)`，
 Station service 用 `(sender_station_id, device_message_id)`。命中且已成功持久化的 delivery 只恢复完成位点，MUST NOT
 再次执行 handler。kind 专属的 `transaction_id` / `request_id` 只关联该业务 transcript，MUST NOT 充当通用去重键。
 `device_message_id` 相同而 envelope canonical 内容不同视为协议冲突，MUST fail closed，MUST NOT 覆盖既有去重记录。

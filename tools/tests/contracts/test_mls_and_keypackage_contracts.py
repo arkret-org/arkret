@@ -145,7 +145,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             key = {'verification_method': record['claim_attestation']['signature']['verification_method'],
                    'public_key_base64url': self.claims['destination_public_key']}
             self.assertTrue(verify_signature(value, key, 'ak.keypackage_claim_attestation.v1\n'))
-            self.assertEqual(value['authorization_event_id'] == record['device_authorize_event_id'] == native_auth, matches)
+            self.assertEqual(value['authorization_event_id'] == record['authorization_event_id'] == native_auth, matches)
 
     def test_finality_and_disposal_proofs(self):
         for name in ('verified_finality_accepted', 'verified_finality_unaccepted_expired', 'exact_owner_package_disposal'):

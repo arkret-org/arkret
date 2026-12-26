@@ -406,6 +406,9 @@
         "key_id": {
           "$ref": "./event-payload.schema.json#/$defs/agent_key_id"
         },
+        "runtime_installation_id": {
+          "$ref": "./common-ids.schema.json#/$defs/runtime_installation_id"
+        },
         "verification_method": {
           "$ref": "#/$defs/did_url"
         },
@@ -1010,6 +1013,9 @@
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "runtime_installation_id": {
+          "$ref": "./common-ids.schema.json#/$defs/runtime_installation_id"
         },
         "public_key": {
           "$ref": "#/$defs/agent_runtime_claim_public_key"

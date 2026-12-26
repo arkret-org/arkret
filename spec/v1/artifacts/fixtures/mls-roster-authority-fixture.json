@@ -2222,8 +2222,11 @@
               "station_id": "ak:did_core:webvh:z6mkfixturestationa"
             }
           },
-          "device_id": "ak:device:01904100-0000-7000-8000-00000000aa11",
-          "device_authorize_event_id": "ak:event:AayqsQWF0HW8HFGAeCdhco66a-8Px7CxrQcWo7H8IcMP",
+          "endpoint": {
+            "kind": "device",
+            "device_id": "ak:device:01904100-0000-7000-8000-00000000aa11"
+          },
+          "authorization_event_id": "ak:event:AayqsQWF0HW8HFGAeCdhco66a-8Px7CxrQcWo7H8IcMP",
           "keypackage": "AAEAASB-uNKQy_D49-Zpbm8YBbl2seaEaD2EbQ_8eIYZRHESFiABmwfDPbM5rzAGgpKH1w43IK0RoQ8kaboUwdB0BGGnUSADoQe_884Qvh1w3RjnS8CZZ-TWMJulDV8d3IZkElUxuAABQIl7ImFjY291bnRfaWQiOnsicHJpbmNpcGFsX2lkIjoiYWs6ZGlkX2NvcmU6d2Vidmg6ejZta2thdG9yZGluYXJ5Iiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmEifSwia2luZCI6ImFjY291bnQifQIAAQgAAQACAAMATQbxwPHB8cIAAgABAQAAAABqjcO-AAAAAGr8j84i8cEfgm1hay5jb250ZW50LnYxb21pbWkuY29udGVudC52MUBAw0y-jU2OTBqErac9KIhF14ADXqQwaPi1qir3ghvUa6F6P6r9hxo_PxheuQcct2kRCocsZRlTiR08yo_ZAp5EDQBAQODWS6lYVRgeJn6tBu-6qAVETp1Wv0ucO9eUfk8sfvrm58t8mHECZqOFP4O8Z_G-frrYvkMVZkfvUnuoL-c_pAE",
           "capabilities": [
             "ak.content.v1",
@@ -2275,14 +2278,14 @@
       "claim_receipt": {
         "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "request_digest": "sha256:6b438514f51915165fe731c27fe441751c5e6cef79ba2cd8e18cdd3faf45af0e",
-        "claims_digest": "sha256:4e9d05bb0e6b975676aaf17585f9d2ba684469e33b6df68de5a28d3e5881e82b",
+        "claims_digest": "sha256:1f2f1197cad01611dab6d1e5ec881b6505be21bd3e25bc1ca3f493a7e07b849d",
         "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
         "destination_id": "ak:did_core:webvh:z6mkfixturestationa",
         "claimed_at": "2026-08-25T17:33:02.920Z",
         "expires_at": "2026-08-25T17:38:02.920Z",
         "signature": {
           "verification_method": "did:webvh:z6mkfixturestationa:station.example#service-1",
-          "signature": "u_UlLyzOfH6ItqXpMBXePDbAjkzJnXAelFLEB82ZKohImE3TVMm9m5nxmFDpWLpAhV9R60-FBZeOFnM9P8H3DQ"
+          "signature": "PrPYms1-2LrpayxPatZOTRfF62rQLsXrNHJg0CZ84dBev_9dz0CFts0NOtNrhd7elbUnssulObC9GqX8X3CiDw"
         }
       }
     },
@@ -2521,8 +2524,11 @@
               "station_id": "ak:did_core:webvh:z6mkfixturestationa"
             }
           },
-          "device_id": "ak:device:01904100-0000-7000-8000-00000000aa11",
-          "device_authorize_event_id": "ak:event:AayqsQWF0HW8HFGAeCdhco66a-8Px7CxrQcWo7H8IcMP",
+          "endpoint": {
+            "kind": "device",
+            "device_id": "ak:device:01904100-0000-7000-8000-00000000aa11"
+          },
+          "authorization_event_id": "ak:event:AayqsQWF0HW8HFGAeCdhco66a-8Px7CxrQcWo7H8IcMP",
           "keypackage": "AAEAASB-uNKQy_D49-Zpbm8YBbl2seaEaD2EbQ_8eIYZRHESFiABmwfDPbM5rzAGgpKH1w43IK0RoQ8kaboUwdB0BGGnUSADoQe_884Qvh1w3RjnS8CZZ-TWMJulDV8d3IZkElUxuAABQIl7ImFjY291bnRfaWQiOnsicHJpbmNpcGFsX2lkIjoiYWs6ZGlkX2NvcmU6d2Vidmg6ejZta2thdG9yZGluYXJ5Iiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmEifSwia2luZCI6ImFjY291bnQifQIAAQgAAQACAAMATQbxwPHB8cIAAgABAQAAAABqjcO-AAAAAGr8j84i8cEfgm1hay5jb250ZW50LnYxb21pbWkuY29udGVudC52MUBAw0y-jU2OTBqErac9KIhF14ADXqQwaPi1qir3ghvUa6F6P6r9hxo_PxheuQcct2kRCocsZRlTiR08yo_ZAp5EDQBAQODWS6lYVRgeJn6tBu-6qAVETp1Wv0ucO9eUfk8sfvrm58t8mHECZqOFP4O8Z_G-frrYvkMVZkfvUnuoL-c_pAE",
           "capabilities": [
             "ak.content.v1",
@@ -2575,14 +2581,14 @@
       "claim_receipt": {
         "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "request_digest": "sha256:16db8ed0d62863f705aa7f864d6a2071ff9bf590b60f91b2ac4aef2b0cf9ab05",
-        "claims_digest": "sha256:6eaf3acec7058dd0b0af8b0b981ff6068e57d2cf6c407dc6bd70879a43fe8103",
+        "claims_digest": "sha256:508a9fb8e877f2ff6f5c56e0bacaccb1994025a141d1ca9017c5b9a05388915c",
         "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
         "destination_id": "ak:did_core:webvh:z6mkfixturestationa",
         "claimed_at": "2026-08-25T17:33:02.920Z",
         "expires_at": "2026-08-25T17:38:02.920Z",
         "signature": {
           "verification_method": "did:webvh:z6mkfixturestationa:station.example#service-1",
-          "signature": "rodmF4dbOM_LwI1D7CwOfE8rnkRs4fjIbqaRAk7WUF98ldmnIL_6AtrAMUB2uLWdi5Hdg1f_2JLEEqJOHv73AA"
+          "signature": "wASg6-itxmf4d8E4_OhDpA8ZcjjH6yOPCUxV2tr0rPcusqBOXNieA1xr40h-4pfNVrfyovVE86_I0WWBMdqNDQ"
         }
       }
     },

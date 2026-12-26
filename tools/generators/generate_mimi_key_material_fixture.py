@@ -108,8 +108,8 @@ def _build_inputs():
         'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
         'keypackage_ref': kat['keypackage_ref'],
         'actor_id': kat['endpoint']['actor_id'],
-        'device_id': kat['endpoint']['device_id'],
-        'device_authorize_event_id': target_authorization,
+        'endpoint': claim_attestation['endpoint'],
+        'authorization_event_id': target_authorization,
         'keypackage': kat['keypackage'],
         'capabilities': ['ak.content.v1', 'mimi.content.v1'],
         'expires_at': request['expires_at'],
@@ -145,15 +145,15 @@ def _build_inputs():
         'claim_request_token': request['claim_request_token'], 'state': 'pending', 'retry_after_ms': 100}, True)
     case('old_provider_only_request_rejected', REQUEST, {
         'requester_id': request['service_binding']['source_id'], 'strand_id': 'ak:strand:' + request['intended_scope']['realm_id'].split(':')[-1],
-        'device_id': claim['device_id']}, False)
+        'device_id': claim['endpoint']['device_id']}, False)
     case('old_narrow_keypackages_outcome_rejected', OUTCOME, {'keypackages': [{
-        'device_id': claim['device_id'], 'keypackage_ref': claim['keypackage_ref'],
+        'device_id': claim['endpoint']['device_id'], 'keypackage_ref': claim['keypackage_ref'],
         'mls_keypackage': claim['keypackage']}]}, False)
     for field in ('requester_authorization', 'service_binding', 'claim_request_token', 'target_account_id', 'intended_scope'):
         changed = deepcopy(request)
         del changed[field]
         case('missing_' + field, REQUEST, changed, False)
-    for field in ('claim_id', 'keypackage_ref', 'device_id', 'expires_at', 'capabilities'):
+    for field in ('claim_id', 'keypackage_ref', 'endpoint', 'authorization_event_id', 'expires_at', 'capabilities'):
         changed = deepcopy(outcome)
         del changed['claim_outcome']['claims'][0][field]
         case('claim_missing_' + field, OUTCOME, changed, False)

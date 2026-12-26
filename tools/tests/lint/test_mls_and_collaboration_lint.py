@@ -683,7 +683,7 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
         def mutate(fixture):
             case = self._case(fixture, "consume_single_claim")
             receipt = case["unsigned_request"]
-            receipt["recipient_agent_id"] = (
+            receipt["recipient_actor_id"]["account_id"]["principal_id"] = (
                 "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
             )
             self._resign(fixture, case)
@@ -691,7 +691,7 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
         errors = self._lint_mutation(mutate)
         self.assertTrue(
             any(
-                "recipient_agent_id" in error and "does not match" in error
+                "recipient_actor_id" in error and "not valid" in error
                 for error in errors
             ),
             errors,

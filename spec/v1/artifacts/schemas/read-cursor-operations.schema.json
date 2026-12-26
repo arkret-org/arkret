@@ -9,14 +9,11 @@
     }
   ],
   "$defs": {
-    "device_id": {
-      "$ref": "./account-operations.schema.json#/$defs/device_id"
-    },
     "read_cursor_marker": {
       "type": "object",
       "required": [
         "realm_id",
-        "device_id",
+        "endpoint",
         "read_scope",
         "position",
         "winner_sequence",
@@ -26,8 +23,8 @@
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "read_scope": {
           "$ref": "./read-cursor.schema.json#/$defs/read_scope"
@@ -105,7 +102,7 @@
         ],
         "pagination_mode": "bounded_snapshot",
         "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
-        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "frozen_scope": "Full account, session chain, current device or Agent runtime key authorization instance, operation_id, canonical filter digest, and frozen snapshot cut.",
         "ack_mechanism": "none_read_only_snapshot_cursor",
         "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }

@@ -792,7 +792,7 @@ def check_agent_initial_proof() -> list[str]:
     )
     agent_holder = {
         "kind": "agent_runtime",
-        "agent_id": request["principal_id"],
+        "agent_id": request["agent_account_id"]["principal_id"],
         "agent_key_authorization_event_id": request["agent_key_authorization_event_id"],
         "verification_method": request["proof"]["verification_method"],
     }

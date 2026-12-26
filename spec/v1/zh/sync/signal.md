@@ -22,29 +22,21 @@ encrypted envelope、一条 send/subscribe live rail 与一个可选单跳 peer 
 
 ```text
 SignalEnvelope {
-  scope_ref, sender_actor_id, sender_device_id?, authority_commit_id,
+  scope_ref, sender_actor_id, sender_endpoint, authority_commit_id,
   signal_class, sent_at, expires_at, encrypted_payload, proof
 }
 ```
 
 Signal 始终是短 TTL encrypted-only transport，不是 Event 或 durable object。Sender proof 使用
 `ak.signal_proof.v1` 并覆盖移除 proof 后的完整 envelope digest。`envelope_digest` 只在验签时从该 JCS 重算，不进入 wire proof。Ed25519 对绑定对象的 JCS 原始字节签名。WebSocket 将同一信封放入 `data.payload`，同帧 `delivery_authority` 仍按原有接收端规则校验；transcript 成员 `created_at` 由外层 `sent_at` 注入
-（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端核验 UTF8(context + LF) 与规范化绑定对象的拼接字节）。sender 是 closed XOR：ordinary
-account-device MUST 携带 `sender_device_id: DeviceId`；Agent MUST 省略该字段，且 `null`/空值非法。
-字段存在性只选择候选分支，不能证明 actor 是 Agent；source 与 recipient 自己的 Station MUST 从 accepted principal
-classification 和 current authority 独立确认。
-MUST NOT 冒入 Agent 分支。两分支均不得合成 DeviceId、借用 controller device 或 ordinary
-directory；不具备匹配 carrier/authority 的 endpoint/scope MUST NOT 广告 Signal 可用。本节不新增
-endpoint、profile、版本或 runtime-epoch 字段。
+（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端核验 UTF8(context + LF) 与规范化绑定对象的拼接字节）。
+`sender_actor_id` 与 `sender_endpoint` 同时必填，完整进入 proof 与 AAD。只准以下组合，缺失、null、Service、Ghost 或 Realm 搭配 Agent 端点均以 HTTP 422 `schema_violation` 拒绝。轻量 Ghost 没有 MLS 叶，只有受管网关能作为其业务持久 Event 的实际签名端。
 
-`sender_actor_id` 是完整 `ActorId`。`verification_method` 的 bare DID 经已登记 adapter 投影后 MUST
-等于其 signing principal 分量（account 分支的 `account_id.principal_id`）。ordinary 分支的 fragment
-MUST 等于 `sender_device_id`；Agent 分支的完整 method MUST 逐字等于 current accepted
-`ak.agent.key.authorize` signing-key binding。DID 投影不能证明 Station 分量、Agent classification 或
-authorization；source 与 recipient 必须独立绑定完整 ActorId 与 endpoint authority，不得用入口
-Station、session audience 或裸 principal 补造另一账号。完整 ActorId 和实际存在的 sender endpoint
-字段同时进入 proof 与 AAD。destination 的 peer transport admission 不解析远端 authority、不验
-producer signature；recipient 的端到端验证义务见 §3，治理准入由其自己的 Station 执行。
+- Human 账号设备使用 account 与 `{kind:"device",device_id}`。proof 方法的 bare DID 经登记适配器投影必须等于完整账号的 principal_id，片段逐字等于该设备标识。
+- 自有 Agent 使用 account 与 `{kind:"agent_runtime",verification_method}`。bare DID 同样投影至 Agent 的 principal_id，端点方法、proof 方法和当前已接纳的 `ak.agent.key.authorize` 运行钥方法逐字相等。
+- 受管 Bot 或桥接网关使用 realm 与 device。只能进入所属业务 Realm，严禁进入 Sidecar。核实该 Realm 的 `realm_actor_state.active_endpoint_keys` 中对应设备的 `device_public_key_did` 逐字等于 proof 方法的 bare DID，片段逐字等于端点 device_id。
+
+端点标签不证明分类或授权。source 与 recipient 独立核对当前完整 ActorId、Station 或所属 Realm、端点授权和实际 MLS 叶。不得从入口、受众、裸 principal 或控制者设备推定身份。destination 仅按已认证传输与外层结构准入，不查询远端授权或代验生产者签名。
 
 Signal 的 raw key MUST 按已验证端点实例派生；所有 MLS scope 都使用当前 epoch、不可交付的
 `ak.signal.root.v1` exporter root。`SignalSenderDomain` 复用
@@ -57,9 +49,7 @@ sender_domain = UTF8(RFC8785_JCS(SignalSenderDomain))
 ```
 
 `actor_id` MUST 等于 exact active leaf 的完整 ActorId 和外层 `sender_actor_id`。
-Human 的 `endpoint` 是 `{kind:"device",device_id}`，device_id MUST 等于外层 `sender_device_id`；
-Agent 的 `endpoint` 是 `{kind:"agent_runtime",verification_method}`，完整 method MUST 等于
-current accepted runtime binding 与 proof method，且外层 MUST 省略 `sender_device_id`。
+`SignalSenderDomain.endpoint` 逐字等于已核实的外层 `sender_endpoint`，不得手工拼接或替换端点成员。
 `authorization_event_id` 是该 leaf 已接纳 provenance 绑定的原生 Device／Agent 授权 Event；
 `signature_key_base64url` 是占据该 leaf 的 32-byte raw Ed25519 公钥的 canonical unpadded base64url。
 两者 MUST 由 accepted creator／Add／recovery 来源和当前端点授权独立核对；proof key 与 leaf key
@@ -103,11 +93,11 @@ envelope、AAD header 或 plaintext 成员。未发布 candidate 不保留 Actor
 
 Signal encrypted payload 的 closed pre-encryption header 必须绑定 scope/sender/authority commit/class/time/encryption_profile/group/epoch/state/
 counter；AAD 是该 header 的 JCS bytes。header 是下列对象，全部成员在 authority commit 前冻结，并只从 envelope 顶层、
-`encrypted_payload` 的已登记成员与已验证 group state 投影（`sender_device_id` 仅在实际存在时进入，缺席即整体省略该 key）：
+`encrypted_payload` 的已登记成员与已验证 group state 投影，原样包含完整 `sender_endpoint`。
 
 ```text
 signal_aad_header = {
-  scope_ref, sender_actor_id, sender_device_id?, authority_commit_id, signal_class, sent_at, expires_at,
+  scope_ref, sender_actor_id, sender_endpoint, authority_commit_id, signal_class, sent_at, expires_at,
   encryption_profile: encrypted_payload.encryption_profile, key_ref: encrypted_payload.key_ref, purpose: encrypted_payload.purpose,
   aead_profile: encrypted_payload.aead_profile, epoch: encrypted_payload.epoch, nonce: encrypted_payload.nonce
 }
@@ -130,10 +120,10 @@ Signal rail 的路由与去重前提：
 | 字段 | 约束 |
 | --- | --- |
 | `kind` | `const`，取该 profile 的 payload kind（如 `ak.receipt.read`）。它是解密后的唯一 payload 判别式；外层不得出现同义 selector。 |
-| `payload_sequence` | 非负 `u64`，按 verified sender endpoint 与 canonical scope（ordinary=`(sender_actor_id,sender_device_id,scope)`；Agent=`(sender_actor_id,agent_signing_public_key_digest,scope)`）**严格单调递增但不要求连续**；§2 receiver high-water 的候选值。profile 自己的产品序列与它相互独立。 |
+| `payload_sequence` | 非负 `u64`，按 verified sender endpoint 与 canonical scope（Account 或 Realm 设备=`(sender_actor_id,sender_endpoint.device_id,scope)`；Agent=`(sender_actor_id,agent_signing_public_key_digest,scope)`）**严格单调递增但不要求连续**；§2 receiver high-water 的候选值。profile 自己的产品序列与它相互独立。 |
 
 Realm scope、sender endpoint 与发送时间由外层已签名 envelope 和 verified authority 承载，
-plaintext MUST NOT 重复 `realm_id`、`sender_device_id`、Agent key digest 与 `sent_at`（或等价的
+plaintext MUST NOT 重复 `realm_id`、`sender_endpoint`、`device_id`、Agent key digest 与 `sent_at`（或等价的
 `created_at`）；需要它们时接收方从 envelope 和已验证 authority 取值。profile 需要在密文内表达读者 / 发布者身份时使用 `actor_id`，接收方 MUST 校验
 它逐字等于外层 `sender_actor_id`（`ak.receipt.read` 与 `ak.presence` 属此类）。plaintext TTL
 字段（`ttl_ms`）只能收紧、不得放宽外层 `expires_at`。
@@ -177,7 +167,7 @@ MUST NOT 按字段名手工解析。新增 profile 只能新增登记行，不�
 - sequence 位于密文内，server 只按完整 `envelope_digest` 做短期 replay suppression，不解密、
   不读取 high-water，也不把 digest 升级成业务 ID。
 
-sender MUST 使用 durable per-verified-endpoint/scope `u64` allocator。ordinary 域不变；Agent 域使用
+sender MUST 使用 durable per-verified-endpoint/scope `u64` allocator。Account 和 Realm 设备均按 `(sender_actor_id, sender_endpoint.device_id, canonical scope_ref)` 分配和检查高水位；Agent 域使用
 完整 ActorId、SDK 对 current binding 32-byte raw Ed25519 key 计算的唯一
 `agent_signing_public_key_digest` 与 canonical scope。允许先原子
 预留 block；durable `next_unreserved` MUST 在返回 block 首值前提交。crash、reservation 尾部、
@@ -196,7 +186,7 @@ scope 的新 MLS transition 就绪后，新 key domain MAY 从 0 开始；旧 ke
 
 sequence domain 与 §1 的 AEAD nonce domain 独立：新 signing key 或 sequence 清零不允许在旧
 `(group,epoch,sender_domain)` 下重用 nonce；必须完成 accepted MLS transition 并按实际新加密域持久预留。
-Human 的授权实例／leaf key 替换或 epoch 更新本身不重置原 Device/scope 的业务 sequence；Agent
+Human 或 Realm 设备的授权实例／leaf key 替换或 epoch 更新本身不重置原 Device/scope 的业务 sequence；Agent
 同 raw signing key 的重新授权也不重置业务 sequence。不得直接把 §1 的四字段 context 当作
 payload_sequence allocator／high-water 的新 namespace。nonce 重放、业务 sequence stale 与 exact
 envelope replay 是独立检查，须按各自域处理。
@@ -355,7 +345,7 @@ conformance（`ak.vector.signal.device_authorization_domain.v1`）至少覆盖�
 1. 设备在 current directory 为 active、授权晚于 `authority_commit_id`：source 与 recipient self 投递的设备授权检查通过，仍须独立通过 MLS 与 scope 检查；
 2. 设备在 `authority_commit_id` 时曾 active、当前已 revoked / fenced：source/recipient 拒绝，包括 leaf 尚未 Remove；
 3. fragment 看似为 device id，但 `verification_method` 的 bare DID 经 adapter 投影不等于
-   `sender_actor_id` 的 signing principal 分量，或 fragment 不等于 `sender_device_id`，或
+   `sender_actor_id` 的 signing principal 分量，或 fragment 不等于 `sender_endpoint.device_id`，或
    current directory 信任锚属于同 principal 的另一 Station：source/recipient 拒绝；
 4. current directory key 或 Tier-2 / service-attested 信任锚缺失：source/recipient fail closed；destination 没有远端目录但 transport checks 均通过时仍可 relay；
 5. 设备 current active 但 sender 在 Realm `authority_commit_id` 下无 scope 发送资格或缺
@@ -670,7 +660,7 @@ receiver 只有在以下条件全部成立时才把 durable final 绑定并替�
 2. payload 不携带 `message_id`，物化 `Message.id` 等于把 `Event.event_id` 的完整33-octet token
    重类型为 `ak:message:`，且与 preview `message_id` 相等；
 3. final Event 不含 `executed_by`；preview 的 `sender_actor_id == Event.actor_id`。ordinary preview
-   的 `sender_device_id` 等于 final proof 的已验证设备；Agent preview 与 final 的合法 signer evidence
+   的 `sender_endpoint.device_id` 等于 final proof 的已验证设备；Agent preview 与 final 的合法 signer evidence
    必须得到同一个 raw-key digest。same-key re-authorization 可改变 authorize Event ref，但两侧仍须
    分别通过 current/historical authority；正式换 key 不得继承旧 preview/attempt，必须使用新
    Event/Message identity；

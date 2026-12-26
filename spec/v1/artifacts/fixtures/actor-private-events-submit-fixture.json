@@ -804,7 +804,10 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "endpoint": {
+                  "kind": "device",
+                  "device_id": "ak:device:01964137-0000-7000-8000-00000000000a"
+                },
                 "read_scope": {
                   "kind": "realm"
                 },
@@ -944,7 +947,10 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "endpoint": {
+                  "kind": "device",
+                  "device_id": "ak:device:01964137-0000-7000-8000-00000000000a"
+                },
                 "read_scope": {
                   "kind": "realm"
                 },
@@ -973,7 +979,10 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "endpoint": {
+                  "kind": "device",
+                  "device_id": "ak:device:01964137-0000-7000-8000-00000000000a"
+                },
                 "read_scope": {
                   "kind": "realm"
                 },
@@ -1014,7 +1023,10 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
+                "endpoint": {
+                  "kind": "device",
+                  "device_id": "ak:device:01964137-0000-7000-8000-00000000000a"
+                },
                 "read_scope": {
                   "kind": "realm"
                 },

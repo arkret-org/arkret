@@ -235,7 +235,14 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            }
+          ]
         },
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint"
@@ -321,69 +328,12 @@
         "claim_id",
         "keypackage_ref",
         "actor_id",
+        "endpoint",
+        "authorization_event_id",
         "keypackage",
         "capabilities",
         "expires_at",
         "claim_attestation"
-      ],
-      "oneOf": [
-        {
-          "required": [
-            "device_id",
-            "device_authorize_event_id"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "agent_key_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "agent_verification_method"
-                ]
-              }
-            ]
-          },
-          "properties": {
-            "actor_id": {
-              "oneOf": [
-                {
-                  "$ref": "./common-ids.schema.json#/$defs/account_actor"
-                },
-                {
-                  "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "required": [
-            "agent_verification_method",
-            "agent_key_authorize_event_id"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "device_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "device_id"
-                ]
-              }
-            ]
-          },
-          "properties": {
-            "actor_id": {
-              "$ref": "./common-ids.schema.json#/$defs/account_actor"
-            }
-          }
-        }
       ],
       "properties": {
         "claim_id": {
@@ -393,28 +343,26 @@
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
         "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id",
-          "description": "Complete holder ActorId; exact RFC 8785/JCS UTF-8 bytes equal the KeyPackage BasicCredential. Realm actor is bound to its owning Realm."
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            }
+          ]
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
-        "agent_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "Agent runtime method that signed the exact KeyPackage; MUST match agent_key_authorize_event_id and the KeyPackage signature byte for byte."
+        "authorization_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "keypackage": {
           "$ref": "#/$defs/base64url"
         },
         "capabilities": {
           "$ref": "#/$defs/keypackage_capability_set"
-        },
-        "device_authorize_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "agent_key_authorize_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "description": "Accepted active ak.agent.key.authorize Event that binds an Agent runtime verification method to this KeyPackage. Mutually exclusive with device_authorize_event_id."
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -439,60 +387,54 @@
         }
       },
       "additionalProperties": false,
-      "description": "The full actor_id is the sole holder identity. Device claims bind an Account or Realm actor. Agent claims bind the Account principal to the active AgentSignerEvidence, runtime method and authorization event."
+      "description": "actor_id, endpoint and authorization_event_id MUST exactly match the embedded claim_attestation and accepted holder authorization. The complete actor_id matches the KeyPackage BasicCredential.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "actor_id": {
+                "properties": {
+                  "kind": {
+                    "const": "realm"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "device"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "keypackages_upload_request_body": {
       "type": "object",
       "required": [
         "actor_id",
+        "endpoint",
         "keypackages"
-      ],
-      "oneOf": [
-        {
-          "required": [
-            "device_id"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "agent_verification_method"
-                ]
-              },
-              {
-                "required": [
-                  "agent_key_authorize_event_id"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "required": [
-            "agent_verification_method",
-            "agent_key_authorize_event_id"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "device_id"
-                ]
-              }
-            ]
-          }
-        }
       ],
       "properties": {
         "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id",
-          "description": "Complete holder ActorId whose exact RFC 8785/JCS UTF-8 bytes are carried by every uploaded KeyPackage BasicCredential. The account principal MUST equal principal_id."
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            }
+          ]
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "agent_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
         "agent_key_authorize_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -514,17 +456,49 @@
           "if": {
             "properties": {
               "actor_id": {
-                "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+                "properties": {
+                  "kind": {
+                    "const": "realm"
+                  }
+                }
               }
-            },
-            "required": [
-              "actor_id"
-            ]
+            }
+          },
+          "then": {
+            "properties": {
+              "endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "device"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "agent_runtime"
+                  }
+                }
+              }
+            }
           },
           "then": {
             "required": [
-              "device_id"
+              "agent_key_authorize_event_id"
             ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "agent_key_authorize_event_id"
+              ]
+            }
           }
         }
       ]
@@ -590,7 +564,6 @@
           "required": [
             "kind",
             "verification_method",
-            "requester_agent_id",
             "agent_key_authorize_event_id",
             "signed_at",
             "signature"
@@ -601,9 +574,6 @@
             },
             "verification_method": {
               "$ref": "./common-ids.schema.json#/$defs/did_url"
-            },
-            "requester_agent_id": {
-              "$ref": "#/$defs/did_core_id"
             },
             "agent_key_authorize_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -693,7 +663,7 @@
         },
         "requester_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact cross-Station AccountId for the human-device requester branch. It is forbidden for Agent requesters."
+          "description": "Complete Human or Agent account at service_binding.source_id (Source-Service-ID)."
         },
         "requester_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -735,9 +705,9 @@
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
           "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
         },
-        "target_agent_id": {
-          "$ref": "#/$defs/did_core_id",
-          "description": "Agent exact-target branch only. This field is the sole target identity carrier and MUST match the Agent identity in the returned claim record and current AgentSignerEvidence."
+        "target_agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id",
+          "description": "Complete Agent account at service_binding.destination_id (Destination-Service-ID)."
         },
         "target_agent_verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -816,7 +786,7 @@
                 "anyOf": [
                   {
                     "required": [
-                      "target_agent_id"
+                      "target_agent_account_id"
                     ]
                   },
                   {
@@ -847,7 +817,7 @@
             },
             {
               "required": [
-                "target_agent_id",
+                "target_agent_account_id",
                 "target_agent_verification_method",
                 "target_agent_key_authorize_event_id"
               ],
@@ -893,7 +863,7 @@
                   },
                   {
                     "required": [
-                      "target_agent_id"
+                      "target_agent_account_id"
                     ]
                   },
                   {
@@ -929,12 +899,18 @@
           }
         },
         {
-          "not": {
-            "required": [
-              "requester_account_id",
-              "requester_actor_id"
-            ]
-          }
+          "oneOf": [
+            {
+              "required": [
+                "requester_account_id"
+              ]
+            },
+            {
+              "required": [
+                "requester_actor_id"
+              ]
+            }
+          ]
         },
         {
           "if": {
@@ -1035,7 +1011,10 @@
                 "requester_authorization": {
                   "properties": {
                     "kind": {
-                      "const": "device"
+                      "enum": [
+                        "device",
+                        "agent"
+                      ]
                     }
                   }
                 }
@@ -1071,31 +1050,6 @@
                   {
                     "required": [
                       "requester_account_id"
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "properties": {
-                "requester_authorization": {
-                  "properties": {
-                    "kind": {
-                      "const": "agent"
-                    }
-                  }
-                }
-              },
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "requester_account_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "requester_actor_id"
                     ]
                   }
                 ]
@@ -1138,7 +1092,7 @@
               },
               {
                 "required": [
-                  "target_agent_id"
+                  "target_agent_account_id"
                 ]
               },
               {
@@ -1684,6 +1638,9 @@
         "claim_id",
         "claim_request_token",
         "keypackage_ref",
+        "recipient_actor_id",
+        "recipient_endpoint",
+        "authorization_event_id",
         "recipient_id",
         "effective_scope",
         "mls_epoch",
@@ -1691,109 +1648,6 @@
         "welcome_digest",
         "durable_at",
         "signature"
-      ],
-      "oneOf": [
-        {
-          "required": [
-            "recipient_account_id",
-            "recipient_device_id",
-            "device_verification_method"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "recipient_agent_id"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_agent_verification_method"
-                ]
-              },
-              {
-                "required": [
-                  "agent_key_authorize_event_id"
-                ]
-              }
-            ]
-          },
-          "allOf": [
-            {
-              "not": {
-                "required": [
-                  "recipient_actor_id"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "required": [
-            "recipient_agent_id",
-            "recipient_agent_verification_method",
-            "agent_key_authorize_event_id"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "recipient_account_id"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_device_id"
-                ]
-              },
-              {
-                "required": [
-                  "device_verification_method"
-                ]
-              }
-            ]
-          },
-          "allOf": [
-            {
-              "not": {
-                "required": [
-                  "recipient_actor_id"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "required": [
-            "recipient_actor_id",
-            "recipient_device_id",
-            "device_verification_method"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "recipient_account_id"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_agent_id"
-                ]
-              },
-              {
-                "required": [
-                  "recipient_agent_verification_method"
-                ]
-              },
-              {
-                "required": [
-                  "agent_key_authorize_event_id"
-                ]
-              }
-            ]
-          }
-        }
       ],
       "properties": {
         "domain": {
@@ -1808,23 +1662,20 @@
         "keypackage_ref": {
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
         },
-        "recipient_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact cross-Station recipient AccountId for the human-device signer branch. The Agent branch carries only its branch-specific identity."
+        "recipient_actor_id": {
+          "oneOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/account_actor"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            }
+          ]
         },
-        "recipient_device_id": {
-          "$ref": "#/$defs/device_id"
+        "recipient_endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
         },
-        "device_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "recipient_agent_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "recipient_agent_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "agent_key_authorize_event_id": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "recipient_id": {
@@ -1848,16 +1699,39 @@
         "durable_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "recipient_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
         "signature": {
           "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
-      "description": "Recipient signs every field except signature after durable MLS installation. Closed XOR of Account Device, Agent, or Realm actor Device. Realm recipient_id binds the original claim issuer; the current governor consumes only a completely imported exact claim ledger.",
-      "x-arkret-signature-domain": "ak.mls.recipient_durable_receipt.v1"
+      "description": "Sign all fields except signature after durable MLS installation. Match the Welcome recipient_actor_id and recipient_endpoint and the claim authorization_event_id. The method in signature identifies the authorized device or exact runtime. Realm recipient_id binds the original claim issuer. The current governor requires its fully imported ledger.",
+      "x-arkret-signature-domain": "ak.mls.recipient_durable_receipt.v1",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recipient_actor_id": {
+                "properties": {
+                  "kind": {
+                    "const": "realm"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recipient_endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "device"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "keypackage_consume_receipt": {
       "type": "object",
@@ -1937,20 +1811,51 @@
       "type": "object",
       "required": [
         "keypackage_refs",
-        "device_id"
+        "endpoint"
       ],
       "properties": {
         "keypackage_refs": {
           "$ref": "#/$defs/keypackage_ref_array"
         },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "endpoint": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint"
+        },
+        "agent_key_authorize_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
+                "properties": {
+                  "kind": {
+                    "const": "agent_runtime"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "agent_key_authorize_event_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "agent_key_authorize_event_id"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Only unclaimed packages belonging to the authenticated actor, endpoint and current authorization may be revoked. Include last-resort packages. Replay key is (actor_id, endpoint, current authorization_event_id, canonical_hash)."
     },
     "keypackages_revoke_response_body": {
       "type": "object",
@@ -2406,7 +2311,7 @@
         },
         "requester_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact cross-Station AccountId for the human-device requester branch. It is forbidden for Agent requesters."
+          "description": "Complete Human or Agent account at service_binding.source_id (Source-Service-ID)."
         },
         "requester_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
@@ -2448,9 +2353,9 @@
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
           "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
         },
-        "target_agent_id": {
-          "$ref": "#/$defs/did_core_id",
-          "description": "Agent exact-target branch only. This field is the sole target identity carrier and MUST match the Agent identity in the returned claim record and current AgentSignerEvidence."
+        "target_agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id",
+          "description": "Complete Agent account at service_binding.destination_id (Destination-Service-ID)."
         },
         "target_agent_verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
@@ -2523,7 +2428,7 @@
                 "anyOf": [
                   {
                     "required": [
-                      "target_agent_id"
+                      "target_agent_account_id"
                     ]
                   },
                   {
@@ -2554,7 +2459,7 @@
             },
             {
               "required": [
-                "target_agent_id",
+                "target_agent_account_id",
                 "target_agent_verification_method",
                 "target_agent_key_authorize_event_id"
               ],
@@ -2600,7 +2505,7 @@
                   },
                   {
                     "required": [
-                      "target_agent_id"
+                      "target_agent_account_id"
                     ]
                   },
                   {
@@ -2636,12 +2541,18 @@
           }
         },
         {
-          "not": {
-            "required": [
-              "requester_account_id",
-              "requester_actor_id"
-            ]
-          }
+          "oneOf": [
+            {
+              "required": [
+                "requester_account_id"
+              ]
+            },
+            {
+              "required": [
+                "requester_actor_id"
+              ]
+            }
+          ]
         },
         {
           "if": {
@@ -2770,7 +2681,7 @@
               },
               {
                 "required": [
-                  "target_agent_id"
+                  "target_agent_account_id"
                 ]
               },
               {

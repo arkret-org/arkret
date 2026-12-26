@@ -510,7 +510,7 @@ class SignalEndpointContractTest(unittest.TestCase):
                     domain[field] = value
                 with self.subTest(field=field, value=value), self.assertRaises(ValidationError):
                     sender_domain(domain)
-        for field in ("leaf_index", "payload_sequence", "authority_commit_id", "sender_device_id"):
+        for field in ("leaf_index", "payload_sequence", "authority_commit_id", "sender_endpoint"):
             domain = self.endpoint()
             domain[field] = 0
             with self.subTest(field=field), self.assertRaises(ValidationError):

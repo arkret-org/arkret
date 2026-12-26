@@ -324,7 +324,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
                     "station_id": "ak:did_core:webvh:z6mkfixturestation",
                 },
             },
-            "sender_device_id": device,
+            "sender_endpoint": {"kind": "device", "device_id": device},
             "authority_commit_id": "ak:stream_commit:" + "A" * 44,
             "signal_class": "session",
             "sent_at": "2026-08-31T00:00:00.000Z",
@@ -395,13 +395,22 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
         for member in ("device_projection_attestation", "authorization_chain", "sender_agent_id"):
             self.assertFalse(self.validator.is_valid({**envelope, member: {}}))
         agent = copy.deepcopy(envelope)
-        del agent["sender_device_id"]
-        agent["proof"]["verification_method"] = "did:webvh:z6mkfixture:agent.example#runtime-key"
+        del agent["sender_endpoint"]
+        self.assertFalse(self.validator.is_valid(agent))
+        method = "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1"
+        agent["proof"]["verification_method"] = method
+        agent["sender_actor_id"]["account_id"]["principal_id"] = "ak:did_core:" + method[4:].split("#")[0]
+        agent["sender_endpoint"] = {"kind": "agent_runtime", "verification_method": method}
         self.validator.validate(agent)
-        for invalid in (None, "", "agent"):
-            mutated = copy.deepcopy(agent)
-            mutated["sender_device_id"] = invalid
-            self.assertFalse(self.validator.is_valid(mutated))
+        for invalid in (None, "", "agent", {}, {**agent["sender_endpoint"], "device_id": "invalid"}):
+            self.assertFalse(self.validator.is_valid({**agent, "sender_endpoint": invalid}))
+        realm = envelope["scope_ref"]["realm_id"]
+        bot = {"kind": "realm", "realm_actor_id": {"realm_id": realm, "bot_id": "ak:bot:" + "A" * 44}}
+        self.validator.validate({**envelope, "sender_actor_id": bot})
+        self.assertFalse(self.validator.is_valid({**agent, "sender_actor_id": bot}))
+        for actor in ({"kind": "service", "service_id": "ak:did_core:webvh:z6mkfixturestation"},
+                      {"kind": "ghost", "realm_ghost_id": {"realm_id": realm, "ghost_id": "ak:ghost:" + "A" * 44}}):
+            self.assertFalse(self.validator.is_valid({**envelope, "sender_actor_id": actor}))
 
     def test_schema_acceptance_does_not_assert_signature_authenticity(self):
         envelope = self.envelope()

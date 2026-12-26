@@ -154,7 +154,7 @@ def build_fixture(previous: dict) -> dict:
         )
     )
     agent_request_unsigned = copy.deepcopy(agent_initial_proof["request"])
-    agent_request_unsigned["principal_id"] = AGENT_BIRTH_CORE
+    agent_request_unsigned["agent_account_id"] = copy.deepcopy(agent["account_id"])
     agent_proof_unsigned = agent_request_unsigned["proof"]
     agent_proof_unsigned["verification_method"] = AGENT_RUNTIME_METHOD
     agent_proof_unsigned.pop("signature", None)

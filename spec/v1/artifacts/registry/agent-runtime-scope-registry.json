@@ -35,12 +35,14 @@
       "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
       "activation_operations": [
         "ak.self.keys.keypackages.command.upload.v1",
+        "ak.self.keys.keypackages.command.revoke.v1",
         "ak.self.keys.keypackages.command.consume.v1",
         "ak.self.keys.keypackage_claim.read.resolve.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1"
       ],
       "mandatory_operations": [
         "ak.self.keys.keypackages.command.upload.v1",
+        "ak.self.keys.keypackages.command.revoke.v1",
         "ak.self.keys.keypackages.command.consume.v1",
         "ak.self.keys.keypackage_claim.read.resolve.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1"
@@ -64,6 +66,10 @@
   "feature_additions": {
     "online_presence": [
       "ak.self.signal.command.send.v1"
+    ],
+    "read_cursor_sync": [
+      "ak.self.actor_private_events.command.submit.v1",
+      "ak.self.read_cursor.read.list.v1"
     ]
   },
   "invariants": [

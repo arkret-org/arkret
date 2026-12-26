@@ -3212,16 +3212,16 @@
     },
     "AgentSessionGrantRefreshRequestBody": {
       "type": "object",
-      "description": "Agent rotation binds the predecessor grant's agent_id, accepted agent_key_authorization_event_id and proof.verification_method. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body. Agent MLS endpoints have no device_id; a refresh carrying one is invalid. Rotation preserves the predecessor action/resource/constraint ceiling and accepts no requested_scope or agent_scope_request. Current authority is revalidated; scope additions or narrower recovery use a fresh AgentSessionGrantRequestBody with a new signed intent.",
+      "description": "Agent rotation binds the predecessor grant's complete account_id via agent_account_id, accepted agent_key_authorization_event_id and proof.verification_method. The predecessor grant secret is supplied exclusively via Authorization: DPoP <session_grant> and MUST NOT be duplicated in the JSON body. Agent MLS endpoints have no device_id; a refresh carrying one is invalid. Rotation preserves the predecessor action/resource/constraint ceiling and accepts no requested_scope or agent_scope_request. Current authority is revalidated; scope additions or narrower recovery use a fresh AgentSessionGrantRequestBody with a new signed intent.",
       "additionalProperties": false,
       "required": [
-        "principal_id",
+        "agent_account_id",
         "agent_key_authorization_event_id",
         "agent_session_refresh_proof"
       ],
       "properties": {
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "agent_key_authorization_event_id": {
           "$ref": "./account-operations.schema.json#/$defs/event_id"
@@ -3302,18 +3302,18 @@
     },
     "AgentSessionGrantRequestBody": {
       "type": "object",
-      "description": "Agent runtime session issuance is bound to principal_id (agent_id), proof.verification_method and the current accepted agent_key_authorization_event_id. This closed branch MUST NOT carry a device_id or derive one from the Agent key.",
+      "description": "Agent runtime session issuance is bound to the complete agent_account_id, proof.verification_method and the current accepted agent_key_authorization_event_id. This closed branch MUST NOT carry a device_id or derive one from the Agent key.",
       "additionalProperties": false,
       "required": [
-        "principal_id",
+        "agent_account_id",
         "requested_scope",
         "agent_key_authorization_event_id",
         "agent_scope_request",
         "proof"
       ],
       "properties": {
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        "agent_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "requested_scope": {
           "type": "array",
@@ -3411,7 +3411,7 @@
             },
             "verification_method": {
               "$ref": "./common-ids.schema.json#/$defs/did_url",
-              "description": "`ak.profile.agent_auth.v1` overlay. DID URL of the runtime signing key. REQUIRED when `proof_kind=\"agent_key_proof\"`; the verifier MUST parse and adapter-validate its canonical bare did component, require project(did)=principal_id, and then validate the referenced key at the accepted method-history position. A did_core_id MUST NOT be used as a DID URL prefix or concatenated with a fragment. Projection mismatch returns `verification_method_principal_mismatch`. MUST be omitted for human proof kinds."
+              "description": "`ak.profile.agent_auth.v1` overlay. DID URL of the runtime signing key. REQUIRED when `proof_kind=\"agent_key_proof\"`; the verifier MUST parse and adapter-validate its canonical bare did component, require project(did)=agent_account_id.principal_id, and then validate the referenced key at the accepted method-history position. A did_core_id MUST NOT be used as a DID URL prefix or concatenated with a fragment. Projection mismatch returns `verification_method_principal_mismatch`. MUST be omitted for human proof kinds."
             },
             "holder_jkt": {
               "$ref": "./string-profiles.schema.json#/$defs/base64url_32_bytes"

@@ -232,8 +232,9 @@
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
           "expires_at": "2026-12-10T01:05:00.000Z",
-          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
-        }
+          "signature": "W7j27aurbS48Bzv4Q5er15kgemXMMwCuDW4JwLM4zyC9C-7nPLi1n5HJslAZsjYLNJbVIEZvCxto2uKP0NFRAg"
+        },
+        "runtime_installation_id": "ak:runtime_installation:01964137-1000-7000-8000-000000000011"
       }
     },
     {
@@ -262,8 +263,9 @@
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
           "expires_at": "2026-12-10T01:05:00.000Z",
-          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
-        }
+          "signature": "W7j27aurbS48Bzv4Q5er15kgemXMMwCuDW4JwLM4zyC9C-7nPLi1n5HJslAZsjYLNJbVIEZvCxto2uKP0NFRAg"
+        },
+        "runtime_installation_id": "ak:runtime_installation:01964137-1000-7000-8000-000000000011"
       }
     },
     {
@@ -287,8 +289,9 @@
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
           "expires_at": "2026-12-10T01:05:00.000Z",
-          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
-        }
+          "signature": "W7j27aurbS48Bzv4Q5er15kgemXMMwCuDW4JwLM4zyC9C-7nPLi1n5HJslAZsjYLNJbVIEZvCxto2uKP0NFRAg"
+        },
+        "runtime_installation_id": "ak:runtime_installation:01964137-1000-7000-8000-000000000011"
       }
     }
   ],
@@ -717,10 +720,11 @@
           "signature_algorithm": "Ed25519",
           "created_at": "2026-12-10T01:00:00.000Z",
           "expires_at": "2026-12-10T01:05:00.000Z",
-          "signature": "UFOowVJuWFOUCzPxrg1nmVTtFxoj-Bl_ddBePMLer8zRuuDAsDO7k6UBd0nmkSIFRJSa1S676QCazD8Z25gdDQ"
-        }
+          "signature": "W7j27aurbS48Bzv4Q5er15kgemXMMwCuDW4JwLM4zyC9C-7nPLi1n5HJslAZsjYLNJbVIEZvCxto2uKP0NFRAg"
+        },
+        "runtime_installation_id": "ak:runtime_installation:01964137-1000-7000-8000-000000000011"
       },
-      "canonical_transcript_json": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"context\":\"ak.agent_runtime_key_claim_proof.v1\",\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"created_at\":\"2026-12-10T01:00:00.000Z\",\"expires_at\":\"2026-12-10T01:05:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-\",\"public_key_digest\":\"sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8\",\"signature_algorithm\":\"Ed25519\"}",
+      "canonical_transcript_json": "{\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"context\":\"ak.agent_runtime_key_claim_proof.v1\",\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"created_at\":\"2026-12-10T01:00:00.000Z\",\"expires_at\":\"2026-12-10T01:05:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-\",\"public_key_digest\":\"sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8\",\"runtime_installation_id\":\"ak:runtime_installation:01964137-1000-7000-8000-000000000011\",\"signature_algorithm\":\"Ed25519\"}",
       "public_key_digest": "sha256:65b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8",
       "acceptance_cases": [
         {
@@ -904,7 +908,53 @@
           "authorization_instance": "successor",
           "rights": "recomputed"
         }
-      }
+      },
+      "installation_bindings": [
+        {
+          "scenario": "both_absent",
+          "expected": "accept"
+        },
+        {
+          "scenario": "both_present",
+          "expected": "accept"
+        },
+        {
+          "scenario": "claim_only",
+          "expected": "422 schema_violation"
+        },
+        {
+          "scenario": "payload_only",
+          "expected": "422 schema_violation"
+        },
+        {
+          "scenario": "different_values",
+          "expected": "422 schema_violation"
+        },
+        {
+          "scenario": "same_key_changes_installation",
+          "expected": "409 failed_precondition"
+        },
+        {
+          "scenario": "same_key_removes_installation",
+          "expected": "409 failed_precondition"
+        },
+        {
+          "scenario": "same_account_replacement",
+          "expected": "accept"
+        },
+        {
+          "scenario": "same_account_renewal",
+          "expected": "accept"
+        },
+        {
+          "scenario": "other_account_same_mint",
+          "expected": "409 failed_precondition"
+        },
+        {
+          "scenario": "distinct_mint",
+          "expected": "accept"
+        }
+      ]
     }
   ],
   "vectors": [],

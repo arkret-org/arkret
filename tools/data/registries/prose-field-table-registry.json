@@ -4,6 +4,11 @@
   "bindings": [
     {
       "document": "spec/v1/zh/crypto-media/mls-keypackage-claim.md",
+      "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_upload_request_body",
+      "external_field_mentions": []
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/mls-keypackage-claim.md",
       "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
       "external_field_mentions": []
     },

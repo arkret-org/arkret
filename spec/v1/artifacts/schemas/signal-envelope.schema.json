@@ -7,6 +7,7 @@
   "required": [
     "scope_ref",
     "sender_actor_id",
+    "sender_endpoint",
     "authority_commit_id",
     "signal_class",
     "sent_at",
@@ -19,11 +20,17 @@
       "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
     },
     "sender_actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
+      "oneOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/account_actor"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        }
+      ]
     },
-    "sender_device_id": {
-      "$ref": "./common-ids.schema.json#/$defs/device_id",
-      "description": "Closed sender discriminator: required exactly for an ordinary account-device sender and absent exactly for an Agent sender. null and sentinels are forbidden. Absence only selects the candidate Agent branch; source and recipient still verify accepted Agent classification and current runtime authority."
+    "sender_endpoint": {
+      "$ref": "./common-ids.schema.json#/$defs/endpoint"
     },
     "authority_commit_id": {
       "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -110,20 +117,6 @@
     }
   },
   "additionalProperties": false,
-  "oneOf": [
-    {
-      "required": [
-        "sender_device_id"
-      ]
-    },
-    {
-      "not": {
-        "required": [
-          "sender_device_id"
-        ]
-      }
-    }
-  ],
   "$defs": {
     "signal_proof": {
       "type": "object",
@@ -139,7 +132,7 @@
       "properties": {
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "The DID URL bare DID component MUST project through its registered adapter to the signing principal component of sender_actor_id (account_id.principal_id for account). Ordinary requires fragment == sender_device_id. Agent requires the complete method byte-identical to the current accepted Agent signing-key binding and forbids sender_device_id. Constructing a method by appending to did_core_id is forbidden. The projection does not establish Station, Agent classification, or authority. Source and recipient independently bind current exact endpoint authority; destination validates projection and transcript structure but does not query remote authority or verify the producer signature as a relay prerequisite."
+          "description": "For Account senders the registered adapter projection of the bare DID MUST equal sender_actor_id.account_id.principal_id. For Realm senders the bare DID MUST equal the active device_public_key_did at sender_endpoint.device_id. Device methods require that device_id as fragment. Agent methods MUST equal both sender_endpoint.verification_method and the currently authorized runtime method. Source and recipient independently verify authority. Destination relays check structure and available projection without resolving remote authority."
         },
         "domain": {
           "type": "string"
@@ -164,5 +157,38 @@
       },
       "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sender_actor_id": {
+            "properties": {
+              "kind": {
+                "const": "realm"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sender_endpoint": {
+            "properties": {
+              "kind": {
+                "const": "device"
+              }
+            }
+          },
+          "scope_ref": {
+            "properties": {
+              "kind": {
+                "const": "realm"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

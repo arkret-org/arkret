@@ -3813,7 +3813,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                     if signed_receipt["request_digest"] != "sha256:" + hashlib.sha256(request_bytes).hexdigest():
                         lint.fail(fixture_path, "consume receipt digest must bind the signed request")
                     inner = request["signature"]
-                    if inner["verification_method"] != kid or inner["verification_method"] != request["recipient_agent_verification_method"]:
+                    if inner["verification_method"] != kid or inner["verification_method"] != request["recipient_endpoint"]["verification_method"]:
                         lint.fail(fixture_path, "consume endpoint key mismatch")
                     verifying_key.verify(
                         decode_base64url("recipient signature", inner["signature"]),
@@ -4103,7 +4103,10 @@ def check_mls_keypackage_actor_ciphersuite_closure(lint: Lint) -> None:
             not isinstance(required, list)
             or "actor_id" not in required
             or not isinstance(actor_property, dict)
-            or actor_property.get("$ref") != "./common-ids.schema.json#/$defs/actor_id"
+            or actor_property.get("oneOf") != [
+                {"$ref": "./common-ids.schema.json#/$defs/account_actor"},
+                {"$ref": "./common-ids.schema.json#/$defs/realm_actor"},
+            ]
         ):
             lint.fail(schema_path, f"$defs.{definition_name} must require the complete common ActorId")
 
@@ -6802,6 +6805,7 @@ def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
         public_key_digest = "sha256:" + hashlib.sha256(key).hexdigest()
         transcript = {
             "context": "ak.agent_runtime_key_claim_proof.v1",
+            **{k: claim[k] for k in ("runtime_installation_id",) if k in claim},
             **{key: claim[key] for key in (
                 "agent_account_id", "controller_account_id", "principal_control_realm_id"
             )},
@@ -7067,8 +7071,7 @@ def websocket_signal_fixture_digest_error(frame: Any) -> str | None:
         binding = {k: proof[k] for k in ("verification_method", "audience", "domain") if k in proof}
         binding.update(context="ak.signal_proof.v1", created_at=envelope["sent_at"],
                        sender_actor_id=envelope["sender_actor_id"])
-        if "sender_device_id" in envelope:
-            binding["sender_device_id"] = envelope["sender_device_id"]
+        binding["sender_endpoint"] = envelope["sender_endpoint"]
         binding["envelope_digest"] = sha256_text(canonical_json({k:v for k,v in envelope.items() if k != "proof"}))
         public = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(key["public_key_base64url"] + "=="))
         public.verify(base64.urlsafe_b64decode(proof["signature"] + "=="), b"ak.signal_proof.v1\n" + canonical_json(binding).encode())
@@ -8858,7 +8861,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
             and not error
             and codec == "Ed25519"
             and selector != base.removeprefix("did:key:")
-            and re.fullmatch(r"(?!ak:)[a-zA-Z0-9._:-]{1,256}", selector)
+            and re.fullmatch(r"(?!ak:|did:)[a-zA-Z0-9._:-]{1,128}", selector)
         )
 
     def visit(path: Path, node: Any, pointer: str, allowed_invalid_prefix: str | None, producer: str = "",
@@ -8897,7 +8900,6 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 }
                 is_agent_method_field = key in {
                     "agent_verification_method",
-                    "recipient_agent_verification_method",
                     "target_agent_verification_method",
                     "current_verification_method",
                 } or (
@@ -8963,8 +8965,6 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                         '"proof_kind":"agent_key_proof"',
                         '"target_agent_verification_method":',
                         '"agent_verification_method":',
-                        '"recipient_agent_verification_method":',
-                        '"recipient_agent_id":',
                         '"producer_signer":',
                     )
                 )

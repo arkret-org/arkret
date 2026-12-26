@@ -194,9 +194,9 @@ pairing_challenge_transcript_digest = "sha256:" || lowercase_hex(SHA256(challeng
 - **轮换(rotation)**:grant 临近自身过期时，客户端用**同一 grant-binding key** 签 DPoP 持有证明，向 Auth Server 的 session-grant 轮换端点(见 [`../sync/service-http-binding.md` §2.3](../sync/service-http-binding.md))换出一张新 grant。Auth Server MUST 校验 proof 的 JWK 指纹等于旧 grant 的 `cnf.jkt`(证明持有同一 grant-binding 私钥)。稳定 request identity 是 `(predecessor_grant_id, refresh_request_digest)`；同一 issuer transaction MUST 创建保持 `cnf.jkt`、subject/scope/audience 与独立 `session_chain_handle` 的 successor，并把 predecessor 原子标为 `superseded`。exact replay 必须返回同一 successor；同 identity 异 canonical intent 必须 `duplicate_conflict` 且零状态变化。如此滚动使设备会话存活到天级，**直到设备被吊销、grant 链被吊销、或底层 `browser_session` 被终结(登出)**——三者任一即拒绝继续轮换(见 [`../identity/account-lifecycle.md` §4.1](../identity/account-lifecycle.md))。
 
 Agent runtime 轮换沿用同一原子 successor／predecessor 规则，但其 endpoint 没有设备 ID，不能套用上段的人类设备吊销条件。
-`AgentSessionGrantRefreshRequestBody` MUST 携带 `principal_id`（即 agent_id）、已接受的
+`AgentSessionGrantRefreshRequestBody` MUST 携带 完整 `agent_account_id`、已接受的
 `agent_key_authorization_event_id` 与 `agent_session_refresh_proof`，MUST NOT 携带 `device_id` 或外层 `audience_id`。受众仅取自已签名的 `agent_session_refresh_proof.audience_id`，并须等于前序授权的受众。proof 的
-`verification_method` 与前两者组成 predecessor `AgentRuntime` holder 的精确三元组。刷新 intent digest
+`verification_method` 与前两者组成 predecessor `AgentRuntime` holder 的精确三元组。必须逐字验证 `agent_account_id == predecessor.account_id`、station_id 与原账号站及目标受众的关系和方法 bare DID 到 agent_account_id.principal_id 的投影。刷新 `request_canonical_digest`
 覆盖 predecessor不透明凭据的ASCII字节摘要、该三元组及audience；Auth Server MUST 验证三元组与predecessor的权威issuer metadata相等，
 在同一当前 authority cut 再查 Agent lifecycle、当前 runtime key 授权、controller 与 grant 链状态，
 任一失效、换 key、授权 Event 被取代或 DPoP holder 不符均拒绝且零 successor／supersede 写入。

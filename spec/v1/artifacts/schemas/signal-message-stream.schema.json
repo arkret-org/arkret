@@ -32,7 +32,7 @@
           "const": "ak.message.stream"
         },
         "payload_sequence": {
-          "description": "Strictly increasing but non-contiguous sequence within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. It is independent of the per-stream sequence and participates in generic Signal replay handling.",
+          "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id. It is independent of the per-stream sequence and participates in generic Signal replay handling.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "target_ref": {
@@ -89,7 +89,8 @@
               "const": "ak.message.stream"
             },
             "payload_sequence": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+              "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id."
             },
             "target_ref": {
               "$ref": "#/$defs/target_ref"
@@ -145,7 +146,8 @@
               "const": "ak.message.stream"
             },
             "payload_sequence": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+              "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id."
             },
             "target_ref": {
               "$ref": "#/$defs/target_ref"
@@ -201,7 +203,8 @@
               "const": "ak.message.stream"
             },
             "payload_sequence": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
+              "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id."
             },
             "target_ref": {
               "$ref": "#/$defs/target_ref"

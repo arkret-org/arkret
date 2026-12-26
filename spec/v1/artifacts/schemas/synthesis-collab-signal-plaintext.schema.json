@@ -44,7 +44,7 @@
           "$ref": "#/$defs/base_synthesis_commit_id"
         },
         "payload_sequence": {
-          "description": "Strictly increasing non-contiguous u64 within the verified Signal endpoint domain.",
+          "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "anchor_offset": {
@@ -81,7 +81,7 @@
           "$ref": "#/$defs/base_synthesis_commit_id"
         },
         "payload_sequence": {
-          "description": "Strictly increasing non-contiguous u64 within the verified Signal endpoint domain.",
+          "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "crdt_format": {

@@ -9,7 +9,7 @@
   "allocator": {
     "ordinary_domain": [
       "sender_actor_id",
-      "sender_device_id",
+      "sender_endpoint.device_id",
       "canonical_scope_ref"
     ],
     "agent_domain": [
@@ -83,6 +83,11 @@
         "new_domain_first": 0,
         "old_runtime_rejected_before_high_water": true
       }
+    ],
+    "realm_device_domain": [
+      "sender_actor_id",
+      "sender_endpoint.device_id",
+      "canonical_scope_ref"
     ]
   },
   "receiver_cases": [

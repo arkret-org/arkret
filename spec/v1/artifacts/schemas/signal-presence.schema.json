@@ -16,7 +16,7 @@
       "const": "ak.presence"
     },
     "payload_sequence": {
-      "description": "Strictly increasing but non-contiguous u64 within (sender_actor_id, sender_device_id, canonical scope_ref), including the complete ActorId. Multi-device presence accepts arbitrary forward gaps and only considers signals that advance the Actor/device/scope high-water.",
+      "description": "Strictly increasing, non-contiguous u64 within (sender_actor_id, sender_endpoint.device_id, canonical scope_ref) for Account or Realm devices and (sender_actor_id, agent_signing_public_key_digest, canonical scope_ref) for Agent runtimes. Plaintext never repeats sender_endpoint or device_id. Multi-device presence accepts arbitrary forward gaps and only considers signals that advance the Actor/device/scope high-water.",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
     "actor_id": {

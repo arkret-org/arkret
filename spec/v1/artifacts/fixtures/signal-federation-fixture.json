@@ -219,13 +219,13 @@
       },
       "assertions": [
         "commit_ref selects Realm and scope authorization only; source and recipient authenticate current exact-account device authority independently",
-        "the verification_method bare DID projects to the signing principal component of sender_actor_id and its fragment equals sender_device_id; current authorization independently binds the complete ActorId including Station",
+        "the verification_method bare DID projects to the signing principal component of sender_actor_id and its fragment equals sender_endpoint.device_id; current authorization independently binds the complete ActorId including Station",
         "missing current directory key or trust anchor fails closed at source and recipient, not at a destination performing only authenticated peer and outer-envelope admission",
         "destination must not query a remote device directory, use a same-principal local account, verify producer signatures, replay remote PCR, or maintain an MLS public tree as a relay prerequisite",
         "currently revoked or fenced devices are rejected by source and recipient even if active at commit_ref and the MLS leaf has not yet been removed",
         "recipient requires current exact-account device key and authorization Event to match the active MLS leaf transition binding; successful AEAD does not establish sender identity",
         "queued source dispatch revalidates current device authority, membership, scope, class action, TTL and MLS outer basis",
-        "Agent uses the absent-sender_device_id branch only after accepted Agent classification and current key/lifecycle/controller authority verification",
+        "Agent uses the explicit agent_runtime endpoint only after accepted Agent classification and current key/lifecycle/controller authority verification",
         "Agent sequence high-water is keyed by the verified raw signing-key digest; same-key reauthorization continues the sequence while an accepted new-key runtime replacement starts a new domain"
       ]
     },
@@ -236,7 +236,7 @@
       "input": {
         "generator": {
           "kind": "signal_agent_sender_admission",
-          "sender_device_id_present": false,
+          "sender_endpoint_kind": "agent_runtime",
           "accepted_agent_classification": true,
           "current_agent_key": true,
           "lifecycle_active": true,
@@ -259,8 +259,8 @@
         "generator": {
           "kind": "signal_agent_sender_mutations",
           "mutations": [
-            "ordinary_account_without_sender_device_id",
-            "agent_with_sender_device_id",
+            "ordinary_account_without_endpoint",
+            "agent_with_device_endpoint",
             "agent_with_controller_device_id",
             "agent_key_revoked_or_superseded",
             "agent_lifecycle_paused_or_deactivated",
@@ -268,7 +268,7 @@
             "same_principal_other_station",
             "stale_agent_leaf",
             "concurrent_different_agent_keys",
-            "pairwise_actor_without_sender_device_id"
+            "realm_actor_without_endpoint"
           ]
         }
       },

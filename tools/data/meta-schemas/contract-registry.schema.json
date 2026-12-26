@@ -6225,7 +6225,7 @@
                 "server_revision_cas",
                 "create_once_digest",
                 "target_state_cas",
-                "position_then_hlc_then_device_then_event"
+                "position_then_hlc_then_endpoint_then_event"
               ],
               "properties": {
                 "server_revision_cas": {
@@ -6297,7 +6297,7 @@
                     }
                   }
                 },
-                "position_then_hlc_then_device_then_event": {
+                "position_then_hlc_then_endpoint_then_event": {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
