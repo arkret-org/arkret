@@ -3958,13 +3958,13 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
         event = ids.sign_event(body, ids.CONTROLLER_SEED, method, at)
         authorization = ids.CONTROLLER["authorize_event"]
         authorized = ids.sign_commit(authorization["scope_ref"], 1, None, authorization["event_id"],
-                                     authorization["event_id"], at, ids.STATION_SEED)
+                                     authorization["event_id"], authorization["created_at"], ids.STATION_SEED)
         anchor = dict(commit_id=authorized["commit_id"], stream_position=authorized["stream_position"])
         key = dict(public_key_base64url=generation["anchor_signing_key"], governance_generation="0",
                    revision_anchor=anchor, authorization_ref=dict(anchor, event_id=authorization["event_id"],
                                                                stream_ref=authorization["scope_ref"]))
         fact = dict(actor=actor, device_id=ids.CONTROLLER_DEVICE_ID, verification_method=method, key=key,
-                    accepted_at=at, event_id=event["event_id"], endpoint_bundle_ref=ref)
+                    accepted_at=authorized["committed_at"], event_id=event["event_id"], endpoint_bundle_ref=ref)
         validator("schemas/authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact").validate(fact)
         dictionary = validator("schemas/endpoint-auth-bundle.schema.json#/$defs/dictionary")
         dictionary.validate([entry])
@@ -3973,7 +3973,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             if known != sorted(set(known)) or len(known) > 64:
                 raise ValueError("schema_violation")
             target = frozen.get("endpoint_bundle_ref")
-            if not target or target in known:
+            if not target:
                 return []
             if target not in available:
                 raise LookupError("revision_unavailable")
@@ -3982,7 +3982,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             if (target != stored["endpoint_bundle_ref"]
                     or target != "ak:endpoint_bundle:" + ids.b64u(bytes([1]) + digest)):
                 raise LookupError("revision_unavailable")
-            return [deepcopy(stored)]
+            return [] if target in known else [deepcopy(stored)]
 
         self.assertFalse(deliver({}, [], {ref: entry}))
         foreign = "ak:endpoint_bundle:" + ids.b64u(bytes([1]) + bytes(32))
@@ -3993,7 +3993,8 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             deliver(fact, [], {ref: dict(entry, bundle={})})
 
         def install(state, known, entries, source, commitment, signed, floor, prefix):
-            if (ids.sha256_jcs(source) != commitment or source["accepted_at"] != at
+            if (ids.sha256_jcs(source) != commitment or source["accepted_at"] != authorized["committed_at"]
+                    or source["accepted_at"] > at
                     or {k: v for k, v in signed.items() if k not in ("event_id", "producer_proof")} != body
                     or signed["event_id"] != source["event_id"]
                     or source["event_id"] != ids.make_event_id(body) or source["actor"] != actor
@@ -4015,7 +4016,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
                 return "reject"
             cert = bundle["generation_entries"][0]["certificate"]
             if (cert["anchor_signing_key"] != source["key"]["public_key_base64url"]
-                    or cert["issued_at"] > at or cert["anchor_device_id"] != source["device_id"]):
+                    or cert["issued_at"] > source["accepted_at"] or cert["anchor_device_id"] != source["device_id"]):
                 return "reject"
             public = Ed25519PublicKey.from_public_bytes(strict_base64url(cert["anchor_signing_key"], 32))
             pop = {k: v for k, v in cert.items() if k not in {"authority_proof", "anchor_device_pop_signature"}}
@@ -4035,6 +4036,13 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
         self.assertEqual(install(state, [], [entry], fact, "sha256:" + "0" * 64, event, 42,
                                  original["generation_entries"]), "reject")
         self.assertEqual(state, dict(cache={}, pending=True, opening=42))
+        self.assertLess(fact["accepted_at"], at)
+        rewritten = dict(fact, accepted_at=at)
+        self.assertEqual(install(state, [], [entry], rewritten, ids.sha256_jcs(rewritten), event,
+                                 42, original["generation_entries"]), "reject")
+        self.assertEqual(state, dict(cache={}, pending=True, opening=42))
+        with self.assertRaisesRegex(LookupError, "revision_unavailable"):
+            deliver(fact, [ref], {})
         for case in EDGE["genesis_endpoint_delivery"]:
             mutation = case["mutation"]
             with self.subTest(case=case):
