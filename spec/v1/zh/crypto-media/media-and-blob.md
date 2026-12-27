@@ -312,7 +312,7 @@ nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
 
 为保持与整文件形态一致的**单值整体完整性**语义：
 
-- `blob_ref=ak:blob:<suite>:<hex>` 的 `<suite>:<hex>` = 对全部 segment 密文（每段含其各自 AEAD tag）按 segment_index 升序拼接后的完整字节流，用该 Blob ref 显式选择的 active Blob digest suite（见 [`../conformance/encoding.md` §3.2](../conformance/encoding.md)）求得；不由 Realm/Event identity suite 或 MLS cipher suite 推断。
+- `ak:blob:<44-char-base64url>` 后缀解码为 `suite_wire_code || 32-byte digest`。该摘要对全部 segment 密文（每段含其各自 AEAD tag）按 segment_index 升序拼接后的完整字节流，用该 Blob ref 显式选择的 active Blob digest suite（见 [`../conformance/encoding.md` §3.2](../conformance/encoding.md)）求得；不由 Realm/Event identity suite 或 MLS cipher suite 推断。
 - 拼接顺序 MUST 严格按 segment_index 升序，且覆盖恰好派生的 `N` 段、不含其它字节。
 - 语义分层：per-segment AEAD tag 提供**增量**校验（边下边验），content-addressed `blob_ref` 提供**整体**完整性（防止整体替换 / 段集合层面的攻击）。两者都 MUST 校验通过。
 - **认证归属（normative）**：`blob_ref` 是 post-encryption commitment，MUST NOT 出现在任何 segment 的 AEAD AAD 中（本节 immutable header 规则）。它自身的真实性由引用该附件的已签名 Event / encrypted descriptor（例如 `ak.content.file` / `ak.content.long_text` 的 attachment、file-transfer record）或 upload receipt 承担；接收方 MUST 以外层已认证值为准，MUST NOT 采信仅由传输层提供的 digest。

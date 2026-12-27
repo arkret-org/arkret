@@ -181,7 +181,7 @@ Space 必须保留显式 `space_id="*"`。除此之外，shorthand 中位于对�
 - `policy_id`：`ak:policy:` 后接 UUIDv7。
 - `invite_id`：`ak:invite:` 后接创建 Event 的44-char suite-tagged完整digest token。
 - `schema_ref`：schema registry id，例如 `ak.schema.strand.v1` 或反向域名 schema id。Shorthand 与 canonical JSON 都只使用 `schema_ref`；parser MUST 拒绝 `schema` 等未声明 token。
-- `blob_ref`：Blob typed ID，wire form 为 `ak:blob:` 前缀后接 UUIDv7（blob metadata ID），或 `ak:blob:<suite>:<hex>` content-addressed ref（suite ∈ digest-suite registry active rows，v1 即 `sha256` / `blake3`）。
+- `blob_ref`：仅允许 `ak:blob:<44-char-base64url>`，后缀为 `suite_wire_code || 32-byte digest` 的无填充 Base64URL 编码，算法取 digest-suite registry 的 active 行。
 - `relation_kind`：关系类型，例如 `contains`、`assigned_to`、`derived_from`。
 - `object_kind`：标准对象类型。
 - `object_ref`：任一 canonical object id。

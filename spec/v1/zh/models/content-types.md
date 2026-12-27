@@ -144,13 +144,13 @@ final 不同不构成 Content schema 错误。
 | `body` | string | MUST | fallback，≤ **4 KiB UTF-8 bytes（4,096）** |
 | `body_kind` | enum | MUST | 闭集 `prefix` \| `summary` |
 | `line_count` | uint64 | MAY | 按 §4.1.2 计算 |
-| `blob_ref` | hash blob ref | MUST | 完整 UTF-8 正文字节的内容地址，形如 `ak:blob:(sha256\|blake3):<64 hex>` |
+| `blob_ref` | hash blob ref | MUST | 完整 UTF-8 正文字节的内容地址，形如 `ak:blob:<44-char-base64url>` |
 | `size_bytes` | uint64 | MUST | §4.1.2 规范化后完整 UTF-8 正文字节数 |
 | `media_type` | enum | MUST | 闭集 `text/plain` \| `text/markdown`；完整正文的唯一媒体类型及渲染判别字段 |
 
 shape MUST 是 `additionalProperties=false` 的闭合对象，MUST NOT 携带 `format`。完整正文只允许 `text/plain` 或 `text/markdown`；结构化富文本应使用独立 Content Block/schema。
 
-`blob_ref` 本身就是完整 plaintext 字节的 digest commitment，因此本 kind **不**再增加重复的 `content_digest`。接收端 MUST 把 `blob_ref=ak:blob:<suite>:<hex>` 拆成 `<suite>:<hex>`，要求它与 Blob metadata 的 `content_digest` 相等，并对下载的规范化正文重算；三者任一不等即 `digest_mismatch`。UUID 形态 Blob ref 不具备该性质，故在本 Content Block 中 MUST NOT 使用；`media_type` MUST NOT 携带 `; charset=utf-8` 等参数（charset 由本 kind 固定为 UTF-8）。
+`blob_ref` 本身就是完整 plaintext 字节的 digest commitment，因此本 kind **不**再增加重复的 `content_digest`。接收端 MUST 将 `blob_ref` 的 44 字符后缀按无填充 Base64URL 解码为 1 字节 `suite_wire_code` 和 32 字节摘要，使用该算法对下载的完整 UTF-8 正文字节重算并核对摘要。若同时取得独立的 `content_digest`，还 MUST 核对算法与摘要均一致。任一不符即 `digest_mismatch`。UUID 形态 Blob ref 不具备该性质，故在本 Content Block 中 MUST NOT 使用；`media_type` MUST NOT 携带 `; charset=utf-8` 等参数（charset 由本 kind 固定为 UTF-8）。
 
 #### E2EE 形态
 
@@ -198,7 +198,7 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
 
 - 完整正文的明文字节数由 `attachment.size_bytes` 承载（[`../crypto-media/media-and-blob.md` §3.1](../crypto-media/media-and-blob.md)：`encrypted_attachment.size_bytes` 是**明文**字节数，段数由 `N=max(1,ceil(size_bytes/segment_bytes))` 本地派生）。本 kind MUST NOT 再定义 `plaintext_size_bytes` 之类的第二个明文尺寸字段；
 - `attachment.encryption_profile` MUST 是 `ak.blob.stream_aead.v1`，`attachment.alg` MUST 是对应的 `_stream` 算法。E2EE long text MUST NOT 使用 whole-file AEAD——强制 streaming 是为了让超过分界的正文能边下边验且内存有界，不作为同一语义的第二种可选形态；
-- `attachment.blob_ref` MUST 是 content-addressed，其中的 `<suite>:<hex>` 是按 `segment_index` 顺序拼接、每段包含 AEAD tag 的完整 stored ciphertext bytes 的唯一 wire commitment；attachment 不携 sibling `ciphertext_digest`，独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值相等；
+- `attachment.blob_ref` MUST 是 content-addressed，其中的 `suite_wire_code || 32-byte digest` 经无填充 Base64URL 编码，是按 `segment_index` 顺序拼接、每段包含 AEAD tag 的完整 stored ciphertext bytes 的唯一 wire commitment；attachment 不携 sibling `ciphertext_digest`，独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值相等；
 - `attachment.media_type` MUST 是 `text/plain` 或 `text/markdown`，MUST NOT 携带参数，charset 固定为 UTF-8；它是完整正文的唯一媒体类型及渲染判别字段，并继续按通用附件规则进入逐段 AAD。根级 MUST NOT 携带 `format` 或 `media_type`，MUST NOT 从 Blob 服务 metadata 或 HTTP Content-Type 推断正文渲染类型；
 - 接收端 MUST 本地派生 `N=max(1,ceil(attachment.size_bytes/attachment.segment_bytes))`，并验证实际 segment 数与 `N` 一致；attachment MUST NOT 携带 `segment_count` 或 `epoch`，epoch 从 `key_ref.group_state_ref` 指向的已验证 group state 派生（[`../crypto-media/media-and-blob.md` §3.3.1](../crypto-media/media-and-blob.md)）；接收端 MUST NOT 从 stored ciphertext 长度反推明文长度；
 - `blob_ref` 内嵌整体 digest、逐段 AEAD、末段与顺序全部验证通过前，接收端 MUST NOT 把正文标成完整；
