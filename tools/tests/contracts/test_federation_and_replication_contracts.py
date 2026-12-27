@@ -3934,6 +3934,7 @@ class SnapshotPages(unittest.TestCase):
 class GenesisEndpointDeliveryTests(unittest.TestCase):
     def test_historical_anchor_and_atomic_install(self):
         from copy import deepcopy
+        from datetime import datetime, timezone
         import hashlib
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -3941,31 +3942,56 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
         from tools.generators.lib.session_grant_reference import strict_base64url
         from tools.tests.contracts.test_http_admission_and_continuation import EDGE, read, validator
 
+        def parse_ms(ts: str) -> int:
+            return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp() * 1000)
+
         entry = ids.CONTROLLER["endpoint"]
         original = entry["bundle"]
         ref = entry["endpoint_bundle_ref"]
         generation = original["generation_entries"][0]["certificate"]
         actor = dict(kind="account", account_id=original["account_id"])
         method = ids.CONTROLLER_METHOD
-        at = "2026-09-24T00:00:35.000Z"
+        authorized_at = "2026-09-24T00:00:00.000Z"
+        genesis_at = "2026-09-24T00:01:07.443Z"
+        self.assertLess(parse_ms(authorized_at), parse_ms(genesis_at))
         genesis = read("fixtures/agent-authority-evidence-fixture.json")["cases"][0]["evidence"]["state"]
         template = genesis["pcr_genesis_event"]["payload"]["object"]
         obj = {k: template[k] for k in read("schemas/realm-genesis.schema.json")["required"]}
         obj.update(purpose="collaboration")
         validator("schemas/realm-genesis.schema.json").validate(obj)
-        body = dict(kind="ak.realm.create", scope_ref=dict(kind="realm_genesis"), created_at=at,
+        body = dict(kind="ak.realm.create", scope_ref=dict(kind="realm_genesis"), created_at=genesis_at,
                     actor_id=actor, payload=dict(object=obj))
-        event = ids.sign_event(body, ids.CONTROLLER_SEED, method, at)
+        event = ids.sign_event(body, ids.CONTROLLER_SEED, method, genesis_at)
         authorization = ids.CONTROLLER["authorize_event"]
         authorized = ids.sign_commit(authorization["scope_ref"], 1, None, authorization["event_id"],
-                                     authorization["event_id"], authorization["created_at"], ids.STATION_SEED)
+                                     authorization["event_id"], authorized_at, ids.STATION_SEED)
         anchor = dict(commit_id=authorized["commit_id"], stream_position=authorized["stream_position"])
         key = dict(public_key_base64url=generation["anchor_signing_key"], governance_generation="0",
                    revision_anchor=anchor, authorization_ref=dict(anchor, event_id=authorization["event_id"],
                                                                stream_ref=authorization["scope_ref"]))
         fact = dict(actor=actor, device_id=ids.CONTROLLER_DEVICE_ID, verification_method=method, key=key,
-                    accepted_at=authorized["committed_at"], event_id=event["event_id"], endpoint_bundle_ref=ref)
+                    accepted_at=authorized_at, event_id=event["event_id"], endpoint_bundle_ref=ref)
         validator("schemas/authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact").validate(fact)
+
+        agent_actor = dict(
+            kind="account",
+            account_id=dict(principal_id=ids.AGENT_CORE, station_id=ids.STATION_CORE),
+        )
+        agent_body = dict(kind="ak.realm.create", scope_ref=dict(kind="realm_genesis"), created_at=genesis_at,
+                          actor_id=agent_actor, payload=dict(object=obj))
+        agent_event = ids.sign_event(agent_body, ids.AGENT_RUNTIME_SEED, ids.AGENT_METHOD, genesis_at)
+        agent_fact = dict(
+            kind="agent_runtime",
+            event_id=agent_event["event_id"],
+            actor_id=agent_actor,
+            verification_method=ids.AGENT_METHOD,
+            public_key_base64url=ids.pub_b64u(ids.AGENT_RUNTIME_SEED),
+            authorization_event_id=authorization["event_id"],
+            accepted_at=genesis_at,
+            endpoint_bundle_ref=ref,
+        )
+        validator("schemas/authority-commit-operations.schema.json#/$defs/agent_runtime_historical_signer_fact").validate(agent_fact)
+
         dictionary = validator("schemas/endpoint-auth-bundle.schema.json#/$defs/dictionary")
         dictionary.validate([entry])
 
@@ -3991,14 +4017,35 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             deliver(fact, sorted([ref, foreign], reverse=True), {ref: entry})
         with self.assertRaisesRegex(LookupError, "revision_unavailable"):
             deliver(fact, [], {ref: dict(entry, bundle={})})
+        with self.assertRaisesRegex(LookupError, "revision_unavailable"):
+            deliver(fact, [ref], {})
 
-        def install(state, known, entries, source, commitment, signed, floor, prefix):
-            if (ids.sha256_jcs(source) != commitment or source["accepted_at"] != authorized["committed_at"]
-                    or source["accepted_at"] > at
-                    or {k: v for k, v in signed.items() if k not in ("event_id", "producer_proof")} != body
+        def verify_bundle_at_cut(bundle, cut_ts: str, pinned_generations) -> bool:
+            cut_ms = parse_ms(cut_ts)
+            entries = bundle["generation_entries"]
+            if not entries:
+                return False
+            # Common-prefix check against any already-pinned generation chain (older historical prefix or extension).
+            common = min(len(entries), len(pinned_generations))
+            if common == 0 or entries[:common] != pinned_generations[:common]:
+                return False
+            cert = entries[0]["certificate"]
+            if parse_ms(cert["issued_at"]) > cut_ms:
+                return False
+            policy = cert["initial_recovery_policy"]
+            if parse_ms(policy["not_before"]) > cut_ms:
+                return False
+            if policy["expires_at"] is not None and cut_ms >= parse_ms(policy["expires_at"]):
+                return False
+            return True
+
+        def install(state, known, entries, source, commitment, signed, expected_body, commit_at, floor, pinned_generations,
+                    *, same_station=True):
+            if (ids.sha256_jcs(source) != commitment
+                    or {k: v for k, v in signed.items() if k not in ("event_id", "producer_proof")} != expected_body
                     or signed["event_id"] != source["event_id"]
-                    or source["event_id"] != ids.make_event_id(body) or source["actor"] != actor
-                    or source["verification_method"] != method or floor != state["opening"]):
+                    or source["event_id"] != ids.make_event_id(expected_body)
+                    or floor != state["opening"]):
                 return "reject"
             reference = source["endpoint_bundle_ref"]
             if len(entries) != int(reference not in known):
@@ -4010,54 +4057,122 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             digest = hashlib.sha256(ids.jcs(bundle)).digest()
             if reference != "ak:endpoint_bundle:" + ids.b64u(bytes([1]) + digest):
                 return "reject"
-            # The frozen WebVH history and first generation are independently pinned fixture inputs.
-            if (bundle["did_webvh_control_proof"] != original["did_webvh_control_proof"]
-                    or bundle["account_id"] != actor["account_id"] or bundle["generation_entries"] != prefix):
+            if bundle["did_webvh_control_proof"] != original["did_webvh_control_proof"]:
                 return "reject"
-            cert = bundle["generation_entries"][0]["certificate"]
-            if (cert["anchor_signing_key"] != source["key"]["public_key_base64url"]
-                    or cert["issued_at"] > source["accepted_at"] or cert["anchor_device_id"] != source["device_id"]):
-                return "reject"
-            public = Ed25519PublicKey.from_public_bytes(strict_base64url(cert["anchor_signing_key"], 32))
-            pop = {k: v for k, v in cert.items() if k not in {"authority_proof", "anchor_device_pop_signature"}}
-            proof = dict(context="ak.event_proof.v1", actor_id=actor, event_digest=ids.sha256_jcs(body),
-                         verification_method=method, created_at=at)
+
+            if source.get("kind") == "agent_runtime":
+                if (source["actor_id"] != expected_body["actor_id"]
+                        or source["verification_method"] != signed["producer_proof"]["verification_method"]
+                        or source["accepted_at"] != commit_at):
+                    return "reject"
+                if (bundle["account_id"] != original["account_id"]
+                        or not verify_bundle_at_cut(bundle, commit_at, pinned_generations)):
+                    return "reject"
+                public = Ed25519PublicKey.from_public_bytes(strict_base64url(source["public_key_base64url"], 32))
+            else:
+                if (source["actor"] != expected_body["actor_id"]
+                        or source["verification_method"] != signed["producer_proof"]["verification_method"]
+                        or bundle["account_id"] != source["actor"]["account_id"]):
+                    return "reject"
+                accepted_ms = parse_ms(source["accepted_at"])
+                commit_ms = parse_ms(commit_at)
+                if same_station:
+                    if accepted_ms > commit_ms:
+                        return "reject"
+                elif accepted_ms - commit_ms > 30_000:
+                    return "reject"
+                # Dual-cut check: VerifyUserAuthBundle at F.accepted_at AND certificate validity at genesis_commit.committed_at.
+                if (not verify_bundle_at_cut(bundle, source["accepted_at"], pinned_generations)
+                        or not verify_bundle_at_cut(bundle, commit_at, pinned_generations)):
+                    return "reject"
+                cert = bundle["generation_entries"][0]["certificate"]
+                if (cert["anchor_signing_key"] != source["key"]["public_key_base64url"]
+                        or cert["anchor_device_id"] != source["device_id"]):
+                    return "reject"
+                public = Ed25519PublicKey.from_public_bytes(strict_base64url(cert["anchor_signing_key"], 32))
+                pop = {k: v for k, v in cert.items() if k not in {"authority_proof", "anchor_device_pop_signature"}}
+                try:
+                    public.verify(strict_base64url(cert["anchor_device_pop_signature"], 64),
+                                  b"ak.endpoint_auth.generation_anchor_pop.v1\n" + ids.jcs(pop))
+                except InvalidSignature:
+                    return "reject"
+
+            proof = dict(context="ak.event_proof.v1", actor_id=expected_body["actor_id"],
+                         event_digest=ids.sha256_jcs(expected_body),
+                         verification_method=signed["producer_proof"]["verification_method"],
+                         created_at=expected_body["created_at"])
             try:
-                public.verify(strict_base64url(cert["anchor_device_pop_signature"], 64),
-                              b"ak.endpoint_auth.generation_anchor_pop.v1\n" + ids.jcs(pop))
                 public.verify(strict_base64url(signed["producer_proof"]["signature"], 64),
                               b"ak.event_proof.v1\n" + ids.jcs(proof))
             except InvalidSignature:
                 return "reject"
-            state.update(cache={reference: selected}, event=signed, fact=source, floor=floor, pending=False)
+            merged_cache = dict(state["cache"])
+            merged_cache[reference] = selected
+            state.update(cache=merged_cache, event=signed, fact=source, floor=floor, pending=False)
             return "installed"
 
         state = dict(cache={}, pending=True, opening=42)
-        self.assertEqual(install(state, [], [entry], fact, "sha256:" + "0" * 64, event, 42,
+        self.assertEqual(install(state, [], [entry], fact, "sha256:" + "0" * 64, event, body, genesis_at, 42,
                                  original["generation_entries"]), "reject")
         self.assertEqual(state, dict(cache={}, pending=True, opening=42))
-        self.assertLess(fact["accepted_at"], at)
-        rewritten = dict(fact, accepted_at=at)
-        self.assertEqual(install(state, [], [entry], rewritten, ids.sha256_jcs(rewritten), event,
-                                 42, original["generation_entries"]), "reject")
-        self.assertEqual(state, dict(cache={}, pending=True, opening=42))
-        with self.assertRaisesRegex(LookupError, "revision_unavailable"):
-            deliver(fact, [ref], {})
+
+        newer_generation_chain = deepcopy(original["generation_entries"]) + [
+            dict(certificate=dict(deepcopy(generation), device_generation=2), policy_updates=[])
+        ]
+        newer_bundle = deepcopy(original)
+        newer_bundle["generation_entries"] = newer_generation_chain
+        newer_ref = "ak:endpoint_bundle:" + ids.b64u(bytes([1]) + hashlib.sha256(ids.jcs(newer_bundle)).digest())
+        newer_entry = dict(endpoint_bundle_ref=newer_ref, bundle=newer_bundle)
+
         for case in EDGE["genesis_endpoint_delivery"]:
             mutation = case["mutation"]
             with self.subTest(case=case):
                 known = [ref] if case["cache"] else []
-                state = dict(cache={ref: entry} if known and mutation != "lost" else {}, pending=True, opening=42,
-                             revoked=mutation == "revoked_later", generation=2 if mutation == "generation_advanced" else 1)
+                initial_cache = {}
+                if known and mutation != "lost":
+                    initial_cache[ref] = entry
+                if mutation == "newer_generation_already_pinned":
+                    initial_cache[newer_ref] = newer_entry
+                state = dict(cache=initial_cache, pending=True, opening=42,
+                             revoked=mutation == "revoked_later",
+                             generation=2 if mutation in ("generation_advanced", "newer_generation_already_pinned") else 1)
                 before = deepcopy(state)
-                source, signed = deepcopy(fact), deepcopy(event)
+                if mutation in ("agent_runtime_valid", "agent_runtime_time_mismatch"):
+                    source, signed, expected_body = deepcopy(agent_fact), deepcopy(agent_event), deepcopy(agent_body)
+                    if mutation == "agent_runtime_time_mismatch":
+                        source["accepted_at"] = authorized_at
+                else:
+                    source, signed, expected_body = deepcopy(fact), deepcopy(event), deepcopy(body)
+                same_station = True
+                available_entry = deepcopy(entry)
+                if mutation == "fact_after_same_station_genesis":
+                    source["accepted_at"] = "2026-09-24T00:01:15.000Z"
+                elif mutation == "cross_station_direct_founding_within_skew":
+                    same_station = False
+                    source["accepted_at"] = "2026-09-24T00:01:22.000Z"
+                elif mutation == "cross_station_direct_founding_beyond_skew":
+                    same_station = False
+                    source["accepted_at"] = "2026-09-24T00:01:38.000Z"
+                elif mutation in ("expired_before_genesis_commit", "inactive_at_authorization_cut"):
+                    mutated_bundle = deepcopy(original)
+                    policy = mutated_bundle["generation_entries"][0]["certificate"]["initial_recovery_policy"]
+                    if mutation == "expired_before_genesis_commit":
+                        policy["expires_at"] = "2026-09-24T00:00:30.000Z"
+                    else:
+                        policy["not_before"] = "2026-09-24T00:00:10.000Z"
+                    mutated_ref = "ak:endpoint_bundle:" + ids.b64u(
+                        bytes([1]) + hashlib.sha256(ids.jcs(mutated_bundle)).digest()
+                    )
+                    available_entry = dict(endpoint_bundle_ref=mutated_ref, bundle=mutated_bundle)
+                    source["endpoint_bundle_ref"] = mutated_ref
+                active_ref = source["endpoint_bundle_ref"]
                 try:
-                    entries = deliver(source, known, {} if mutation == "unavailable" else {ref: entry})
+                    entries = deliver(source, known, {} if mutation == "unavailable" else {active_ref: available_entry})
                 except LookupError as exc:
                     result = str(exc)
                 else:
                     if mutation == "extra":
-                        entries.append(entry)
+                        entries.append(available_entry)
                     elif mutation == "missing":
                         entries.clear()
                     elif mutation == "foreign":
@@ -4068,14 +4183,22 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
                         signed["producer_proof"]["signature"] = ids.b64u(bytes(64))
                     elif mutation == "wrong_key":
                         source["key"]["public_key_base64url"] = ids.b64u(bytes(32))
-                    prefix = [] if mutation == "equivocation" else original["generation_entries"]
-                    result = install(state, known, entries, source, ids.sha256_jcs(source), signed,
-                                     41 if mutation == "wrong_floor" else 42, prefix)
+                    if mutation == "equivocation":
+                        pinned = []
+                    elif mutation == "newer_generation_already_pinned":
+                        pinned = newer_generation_chain
+                    else:
+                        pinned = available_entry["bundle"]["generation_entries"]
+                    result = install(state, known, entries, source, ids.sha256_jcs(source), signed, expected_body,
+                                     genesis_at, 41 if mutation == "wrong_floor" else 42, pinned,
+                                     same_station=same_station)
                 self.assertEqual(result, case["result"])
                 if result != "installed":
                     self.assertEqual(state, before)
                 else:
-                    self.assertEqual((state["floor"], state["cache"], state["pending"]), (42, {ref: entry}, False))
+                    expected_cache = dict(before["cache"])
+                    expected_cache[active_ref] = available_entry
+                    self.assertEqual((state["floor"], state["cache"], state["pending"]), (42, expected_cache, False))
                     self.assertEqual((state["revoked"], state["generation"]), (before["revoked"], before["generation"]))
 
     def test_signed_erasure_snapshot_pages(self):

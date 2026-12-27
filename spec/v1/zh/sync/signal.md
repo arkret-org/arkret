@@ -223,6 +223,14 @@ ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立
 
 `POST /_arkret/peer/signals/relay` 外层认证、信任域、端点或请求策略失败返回 401／403，非法 JSON 返回 400，整批超过 1 MiB 返回 413，闭合结构错误、非 1..128 项或混合 Realm 返回 422，均零处理。通过后逐项静默丢弃不合格信封，未知目标、无收件人、全过期和有投递均只返回空 HTTP 204。两端均不自动重试、不持久化回执。
 
+三类实时 Signal HTTP 入口在协议层严格两两正交，外层传输凭据绝不授予跨类代发或转交权：
+
+| 入口操作 | 认证凭据与接收站 | 唯一合法 `sender_actor_id` + `sender_endpoint` | 越界主体处置 |
+| --- | --- | --- | --- |
+| `ak.self.signal.command.send.v1`（`POST /_arkret/self/signals`） | `SessionGrant + DPoP`，发送者自身账号归属站 `H = account_id.station_id` | 当前认证会话所属 `Account`（Human `device` 或 Owned Agent `agent_runtime`） | `Service`／`Ghost`／`Realm+agent_runtime` 在第 I 层返 `422 schema_violation`；`Realm+device` 或他端 `Account` 在第 II 层第 1 步返 `200` `("capability_denied", "signal_class_denied")` |
+| `ak.edge.applet.transaction.command.submit.v1`（`POST /_arkret/edge/applets/transactions` 入站 `signals[]`） | RFC 9421 Applet Service 逐次签名，所属协作群 `Realm R` 当前治理站 `G` | 仅限同 `Realm R` 受管 `Realm` 主体 + `device`（`applet_inbound_signal_envelope`，`1..64` 条） | 任何 `Account`（Human 或 Owned Agent）、`Service`、`Ghost`、`agent_runtime` 端点、非 `realm` `scope_ref` 或跨群项一律在第 I 层返 `422 schema_violation`（零副作用） |
+| `ak.peer.signal.command.relay.v1`（`POST /_arkret/peer/signals/relay`） | RFC 9421 Station-to-Station 签名，单跳直达远端成员归属站 | `Account`（仅当 `Source-Service-ID == account_id.station_id`）或 `Realm`（仅当 `Source-Service-ID == 当前治理站 G`） | 来源服务路由投影失配在接收站静默丢弃并返空体 `204` |
+
 ## 3. Admission 与能力广告
 
 ### 3.0 Realm 授权与历史提交
@@ -239,7 +247,7 @@ projection 不得生成第二份 membership / capability ledger。可执行向�
 
 **受管 Realm 设备**。仅限本 Realm，禁止 Direct Conversation、PCR、Sidecar。`delivery_authority.key` 的 actor、verification_method 必须逐字匹配发送者和证明，方法为 `<device_public_key_did>#<device_id>`，裸 did:key 解码公钥须等于 public_key_base64url。authorization_ref 必须为当前代际授权该设备、公钥和作用域的 create 或 update 控制事件。
 
-- 当前治理站 G 在 Applet transaction 接纳、出站和每次本地投递时同切面重核来源 Service 签名及安装三元组、无 runtime 围栏、私有 realm_control 所证 Bot 归属与当前管理者、owner_status 和 governance_status 均 active、当前 control_generation 及未过期 active_endpoint_keys。另验下列公开门与原签。
+- 当前治理站 G 在 Applet transaction 接纳、出站和每次本地投递时同切面重核来源 Service 签名及安装三元组、无 runtime 围栏（入站批次含 `signals[]` 时缺活跃安装或已立 `runtime` 围栏直接在第 I 层返 `403 applet_registration_unauthorized`／`403 applet_revoked`）、私有 realm_control 所证 Bot 归属与当前管理者、owner_status 和 governance_status 均 active、当前 control_generation 及未过期 active_endpoint_keys。第 II 层 HTTP `200` 对每条 `signals[i]` 严格按 `1 → 8` 顺序独立判定，首个失败即产出 `{envelope_digest, reason_code, retry_after_ms?}`（整单入站队列饱和则在占幂等槽前返回 `queue_full` + 必填 `retry_after_ms`）：① `bot_id` 缺失、`applet_id`／现任管理者 `source_id` 不符或 `owner_status`/`governance_status != "active"` → `signal_class_denied`；② 当前 `control_generation` 的 `active_endpoint_keys` 不含 `device_id`、`sent_at` 或接收时刻越出 `[not_before, expires_at)`、方法非 `<device_public_key_did>#<device_id>` 或 Ed25519 原签失败 → `proof_invalid`；③ 类别 TTL 越界 → `signal_ttl_out_of_range`；④ `sent_at` 时钟偏移越界或到达已过期 → `param_invalid`；⑤ 治理投影暂不可读返 `signal_delivery_unavailable`，非 `join`、缺匹配当前 `(applet_id, source_id, registration_epoch)` 并覆盖 `signal_class` 的 `Service parent -> Realm terminal child` 授权链或被 Realm 产品／Applet 管理策略拒绝返 `signal_class_denied`；⑥ 尚无 `ak.mls.genesis` → `signal_plaintext_forbidden`；⑦ `authority_commit_id` 超窗返 `param_invalid`，历史切面失权返 `signal_class_denied`，群终态／冻结／归档、获胜 MLS 状态或 `key_access_revision` 过旧、或获胜 MLS 名册缺少精确绑定 `{sender_actor_id, sender_endpoint, authorization_event_id, leaf_signature_key_base64url}` 的唯一活跃叶返 `mls_governance_binding_stale`；⑧ 作用域限流或本地扇出暂不可用 → `signal_scope_rate_limited`／`signal_delivery_unavailable`。换新 `Idempotency-Key` 在有效期内重投同一 `envelope_digest` 时须先完整通过当前准入门，再由短期去重抑制二次扇出。
 - 异站 H 仅接纳经 RFC 9421 认证的当前 G。无需私有流或新增查询。要求连续交接验签闭合、公开 realm 头满足 `ak.time_tolerance.project_head_freshness.v1`。在 authority_commit_id 与当前头两处均须 join、安装有效、无围栏、Service 父与 Realm 终端子 Grant 及 Realm 和 Applet 策略允许外层类别。获胜 MLS 提交的 `governance_binding.key_access_revision >= current_key_access_revision`，group_state_ref、epoch 和 aead_profile 均相等。由唯一活跃叶的 `roster_add_record.claim_attestation` 核对完整 Actor、端点、authorization_event_id 与叶签名公钥，验证原签。任一缺失或过期均不投递。
 - 终端独立核闭合结构、时间窗、主体与方法、公钥及 Signal 原签，用本地已验当前 MLS 叶重核以上四元组及已知撤权和修订。以相同授权事件重建 SignalSenderDomain，核 AAD、AEAD、明文 Schema 与产品权限。全部通过后才按完整主体、设备和规范作用域推进序号或展示，失败无业务副作用。
 - Typing 要求 `ak.typing.broadcast`，MessageStream 同时要求 `ak.message.stream.send` 和 `ak.message.create`。Realm 的 product_authority 必含 applet，排斥 agent，owner_actions 与 profile_actions 为空。历史和当前 grants 各含匹配本 Realm、applet_id、service_id、registration_epoch 的 Service 父及 Realm 终端子链。两个切面均求普通产品策略与完整 applet 管理策略的 execute 及具体动作交集。每组管理策略最多 64 项，仅 current_matches_historical 为真时可复用历史组。证据不完整或总计超过 32 KiB 必须省略整个产品投影，禁止展示。

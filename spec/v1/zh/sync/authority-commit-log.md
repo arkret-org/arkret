@@ -206,7 +206,10 @@ exact Realm／scope 绑定，再在安装 bootstrap 锚点的同一事务保管�
 
 1. 验证从创世至现任的治理链、current_assertion 的 nonce 与签名、创世 Event 和 Commit 的内容地址及任期零治理原签。
 2. 核对 F 的出现条件与 `SHA-256(RFC8785_JCS(F))`。F 有引用时按[联邦首包](./federation.md)核对字典是否恰好覆盖。已声明缓存却缺原件也须拒绝。
-3. 对原包重算 ID，在 `F.accepted_at` 执行[端点验链](../crypto-media/device-key-directory.md)。Human 设备的 `F.accepted_at` 保留[原授权 Commit 的提交时间](./server-trusted-results.md#56-按次-current-与精确历史签名公钥)，不得晚于创世提交。治理站在创世接纳时核实原授权仍有效，成员站须独立核对同一静态证书链在 `genesis_commit.committed_at` 仍处于有效区间。不得以业务时间改写 F 或替换原授权。Agent runtime 仍要求 `F.accepted_at == genesis_commit.committed_at`。核对完整账号、方法和导出公钥，验证原始 producer_proof。
+3. 对原包重算内容地址 ID（`0x01 || SHA-256(RFC8785_JCS(bundle)) == endpoint_bundle_ref == F.endpoint_bundle_ref`），按 `F` 的闭合分支执行[端点验链](../crypto-media/device-key-directory.md)：
+   - `account_device_historical_signer_fact`（Human 设备）：`F.accepted_at` 保持原设备授权 PCR `StreamCommit.committed_at`（禁止改写为业务提交时间或重新签发原件；同站创世 `F.actor.account_id.station_id == genesis_governor` MUST 满足 `F.accepted_at <= genesis_commit.committed_at`，跨站私聊创世转发 MUST 满足 `ak.time_tolerance.content_fact.v1` 相对 `genesis_commit.committed_at` 的上界）。先在原授权历史截点 `F.accepted_at` 完整执行 `VerifyUserAuthBundle`，再独立核验同一 `bundle` 的所属世代与委托证书链在创世业务接纳截点 `genesis_commit.committed_at` 仍处于有效窗口内（每跳满足生效容差且严格早于 `expires_at`）；
+   - `agent_runtime_historical_signer_fact`（Owned Agent 运行端）：MUST 满足 `F.accepted_at == genesis_commit.committed_at`，并在该截点完整执行 `VerifyUserAuthBundle`；
+   - 核对完整账号、方法与导出 32 字节 Ed25519 公钥均与 `F` 逐字节一致，并用导出公钥验证原始 `authority_bundle.genesis_event.producer_proof`。创世接纳后的设备撤销、自然过期或更高世代恢复不否定历史原签，本地若已先归档同一账号更高世代或更新恢复策略包，仅比对公共前缀一致性（同代异锚或同版异策失败关闭），历史验签绝不授予任何当前实时写权。
 4. 核快照所有页与签名、可见流头覆盖本次 opening join Commit，retention_and_history_floor 精确等于该次加入的 expected_floor。
 
 全部成功后，在同一事务保管新增已验原包、创世原件与事实、快照物化状态及 replica_stream_anchors。任一步失败不得新增缓存、写入创世、推进锚点或改变待锚定状态。不得重放创世 reducer、降低 readable_floor 或解锁入群前业务历史。

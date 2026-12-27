@@ -4284,6 +4284,46 @@
       "cache": false,
       "mutation": "wrong_floor",
       "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "fact_after_same_station_genesis",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "cross_station_direct_founding_within_skew",
+      "result": "installed"
+    },
+    {
+      "cache": false,
+      "mutation": "cross_station_direct_founding_beyond_skew",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "expired_before_genesis_commit",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "inactive_at_authorization_cut",
+      "result": "reject"
+    },
+    {
+      "cache": false,
+      "mutation": "newer_generation_already_pinned",
+      "result": "installed"
+    },
+    {
+      "cache": false,
+      "mutation": "agent_runtime_valid",
+      "result": "installed"
+    },
+    {
+      "cache": false,
+      "mutation": "agent_runtime_time_mismatch",
+      "result": "reject"
     }
   ],
   "backup_list_query_dispatch": {

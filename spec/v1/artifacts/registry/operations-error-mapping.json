@@ -76,7 +76,7 @@
         "applet_namespace_mismatch",
         "applet_revoked"
       ],
-      "description": "Transaction push is a service-to-service operation in both directions. Receivers MUST fail closed when the per-delivery RFC 9421 source signature is missing/invalid/outside the replay window, when the idempotency identity is replayed with a different body or receiver-derived delivery_authentication_record_digest, when a business delivery has no active effective install (pure historical creation confirmation uses its original accepted binding and current private recipient eligibility), or when a managed Event actor lacks accepted creation/current-manager provenance or an ordinary Account lacks actual delegation. See zh/extensions/applet-integration.md §7.3.1.",
+      "description": "Transaction push is a service-to-service operation in both directions. Receivers MUST fail closed when the per-delivery RFC 9421 source signature is missing/invalid/outside the replay window, when an inbound request carries non-managed Signal senders/scopes or more than 64 signals (422 schema_violation), when the idempotency identity is replayed with a different body or receiver-derived delivery_authentication_record_digest, when a business Event or any inbound Signal batch has no active effective install (pure historical creation confirmation uses its original accepted binding and current private recipient eligibility), or when a managed Event actor lacks accepted creation/current-manager provenance or an ordinary Account Event lacks actual delegation. Per-item Layer II rejections in 200 responses use event_id for Events and envelope_digest for managed Realm Device Signals. See zh/extensions/applet-integration.md §7.3 and §7.3.1.",
       "codes": [],
       "response_carrier_reasons": [
         {
@@ -89,6 +89,38 @@
         },
         {
           "reason_code": "invalid_membership_transition",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "signal_class_denied",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "proof_invalid",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "signal_ttl_out_of_range",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "param_invalid",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "signal_plaintext_forbidden",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "mls_governance_binding_stale",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "signal_scope_rate_limited",
+          "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
+        },
+        {
+          "reason_code": "signal_delivery_unavailable",
           "schema_pointer": "schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection/properties/reason_code"
         }
       ]

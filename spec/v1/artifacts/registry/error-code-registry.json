@@ -1538,9 +1538,10 @@
       "applies_to": [
         "authz",
         "state_resolution",
-        "http"
+        "http",
+        "response_body"
       ],
-      "description": "Realm membership admission rejects an illegal FSM edge with failed_precondition and zero writes; see models/common-fields.md section 4.5.",
+      "description": "Realm membership admission rejects an illegal FSM edge with failed_precondition and zero writes; in ak.edge.applet.transaction.command.submit.v1 inbound Event batches it may also appear as a per-Event rejections[].reason_code. See models/common-fields.md section 4.5 and zh/extensions/applet-integration.md §7.3.",
       "status": "active",
       "scope": "both",
       "problem_code": "failed_precondition",
@@ -1970,7 +1971,7 @@
         "http",
         "response_body"
       ],
-      "description": "A decrypting media service token request, join, media admission, or capture Start found an applicable MLS coverage barrier unsatisfied: either an activated parent-scope chat MLS group has not yet covered its current key_access_revision, or (outside exact creator-endpoint voluntary first-leg token bootstrap on a ringing never-admitted Call) the Call-dedicated MLS group {kind:'call',parent_scope,call_id} is not yet created on token/join or has not yet covered its current call_key_access_revision (for capture Start, a confirmed uncreated Call group fails with failed_precondition while lagging coverage on either applicable axis fails with mls_governance_binding_stale). Neither axis's coverage proves the other. Media policy fields such as media_service_decryption_allowed and plaintext_visible_services are authorized from the current accepted policy projection and never advance key_access_revision. Receivers MUST refuse to act until winning Commits cover all applicable revisions. See zh/crypto-media/media-service-binding.md §3/§8.2, zh/crypto-media/call-state.md §5, and zh/crypto-media/encryption-and-audit.md §2.4.1.",
+      "description": "A decrypting media service token request, join, media admission, capture Start, or encrypted Signal outer evaluation (ak.self.signal.command.send.v1 and ak.edge.applet.transaction.command.submit.v1 signals[]) found an applicable MLS coverage barrier or active sender leaf binding unsatisfied: either an activated parent-scope chat MLS group has not yet covered its current key_access_revision or does not hold an active leaf for the Signal sender quadruple, or (outside exact creator-endpoint voluntary first-leg token bootstrap on a ringing never-admitted Call) the Call-dedicated MLS group {kind:'call',parent_scope,call_id} is not yet created on token/join or has not yet covered its current call_key_access_revision (for capture Start, a confirmed uncreated Call group fails with failed_precondition while lagging coverage on either applicable axis fails with mls_governance_binding_stale). Neither axis's coverage proves the other. Media policy fields such as media_service_decryption_allowed and plaintext_visible_services are authorized from the current accepted policy projection and never advance key_access_revision. Receivers MUST refuse to act until winning Commits cover all applicable revisions. See zh/crypto-media/media-service-binding.md §3/§8.2, zh/crypto-media/call-state.md §5, zh/crypto-media/encryption-and-audit.md §2.4.1, and zh/sync/signal.md §3.0.",
       "status": "active",
       "scope": "both",
       "problem_code": "failed_precondition",
@@ -2425,7 +2426,7 @@
         "http",
         "response_body"
       ],
-      "description": "Holder or controller proof verification failed. Only the registered recovery completion grant outcome for expired frozen proof after excluding accepted and pending results uses unauthenticated and reauthenticate_or_recover.",
+      "description": "Holder, controller, or Signal producer proof verification failed (including per-Signal rejections in ak.self.signal.command.send.v1 and ak.edge.applet.transaction.command.submit.v1). Only the registered recovery completion grant outcome for expired frozen proof after excluding accepted and pending results uses unauthenticated and reauthenticate_or_recover.",
       "status": "active",
       "scope": "both",
       "problem_code": "signature_invalid",
@@ -2512,7 +2513,7 @@
       "applies_to": [
         "response_body"
       ],
-      "description": "Per-event rejection reason in an Applet edge transaction response (rejected[].reason_code) when the receiving side's inbound processing queue is saturated (backpressure) -- the Applet for node-to-Applet pushes, the Arkret edge for Applet-to-node pushes. The push sender MAY re-deliver the rejected events later under the same idempotency identity. See zh/extensions/applet-integration.md §7.3.",
+      "description": "Per-item rejection reason in an Applet edge transaction response (rejections[].reason_code with event_id for durable Events or envelope_digest for managed Realm Device Signals, always carrying retry_after_ms) when the receiving side's inbound processing queue is saturated (backpressure) -- the Applet for node-to-Applet pushes, the Arkret edge for Applet-to-node pushes. The push sender MAY re-deliver the rejected items later. See zh/extensions/applet-integration.md §7.3.",
       "status": "active"
     },
     {
@@ -3309,7 +3310,7 @@
       "applies_to": [
         "response_body"
       ],
-      "description": "The visible target lacks an accepted MLS genesis. Missing ciphertext is a request schema violation.",
+      "description": "Per-Signal rejection in ak.self.signal.command.send.v1 and ak.edge.applet.transaction.command.submit.v1: the visible target lacks an accepted MLS genesis. Missing ciphertext is a request schema violation.",
       "status": "active",
       "scope": "both"
     },
@@ -3921,7 +3922,7 @@
     {
       "code": "param_invalid",
       "scope": "both",
-      "description": "A parameter value is syntactically or semantically invalid.",
+      "description": "A parameter value is syntactically or semantically invalid (including per-Signal clock-skew, expired envelope, or unresolved authority_commit_id rejections in ak.self.signal.command.send.v1 and ak.edge.applet.transaction.command.submit.v1).",
       "status": "active",
       "problem_code": "invalid_request",
       "response_status": 400,
@@ -4164,7 +4165,7 @@
     {
       "code": "signal_class_denied",
       "scope": "service_call",
-      "description": "ak.self.signal.command.send.v1 rejected the envelope because an outer-visible signal_class, current participant/membership/scope authority, or Realm policy gate failed. The Station cannot inspect encrypted product kind or target; all such outer admission failures use this non-enumerating code without naming the failed input.",
+      "description": "ak.self.signal.command.send.v1 or ak.edge.applet.transaction.command.submit.v1 rejected the Signal envelope because an outer-visible signal_class, managed actor provenance/lifecycle, current participant/membership/scope/installation authority, or Realm/Applet policy gate failed. The Station cannot inspect encrypted product kind or target; all such outer admission failures use this non-enumerating code without naming the failed input.",
       "status": "active",
       "applies_to": [
         "response_body"
@@ -4173,7 +4174,7 @@
     {
       "code": "signal_ttl_out_of_range",
       "scope": "service_call",
-      "description": "ak.self.signal.command.send.v1 rejected the outer envelope lifetime because it is absent when required or outside the service's advertised signal_class-specific range.",
+      "description": "ak.self.signal.command.send.v1 or ak.edge.applet.transaction.command.submit.v1 rejected the outer Signal envelope lifetime because it is absent when required or outside the service's advertised signal_class-specific range.",
       "status": "active",
       "applies_to": [
         "response_body"
@@ -5359,7 +5360,7 @@
     {
       "code": "signal_scope_rate_limited",
       "scope": "service_call",
-      "description": "Outer per-sender, endpoint and scope limit rejected one envelope.",
+      "description": "Outer per-sender, endpoint and scope limit rejected one Signal envelope in ak.self.signal.command.send.v1 or ak.edge.applet.transaction.command.submit.v1.",
       "status": "active",
       "applies_to": [
         "response_body"
@@ -5368,7 +5369,7 @@
     {
       "code": "signal_delivery_unavailable",
       "scope": "service_call",
-      "description": "The authorized scope projection or individual local fanout is unavailable.",
+      "description": "The authorized scope projection or individual local fanout is unavailable for one Signal envelope in ak.self.signal.command.send.v1 or ak.edge.applet.transaction.command.submit.v1.",
       "status": "active",
       "applies_to": [
         "response_body"

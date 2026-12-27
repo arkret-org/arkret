@@ -62,7 +62,7 @@ producer 设备的授权由接纳它的治理 Station 负责（[`../crypto-media
 其 `StreamCommit` 即是对这次授权判定与所选原 fact 的签名承诺。producer 恰为本站托管账号时，接收方也 MUST
 使用原不可变历史事实，不能以今天的 PCR `device_authorization`／`device_generation` 改写它；
 native PCR 和 Agent producer 保持各自完整证据规则。Human 本人 PCR 的 MLS 恢复提交按 [content-history §9.1](../crypto-media/content-history.md) 在归属站私有冻结设备事实，不进入普通协作 Realm 的站际 signer fact 披露。
-排序信任边界见 `ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`。对人类和自有 Agent，authority_forward、committed_replication 与定向 `ak.peer.invites.command.submit.v1` 必须按[端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)交付原件。G 在准入前、非治理站在任何副本或持有人写入前和客户端在消费前必须独立复算原 fact 摘要与 `endpoint_bundle_ref`、在历史切点 `producer_signer_fact.accepted_at` 静态验真用户授权链，并使用导出公钥验证原 Event.producer_proof。对 G 的信任仅覆盖提交和排序，绝不替代用户锚定的设备授权链验证。原 H 转发材料不外发不免除此义务。任何缺证、包引用不符或公钥不一致均不得安装、提交、绑定一次性引介码、写入持有人状态或推进游标。
+排序信任边界见 `ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1`。对人类和自有 Agent，authority_forward、committed_replication 与定向 `ak.peer.invites.command.submit.v1` 必须按[端点授权](../crypto-media/device-key-directory.md#120-用户锚定的端点授权uaanormative)交付原件。G 在准入前、非治理站在任何副本或持有人写入前和客户端在消费前必须独立复算原 fact 摘要与 `endpoint_bundle_ref`：对 Human 设备事实（`account_device_historical_signer_fact`，`accepted_at` 恒为原设备授权 PCR 提交时间，同站满足 `accepted_at <= covering_commit.committed_at`、跨站满足 `ak.time_tolerance.content_fact.v1`）在原授权历史切点 `producer_signer_fact.accepted_at` 静态验真用户授权链并独立核验覆盖业务提交 `covering_commit.committed_at` 时证书链仍在有效窗口内；对自有 Agent 运行端事实（`agent_runtime_historical_signer_fact`）核对 `producer_signer_fact.accepted_at == covering_commit.committed_at` 并在该切点静态验真用户授权链；随后使用导出公钥验证原 Event.producer_proof。对 G 的信任仅覆盖提交和排序，绝不替代用户锚定的设备授权链验证。原 H 转发材料不外发不免除此义务。任何缺证、包引用不符或公钥不一致均不得安装、提交、绑定一次性引介码、写入持有人状态或推进游标。
 
 消费 Station 可以投影和缓存 current state，但不能用本地重放产生另一种 accepted 判决。
 
@@ -169,7 +169,7 @@ H 在加入、提交资格变更、治理交接以及 Station DID 方法发布�
 
 **成员站创世首包。** `ak.peer.realm_join.read.bootstrap.v1` 先验服务签名、来源等于 member_account_id.station_id、目标为允许引导的非私有 Realm，并在当前快照切面重验完整成员账号和 membership_commit_id 仍对应有效 opening join。Human／Agent PCR 与 Sidecar 均禁止。仅通过上述门的首包快照请求可带 `known_endpoint_bundle_refs`，只声明已完成静态验链的缓存，不增加披露权。冷站省略。数组限 1 至 64 项，按 UTF-8 字节严格升序且唯一。空数组、null、乱序、重复或错支均为 422 schema_violation。
 
-仅含 authority_bundle 和 snapshot 的首包按[创世原件合同](./authority-commit-log.md)交付原事实。Human 设备保留原授权提交时间，成员站分别核对原授权和创世提交两个截点，Agent runtime 的事实时间须等于创世提交时间。该事实有用户锚定引用且未明确缓存时，`endpoint_auth_bundles` 必须恰含一个匹配原包，每项规范字节不超过 262,144，首包总预算不超过 8,388,608 字节。无事实、无引用或已声明缓存时必须省略，禁止夹带其他成员或历史事件的包。content_intent 与 snapshot_id、cursor、governance_generation 续页请求禁带缓存声明，对应响应禁带字典。公开 RealmAuthorityBundle、入群前 prepare 和双方 preview 均不增加此披露。
+仅含 authority_bundle 和 snapshot 的首包按[创世原件合同](./authority-commit-log.md)交付原事实。该事实有用户锚定引用且未明确缓存时，`endpoint_auth_bundles` 必须恰含一个匹配原包，每项规范字节不超过 262,144，首包总预算不超过 8,388,608 字节。无事实、无引用或已声明缓存时必须省略，禁止夹带其他成员或历史事件的包。content_intent 与 snapshot_id、cursor、governance_generation 续页请求禁带缓存声明，对应响应禁带字典。公开 RealmAuthorityBundle、入群前 prepare 和双方 preview 均不增加此披露。
 
 首次接受本地 Actor 所签 Event 的 Station 是该 Event 实时 push 的唯一编排方；通过 peer 接收面收到该 Event 的 remote Station MUST 验证、持久化并服务其本地成员，但 MUST NOT 因该次 peer ingress 再创建第二轮实时 fanout。缺失副本通过 frontier probe、pull、backfill 或 snapshot 修复，不能靠接收方无界转广播。
 

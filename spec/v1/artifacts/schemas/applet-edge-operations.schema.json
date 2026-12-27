@@ -97,6 +97,7 @@
     },
     "applet_event_rejection": {
       "type": "object",
+      "description": "Closed per-item rejection entry in an Applet transaction response. Durable Event rejections carry event_id only; managed Realm Device Signal rejections carry envelope_digest (sha256 of RFC 8785 JCS SignalEnvelope without proof) only.",
       "required": [
         "reason_code"
       ],
@@ -104,12 +105,23 @@
         "event_id": {
           "$ref": "#/$defs/event_id"
         },
+        "envelope_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        },
         "reason_code": {
           "type": "string",
           "enum": [
             "queue_full",
             "external_rate_limited",
-            "invalid_membership_transition"
+            "invalid_membership_transition",
+            "signal_class_denied",
+            "proof_invalid",
+            "signal_ttl_out_of_range",
+            "param_invalid",
+            "signal_plaintext_forbidden",
+            "mls_governance_binding_stale",
+            "signal_scope_rate_limited",
+            "signal_delivery_unavailable"
           ]
         },
         "retry_after_ms": {
@@ -118,6 +130,106 @@
           "maximum": 9007199254740991
         }
       },
+      "oneOf": [
+        {
+          "required": [
+            "event_id"
+          ]
+        },
+        {
+          "required": [
+            "envelope_digest"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "event_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "enum": [
+                  "queue_full",
+                  "external_rate_limited",
+                  "invalid_membership_transition"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "envelope_digest"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "enum": [
+                  "queue_full",
+                  "signal_class_denied",
+                  "proof_invalid",
+                  "signal_ttl_out_of_range",
+                  "param_invalid",
+                  "signal_plaintext_forbidden",
+                  "mls_governance_binding_stale",
+                  "signal_scope_rate_limited",
+                  "signal_delivery_unavailable"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "queue_full"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "retry_after_ms"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "enum": [
+                  "invalid_membership_transition",
+                  "signal_class_denied",
+                  "proof_invalid",
+                  "signal_ttl_out_of_range",
+                  "param_invalid",
+                  "signal_plaintext_forbidden",
+                  "mls_governance_binding_stale"
+                ]
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "retry_after_ms"
+              ]
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "field_definition": {
@@ -238,6 +350,7 @@
         },
         "rejections": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "#/$defs/applet_event_rejection"
           }
@@ -282,6 +395,33 @@
             "not": {
               "required": [
                 "committed_event_refs"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "partial",
+                  "rejected"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "rejections"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "rejections"
               ]
             }
           }
@@ -595,9 +735,10 @@
         "signals": {
           "type": "array",
           "minItems": 1,
-          "description": "Optional encrypted Signal Extension envelopes. Exact applet payload types and targets remain inside ciphertext.",
+          "maxItems": 64,
+          "description": "Optional encrypted Signal Extension envelopes signed by a managed Realm actor (Bot or bridge gateway) device in the transaction's sole owning Collaboration Realm. Exact applet payload types and targets remain inside ciphertext; Account, Owned Agent, Service, Ghost, and non-Realm Signal envelopes are rejected at Layer I with 422 schema_violation.",
           "items": {
-            "$ref": "./signal-envelope.schema.json"
+            "$ref": "#/$defs/applet_inbound_signal_envelope"
           }
         }
       },
@@ -614,6 +755,41 @@
         }
       ],
       "additionalProperties": false
+    },
+    "applet_inbound_signal_envelope": {
+      "description": "Closed Applet-to-Station inbound Signal envelope specialization. Only a managed Realm actor (Bot or bridge gateway) device in the transaction's sole owning Collaboration Realm may sign an inbound Signal; Account, Owned Agent, Service, Ghost, agent_runtime, and non-Realm scopes are rejected at Layer I with 422 schema_violation.",
+      "allOf": [
+        {
+          "$ref": "./signal-envelope.schema.json"
+        },
+        {
+          "properties": {
+            "scope_ref": {
+              "properties": {
+                "kind": {
+                  "const": "realm"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "sender_actor_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+            },
+            "sender_endpoint": {
+              "properties": {
+                "kind": {
+                  "const": "device"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      ]
     },
     "applet_committed_event": {
       "type": "object",

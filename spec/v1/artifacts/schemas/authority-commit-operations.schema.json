@@ -2705,7 +2705,8 @@
           "$ref": "./signer-key-operations.schema.json#/$defs/query_signing_key"
         },
         "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Immutable committed_at of the Principal Control Realm StreamCommit that accepted this device authorization (key.authorization_ref), never overwritten by a later covering business StreamCommit.committed_at. Same-station covering commits satisfy accepted_at <= covering_commit.committed_at; cross-station covering commits satisfy ak.time_tolerance.content_fact.v1."
         },
         "endpoint_bundle_ref": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_ref"

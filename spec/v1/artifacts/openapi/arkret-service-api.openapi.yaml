@@ -1705,8 +1705,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AppletTransactionResponseBody'
         '400':
-          description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
-            invalid_request (param_missing).
+          description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_missing).
           content:
             application/problem+json:
               schema:

@@ -1338,6 +1338,255 @@ class JcsTests(unittest.TestCase):
         self.assertEqual('{"created":1786550400}', kat.jcs_text({"created": 1786550400}))
 
 
+class AppletInboundSignalTransactionContractTests(unittest.TestCase):
+    """Contract coverage for Applet inbound managed Realm Device Signals and rejections."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        docs = [json.loads(p.read_text(encoding="utf-8")) for p in (CHECK_APPLET_MANAGEMENT_SOURCE_ART / "schemas").glob("*.json")]
+        cls.registry = Registry().with_resources((d["$id"], Resource.from_contents(d)) for d in docs)
+        cls.fixture = json.loads((CHECK_APPLET_MANAGEMENT_SOURCE_ART / "fixtures/applet-management-source-fixture.json").read_text(encoding="utf-8"))
+        cls.signal_fixture = json.loads((CHECK_APPLET_MANAGEMENT_SOURCE_ART / "fixtures/signal-batch-results-fixture.json").read_text(encoding="utf-8"))
+
+    def schema(self, ref: str) -> Draft202012Validator:
+        return Draft202012Validator({"$ref": "https://arkret.org/v1/" + ref}, registry=self.registry)
+
+    def _base_managed_signal(self, realm_id: str) -> dict:
+        base = copy.deepcopy(self.signal_fixture["request"]["signals"][0])
+        base["scope_ref"] = {"kind": "realm", "realm_id": realm_id}
+        base["sender_actor_id"] = {
+            "kind": "realm",
+            "realm_actor_id": {
+                "realm_id": realm_id,
+                "bot_id": "ak:bot:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS",
+            },
+        }
+        base["sender_endpoint"] = {
+            "kind": "device",
+            "device_id": "ak:device:01964137-1000-7000-8000-000000000088",
+        }
+        base["proof"] = {
+            "verification_method": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK#ak:device:01964137-1000-7000-8000-000000000088",
+            "signature": base["proof"]["signature"],
+        }
+        return base
+
+    def test_inbound_request_schema_restricts_signals_to_managed_realm_device_and_bounds(self) -> None:
+        inbound = self.schema("schemas/applet-edge-operations.schema.json#/$defs/applet_event_transaction_request_body")
+        business = self.fixture["governance_delivery_kats"]["first_current_key_revoke"]["body"]
+        realm_id = business["events"][0]["scope_ref"]["realm_id"]
+        header = {"applet_id": business["applet_id"], "source_id": business["source_id"]}
+        managed_sig = self._base_managed_signal(realm_id)
+
+        inbound.validate({**header, "signals": [managed_sig]})
+        inbound.validate({**header, "signals": [managed_sig] * 64})
+        inbound.validate({**header, "events": business["events"], "signals": [managed_sig]})
+
+        self.assertFalse(inbound.is_valid({**header, "signals": []}))
+        self.assertFalse(inbound.is_valid({**header, "signals": [managed_sig] * 65}))
+
+        for bad_actor in (
+            self.signal_fixture["request"]["signals"][0]["sender_actor_id"],
+            {
+                "kind": "account",
+                "account_id": {
+                    "principal_id": "ak:did_core:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+                    "station_id": header["source_id"],
+                },
+            },
+            {"kind": "service", "service_id": header["source_id"]},
+            {
+                "kind": "ghost",
+                "realm_ghost_id": {
+                    "realm_id": realm_id,
+                    "ghost_id": "ak:ghost:AWtGn0YZ0jaVJfj6d5os50OlpvNe8GIjZnyw04m4N4kS",
+                },
+            },
+        ):
+            candidate = copy.deepcopy(managed_sig)
+            candidate["sender_actor_id"] = bad_actor
+            self.assertFalse(inbound.is_valid({**header, "signals": [candidate]}), bad_actor)
+
+        agent_ep = copy.deepcopy(managed_sig)
+        agent_ep["sender_endpoint"] = {
+            "kind": "agent_runtime",
+            "verification_method": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK#runtime-1",
+        }
+        self.assertFalse(inbound.is_valid({**header, "signals": [agent_ep]}))
+
+        call_scope = copy.deepcopy(managed_sig)
+        call_scope["scope_ref"] = {
+            "kind": "call",
+            "parent_scope": {"kind": "realm", "realm_id": realm_id},
+            "call_id": "ak:call:01964137-1000-7000-8000-000000000099",
+        }
+        self.assertFalse(inbound.is_valid({**header, "signals": [call_scope]}))
+
+    def test_response_and_rejection_schema_close_event_xor_signal_branches(self) -> None:
+        resp_schema = self.schema("schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body")
+        rej_schema = self.schema("schemas/applet-edge-operations.schema.json#/$defs/applet_event_rejection")
+        committed_ref = {
+            "event_id": self.fixture["governance_delivery_kats"]["source_rows"][0]["event"]["event_id"],
+            "commit_id": self.fixture["governance_delivery_kats"]["source_rows"][0]["commit"]["commit_id"],
+            "stream_ref": self.fixture["governance_delivery_kats"]["source_rows"][0]["commit"]["stream_ref"],
+            "stream_position": 0,
+        }
+        event_id = committed_ref["event_id"]
+        env_digest = "sha256:" + "a" * 64
+
+        # Signal-only accepted response carries empty committed_event_refs and forbids rejections.
+        resp_schema.validate({"status": "accepted", "committed_event_refs": []})
+        self.assertFalse(resp_schema.is_valid({
+            "status": "accepted",
+            "committed_event_refs": [],
+            "rejections": [{"envelope_digest": env_digest, "reason_code": "proof_invalid"}],
+        }))
+
+        # Partial and rejected require non-empty rejections; rejected forbids committed_event_refs.
+        resp_schema.validate({
+            "status": "partial",
+            "committed_event_refs": [committed_ref],
+            "rejections": [{"envelope_digest": env_digest, "reason_code": "signal_class_denied"}],
+        })
+        resp_schema.validate({
+            "status": "rejected",
+            "rejections": [
+                {"event_id": event_id, "reason_code": "invalid_membership_transition"},
+                {"envelope_digest": env_digest, "reason_code": "mls_governance_binding_stale"},
+            ],
+        })
+        self.assertFalse(resp_schema.is_valid({"status": "partial", "committed_event_refs": [], "rejections": []}))
+        self.assertFalse(resp_schema.is_valid({"status": "rejected", "rejections": []}))
+        self.assertFalse(resp_schema.is_valid({
+            "status": "rejected",
+            "committed_event_refs": [],
+            "rejections": [{"envelope_digest": env_digest, "reason_code": "proof_invalid"}],
+        }))
+
+        # XOR and branch-specific reason_code sets.
+        self.assertFalse(rej_schema.is_valid({
+            "event_id": event_id,
+            "envelope_digest": env_digest,
+            "reason_code": "queue_full",
+            "retry_after_ms": 500,
+        }))
+        self.assertFalse(rej_schema.is_valid({"reason_code": "queue_full", "retry_after_ms": 500}))
+
+        event_reasons = {"queue_full", "external_rate_limited", "invalid_membership_transition"}
+        signal_reasons = {
+            "queue_full",
+            "signal_class_denied",
+            "proof_invalid",
+            "signal_ttl_out_of_range",
+            "param_invalid",
+            "signal_plaintext_forbidden",
+            "mls_governance_binding_stale",
+            "signal_scope_rate_limited",
+            "signal_delivery_unavailable",
+        }
+        terminal_no_retry = {
+            "invalid_membership_transition",
+            "signal_class_denied",
+            "proof_invalid",
+            "signal_ttl_out_of_range",
+            "param_invalid",
+            "signal_plaintext_forbidden",
+            "mls_governance_binding_stale",
+        }
+        for code in event_reasons | signal_reasons:
+            ev_obj = {"event_id": event_id, "reason_code": code}
+            sig_obj = {"envelope_digest": env_digest, "reason_code": code}
+            if code == "queue_full":
+                self.assertFalse(rej_schema.is_valid(ev_obj))
+                self.assertFalse(rej_schema.is_valid(sig_obj))
+                ev_obj["retry_after_ms"] = 250
+                sig_obj["retry_after_ms"] = 250
+            self.assertEqual(rej_schema.is_valid(ev_obj), code in event_reasons, code)
+            self.assertEqual(rej_schema.is_valid(sig_obj), code in signal_reasons, code)
+            if code in terminal_no_retry:
+                target = {"event_id": event_id} if code in event_reasons else {"envelope_digest": env_digest}
+                self.assertFalse(rej_schema.is_valid({**target, "reason_code": code, "retry_after_ms": 100}), code)
+
+    def test_layer_one_install_gate_and_ordered_managed_signal_evaluation(self) -> None:
+        resp_schema = self.schema("schemas/applet-edge-operations.schema.json#/$defs/applet_transaction_response_body")
+        ordered_gates = [
+            ("managed_actor_inactive_or_foreign", "signal_class_denied"),
+            ("device_proof_or_generation_invalid", "proof_invalid"),
+            ("ttl_out_of_range", "signal_ttl_out_of_range"),
+            ("clock_or_commit_invalid", "param_invalid"),
+            ("epoch_or_policy_or_membership_denied", "signal_class_denied"),
+            ("plaintext_realm", "signal_plaintext_forbidden"),
+            ("mls_leaf_or_revision_stale", "mls_governance_binding_stale"),
+            ("rate_limited", "signal_scope_rate_limited"),
+            ("fanout_unavailable", "signal_delivery_unavailable"),
+        ]
+
+        def evaluate_transaction(install_state: str, signal_failures: list[set[str]], event_count: int = 0):
+            if signal_failures is not None and len(signal_failures) > 0:
+                if install_state == "missing":
+                    return 403, {"code": "capability_denied", "reason_code": "applet_registration_unauthorized"}
+                if install_state == "revoked":
+                    return 403, {"code": "capability_denied", "reason_code": "applet_revoked"}
+            committed = [
+                {
+                    "event_id": self.fixture["governance_delivery_kats"]["source_rows"][0]["event"]["event_id"],
+                    "commit_id": self.fixture["governance_delivery_kats"]["source_rows"][0]["commit"]["commit_id"],
+                    "stream_ref": self.fixture["governance_delivery_kats"]["source_rows"][0]["commit"]["stream_ref"],
+                    "stream_position": i,
+                }
+                for i in range(event_count)
+            ]
+            rejections = []
+            accepted_signals = 0
+            for idx, failures in enumerate(signal_failures):
+                reason = next((code for gate_name, code in ordered_gates if gate_name in failures), None)
+                if reason is None:
+                    accepted_signals += 1
+                else:
+                    rejections.append({
+                        "envelope_digest": f"sha256:{idx + 1:064x}",
+                        "reason_code": reason,
+                    })
+            total_accepted = len(committed) + accepted_signals
+            if not rejections:
+                body = {"status": "accepted", "committed_event_refs": committed}
+            elif total_accepted > 0:
+                body = {"status": "partial", "committed_event_refs": committed, "rejections": rejections}
+            else:
+                body = {"status": "rejected", "rejections": rejections}
+            resp_schema.validate(body)
+            return 200, body
+
+        self.assertEqual(
+            evaluate_transaction("missing", [set()], event_count=1),
+            (403, {"code": "capability_denied", "reason_code": "applet_registration_unauthorized"}),
+        )
+        self.assertEqual(
+            evaluate_transaction("revoked", [set()], event_count=1),
+            (403, {"code": "capability_denied", "reason_code": "applet_revoked"}),
+        )
+        status, ok_only = evaluate_transaction("active", [set(), set()], event_count=0)
+        self.assertEqual((status, ok_only), (200, {"status": "accepted", "committed_event_refs": []}))
+
+        # Earlier failure in 1 -> 8 order dominates later failures on the same Signal envelope.
+        status, mixed = evaluate_transaction(
+            "active",
+            [
+                {"managed_actor_inactive_or_foreign", "device_proof_or_generation_invalid", "mls_leaf_or_revision_stale"},
+                {"device_proof_or_generation_invalid", "ttl_out_of_range"},
+                {"epoch_or_policy_or_membership_denied", "mls_leaf_or_revision_stale"},
+                set(),
+            ],
+            event_count=1,
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(mixed["status"], "partial")
+        self.assertEqual(
+            [r["reason_code"] for r in mixed["rejections"]],
+            ["signal_class_denied", "proof_invalid", "signal_class_denied"],
+        )
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case-results"]:
         AppletManagementSourceTests.setUpClass()

@@ -242,8 +242,8 @@ Idempotency-Key: <opaque-string>
 | `Signature` | header | `string` | required | 来源 service 已验证 `did` / VM 的逐次 HTTP Message Signature；纯 bearer 不满足 transaction push 认证。 |
 | `applet_id` | body | `applet_id` | required | 精确选择 active install；必须与来源 service、当前 registration epoch/key 唯一交叉绑定，不得按同 service 任取首条安装。 |
 | `source_id` | body | `did_core_id` | required | 推送来源 service 的稳定 `did_core_id`。 |
-| `events` | body | `EventEnvelope[]` | conditional | 推送给 Applet 的非空 signed Event 数组；每项必须满足 `event-envelope.schema.json`。与 `signals[]` 至少出现一个。 |
-| `signals` | body | `SignalEnvelope[]` | conditional | 非持久、encrypted-only 的非空 Signal Extension envelope 数组；与 `events[]` 至少出现一个。 |
+| `events` | body | `EventEnvelope[]` | conditional | 非空原签 Event 数组；每项必须满足 `event-envelope.schema.json`。入站批次须与 `signals[]` 收敛于唯一共同所属协作群 `Realm`。与 `signals[]` 至少出现一个。 |
+| `signals` | body | `AppletInboundSignalEnvelope[]` | conditional | 非持久、encrypted-only 的非空 Signal 数组（入站 `1..64` 条，每项满足 `applet-edge-operations.schema.json#/$defs/applet_inbound_signal_envelope`：仅限同群受管 `ActorId.realm` + `device` 端点；`Account`／`Agent`／`Service`／`Ghost`／`agent_runtime`／非 `realm` 作用域／跨群或超 `64` 条均在第 I 层返 `422 schema_violation`）。与 `events[]` 至少出现一个。 |
 
 > **HTTP signature、delivery authentication record 与 `received_at`(normative)**:[`applet-integration.md` §7.3.1](./applet-integration.md) / §16 把逐次 RFC 9421 HTTP message signature、closed `delivery_authentication_record`、其 domain-separated digest 与 `received_at` audit metadata 列为 transaction push 的 MUST。它们由 transport / audit 层承载（HTTP `Signature` / `Signature-Input` header 与 receiving service 记录的 audit metadata），**不进入** transaction body；receiver MUST 校验 HTTP message signature，从已验证输入派生并持久化记录及 digest，记录 `received_at`，缺失任一者 MUST 拒绝。
 
@@ -269,15 +269,16 @@ Idempotency-Key: <opaque-string>
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `status` | `enum(accepted,partial,rejected)` | required | 所有项接受、部分接受或全部拒绝。 |
-| `rejections` | `object[]` | optional | 被拒绝事件摘要。 |
+| `rejections` | `object[]` | optional | `partial` 与 `rejected` 必填（非空保序 `applet_event_rejection[]`），`accepted` 禁止携带；每项以 `event_id` XOR `envelope_digest` 唯一定位被拒 Event（3 项原因码）或受管 Signal（9 项原因码）。 |
 | `retry_after_ms` | `int` | optional | 建议重试延迟。 |
-| `committed_event_refs` | object[] | optional | 已提交事件的权威引用。 |
+| `committed_event_refs` | object[] | optional | `accepted` 与 `partial` 必填（仅含已接纳持久 Event 的四坐标引用；纯 Signal 接纳时为 `[]`），`rejected` 禁止携带。 |
 
 响应示例：
 
 ```json fragment
 {
-  "status": "accepted"
+  "status": "accepted",
+  "committed_event_refs": []
 }
 ```
 ## 4. Query Actor
