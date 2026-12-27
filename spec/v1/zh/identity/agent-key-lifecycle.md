@@ -40,7 +40,7 @@ agent key 行使的 capability grant 无论 action 风险级别都与其它主�
 
 ### 1.1 Agent runtime 授权与 session（normative）
 
-`ak.profile.agent_provisioning.v1` 的 provision 以主人设备生成的 `did:key` 为自证出生锚。完成以两次独立接受为准，先接纳主人 PCR 的 `ak.agent.provision`，再接纳声明的 Agent PCR genesis。主人提供的 canonical `requested_scope` 由原账号站在 provision 验证 floor 和承诺，保存私有原文与已接纳来源；genesis 必须验证同一摘要及完整 Agent Account、主人 Account 和 PCR。该出生承诺不提供业务权限。后续主人可在同一 Agent 上通过新原签 `agent_key_scope` 明示扩大权限；旧授权或旧会话不会自动扩大。
+`ak.profile.agent_provisioning.v1` 的 provision 以主人设备生成的 `did:key` 为自证出生锚，通过专用操作 `ak.self.agent.command.provision.v1`（`POST /_arkret/self/agents`）在单次同站串行化事务中原子接纳主人 PCR 的 `ak.agent.provision` 与声明的 Agent PCR `ak.realm.create`（两条流各自签发独立的 covering `StreamCommit`，任一校验失败整组回滚、零中间态）。主人提供的 canonical `requested_scope` 由原账号站在同一事务内验证 floor 和承诺，保存私有原文与已接纳来源；genesis 必须同时验证同一摘要及完整 Agent Account、主人 Account 和 PCR。该出生承诺不提供业务权限。后续主人可在同一 Agent 上通过新原签 `agent_key_scope` 明示扩大权限；旧授权或旧会话不会自动扩大。
 
 所有 runtime key 授权都由主人受控设备为该 Agent PCR 原签并直交 `ak.self.events.command.submit.v1`。Station MUST 在一次接受中校验主人当前权限、执行委派、完整出生绑定、前态、lifecycle、scope、历史 raw-key 指纹及适用 PoP，并接受控制 Event 和 covering StreamCommit。只有已接受的 Commit 和可构造的 signer evidence 才构成启动结果。Agent paused 时允许安装新 key 并保持 paused，resume 之前禁止签发；terminal 不接受新授权。
 

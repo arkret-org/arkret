@@ -2797,6 +2797,18 @@
       ]
     },
     {
+      "vector": "ak.vector.federation.erasure_receipt_convergence.v1",
+      "status": "active",
+      "domain": "federation",
+      "applies_to_fixtures": [
+        "protocol-edge-cases-fixture.json"
+      ],
+      "description": "Cross-Station erasure convergence requires a verified signed peer manifest snapshot retaining the mandatory B_origin(R) lower bound, rejects empty-boundary claims from active-custody or conflicting peers with erasure_receipt_proof_invalid, converges multi-boundary peers across legal-hold and out-of-order post-release supersedes_receipt_id arrival, and handles event-branch G0 -> G1 governance handoff feedback via 503 revision_unavailable during sealing, 409 erasure_feedback_origin_superseded single-hop rerouting, and local self-takeover settlement.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
+      ]
+    },
+    {
       "vector": "ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1",
       "status": "active",
       "domain": "federation",
@@ -4066,7 +4078,8 @@
       ],
       "description": "Pins the ak.schema.patch.v1 snake_case-only path grammar, 16-segment inclusive boundary, 1024-byte inclusive boundary, and patch_path_invalid rejection without parser fallback.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
+        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
     },
     {
@@ -4640,7 +4653,8 @@
       ],
       "description": "Every non_streaming_json operation rejects a request or response carrying Content-Encoding with HTTP 415 unsupported_content_encoding, before the body is read or decompressed, and never reuses param_invalid for it.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
+        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
     },
     {
@@ -4676,7 +4690,8 @@
       ],
       "description": "Size limits are enforced while the body streams in: header bounds, body-free authentication, Content-Encoding rejection, Content-Length precheck and incremental wire-byte counting all run before JSON parsing, so an oversized body is never fully buffered or parsed first.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
+        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
     },
     {
@@ -4688,7 +4703,8 @@
       ],
       "description": "A single header value above 8 KiB or an aggregate header block above 32 KiB is rejected at the header boundary, before any body is read and before body-dependent authentication.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
+        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
     },
     {
@@ -4712,7 +4728,8 @@
       ],
       "description": "A canonical operation body above 8 MiB is rejected with payload_too_large, independently of the 16 MiB HTTP message content bound and the 1 MiB single-Event bound.",
       "source_refs": [
-        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
+        "spec/v1/artifacts/fixtures/scalability-limits-fixture.json",
+        "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
     },
     {

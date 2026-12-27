@@ -3,6 +3,26 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.encoding.cursor_negative.v1"
   },
+  "covers_vectors": [
+    "ak.vector.encoding.reject_invalid_cursor.core.v1"
+  ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.encoding.reject_invalid_cursor.core.v1",
+      "clause_id": "AK-NC-005",
+      "decision_points": [
+        {
+          "id": "decoded_cursor_size_bound_and_tamper_rejection",
+          "requirement": "Decoded cursor payloads above 4,096 UTF-8 bytes, malformed prefixes, and forged or altered handles fail closed before state advancement.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_reject_invalid_cursor_core_v1/cases",
+            "/vectors/@case_id=vectors_ak_vector_encoding_reject_invalid_cursor_core_v1/decoded_body_size_controls",
+            "/vectors/@case_id=vectors_ak_vector_encoding_reject_invalid_cursor_core_v1/rules"
+          ]
+        }
+      ]
+    }
+  ],
   "description": "Machine-readable negative cursor vectors for ak.vector.encoding.reject_invalid_cursor.core.v1, whose only registered source_refs are this fixture (registry/vector-registry.json). Complements the positive opaqueness vector ak.vector.encoding.cursor_opaque.core.v1: every case below is a schema-valid-looking ak:cursor: token that a conformant receiver MUST reject before advancing any server-side state. reason_code values are stable codes from error-code-registry.json (cursor_invalid is surfaced under HTTP 400 invalid_request).",
   "vectors": [
     {

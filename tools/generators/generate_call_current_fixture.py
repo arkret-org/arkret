@@ -360,6 +360,47 @@ def build_fixture():
     return {
           'runner': {'kind': 'named_suite', 'entrypoint': 'ak.suite.call_state.compact_current.v1'},
         'generated_by': 'generate_call_current_fixture', 'covers_vectors': [VECTOR],
+        'security_evidence': [
+            {
+                'vector': VECTOR,
+                'clause_id': 'AK-NC-021',
+                'decision_points': [
+                    {
+                        'id': 'whole_axis_roster_and_moderation_current_cas',
+                        'requirement': 'Roster and moderation currents hold complete effective entries plus last_source, advance whole-axis revision on empty leave/restore, preserve kick across restore, and isolate full ActorId Station targets.',
+                        'evidence': [
+                            '/cases/@case_id=empty_roster_latest_leave/expected',
+                            '/cases/@case_id=empty_moderation_latest_restore/expected',
+                            '/cases/@case_id=restore_preserves_kick/expected',
+                            '/cases/@case_id=full_actor_station_isolation/expected',
+                            '/cases/@case_id=stale_leave_revision/expected',
+                            '/cases/@case_id=stale_restore_revision/expected',
+                        ],
+                    },
+                    {
+                        'id': 'participant_issuer_key_and_snapshot_trust_boundary',
+                        'requirement': 'Each effective SFU participant binding retains its historical issuer key while ordinary Snapshot reads enforce complete context and omission trust boundaries.',
+                        'evidence': [
+                            '/cases/@case_id=below_floor_current_binding_key/expected',
+                            '/cases/@case_id=wrong_historical_issuer_key/expected',
+                            '/cases/@case_id=omission_unsigned/expected',
+                            '/cases/@case_id=omission_resigned_ordinary_trust_boundary/expected',
+                            '/cases/@case_id=omission_resigned_complete_replica/expected',
+                        ],
+                    },
+                    {
+                        'id': 'capture_lifecycle_and_artifact_axis_cas',
+                        'requirement': 'Capture start atomically initializes pending state, stop is one-way without guard, and ready/failed transitions check expected_commit_id against the artifact axis with signed recording/transcript artifacts.',
+                        'evidence': [
+                            '/capture_transcripts/cases',
+                            '/capture_transcripts/initiator_grant_source',
+                            '/capture_transcripts/recording_codec_kat',
+                            '/capture_transcripts/transcript_codec_kat',
+                        ],
+                    },
+                ],
+            }
+        ],
         'description': 'Synthetic full ActorId conformance transcripts. Actual Ed25519 Event, Commit, Snapshot and participant signatures; no live native DID authority, admission transaction, production performance or joint acceptance is claimed. The known genesis anchor and issuer authority keys are explicit fixture inputs. A below-floor current source does not authorize historical Event disclosure.',
         'test_keys': {'governance_public_key_b64u': public_key(KEY_A_SEED),
                       'producer_public_key_b64u': public_key(KEY_B_SEED),

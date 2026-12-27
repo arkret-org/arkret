@@ -94,6 +94,22 @@
           ]
         }
       ]
+    },
+    {
+      "vector": "ak.vector.mls.welcome_recipient_delivery_queue.v1",
+      "clause_id": "AK-NC-025",
+      "decision_points": [
+        {
+          "id": "unified_delivery_queue_capacity_home_gate_and_page_isolation",
+          "requirement": "Unacknowledged deliveries survive content expiry, home-Station Welcome delivery enforces local verified replica membership/generation/Agent policy without per-read governor RPC, and unexpected DeviceMessages to managed devices isolate the page.",
+          "evidence": [
+            "/cases/@case_id=capacity_and_replay/steps/@action=content_expiry",
+            "/cases/@case_id=human_mixed_pages/steps/@action=disconnect_governor",
+            "/cases/@case_id=agent_policy_and_controller/steps",
+            "/cases/@case_id=page_isolation/steps"
+          ]
+        }
+      ]
     }
   ],
   "cases": [

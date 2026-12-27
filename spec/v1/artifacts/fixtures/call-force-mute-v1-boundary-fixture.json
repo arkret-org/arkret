@@ -6,6 +6,22 @@
   "covers_vectors": [
     "ak.vector.call.force_mute_v1_boundary.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.call.force_mute_v1_boundary.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "moderator_cannot_force_participant_mute_in_v1",
+          "requirement": "Moderator forced-mute requests are rejected as unsupported_feature while self-mute and kick/ban/end_for_all remain independent.",
+          "evidence": [
+            "/cases/@case_id=moderator_mute_signal_does_not_control_media",
+            "/cases/@case_id=self_mute_and_other_moderation_remain_open"
+          ]
+        }
+      ]
+    }
+  ],
   "machine_contracts": [
     "schemas/event-payload.schema.json",
     "schemas/call-signal-plaintext.schema.json"

@@ -146,8 +146,8 @@ class ManagedGovernanceTests(unittest.TestCase):
 
     def test_acceptance_cases(self):
         rows = self.fixture["acceptance_cases"]
-        self.assertEqual(len({row["case_id"] for row in rows}), 16)
-        self.assertEqual(len(rows), 16)
+        self.assertEqual(len({row["case_id"] for row in rows}), 17)
+        self.assertEqual(len(rows), 17)
         for row in rows:
             with self.subTest(case_id=row["case_id"]):
                 self.assertEqual(self.observe(row["input"]), row["expected"])
@@ -160,6 +160,75 @@ class ManagedGovernanceTests(unittest.TestCase):
                 operation = next(o for o in self.catalog["operation_registry"]["operations"]
                                  if o["operation"] == data["operation"])
                 return operation["durable_effect"]["event_kinds"]
+            case "install_replay_and_cas":
+                slots = {}
+                accepted_originals = {}
+                current_revision = None
+                active_instance = None
+                active_grants = 0
+                commit_seq = 0
+                outcomes = []
+                for step in data["steps"]:
+                    if step.get("revoke_active_instance"):
+                        active_instance = None
+                        active_grants = 0
+                        continue
+                    if not step["authorized"]:
+                        outcomes.append({
+                            "status": 403,
+                            "error_code": "capability_denied",
+                            "reason_code": "applet_registration_unauthorized",
+                            "revision": current_revision,
+                            "grants": active_grants,
+                        })
+                        continue
+                    slot_key = (step["caller"], step["idempotency_key"])
+                    if slot_key in slots:
+                        saved_body, saved_resp = slots[slot_key]
+                        if saved_body != step["body_tag"]:
+                            outcomes.append({
+                                "status": 409,
+                                "error_code": "duplicate_conflict",
+                                "revision": current_revision,
+                                "grants": active_grants,
+                            })
+                        else:
+                            outcomes.append(dict(saved_resp, revision=current_revision, grants=active_grants))
+                        continue
+                    orig_key = (step["caller"], step["originals_id"], step["body_tag"])
+                    if orig_key in accepted_originals and active_instance == step["originals_id"]:
+                        recovered = {"status": 200, "revision": current_revision, "grants": active_grants}
+                        slots[slot_key] = (step["body_tag"], recovered)
+                        outcomes.append(recovered)
+                        continue
+                    if step["expected_commit_id"] != current_revision:
+                        outcomes.append({
+                            "status": 409,
+                            "error_code": "failed_precondition",
+                            "reason_code": "commit_revision_mismatch",
+                            "revision": current_revision,
+                            "grants": active_grants,
+                        })
+                        continue
+                    expected_plan = f"plan_{commit_seq + 1}"
+                    if step["plan_digest"] != expected_plan:
+                        outcomes.append({
+                            "status": 409,
+                            "error_code": "failed_precondition",
+                            "reason_code": "applet_install_plan_mismatch",
+                            "revision": current_revision,
+                            "grants": active_grants,
+                        })
+                        continue
+                    commit_seq += 1
+                    current_revision = f"commit_{commit_seq}"
+                    active_instance = step["originals_id"]
+                    active_grants += 1
+                    accepted = {"status": 200, "revision": current_revision, "grants": active_grants}
+                    slots[slot_key] = (step["body_tag"], accepted)
+                    accepted_originals[orig_key] = accepted
+                    outcomes.append(accepted)
+                return outcomes
             case "revoke_role":
                 return [role for role in data["active"] if role != data["revoke"]]
             case "policy":

@@ -295,9 +295,72 @@ def build():
                                 "info_hex": deposit_info.hex(), "aad_hex": deposit_aad.hex(),
                                 "message_root_refs": [item["root_ref"]]},
             "root_backup": {"envelope": backup, "plaintext": bag, "info_hex": backup_info.hex(), "aad_hex": backup_aad.hex(), "signing_hex": backup_signature_transcript.hex()},
-            "security_evidence": [{"clause_id": "AK-NC-011", "vector": VECTOR, "decision_points": [
-                {"id": "registered_scheme_and_original_crypto_binding", "requirement": "Unknown construction or changed original metadata/ciphertext fails closed; reconstructed domain-separated keys cannot decrypt across endpoint, purpose, epoch or strategy basis.", "evidence": ["/kat/envelope", "/kat/aad_hex", "/kat/key_hex", "/kat/signature_base64url"]}
-            ]}],
+            "security_evidence": [
+                {
+                    "clause_id": "AK-NC-006",
+                    "vector": VECTOR,
+                    "decision_points": [
+                        {
+                            "id": "closed_application_envelope_and_metadata_kdf_binding",
+                            "requirement": "Application payload and metadata envelopes pin closed encryption_context, reconstructed outer Event digest, and domain-separated AEAD keys.",
+                            "evidence": [
+                                "/kat/envelope",
+                                "/kat/content_context",
+                                "/metadata_kat/envelope",
+                                "/local_message_authoring/content/encryption_context",
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "clause_id": "AK-NC-009",
+                    "vector": VECTOR,
+                    "decision_points": [
+                        {
+                            "id": "recovery_scope_reconciliation_and_deposit_idempotency",
+                            "requirement": "Content history deposit retries and recovery scope retirement reconcile outer canonical body vs durable inner intent without duplicate effects.",
+                            "evidence": [
+                                "/deposit_decisions",
+                                "/scope_retirement/results",
+                                "/scope_retirement/current_delivery",
+                                "/recovery_preparation_encoding/pending_jcs_hex",
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "clause_id": "AK-NC-011",
+                    "vector": VECTOR,
+                    "decision_points": [
+                        {
+                            "id": "registered_scheme_and_original_crypto_binding",
+                            "requirement": "Unknown construction or changed original metadata/ciphertext fails closed; reconstructed domain-separated keys cannot decrypt across endpoint, purpose, epoch or strategy basis.",
+                            "evidence": [
+                                "/kat/envelope",
+                                "/kat/aad_hex",
+                                "/kat/key_hex",
+                                "/kat/signature_base64url",
+                            ],
+                        }
+                    ],
+                },
+                {
+                    "clause_id": "AK-NC-056",
+                    "vector": VECTOR,
+                    "decision_points": [
+                        {
+                            "id": "agent_pcr_controller_genesis_leaf_and_recovery_inventory",
+                            "requirement": "Agent PCR history custody binds its sole Genesis leaf to the qualified Human controller Device and attributes recovery inventory without granting business write authority.",
+                            "evidence": [
+                                "/recovery_preparation_encoding/qualification",
+                                "/recovery_preparation_encoding/empty_inventory",
+                                "/scope_retirement/inventory",
+                                "/sidecar_deposit/response",
+                            ],
+                        }
+                    ],
+                },
+            ],
             "local_message_authoring": {
                 "strand_id": "ak:strand:AT3ARBdH1FM6GjXK9ulTx-YMvQOXys39dlUzZV6KyID9",
                 "track_name": "discussion",

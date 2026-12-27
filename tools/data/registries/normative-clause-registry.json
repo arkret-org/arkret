@@ -13,10 +13,15 @@
     "rule": "This registry covers the high-risk observable obligation set named in included_categories. It is deliberately not a numbering of every normative sentence under spec/v1/zh; mechanically numbering prose would manufacture meaningless MUSTs. The gate checks active anchors, evidence references or plans, and applicable fixture assertions. Authors must review semantic changes. The gate does not detect arbitrary prose edits or prove that plans ran. It does NOT prove that every MUST in the specification is registered.",
     "extension_rule": "Adding or changing a high-risk observable obligation that this registry is intended to evidence requires adding or updating a clause in the same change. Obligations without executable evidence stay explicitly outside this registry rather than pointing at unrelated evidence.",
     "executable_fixture_categories": [
+      "wire",
       "security",
-      "privacy"
+      "privacy",
+      "authorization",
+      "reducer",
+      "state_machine",
+      "distributed_write"
     ],
-    "executable_fixture_rule": "A clause in one of executable_fixture_categories with testability_grade=vector MUST name vectors that are carried by a fixture declaring a security_evidence entry for them, and that entry MUST map every decision point of the obligation onto resolvable evidence inside the fixture. This is the successor to the deleted aggregate security-closure fixture: the obligation set is whatever is registered here, never a list inside a lint. The remaining categories are outside the rule today because clauses in them still name vectors with no fixture carrier; widening the list is how that gap gets closed, and narrowing it to keep a clause green is not."
+    "executable_fixture_rule": "A clause in one of executable_fixture_categories with testability_grade=vector MUST name vectors that are carried by a fixture declaring a security_evidence entry for that (vector, clause_id) obligation, and that entry MUST map every decision point of the obligation onto resolvable evidence inside the fixture. This is the successor to the deleted aggregate security-closure fixture: the obligation set is whatever is registered here across all seven included_categories, never a list inside a lint. Narrowing executable_fixture_categories to keep a clause green is forbidden."
   },
   "registry_rules": [
     "clause_id values are stable and MUST NOT be reused after a clause is closed; retire a clause by setting status=inactive instead of deleting the row.",
@@ -852,6 +857,29 @@
       "testability_grade": "vector",
       "evidence_event_ids": [
         "ak.vector.mls.roster_authority.v1"
+      ]
+    },
+    {
+      "clause_id": "AK-NC-136",
+      "status": "active",
+      "category": "distributed_write",
+      "source_anchor": "spec/v1/zh/models/realm-and-space.md#262-跨-station-erasure-receipt-fanoutnormative",
+      "requirement": "Cross-Station erasure convergence tracks origin-durable affected peers under a signed peer manifest snapshot that retains the mandatory B_origin(R) lower bound and rejects missing, swapped, mixed or forged pages. A peer with zero historical custody emits one closed no_applicable_boundaries receipt omitting scope, erased_classes, supersedes_receipt_id, legal_hold_ref and verification_linkage, while active-custody or conflicting empty claims fail closed with erasure_receipt_proof_invalid. Multi-boundary peers converge only when every applicable boundary reaches completed or blocked_by_legal_hold, allowing at most one post-release completed successor linked via supersedes_receipt_id under arbitrary arrival order. During an event-branch G0 -> G1 governance handoff, sealing-window feedback returns 503 revision_unavailable without freezing a rejection, post-handoff G0 returns 409 erasure_feedback_origin_superseded so the peer re-verifies current governance and reroutes in a single hop to G1, and self-takeover settles locally with zero self-targeted peer requests.",
+      "testability_grade": "vector",
+      "evidence_event_ids": [
+        "ak.vector.federation.erasure_receipt_convergence.v1"
+      ]
+    },
+    {
+      "clause_id": "AK-NC-137",
+      "status": "active",
+      "category": "privacy",
+      "source_anchor": "spec/v1/zh/identity/account-lifecycle.md#8-erasure",
+      "requirement": "ErasureReceipt target_refs admit only closed registered ak:* resource/object identifiers or prefixed sha256:/blake3: digests and forbid bare did: URIs. When verification_linkage is present it is non-empty, binds commit_inclusion to the closed four-coordinate CommittedEventRef, and restricts redaction_authorization_ref to event_id, policy_id or account_status_record_id. Audit receipt events independently verify issuer authority, stream binding and proof signatures, and hard erasure irreversibly removes erased classes without reviving redacted or erased slots.",
+      "testability_grade": "vector",
+      "evidence_event_ids": [
+        "ak.vector.redaction.hard_erasure_receipt.v1",
+        "ak.vector.audit.erasure_receipt_behavior.v1"
       ]
     }
   ]

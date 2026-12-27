@@ -550,9 +550,49 @@ def check_stated_digest_suite_sources(lint: Lint) -> None:
             if "x-arkret-digest-suite-source" in node:
                 lint.fail(path, f"$defs/{def_name}.{field} must not restore a Realm-selected digest suite source")
 
-    subject_ref = erasure.get("$defs", {}).get("subject_ref", {})
-    if "ak:blob:[A-Za-z0-9_-]{44}" not in str(subject_ref.get("pattern", "")):
-        lint.fail(erasure_path, "subject_ref blob branch must use the 44-char suite-tagged Blob ref")
+    erasure_defs = erasure.get("$defs", {})
+    if "subject_ref" in erasure_defs:
+        lint.fail(erasure_path, "erasure-receipt.schema.json must not retain mixed $defs/subject_ref")
+    target_branches = {
+        branch.get("$ref")
+        for branch in erasure_defs.get("erasure_target_ref", {}).get("oneOf", [])
+        if isinstance(branch, dict)
+    }
+    required_target_refs = {
+        "./common-ids.schema.json#/$defs/did_core_id",
+        "./common-ids.schema.json#/$defs/space_id",
+        "./common-ids.schema.json#/$defs/blob_ref",
+        "./string-profiles.schema.json#/$defs/prefixed_digest",
+    }
+    if not required_target_refs <= target_branches:
+        lint.fail(
+            erasure_path,
+            "erasure_target_ref must reference canonical did_core_id, space_id, blob_ref and prefixed_digest",
+        )
+    linkage = erasure.get("properties", {}).get("verification_linkage", {})
+    if linkage.get("minProperties") != 1:
+        lint.fail(erasure_path, "verification_linkage must enforce minProperties=1")
+    commit_inclusion = linkage.get("properties", {}).get("commit_inclusion", {})
+    if commit_inclusion.get("$ref") != "./authority-commit-operations.schema.json#/$defs/committed_event_ref":
+        lint.fail(
+            erasure_path,
+            "verification_linkage.commit_inclusion must reference authority-commit-operations.schema.json#/$defs/committed_event_ref",
+        )
+    auth_branches = {
+        branch.get("$ref")
+        for branch in erasure_defs.get("redaction_authorization_ref", {}).get("oneOf", [])
+        if isinstance(branch, dict)
+    }
+    expected_auth_refs = {
+        "./common-ids.schema.json#/$defs/event_id",
+        "#/$defs/policy_id",
+        "./common-ids.schema.json#/$defs/account_status_record_id",
+    }
+    if auth_branches != expected_auth_refs:
+        lint.fail(
+            erasure_path,
+            "redaction_authorization_ref must be closed over event_id, policy_id and account_status_record_id",
+        )
 
     founding = genesis.get("$defs", {}).get("founding_device_descriptor", {})
     founding_members = _members(founding)

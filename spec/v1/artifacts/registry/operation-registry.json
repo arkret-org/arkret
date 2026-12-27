@@ -5989,7 +5989,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR acceptance completes directly to complete with the verified target configuration.",
+            "description": "Atomically accepts both the controller-signed provision declaration and the declared Agent PCR genesis in one serialized transaction, returning the complete verified Agent provisioning outcome.",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -6411,7 +6411,7 @@
           "ak.capability.grant"
         ]
       },
-      "notes": "Administrator commits exact service-only registration and grants with recomputed plan digest. Zero managed principal creation; Bot provisioning and Service-signed lightweight Ghost creation are separate post-install actions.",
+      "notes": "Administrator commits exact service-only registration and grants with recomputed plan digest. Same-key mismatch returns duplicate_conflict; cross-key replay of the exact caller-signed Event set recovers the original 200 receipt while that accepted installation instance remains current and active; fresh submissions verify registration revision CAS first (commit_revision_mismatch) before recomputing InstallPlan (applet_install_plan_mismatch). Zero managed principal creation; Bot provisioning and Service-signed lightweight Ghost creation are separate post-install actions.",
       "http_binding": {
         "security": [
           {

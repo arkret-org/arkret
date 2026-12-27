@@ -35,7 +35,177 @@
     "ak.vector.sync.zero_window_and_empty_stream.v1",
     "ak.vector.agent.action_approve_expiry.v1",
     "ak.vector.sync.device_message_send_admission.v1",
-    "ak.vector.api.http_error_projection.v1"
+    "ak.vector.api.http_error_projection.v1",
+    "ak.vector.scalability.content_encoding_forbidden.v1",
+    "ak.vector.scalability.http_body_preparse_limit.v1",
+    "ak.vector.scalability.operation_body_size_limit.v1",
+    "ak.vector.scalability.http_header_limits.v1",
+    "ak.vector.patch.path_grammar_bounds.v1",
+    "ak.vector.federation.erasure_receipt_convergence.v1"
+  ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.sync.cursor_binding.v1",
+      "clause_id": "AK-NC-005",
+      "decision_points": [
+        {
+          "id": "cursor_query_scope_and_unknown_handle_rejection",
+          "requirement": "Cross-scope cursor replay, filter mutation, and unknown or foreign-service cursor handles fail with cursor_integrity_invalid.",
+          "evidence": [
+            "/cases/@case_id=cursor_binding/expected",
+            "/cursor_dispatch/@case_id=foreign_live_handle/expected",
+            "/cursor_dispatch/@case_id=unknown_live_handle/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.scalability.content_encoding_forbidden.v1",
+      "clause_id": "AK-NC-007",
+      "decision_points": [
+        {
+          "id": "content_encoding_rejected_before_body_read",
+          "requirement": "Non-streaming JSON operations reject Content-Encoding with HTTP 415 unsupported_content_encoding before reading or decompressing bytes.",
+          "evidence": [
+            "/cases/@case_id=content_encoding_forbidden_pre_body",
+            "/pre_dispatch_problems/@case_id=unsupported_content_encoding/error_code"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.scalability.http_body_preparse_limit.v1",
+      "clause_id": "AK-NC-007",
+      "decision_points": [
+        {
+          "id": "wire_body_stream_limit_enforced_before_json_parse",
+          "requirement": "HTTP message bodies exceeding 16 MiB terminate during streaming before JSON parsing or JCS canonicalization runs.",
+          "evidence": [
+            "/cases/@case_id=http_body_preparse_stream_limit"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.scalability.operation_body_size_limit.v1",
+      "clause_id": "AK-NC-007",
+      "decision_points": [
+        {
+          "id": "canonical_operation_body_eight_mib_ceiling",
+          "requirement": "Canonical operation bodies above 8 MiB fail closed with payload_too_large independently of single-Event limits.",
+          "evidence": [
+            "/cases/@case_id=operation_body_canonical_limit"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.scalability.http_header_limits.v1",
+      "clause_id": "AK-NC-007",
+      "decision_points": [
+        {
+          "id": "single_header_aggregate_header_and_path_bounds",
+          "requirement": "Single header values or path+query above 8 KiB and aggregate headers above 32 KiB fail before body buffering.",
+          "evidence": [
+            "/cases/@case_id=http_header_and_path_bounds"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.api.request_idempotency.v1",
+      "clause_id": "AK-NC-009",
+      "decision_points": [
+        {
+          "id": "idempotency_key_canonical_body_and_retention_window",
+          "requirement": "Idempotency lookup scopes by principal and operation, replays exact canonical bodies for at least 24 hours, and rejects body mismatches with duplicate_conflict.",
+          "evidence": [
+            "/cases/@case_id=request_idempotency/expected",
+            "/idempotency_carrier_projection"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.capability.issuer_authority_bound.v1",
+      "clause_id": "AK-NC-016",
+      "decision_points": [
+        {
+          "id": "first_grant_bounded_by_fresh_issuer_effective_authority",
+          "requirement": "Issuing a grant outside the issuer effective action/resource set or under unknown freshness fails closed with grant_exceeds_issuer_authority.",
+          "evidence": [
+            "/cases/@case_id=issuer_authority_bound"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.patch.path_grammar_bounds.v1",
+      "clause_id": "AK-NC-019",
+      "decision_points": [
+        {
+          "id": "patch_path_snake_case_segment_and_byte_bounds",
+          "requirement": "Patch paths enforce snake_case segments within 16 segments and 1,024 UTF-8 bytes and fail closed with patch_path_invalid.",
+          "evidence": [
+            "/cases/@case_id=patch_path_grammar_and_bounds"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.sync.delivery_ack.v1",
+      "clause_id": "AK-NC-025",
+      "decision_points": [
+        {
+          "id": "explicit_increasing_page_ack_and_managed_welcome_only_gate",
+          "requirement": "Recipient delivery removes items only on explicit strictly increasing page ACK tokens and restricts managed Realm devices to Welcome deliveries.",
+          "evidence": [
+            "/cases/@case_id=explicit_delivery_ack/expected",
+            "/cases/@case_id=explicit_delivery_ack/observations"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.federation.erasure_receipt_convergence.v1",
+      "clause_id": "AK-NC-136",
+      "decision_points": [
+        {
+          "id": "signed_peer_manifest_and_origin_lower_bound",
+          "requirement": "Signed peer manifest snapshots enforce proof context verification, complete page integrity, and the mandatory B_origin(R) lower bound.",
+          "evidence": [
+            "/erasure_propagation/home_snapshot/proof_context",
+            "/erasure_propagation/home_snapshot/mutations",
+            "/erasure_propagation/home_snapshot/status_gap_recovery"
+          ]
+        },
+        {
+          "id": "empty_boundary_receipt_mutual_exclusion",
+          "requirement": "Zero-custody peers emit a closed no_applicable_boundaries receipt omitting non-empty fields, while active-custody or conflicting empty claims fail with erasure_receipt_proof_invalid.",
+          "evidence": [
+            "/erasure_propagation/empty_manifest/receipt",
+            "/erasure_propagation/empty_manifest/forbidden"
+          ]
+        },
+        {
+          "id": "multi_boundary_and_legal_hold_single_successor",
+          "requirement": "Multi-boundary peers converge across all applicable boundaries and resolve blocked_by_legal_hold to completed across arbitrary supersedes_receipt_id arrival orders.",
+          "evidence": [
+            "/erasure_propagation/multi_boundary/manifest",
+            "/erasure_propagation/multi_boundary/arrival_orders",
+            "/erasure_propagation/multi_boundary/states"
+          ]
+        },
+        {
+          "id": "governance_handoff_feedback_rerouting",
+          "requirement": "Sealing handoff windows return 503 revision_unavailable while superseded origin G0 returns 409 erasure_feedback_origin_superseded to trigger origin reverification and single-hop rerouting.",
+          "evidence": [
+            "/erasure_propagation/delivery/governance_handoff",
+            "/erasure_propagation/delivery/transitions"
+          ]
+        }
+      ]
+    }
   ],
   "cases": [
     {
@@ -2385,6 +2555,197 @@
         "the exact device_message_id plus canonical intent check runs before the expiry check, so an exact retry after expires_at returns the original enqueue result",
         "unknown_devices rows carry only device_message_id and status=unknown; unknown, revoked, fenced or non-local recipients are indistinguishable",
         "no reserved error code is activated and no unknown-row reason is produced"
+      ]
+    },
+    {
+      "case_id": "content_encoding_forbidden_pre_body",
+      "name": "content_encoding_forbidden_pre_body",
+      "vector": "ak.vector.scalability.content_encoding_forbidden.v1",
+      "variants": [
+        "unencoded_json_accepted",
+        "gzip_rejected_415",
+        "br_rejected_415",
+        "identity_header_rejected_415"
+      ],
+      "given": {
+        "content_encodings": [
+          null,
+          "gzip",
+          "br",
+          "identity"
+        ]
+      },
+      "expected": {
+        "http_status": 415,
+        "error_code": "unsupported_content_encoding"
+      },
+      "observations": {
+        "decisions": [
+          "accept_unencoded",
+          "unsupported_content_encoding",
+          "unsupported_content_encoding",
+          "unsupported_content_encoding"
+        ],
+        "decompressed_bytes": 0
+      },
+      "assertions": [
+        "non-streaming JSON operations reject any Content-Encoding header with HTTP 415 unsupported_content_encoding before reading or decompressing the body"
+      ]
+    },
+    {
+      "case_id": "http_body_preparse_stream_limit",
+      "name": "http_body_preparse_stream_limit",
+      "vector": "ak.vector.scalability.http_body_preparse_limit.v1",
+      "variants": [
+        "exact_16_mib_wire_continues",
+        "wire_overflow_terminates_preparse",
+        "whitespace_amplification_terminates_preparse"
+      ],
+      "given": {
+        "wire_limit_bytes": 16777216,
+        "samples": [
+          [
+            16777216,
+            1024
+          ],
+          [
+            16777217,
+            16777217
+          ],
+          [
+            16777217,
+            2
+          ]
+        ]
+      },
+      "expected": {
+        "over_error_code": "payload_too_large"
+      },
+      "observations": {
+        "outcomes": [
+          "continue_to_parse",
+          "terminate_before_parse",
+          "terminate_before_parse"
+        ],
+        "parser_invocations_on_overflow": 0
+      },
+      "assertions": [
+        "wire-byte limits terminate oversized bodies while streaming before JSON parsing or JCS canonicalization begins"
+      ]
+    },
+    {
+      "case_id": "operation_body_canonical_limit",
+      "name": "operation_body_canonical_limit",
+      "vector": "ak.vector.scalability.operation_body_size_limit.v1",
+      "variants": [
+        "below_8_mib_accepted",
+        "exact_8_mib_accepted",
+        "above_8_mib_rejected"
+      ],
+      "given": {
+        "canonical_limit_bytes": 8388608,
+        "canonical_sizes": [
+          8388607,
+          8388608,
+          8388609
+        ]
+      },
+      "expected": {
+        "canonical_limit_bytes": 8388608
+      },
+      "observations": {
+        "outcomes": [
+          "accept",
+          "accept",
+          "payload_too_large"
+        ]
+      },
+      "assertions": [
+        "canonical operation request and response bodies above 8,388,608 UTF-8 bytes fail closed with payload_too_large"
+      ]
+    },
+    {
+      "case_id": "http_header_and_path_bounds",
+      "name": "http_header_and_path_bounds",
+      "vector": "ak.vector.scalability.http_header_limits.v1",
+      "variants": [
+        "inclusive_8_kib_and_32_kib_accepted",
+        "single_header_over_8_kib_rejected",
+        "aggregate_headers_over_32_kib_rejected",
+        "path_query_over_8_kib_rejected"
+      ],
+      "given": {
+        "single_header_limit_bytes": 8192,
+        "aggregate_header_limit_bytes": 32768,
+        "samples": [
+          [
+            8192,
+            32768,
+            8192
+          ],
+          [
+            8193,
+            16384,
+            512
+          ],
+          [
+            4096,
+            32769,
+            512
+          ],
+          [
+            1024,
+            4096,
+            8193
+          ]
+        ]
+      },
+      "expected": {
+        "over_error_code": "payload_too_large"
+      },
+      "observations": {
+        "outcomes": [
+          "accept",
+          "payload_too_large",
+          "payload_too_large",
+          "payload_too_large"
+        ]
+      },
+      "assertions": [
+        "single header values or path+query over 8 KiB and aggregate header blocks over 32 KiB fail at the header boundary before body reading"
+      ]
+    },
+    {
+      "case_id": "patch_path_grammar_and_bounds",
+      "name": "patch_path_grammar_and_bounds",
+      "vector": "ak.vector.patch.path_grammar_bounds.v1",
+      "variants": [
+        "sixteen_segments_1024_bytes_accepted",
+        "over_1024_bytes_rejected",
+        "seventeen_segments_rejected",
+        "uppercase_or_array_selector_rejected"
+      ],
+      "given": {
+        "paths": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a",
+          "tracks.discussion[key=id].enabled"
+        ]
+      },
+      "expected": {
+        "reason_code": "patch_path_invalid"
+      },
+      "observations": {
+        "outcomes": [
+          "accept",
+          "patch_path_invalid",
+          "patch_path_invalid",
+          "patch_path_invalid"
+        ]
+      },
+      "assertions": [
+        "patch paths obey the closed snake_case grammar with at most 16 segments and 1,024 UTF-8 bytes and reject invalid forms without parser fallback"
       ]
     }
   ],

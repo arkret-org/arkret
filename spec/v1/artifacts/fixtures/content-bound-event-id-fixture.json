@@ -10,6 +10,54 @@
     "ak.vector.object_identity.event_derived.v1",
     "ak.vector.object_identity.event_derived_realm.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.event_id.content_bound.v1",
+      "clause_id": "AK-NC-002",
+      "decision_points": [
+        {
+          "id": "fixed_suite_code_and_canonical_event_digest_derivation",
+          "requirement": "Event IDs derive from fixed v1 suite code 0x01 plus 32-byte SHA-256 over canonical unsigned Event bytes, rejecting mismatched digests, unknown suites, or nonzero high nibbles.",
+          "evidence": [
+            "/layout",
+            "/cases/@case_id=carried_event_id_not_matching_recomputation_rejected/expected",
+            "/cases/@case_id=suite_code_mismatch_rejected/expected",
+            "/cases/@case_id=nonzero_event_reserved_nibble_rejected/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.event_id.content_bound.v1",
+      "clause_id": "AK-NC-032",
+      "decision_points": [
+        {
+          "id": "preimage_closure_and_registered_forward_declaration",
+          "requirement": "Self-referential or unregistered same-batch forward Event IDs are unconstructible, while registered Agent provision atomic pairs verify fixed-point preimage derivation.",
+          "evidence": [
+            "/cases/@case_id=agent_provision_forward_declaration_is_constructible/expected",
+            "/cases/@case_id=dedicated_agent_provision_atomic_pair_accepted/expected",
+            "/cases/@case_id=agent_provision_and_genesis_in_one_batch_rejected/expected",
+            "/cases/@case_id=genesis_without_accepted_provision_declaration_rejected/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.derived_relation_evidence.v1",
+      "clause_id": "AK-NC-032",
+      "decision_points": [
+        {
+          "id": "derived_object_and_realm_identity_preimage_relations",
+          "requirement": "Every derived Event, Realm, and single-genesis object identifier traces deterministically to its canonical preimage inputs without prose fallback.",
+          "evidence": [
+            "/derived_relations",
+            "/cases/@case_id=principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "case_id": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
@@ -339,7 +387,7 @@
       "vector": "ak.vector.event_id.content_bound.v1",
       "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
       "step": 2,
-      "note": "Constructibility proof step 2: the provision payload carries the realm id derived in step 1 and still hashes to a well-defined event_id. The dependency is one-way, so both Events exist; the pair is submitted in two separate submissions, never one unit or batch.",
+      "note": "Constructibility proof step 2: the provision payload carries the realm id derived in step 1 and still hashes to a well-defined event_id. The dependency is strictly one-way, so both Events exist and are delivered together solely through dedicated ak.self.agent.command.provision.v1 (generic events.command.submit batches remain forbidden).",
       "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.agent.provision\",\"payload\":{\"accountability_scope\":\"agent_operator\",\"agent_id\":\"ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN\",\"agent_slug\":\"summary\",\"controller_principal_id\":\"ak:did_core:webvh:z6mkcontroller\",\"created_at\":\"2026-08-06T00:00:00.000Z\",\"principal_control_realm_id\":\"ak:realm:ASm7QraW-Vdb-_X7rOT59_FC3_uuggoCwttSkQc8Xz8u\",\"requested_scope_digest\":\"sha256:aef70d12236cd70654fd6c49a3e048366d23b01a8fcd7b3df71bd19426284f97\",\"schema\":\"ak.schema.agent_provision.v1\",\"selector_visibility\":\"private\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AS6asodLlIoqWPAuFMYxc--pCMkkfc-Kw9UBbV1Xyqig\"}}",
       "event_digest": "sha256:db1e57edb19fbe0f50ffa3864ae36910e1a1a8c077ff4dd70b73471d690babae",
       "suite_wire_code": 1,
@@ -357,12 +405,13 @@
       "name": "agent_provision_and_genesis_in_one_batch_rejected",
       "vector": "ak.vector.event_id.content_bound.v1",
       "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
-      "mutation": "submit the ak.agent.provision and its declared agent_control ak.realm.create as one atomic unit or one ordered submit batch",
-      "note": "The named exemption covers a later separate submission only. Inside one unit the genesis is a not-yet-formed sibling, which is the class B shape encoding.md §3.1 forbids unconditionally.",
+      "operation": "ak.self.events.command.submit.v1",
+      "mutation": "submit the ak.agent.provision and its declared agent_control ak.realm.create as one generic atomic unit or ordered submit batch on ak.self.events.command.submit.v1",
+      "note": "Generic events.command.submit has no Agent provision+genesis batch branch and MUST NOT bypass dedicated controller provisioning checks. Both Events have valid acyclic content-bound Event IDs, so rejection on the generic surface is schema_violation with zero writes rather than event_id_digest_mismatch.",
       "expected": {
         "outcome": "rejected",
-        "error": "event_id_digest_mismatch",
-        "exemptible": false
+        "error": "schema_violation",
+        "writes": 0
       }
     },
     {
@@ -766,6 +815,22 @@
       "expected": {
         "every_sample_selects_exactly_one_variant": true,
         "no_two_bare_predicates_accept_one_instance": true
+      }
+    },
+    {
+      "case_id": "dedicated_agent_provision_atomic_pair_accepted",
+      "name": "dedicated_agent_provision_atomic_pair_accepted",
+      "vector": "ak.vector.event_id.content_bound.v1",
+      "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
+      "operation": "ak.self.agent.command.provision.v1",
+      "mutation": "submit the valid controller-signed ak.agent.provision and frozen agent_control ak.realm.create together on dedicated ak.self.agent.command.provision.v1, plus a cross-account mismatch control",
+      "note": "Dedicated ak.self.agent.command.provision.v1 validates ID derivation, three-way requested_scope_digest equality, and same-Station controller/Agent account binding in one serialized transaction, committing two independent PCR StreamCommits atomically while rejecting cross-account misbinding with zero writes.",
+      "expected": {
+        "outcome": "accepted",
+        "commits": 2,
+        "realm_id_matches_declaration": true,
+        "requested_scope_digest_three_way_match": true,
+        "cross_account_mismatch_rejected_with_zero_writes": true
       }
     }
   ],

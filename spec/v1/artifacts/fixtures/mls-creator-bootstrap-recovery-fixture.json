@@ -6,6 +6,24 @@
   "covers_vectors": [
     "ak.vector.mls.creator_bootstrap_recovery.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.mls.creator_bootstrap_recovery.v1",
+      "clause_id": "AK-NC-056",
+      "decision_points": [
+        {
+          "id": "creator_staged_genesis_durability_and_outcome_classification",
+          "requirement": "Creator clients stage a single durable mls_genesis transaction before transmission and transition deterministically to ready, rejected, superseded, or quarantined with no payload clock.",
+          "evidence": [
+            "/crash_cases/@case_id=absent_to_genesis_staged_post_commit/expected",
+            "/scenario_cases/@case_id=different_winner/expected",
+            "/scenario_cases/@case_id=damaged_staged_ciphertext/expected",
+            "/timestamp_gate_cases/@case_id=timestamp_gate_cases_collaboration_clock_duplicate/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#512-创建-transaction",
   "registry_under_test": "spec/v1/artifacts/registry/mls-creator-bootstrap-transaction-registry.json",
   "global_assertions": [

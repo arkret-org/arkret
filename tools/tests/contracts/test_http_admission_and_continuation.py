@@ -54,7 +54,7 @@ class AdmissionContracts(unittest.TestCase):
             "contact_scope_stale": invites | {"ak.self.contact.scope.command.update.v1"},
             "contact_lineage_conflict": invites | CONTACT,
             "outgoing_higher_priority_request_active": {"ak.peer.contact.command.submit.v1"},
-            "commit_revision_mismatch": SUBMIT,
+            "commit_revision_mismatch": SUBMIT | {"ak.self.applet.command.install.v1"},
             "epoch_update_required": SUBMIT | {
                 f"ak.{side}.mls.group_state_material.read.resolve.v1" for side in ("self", "peer")
             },

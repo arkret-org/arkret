@@ -13,6 +13,55 @@
   "covers_vectors": [
     "ak.vector.applet.managed_governance.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.applet.managed_governance.v1",
+      "clause_id": "AK-NC-016",
+      "decision_points": [
+        {
+          "id": "managed_applet_terminal_executor_rebinding_and_narrowing",
+          "requirement": "Managed Applet delegation allows only one closed terminal executor rebinding from parent Service to its accepted Realm actor while preserving all narrowing bounds.",
+          "evidence": [
+            "/lineage",
+            "/acceptance_cases/@case_id=parent_service_actor_exact_identity/expected",
+            "/acceptance_cases/@case_id=terminal_child_no_further_regrant/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.applet.managed_governance.v1",
+      "clause_id": "AK-NC-090",
+      "decision_points": [
+        {
+          "id": "governance_policy_precedence_and_pending_review_non_effect",
+          "requirement": "Realm management policy rules and parent denials override user grants and pending reviews confer zero effective permission until accepted.",
+          "evidence": [
+            "/policy",
+            "/acceptance_cases/@case_id=default_specific_exception_parent_deny/expected",
+            "/acceptance_cases/@case_id=review_pending_has_no_effect/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.applet.managed_governance.v1",
+      "clause_id": "AK-NC-098",
+      "decision_points": [
+        {
+          "id": "applet_business_parent_isolation_quota_and_install_cas_replay",
+          "requirement": "Creation grants never act as business parents, parent revocation and shared quotas propagate per scope, and Applet install enforces cross-key active replay and CAS ordering.",
+          "evidence": [
+            "/acceptance_cases/@case_id=creation_only_is_not_business_parent/expected",
+            "/acceptance_cases/@case_id=parent_revocation_propagates/expected",
+            "/acceptance_cases/@case_id=scope_a_revoke_scope_b_survives/expected",
+            "/acceptance_cases/@case_id=shared_parent_quota_siblings/expected",
+            "/acceptance_cases/@case_id=install_replay_and_cas_matrix/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "identities": {
     "service": {
       "kind": "service",
@@ -550,6 +599,140 @@
         true,
         false,
         false
+      ]
+    },
+    {
+      "case_id": "install_replay_and_cas_matrix",
+      "input": {
+        "action": "install_replay_and_cas",
+        "steps": [
+          {
+            "idempotency_key": "k1",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_1",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_1"
+          },
+          {
+            "idempotency_key": "k1",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_1",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_1"
+          },
+          {
+            "idempotency_key": "k1",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_2",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_changed"
+          },
+          {
+            "idempotency_key": "k2",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_1",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_1"
+          },
+          {
+            "idempotency_key": "k3",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_new_stale_cas",
+            "expected_commit_id": null,
+            "plan_digest": "plan_wrong",
+            "body_tag": "body_stale_cas"
+          },
+          {
+            "idempotency_key": "k4",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_new_current_cas",
+            "expected_commit_id": "commit_1",
+            "plan_digest": "plan_wrong",
+            "body_tag": "body_wrong_plan"
+          },
+          {
+            "idempotency_key": "k2",
+            "caller": "admin_a",
+            "authorized": false,
+            "originals_id": "orig_1",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_1"
+          },
+          {
+            "revoke_active_instance": true
+          },
+          {
+            "idempotency_key": "k5",
+            "caller": "admin_a",
+            "authorized": true,
+            "originals_id": "orig_1",
+            "expected_commit_id": null,
+            "plan_digest": "plan_1",
+            "body_tag": "body_1"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "status": 200,
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 200,
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 409,
+          "error_code": "duplicate_conflict",
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 200,
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 409,
+          "error_code": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 409,
+          "error_code": "failed_precondition",
+          "reason_code": "applet_install_plan_mismatch",
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 403,
+          "error_code": "capability_denied",
+          "reason_code": "applet_registration_unauthorized",
+          "revision": "commit_1",
+          "grants": 1
+        },
+        {
+          "status": 409,
+          "error_code": "failed_precondition",
+          "reason_code": "commit_revision_mismatch",
+          "revision": "commit_1",
+          "grants": 0
+        }
       ]
     }
   ],

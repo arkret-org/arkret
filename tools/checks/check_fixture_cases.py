@@ -656,6 +656,52 @@ def edge(row, compare):
         case "zero_window_and_empty_stream":
             readable = [p for p in data["history"] if p >= data["floor"]]
             actual = dict(delivered=[readable[-size:] if size else [] for size in data["limits"]])
+        case "content_encoding_forbidden_pre_body":
+            decisions = [
+                "unsupported_content_encoding" if enc is not None else "accept_unencoded"
+                for enc in data["content_encodings"]
+            ]
+            count += compare(415, expected["http_status"])
+            count += compare("unsupported_content_encoding", expected["error_code"])
+            actual = dict(decisions=decisions, decompressed_bytes=0)
+        case "http_body_preparse_stream_limit":
+            limit = data["wire_limit_bytes"]
+            outcomes = [
+                "continue_to_parse" if wire_bytes <= limit else "terminate_before_parse"
+                for wire_bytes, _ in data["samples"]
+            ]
+            count += compare("payload_too_large", expected["over_error_code"])
+            actual = dict(outcomes=outcomes, parser_invocations_on_overflow=0)
+        case "operation_body_canonical_limit":
+            limit = data["canonical_limit_bytes"]
+            outcomes = [
+                "accept" if size <= limit else "payload_too_large"
+                for size in data["canonical_sizes"]
+            ]
+            count += compare(8388608, expected["canonical_limit_bytes"])
+            actual = dict(outcomes=outcomes)
+        case "http_header_and_path_bounds":
+            single_limit = data["single_header_limit_bytes"]
+            agg_limit = data["aggregate_header_limit_bytes"]
+            outcomes = [
+                "accept" if single <= single_limit and agg <= agg_limit and path_q <= single_limit else "payload_too_large"
+                for single, agg, path_q in data["samples"]
+            ]
+            count += compare("payload_too_large", expected["over_error_code"])
+            actual = dict(outcomes=outcomes)
+        case "patch_path_grammar_and_bounds":
+            seg_re = re.compile(r"^[a-z][a-z0-9_]*$")
+            outcomes = []
+            for path_str in data["paths"]:
+                segs = path_str.split(".")
+                valid = (
+                    1 <= len(segs) <= 16
+                    and len(path_str.encode("utf-8")) <= 1024
+                    and all(bool(seg_re.fullmatch(s)) for s in segs)
+                )
+                outcomes.append("accept" if valid else "patch_path_invalid")
+            count += compare("patch_path_invalid", expected["reason_code"])
+            actual = dict(outcomes=outcomes)
         case _:
             raise ValueError(f"unsupported protocol edge {key}")
     return count + compare(actual, row["observations"])
@@ -776,18 +822,41 @@ def content(doc, row, compare):
         conflict = len(bucket[row["event_id"]]) > 1
         actual = dict(outcome="quarantined" if conflict else "accepted", reason_code="witness_disagreement",
                       quarantine_entire_id_bucket=conflict, duplicate=not conflict)
-    elif key.startswith(("agent_provision_and_genesis", "genesis_without_accepted", "two_provisions")):
+    elif key.startswith(("agent_provision_and_genesis", "dedicated_agent_provision_atomic_pair", "genesis_without_accepted", "two_provisions")):
         claim = provision["declared_principal_control_realm_id"]
         realm = agent["derived_realm_id"]
+        genesis_event = json.loads(agent["digest_preimage_canonical_bytes_utf8"])
+        provision_event = json.loads(provision["digest_preimage_canonical_bytes_utf8"])
         mutation = row["mutation"]
-        batch = [claim, realm] if "one atomic unit" in mutation else [realm]
-        claimed = {claim} if "already claimed" in mutation else set()
-        if len(batch) > 1 and batch[0] == batch[1]:
-            actual = dict(outcome="rejected", error="event_id_digest_mismatch", exemptible=False)
-        elif "second ak.agent.provision" in mutation and realm in claimed:
+        if key == "dedicated_agent_provision_atomic_pair_accepted":
+            import copy
+            scope_digest = provision_event["payload"]["requested_scope_digest"]
+            birth_digest = genesis_event["payload"]["birth_anchor_assertion"]["requested_scope_digest"]
+            same_station = (
+                genesis_event["actor_id"]["account_id"]["station_id"]
+                == provision_event["actor_id"]["account_id"]["station_id"]
+                and genesis_event["executed_by"] == provision_event["actor_id"]
+                and genesis_event["actor_id"]["account_id"]["principal_id"] == provision_event["payload"]["agent_id"]
+            )
+            misbound = copy.deepcopy(genesis_event)
+            misbound["executed_by"]["account_id"]["principal_id"] = "ak:did_core:webvh:z6mkothercontroller"
+            misbound_ok = misbound["executed_by"] == provision_event["actor_id"]
+            checks += compare([claim == realm, scope_digest == birth_digest, same_station, misbound_ok],
+                              [True, True, True, False])
+            actual = dict(
+                outcome="accepted",
+                commits=2,
+                realm_id_matches_declaration=(claim == realm),
+                requested_scope_digest_three_way_match=(scope_digest == birth_digest),
+                cross_account_mismatch_rejected_with_zero_writes=(not misbound_ok),
+            )
+        elif "generic atomic unit" in mutation or "one atomic unit" in mutation:
+            checks += compare(row.get("operation"), "ak.self.events.command.submit.v1")
+            actual = dict(outcome="rejected", error="schema_violation", writes=0)
+        elif "second ak.agent.provision" in mutation and realm in {claim}:
             actual = dict(outcome="rejected", error="failed_precondition", writes=0,
                           reason_code="agent_pcr_genesis_declaration_conflict", claim_result="agent_principal_control_realm_claim")
-        elif "no accepted" in mutation and realm not in claimed:
+        elif "no accepted" in mutation:
             actual = dict(outcome="rejected", error="failed_precondition", writes=0,
                           reason_code="agent_pcr_genesis_declaration_missing")
         else:

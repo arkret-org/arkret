@@ -110,6 +110,233 @@
           ]
         }
       ]
+    },
+    {
+      "vector": "ak.vector.encoding.canonical_json.basic.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "canonical_json_basic_serialization_and_digest",
+          "requirement": "Basic JSON objects serialize deterministically to RFC 8785 canonical UTF-8 bytes and fixed digest.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_canonical_json_basic_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_canonical_json_basic_v1/expected_digest"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.canonical_json.nested.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "canonical_json_nested_key_ordering",
+          "requirement": "Nested objects and arrays recursively sort member keys in canonical UTF-16 code-unit order.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_canonical_json_nested_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_canonical_json_nested_v1/rules"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "utf16_code_unit_supplementary_plane_order",
+          "requirement": "Supplementary-plane characters order by UTF-16 code units rather than UTF-8 byte order and lone surrogates fail closed.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_canonical_json_utf16_supplementary_order_v1/expected_canonical_bytes_utf8",
+            "/unicode_cases/@case_id=unicode_paired_surrogate_order/expected",
+            "/unicode_cases/@case_id=unicode_lone_high_surrogate/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.reject_duplicate_key.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "duplicate_object_key_rejected_after_unescape",
+          "requirement": "Duplicate object member names, including escaped Unicode equivalents, are rejected before reducer admission.",
+          "evidence": [
+            "/vectors/@case_id=duplicate_key_is_refused/expected",
+            "/unicode_cases/@case_id=unicode_escaped_duplicate/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.reject_noncanonical_numbers.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "noncanonical_number_tokens_rejected",
+          "requirement": "Negative zero, trailing fractional zeros, NaN/Infinity, and out-of-range integer or float forms fail closed.",
+          "evidence": [
+            "/vectors/@case_id=noncanonical_numbers_are_refused/expected",
+            "/vectors/@case_id=noncanonical_numbers_are_refused/rejected_inputs"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.reject_non_nfc_string.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "non_nfc_text_rejected_without_silent_normalization",
+          "requirement": "Non-NFC Unicode text is rejected at ingress rather than silently rewritten before hashing or signature verification.",
+          "evidence": [
+            "/vectors/@case_id=non_nfc_input_is_refused/expected",
+            "/vectors/@case_id=non_nfc_input_is_refused/rejection_reason_codes"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.digest.blake3.v1",
+      "clause_id": "AK-NC-002",
+      "decision_points": [
+        {
+          "id": "blake3_suite_identifier_and_digest_exactness",
+          "requirement": "BLAKE3 digest suite tokens use fixed lowercase hex formatting and reject wrong lengths or unknown suite prefixes.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_digest_blake3_v1/expected_digest",
+            "/vectors/@case_id=vectors_ak_vector_encoding_digest_blake3_v1/negative_cases"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.signature_binding_payload.v1",
+      "clause_id": "AK-NC-003",
+      "decision_points": [
+        {
+          "id": "base_signature_binding_transcript_construction",
+          "requirement": "Detached signature binding omits absent optional members and canonicalizes context-bound fields deterministically.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_v1/expected_digest"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.signature_binding_payload_domain.v1",
+      "clause_id": "AK-NC-003",
+      "decision_points": [
+        {
+          "id": "domain_bound_signature_transcript",
+          "requirement": "Domain-scoped detached signatures bind the exact domain member in the canonical signing payload.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_domain_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_domain_v1/rules"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.signature_binding_payload_audience.v1",
+      "clause_id": "AK-NC-003",
+      "decision_points": [
+        {
+          "id": "audience_bound_signature_transcript",
+          "requirement": "Audience-scoped detached signatures normalize single-audience vs multi-audience forms without cross-audience verification.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_audience_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_audience_v1/rules"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.signature_binding_payload_domain_audience.v1",
+      "clause_id": "AK-NC-003",
+      "decision_points": [
+        {
+          "id": "combined_domain_and_audience_signature_transcript",
+          "requirement": "Joint domain and audience detached signatures bind both selectors in one canonical JCS signing preimage.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_domain_audience_v1/expected_canonical_bytes_utf8",
+            "/vectors/@case_id=vectors_ak_vector_encoding_signature_binding_payload_domain_audience_v1/expected_digest"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.hlc_order.v1",
+      "clause_id": "AK-NC-004",
+      "decision_points": [
+        {
+          "id": "hlc_tuple_tie_break_order",
+          "requirement": "HLC values compare deterministically for causal tie-breaking only and never override causal authority ordering.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_hlc_order_v1/expected_ascending",
+            "/vectors/@case_id=vectors_ak_vector_encoding_hlc_order_v1/rules"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.hlc_logical_overflow.v1",
+      "clause_id": "AK-NC-004",
+      "decision_points": [
+        {
+          "id": "hlc_logical_counter_overflow_handling",
+          "requirement": "Logical counter exhaustion fails closed or waits rather than wrapping around or emitting non-monotonic timestamps.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_hlc_logical_overflow_v1/expected_acceptable_outcomes",
+            "/vectors/@case_id=vectors_ak_vector_encoding_hlc_logical_overflow_v1/fail_conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.reject_malformed_hlc.v1",
+      "clause_id": "AK-NC-004",
+      "decision_points": [
+        {
+          "id": "malformed_hlc_syntax_rejected",
+          "requirement": "Malformed HLC timestamps or out-of-bounds wall/counter components are rejected at schema and wire decoding.",
+          "evidence": [
+            "/vectors/@case_id=malformed_hlc_is_refused/expected",
+            "/vectors/@case_id=malformed_hlc_is_refused/rejection_reason_codes"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.cursor_opaque.core.v1",
+      "clause_id": "AK-NC-005",
+      "decision_points": [
+        {
+          "id": "opaque_cursor_client_non_parsing_and_scope_binding",
+          "requirement": "Cursors remain opaque server-authenticated tokens that clients treat as atomic strings without forging or mutating fields.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_cursor_opaque_core_v1/client_rules",
+            "/vectors/@case_id=vectors_ak_vector_encoding_cursor_opaque_core_v1/server_rules",
+            "/vectors/@case_id=vectors_ak_vector_encoding_cursor_opaque_core_v1/fail_conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.encrypted_envelope_digest.v1",
+      "clause_id": "AK-NC-006",
+      "decision_points": [
+        {
+          "id": "encrypted_envelope_wire_shape_and_digest_input",
+          "requirement": "Application encrypted envelopes enforce the closed five-member wire shape and deterministic canonical digest input rule.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/closed_envelope",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/digest_input_rule",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/expected_digest"
+          ]
+        }
+      ]
     }
   ],
   "vectors": [

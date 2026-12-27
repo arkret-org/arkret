@@ -3,6 +3,46 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.events.redaction.v1"
   },
+  "covers_vectors": [
+    "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
+    "ak.vector.redaction.hard_erasure_receipt.v1",
+    "ak.vector.redaction.message_target_exclusive_kind.v1",
+    "ak.vector.redaction.policy_scope.v1",
+    "ak.vector.redaction.preserve_fields.v1",
+    "ak.vector.redaction.realm_state_snapshot_pruning_stub.v1",
+    "ak.vector.redaction.space_target_ref_schema.v1",
+    "ak.vector.redaction.strand_redacted_content_slot_absent.v1"
+  ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
+      "clause_id": "AK-NC-034",
+      "decision_points": [
+        {
+          "id": "event_target_redaction_never_transitions_derived_object_state",
+          "requirement": "Targeting an ak:event: token in ak.redaction trims only Event fields and never transitions the derived object into state=redacted or merges with object-typed redaction results.",
+          "evidence": [
+            "/cases/@case_id=event_target_does_not_drive_object_state/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.redaction.hard_erasure_receipt.v1",
+      "clause_id": "AK-NC-137",
+      "decision_points": [
+        {
+          "id": "typed_erasure_receipt_linkage_and_irreversible_projection",
+          "requirement": "Hard erasure receipts carry typed target_refs and valid verification_linkage, respect legal-hold expectations, and irreversibly scrub erased content classes.",
+          "evidence": [
+            "/cases/@case_id=hard_erasure_receipt/redaction_receipt",
+            "/cases/@case_id=hard_erasure_receipt/hold_expectation",
+            "/cases/@case_id=hard_erasure_receipt/verification_cases"
+          ]
+        }
+      ]
+    }
+  ],
   "schema_validation_cases": [
     {
       "case_id": "strand_redacted_with_plaintext_content_rejected",

@@ -238,7 +238,7 @@ Arkret v1 core conformance 要求如下：
 - 可选 witness / watcher 证据
 - 与 Arkret signed-event chain 范式同构的"链式可验证"语义
 
-接纳或解析外部身份的 Station / Identity Registry MUST 支持 `did:webvh` witness、SCID、entry hash chain 和 controller proof 验证。普通 full/e2ee 客户端消费自己 Station 的验证结果，不下载或重放 DID 历史；设备/用户签署与端到端密钥检查遵循 [服务器信任与结果消费](../sync/server-trusted-results.md)。
+接纳或解析外部身份的 Station MUST 支持 `did:webvh` witness、SCID、entry hash chain 和 controller proof 验证。普通 full/e2ee 客户端消费自己 Station 的验证结果，不下载或重放 DID 历史；设备/用户签署与端到端密钥检查遵循 [服务器信任与结果消费](../sync/server-trusted-results.md)。
 
 `ak.vector.identity.did_webvh_v1_adapter.v1` 与 `did-webvh-v1-fixture.json` 是上述精确版本选择的可执行证据：接受 `parameters.method=did:webvh:1.0`，并拒绝未知或缺失的 method 版本。凡 `method_history_evidence.evidence_kind=webvh_log` 被用作公开 resolution 或 retained historical signer evidence 时，`log_entries` **MUST** 从 inception 开始、无缺口地终止于 `boundary.to_version_id`，并携带该区间全部适用 `witness_records`；验证者必须重新执行 SCID、hash chain、controller proof、key rotation 与 witness threshold 验证，并要求 terminal state 与同对象的 normalized DID Document 逐字 canonical 相等。resolver summary、partial range 或单独 current DID Document 均不是该 evidence。
 
@@ -246,7 +246,7 @@ Arkret v1 core conformance 要求如下：
 
 具体规则:
 
-- **Cache-only,不解析替代 `did:web` document**：对既有 `did:webvh` identity，fallback 期间 resolver MAY 返回此前已验证的本地 cache；MUST NOT 把同 hosting domain 拼成另一条 `did:web` identity。独立注册的 `did:web` human anchor 仍按自己的 adapter/trust profile 处理，两者不能互换。
+- **Cache-only,不解析替代 `did:web` document**：对既有 `did:webvh` identity，fallback 期间 resolver MAY 返回此前已验证的本地 cache；MUST NOT 把同 hosting domain 拼成另一条 `did:web` identity。独立声明的 `did:web` 辅助服务身份仍按自己的 adapter/trust profile 处理，两者不能互换。
 - 该 fallback 只决定**需要 current DID authority** 的操作能否消费 cached method evidence；它不得成为 human PCR、device、capability、MLS、membership、session 或 account lifecycle 的全局运行模式。下列集合只描述 resolver 自己可提供的 current-DID 结果：
   - Allowed: 已缓存 DID Document 的本地展示(handle 解析、display name 渲染)
   - Allowed: 已缓存对象的本地展示(已存在的 Strand / Message / Space 渲染)
@@ -607,7 +607,7 @@ DID hosting 位置或其它 resolution 成分变化，只要 adapter 仍投影�
 
 #### PCR 审计载体的原件配对
 
-`principal_resolution_audit_evidence` 的 `genesis_commits` 恰为两个原始连续 Commit，依序覆盖 `principal_genesis_event` 与 `founding_device_authorize_event`；`accepted_commit` 覆盖 `current_resolution_event`。`predecessor_resolution_events` 按从新到旧的顺序披露，每项必须有同序一一对应的 `predecessor_resolution_commits` 原件，逐项绑定相同 PCR stream、Event ref、generation 与原始签名。不得从 current state 重建 Commit，不得用单个 genesis Commit 代替原子 genesis 对。此修正只闭合已登记审计证据的完整表示，不改变读取授权、max_predecessor_event_count／cursor 边界或 PCR 治理资格。
+`principal_resolution_audit_evidence` 的 `genesis_commits` **MUST** 恰为同一 PCR 流从 `stream_position` `0`、`1`、`2` 起算的三笔原始连续 `StreamCommit`，依序逐一覆盖 `principal_genesis_event`（`ak.realm.create`）、`founding_device_authorize_event`（`ak.device.authorize`）与 `initial_recovery_policy_event`（`ak.policy.set`）；`accepted_commit` 覆盖 `current_resolution_event`。`predecessor_resolution_events` 按从新到旧的顺序披露，每项必须有同序一一对应的 `predecessor_resolution_commits` 原件，逐项绑定相同 PCR stream、Event ref、generation 与原始签名。不得从 current state 重建 Commit，不得用少于三笔的残缺提交代替原子三槽创世单元。此规则闭合已登记审计证据的完整原件表示，不改变读取授权、`max_predecessor_event_count`／游标边界或 PCR 治理资格。
 
 #### 4.2.1 `did:webvh` 健康检查
 

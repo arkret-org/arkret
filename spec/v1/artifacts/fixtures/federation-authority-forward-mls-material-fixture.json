@@ -6,6 +6,23 @@
   "covers_vectors": [
     "ak.vector.federation.authority_forward_mls_material.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.federation.authority_forward_mls_material.v1",
+      "clause_id": "AK-NC-056",
+      "decision_points": [
+        {
+          "id": "inline_mls_group_state_material_byte_bounds_and_digest_matching",
+          "requirement": "Self and peer Genesis/Commit submissions carry inline mls_group_state_material within 4 MiB per member and 8 MiB outer body bounds, rejecting ref mismatches with zero writes.",
+          "evidence": [
+            "/cases/@case_id=forwarded_genesis_is_admitted_stored_and_served/variants/@variant_id=forward_with_inline_material",
+            "/cases/@case_id=carried_bytes_address_the_genesis_refs/variants/@variant_id=ratchet_tree_byte_flipped",
+            "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=both_members_at_bound_exceed_operation_budget"
+          ]
+        }
+      ]
+    }
+  ],
   "machine_contracts": [
     "registry/contract-registry.json",
     "registry/operations-error-mapping.json",

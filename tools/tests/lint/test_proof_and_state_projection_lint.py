@@ -2365,6 +2365,30 @@ class StatedDigestSuiteLintTest(unittest.TestCase):
         digest = core.parse_json_text((SCHEMA_DIR / "string-profiles.schema.json").read_text())["$defs"]["sha256_digest"]
         self.assertEqual(digest["pattern"], "^sha256:[0-9a-f]{64}$")
 
+    def test_erasure_receipt_linkage_and_target_ref_closure_enforced(self) -> None:
+        def restore_mixed_subject_ref(schema) -> None:
+            schema["$defs"]["subject_ref"] = {"type": "string", "pattern": "^did:[^\\s]+$"}
+
+        errors = self._lint("erasure-receipt.schema.json", restore_mixed_subject_ref)
+        self.assertTrue(any("mixed $defs/subject_ref" in error for error in errors), errors)
+
+        def loosen_commit_inclusion(schema) -> None:
+            schema["properties"]["verification_linkage"]["properties"]["commit_inclusion"] = {
+                "type": "object",
+                "additionalProperties": false if False else False,
+            }
+
+        errors = self._lint("erasure-receipt.schema.json", loosen_commit_inclusion)
+        self.assertTrue(any("committed_event_ref" in error for error in errors), errors)
+
+        def widen_authorization_ref(schema) -> None:
+            schema["$defs"]["redaction_authorization_ref"]["oneOf"].append(
+                {"$ref": "./common-ids.schema.json#/$defs/blob_ref"}
+            )
+
+        errors = self._lint("erasure-receipt.schema.json", widen_authorization_ref)
+        self.assertTrue(any("redaction_authorization_ref must be closed" in error for error in errors), errors)
+
 
 # --- Suite section: test_stated_preimage_lint ---
 """Mutation tests for the stated-preimage / stated-digest gate.

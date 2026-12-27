@@ -6,6 +6,24 @@
   "covers_vectors": [
     "ak.vector.state.registered_atomic_units.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.state.registered_atomic_units.v1",
+      "clause_id": "AK-NC-128",
+      "decision_points": [
+        {
+          "id": "closed_single_stream_atomic_units_and_whole_unit_replay",
+          "requirement": "Only registered closed single-stream atomic units execute together with whole-unit replay, rejecting cross-stream batches, partial acceptance, and replica first-admission.",
+          "evidence": [
+            "/cases/@case_id=canonical_registered_units/expect_valid",
+            "/cases/@case_id=cross_stream_rejected/mutation",
+            "/cases/@case_id=partial_acceptance_rejected/mutation",
+            "/cases/@case_id=replica_first_admission_rejected/mutation"
+          ]
+        }
+      ]
+    }
+  ],
   "description": "Executable schema/registry mutation checks for the registered domain units. This is protocol-contract evidence; native SQL, original outcomes and transport execution remain downstream obligations.",
   "cases": [
     {

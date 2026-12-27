@@ -6,6 +6,24 @@
   "covers_vectors": [
     "ak.vector.account_data.cas_convergence.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.account_data.cas_convergence.v1",
+      "clause_id": "AK-NC-023",
+      "decision_points": [
+        {
+          "id": "monotonic_server_revision_cas_and_exact_retry_after_later_write",
+          "requirement": "Exact retry of an accepted Account Data write returns its original outcome with zero writes even after later updates, while stale new writes fail with cas_conflict and high-water revisions never regress.",
+          "evidence": [
+            "/cases/@case_id=old_retry_after_new_write/expected",
+            "/cases/@case_id=conflict_details_enable_one_merge_retry/expected",
+            "/cases/@case_id=tombstone_gc_retains_revision_high_water/expected",
+            "/cases/@case_id=missing_expected_server_revision_rejected_before_handler/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "account_data_key": "ak.push_rules",
   "cases": [
     {

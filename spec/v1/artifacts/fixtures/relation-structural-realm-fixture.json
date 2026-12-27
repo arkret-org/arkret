@@ -9,6 +9,23 @@
     "ak.vector.relation.primary_domain_cas.v1",
     "ak.vector.relation.atomic_replace.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.relation.effective_scope_reducer_managed.v1",
+      "clause_id": "AK-NC-019",
+      "decision_points": [
+        {
+          "id": "reducer_managed_paths_and_atomic_prestate_patch_rejection",
+          "requirement": "Payloads or field patches addressing reducer-managed effective_scope or primary domain identity fail closed, and stale target revisions perform zero writes.",
+          "evidence": [
+            "/schema_cases/@case_id=schema_cases_relation_create_payload_carrying_effective_scope_rejected/invalid_payload",
+            "/schema_cases/@case_id=schema_cases_relation_update_patch_carrying_effective_scope_rejected/invalid_payload",
+            "/cases/@case_id=atomic_replace_new_target_revision_mismatch_zero_writes/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "authority": "current_governance_station_reducer",
   "cases": [
     {

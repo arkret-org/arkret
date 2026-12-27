@@ -336,8 +336,8 @@ flowchart LR
         SB["Same built-in Station capabilities"]
     end
 
-    subgraph IDINFRA["Optional identity resolution infrastructure"]
-        REG["Method-native Resolver / Identity Registry"]
+    subgraph IDINFRA["Method-native DID resolution infrastructure"]
+        REG["Method-native DID Hosting / Resolver"]
         WIT["Witness / Replica<br/>(when applicable)"]
     end
 
@@ -378,7 +378,7 @@ flowchart LR
 
 - Station 是核心 wire role；Account/Event、Account Authority、client sync/federation/invite、Authz、device/key、queue/cursor、Blob authority、私有搜索和本地 moderation 都是其内置 capability/surface，不产生额外 `service_kind`。这些能力可以拆成内部进程，但拆分对协议参与方透明。
 - Signed Producer Events & Per-Scope Authority Stream 是协议数据模型，不是独立网络服务。producer 签署的 Event 自身不链接前驱（不存在逐 Actor 事件链）；客户端向自己的 Station 提交签名 Event，由目标作用域的当前唯一治理 Station 按单权威流位置顺序完成准入归约、签发 `StreamCommit` 并存储与读取，再通过 inter-Station federation 交换已接受材料。
-- DID Document 是 method-native 解析结果；Resolver、Identity Registry、Witness 或 Replica 只有在形成独立可寻址、签名或信任边界时才作为基础设施出现。它们不替代 Station 的账号与 Event authority。
+- DID Document 是 method-native 解析结果；方法原生托管／解析器、Witness 或 Replica 只有在形成独立可寻址、签名或信任边界时才作为基础设施出现。它们不替代 Station 的账号与 Event authority。
 - Search / View projection 默认在客户端本地派生；Directory Service 是可选的公共或授权发现层，不能替代签名 Event 和 reducer。
 - Blob authorization、metadata、retention policy 与引用关系由 Station 判定；可选 Blob Service 只按绑定 contract 执行 bytes storage/delivery。客户端不得把可达 Blob URL 当作读取授权。
 - Push route 向账号所属 Station 注册，由 Station sync surface 或 Realm policy 明确授权的通知服务调用 Push Gateway；Push Gateway 不持有 Station 业务数据 authority。

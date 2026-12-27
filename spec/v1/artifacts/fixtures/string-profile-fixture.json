@@ -3,6 +3,130 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.encoding.string_profiles.v1"
   },
+  "covers_vectors": [
+    "ak.vector.encoding.string_profile_human_identifier.v1",
+    "ak.vector.encoding.string_profile_agent_slug.v1",
+    "ak.vector.encoding.string_profile_idna_a_label_domain.v1",
+    "ak.vector.encoding.string_profile_canonical_handle.v1",
+    "ak.vector.encoding.string_profile_acct_uri.v1",
+    "ak.vector.encoding.string_profile_single_line_display_text.v1",
+    "ak.vector.encoding.string_profile_short_text.v1",
+    "ak.vector.encoding.string_profile_content_text.v1"
+  ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.encoding.string_profile_human_identifier.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_human_identifier_acceptance_and_rejection",
+          "requirement": "The arkret-human-identifier string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_human_identifier_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_human_identifier_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_agent_slug.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_agent_slug_acceptance_and_rejection",
+          "requirement": "The arkret-agent-slug string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_agent_slug_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_agent_slug_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_idna_a_label_domain.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_idna_a_label_domain_acceptance_and_rejection",
+          "requirement": "The arkret-idna-a-label-domain string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_idna_a_label_domain_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_idna_a_label_domain_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_canonical_handle.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_canonical_handle_acceptance_and_rejection",
+          "requirement": "The arkret-canonical-handle string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_canonical_handle_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_canonical_handle_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_acct_uri.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_acct_uri_acceptance_and_rejection",
+          "requirement": "The arkret-acct-uri string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_acct_uri_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_acct_uri_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_single_line_display_text.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_single_line_display_text_acceptance_and_rejection",
+          "requirement": "The arkret-single-line-display-text string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_single_line_display_text_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_single_line_display_text_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_short_text.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_short_text_acceptance_and_rejection",
+          "requirement": "The arkret-short-text string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_short_text_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_short_text_v1/rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.encoding.string_profile_content_text.v1",
+      "clause_id": "AK-NC-001",
+      "decision_points": [
+        {
+          "id": "string_profile_arkret_content_text_acceptance_and_rejection",
+          "requirement": "The arkret-content-text string profile accepts canonical NFC inputs within grammar bounds and rejects forbidden characters or non-NFC forms.",
+          "evidence": [
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_content_text_v1/accepted",
+            "/vectors/@case_id=vectors_ak_vector_encoding_string_profile_content_text_v1/rejected"
+          ]
+        }
+      ]
+    }
+  ],
   "description": "Machine-readable positive and negative vectors for the eight Arkret custom JSON string formats declared by string-profiles.schema.json and pinned by string-profile-registry.json. Every implementation that consumes these formats MUST execute both lists.",
   "layering_semantics": "Each rejected value declares the layer that MUST reject it. rejected_by=schema_pattern values are already rejected by the coarse JSON Schema shape, so a runner without a Unicode profile implementation still fails them. rejected_by=profile_validator values deliberately satisfy the coarse pattern and length keywords and can only be rejected by the normative PRECIS / UTS #46 / NFC profile validator; a runner that accepts any of them has an incomplete implementation even when its JSON Schema validation passes.",
   "vectors": [

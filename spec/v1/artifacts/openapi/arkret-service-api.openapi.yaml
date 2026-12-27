@@ -10567,8 +10567,8 @@ paths:
         DpopProof: []
       responses:
         '200':
-          description: Prepare returns awaiting_controller_event; commit returns awaiting_pcr_genesis; Agent PCR
-            acceptance completes directly to complete with the verified target configuration.
+          description: Atomically accepts both the controller-signed provision declaration and the declared Agent
+            PCR genesis in one serialized transaction, returning the complete verified Agent provisioning outcome.
           content:
             application/json:
               schema:
@@ -10879,10 +10879,10 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (applet_install_plan_mismatch), failed_precondition
-            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), duplicate_conflict,
-            failed_precondition (snapshot_capacity_exceeded), failed_precondition (state_entry_limit_exceeded),
-            failed_precondition (webvh_witness_controlling_organization_unverified), failed_precondition (webvh_witness_evidence_stale),
-            failed_precondition (webvh_witness_threshold_not_met).
+            (applet_namespace_conflict), failed_precondition (applet_registration_epoch_evidence_deactivated), failed_precondition
+            (commit_revision_mismatch), duplicate_conflict, failed_precondition (snapshot_capacity_exceeded), failed_precondition
+            (state_entry_limit_exceeded), failed_precondition (webvh_witness_controlling_organization_unverified),
+            failed_precondition (webvh_witness_evidence_stale), failed_precondition (webvh_witness_threshold_not_met).
           content:
             application/problem+json:
               schema:

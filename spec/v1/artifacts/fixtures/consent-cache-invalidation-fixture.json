@@ -129,6 +129,21 @@
           ]
         }
       ]
+    },
+    {
+      "vector": "ak.vector.consent.call_invitation_admission.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "per_holder_call_invitation_consent_recheck_and_serialized_join",
+          "requirement": "Direct Call answers recheck current holder consent and serialize join admission to block expired, revoked, or duplicate invitation consumption.",
+          "evidence": [
+            "/cases/@case_id=call_invitation_three_cuts_allow_a_legal_voice_and_video_call",
+            "/cases/@case_id=call_invitation_cross_station_inflight_revoke_and_queue",
+            "/cases/@case_id=call_invitation_first_join_voluntary_refresh_and_expansion"
+          ]
+        }
+      ]
     }
   ],
   "cases": [

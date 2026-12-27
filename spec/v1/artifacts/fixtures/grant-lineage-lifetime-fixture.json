@@ -8,6 +8,41 @@
     "ak.vector.capability.authority_order_depth.v1",
     "ak.vector.capability.moderation_dependency.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.capability.authority_order_depth.v1",
+      "clause_id": "AK-NC-016",
+      "decision_points": [
+        {
+          "id": "strict_predecessor_order_depth_and_path_matching",
+          "requirement": "Parent authority sources precede child creation within depth <= 4, reject terminal or revoked parents, and match ordered issuing principals along every contributing branch.",
+          "evidence": [
+            "/cases/@case_id=parent_precedes_child/expected",
+            "/cases/@case_id=forward_reference/expected",
+            "/cases/@case_id=depth_five/expected",
+            "/cases/@case_id=terminal_parent/expected",
+            "/path_basis/records"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.capability.authority_lifetime.v1",
+      "clause_id": "AK-NC-016",
+      "decision_points": [
+        {
+          "id": "finite_upstream_window_union_without_extension_or_cartesian_borrowing",
+          "requirement": "Finite upstream validity windows cannot be extended, disjoint windows do not form a convex hull, and action-resource coverage never borrows across unrelated branches.",
+          "evidence": [
+            "/cases/@case_id=root_first_approval/expected",
+            "/cases/@case_id=finite_parent_not_extended/expected",
+            "/cases/@case_id=disjoint_windows_not_convex_hull/expected",
+            "/cases/@case_id=resource_does_not_borrow/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "description": "Executable semantic inputs after independent source/authorization validation. Millisecond intervals and exact action/resource pairs test admission algebra, not production signatures or native DID authority.",
   "cases": [
     {

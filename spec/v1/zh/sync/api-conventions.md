@@ -501,6 +501,7 @@ KeyPackage upload 使用 canonical_hash / full_body / retry_safe=true；按[设�
 
 - 相同幂等键 + 相同 canonical request body MUST 返回与首次请求语义等价的结果。
 - 相同幂等键 + 不同 canonical request body MUST 返回 `duplicate_conflict`。
+- **专用聚合安装入口的换键同原签原件恢复**：`ak.self.applet.command.install.v1` 采用请求头 `Idempotency-Key` 作为操作级幂等键，同键异体优先返回 `409 duplicate_conflict`；当客户端更换 `Idempotency-Key` 但同一认证管理员、同一 Station、同一 `(realm_id, applet_id, service_id)`、完整规范请求正文及全部已接纳原签 `registration_event`／`capability_grant_events` 字节完全相同时，仅在该已接纳安装实例当前仍有效（未撤销且登记实例未被替换）且调用方仍具披露资格时恢复原 `200` 回执（详见 [`applet-integration.md` §4b](../extensions/applet-integration.md#4b-install-preview--commit--revoke)），不得新增授权、推进修订或复活已撤销安装，亦不得将重签的新 Event 当作原件重放。
 - Contact self commit 的暂时未确认响应遵守 [Contact 写链 §2](../identity/contact-and-direct-conversation.md#2-contact-写链回执与-contact-round)：`503 temporarily_unavailable` 不表示未写入，也不是首次耐久终局 outcome。相同完整请求继续查询原 Event 的终局；不得永久缓存该临时错误、重建 Event 或在 StreamCommit 确认前返回可授权 receipt。prepare 的首次 draft 与 commit 的首次耐久终局分别固定；终局包括 typed accepted/领域 failed 与按真实拒绝原因登记映射的 Problem Details，后者固定原 HTTP status/body。
 - 服务端 SHOULD 记录 request identity 与完整 canonical request hash；联邦与服务间写入 MUST 将完整 hash 纳入签名 transcript 或 transaction replay cache。
 - `object_id` 与 `protocol_sequence` 通常是资源/协议状态 identity，不是请求级幂等键。逐字节相同的合法重放按 registry 的 `retry_safe` 承诺返回原 outcome 或等价 no-op；同一对象或序列上的不同 canonical body 通常是普通后继写，受 CAS、checkpoint、版本或状态机规则约束。

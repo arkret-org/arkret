@@ -1894,7 +1894,13 @@ class GovernanceTests(unittest.TestCase):
                         with self.subTest(file=path.name, evidence=ref):
                             before = _resolve_pointer(document, ref)
                             self.assertIsNotNone(before)
-                            document.get("cases", []).reverse()
+                            cases = document.get("cases", [])
+                            if isinstance(cases, list):
+                                cases.reverse()
+                            elif isinstance(cases, dict):
+                                for group in cases.values():
+                                    if isinstance(group, list):
+                                        group.reverse()
                             self.assertIs(before, _resolve_pointer(document, ref))
         row = {"case_id": "probe"}
         for rows in ([row, row], []):
@@ -5683,6 +5689,37 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         registry["clauses"][0]["evidence_event_ids"] = ["ak.vector.probe.other.v1"]
         errors = self.run_gate(clauses=registry)
         self.assertRedWith(errors, "does not list the vector in evidence_event_ids")
+
+    def test_shared_vector_across_two_clauses_requires_both_entries_in_single_carrier(self) -> None:
+        registry = clause_registry()
+        second_clause = copy.deepcopy(registry["clauses"][0])
+        second_clause["clause_id"] = "AK-NC-998"
+        second_clause["requirement"] = "The probe also binds the replay envelope."
+        registry["clauses"].append(second_clause)
+
+        # Missing the second clause entry in the sole carrier must turn red.
+        self.assertRedWith(
+            self.run_gate(clauses=registry),
+            "binds it to AK-NC-998",
+        )
+
+        # Carrying both clause entries in the sole carrier passes.
+        combined = _sec_evidence_fixture()
+        second_entry = copy.deepcopy(combined["security_evidence"][0])
+        second_entry["clause_id"] = "AK-NC-998"
+        combined["security_evidence"].append(second_entry)
+        self.assertEqual(
+            self.run_gate(clauses=registry, fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: combined}),
+            [],
+        )
+
+        # Duplicating the same (vector, clause_id) inside one carrier turns red.
+        duplicated = copy.deepcopy(combined)
+        duplicated["security_evidence"].append(copy.deepcopy(combined["security_evidence"][0]))
+        self.assertRedWith(
+            self.run_gate(clauses=registry, fixtures={TEST_SECURITY_EVIDENCE_CLOSURE_FIXTURE: duplicated}),
+            "duplicates security_evidence",
+        )
 
 
 # --- Suite section: test_space_authorization_boundary ---

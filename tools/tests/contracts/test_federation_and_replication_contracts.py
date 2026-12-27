@@ -4525,6 +4525,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
         self.assertEqual(lookup(*pair, "auditor", [(subject, "all")]), receipt)
 
     def test_signed_erasure_manifest_and_audit_scope(self):
+        import copy
         from tools.checks.check_release_blocking_event_behavior import erasure_receipt
         from tools.tests.contracts.test_http_admission_and_continuation import read, validator
 
@@ -4552,6 +4553,49 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
         self.assertEqual(audit(payload, grants), audit(None, grants))
         grants.add((payload["subject"]["subject_ref"], pre["storage_boundary"]))
         self.assertEqual(audit(payload, grants), payload)
+
+        with_typed_targets = copy.deepcopy(payload)
+        with_typed_targets["scope"]["target_refs"] = [
+            "ak:did_core:webvh:z6mkfixture",
+            "ak:space:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "blake3:" + "4" * 64,
+        ]
+        with_typed_targets["verification_linkage"] = {
+            "retained_digests": ["blake3:" + "5" * 64],
+            "commit_inclusion": {
+                "event_id": payload["trigger"]["event_id"],
+                "commit_id": pre["head_commit_id"],
+                "stream_ref": row["input"]["stream_ref"],
+                "stream_position": 0,
+            },
+            "redaction_authorization_ref": "ak:account_status_record:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
+        }
+        shape.validate(with_typed_targets)
+        for bad_target in ("did:web:alice.example", "did:key:z6Mkfixture"):
+            bad = copy.deepcopy(with_typed_targets)
+            bad["scope"]["target_refs"] = [bad_target]
+            self.assertFalse(shape.is_valid(bad), bad_target)
+        for bad_auth in (
+            "ak:blob:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR",
+            "ak:device:01964137-0000-7000-8000-000000000001",
+            "ak:message:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR",
+            "sha256:" + "a" * 64,
+            "did:web:alice.example",
+        ):
+            bad = copy.deepcopy(with_typed_targets)
+            bad["verification_linkage"]["redaction_authorization_ref"] = bad_auth
+            self.assertFalse(shape.is_valid(bad), bad_auth)
+        for bad_inclusion in (
+            {},
+            {"commit_ref": payload["trigger"]["event_id"]},
+            {"event_id": payload["trigger"]["event_id"], "commit_id": pre["head_commit_id"]},
+        ):
+            bad = copy.deepcopy(with_typed_targets)
+            bad["verification_linkage"]["commit_inclusion"] = bad_inclusion
+            self.assertFalse(shape.is_valid(bad), bad_inclusion)
+        empty_linkage = copy.deepcopy(with_typed_targets)
+        empty_linkage["verification_linkage"] = {}
+        self.assertFalse(shape.is_valid(empty_linkage))
 
 
 if __name__ == "__main__":

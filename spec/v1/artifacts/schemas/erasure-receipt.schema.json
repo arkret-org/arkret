@@ -99,7 +99,8 @@
     },
     "verification_linkage": {
       "type": "object",
-      "description": "Inlined immutable verification linkage (replaces retired erasure_verification_stub) binding retained digests, commit inclusion, and redaction authorization under the receipt signature.",
+      "description": "Inlined immutable verification linkage (replaces retired erasure_verification_stub) binding retained digests, exact four-coordinate StreamCommit inclusion, and erasure/redaction authorization under the receipt signature.",
+      "minProperties": 1,
       "properties": {
         "retained_digests": {
           "type": "array",
@@ -109,19 +110,10 @@
           "uniqueItems": true
         },
         "commit_inclusion": {
-          "type": "object",
-          "properties": {
-            "commit_ref": {
-              "$ref": "#/$defs/subject_ref"
-            },
-            "source_commit_ref": {
-              "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-            }
-          },
-          "additionalProperties": false
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "redaction_authorization_ref": {
-          "$ref": "#/$defs/subject_ref"
+          "$ref": "#/$defs/redaction_authorization_ref"
         }
       },
       "additionalProperties": false
@@ -364,9 +356,10 @@
         "target_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/subject_ref"
+            "$ref": "#/$defs/erasure_target_ref"
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "x-arkret-identifier-role": "polymorphic_reference"
         },
         "retention_policy_id": {
           "$ref": "#/$defs/policy_id"
@@ -378,9 +371,65 @@
       },
       "additionalProperties": false
     },
-    "subject_ref": {
+    "relation_id": {
       "type": "string",
-      "pattern": "^(did:[^\\s]+|(?:ak:(realm|event|message|strand|relation):[A-Za-z0-9_-]{44}|ak:(device|policy|receipt):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:[A-Za-z0-9_-]{44}|sha256:[0-9a-f]{64})$"
+      "pattern": "^ak:relation:[A-Za-z0-9_-]{44}$"
+    },
+    "erasure_target_ref": {
+      "description": "Closed typed reference to an erased target object, principal core, storage artifact or private-state digest; bare DID literals are forbidden.",
+      "oneOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/space_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/strand_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/message_id"
+        },
+        {
+          "$ref": "#/$defs/relation_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        {
+          "$ref": "#/$defs/policy_id"
+        },
+        {
+          "$ref": "#/properties/receipt_id"
+        },
+        {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        }
+      ]
+    },
+    "redaction_authorization_ref": {
+      "description": "Closed typed reference to the authorizing redaction/moderation Event, retention Policy, or AccountStatusRecord; content objects, devices, Blobs and bare digests are forbidden.",
+      "oneOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
+        },
+        {
+          "$ref": "#/$defs/policy_id"
+        },
+        {
+          "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
+        }
+      ]
     }
   },
   "oneOf": [

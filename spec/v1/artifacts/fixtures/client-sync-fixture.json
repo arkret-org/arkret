@@ -6,6 +6,39 @@
   "covers_vectors": [
     "ak.vector.sync.client_account_stream.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.sync.client_account_stream.v1",
+      "clause_id": "AK-NC-005",
+      "decision_points": [
+        {
+          "id": "foreign_or_tampered_cursor_recovery_preserves_durable_state",
+          "requirement": "Foreign-service and local-tamper cursor failures redo only that surface baseline while preserving verified Commits, MLS private state, and delivery ACKs.",
+          "evidence": [
+            "/reconnect/@case_id=cursor_integrity_invalid_redoes_only_that_surface_baseline/expected",
+            "/reconnect/@case_id=foreign_station_cursor_redoes_only_that_surface_baseline/expected",
+            "/reconnect/@case_id=revision_stale_keeps_the_cursor_and_continues_backfill/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.sync.client_account_stream.v1",
+      "clause_id": "AK-NC-089",
+      "decision_points": [
+        {
+          "id": "owned_agent_joined_realm_discovery_scope_isolation",
+          "requirement": "Authorized Agents discover only their own currently joined Realm locators via account sync without cross-account or cross-Station disclosure.",
+          "evidence": [
+            "/agent_membership_discovery/cases/@case_id=joined_before_reconnect/realm_list_changes",
+            "/agent_membership_discovery/cases/@case_id=previously_visible_membership_withdrawn/realm_list_changes",
+            "/agent_membership_discovery/cases/@case_id=membership_belongs_to_another_account/realm_list_changes",
+            "/agent_membership_discovery/cases/@case_id=same_principal_at_another_station/realm_list_changes"
+          ]
+        }
+      ]
+    }
+  ],
   "description": "Own-Station account aggregate stream: per-stream tail continuity, durable cursor checkpoints, projection-before-checkpoint ordering, reconnect reset vs resume, and explicit delivery cancellation.",
   "subscription": {
     "operation": "ak.self.account.stream.subscribe.v1",

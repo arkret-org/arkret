@@ -1845,6 +1845,21 @@
           ]
         }
       ]
+    },
+    {
+      "vector": "ak.vector.mls.roster_authority.v1",
+      "clause_id": "AK-NC-056",
+      "decision_points": [
+        {
+          "id": "genesis_sole_leaf_endpoint_and_authorization_binding",
+          "requirement": "MLS Genesis binds its sole initial leaf to the signing endpoint Actor and its active authorization, rejecting missing or mismatched bindings.",
+          "evidence": [
+            "/schema_validation_cases/@case_id=creator_leaf_authority_closed_positive",
+            "/cases/@case_id=genesis_explicit_distinct_key_accept/expected",
+            "/cases/@case_id=genesis_missing_binding_reject/expected"
+          ]
+        }
+      ]
     }
   ],
   "invite_admissions": [

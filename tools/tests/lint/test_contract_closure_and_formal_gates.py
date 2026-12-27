@@ -408,13 +408,13 @@ class OperationKindAndHttpMethodTaxonomyTest(unittest.TestCase):
 
 
 class FormalModelsGateAndOrphanPycHygieneTest(unittest.TestCase):
-    def test_all_twelve_formal_models_explore_nonzero_states(self) -> None:
+    def test_all_thirteen_formal_models_explore_nonzero_states(self) -> None:
         explored = check_formal_models.run_all_formal_models()
         self.assertEqual(
             set(explored),
             set(check_formal_models.EXPECTED_FORMAL_MODULES),
         )
-        self.assertEqual(len(explored), 12)
+        self.assertEqual(len(explored), 13)
         for model_name, state_count in explored.items():
             self.assertGreater(state_count, 0, model_name)
 
@@ -424,6 +424,47 @@ class FormalModelsGateAndOrphanPycHygieneTest(unittest.TestCase):
                 check_formal_models.run_all_formal_models(
                     inject_fault=(model_name, None)
                 )
+        for erasure_fault in (
+            "early_complete_without_peer",
+            "bypass_mandatory_lower_bound",
+            "dual_empty_manifest",
+            "late_h1_reverts_h2",
+            "quarantine_on_sealing_503",
+            "accept_on_superseded_g0",
+            "quarantine_on_superseded_origin",
+        ):
+            with self.subTest(erasure_fault=erasure_fault), self.assertRaises(AssertionError):
+                check_formal_models.run_all_formal_models(
+                    inject_fault=("erasure_convergence", erasure_fault)
+                )
+
+    def test_repository_docs_and_formal_docstrings_reject_broken_spec_refs(self) -> None:
+        from tools.artifact_lint import core, prose
+
+        lint = core.Lint()
+        prose.check_text_reference_targets(lint)
+        prose.check_markdown_links(lint)
+        self.assertEqual(lint.errors, [])
+
+        bad_cases = (
+            (
+                ROOT / "tools" / "README.md",
+                "Traceability row citing `zh/identity/recovery-and- lifecycle` and zh/social/contacts-and-direct.md",
+            ),
+            (
+                ROOT / "README.md",
+                "Entry page citing spec/v1/zh/authz/endpoint-auth.md",
+            ),
+            (
+                ROOT / "tools" / "formal" / "erasure_convergence.py",
+                "Models zh/interop/mimi-interop.md and `zh/sync/push-notifications.md`.",
+            ),
+        )
+        for target_path, snippet in bad_cases:
+            with self.subTest(target=target_path.name):
+                probe = core.Lint()
+                prose._check_doc_spec_text(probe, target_path, snippet)
+                self.assertGreaterEqual(len(probe.errors), 1, probe.errors)
 
     def test_orphan_pyc_cleanup_removes_only_orphaned_bytecode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

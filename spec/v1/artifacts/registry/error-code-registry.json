@@ -4218,7 +4218,7 @@
     {
       "code": "commit_revision_mismatch",
       "scope": "both",
-      "description": "At first admission the signed Commit guard mismatches the locked shared or PCR row and no domain-specific reason applies. No current state disclosure. Read the authorized exact row and confirm intent before signing a new Event.",
+      "description": "At first admission (including Event submission and dedicated ak.self.applet.command.install.v1 registration expected_commit_id verification prior to InstallPlan recomputation) the signed Commit guard mismatches the locked shared or PCR row and no domain-specific reason applies. No current state disclosure. Read the authorized exact row and confirm intent before signing a new Event.",
       "status": "active",
       "problem_code": "failed_precondition",
       "response_status": 409,

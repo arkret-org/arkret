@@ -650,9 +650,9 @@ SHOULD 支持：
 `ak.profile.agent_provisioning.v1` 注册 controller-面的 Agent management surface,扩展 `ak.profile.agent_runtime.v1`。
 
 MUST 支持:
-- `POST /_arkret/self/agents` 按 [`agent-key-lifecycle.md` §1](../identity/agent-key-lifecycle.md#1-agent-key) 接受两次独立提交的 did:key provision 与 genesis。genesis 接纳才完成主体出生。
+- `POST /_arkret/self/agents`（`ak.self.agent.command.provision.v1`）按 [`agent-key-lifecycle.md` §1.3](../identity/agent-key-lifecycle.md#13-agent-pcr-genesis-的构造顺序normative) 在同一请求与同一同站串行化事务内原子接纳 `did:key` `provision_event` 与 `genesis_event`（拒绝任何分步半登记中间态或经通用 `events.command.submit` 批次绕过控制人核验）。
 - 主人向 `ak.self.events.command.submit.v1` 直交带控制前态的原签 `ak.agent.key.authorize`。首次、重绑及换 raw key 使用外层 target-bound PoP；当前同钥续权省略 Claim。暂停期间可换钥，恢复后才可重新签发。
-- Agent GET 按已认证角色提供 `controller`、`issuer` 或 `runtime_self` 封闭投影。通用 Agent 视图分离 lifecycle、readiness、presence，主体级 readiness 的缺钥原因仅为 `runtime_key_missing`。
+- Agent GET 按已认证角色提供 `controller` 或 `runtime_self` 封闭投影。通用 Agent 视图分离 lifecycle、readiness、presence，主体级 readiness 的缺钥原因仅为 `runtime_key_missing`。
 - Pause/resume/deactivate 各写一个 lifecycle Event；terminal parent gate 使子授权失效。Grant attach/detach 仍分别提交资源作用域的 capability grant/revoke Event。
 - Longevity-safe 授权链:`ak.agent.key.authorize`、`ak.identity.accountability_grant` 与非 registry-required 的 agent capability grant 的 `expires_at` 均可缺省(revocation-governed);实现 MUST NOT 因缺省 `expires_at` 拒绝这些对象
 - Agent provision request 与 list/get projection 使用必填固有字段 `slug`；`agent_selector_claim` typed current 与 Actor Profile 投影 hint 使用外部引用字段 `agent_slug`，仅用于已授权 picker 持有完整 Agent `subject_account_id` 后的当前 label 校验；v1 支持 `@holder/slug`、`@me/slug` 的已授权完整候选过滤与显式选择，但不支持未绑定自由文本自动寻址；草稿 token 范围、改字/删 chip 解除绑定、同名异 Station 消歧、私有备注不出站与 Sidecar scope 选择必须验证；slug 不是 handle、公开 Directory search/list key 或授权主体

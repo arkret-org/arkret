@@ -13,6 +13,85 @@
     "ak.vector.agent.interaction_mode.v1",
     "ak.vector.agent.participation_set_private_event.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.agent.interaction_mode.v1",
+      "clause_id": "AK-NC-088",
+      "decision_points": [
+        {
+          "id": "terminal_owned_agent_grant_source_without_general_grant_action",
+          "requirement": "An original controller issues an explicit terminal owned_agent grant to its owned Agent without general grant authority, and no Agent controller can re-enter the source.",
+          "evidence": [
+            "/owned_agent_authority_contract/cases/@case_id=ordinary_member_no_grant_action/expected",
+            "/owned_agent_authority_contract/cases/@case_id=agent_cannot_reenter_source_with_child_agent/expected",
+            "/owned_agent_authority_contract/cases/@case_id=new_source_must_be_terminal/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.agent.interaction_mode.v1",
+      "clause_id": "AK-NC-089",
+      "decision_points": [
+        {
+          "id": "controller_ceiling_reply_selection_and_shared_quota_bounds",
+          "requirement": "Owned-Agent permissions stay bounded by current controller authority, key ceilings, reply-selection gates, and shared single-debit parent quotas.",
+          "evidence": [
+            "/cases/@case_id=reply_not_permitted_by_selection",
+            "/owned_agent_authority_contract/cases/@case_id=grant_scope_widening/expected",
+            "/owned_agent_authority_contract/cases/@case_id=agent_key_ceiling_narrower/expected",
+            "/owned_agent_authority_contract/quota_sequence"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.agent.interaction_mode.v1",
+      "clause_id": "AK-NC-090",
+      "decision_points": [
+        {
+          "id": "realm_agent_management_restrictions_and_selection_cas",
+          "requirement": "Realm Agent management ceilings restrict participation fail-closed when unresolved and enforce exact CAS on selection updates.",
+          "evidence": [
+            "/cases/@case_id=ceiling_tighten",
+            "/cases/@case_id=ceiling_unresolved_fail_closed",
+            "/cases/@case_id=selection_cas"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.agent.interaction_mode.v1",
+      "clause_id": "AK-NC-091",
+      "decision_points": [
+        {
+          "id": "original_issuer_offline_revoke_and_non_restoration",
+          "requirement": "The original controller revokes its owned-Agent grant with exact CAS without online runtime or general revoke permission, and revoked grants never self-restore.",
+          "evidence": [
+            "/owned_agent_authority_contract/cases/@case_id=original_issuer_no_revoke_action/expected",
+            "/owned_agent_authority_contract/cases/@case_id=revoke_after_leave_offline/expected",
+            "/owned_agent_authority_contract/cases/@case_id=revoked_record_does_not_restore/expected",
+            "/owned_agent_authority_contract/cases/@case_id=new_confirmation_after_revoke/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.agent.interaction_mode.v1",
+      "clause_id": "AK-NC-092",
+      "decision_points": [
+        {
+          "id": "authoritative_same_station_and_governance_cut_runtime_gates",
+          "requirement": "Agent runtime admission, reads, and deliveries require verified same-Station ownership and complete governance cuts rather than portable or unknown remote claims.",
+          "evidence": [
+            "/runtime_access_cases/@case_id=runtime_access_cases_same_station_current",
+            "/runtime_access_cases/@case_id=runtime_access_cases_missing_complete_governance_cut",
+            "/interaction_contract/admission_cases"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "case_id": "selector_label_known_account",

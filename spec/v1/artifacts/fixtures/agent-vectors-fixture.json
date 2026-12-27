@@ -16,6 +16,38 @@
     "ak.vector.agent.session_content_authority.v1",
     "ak.vector.agent.runtime_key_authorization.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.agent.session_content_authority.v1",
+      "clause_id": "AK-NC-089",
+      "decision_points": [
+        {
+          "id": "agent_session_profile_reads_and_non_expanding_refresh",
+          "requirement": "Agent sessions include registered profile read sources without granting ungranted writes, and session refresh never expands scope beyond current authority.",
+          "evidence": [
+            "/session_content_authority_contract/cases/@case_id=membership_read_without_literal_grant/expected",
+            "/session_content_authority_contract/cases/@case_id=membership_does_not_grant_write/expected",
+            "/session_content_authority_contract/cases/@case_id=refresh_rejects_scope_expansion/expected",
+            "/session_content_authority_contract/cases/@case_id=sidecar_read_does_not_grant_write/expected"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.agent_auth.human_approval_required.v1",
+      "clause_id": "AK-NC-089",
+      "decision_points": [
+        {
+          "id": "remediable_approval_correlation_and_act_on_behalf_confirmation",
+          "requirement": "Missing remediable owned-Agent authority returns non-authorizing approval correlation, and session scope approval never replaces exact-target act-on-behalf confirmation.",
+          "evidence": [
+            "/cases/@case_id=agent_human_approval_required",
+            "/cases/@case_id=agent_act_on_behalf"
+          ]
+        }
+      ]
+    }
+  ],
   "schema_validation_cases": [
     {
       "case_id": "agent_provision_rejects_intermediate_allocation",
@@ -331,7 +363,7 @@
         "a crash is recovered by replaying the same Event and never by minting replacement Event ids or proofs",
         "complete returns the verified Agent PCR binding and copyable bootstrap target without any backup-readiness projection, and does not pre-write an Agent profile or runtime key authorization",
         "requested_scope is required and immutable as a birth commitment; subsequent controller-signed key authorizations may explicitly widen on the same identity without changing it",
-        "the accepted birth commitment fixes the PCR and domain-separated requested_scope digest; issuer view carries the commitment without the private scope",
+        "the accepted birth commitment fixes the PCR and domain-separated requested_scope digest; controller key_state carries the immutable requested_scope",
         "the original Station verifies and retains the scope at provision; runtime key admission and session issuance consume the accepted birth and current key facts",
         "provisioning writes one durable fact whose projections include accountability and selector and never materializes Realm grants",
         "a new controller-signed key authorization may explicitly widen actions, resources and constraints on the same Agent DID/PCR; old keys and sessions retain their own ceilings",
@@ -369,7 +401,7 @@
         "genesis checks the declaration staged in this transaction against the exact derived Realm ID",
         "retype of the accepted genesis event_id equals the declared principal_control_realm_id byte for byte",
         "the whole sequence derives without event_id_digest_mismatch, which is the constructibility proof for the named encoding.md §3.1 class C exemption",
-        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero StreamCommit and returns status=complete with the accepted account and PCR targets",
+        "accepting the Agent PCR genesis with valid did:key birth_anchor_assertion uniquely writes the uninitialized-to-active agent_status transition under its position-zero StreamCommit and returns the closed AgentProvisionResponseBody without an intermediate status field",
         "an ak.realm.create whose purpose is not agent_control triggers neither the agent-status write nor the reverse look-up"
       ]
     },
@@ -954,6 +986,61 @@
           "scenario": "distinct_mint",
           "expected": "accept"
         }
+      ]
+    },
+    {
+      "case_id": "agent_provision_second_signature_invalid_rolls_back_all",
+      "name": "agent_provision_second_signature_invalid_rolls_back_all",
+      "vector": "ak.vector.agent.provision.v1",
+      "operation": "ak.self.agent.command.provision.v1",
+      "submission": "valid controller-signed ak.agent.provision paired with a genesis_event whose birth_anchor_assertion or producer_proof signature is invalid",
+      "expected": {
+        "outcome": "rejected",
+        "error": "signature_invalid",
+        "controller_pcr_commits": 0,
+        "agent_pcr_commits": 0,
+        "controller_projections_written": 0,
+        "slug_claimed": false,
+        "queryable_agent": false
+      },
+      "assertions": [
+        "failure of genesis signature or birth_anchor_assertion rolls back the entire serialized provisioning transaction",
+        "neither the controller PCR stream nor the Agent PCR stream advances, all four controller projections stay unwritten, the agent_slug remains unclaimed, and GET/LIST /_arkret/self/agents exposes no partial Agent"
+      ]
+    },
+    {
+      "case_id": "agent_provision_concurrent_slug_or_realm_claim_serialized",
+      "name": "agent_provision_concurrent_slug_or_realm_claim_serialized",
+      "vector": "ak.vector.agent.provision.v1",
+      "operation": "ak.self.agent.command.provision.v1",
+      "submission": "two concurrent ak.self.agent.command.provision.v1 requests contending on the same controller slug or declared principal_control_realm_id",
+      "expected": {
+        "winner_commits": 2,
+        "partial_half_registered_agents": 0,
+        "conflicting_realm_claim_error": "failed_precondition",
+        "conflicting_realm_claim_reason_code": "agent_pcr_genesis_declaration_conflict"
+      },
+      "assertions": [
+        "serialized atomic provisioning admits complete two-stream units only and never leaves an awaiting_pcr_genesis or orphan slug claim",
+        "a losing contender declaring an already claimed principal_control_realm_id or agent_id fails closed with zero partial writes"
+      ]
+    },
+    {
+      "case_id": "agent_provision_lost_reply_exact_replay_and_body_mismatch",
+      "name": "agent_provision_lost_reply_exact_replay_and_body_mismatch",
+      "vector": "ak.vector.agent.provision.v1",
+      "operation": "ak.self.agent.command.provision.v1",
+      "submission": "retry after lost first HTTP response with identical Idempotency-Key and canonical body, followed by same Idempotency-Key with altered canonical body",
+      "expected": {
+        "exact_replay_http_status": 200,
+        "exact_replay_new_commits": 0,
+        "altered_body_http_status": 409,
+        "altered_body_error": "duplicate_conflict",
+        "altered_body_writes": 0
+      },
+      "assertions": [
+        "replaying the exact Idempotency-Key and canonical request bytes after a lost first response returns the identical complete AgentProvisionResponseBody without advancing either PCR stream again",
+        "reusing the same Idempotency-Key with different canonical request bytes returns 409 duplicate_conflict with zero writes"
       ]
     }
   ],

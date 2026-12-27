@@ -13,6 +13,23 @@
     "ak.vector.realm.set_default_strand_behavior.v1",
     "ak.vector.strand.stage.set_behavior.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.audit.erasure_receipt_behavior.v1",
+      "clause_id": "AK-NC-137",
+      "decision_points": [
+        {
+          "id": "audit_erasure_receipt_signature_issuer_and_stream_verification",
+          "requirement": "Audit erasure receipt admission verifies receipt proof signatures, issuer bindings, and target stream bindings before recording zero-drift audit state.",
+          "evidence": [
+            "/cases/ak.audit.erasure_receipt/@case_id=cases_ak_audit_erasure_receipt_verified/expected",
+            "/cases/ak.audit.erasure_receipt/@case_id=cases_ak_audit_erasure_receipt_invalid_signature/expected",
+            "/cases/ak.audit.erasure_receipt/@case_id=cases_ak_audit_erasure_receipt_wrong_stream/expected"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": {
     "ak.audit.erasure_receipt": [
       {

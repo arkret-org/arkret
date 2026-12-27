@@ -960,7 +960,7 @@
         "payload.accountability_scope normalizes to the same string set the current state subject digests, so this projection and a later ak.identity.accountability_grant address one current state",
         "payload.controller_principal_id equals the principal component of envelope.actor_id; same-Station Agent PCR genesis admission cross-binds that stored member against its controller executed_by account, so an unbound member would let one controller declare an Agent bound to another controller's principal"
       ],
-      "payload": "Controller-authored Agent provisioning fact. One Event proof binds the allocated Agent DID, the forward-declared Agent PCR realm id, controller delegation, immutable requested-scope digest, accountability scope and selector. Admission atomically projects the agent_provisioning, identity_accountability, agent_selector_claim and agent_pcr_genesis_declaration typed results; no nested payload proof or partial two-Event state is valid. The declared Agent PCR genesis arrives in a later separate submission whose admission reverse-looks-up the realm-id declaration.",
+      "payload": "Controller-authored Agent provisioning fact. One Event proof binds the allocated Agent DID, the forward-declared Agent PCR realm id, controller delegation, immutable requested-scope digest, accountability scope and selector. Delivered together with its predeclared Agent PCR genesis through dedicated ak.self.agent.command.provision.v1, admission atomically projects the agent_provisioning, identity_accountability, agent_selector_claim and agent_pcr_genesis_declaration typed results alongside the Agent PCR genesis Commit; no nested payload proof or partial half-registered state is valid.",
       "payload_schema_ref": "schemas/agent-provision.schema.json",
       "state_writes": [
         {
@@ -1072,7 +1072,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_selector_claim_value",
-          "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. This is the only registered writer of the family; there is no standalone selector-claim Event kind: models/actor.md section 3.3 keeps the principal-scoped subject (controller principal, agent_slug) with no Station component, and a later provision of the same slug replaces the binding. There is no inner selector proof and no portable signed-claim surface; a service MUST NOT mint one. subject_account_id comes from the registered derivation agent_account_id_from_provision -- principal from the signed payload.agent_id, station from this Event's own envelope.actor_id -- because select picks one field path and nothing in this grammar joins a payload principal to an envelope station; the value is still fully determinate on the wire. audience is projected only when the payload carries selector_audience, which its own schema makes conditional on selector_visibility being restricted. A provision selector binding does not expire on a clock. Until the Agent PCR genesis is accepted the Agent MUST NOT be treated as an active resolvable target, which is a resolution-side gate and not a reason to withhold this write."
+          "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/agent-key-lifecycle.md section 1.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. This is the only registered writer of the family; there is no standalone selector-claim Event kind: models/actor.md section 3.3 keeps the principal-scoped subject (controller principal, agent_slug) with no Station component, and a later provision of the same slug replaces the binding. There is no inner selector proof and no portable signed-claim surface; a service MUST NOT mint one. subject_account_id comes from the registered derivation agent_account_id_from_provision -- principal from the signed payload.agent_id, station from this Event's own envelope.actor_id -- because select picks one field path and nothing in this grammar joins a payload principal to an envelope station; the value is still fully determinate on the wire. audience is projected only when the payload carries selector_audience, which its own schema makes conditional on selector_visibility being restricted. A provision selector binding does not expire on a clock and commits atomically with the declared Agent PCR genesis in dedicated ak.self.agent.command.provision.v1."
         },
         {
           "state_family": "agent_pcr_genesis_declaration",
@@ -8308,6 +8308,30 @@
         "event_kind": "ak.device.authorize",
         "exposures": [
           {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/founding_device_authorize_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/genesis_commits"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
             "carrier": "derived_field",
             "surface": "operation",
             "operation": "ak.self.keys.read.lookup.v1",
@@ -8474,6 +8498,19 @@
             "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
           },
           {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/accepted_commit",
+              "/$defs/principal_resolution_audit_evidence/properties/predecessor_resolution_commits"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
             "carrier": "exact_event",
             "surface": "operation",
             "operation": "ak.peer.events.command.submit.v1",
@@ -8584,6 +8621,30 @@
       {
         "event_kind": "ak.policy.set",
         "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/initial_recovery_policy_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/genesis_commits"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
           {
             "carrier": "exact_event",
             "surface": "operation",
@@ -8798,6 +8859,7 @@
             "direction": "response",
             "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
             "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/genesis_commits",
               "/$defs/principal_resolution_audit_evidence/properties/accepted_commit"
             ],
             "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",

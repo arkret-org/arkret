@@ -6,6 +6,23 @@
   "covers_vectors": [
     "ak.vector.actor_private_events.submit.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.actor_private_events.submit.v1",
+      "clause_id": "AK-NC-023",
+      "decision_points": [
+        {
+          "id": "holder_private_submit_surface_and_cas_precondition",
+          "requirement": "Account Data mutations execute exclusively on the holder actor-private submit surface with compare-and-set revision checks and fail closed on shared Event submit.",
+          "evidence": [
+            "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_create",
+            "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_stale_new_event",
+            "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=account_data_set_on_shared_submit"
+          ]
+        }
+      ]
+    }
+  ],
   "machine_contracts": [
     "registry/contract-registry.json",
     "registry/operations-error-mapping.json",

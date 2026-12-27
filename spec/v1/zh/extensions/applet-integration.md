@@ -105,7 +105,7 @@ Actor 是不同 actor，生命周期与治理路径完全分离：
 
 | 维度 | Agent | Applet-managed Bot / Ghost Actor |
 | --- | --- | --- |
-| 创建路径 | 主人设备生成 did:key 出生锚，先提交主人 PCR 的 `ak.agent.provision`，再提交绑定同一出生承诺的 Agent PCR genesis。genesis 接纳后才可见。首次 key 授权、Profile 与其他业务子状态分别提交。 | 安装后，Service 原签 `ak.realm.actor.create` 建立 Bot，候选主体独立证明持钥。轻量 Ghost 由 `ak.realm.ghost.create` 建立，仅绑定外部 tuple，不建立个人 Device 或 PCR。 |
+| 创建路径 | 主人设备生成 `did:key` 出生锚并本地冻结 Agent PCR genesis，经专用 `ak.self.agent.command.provision.v1` 一次原子提交主人 PCR 的 `ak.agent.provision` 与绑定同一出生承诺的 Agent PCR `ak.realm.create`（共同生效或整组回滚，无分步待创世态）。首次 key 授权、Profile 与其他业务子状态分别提交。 | 安装后，Service 原签 `ak.realm.actor.create` 建立 Bot，候选主体独立证明持钥。轻量 Ghost 由 `ak.realm.ghost.create` 建立，仅绑定外部 tuple，不建立个人 Device 或 PCR。 |
 | Actor Profile `actor_kind` | `agent` | Bot 为 `bot`。轻量 Ghost 使用创建资料及后续资料更新，不建立独立 Realm Actor Profile。 |
 | `accountable_principal_ids` | 指向 controller principal，显式 `ak.identity.accountability_grant` | Realm Profile 不得携此字段。按各自创建原件及当前管理关系核验，不使用账号 accountability grant。 |
 | Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | 管理调用使用 Service 签名。Bot 使用独立控制方法和 Device，轻量 Ghost 由受管桥接网关代发，widget 另用 §17 的 宿主代理授权。 |
@@ -236,7 +236,10 @@ InstallPlan 的 `approved_scopes[].constraints` 是对应 scope 的 canonical `G
 3. 规范化后重复的授权整项拒绝，不得拆分、合并或裁剪。按每项 JCS 字节升序排列 `approved_scopes`。在 `planned_events` 中登记投影固定排首位，随后按各授权 payload 的 JCS 字节升序排列。客户端对实际展示的完整闭合计划 P 计算 `plan_digest = "sha256:" || lowercase_hex(SHA256(JCS(P)))`。Station 在提交锁内从原签事件集合、包及当前权威状态独立重建同一计划，核对摘要、`registration_epoch` 和 `expected_commit_id` CAS，禁止修改原签。展示依据有任何变化时必须重新展示并确认。遇到未知字段、非法约束、动作越界、绑定冲突或事件集不一致，均零写入拒绝。
 
 commit 使用 `ak.self.applet.command.install.v1`，提交一次管理员完整原签 Event 集合（`registration_event`、`capability_grant_events`）、`plan_digest` 及 `Idempotency-Key`；
-Station 在提交锁内重算实际影响、package/controller proof、epoch/DID endpoint、安全网络目标、namespace、当前治理与管理员 `ak.realm.admin`；若实际影响相对已确认的 `plan_digest` 发生漂移，MUST 零写入拒绝并要求管理员重新预览确认。
+Station 在认证调用方并核验目标 Realm 当前 `ak.realm.admin` 与披露资格后，在提交锁内按固定优先级分派：
+1. **同键查重**：命中同一 `(authenticated caller, operation, Idempotency-Key)` 保留窗口记录时，规范请求体逐字节一致则原样恢复首次 `200` `AppletInstallResponseBody`；规范请求体不同则立即返回 `409 duplicate_conflict`（`fail_terminal_no_retry`），零写入。
+2. **换键同原签原件恢复**：`Idempotency-Key` 不同，但认证调用方、Station、安装目标 `(realm_id, applet_id, service_id)`、完整规范请求体以及全部内嵌原签 `registration_event` 与 `capability_grant_events` 字节均与本站在保留窗口内已接纳的一笔安装完全相同时，仅当该笔已接纳安装实例当前仍有效（未被卸载撤销且登记实例未被后继登记替换）且调用方仍具当前披露资格时，不重做 `expected_commit_id` 前态比较、不新增授权或推进修订，将新幂等槽绑定并返回原 `200` `AppletInstallResponseBody`；若该安装或登记实例已被撤销／替换，或仅业务字段相同而重新签署了新 Event，则严禁按原回执恢复（防止复活已撤销资格或虚报活跃安装），继续走下方首次接纳校验。
+3. **首次接纳前态与计划重算**：对未接纳的新原签集合，在已核实 `ak.realm.admin`（失权返 `403 applet_registration_unauthorized`／`capability_denied`，权威切面暂不可用返 `503 revision_unavailable`）后，**先**核对已签 `registration_event.payload.expected_commit_id` 与目标 `(applet_id, service_id)` 当前 `applet_registration` 行的 `revision.commit_id`（`null` 仅匹配 `never_written`）；前态失配立即返回 `409 failed_precondition` 与 `reason_code="commit_revision_mismatch"`（`recovery_class="resync_state_and_rebase"`，自动重提预算为 `0`，禁止在 Problem 中泄露当前行），不得误报摘要错误。仅当前态 CAS 匹配后，才重算实际影响、package/controller proof、epoch/DID endpoint、安全网络目标与 namespace，并将重算的规范 `InstallPlan` 摘要与提交的 `plan_digest` 逐字比对；重算摘要不相等时返回 `409 failed_precondition` 与 `reason_code="applet_install_plan_mismatch"`（`recovery_class="resync_state_and_rebase"`，自动重提预算为 `0`），零写入并要求管理员重新预览确认。
 basis.registration_event、capability_grant_events 的 Event bytes、issuer 和 actor **MUST** 是同一真实管理员原签，
 Station 不得代签或重写。各 grant 的 concrete subject **MUST** 是本 Service `ActorId.service`，范围不超过审批与 exact install。registration／Grant／Revoke 原 Event.scope_ref 与 covering Commit MUST 使用所属 Realm stream；payload Grant.resources 与 plan.effective_scope 仍 exact 为获批 Realm，不能把效果 scope 当成治理位置。
 失败零写；registration/grants、projection、幂等 accepted outcome 同一耐久事务可见；相同 canonical 请求恢复原结果，异内容 `duplicate_conflict`。

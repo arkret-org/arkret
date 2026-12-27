@@ -496,7 +496,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 **回执载荷摘要域**。`ErasureReceipt` 除顶层 `proofs` 外的未签名回执载荷规范摘要域固定为 `SHA-256(UTF8("ak.erasure_receipt.payload.v1\n") || RFC8785_JCS(receipt_without_proofs))`。
 
-**保留验证链接**。适用时在签名覆盖的 `verification_linkage` 中内联 `retained_digests`、`commit_inclusion`、`redaction_authorization_ref`，连接仍存在的 proof、StreamCommit 和授权证据。不得保留已擦除明文、裸明文摘要或可用于低熵明文猜测的摘要。原 canonical Event bytes 已擦除后，链接不能独立重算或证明其 hash preimage。projection / UI MUST 显示 `[erased]` 占位。
+**保留验证链接**。`scope.target_refs[]` 闭合为类型化目标引用集合（`did_core_id`、`realm_id`、`space_id`、`strand_id`、`message_id`、`relation_id`、`event_id`、`blob_ref`、`device_id`、`policy_id`、`receipt_id` 或 `prefixed_digest`，严禁裸 `did:` 字面量）。适用时在签名覆盖的非空 `verification_linkage`（`minProperties: 1`）中内联 `retained_digests`（`prefixed_digest[]`）、`commit_inclusion`（闭合四坐标 `CommittedEventRef`：`{event_id, commit_id, stream_ref, stream_position}`）与 `redaction_authorization_ref`（闭合限定于授权 `event_id`、留存 `policy_id` 或 `account_status_record_id`，禁止普通内容对象、设备、Blob 或裸摘要冒充授权引用），连接仍存在的 proof、StreamCommit 和授权证据。不得保留已擦除明文、裸明文摘要或可用于低熵明文猜测的摘要。原 canonical Event bytes 已擦除后，链接不能独立重算或证明其 hash preimage。projection / UI MUST 显示 `[erased]` 占位。
 
 ### 2.7 Realm Membership FSM（normative）
 

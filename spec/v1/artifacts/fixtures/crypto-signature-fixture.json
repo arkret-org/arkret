@@ -1601,6 +1601,24 @@
     "ak.vector.mls.leaf_credential_all_entrypoints_guard.v1",
     "ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.encoding.crypto.signature_negative.v1",
+      "clause_id": "AK-NC-003",
+      "decision_points": [
+        {
+          "id": "tampered_signature_key_and_cross_context_rejection",
+          "requirement": "Flipped signature bits, malformed public keys, denied algorithms, and cross-context detached transcripts fail verification.",
+          "evidence": [
+            "/negative_cases/@case_id=negative_cases_reject_flipped_signature_bit/expected",
+            "/negative_cases/@case_id=negative_cases_reject_truncated_public_key/expected",
+            "/domain_separation_kats",
+            "/denied_public_keys"
+          ]
+        }
+      ]
+    }
+  ],
   "denied_public_keys": {
     "p256": {
       "crv": "P-256",

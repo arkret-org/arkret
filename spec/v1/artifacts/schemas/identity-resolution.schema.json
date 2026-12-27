@@ -503,7 +503,9 @@
     "principal_resolution_audit_evidence": {
       "type": "object",
       "x-arkret-pcr-outward-event-kinds": [
+        "ak.device.authorize",
         "ak.identity.resolution.update",
+        "ak.policy.set",
         "ak.realm.create"
       ],
       "description": "Account-internal resolution audit and recovery evidence for one account selected by account_id. It is served only by the authorized audit operation. PCR genesis, realm and StreamCommit material support account-local audit and recovery; they MUST NOT be compared as external identity, MUST NOT be required to validate an ordinary federated Event, which is verified from its producer proof and the StreamCommit that admitted it, and MUST NOT be republished on any unauthenticated surface.",
@@ -540,7 +542,7 @@
         },
         "genesis_commits": {
           "type": "array",
-          "description": "Consecutive StreamCommits accepting creation, device authorization and initial recovery policy.",
+          "description": "Three consecutive StreamCommits at stream_position 0, 1 and 2 accepting principal_genesis_event, founding_device_authorize_event and initial_recovery_policy_event in the Principal Control Realm stream.",
           "minItems": 3,
           "maxItems": 3,
           "prefixItems": [

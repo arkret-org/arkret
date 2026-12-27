@@ -69,10 +69,10 @@
       "one_way_rationale": "The controller freezes the Agent PCR ak.realm.create envelope locally, computes its event_id, and only then authors the provision Event that declares realm_id = retype(event_id). The genesis preimage contains no provision identity, no provision reference and no provision digest, so the dependency runs in exactly one direction and both Events remain constructible.",
       "target_fixed_when": "controller_freezes_the_genesis_envelope_before_authoring_the_provision_event",
       "admission_compensating_checks": [
-        "the genesis ak.realm.create MUST be submitted separately from the provision Event; the same atomic unit or ordered submit batch is the forbidden class B shape and MUST be rejected",
-        "genesis admission MUST reverse-look-up an already accepted ak.agent.provision in the controller PCR whose payload.principal_control_realm_id equals retype(this genesis event_id); no match means zero writes",
+        "generic ak.self.events.command.submit.v1 single-Event or batch carriers MUST reject Agent provision+genesis bundles with schema_violation / agent_pcr_genesis_declaration_missing; only dedicated ak.self.agent.command.provision.v1 admits the controller-signed pair atomically across the controller PCR and new Agent PCR streams",
+        "genesis admission in that serialized transaction MUST reverse-look-up the staged ak.agent.provision in the controller PCR whose payload.principal_control_realm_id equals retype(this genesis event_id) and verify identical requested_scope_digest and same-Station accounts; any mismatch rolls back both streams with zero writes",
         "the controller PCR carries a commit-ordered projection current state keyed by payload.principal_control_realm_id, so two provision Events MUST NOT declare the same realm id",
-        "the Agent PCR and its controller PCR MUST be hosted by the same Station, because the reverse look-up is a local projection query"
+        "the Agent PCR and its controller PCR MUST be hosted by the same Station, because the atomic two-stream admission and reverse look-up execute in one local Station transaction"
       ],
       "absent_target_semantics": "Reject both Events without writes unless the same transaction carries and admits the exact predeclared genesis.",
       "conformance_vector_ids": [

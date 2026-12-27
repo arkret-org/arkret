@@ -1440,6 +1440,126 @@
         }
       },
       "expect_valid": true
+    },
+    {
+      "case_id": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "name": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "schema_ref": "schemas/erasure-receipt.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "schema": "ak.schema.erasure_receipt.v1",
+        "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
+        "trigger": {
+          "kind": "event",
+          "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka"
+        },
+        "issuer_id": "ak:did_core:webvh:z6mkfixturecolandexample",
+        "subject": {
+          "kind": "principal",
+          "subject_ref": "ak:did_core:webvh:z6mkfixture"
+        },
+        "scope": {
+          "storage_boundary": "projection_store",
+          "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+          "target_refs": [
+            "ak:did_core:webvh:z6mkfixture",
+            "ak:space:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
+            "blake3:4444444444444444444444444444444444444444444444444444444444444444"
+          ]
+        },
+        "applicable_storage_boundaries": [
+          "projection_store"
+        ],
+        "outcome": "completed",
+        "erased_classes": [
+          "projection_rows"
+        ],
+        "completed_at": "2026-04-26T00:05:00.000Z",
+        "issued_at": "2026-04-26T00:05:00.000Z",
+        "verification_linkage": {
+          "retained_digests": [
+            "blake3:5555555555555555555555555555555555555555555555555555555555555555"
+          ],
+          "commit_inclusion": {
+            "event_id": "ak:event:Aaomk9KpwpygaBKk0u99M8nVyytIUnh4DQmHUjTXFRka",
+            "commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v"
+            },
+            "stream_position": 4
+          },
+          "redaction_authorization_ref": "ak:policy:0196417d-8400-7000-8000-000000000000"
+        },
+        "proofs": [
+          {
+            "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
+            "signature": "y0lU4jLc1qYbDxv6NNzmp2IdlVLR_9W8ROWRIYtV12N0Nb1ognc4QwI8FbmFHzlPjHFImas9DKQaO-AsyRISAA"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "erasure_receipt_rejects_bare_did_target_ref",
+      "name": "erasure_receipt_rejects_bare_did_target_ref",
+      "schema_ref": "schemas/erasure-receipt.schema.json",
+      "instance_from": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/scope/target_refs",
+          "value": [
+            "did:web:alice.example"
+          ]
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "erasure_receipt_rejects_incomplete_commit_inclusion",
+      "name": "erasure_receipt_rejects_incomplete_commit_inclusion",
+      "schema_ref": "schemas/erasure-receipt.schema.json",
+      "instance_from": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/verification_linkage/commit_inclusion",
+          "value": {}
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:'event_id' is a required property"
+    },
+    {
+      "case_id": "erasure_receipt_rejects_empty_verification_linkage",
+      "name": "erasure_receipt_rejects_empty_verification_linkage",
+      "schema_ref": "schemas/erasure-receipt.schema.json",
+      "instance_from": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/verification_linkage",
+          "value": {}
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:should be non-empty"
+    },
+    {
+      "case_id": "erasure_receipt_rejects_non_authorizing_redaction_ref",
+      "name": "erasure_receipt_rejects_non_authorizing_redaction_ref",
+      "schema_ref": "schemas/erasure-receipt.schema.json",
+      "instance_from": "erasure_receipt_typed_targets_and_commit_inclusion_valid",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/verification_linkage/redaction_authorization_ref",
+          "value": "ak:blob:AVXhtV275ld1GsXBcgORhXkFjGv93zkTVrWlW10MSEqR"
+        }
+      ],
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     }
   ]
 }

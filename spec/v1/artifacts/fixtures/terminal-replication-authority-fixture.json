@@ -6,6 +6,24 @@
   "covers_vectors": [
     "ak.vector.federation.terminal_replication_authority.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.federation.terminal_replication_authority.v1",
+      "clause_id": "AK-NC-009",
+      "decision_points": [
+        {
+          "id": "unfinished_authorized_item_retry_and_continuous_chain_fence",
+          "requirement": "Committed replication retries only authorized unfinished items under fresh transport/origin checks and refuses missing predecessors or lost authority.",
+          "evidence": [
+            "/cases/@case_id=joined_holder_terminal",
+            "/cases/@case_id=authority_lost_before_send",
+            "/cases/@case_id=missing_predecessor",
+            "/cases/@case_id=restart_and_stale_delivery"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "case_id": "joined_holder_terminal",

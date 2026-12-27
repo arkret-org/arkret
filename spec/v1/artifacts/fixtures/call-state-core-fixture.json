@@ -12,6 +12,74 @@
     "ak.vector.call_state.ordered_competing_transitions.v1",
     "ak.vector.call_state.axis_result_split.v1"
   ],
+  "security_evidence": [
+    {
+      "vector": "ak.vector.call_state.transition_matrix.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "registered_call_lifecycle_transition_matrix",
+          "requirement": "Call state transitions obey the closed initial states and registered transition matrix.",
+          "evidence": [
+            "/cases/@case_id=transition_matrix",
+            "/cases/@case_id=initial_state_accepts_allowed"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.call_state.terminal_absorbing.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "terminal_call_states_absorb_subsequent_transitions",
+          "requirement": "Once a Call enters a terminal state, non-replay transitions out of terminal fail closed.",
+          "evidence": [
+            "/cases/@case_id=terminal_absorbing"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.call_state.replay_same_state_noop.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "exact_same_state_replay_is_idempotent_noop",
+          "requirement": "Exact same-state transition replay produces no conflicting state mutation.",
+          "evidence": [
+            "/cases/@case_id=replay_same_state_noop"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.call_state.ordered_competing_transitions.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "competing_call_transitions_serialize_on_whole_axis_cas",
+          "requirement": "Competing Call transitions resolve deterministically in StreamCommit order under whole-axis CAS.",
+          "evidence": [
+            "/cases/@case_id=ordered_competing_transitions"
+          ]
+        }
+      ]
+    },
+    {
+      "vector": "ak.vector.call_state.participant_binding_invalid.v1",
+      "clause_id": "AK-NC-021",
+      "decision_points": [
+        {
+          "id": "nine_field_participant_binding_signature_and_expiry_gate",
+          "requirement": "Participant roster joins reject expired, tampered, or mismatched nine-field SFU participant_binding proofs.",
+          "evidence": [
+            "/cases/@case_id=participant_binding_invalid"
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "case_id": "participant_binding_invalid",

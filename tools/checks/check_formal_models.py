@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Execute all 12 finite formal protocol models under tools/formal/.
+"""Execute all 13 finite formal protocol models under tools/formal/.
 
-Runs the fairness search engine self-check and all 11 protocol state-space
+Runs the fairness search engine self-check and all 12 protocol state-space
 explorations, verifying non-zero explored state counts and zero safety or
 fair-liveness counterexamples. Supports targeted fault injection for unit
 testing so every model proves it can fail closed when an invariant is broken.
@@ -28,6 +28,7 @@ from tools.formal import (  # noqa: E402
     agent_ceiling,
     authority,
     endpoint_auth,
+    erasure_convergence,
     explore,
     fairness,
     handoff_inflight,
@@ -47,6 +48,7 @@ EXPECTED_FORMAL_MODULES = (
     "agent_ceiling",
     "authority",
     "endpoint_auth",
+    "erasure_convergence",
     "handoff_inflight",
     "idempotency_and_ws_slots",
     "pairing_reconfirm",
@@ -233,6 +235,25 @@ def run_all_formal_models(
             endpoint_auth.invariant,
         )
     explored["endpoint_auth"] = len(endpoint_auth.explore_authorization())
+
+    # 4b. erasure_convergence
+    explored["erasure_convergence"] = _verify_progress_model(
+        erasure_convergence,
+        lambda s: not erasure_convergence.all_completed(s),
+        weak=(
+            "activate_handoff_g1",
+            "activate_handoff_self_p1",
+            "p2_deliver_empty_proof",
+            "p2_deliver_exec_completed",
+            "p1_local_complete_h2",
+            "p1_release_hold_issue_h2",
+            "deliver_to_active_g0",
+            "reroute_feedback_to_g1",
+            "settle_locally_on_self_takeover",
+            "deliver_to_active_g1",
+        ),
+        mutate=(fault_value or True) if fault_target == "erasure_convergence" else False,
+    )
 
     # 5. handoff_inflight
     explored["handoff_inflight"] = _verify_progress_model(

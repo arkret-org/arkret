@@ -58,9 +58,15 @@ def _names_a_case(pointer: str) -> bool:
 
 def _collect_security_evidence(
     lint: Lint,
-) -> tuple[dict[str, tuple[Path, dict[str, Any], dict[str, Any]]], bool]:
-    """Index every declared ``security_evidence`` entry by vector id."""
-    carriers: dict[str, tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+) -> tuple[
+    dict[tuple[str, str], tuple[Path, dict[str, Any], dict[str, Any]]],
+    dict[str, Path],
+    bool,
+]:
+    """Index every declared ``security_evidence`` entry by ``(vector_id, clause_id)``
+    while enforcing one carrier fixture file per ``vector_id``."""
+    carriers: dict[tuple[str, str], tuple[Path, dict[str, Any], dict[str, Any]]] = {}
+    vector_carrier_paths: dict[str, Path] = {}
     ok = True
     for path in sorted((ARTIFACTS / "fixtures").glob("*.json")):
         data = load_json(lint, path)
@@ -97,8 +103,8 @@ def _collect_security_evidence(
                 lint.fail(path, f"{label}.vector_id must be a conformance vector id")
                 ok = False
                 continue
-            if vector_id in carriers:
-                other = carriers[vector_id][0]
+            other = vector_carrier_paths.get(vector_id)
+            if other is not None and other != path:
                 lint.fail(
                     path,
                     f"{label}.vector_id {vector_id} already carries security evidence in "
@@ -106,7 +112,7 @@ def _collect_security_evidence(
                 )
                 ok = False
                 continue
-            carriers[vector_id] = (path, data, entry)
+            vector_carrier_paths[vector_id] = path
 
             if vector_id not in covers:
                 lint.fail(path, f"{label}.vector_id {vector_id} must also appear in covers_vectors")
@@ -115,9 +121,19 @@ def _collect_security_evidence(
             if not isinstance(clause_id, str) or not CLAUSE_ID_RE.fullmatch(clause_id):
                 lint.fail(path, f"{label}.clause_id must match AK-NC-NNN")
                 ok = False
+                continue
+            pair_key = (vector_id, clause_id)
+            if pair_key in carriers:
+                lint.fail(
+                    path,
+                    f"{label} duplicates security_evidence for ({vector_id}, {clause_id})",
+                )
+                ok = False
+                continue
+            carriers[pair_key] = (path, data, entry)
             if not _check_decision_points(lint, path, data, label, entry):
                 ok = False
-    return carriers, ok
+    return carriers, vector_carrier_paths, ok
 
 
 def _check_decision_points(
@@ -235,7 +251,7 @@ def check_security_evidence_closure(lint: Lint) -> None:
                 if row.get("status", "active") == "active":
                     active_vectors[row["vector"]] = row
 
-    carriers, _ = _collect_security_evidence(lint)
+    carriers, vector_carrier_paths, _ = _collect_security_evidence(lint)
 
     gated_categories = set(gated)
     clauses = clause_data.get("clauses")
@@ -243,7 +259,7 @@ def check_security_evidence_closure(lint: Lint) -> None:
         return
 
     clause_by_id: dict[str, dict[str, Any]] = {}
-    required_vectors: dict[str, str] = {}
+    required_obligations: set[tuple[str, str]] = set()
     for clause in clauses:
         if not isinstance(clause, dict):
             continue
@@ -261,42 +277,47 @@ def check_security_evidence_closure(lint: Lint) -> None:
             continue
         for vector_id in evidence_event_ids:
             if isinstance(vector_id, str):
-                required_vectors.setdefault(vector_id, clause_id if isinstance(clause_id, str) else "")
+                required_obligations.add(
+                    (vector_id, clause_id if isinstance(clause_id, str) else "")
+                )
 
-    for vector_id, clause_id in sorted(required_vectors.items()):
+    checked_source_refs: set[tuple[str, Path]] = set()
+    for vector_id, clause_id in sorted(required_obligations):
         if vector_id not in active_vectors:
             lint.fail(
                 clause_path,
                 f"{clause_id} names {vector_id}, which is not an active vector in vector-registry.json",
             )
             continue
-        carrier = carriers.get(vector_id)
+        carrier = carriers.get((vector_id, clause_id))
         if carrier is None:
-            lint.fail(
-                clause_path,
-                f"{clause_id} is in an executable-evidence category but {vector_id} has no fixture "
-                "declaring a security_evidence entry for it",
-            )
+            carrier_file = vector_carrier_paths.get(vector_id)
+            if carrier_file is None:
+                lint.fail(
+                    clause_path,
+                    f"{clause_id} is in an executable-evidence category but {vector_id} has no fixture "
+                    "declaring a security_evidence entry for it",
+                )
+            else:
+                declared_clauses = sorted(cid for (vid, cid) in carriers if vid == vector_id)
+                lint.fail(
+                    carrier_file,
+                    f"security_evidence for {vector_id} names clause(s) {declared_clauses!r} "
+                    f"but the registry binds it to {clause_id}",
+                )
             continue
-        fixture_path, _, entry = carrier
-        if entry.get("clause_id") != clause_id:
-            lint.fail(
-                fixture_path,
-                f"security_evidence for {vector_id} names clause {entry.get('clause_id')!r} "
-                f"but the registry binds it to {clause_id}",
-            )
-        refs = active_vectors[vector_id].get("source_refs")
-        rel = fixture_path.relative_to(ROOT).as_posix()
-        if isinstance(refs, list) and rel not in refs:
-            lint.fail(
-                vector_path,
-                f"{vector_id} carries security evidence in {fixture_path.name}; source_refs must index it",
-            )
+        fixture_path, _, _ = carrier
+        if (vector_id, fixture_path) not in checked_source_refs:
+            checked_source_refs.add((vector_id, fixture_path))
+            refs = active_vectors[vector_id].get("source_refs")
+            rel = fixture_path.relative_to(ROOT).as_posix()
+            if isinstance(refs, list) and rel not in refs:
+                lint.fail(
+                    vector_path,
+                    f"{vector_id} carries security evidence in {fixture_path.name}; source_refs must index it",
+                )
 
-    for vector_id, (fixture_path, _, entry) in sorted(carriers.items()):
-        clause_id = entry.get("clause_id")
-        if not isinstance(clause_id, str) or not CLAUSE_ID_RE.fullmatch(clause_id):
-            continue
+    for (vector_id, clause_id), (fixture_path, _, _) in sorted(carriers.items()):
         clause = clause_by_id.get(clause_id)
         if clause is None:
             lint.fail(fixture_path, f"security_evidence names unknown clause {clause_id}")

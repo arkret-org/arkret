@@ -30,9 +30,8 @@ sidebar:
 
 Sovereign deployment 是由单一组织或联盟控制的 Arkret 服务域。它通常包含：
 
-- Organization DID / governance registry / witness
-- Identity Registry
-- Station / Station sync surface
+- Organization DID / governance / witness hosting
+- Station / Station sync surface（含自托管 `did:webvh` 方法历史发布与内部解析校验）
 - Directory
 - Blob Store
 - Push Gateway

@@ -333,13 +333,22 @@ def unknown_problem_types(text: str, active: set[str]) -> set[str]:
     return set(re.findall(r"https://arkret[.]org/problems/([A-Za-z0-9_-]+)", text)) - active
 
 
+def _repository_doc_files() -> list[Path]:
+    return [
+        path
+        for path in (ROOT / "README.md", ROOT / "tools" / "README.md")
+        if path.is_file()
+    ]
+
+
 def check_markdown_links(lint: Lint) -> None:
     registry = load_json(lint, ARTIFACTS / "registry/error-code-registry.json")
     active = {row["code"] for row in registry["codes"] if row["status"] == "active"}
-    for path in [*markdown_files(), *(SPEC_ROOT / "en").rglob("*.md")]:
+    repo_docs = _repository_doc_files()
+    for path in [*markdown_files(), *(SPEC_ROOT / "en").rglob("*.md"), *repo_docs]:
         for slug in sorted(unknown_problem_types(path.read_text(encoding="utf-8"), active)):
             lint.fail(path, f"unregistered Problem type: {slug}")
-    for path in markdown_files():
+    for path in [*markdown_files(), *repo_docs]:
         text = path.read_text(encoding="utf-8")
         for target in MARKDOWN_LINK_RE.findall(text):
             if not target or target.startswith("#"):
@@ -640,7 +649,35 @@ def event_derived_uuid_wording_errors(text: str) -> list[str]:
 
 
 
+_REPO_DOC_SPEC_REF_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?P<prefix>spec/v1/)?(?P<ref>zh/[A-Za-z0-9_./-]+\.mdx?)"
+)
+_BACKTICKED_ZH_REF_RE = re.compile(r"`(?P<prefix>spec/v1/)?(?P<ref>zh/[^`\n]+)`")
+
+
+def _check_doc_spec_text(lint: Lint, path: Path, text: str) -> None:
+    seen: set[str] = set()
+    for match in _REPO_DOC_SPEC_REF_RE.finditer(text):
+        ref = match.group("ref")
+        seen.add(ref)
+        if not (SPEC_ROOT / ref).is_file():
+            lint.fail(path, f"text reference target does not exist: {match.group(0)}")
+    for match in _BACKTICKED_ZH_REF_RE.finditer(text):
+        ref = match.group("ref").split("#", 1)[0].strip()
+        if ref in seen or "<" in ref or "*" in ref:
+            continue
+        target = SPEC_ROOT / ref
+        if ref.endswith("/"):
+            if not target.is_dir():
+                lint.fail(path, f"text reference directory does not exist: {match.group(0)}")
+            continue
+        if not (ref.endswith(".md") or ref.endswith(".mdx")) or not target.is_file():
+            lint.fail(path, f"text reference target does not exist: {match.group(0)}")
+
+
 def check_text_reference_targets(lint: Lint) -> None:
+    import ast
+
     for path in raw_artifact_files():
         try:
             text = path.read_text(encoding="utf-8")
@@ -658,6 +695,24 @@ def check_text_reference_targets(lint: Lint) -> None:
                 continue
             if not target.exists():
                 lint.fail(path, f"text reference target does not exist: {ref}")
+
+    for doc_path in _repository_doc_files():
+        try:
+            doc_text = doc_path.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        _check_doc_spec_text(lint, doc_path, doc_text)
+
+    formal_dir = ROOT / "tools" / "formal"
+    if formal_dir.is_dir():
+        for py_path in sorted(formal_dir.glob("*.py")):
+            try:
+                tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+            except Exception:
+                continue
+            docstring = ast.get_docstring(tree)
+            if docstring:
+                _check_doc_spec_text(lint, py_path, docstring)
 
 
 
