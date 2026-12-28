@@ -4671,7 +4671,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
     def test_signed_empty_manifest_is_private_evidence(self):
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-        from tools.checks.check_release_blocking_event_behavior import erasure_receipt, jcs, unb64
+        from tools.tests.contracts.test_event_behavior import erasure_receipt, jcs, unb64
         from tools.tests.contracts.test_http_admission_and_continuation import EDGE, read, validator
 
         fixture = EDGE["erasure_propagation"]["empty_manifest"]
@@ -4726,7 +4726,7 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
 
     def test_signed_erasure_manifest_and_audit_scope(self):
         import copy
-        from tools.checks.check_release_blocking_event_behavior import erasure_receipt
+        from tools.tests.contracts.test_event_behavior import erasure_receipt
         from tools.tests.contracts.test_http_admission_and_continuation import read, validator
 
         cases = read("fixtures/release-blocking-event-behavior-fixture.json")

@@ -38,6 +38,38 @@ CALL_COMMITTED_REF = {
 CALL_CLOCK = "2026-12-11T00:02:00.000Z"
 
 
+class OperationDtoClosureTests(unittest.TestCase):
+    def test_ref_with_sibling_restrictions_uses_target_closure(self):
+        from unittest.mock import patch
+        from tools.artifact_lint import bindings
+
+        owner = SCHEMAS / "example.json"
+        schema = {"$ref": "./event.json", "properties": {"kind": {"const": "submit"}}}
+        lint = bindings.Lint()
+        with patch.object(bindings, "load_artifact_schema_from_ref") as resolve:
+            resolve.return_value = {"type": "object", "additionalProperties": False}
+            bindings._check_dto_schema(lint, owner, "submit request", "schemas/example.json", schema, set())
+            resolve.assert_called_once_with(lint, owner, "schemas/event.json")
+            self.assertFalse(lint.errors)
+            resolve.return_value = {"type": "object"}
+            bindings._check_dto_schema(lint, owner, "submit request", "schemas/example.json", schema, set())
+            self.assertEqual(len(lint.errors), 1)
+
+    def test_tagged_response_requires_every_object_branch_to_be_closed(self):
+        from tools.artifact_lint.bindings import _check_dto_schema, Lint
+
+        branch = {"properties": {"state": {"const": "ready"}}, "additionalProperties": False}
+        schema = {"type": "object", "oneOf": [branch, {"type": "string"}]}
+        lint = Lint()
+        args = (lint, SCHEMAS / "example.json", "resolve response", "schemas/example.json", schema, set())
+        _check_dto_schema(*args)
+        self.assertFalse(lint.errors)
+        del branch["additionalProperties"]
+        _check_dto_schema(*args)
+        self.assertEqual(len(lint.errors), 1)
+        self.assertIn("resolve response DTO is not closed", lint.errors[0])
+
+
 class CallCurrentGenesisSchemaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

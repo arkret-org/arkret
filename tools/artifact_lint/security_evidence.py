@@ -100,14 +100,14 @@ def _collect_security_evidence(
                 continue
             vector_id = entry.get("vector")
             if not isinstance(vector_id, str) or not VECTOR_ID_TOKEN_RE.fullmatch(vector_id):
-                lint.fail(path, f"{label}.vector_id must be a conformance vector id")
+                lint.fail(path, f"{label}.vector must be a conformance vector id")
                 ok = False
                 continue
             other = vector_carrier_paths.get(vector_id)
             if other is not None and other != path:
                 lint.fail(
                     path,
-                    f"{label}.vector_id {vector_id} already carries security evidence in "
+                    f"{label}.vector {vector_id} already carries security evidence in "
                     f"{other.name}; one vector has exactly one evidence carrier",
                 )
                 ok = False
@@ -115,7 +115,7 @@ def _collect_security_evidence(
             vector_carrier_paths[vector_id] = path
 
             if vector_id not in covers:
-                lint.fail(path, f"{label}.vector_id {vector_id} must also appear in covers_vectors")
+                lint.fail(path, f"{label}.vector {vector_id} must also appear in covers_vectors")
                 ok = False
             clause_id = entry.get("clause_id")
             if not isinstance(clause_id, str) or not CLAUSE_ID_RE.fullmatch(clause_id):

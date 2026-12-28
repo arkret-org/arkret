@@ -325,6 +325,8 @@ class EventKindVectorGapTest(unittest.TestCase):
         documents = {
             artifacts / "fixtures/authority.json": fixture,
             artifacts / "registry/vector-registry.json": {
+                "runner_kinds": [{"kind": "named_suite"}, {"kind": "json_schema_and_semantic_cases"},
+                                 {"kind": "custom_runner"}],
                 "vectors": vectors
                 if vectors is not None
                 else [
@@ -388,6 +390,12 @@ class EventKindVectorGapTest(unittest.TestCase):
             "prestate": {"pending": True}, "expected_state": {"pending": False},
             "expected_effects": ["accept"],
         }]
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 0, out)
+        fixture["runner"]["kind"] = "unregistered"
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 1, out)
+        fixture["runner"]["kind"] = "custom_runner"
         rc, out = self.run_check(fixture, declared_rows=[])
         self.assertEqual(rc, 0, out)
         # Declaring a gap for an already-covered kind fails as stale.
@@ -975,7 +983,7 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
     def test_description_mention_is_not_evidence(self) -> None:
         digests = self._fixture({"description": f"also exercises {TEST_VECTOR_REGISTRY_TRACEABILITY_VECTOR}", "covers_vectors": []})
         errors = self._run(self._active([FIXTURE_REF]), digests)
-        self.assertTrue(any("vector_id not found" in error for error in errors), errors)
+        self.assertTrue(any("vector not found" in error for error in errors), errors)
 
     def test_fixture_digest_drift_and_missing_listing_are_rejected(self) -> None:
         self._fixture({"covers_vectors": [TEST_VECTOR_REGISTRY_TRACEABILITY_VECTOR]})

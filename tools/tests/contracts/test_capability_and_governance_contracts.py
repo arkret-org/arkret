@@ -1170,7 +1170,7 @@ class CeremonyComposition(unittest.TestCase):
         self.assertFalse(validator.is_valid(dict(scope, match_kind="children")))
 
     def test_forward_resolution_requires_a_single_verified_producer(self):
-        from tools.generators.lib.forward_resolution import expand_forward_sources
+        from tools.tests.contracts.forward_resolution import expand_forward_sources
         source = {}
         first = dict(service_id="H", version="one")
         second = dict(service_id="H", version="two")
@@ -1283,7 +1283,7 @@ class CeremonyComposition(unittest.TestCase):
 
     def test_direct_forward_digest_preserves_dictionary_and_all_five_events(self):
         from copy import deepcopy
-        from tools.generators.lib.forward_resolution import direct_device_forward_digest, verify_direct_forward
+        from tools.tests.contracts.forward_resolution import direct_device_forward_digest, verify_direct_forward
 
         # Exercise the projection independently of schema and native-history tests.
         forward = "direct_conversation_founding_forward"

@@ -3,7 +3,7 @@ from __future__ import annotations
 """Artifact lint phase 3: bindings."""
 
 
-from .core import ARTIFACTS, Any, GENERIC_OPERATION_REQUEST_REF, GENERIC_OPERATION_RESULT_REF, Lint, OPENAPI_OPERATION_ID_RE, Path, ROOT, SPEC_ROOT, SUPPLY_EXEMPTION_REGISTRY_PATH, _SUPPLY_CALLER_SIGNED_SCHEMAS, _SUPPLY_CAS_ECHO_RE, _SUPPLY_CLIENT_LOCAL_RE, _SUPPLY_EVIDENCE_RE, _SUPPLY_PAYLOAD_SUPPLY_FILES, _SUPPLY_STRUCTURAL_SURFACES, _supply_load_exemptions, _supply_resolve_ref, _supply_schema_files, json, load_contract_json as load_json, load_yaml, parse_json_file, re, resolve_json_pointer
+from .core import ARTIFACTS, Any, GENERIC_OPERATION_REQUEST_REF, GENERIC_OPERATION_RESULT_REF, Lint, OPENAPI_OPERATION_ID_RE, Path, ROOT, SPEC_ROOT, SUPPLY_EXEMPTION_REGISTRY_PATH, _SUPPLY_CALLER_SIGNED_SCHEMAS, _SUPPLY_CAS_ECHO_RE, _SUPPLY_CLIENT_LOCAL_RE, _SUPPLY_EVIDENCE_RE, _SUPPLY_PAYLOAD_SUPPLY_FILES, _SUPPLY_STRUCTURAL_SURFACES, _supply_load_exemptions, _supply_resolve_ref, _supply_schema_files, json, load_contract_json as load_json, load_yaml, re, resolve_json_pointer
 
 
 def endpoint_id_for_operation(operation_id: str) -> str:
@@ -1760,95 +1760,61 @@ def check_event_admission_coverage(lint: Lint) -> None:
 
 
 
-def _resolve_dto_object(schema_ref: str) -> dict | None:
-    """Resolve a 'schemas/X.schema.json#/$defs/Y' ref to its object, following pure $ref aliases."""
-    file_ref, _, fragment = (schema_ref or "").partition("#")
-    if not file_ref:
-        return None
-    path = ARTIFACTS / file_ref
-
-    def load(p: Path):
-        try:
-            return parse_json_file(p.resolve())
-        except Exception:
-            return None
-
-    def navigate(doc, frag):
-        node = doc
-        for token in [t for t in frag.split("/") if t]:
-            token = token.replace("~1", "/").replace("~0", "~")
-            if isinstance(node, dict) and token in node:
-                node = node[token]
-            else:
-                return None
-        return node
-
-    document = load(path)
-    if document is None:
-        return None
-    node = navigate(document, fragment.lstrip("#")) if fragment else document
-    seen: set[str] = set()
-    while isinstance(node, dict) and set(node.keys()) == {"$ref"}:
-        ref = node["$ref"]
-        if ref in seen:
-            break
-        seen.add(ref)
-        ref_file, _, ref_fragment = ref.partition("#")
-        if ref_file:
-            path = (path.parent / ref_file).resolve()
-            document = load(path)
-            if document is None:
-                return None
-        node = navigate(document, ref_fragment.lstrip("#")) if ref_fragment else document
-    return node if isinstance(node, dict) else None
-
+def _check_dto_schema(
+    lint: Lint, owner: Path, label: str, ref: str, schema: Any, seen: set[str]
+) -> None:
+    """Check the concrete schema of each variant, following local and file aliases."""
+    if not isinstance(schema, dict):
+        return
+    alias = schema.get("$ref")
+    if schema.get("additionalProperties") is False:
+        return
+    if isinstance(alias, str):
+        filename, _, fragment = alias.partition("#")
+        current = Path(ref.partition("#")[0])
+        target = (current.parent / filename).as_posix() if filename else current.as_posix()
+        if fragment:
+            target += "#" + fragment
+        if target in seen:
+            lint.fail(owner, f"{label} DTO has a circular alias: {target}")
+            return
+        resolved = load_artifact_schema_from_ref(lint, owner, target)
+        _check_dto_schema(lint, owner, label, target, resolved, seen | {target})
+        return
+    variants = schema.get("oneOf")
+    if isinstance(variants, list) and variants:
+        for variant in variants:
+            _check_dto_schema(lint, owner, label, ref, variant, seen)
+        return
+    if schema.get("type") != "object" and "properties" not in schema:
+        return
+    if schema.get("x_extension_surface") is True or schema.get("$comment"):
+        return
+    lint.fail(
+        owner,
+        f"{label} DTO is not closed: {ref} "
+        "MUST close every object/oneOf variant or be marked open (x_extension_surface / $comment)",
+    )
 
 
 def check_operation_dto_closure(lint: Lint) -> None:
-    """Core operation DTOs (request/response object schemas) MUST be closed.
-
-    Every operation request/response schema that resolves to a ``type: object``
-    MUST declare ``additionalProperties: false`` unless the object is explicitly
-    marked as an intentional extension surface via ``x_extension_surface: true``
-    or a non-empty ``$comment`` (models/common-fields.md DTO-closure policy).
-    Resolve summaries directly from the canonical operation registry.
-    """
-    from tools.artifact_pipeline import operation_schema_index_payload
-
-    index_path = ARTIFACTS / "registry" / "contract-registry.json"
-    registry = load_json(lint, index_path)
+    """Validate request and response objects directly from the operation registry."""
+    owner = ARTIFACTS / "registry" / "contract-registry.json"
+    registry = load_json(lint, owner)
     if not isinstance(registry, dict):
         return
-    index = operation_schema_index_payload(registry)
-    def summaries(dto: dict[str, Any]):
-        yield dto
-        for variant in dto.get("variants", []):
-            if isinstance(variant, dict):
-                yield from summaries(variant)
-
-    for operation in index.get("operations", []):
-        if not isinstance(operation, dict):
+    catalog = registry.get("operation_registry")
+    if not isinstance(catalog, dict):
+        lint.fail(owner, "contract registry missing operation_registry")
+        return
+    for row in catalog.get("operations", []):
+        if not isinstance(row, dict):
             continue
-        operation_id = operation.get("operation")
         for role in ("request", "response"):
-            dto = operation.get(role)
-            if not isinstance(dto, dict):
-                continue
-            for summary in summaries(dto):
-                if summary.get("schema_kind") != "object" or summary.get("closed") is True:
-                    continue
-                schema_ref = summary.get("schema_ref") or ""
-                source = _resolve_dto_object(schema_ref)
-                marked = isinstance(source, dict) and (
-                    source.get("x_extension_surface") is True or bool(source.get("$comment"))
-                )
-                if not marked:
-                    lint.fail(
-                        index_path,
-                        f"{operation_id} {role} DTO is not closed: {schema_ref} "
-                        "MUST close every object/oneOf variant or be marked open (x_extension_surface / $comment)",
-                    )
-
+            ref = row.get(f"{role}_schema_ref")
+            if isinstance(ref, str) and ref:
+                schema = load_artifact_schema_from_ref(lint, owner, ref)
+                _check_dto_schema(lint, owner, f"{row.get('operation')} {role}", ref, schema, {ref})
 
 
 def _supply_collect_supply(

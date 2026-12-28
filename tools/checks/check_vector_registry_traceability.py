@@ -9,8 +9,8 @@ certification gate reach the same verdict on the same registry:
 * an `active` row MUST name at least one `spec/v1/artifacts/fixtures/` source_ref;
   a row whose evidence is prose or a clause registry alone is "active doc-only"
   and fails;
-* every fixture source_ref of an active row MUST exist and carry the vector id through a `vector_id`,
-  `negative_cases_vector_id`, `name` or `covers_vectors` member somewhere in
+* every fixture source_ref of an active row MUST exist and carry the vector id through a `vector`,
+  `negative_cases_vector`, `name` or `covers_vectors` member somewhere in
   the document;
 * `reserved` and `unsupported` rows are non-gating but MUST carry a non-empty
   description stating why, and any other status fails.
@@ -121,8 +121,8 @@ def row_errors(
             fixture_cache[fixture_ref] = json.loads(raw.decode("utf-8"))
         if not collect_vector_evidence(fixture_cache[fixture_ref], vector_id):
             errors.append(
-                f"{vector_id}: {fixture_ref} (vector_id not found via vector_id, "
-                "negative_cases_vector_id, name, or covers_vectors)"
+                f"{vector_id}: {fixture_ref} (vector not found via vector, "
+                "negative_cases_vector, name, or covers_vectors)"
             )
     return errors
 
@@ -139,7 +139,7 @@ def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str
         declared = set(fixture.get("covers_vectors", []))
         cases = fixture.get("cases", [])
         if not cases or not all(isinstance(case, dict) and isinstance(case.get("vector"), str) for case in cases):
-            errors.append(f"{fixture_ref}: each generated limit case needs a vector_id")
+            errors.append(f"{fixture_ref}: each generated limit case needs a vector")
             continue
         executed = {case["vector"] for case in cases}
         if declared != executed:

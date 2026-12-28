@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -13,6 +14,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from tools.artifact_lint.core import resolve_json_pointer
+
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 REGISTRY = ARTIFACTS / "registry"
 CONTRACT = REGISTRY / "contract-registry.json"
@@ -30,18 +34,6 @@ def canonical(value: Any) -> bytes:
 
 def digest(value: Any) -> str:
     return "sha256:" + hashlib.sha256(canonical(value)).hexdigest()
-
-
-def pointer(document: Any, fragment: str) -> Any:
-    if fragment in {"", "#"}:
-        return document
-    if not fragment.startswith("#/"):
-        raise ValueError(f"unsupported schema fragment: {fragment}")
-    node = document
-    for token in fragment[2:].split("/"):
-        token = token.replace("~1", "/").replace("~0", "~")
-        node = node[int(token)] if isinstance(node, list) else node[token]
-    return node
 
 
 @lru_cache(maxsize=None)
@@ -79,7 +71,7 @@ def schema_document(file_path: Path) -> Any:
 
 @lru_cache(maxsize=None)
 def schema_node(file_path: Path, fragment: str) -> Any:
-    return pointer(schema_document(_resolved(file_path)), fragment)
+    return resolve_json_pointer(schema_document(_resolved(file_path)), fragment)
 
 
 @lru_cache(maxsize=None)
@@ -172,60 +164,8 @@ def check_operation_closures_main() -> int:
     return 0
 
 
-# --- Consolidated from check_operation_completeness.py ---
-#!/usr/bin/env python3
-"""Check operation schema completeness in memory.
 
-This report covers every operation in the canonical operation registry
-(``registry/contract-registry.json`` -> ``operation_registry``) and records, per
-operation, the machine-readable schema-contract completeness state derived from
-three sources of truth:
-
-  * the operation registry (declared ``request_schema_ref`` /
-    ``response_schema_ref`` and ``success_shape_kind``),
-  * the OpenAPI document (``openapi/arkret-service-api.openapi.yaml``) — which
-    request/response component each operation actually binds, and
-  * the operation field table in ``zh/sync/service-http-binding.md`` (the prose
-    constraint that any declared registry ref must be mentioned there).
-
-The report is a derived artifact: JSON Schema files and the registry remain the
-canonical source. ``tools/artifact_pipeline.py generate`` regenerates it and
-``tools/artifact_pipeline.py check`` verifies drift via ``check`` mode below;
-because the generator iterates every operation in the registry, the drift check
-also enforces registry/report operation-set equality.
-
-``completeness_class`` taxonomy (one value per operation, first match wins):
-
-  typed_schema          registry declares a request and/or response artifact
-                        schema ref (the typed DTO contract is machine-readable).
-  generic_binding       OpenAPI binds the governed generic OperationRequest /
-                        OperationResponseBody envelope (profile-gated escape hatch).
-  streaming_frame_schema  success_shape_kind is event_stream (NDJSON frame
-                        stream; the frame schema lives in a dedicated frame
-                        schema, not a single request/response DTO).
-  binary_or_redirect    success_shape_kind is binary_stream / metadata_headers /
-                        redirect (no JSON DTO body by design).
-  service_describe      success_shape_kind is service_describe (response is the
-                        shared ServiceDescribe contract; bound once, globally).
-  no_request_body       read-only GET/HEAD with no request body whose response
-                        OpenAPI component is NOT yet mirrored to an artifact
-                        schema ref; the only open gap is response typing.
-  schema_missing        OpenAPI declares a typed request and/or response
-                        component but no artifact schema ref is wired in the
-                        registry yet (the actionable backlog).
-"""
-
-
-import json
-import sys
-from datetime import datetime
-from pathlib import Path
-from typing import Any
-
-CHECK_OPERATION_COMPLETENESS_ROOT = Path(__file__).resolve().parents[2]
-CHECK_OPERATION_COMPLETENESS_ARTIFACTS = CHECK_OPERATION_COMPLETENESS_ROOT / "spec" / "v1" / "artifacts"
-CATALOG = CHECK_OPERATION_COMPLETENESS_ARTIFACTS / "registry" / "contract-registry.json"
-OPENAPI = CHECK_OPERATION_COMPLETENESS_ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
+OPENAPI = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
 
 GENERIC_REQUEST_REF = "#/components/schemas/OperationRequest"
 GENERIC_RESULT_REF = "#/components/schemas/OperationResponseBody"
@@ -234,16 +174,6 @@ try:
     import yaml
 except ImportError:  # pragma: no cover
     yaml = None
-
-
-def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def check_operation_completeness_dump_json(data: Any) -> str:
-    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-
-
 
 
 def normalize_artifact_ref(ref: str | None) -> str | None:
@@ -422,7 +352,7 @@ def classify(
 
 
 def check_operation_completeness_build_report() -> dict[str, Any]:
-    catalog = load_json(CATALOG)
+    catalog = load(CONTRACT)
     operation_registry = catalog.get("operation_registry") or {}
     operations = operation_registry.get("operations") or []
 
@@ -490,7 +420,7 @@ def check_operation_completeness_build_report() -> dict[str, Any]:
             "registry/contract-registry.json",
             "openapi/arkret-service-api.openapi.yaml",
         ],
-        "generated_by": "tools/checks/check_operation_completeness.py",
+        "generated_by": "tools/checks/check_operation_closures.py",
         "description": (
             "Per-operation machine-readable schema-contract completeness report "
             "covering every operation in the operation registry. JSON Schema "
@@ -529,44 +459,9 @@ def check_operation_completeness_check() -> int:
     return int(bool(missing))
 
 
-# --- Consolidated from check_property_presence.py ---
-#!/usr/bin/env python3
-"""Check wire property presence and resolve SDK tristate dispositions.
 
-Every schema property has a wire presence contract that a strongly typed SDK
-must reproduce exactly. ``required``, ``nullable`` and ``default`` are three
-independent axes, and their combination decides whether a receiver can tell
-"absent", "explicit null" and "concrete value" apart:
-
-  required              the property must be present; absent is a violation.
-  required_nullable     the property must be present but may carry null;
-                        absent and null are different wire facts.
-  tristate              optional and nullable with no default, so absent,
-                        explicit null and a value are three accepted wire
-                        spellings. Their business semantics come from the
-                        presence disposition below, not from JSON Schema alone.
-  optional_defaulted    optional with a schema default; omission means the
-                        default, so absent and the default value agree.
-  optional              optional and never null; absent is the only extra
-                        state.
-
-The schema documents are canonical. Dispositions are validated in memory.
-
-Usage:
-  python tools/checks/check_property_presence.py
-"""
-
-
-import json
-import re
-import sys
-from pathlib import Path
-from typing import Any
-
-CHECK_PROPERTY_PRESENCE_ROOT = Path(__file__).resolve().parents[2]
-CHECK_PROPERTY_PRESENCE_ARTIFACTS = CHECK_PROPERTY_PRESENCE_ROOT / "spec" / "v1" / "artifacts"
-CHECK_PROPERTY_PRESENCE_SCHEMA_DIR = CHECK_PROPERTY_PRESENCE_ARTIFACTS / "schemas"
-CHECK_PROPERTY_PRESENCE_SCHEMA_REGISTRY = CHECK_PROPERTY_PRESENCE_ARTIFACTS / "registry" / "schema-registry.json"
+SCHEMA_DIR = ARTIFACTS / "schemas"
+SCHEMA_REGISTRY = ARTIFACTS / "registry" / "schema-registry.json"
 
 CHECK_PROPERTY_PRESENCE_REFERENCE_RE = re.compile(
     r"^(?:https://arkret\.org/v1/schemas/|\./|\.\./schemas/)?([A-Za-z0-9._-]+\.json)(#.*)?$"
@@ -574,21 +469,17 @@ CHECK_PROPERTY_PRESENCE_REFERENCE_RE = re.compile(
 MAX_REFERENCE_DEPTH = 8
 
 
-def check_property_presence_dump_json(data: Any) -> str:
-    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-
-
 def load_documents() -> dict[str, Any]:
     return {
         path.name: json.loads(path.read_text(encoding="utf-8"))
-        for path in sorted(CHECK_PROPERTY_PRESENCE_SCHEMA_DIR.glob("*.json"))
+        for path in sorted(SCHEMA_DIR.glob("*.json"))
     }
 
 
 def load_schema_ids() -> dict[tuple[str, str], list[str]]:
     """Map (document, fragment) to the logical schema IDs bound to it."""
 
-    registry = json.loads(CHECK_PROPERTY_PRESENCE_SCHEMA_REGISTRY.read_text(encoding="utf-8"))
+    registry = load(SCHEMA_REGISTRY)
     bindings: dict[tuple[str, str], list[str]] = {}
     for row in registry.get("schemas", []):
         schema_id = row.get("schema")
@@ -604,19 +495,12 @@ def load_schema_ids() -> dict[tuple[str, str], list[str]]:
     return {key: sorted(value) for key, value in bindings.items()}
 
 
-def resolve_pointer(document: Any, pointer: str) -> Any:
-    node = document
-    for part in pointer.lstrip("#/").split("/"):
-        if not part:
-            continue
-        part = part.replace("~1", "/").replace("~0", "~")
-        if isinstance(node, dict) and part in node:
-            node = node[part]
-        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
-            node = node[int(part)]
-        else:
-            return None
-    return node
+def resolve_pointer(document: Any, fragment: str) -> Any:
+    """Presence analysis tolerates unresolved references. Closure hashing does not."""
+    try:
+        return resolve_json_pointer(document, fragment)
+    except (KeyError, ValueError):
+        return None
 
 
 def resolve_reference(
@@ -947,7 +831,7 @@ def build_manifest() -> dict[str, Any]:
 
     return {
 
-        "generated_by": "tools/checks/check_property_presence.py",
+        "generated_by": "tools/checks/check_operation_closures.py",
         "generated_from": ["spec/v1/artifacts/schemas/*.json", "spec/v1/artifacts/registry/schema-registry.json"],
         "description": (
             "Per-property wire presence contract derived from the schema documents. "
@@ -991,53 +875,11 @@ def check_property_presence_check() -> int:
     return 0
 
 
-# --- Consolidated from check_schema_consumer_coverage.py ---
-#!/usr/bin/env python3
-"""Check logical-schema consumer and vector coverage in memory.
-
-A schema that compiles is not a schema that is used. This report answers, for
-every logical schema ID in the schema registry, which consumers actually bind
-it:
-
-  inbound          an operation declares it as request_schema_ref, or it is the
-                   Event envelope / payload contract a Station admits.
-  outbound         an operation declares it as response_schema_ref.
-  startup_compile  it is a registry row, so ensure_all_schemas_compile() and
-                   any equivalent startup gate compiles it.
-  vectors          a conformance profile or vector group requires it, or a
-                   fixture references the schema ID.
-  schema_reference another schema document $refs it, so it is a structural
-                   component rather than a standalone wire contract. A root
-                   document's own local `$defs` references do not count.
-
-Each consumer is recorded as ``exact`` when the reference targets the logical
-schema itself and ``fragment`` when the reference targets a $defs fragment of
-the same document. That distinction is deliberate: a catalog-style operations
-document is legitimately consumed only through its fragments, while a schema
-with no consumer at any level is a real gap and lands in ``uncovered``.
-
-The report is derived; the registries and schema documents stay canonical.
-
-Usage:
-  python tools/checks/check_schema_consumer_coverage.py
-"""
-
-
-import json
-import re
-import sys
-from pathlib import Path
-from typing import Any
-
-CHECK_SCHEMA_CONSUMER_COVERAGE_ROOT = Path(__file__).resolve().parents[2]
-CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS = CHECK_SCHEMA_CONSUMER_COVERAGE_ROOT / "spec" / "v1" / "artifacts"
-CHECK_SCHEMA_CONSUMER_COVERAGE_SCHEMA_DIR = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "schemas"
-FIXTURE_DIR = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "fixtures"
-CHECK_SCHEMA_CONSUMER_COVERAGE_SCHEMA_REGISTRY = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "registry" / "schema-registry.json"
-OPERATION_REGISTRY = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "registry" / "operation-registry.json"
-EVENT_KIND_REGISTRY = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "registry" / "event-kind-registry.json"
-PROFILES = CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "profiles" / "conformance-profiles.json"
-PROSE_ROOT = CHECK_SCHEMA_CONSUMER_COVERAGE_ROOT / "spec" / "v1" / "zh"
+FIXTURE_DIR = ARTIFACTS / "fixtures"
+OPERATION_REGISTRY = ARTIFACTS / "registry" / "operation-registry.json"
+EVENT_KIND_REGISTRY = ARTIFACTS / "registry" / "event-kind-registry.json"
+PROFILES = ARTIFACTS / "profiles" / "conformance-profiles.json"
+PROSE_ROOT = ROOT / "spec" / "v1" / "zh"
 
 CHECK_SCHEMA_CONSUMER_COVERAGE_REFERENCE_RE = re.compile(
     r"^(?:https://arkret\.org/v1/schemas/|schemas/|\./|\.\./schemas/)?"
@@ -1054,14 +896,6 @@ DECLARED_WIRE_BINDING_KINDS = {
     "signal_plaintext_dispatch",
     "standalone_schema_alias",
 }
-
-
-def check_schema_consumer_coverage_dump_json(data: Any) -> str:
-    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-
-
-def check_schema_consumer_coverage_load(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def normalize(reference: str, origin: str | None = None) -> str | None:
@@ -1101,7 +935,7 @@ def collect_schema_references() -> set[str]:
 
 def collect_schema_reference_origins() -> dict[str, set[str]]:
     origins: dict[str, set[str]] = {}
-    for path in sorted(CHECK_SCHEMA_CONSUMER_COVERAGE_SCHEMA_DIR.glob("*.json")):
+    for path in sorted(SCHEMA_DIR.glob("*.json")):
         raw = path.read_text(encoding="utf-8")
         for match in REF_TOKEN_RE.finditer(raw):
             target = normalize(match.group(1), path.name)
@@ -1112,7 +946,7 @@ def collect_schema_reference_origins() -> dict[str, set[str]]:
 
 def collect_vector_mentions() -> set[str]:
     mentions: set[str] = set()
-    profiles = check_schema_consumer_coverage_load(PROFILES)
+    profiles = load(PROFILES)
     for section in ("profile_requirements", "vector_group_requirements"):
         for requirement in (profiles.get(section) or {}).values():
             if isinstance(requirement, dict):
@@ -1126,9 +960,9 @@ def collect_vector_mentions() -> set[str]:
 
 
 def check_schema_consumer_coverage_build_report() -> dict[str, Any]:
-    registry_rows = check_schema_consumer_coverage_load(CHECK_SCHEMA_CONSUMER_COVERAGE_SCHEMA_REGISTRY)["schemas"]
-    operations = check_schema_consumer_coverage_load(OPERATION_REGISTRY)["operations"]
-    event_kinds = check_schema_consumer_coverage_load(EVENT_KIND_REGISTRY)
+    registry_rows = load(SCHEMA_REGISTRY)["schemas"]
+    operations = load(OPERATION_REGISTRY)["operations"]
+    event_kinds = load(EVENT_KIND_REGISTRY)
     payload_contract = event_kinds["payload_schema_contract"]
 
     request_refs = {
@@ -1143,7 +977,7 @@ def check_schema_consumer_coverage_build_report() -> dict[str, Any]:
     } - {None}
     proof_inputs = {
         normalize(entry["schema_ref"])
-        for entry in check_schema_consumer_coverage_load(CHECK_SCHEMA_CONSUMER_COVERAGE_ARTIFACTS / "registry/proof-context-registry.json")["domain_separations"]
+        for entry in load(ARTIFACTS / "registry/proof-context-registry.json")["domain_separations"]
         if entry.get("schema_ref") and isinstance(entry.get("transcript_descriptor"), dict)
         and entry["transcript_descriptor"].get("domain") == entry["domain"]
     }
@@ -1364,7 +1198,7 @@ def check_schema_consumer_coverage_build_report() -> dict[str, Any]:
 
     return {
 
-        "generated_by": "tools/checks/check_schema_consumer_coverage.py",
+        "generated_by": "tools/checks/check_operation_closures.py",
         "generated_from": [
             "spec/v1/artifacts/registry/schema-registry.json",
             "spec/v1/artifacts/registry/operation-registry.json",

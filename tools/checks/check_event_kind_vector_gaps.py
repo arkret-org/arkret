@@ -19,15 +19,6 @@ ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 REGISTRY = ROOT / "tools" / "data" / "registries" / "event-kind-vector-gap-registry.json"
 
-REGISTERED_RUNNER_KINDS = frozenset({
-    "json_schema_cases",
-    "json_schema_and_semantic_cases",
-    "named_suite",
-    "script_check",
-    "kat_verification",
-    "behavioral_suite",
-})
-
 CASE_CONTAINER_KEYS = (
     "schema_validation_cases",
     "semantic_cases",
@@ -100,12 +91,12 @@ def _fixture_active_vectors(doc: dict[str, Any], active_vectors: set[str]) -> li
     return [v for v in covered if isinstance(v, str) and v in active_vectors]
 
 
-def _has_valid_runner(doc: dict[str, Any]) -> bool:
+def _has_valid_runner(doc: dict[str, Any], kinds: set[str]) -> bool:
     runner = doc.get("runner")
     if not isinstance(runner, dict):
         return False
     kind = runner.get("kind")
-    return isinstance(kind, str) and kind in REGISTERED_RUNNER_KINDS
+    return isinstance(kind, str) and kind in kinds
 
 
 def _is_negative_case(case: dict[str, Any], container_key: str) -> bool:
@@ -214,6 +205,7 @@ def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
     active_set = set(active_kinds)
     vector_registry = load(artifacts_root / "registry" / "vector-registry.json")
     active_vectors = _active_vector_ids(vector_registry)
+    runner_kinds = {row["kind"] for row in vector_registry["runner_kinds"]}
 
     coverage: dict[str, dict[str, Any]] = {
         kind: {
@@ -233,7 +225,7 @@ def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
         doc = load(fixture_path)
         if not isinstance(doc, dict):
             continue
-        if not _has_valid_runner(doc):
+        if not _has_valid_runner(doc, runner_kinds):
             continue
         vecs = _fixture_active_vectors(doc, active_vectors)
         if not vecs:

@@ -1244,7 +1244,7 @@ class EventAcceptance(unittest.TestCase):
         self.assertFalse(valid("agent-operations", "peer_agent_action_request_settle_request_body", lookup))
 
     def test_signed_domain_transitions(self):
-        from tools.checks import check_release_blocking_event_behavior as domain
+        from tools.tests.contracts import test_event_behavior as domain
 
         events = {case["input"]["kind"]: case["input"] for case in self.cases}
         fixtures = document("fixtures/release-blocking-event-behavior-fixture.json")["cases"]
