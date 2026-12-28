@@ -23,6 +23,7 @@
       "crossref"
     ],
     "release_strict": [
+      "naming_coverage",
       "artifact_pipeline",
       "formal_models",
       "crossref",
@@ -89,6 +90,11 @@
       "check_id": "managed_governance_contract",
       "label": "managed governance and Device signature contract",
       "owner_script": "tools/checks/check_managed_governance_contract.py"
+    },
+    {
+      "check_id": "naming_coverage",
+      "label": "naming coverage",
+      "owner_script": "tools/checks/check_naming_coverage.py"
     },
     {
       "check_id": "operation_closures",

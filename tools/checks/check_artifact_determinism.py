@@ -62,7 +62,7 @@ def scratch_parent() -> Path | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true")
     parser.parse_args()
     committed = snapshot(ROOT)

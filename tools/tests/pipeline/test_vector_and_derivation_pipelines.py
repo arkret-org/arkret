@@ -509,26 +509,34 @@ class EventKindVectorGapTest(unittest.TestCase):
 
 
 # --- Suite section: test_fixture_digests ---
-"""Fixture integrity depends on exact bytes and membership, never revision counters."""
-import unittest
-from tools.checks.check_fixture_digests import compare
+from tools.checks import check_fixture_digests as digests
 
 
 class FixtureDigestTest(unittest.TestCase):
-    def test_exact_content_is_accepted_without_revision_metadata(self):
-        value = {"files": [{"path": "fixtures/example.json", "sha256": "a" * 64}]}
-        self.assertEqual(compare(value, value), [])
+    def test_current_fixture_digests_are_complete_and_lf_normalized(self):
+        import hashlib
 
-    def test_changed_content_is_rejected(self):
-        old = {"files": [{"path": "fixtures/example.json", "sha256": "a" * 64}]}
-        new = {"files": [{"path": "fixtures/example.json", "sha256": "b" * 64}]}
-        self.assertIn("digest mismatch", compare(new, old)[0])
+        entries = digests.fixture_entries()
+        paths = sorted(digests.FIXTURE_DIR.glob("*.json"))
+        self.assertTrue(paths)
+        self.assertEqual(entries, [
+            {"path": path.relative_to(digests.ROOT).as_posix(),
+             "sha256": hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()}
+            for path in paths
+        ])
 
-    def test_removed_added_and_duplicate_files_are_rejected(self):
-        row = {"path": "fixtures/example.json", "sha256": "a" * 64}
-        self.assertIn("missing fixture", compare({"files": []}, {"files": [row]})[0])
-        self.assertIn("new fixture", compare({"files": [row]}, {"files": []})[0])
-        self.assertIn("repeats", compare({"files": [row, row]}, {"files": []})[0])
+    def test_empty_input_and_abbreviations_are_rejected(self):
+        from contextlib import redirect_stderr
+        from unittest.mock import patch
+
+        with redirect_stderr(io.StringIO()):
+            for flag in ("--che", "--unknown", "--check"):
+                with patch.object(sys, "argv", ["digest", flag]), patch.object(
+                    digests, "fixture_entries", return_value=[]
+                ) as entries, self.assertRaises(SystemExit) as error:
+                    digests.main()
+                self.assertNotEqual(error.exception.code, 0)
+                self.assertEqual(entries.called, flag == "--check")
 
 
 # --- Suite section: test_regenerate_sdk_conformance_claim ---

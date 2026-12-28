@@ -13,7 +13,7 @@
 ## 常用验证入口
 
 - 默认发布门禁：`python tools/release_gate.py`（执行 `artifact_pipeline.py check`、`check_formal_models` 与站点 `crossref`）。
-- 严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况、有界形式模型并运行工具单测。
+- 用 `--tier=l1` 选择协议工具，用 `--tier=l2` 选择站点交叉引用。默认检查全部层级，各层均验证全局发布前置条件。严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况、有界形式模型并运行工具单测。
 - 有界形式模型门禁：`python -B -m tools.checks.check_formal_models`。
 - 命名覆盖检查：`python -m tools.checks.check_naming_coverage --require-full`。
 - 确定性生成检查：`python -m tools.checks.check_artifact_determinism`。

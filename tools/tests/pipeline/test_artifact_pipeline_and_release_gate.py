@@ -52,9 +52,10 @@ class ArtifactMetadataTests(unittest.TestCase):
 import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -121,7 +122,6 @@ class CheckVerdictTest(unittest.TestCase):
                 "check_openapi_projection",
                 "check_derived_registry_views",
                 "check_public_registry_snapshot",
-                "check_classification_discipline",
             )
         }
         clean_syncs = {
@@ -159,7 +159,7 @@ class CheckVerdictTest(unittest.TestCase):
                 run_fixture_digest_check=Mock(return_value=1),
                 run_prose_lint=Mock(side_effect=reassuring_prose_lint),
             ),
-            patch.object(artifact_pipeline, "registered_runners", side_effect=lambda _pipeline, runners: [("fixture digests", runners["fixture_digests"]), ("prose lint", runners["prose_lint"])]),
+            patch.object(artifact_pipeline, "registered_runners", side_effect=lambda _pipeline, runners: [(key, key.replace("_", " "), runners[key]) for key in ("fixture_digests", "prose_lint")]),
             redirect_stdout(stream),
         ):
             status = artifact_pipeline.cmd_check(None)
@@ -169,6 +169,14 @@ class CheckVerdictTest(unittest.TestCase):
         self.assertIn("registry diff: clean", lines)
         self.assertTrue(lines[-1].startswith("FAILED: check:"), lines[-1])
         self.assertIn("fixture digests", lines[-1])
+        with (
+            patch.multiple(artifact_pipeline, **clean_checks, **clean_syncs, **clean_steps,
+                           print_contract_status=Mock(), run_fixture_digest_check=Mock(return_value=0),
+                           run_prose_lint=Mock(return_value=0)),
+            patch.object(artifact_pipeline.subprocess, "run", return_value=Mock(returncode=0)),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(artifact_pipeline.cmd_check(None), 0)
 
     def test_pre_lint_errors_also_end_on_a_failure_marker(self) -> None:
         clean = {
@@ -178,7 +186,6 @@ class CheckVerdictTest(unittest.TestCase):
                 "check_openapi_projection",
                 "check_derived_registry_views",
                 "check_public_registry_snapshot",
-                "check_classification_discipline",
             )
         }
         clean_syncs = {
@@ -190,8 +197,13 @@ class CheckVerdictTest(unittest.TestCase):
                 "synchronize_http_operation_table",
             )
         }
+        clean_syncs["check_mixed_derivations"].side_effect = subprocess.CalledProcessError(1, "derive")
+        clean_syncs["synchronize_device_authorization"].side_effect = ValueError("stale branches")
+        clean_syncs["synchronize_http_operation_table"].side_effect = ValueError("stale rows")
         stream = io.StringIO()
+        errors = io.StringIO()
         with (
+            redirect_stderr(errors),
             patch.multiple(
                 artifact_pipeline,
                 **clean,
@@ -205,6 +217,9 @@ class CheckVerdictTest(unittest.TestCase):
             status = artifact_pipeline.cmd_check(None)
         self.assertEqual(status, 1)
         self.assertTrue(stream.getvalue().splitlines()[-1].startswith("FAILED: check:"))
+        for message in ("mixed derivations", "derivation drift", "device authorization: stale branches",
+                        "HTTP operation table: stale rows"):
+            self.assertIn(message, errors.getvalue())
 
 
 
@@ -611,6 +626,53 @@ from tools.pipeline.release_tool_manifest import MANIFEST_PATH, load_manifest, r
 
 
 class ReleaseToolManifestTest(unittest.TestCase):
+    def test_workflow_commands_match_supported_entrypoints(self):
+        import yaml
+        from tools import release_gate
+
+        for workflow, script, arguments in (
+            ("release-gate", "tools/release_gate.py", ["--strict"]),
+            ("artifact-lint", "tools/checks/check_artifact_determinism.py", []),
+        ):
+            path = TOOLS.parent / ".github/workflows" / f"{workflow}.yml"
+            job = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"][workflow]
+            commands = [step["run"].split() for step in job["steps"] if script in step.get("run", "")]
+            self.assertEqual(commands, [["python", script, *arguments]])
+            if workflow == "release-gate":
+                self.assertTrue(release_gate.parse_args(commands[0][2:]).strict)
+
+    def test_invalid_options_do_not_launch_children(self):
+        from tools import release_gate
+
+        with patch.object(release_gate.subprocess, "run") as run, redirect_stderr(io.StringIO()):
+            for args in (["--strcit"], ["--str"], ["--tier", "l2"], ["--tier="],
+                         ["--tier=bad"], ["--tier=l1", "--tier=l2"], ["unknown"]):
+                with self.subTest(args=args), self.assertRaises(SystemExit) as error:
+                    release_gate.main(args)
+                self.assertNotEqual(error.exception.code, 0)
+            run.assert_not_called()
+
+    def test_tiers_use_ids_even_if_labels_are_swapped(self):
+        from tools import release_gate
+
+        body = load_manifest()
+        for row in body["checks"]:
+            if row["check_id"] == "crossref":
+                row["label"] = "site"
+            elif row["check_id"] == "artifact_pipeline":
+                row["label"] = "crossref"
+        with patch("tools.pipeline.release_tool_manifest.load_manifest", return_value=body):
+            for strict in (True, False):
+                site = release_gate.release_checks(strict, "l2")
+                self.assertEqual(site, [("site", ["node", "site/scripts/crossref-check.mjs"])])
+                core = release_gate.release_checks(strict, "l1")
+                self.assertIn("crossref", [label for label, _ in core])
+                self.assertEqual(len(core), 4 if strict else 2)
+                self.assertCountEqual(core + site, release_gate.release_checks(strict, "all"))
+            body["pipelines"]["release_default"].remove("crossref")
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                release_gate.release_checks(False, "l2")
+
     def test_live_manifest_is_closed_and_every_owner_exists(self) -> None:
         body = load_manifest()
 
@@ -620,7 +682,7 @@ class ReleaseToolManifestTest(unittest.TestCase):
         )
         self.assertEqual(
             body["pipelines"]["release_strict"],
-            ["artifact_pipeline", "formal_models", "crossref", "tool_self_tests"],
+            ["naming_coverage", "artifact_pipeline", "formal_models", "crossref", "tool_self_tests"],
         )
         self.assertEqual(len(body["pipelines"]["artifact_check"]), 14)
         self.assertNotIn("sdk_conformance_claim", body["pipelines"]["artifact_check"])

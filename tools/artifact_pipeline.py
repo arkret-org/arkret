@@ -456,12 +456,6 @@ def resolve_schema_pointer(document: Any, fragment: str) -> Any:
     return current
 
 
-def check_classification_discipline() -> list[str]:
-    from tools.artifact_lint.naming_contracts import check_classification_discipline_declarative
-
-    return list(check_classification_discipline_declarative())
-
-
 def _absolute_artifact_schema_ref(schema_path: Path, ref: str) -> tuple[Path, str, str]:
     ref_file, _, ref_fragment = ref.partition("#")
     target_path = (schema_path.parent / ref_file).resolve() if ref_file else schema_path.resolve()
@@ -709,7 +703,7 @@ def run_prose_lint(strict: bool = False) -> int:
 
 
 def run_fixture_digest_check() -> int:
-    return subprocess.run([sys.executable, str(FIXTURE_DIGEST_SCRIPT)], cwd=ROOT).returncode
+    return subprocess.run([sys.executable, str(FIXTURE_DIGEST_SCRIPT), "--check"], cwd=ROOT).returncode
 
 
 def run_cryptographic_kats_check() -> int:
@@ -900,27 +894,25 @@ def verdict(command: str, failed: Sequence[str]) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    check_mixed_derivations()
-    errors = check_capability_action_derivations()
-    try:
-        synchronize_event_admission(ROOT, check=True)
-    except ValueError as exc:
-        errors.append(str(exc))
-    try:
-        synchronize_device_authorization(ROOT, check=True)
-        synchronize_http_operation_table(ROOT, check=True)
-    except ValueError as exc:
-        errors.append(str(exc))
-    errors.extend(check_id_wire_form_derivations())
-    errors.extend(check_openapi_projection())
-    errors.extend(check_derived_registry_views())
-    errors.extend(check_public_registry_snapshot())
-    errors.extend(check_classification_discipline())
+    errors = []
+    for name, check in (
+        ("mixed derivations", check_mixed_derivations),
+        ("capability actions", check_capability_action_derivations),
+        ("event admission", lambda: synchronize_event_admission(ROOT, check=True)),
+        ("device authorization", lambda: synchronize_device_authorization(ROOT, check=True)),
+        ("HTTP operation table", lambda: synchronize_http_operation_table(ROOT, check=True)),
+        ("ID wire forms", check_id_wire_form_derivations),
+        ("OpenAPI projection", check_openapi_projection),
+        ("derived registry views", check_derived_registry_views),
+        ("public registry snapshot", check_public_registry_snapshot),
+    ):
+        try:
+            errors.extend(f"{name}: {error}" for error in check() or ())
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            errors.append(f"{name}: {exc}")
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
-        print("contract policy: active-contract checks only")
-        print(profile_summary_text())
         print(f"registry diff: {len(errors)} pre-lint pipeline error(s)")
         return verdict("check", ["pre-lint pipeline"])
     print_contract_status()
@@ -945,7 +937,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"release tool manifest: {exc}", file=sys.stderr)
         return verdict("check", ["release tool manifest"])
-    failed = [name for name, check in checks if check()]
+    failed = [name for _, name, check in checks if check()]
     return verdict("check", failed)
 
 

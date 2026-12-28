@@ -74,7 +74,7 @@ def registered_runners(
     runners: dict[str, Callable[[], T]],
     *,
     manifest: dict | None = None,
-) -> list[tuple[str, Callable[[], T]]]:
+) -> list[tuple[str, str, Callable[[], T]]]:
     body = load_manifest() if manifest is None else manifest
     pipeline_ids = body["pipelines"].get(pipeline)
     if not isinstance(pipeline_ids, list):
@@ -92,4 +92,4 @@ def registered_runners(
             f"runner inventory differs from manifest: missing={missing}, unregistered={unregistered}"
         )
     labels = {row["check_id"]: row["label"] for row in body["checks"]}
-    return [(labels[check_id], runners[check_id]) for check_id in pipeline_ids]
+    return [(check_id, labels[check_id], runners[check_id]) for check_id in pipeline_ids]

@@ -46,7 +46,6 @@ from .collaboration_and_mls import (
 from .core import (
     Any,
     Lint,
-    NAMING_RULES_PATH,
     argparse,
     build_schema_registry,
     load_json_schema_for_uri,
@@ -141,6 +140,7 @@ from .mls_roster_client_roles import check_mls_roster_client_roles
 from .naming_contracts import (
     check_audit_field_contracts,
     check_collection_field_contracts,
+    check_classification_discipline_declarative,
     check_cross_domain_naming,
     check_current_state_naming,
     check_derived_wire_field_removals,
@@ -310,13 +310,6 @@ def run_lint_phase(
             flush=True,
         )
     return results
-
-
-def check_classification(lint: Lint) -> None:
-    from tools.artifact_pipeline import check_classification_discipline
-
-    for error in check_classification_discipline():
-        lint.fail(NAMING_RULES_PATH, error)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -854,12 +847,12 @@ def main(argv: list[str] | None = None) -> int:
             ("slug_field_closure", lambda: check_slug_field_closure(lint)),
             ("current_state_naming", lambda: check_current_state_naming(lint)),
             ("policy_field_contracts", lambda: check_policy_field_contracts(lint)),
+            ("classification_discipline", lambda: check_classification_discipline_declarative(lint)),
             ("cross_domain_naming", lambda: check_cross_domain_naming(lint)),
             ("wire_field_roles", lambda: check_wire_field_roles(lint)),
             ("audit_field_contracts", lambda: check_audit_field_contracts(lint)),
             ("facet_set_event_evidence", lambda: check_facet_set_event_evidence(lint)),
             ("profile_graph", lambda: check_profile_dependency_graph(lint)),
-            ("classification_discipline", lambda: check_classification(lint)),
             ("field_matrix", lambda: check_common_object_field_matrix(lint)),
             ("prose_field_tables", lambda: check_prose_field_tables(lint)),
             ("keypackage_claim_proof_shape", lambda: check_keypackage_claim_proof_shape(lint)),

@@ -8,11 +8,12 @@ prose lint; this wrapper intentionally avoids re-running those checks.
 
 Usage:
     python tools/release_gate.py            # fail on any error
-    python tools/release_gate.py --strict
+    python tools/release_gate.py --strict [--tier=all|l1|l2]
 """
 
 from __future__ import annotations
 
+import argparse
 import base64
 import hashlib
 import json
@@ -477,43 +478,49 @@ def check_stable_promotion_evidence(
     return None
 
 
-def main(argv: list[str]) -> int:
-    _pin_stdio_to_utf8()
-    cleanup_orphan_pyc()
-    strict = "--strict" in argv
-    tier = "all"
-    for arg in argv:
-        if arg.startswith("--tier="):
-            tier = arg.split("=", 1)[1].strip().lower()
-    if tier not in {"all", "l1", "l2"}:
-        print(f"BLOCKED: unsupported --tier={tier!r}; expected all, l1, or l2")
-        return 1
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--tier", choices=("all", "l1", "l2"), default="all")
+    if "--tier" in argv or sum(arg.startswith("--tier=") for arg in argv) > 1:
+        parser.error("specify at most one --tier=all, --tier=l1 or --tier=l2")
+    return parser.parse_args(argv)
+
+
+def release_checks(strict: bool, tier: str) -> list[tuple[str, list[str]]]:
     command_builders = {
+        "naming_coverage": lambda: [sys.executable, "-m", "tools.checks.check_naming_coverage", "--require-full"],
         "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
         "formal_models": lambda: [sys.executable, "-B", "-m", "tools.checks.check_formal_models"],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
         "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools/tests", "-t", ".", "-p", "test_*.py"],
     }
+    registered = registered_runners(
+        "release_strict" if strict else "release_default", command_builders
+    )
+    l1 = {"artifact_pipeline", "formal_models"}
+    if strict:
+        l1.update({"naming_coverage", "tool_self_tests"})
+    l2 = {"crossref"}
+    expected = {"all": l1 | l2, "l1": l1, "l2": l2}[tier]
+    selected = [row for row in registered if row[0] in expected]
+    if not selected or {row[0] for row in registered} != l1 | l2:
+        raise ValueError(f"incomplete or unexpected release checks for tier {tier}")
+    return [(label, builder()) for _, label, builder in selected]
+
+
+def main(argv: list[str]) -> int:
+    args = parse_args(argv)
+    _pin_stdio_to_utf8()
     try:
-        registered = registered_runners(
-            "release_strict" if strict else "release_default",
-            command_builders,
-        )
-        if tier == "l1":
-            registered = [(label, b) for label, b in registered if label != "crossref"]
-        elif tier == "l2":
-            registered = [(label, b) for label, b in registered if label == "crossref"]
-        checks = [(label, builder()) for label, builder in registered]
-        if strict:
-            checks.insert(0, ("naming coverage", [
-                sys.executable, "-m", "tools.checks.check_naming_coverage",
-                "--require-full",
-            ]))
+        checks = release_checks(args.strict, args.tier)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"BLOCKED: release tool manifest is invalid: {exc}")
         return 1
 
     failures: list[str] = []
+    cleanup_orphan_pyc()
+    print("=== global prerequisite: stable promotion evidence ===", flush=True)
     stable_error = check_stable_promotion_evidence()
     if stable_error is not None:
         print(f"BLOCKED: {stable_error}")
@@ -545,7 +552,7 @@ def main(argv: list[str]) -> int:
     if failures:
         print(f"BLOCKED: {len(failures)} check(s) failed: {', '.join(failures)}")
         return 1
-    print(f"PASS: all {len(checks)} checks green; release gate open.")
+    print(f"PASS: global prerequisite and {len(checks)} checks for tier {args.tier}.")
     return 0
 
 
