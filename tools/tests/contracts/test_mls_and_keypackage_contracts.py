@@ -588,6 +588,61 @@ class PostJoinAllocationTests(unittest.TestCase):
         pair['event_submission']['mls_join_keypackage_grant'] = self.vector['grant']
         self.assertFalse(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
 
+    def test_sidecar_owner_device_allocation_closes_selector_and_transcript(self):
+        case = fixture("mls-roster-authority")["existing_member_leaf_allocation"]
+        base_req = deepcopy(case["first_claim"])
+        base_req.pop("target_membership_commit_id", None)
+        base_req.pop("leaf_allocation", None)
+        allocation = dict(
+            device_generation=2,
+            device_authorize_event_id=base_req["requester_authorization"]["device_authorize_event_id"],
+            genesis_event_id=case["first_claim"]["leaf_allocation"]["genesis_event_id"],
+            base_group_state_event_id=case["first_claim"]["leaf_allocation"]["genesis_event_id"],
+            epoch="1",
+            permission_commit_id=case["first_claim"]["target_membership_commit_id"],
+        )
+        req = dict(base_req, target_account_id=base_req["requester_account_id"], sidecar_device_allocation=allocation)
+        signer = Ed25519PrivateKey.from_private_bytes(bytes([2]) * 32)
+        unsigned = {k: v for k, v in req.items() if k not in ("service_binding", "requester_authorization")}
+        auth = deepcopy(req["requester_authorization"])
+        transcript = dict(
+            authorization={k: v for k, v in auth.items() if k not in ("kind", "signature")},
+            request=unsigned,
+            service_binding=req["service_binding"],
+        )
+        sig = base64.urlsafe_b64encode(
+            signer.sign(b"ak.keypackage.peer_claim_authorization.v1\n" + jcs(transcript))
+        ).decode("ascii").rstrip("=")
+        auth["signature"]["signature"] = sig
+        req["requester_authorization"] = auth
+        self.assertTrue(self.accepts("keypackage-operations", "sidecar_device_allocation", allocation))
+        self.assertTrue(self.accepts("keypackage-operations", "peer_keypackages_claim_fields", unsigned))
+        self.assertTrue(self.accepts("keypackage-operations", "keypackages_claim_request_body", req))
+        no_perm = dict(allocation)
+        no_perm.pop("permission_commit_id")
+        self.assertTrue(
+            self.accepts("keypackage-operations", "keypackages_claim_request_body", dict(req, sidecar_device_allocation=no_perm))
+        )
+        from cryptography.exceptions import InvalidSignature
+        tampered = deepcopy(transcript)
+        tampered["request"]["sidecar_device_allocation"]["device_generation"] = 3
+        with self.assertRaises(InvalidSignature):
+            signer.public_key().verify(
+                base64.urlsafe_b64decode(sig + "=="),
+                b"ak.keypackage.peer_claim_authorization.v1\n" + jcs(tampered),
+            )
+        for bad in (
+            dict(req, target_device_ids=[req["target_device_ids"][0], "ak:device:01904100-0000-7000-8000-0000000000ff"]),
+            dict(req, last_resort_allowed=True),
+            dict(req, target_membership_commit_id=case["first_claim"]["target_membership_commit_id"]),
+            dict(req, leaf_allocation=case["first_claim"]["leaf_allocation"]),
+            dict(req, claim_kind="direct_conversation", strand_id="ak:strand:" + "A" * 44, pair_key="sha256:" + "11" * 32),
+            dict(req, sidecar_device_allocation=dict(allocation, extra=True)),
+            dict(req, sidecar_device_allocation={k: v for k, v in allocation.items() if k != "device_generation"}),
+            dict(req, sidecar_device_allocation={k: v for k, v in allocation.items() if k != "base_group_state_event_id"}),
+        ):
+            self.assertFalse(self.accepts("keypackage-operations", "keypackages_claim_request_body", bad))
+
     def test_new_request_after_bootstrap(self):
         for case in self.vector['bootstrap_retry_cases']:
             with self.subTest(case=case):

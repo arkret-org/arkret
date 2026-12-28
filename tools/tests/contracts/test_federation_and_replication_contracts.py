@@ -3393,6 +3393,53 @@ def decide(vector, data):
         return dict(conformant=data["caller"] == "outsider" and
                     data["observed"] == dict.fromkeys(surfaces, 0))
     if vector == "ak.vector.sidecar.revoke_fail_closed.v1":
+        if "owner_device_stage" in data:
+            stage = data["owner_device_stage"]
+            if stage == "agent_approval":
+                allow = data["requester_effective"] and data["agent_confirmed"]
+                return dict(
+                    allow=allow,
+                    sibling_auto_claimed=False,
+                    history_recoverable=True,
+                    live_write_ready=allow and data["paired_sibling_devices"] == 0,
+                )
+            if stage == "sibling_live_write":
+                recoverable = (
+                    data["same_home_station"]
+                    and data["device_active"]
+                    and data["device_generation_matches"]
+                )
+                ready = recoverable and data["leaf_consumed"]
+                return dict(
+                    allow=ready,
+                    sibling_auto_claimed=False,
+                    history_recoverable=recoverable and data["backup_unlocked"],
+                    live_write_ready=ready,
+                )
+            recoverable = (
+                data["same_home_station"]
+                and data["same_controller_account"]
+                and data["device_active"]
+                and data["device_generation_matches"]
+            )
+            allow = (
+                recoverable
+                and data["surface"] == "self_claim"
+                and data["carrier"] == "sidecar_device_allocation"
+                and data["requester_effective"]
+                and data["target_distinct"]
+                and not data["target_already_in_tree"]
+                and data["authorize_event_matches"]
+                and data["group_state_matches"]
+                and data["permission_cut_matches"]
+                and data["prior_slot"] in {"empty", "exact_replay"}
+            )
+            return dict(
+                allow=allow,
+                sibling_auto_claimed=False,
+                history_recoverable=recoverable,
+                live_write_ready=allow and data["leaf_consumed"],
+            )
         if "control_position" in data:
             visible = data["reader"] == "controller" or (
                 data["active"] and data["consumed"] and data["cursor_generation"] == data["current_generation"]
@@ -3442,7 +3489,7 @@ def accept_evidence(probe, evidence, deployment):
 class SidecarAccess(unittest.TestCase):
     def test_access(self):
         fixture = json.loads((ART / "fixtures/sidecar-access-fixture.json").read_bytes())
-        self.assertEqual(len(fixture["cases"]), 32)
+        self.assertEqual(len(fixture["cases"]), 42)
         self.assertEqual(run_named_suite(fixture), [])
         for case in fixture["cases"]:
             key = next(iter(case["expected"]))

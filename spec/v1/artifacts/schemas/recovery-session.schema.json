@@ -977,7 +977,7 @@
       "x-arkret-signature-domain": "ak.identity.recovery_device_possession.v1"
     },
     "inline_recovery_proof": {
-      "description": "Time checks: ak.time_tolerance.inline_recovery.v1. Only a single independently sufficient method with cooldown_ms == 0 is eligible. Exactly one trusted service must match the method, controller and receiving Station audience. Replay the original authorized 201 before nonce consumption.",
+      "description": "Time checks: ak.time_tolerance.inline_recovery.v1. Only a single independently sufficient method with cooldown_ms == 0 is eligible. Exactly one trusted service must match the method, controller and receiving Station audience. Replay the original authorized HTTP 200 response before nonce consumption.",
       "type": "object",
       "required": [
         "kind",

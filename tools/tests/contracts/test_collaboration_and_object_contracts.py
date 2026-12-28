@@ -476,6 +476,59 @@ class AudienceContractTest(unittest.TestCase):
         self.assertFalse(branch.is_valid({**resume, **creation}))
         self.assertEqual(set(ensure["properties"]["mls_genesis_submission"]["required"]),
                          {"event", "mls_group_state_material"})
+        ensure_validator = validator("principal-operations", "#/$defs/sidecar_ensure_request_body")
+        claim_fixture = json.loads((ART / "fixtures/keypackage-lifecycle-fixture.json").read_bytes())
+        base_claim = next(
+            row["instance"]
+            for row in claim_fixture["schema_validation_cases"]
+            if row["case_id"] == "local_and_remote_claim_share_closed_authorization_carrier"
+        )
+        agent_claim = {
+            k: v
+            for k, v in base_claim.items()
+            if k not in ("target_account_id", "target_device_ids")
+        }
+        agent_claim.update(
+            target_agent_account_id=base_claim["requester_account_id"],
+            target_agent_verification_method="did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1",
+            target_agent_key_authorize_event_id=token("event", 41),
+        )
+        ensure_validator.validate(
+            dict(
+                realm_id=token("realm"),
+                claim_confirmed_agent_keypackages=True,
+                confirmed_agent_claim_requests=[agent_claim],
+            )
+        )
+        self.assertFalse(
+            ensure_validator.is_valid(
+                dict(
+                    realm_id=token("realm"),
+                    claim_confirmed_agent_keypackages=True,
+                    confirmed_agent_claim_requests=[base_claim],
+                )
+            )
+        )
+        sidecar_device_claim = dict(
+            base_claim,
+            target_device_ids=[base_claim["target_device_ids"][0]],
+            sidecar_device_allocation=dict(
+                device_generation=1,
+                device_authorize_event_id=token("event", 42),
+                genesis_event_id=token("event", 43),
+                base_group_state_event_id=token("event", 43),
+                epoch="0",
+            ),
+        )
+        self.assertFalse(
+            ensure_validator.is_valid(
+                dict(
+                    realm_id=token("realm"),
+                    claim_confirmed_agent_keypackages=True,
+                    confirmed_agent_claim_requests=[sidecar_device_claim],
+                )
+            )
+        )
 
     def test_exchange_requires_encrypted_control(self):
         check = validator("event-payload", "#/$defs/sidecar_exchange_control_payload")
@@ -5298,7 +5351,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
 
         # The retired device authorization possession transcript owned two null
         # constants (scopes and recovery_session_id) and its core owned Ed25519.
-        self.assertEqual(checked, 97, "review schema authority inventory changes")
+        self.assertEqual(checked, 105, "review schema authority inventory changes")
         self.assertEqual(errors, [])
 
     def test_six_adjudicated_and_three_join_event_projections_point_to_true_sources(self) -> None:

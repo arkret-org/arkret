@@ -3,7 +3,7 @@ title: Sidecar
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-27
+updated: 2026-12-28
 ---
 
 ## 0. 规范语言
@@ -64,7 +64,7 @@ Schema id：`ak.schema.sidecar.v1`。
 2. `ak.strand.create` 在 S 创建主讨论 M，H 保存派生的 main_strand_id。
 3. `ak.mls.genesis` 内联 mls_group_state_material，激活主人签名设备单叶 Epoch 0。此后永久要求 MLS。
 
-仅此组合可用同批前槽替代既有 basis。禁止客户端指定结果 ID、经普通 bootstrap 或通用提交绕过，创世不隐含 Agent、grant 或挂载。
+仅此组合可用同批前槽替代既有 basis。禁止客户端指定结果 ID、经普通 bootstrap 或通用提交绕过，创世不隐含 Agent、grant、挂载或同账号其他已配对设备的入树许可。
 
 ### 3.2 后续 Event scope
 
@@ -111,15 +111,19 @@ H 按 S、Agent、双方入群事件和 `admission_generation` 隔离已保存�
 
 ## 6. 原生 MLS 绑定
 
-S 采用[公共握手与五字段绑定](../crypto-media/encryption-and-audit.md)。H 在接纳切面同时验证本地原签资格、项目资格、准入世代、组树与排除屏障。仅主人设备可改变 Agent 叶集合。设备必须展示完整拟议读者并由主人明确选择新增端点，任何读者变化都中止旧请求，禁止把草稿或排队内容自动扩大披露。
+S 采用[公共握手与五字段绑定](../crypto-media/encryption-and-audit.md)。H 在接纳切面同时验证本地原签资格、项目资格、准入世代、组树与排除屏障。仅当前已在本组生效的主人设备（`mls_context.current_controller_device_ready=true`）可改变本组 MLS 叶集合。设备必须展示完整拟议读者并由主人明确选择新增端点，任何读者变化都中止旧请求，禁止把草稿或排队内容自动扩大披露。账号级设备配对与 PCR 设备目录可见性不授予任何个人 Sidecar 的新叶分配或自动 Add 资格。
 
 ### 6.1 私有握手、历史与排队投递（normative）
 
-主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。逐端选择后，主人在 H 以 `intended_scope={kind:"realm",realm_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。覆盖所选端点的获胜 Add 及逐端 MlsWelcomeDelivery 在 H 耐久入队，通过当前授权后，主人即可发送密文，无须等待 Agent 在线或 consume。Agent 上线先安装 Welcome 并上报 consume，再按本次 Add 确立的下界补读同 Epoch 首包。
+主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。逐端选择后，主人在 H 以 `intended_scope={kind:"realm",realm_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。覆盖所选端点的获胜 Add 及逐端 MlsWelcomeDelivery 在 H 耐久入队，通过当前授权后，主人即可发送密文，无须等待 Agent 在线或 consume。Agent 上线先安装 Welcome 并上报 consume，再按本次 Add 确立的下界补读同 Epoch 首包。主人批准或设权自有 Agent（`ak.sidecar.permission.set` 或 §9 `ensure`）仅覆盖本次明确选定的 Agent 运行端点，MUST NOT 隐式枚举或附带领取、Add 同账号的其他已配对人类设备；H MUST NOT 因同账号其他设备尚未入树、离线或无可用 KeyPackage 而阻断当前已生效主人设备完成已确认 Agent 的 Add、首次密文发送、控制写入或 §7.1 切独用。名册维护保留树内当前有效授权代次的主人设备叶并移除已撤销或失权叶，不得将树外同主设备当作缺失叶补领。
 
-首次 Welcome 由 H 依本地真实会话和当前准入世代投递。H 同时核对原 Add、其原签 Welcome、claim、接收端及当前授权密钥。领取和 consume 前允许端点尚未 effective。业务历史要求该端点已 effective。每次实际发送队列字节前重核当前会话、端点和资格；撤权后已经排队的内容也不得交付。
+首次 Welcome 由 H 依本地真实会话和当前准入世代（对同主人类设备为当前主人 PCR `device_generation` 与精确 `device_authorize_event_id`）投递。H 同时核对原 Add、其原签 Welcome、claim、接收端及当前授权密钥。领取和 consume 前允许端点尚未 effective。业务历史要求 Agent 端点已 effective，主人实时加密发言、控制写入与普通成员 MLS 提交要求当前会话设备自身已 effective（`current_controller_device_ready=true`）。每次实际发送队列字节前重核当前会话、端点和资格；撤权或切换设备授权代次后已经排队的内容也不得交付。
 
-H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已授权设备恢复；Agent 的读取下界绑定其本 Sidecar 当前准入世代与受理的 MLS 状态。重新启用后拒绝旧世代的快照、Welcome 与日志游标，拒绝时不得推进检查点。H 验证历史原件、连续 commit 链、签名、MLS 与授权范围，允许获授权新设备独立验证并耐久安装。准备或写入首次备份根也由 H 核本次写动作、完整 Sidecar 与精确 MLS epoch。私有握手、历史、备份、同步及恢复均不得使用来源项目的站际 bootstrap、scan、事件转发、推送或离线补发。
+H 为各获准主体签发私有历史依据，并将**历史恢复资格**与**获取未来 Epoch 实时密文的新叶入树资格**严格分离。同 H 上属于完整 `controller_account_id`、处于当前有效 `device_generation` 且未撤销的任一主人设备，即使尚未进入 S 的活跃 MLS 叶集合（`current_controller_device_ready=false`；在 S 处于 `active`、项目切面新鲜且组绑定有效时对该会话投影 `access_readiness=key_material_pending`），无需持有 S 的活跃 MLS 叶即可读取 `SidecarView`、当前快照（含全部 `sidecar_exchange_controls`）、已提交事件流与历史签署材料，并凭本人已确认恢复密钥按 [内容历史 §§3、3.3、8.1](../crypto-media/content-history.md) 逐包解锁 `content_epoch_root` 与单段捕获密钥恢复私密历史；但在该设备完成本组 Welcome 安装与耐久 consume（或全旧端丢失时按 [内容历史 §10](../crypto-media/content-history.md) 完成已接纳账号恢复替换叶）之前，MUST NOT 在 S 提交 `ak.message.create`、`ak.sidecar.exchange.control`、普通成员 `ak.mls.commit` 或参会生产端侧捕获。
+
+**同主设备显式入树（normative）**。若主人要授权同 H 另一台当前有效的人类设备直接接收 S 的未来 Epoch 密文并取得实时写权，MUST 在一台已在本组生效的主人设备上显式展示 S、当前完整读者集合（树内有效主人设备叶与已选定／已生效 Agent）以及唯一目标同主设备端点（精确 `device_id`、`device_authorize_event_id` 与当前 `device_generation`），经主人单独确认后按 [`mls-keypackage-claim.md` §1.2.2](../crypto-media/mls-keypackage-claim.md#122-目标-authority-的独立准入) 在本地 self 领包请求中携带闭合 `sidecar_device_allocation` 单次领取该设备的单次包，再提交本组 `Add` 与单端 `MlsWelcomeDelivery`。目标设备上线核验原签领取记录、获胜 `Add`、`Welcome` 与 S 创世并完成耐久 `consume` 后，`current_controller_device_ready` 才转为 `true`。确认后至消费前一旦发生请求或目标设备撤销、PCR `device_generation` 切换、S 组状态（`genesis_event_id`、`base_group_state_event_id`、`epoch`）推进或 `ak.sidecar.permission.set` 读者切面变化，客户端与 H 均 MUST 中止旧操作并拒绝用旧分配推进新状态。禁止借用普通协作群的 `mls_join_keypackage_grant`、`mls_leaf_allocation` 或 `first-leaves/reconcile`，亦禁止将同主设备塞入 §9 `confirmed_agent_claim_requests[]`。
+
+Agent 的读取下界绑定其本 Sidecar 当前准入世代与受理的 MLS 状态。重新启用后拒绝旧世代的快照、Welcome 与日志游标，拒绝时不得推进检查点。H 验证历史原件、连续 commit 链、签名、MLS 与授权范围，允许获授权新设备独立验证并耐久安装。准备或写入首次备份根也由 H 核本次写动作、完整 Sidecar 与精确 MLS epoch。私有握手、历史、备份、同步及恢复均不得使用来源项目的站际 bootstrap、scan、事件转发、推送或离线补发。
 
 个人 Sidecar 当前快照中，主人设备和 Agent 对创建原件的来源覆盖分别按 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 验证。Agent 只取得目标流的 head 与 floor。H 签发快照、每次翻页及单读 `sidecar_exchange_controls` 时 MUST 同时核实 Agent 当前活跃叶、本准入世代的耐久消费证明与 `row.revision.stream_position >= readable_floor`。即使曾获准，重入也只按本次 Add 下界。下界前的控制密文和修订均不得披露，位置 0 验签例外不适用。失权或换代立即作废整份旧快照游标。主人设备按本人完整历史权限取全部控制行。H 对创建原件和历史签名材料的精确读取沿用同一当前披露门。
 
@@ -246,11 +250,11 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 
 `POST /_arkret/self/sidecars/ensure` 使用 Idempotency-Key。新建必须依次提交 create_event、main_strand_event、mls_genesis_submission。既有流仅以 realm_id 定位，禁止重复创世。可追加 context_attach_event、permission_set_events，按同一主人设备原签及前槽结果原子提交。既有流至少补一项或显式领包。完整请求先耐久保存，重启不重签。同键异体冲突，精确重试复核披露资格后返回 duplicate、原有序引用和原分配，不重领。竞争建流失败返回 existing、胜方视图和空包，零写入。
 
-成功始终返回权威 `sidecar_view` 与 `claimed_agent_keypackages`（每项为一个端点的完整 `keypackages_claim_response_body`，按 mls-keypackage-claim §1 验批签和逐包签名，并从签章回执取得与冻结请求一致的领包令牌，保留端点证明），committed 和 duplicate 另带逐槽 `committed_event_refs`。仅显式 `claim_confirmed_agent_keypackages=true` 时，随请求携带逐端点主人设备原签的 `confirmed_agent_claim_requests[]`；H 在预签槽位事务完成后按当前选定名单、运行钥和准入世代为尚待 Add 的各端点依次按 §6.1 领包。无事件的仅领包请求用 existing 返回。逐项保留原请求令牌与账本分配，重试不能重复分配。未知修订先取视图，展示完整名单后一次批准。主人端收到包自动提交本地构造的 Add 和逐端 Welcome，再续发原草稿。修订或读者变化中断续发，保留草稿并重新确认。
+成功始终返回权威 `sidecar_view` 与 `claimed_agent_keypackages`（每项为一个端点的完整 `keypackages_claim_response_body`，按 mls-keypackage-claim §1 验批签和逐包签名，并从签章回执取得与冻结请求一致的领包令牌，保留端点证明），committed 和 duplicate 另带逐槽 `committed_event_refs`。仅显式 `claim_confirmed_agent_keypackages=true` 时，随请求携带逐端点主人设备原签的 `confirmed_agent_claim_requests[]`；该数组每一项 MUST 严格使用自有 Agent 运行端目标分支（`target_agent_account_id`、`target_agent_verification_method`、`target_agent_key_authorize_event_id`），任何携带人类设备目标（`target_account_id`、`target_device_ids`）、`sidecar_device_allocation` 或普通群叶许可的请求均以 HTTP `422 schema_violation` 整单零写入拒绝。H 在预签槽位事务完成后按当前选定名单、运行钥和准入世代为尚待 Add 的各 Agent 端点依次按 §6.1 领包。无事件的仅领包请求用 existing 返回。逐项保留原请求令牌与账本分配，重试不能重复分配。未知修订先取视图，展示完整名单后一次批准。主人端收到包自动提交本地构造的 Add 和逐端 Welcome，再续发原草稿。修订或读者变化中断续发，保留草稿并重新确认。
 
 ## 10. 验收不变量
 
-测试必须覆盖缺第三槽或多叶创世回滚、端点权限不随叶继承、失鲜期间拒绝交付但允许切独用、租约与排队输出原子失效、旧世代 consume 被拒、重入不泄漏独用历史。
+测试必须覆盖缺第三槽或多叶创世回滚、端点权限不随叶继承、同主第二设备未入树时经备份根无叶恢复历史且不阻断首台设备的 Agent Add 与首发、同主设备单独确认后绑定准确设备与授权代次及当前组状态入树、领包后设备撤销或切换授权代次或读者变化中止旧操作、跨站领包拒绝、丢回执精确重放复用原分配、失鲜期间拒绝交付但允许切独用、租约与排队输出原子失效、旧世代 consume 被拒、重入不泄漏独用历史。
 
 ## 11. 规范性引用
 

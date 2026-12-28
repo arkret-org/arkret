@@ -693,7 +693,98 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_request_body"
+            "allOf": [
+              {
+                "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_request_body"
+              },
+              {
+                "required": [
+                  "requester_account_id",
+                  "target_agent_account_id",
+                  "target_agent_verification_method",
+                  "target_agent_key_authorize_event_id"
+                ],
+                "properties": {
+                  "claim_kind": {
+                    "const": "realm_membership",
+                    "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_kind"
+                  },
+                  "intended_scope": {
+                    "properties": {
+                      "kind": {
+                        "const": "realm",
+                        "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/intended_scope/properties/kind"
+                      }
+                    }
+                  },
+                  "last_resort_allowed": {
+                    "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/0/then/properties/last_resort_allowed"
+                  },
+                  "requester_authorization": {
+                    "properties": {
+                      "kind": {
+                        "const": "device",
+                        "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/requester_authorization/oneOf/0/properties/kind"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "target_account_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_device_ids"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "requester_actor_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_membership_commit_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_keypackage_ref"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "leaf_allocation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "sidecar_device_allocation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "strand_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "pair_key"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       },

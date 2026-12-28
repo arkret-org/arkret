@@ -632,6 +632,247 @@
         "visible": false,
         "exact": "not_found"
       }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "owner_single_device_agent_add_and_first_send",
+      "input": {
+        "owner_device_stage": "agent_approval",
+        "paired_sibling_devices": 0,
+        "sibling_has_keypackage": false,
+        "requester_effective": true,
+        "agent_confirmed": true
+      },
+      "expected": {
+        "allow": true,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": true
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "second_device_offline_does_not_block_agent_first_send",
+      "input": {
+        "owner_device_stage": "agent_approval",
+        "paired_sibling_devices": 1,
+        "sibling_has_keypackage": false,
+        "requester_effective": true,
+        "agent_confirmed": true
+      },
+      "expected": {
+        "allow": true,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "second_device_history_only_blocks_live_write_without_leaf",
+      "input": {
+        "owner_device_stage": "sibling_live_write",
+        "same_home_station": true,
+        "device_active": true,
+        "device_generation_matches": true,
+        "leaf_consumed": false,
+        "backup_unlocked": true
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "explicit_sibling_device_claim_add_welcome_consume_ready",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "self_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "empty",
+        "leaf_consumed": true
+      },
+      "expected": {
+        "allow": true,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": true
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_lost_receipt_exact_replay_reuses_allocation",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "self_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "exact_replay",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": true,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_revoked_after_claim_aborts_admission",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "self_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": false,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "empty",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": false,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_generation_switch_aborts_admission",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "self_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": false,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "empty",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": false,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_reader_or_permission_change_aborts_admission",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "self_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": false,
+        "prior_slot": "empty",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_cross_station_peer_claim_rejected",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "peer_claim",
+        "carrier": "sidecar_device_allocation",
+        "same_home_station": false,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "empty",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": false,
+        "live_write_ready": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "sibling_device_ordinary_grant_or_ensure_array_rejected",
+      "input": {
+        "owner_device_stage": "sibling_admission",
+        "surface": "sidecar_ensure",
+        "carrier": "ordinary_grant",
+        "same_home_station": true,
+        "same_controller_account": true,
+        "requester_effective": true,
+        "target_distinct": true,
+        "target_already_in_tree": false,
+        "device_active": true,
+        "device_generation_matches": true,
+        "authorize_event_matches": true,
+        "group_state_matches": true,
+        "permission_cut_matches": true,
+        "prior_slot": "empty",
+        "leaf_consumed": false
+      },
+      "expected": {
+        "allow": false,
+        "sibling_auto_claimed": false,
+        "history_recoverable": true,
+        "live_write_ready": false
+      }
     }
   ],
   "control_snapshot": {

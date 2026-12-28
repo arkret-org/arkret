@@ -3,7 +3,7 @@ title: MLS KeyPackage Lifecycle & Cross-Station Claim
 status: candidate
 normative: true
 stability: v1
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 ## 0. 规范语言
@@ -65,7 +65,7 @@ POST /_arkret/peer/keys/keypackage-claims/resolve
 
 **通话领包（normative）**。`claim_kind=call_participation` 与 `{kind:"call",parent_scope,call_id}` 双向绑定。`target_membership_commit_id` 指向当前活跃腿获胜的 roster join 提交。请求只指定该腿的一台设备或一项 Agent 授权，禁止复用聊天组的直接会话、入会许可、叶分配和兜底包。治理站与领包站在实际放行时均须核对父流、通话名册、请求者和目标端点当前资格及持钥修订。已离开后重入必须以新加入提交领取。通话 Welcome、持久回执、名册和组材料的读取与验证均绑定同一完整通话作用域，失权后不能凭历史领取资格继续读取。通话组不进入聊天备份与历史恢复。
 
-**完整领包目标（normative）**。self、peer 和 MIMI 共用的请求、原签领取回执及逐包证明仅以 `intended_scope` 定位。普通协作、Direct 和 Realm Actor 使用所属 Realm，个人 Sidecar 仅在 H 领取，使用 `{kind:"realm",realm_id}`。H 在同一切面核验完整主人、已确认名单、本次准入世代、端点授权与已激活的聊天组。未就绪者可为本次 Add 领包，但领取不构成读取资格。
+**完整领包目标（normative）**。self、peer 和 MIMI 共用的请求、原签领取回执及逐包证明仅以 `intended_scope` 定位。普通协作、Direct 和 Realm Actor 使用所属 Realm，个人 Sidecar 仅在 H 本地 `self` 接口领取，使用 `{kind:"realm",realm_id}`（跨站 `peer` 入口一律按反枚举合同拒绝）。H 在同一切面核验完整主人、已确认 Agent 名单与本次准入世代（或同主设备显式 `sidecar_device_allocation` 绑定的准确设备、PCR `device_generation`、当前组状态与最新 `permission_commit_id`）、端点授权与已激活的聊天组。未就绪者可为本次 Add 领包，但领取不构成读取或实时发言资格。
 
 原请求签名、request_digest 和回执都绑定该目标。按 [Realm §2.2](../models/realm-and-space.md#22-realm-与-mls-group) 从精确作用域派生 `mls_group_id`，保存意图和分配前分别核验。不能从 opaque ID 反推或补填范围。重试与只读结果必须沿用原签；改变范围即为新意图。每条 Welcome 与清单的 `effective_scope` 必须等于原意图及 Commit 的实际作用域。
 
@@ -103,6 +103,8 @@ lookup 前拒绝。不确定结果按 §1.2.3 使用相同请求号与完整原�
 | `expires_at` | `datetime` | required | claim 有效期。 |
 | `requester_authorization` | closed XOR | required | 本章的 device 或 agent participant signature。 |
 | `service_binding` | object | required | exact source/destination service DID；participant 不签部署态 trust domain。 |
+| `leaf_allocation` | `mls_leaf_allocation` | optional | 普通协作群已入群 Human 设备的首叶与同端点换叶许可原件；与 `target_membership_commit_id` 共现，禁止用于 Sidecar、Direct 或通话。 |
+| `sidecar_device_allocation` | `sidecar_device_allocation` | optional | 个人 Sidecar 同主另一台已授权人类设备的显式入树分配绑定；仅限 H 本地 `self`、`claim_kind=realm_membership`、单设备 `target_device_ids` 且禁 `last_resort_allowed=true`，随完整未签名请求进入 `requester_authorization` 原签与 `request_digest`。 |
 
 `claim` 响应字段：
 
@@ -253,7 +255,13 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 
 #### 1.2.2 目标 authority 的独立准入
 
-个人 Sidecar 的 owner Device 通过 H 的 self 接口为本组已启用的 Agent 领取 KeyPackage。此处 `realm_membership` 的成员依据是该组的私有创建与当前启用，来源及目标均为 H，签名绑定的 Realm 为主人 Human PCR。H 在分配和消费时按各自的授权切点核验原件、组与端点。该领取仅在 H 本地执行。见[个人 Sidecar 首次握手](../models/sidecar.md#61-私有握手历史与排队投递normative)。
+个人 Sidecar 的已生效 owner Device（`current_controller_device_ready=true`）通过 H 的 self 接口为本组已启用且经主人确认的 Agent 领取 KeyPackage。此处 `realm_membership` 的成员依据是该组的私有创建与当前启用，来源及目标均为 H，签名绑定的 Realm 为主人 Human PCR。H 在分配和消费时按各自的授权切点核验原件、组与端点。该领取仅在 H 本地执行。见[个人 Sidecar 首次握手](../models/sidecar.md#61-私有握手历史与排队投递normative)。
+
+**个人 Sidecar 同主设备显式入树准入与四阶段复验（normative）**。账号设备配对与历史备份恢复均不授予个人 Sidecar 的新叶分配权。当已在本组生效的主人设备 `D_req` 经主人单独确认后为同账号另一台已授权人类设备 `D_target` 申请入树时，MUST 遵守以下闭合规则：
+
+1. **专用载体与入口隔离**：请求只能经 H 本地 `POST /_arkret/self/keys/keypackages/claim` 提交，`claim_kind="realm_membership"`、`intended_scope={kind:"realm",realm_id:S}`、`requester_account_id == target_account_id == controller_account_id`、`target_device_ids=[D_target]`（恰 1 台且 `D_target != D_req`）、`last_resort_allowed` 缺省或为 `false`、`requester_authorization.kind="device"`，并携带闭合 `sidecar_device_allocation={device_generation,device_authorize_event_id,genesis_event_id,base_group_state_event_id,epoch,permission_commit_id?}`（由 `D_req` 的 `requester_authorization` 完整覆盖签名，并进入 `request_digest`）。凡目标 `intended_scope` 为个人 Sidecar 而人类设备分支省略 `sidecar_device_allocation`、携带 `target_membership_commit_id`／`leaf_allocation`／`mls_join_keypackage_grant`／`target_keypackage_ref`、请求 `last_resort_allowed=true`、经跨站 `POST /_arkret/peer/keys/keypackages/claim` 或经 `POST /_arkret/self/mls/first-leaves/reconcile` 发起，均不得消耗包并按 `ak.outward_disclosure.target_private_claim.v1` 统一返回 HTTP `400 invalid_request`（`reason_code=claim_failed`）；混入 `POST /_arkret/self/sidecars/ensure` 的 `confirmed_agent_claim_requests[]` 返回 HTTP `422 schema_violation` 且零写入。
+2. **分配（claim）同切面核验、单槽限额与精确重放**：H 先按 `(H, claim_request_token)` 查幂等账本：同令牌异 `request_digest` 返回 `409 duplicate_conflict`；丢回执后以同一 `claim_request_token` 与逐字节相同原签请求重放时，在重验调用方当前会话、披露门与原请求/目标设备仍未失权后，原样返回首次冻结的 `KeyPackagesClaimResponseBody`，绝不分配第二份包。首次分配在同一锁定事务切面同时锁并核对主人 Human PCR、适用项目切面与 S：`S.purpose == "sidecar"`、`S.state == "active"`、`S.controller_account_id == controller_account_id` 且 `controller_account_id.station_id == H == service_binding.source_id == service_binding.destination_id`；主人 PCR `current_device_generation == sidecar_device_allocation.device_generation`；`D_req` 与 `D_target` 均在该代次下处于 `active` 且各自接受的 `ak.device.authorize` 事件分别逐字等于 `requester_authorization.device_authorize_event_id` 与 `sidecar_device_allocation.device_authorize_event_id`；`D_req` 当前在 S 已满足 `current_controller_device_ready=true`，且 `(Account(controller_account_id), Device(D_target))` 尚未占有 S 当前获胜组树的活跃叶；S 当前获胜 MLS 组状态满足 `genesis_event_id`、`current_mls_commit_event_id == base_group_state_event_id`、`epoch`、`current_key_access_revision == covered_key_access_revision` 且树内既有各叶授权全部有效；S 流上最新已接纳 `ak.sidecar.permission.set` 的覆盖 `StreamCommitId` 与 `sidecar_device_allocation.permission_commit_id` 完全一致（S 从未接纳 `ak.sidecar.permission.set` 时该字段必须缺席）。同一 `(S, base_group_state_event_id, D_target, device_authorize_event_id)` 槽位在已有未过 `expires_at` 且未证实永久失效的已分配领取时，换用新 `claim_request_token` 的并发或重复请求返回 `400 claim_failed` 且零扣包；仅当原领取已过 `expires_at` 且 H 本地核实无获胜 `Add` 后，方可在最新切面重新确认并发起新请求。
+3. **Add、Welcome 与 consume 四阶段复验及变更中止**：H 接纳引用该 `claim_id` 的 `ak.mls.commit`（`Add` + `MlsWelcomeDelivery`）时，在同一数据库事务内从本地领取账本读取与 `claim_attestation.request_digest` 匹配的原签请求，复核 `sidecar_device_allocation` 的全部坐标在提交前态仍逐项成立：若领包后发生 `D_req` 或 `D_target` 被撤销、PCR `current_device_generation` 推进、S 组状态（`base_group_state_event_id` 或 `epoch`）已推进、新增 `ak.sidecar.permission.set` 改变了最新 `permission_commit_id`、S 非 `active` 或组树出现待排除失权叶，整笔提交立即中止并零写入回滚（设备撤销／失权返 `403`，组状态或读者切面变化返 `409 failed_precondition`）。`Welcome` 每次从接收队列实际下发字节前重核 `D_target` 当前会话、精确授权事件与 `current_device_generation == device_generation`，撤权或换代后立即停止投递并使该叶失权。`D_target` 上线经 `ak.self.keys.keypackage_claim.read.resolve.v1` 验过原签领取记录、获胜 `Add`、`Welcome` 与 S 创世，耐久安装并按 §1 核销顺序完成 `consume` 后，`current_controller_device_ready` 方转为 `true`；在 `D_target` 完成 `consume` 前，不阻断 `D_req` 或已生效 Agent 在新 Epoch 正常收发。
 
 在触碰 KeyPackage 状态前，目标服务 MUST 独立验证：
 
