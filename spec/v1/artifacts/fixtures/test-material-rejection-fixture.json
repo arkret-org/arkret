@@ -190,10 +190,10 @@
         ]
       },
       "given": "the registered P-256 conformance key presented as a SEC1 uncompressed point and the reserved ML-DSA-65 conformance key presented as its FIPS 204 public key",
-      "action": "verify the active P-256 proof, validate the reserved ML-DSA-65 algorithm-defined key bytes in the isolated harness, and evaluate the canonical published-material matcher for both encodings",
+      "action": "validate the reserved P-256 point and ML-DSA-65 public key bytes in the isolated harness and evaluate the published-material matcher for both encodings",
       "decision": "reject",
       "reason": "test_signing_material_denied",
-      "observed": "the active P-256 verification outcome and both algorithm-defined fingerprint decisions; current-v1 production separately rejects ML-DSA-65 as unsupported",
+      "observed": "the validated SEC1 point, the FIPS 204 public key length and both fingerprint decisions",
       "assertions": [
         "each algorithm uses its own canonical public-key encoding for the fingerprint",
         "both are refused",
