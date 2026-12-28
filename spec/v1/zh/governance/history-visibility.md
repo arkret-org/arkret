@@ -114,7 +114,7 @@ Handoff 迁移公开 MLS state、accepted Commit Events、StreamCommits、pendin
 
 精确 Realm 创世成员原件只按 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥)
 的封闭来源处理：当前成员经自己 Station 的 bound Full GET 独立验原 producer，所用原 fact 与接纳档案一致。
-个人 Sidecar 的精确创建原件及其主人设备验签材料另按同节登记的窄历史快照来源披露。
+个人 Sidecar 生效后的精确创建原件及其主人设备验签材料另按同节登记的窄历史快照来源披露；首次 Welcome 消费前仅对本人获胜 Add 与同流位置 0 最小创建锚点按同节窄握手来源逐槽披露，不开放完整快照、控制行或下界前业务原件。
 该精确创世成员例外不降低普通 scan floor、不披露其它 pre-join 行或 PCR，不允许把任意 GET 或公开治理 bundle 当作历史签名来源。
 
 ### managed 首次 forward 私有来源例外

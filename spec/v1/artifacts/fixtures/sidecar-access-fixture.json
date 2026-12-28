@@ -873,6 +873,256 @@
         "history_recoverable": true,
         "live_write_ready": false
       }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_first_welcome_single_device_owner_verifies_add_and_create_then_consumes",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": true,
+        "consumed": true,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": true,
+        "snapshot_or_business_visible": true,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": true
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_first_welcome_dual_device_owner_verifies_create_anchor_before_consume",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 2,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "position_zero_create",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": true,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": true,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_disconnect_retry_reuses_durable_binding_without_premature_ack",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 2,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": true,
+        "consumed": false,
+        "retry_attempt": true
+      },
+      "expected": {
+        "handshake_signer_disclosed": true,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_wrong_endpoint_or_key_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": false,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_superseded_admission_generation_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": false,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_revoked_desired_or_policy_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": false,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_wrong_sidecar_scope_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": false,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "position_zero_create",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_other_commit_or_strand_create_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "other_commit_or_strand",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_pre_floor_or_unconsumed_business_row_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 1,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "pre_floor_or_business_row",
+        "batch_extra_non_handshake_slot": false,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
+    },
+    {
+      "vector": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_welcome_batch_smuggling_extra_slot_rejected",
+      "input": {
+        "agent_welcome_stage": "handshake_and_consume",
+        "owner_devices": 2,
+        "live_session": true,
+        "same_controller_and_sidecar": true,
+        "endpoint_and_key_current": true,
+        "admission_generation_current": true,
+        "project_and_policy_allowed": true,
+        "claim_add_welcome_matched": true,
+        "target": "welcome_add",
+        "batch_extra_non_handshake_slot": true,
+        "durable_installed": false,
+        "consumed": false,
+        "retry_attempt": false
+      },
+      "expected": {
+        "handshake_signer_disclosed": false,
+        "snapshot_or_business_visible": false,
+        "cursor_advanced_before_consume": false,
+        "welcome_ack_allowed": false
+      }
     }
   ],
   "control_snapshot": {

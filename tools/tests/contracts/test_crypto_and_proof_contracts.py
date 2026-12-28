@@ -1596,6 +1596,50 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
             texts[_signer_coord_gate.SERVER_PROSE.resolve()] = texts[_signer_coord_gate.SERVER_PROSE.resolve()].replace("精确 Realm 创世成员原件", "removed member source")
         self.assert_red(marker="精确 Realm 创世成员原件", text_mutate=mutate)
 
+    def test_sidecar_welcome_handshake_rule_single_field_mutations(self) -> None:
+        for key in _signer_coord_gate.SIDECAR_WELCOME_HANDSHAKE_RULE:
+            for target in (_signer_coord_gate.CONTRACT, _signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE):
+                with self.subTest(key=key, target=target.name):
+                    def mutate(docs, key=key, target=target):
+                        if target == _signer_coord_gate.CONTRACT:
+                            rule = docs[target.resolve()]["did_evidence_boundary_registry"]["governance_result_consumption_contract"]["sidecar_welcome_handshake_historical_source"]
+                        else:
+                            rule = docs[target.resolve()]["sidecar_welcome_handshake_rule"]
+                        rule[key] = None
+                    self.assert_red(mutate, "Sidecar Welcome handshake")
+
+    def test_sidecar_welcome_handshake_checks_and_targets_cannot_be_dropped(self) -> None:
+        for check in _signer_coord_gate.SIDECAR_WELCOME_HANDSHAKE_RULE["checks"]:
+            def mutate(docs, check=check):
+                docs[_signer_coord_gate.CONTRACT.resolve()]["did_evidence_boundary_registry"]["governance_result_consumption_contract"]["sidecar_welcome_handshake_historical_source"]["checks"].remove(check)
+            with self.subTest(check=check):
+                self.assert_red(mutate, "Sidecar Welcome handshake")
+        for allowed in _signer_coord_gate.SIDECAR_WELCOME_HANDSHAKE_RULE["allowed_targets"]:
+            def mutate_target(docs, allowed=allowed):
+                docs[_signer_coord_gate.CONTRACT.resolve()]["did_evidence_boundary_registry"]["governance_result_consumption_contract"]["sidecar_welcome_handshake_historical_source"]["allowed_targets"].remove(allowed)
+            with self.subTest(allowed=allowed):
+                self.assert_red(mutate_target, "Sidecar Welcome handshake")
+
+    def test_sidecar_welcome_handshake_refusals_and_flows_are_required(self) -> None:
+        for case in sorted(_signer_coord_gate.SIDECAR_WELCOME_HANDSHAKE_NEGATIVES):
+            def mutate(docs, case=case):
+                docs[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["negative_case_ids"].remove(case)
+            with self.subTest(case=case):
+                self.assert_red(mutate, "Sidecar Welcome handshake fixture is missing")
+        for flow in sorted(_signer_coord_gate.SIDECAR_WELCOME_HANDSHAKE_FLOWS):
+            def mutate(docs, flow=flow):
+                docs[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["positive_case_ids"].remove(flow)
+            with self.subTest(flow=flow):
+                self.assert_red(mutate, "pre-consume signer and create anchor flows")
+
+    def test_sidecar_welcome_handshake_normative_prose_is_required(self) -> None:
+        def mutate(texts):
+            texts[_signer_coord_gate.SERVER_PROSE.resolve()] = texts[_signer_coord_gate.SERVER_PROSE.resolve()].replace(
+                "个人 Sidecar 首次 Welcome 握手原件与最小创世锚点",
+                "removed sidecar handshake source",
+            )
+        self.assert_red(marker="个人 Sidecar 首次 Welcome 握手原件与最小创世锚点", text_mutate=mutate)
+
     def test_complete_contract_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])
 

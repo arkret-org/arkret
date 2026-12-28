@@ -18,7 +18,7 @@ see_also:
 
 在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交和[连续段尾签](./client-sync.md#segment-signatures)外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
 
-Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor 才可返回带治理站原签的 Full。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。
+Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor（个人 Sidecar 首次 Welcome 消费前按 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 的本世代 `handshake_floor` 与同流位置 0 最小创建锚点窄门核验）才可返回带治理站原签的 Full，并允许对所返回握手原件按 [server-trusted-results §5.6](./server-trusted-results.md#56-按次-current-与精确历史签名公钥) 逐槽查询历史签名公钥。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。
 
 高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 Commit 的 `governance_binding.key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
@@ -192,7 +192,7 @@ timeline 已读或强制扫描 PCR。受限 Human PCR historical key 查询遵�
 完整 immutable 历史事实规则；普通 stream row 的 floor、连续性与 MLS 验证不变。
 对该文 §5.6 的精确 Realm 创世成员原件，当前成员经自己 Station 的 bound Full GET，
 核 RealmID 派生目标、position0／无前驱／generation0和完整原件，再用完整 selector 独立验 producer。
-该创世成员来源不包括 PCR。个人 Sidecar 另以同节的当前快照创建依据取得单条主人原件的验签坐标。两种读取均不改变普通 scan floor、head 或 timeline 已读。
+该创世成员来源不包括 PCR。个人 Sidecar 生效后另以同节的当前快照创建依据取得单条主人原件的验签坐标，首次 Welcome 消费前仅按同节窄握手规则对本人获胜 Add 与同流位置 0 最小创建锚点单取并验原签。上述读取均不改变普通 scan floor、head 或 timeline 已读。
 
 ### 5.2 State At Window Start (limited timeline 边界状态)
 

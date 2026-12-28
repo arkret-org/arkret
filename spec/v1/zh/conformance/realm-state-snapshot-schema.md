@@ -111,7 +111,7 @@ signer selector、MLS 与附件验证。历史 exact by-ref 的任期 MUST 与�
 
 **个人 Sidecar 创建依据。** head 的 POST 请求体携带完整 `stream_ref`。按引用读取仅以路径中的 `snapshot_id` 定位原件，服务端重验同一账号和当前披露权限，客户端须核对已保存的流、快照与原签名。URL 不承载序列化对象。H 在私人 Realm 的当前切面签发完整快照，任期为 `"0"`。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。按创建 Event 的同一 token 恢复 私人 RealmId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
 
-H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人设备按完整历史权限取全部控制行。Agent 签发、翻页及精确读须同时核当前活跃叶、当前准入世代消费证明和 `row.revision.stream_position >= readable_floor`，独用后重入以新 Add 为界。位置 0 的创世验签例外不适用。换代或失权立即废止整份旧快照游标。来源项目和账号的状态变化不得改写已签切面。
+H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人设备按完整历史权限取全部控制行。Agent 签发、翻页及精确读须同时核当前活跃叶、当前准入世代消费证明和 `row.revision.stream_position >= readable_floor`，独用后重入以新 Add 为界。位置 0 的创世验签例外不适用；首次 Welcome 消费前不签发快照，待消费端仅按 [可信结果 §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥) 的窄握手规则单取核验本人获胜 Add 与同流位置 0 最小创建锚点。换代或失权立即废止整份旧快照游标。来源项目和账号的状态变化不得改写已签切面。
 
 每次 exact by-ref 读取，Station MUST 在同一当前授权 cut 重验所有实际包含的 rows、heads、floors 及 exact
 accepted dependencies，包括 membership、scope、history floor、retention 与 redaction。目标自身或真实依赖失权时

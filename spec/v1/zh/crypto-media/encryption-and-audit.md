@@ -86,7 +86,7 @@ C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forwar
 grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
 Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
 
-**精确定位获胜原件。** Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor 才可返回带治理站原签的 Full。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。须验证同作用域获胜 Add、原签与端点，缺签、Withheld、错流或错端点停止安装，同位有效异文保全证据、冻结告警。按 keypackage_claim_id 调用 ak.self.keys.keypackage_claim.read.resolve.v1，H 释放原件前重核当前可见性。设备安装并原子保存可重放 consume 意图前再核撤权、代次与会话；ACK 仅销队列，独立恢复。
+**精确定位获胜原件。** Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor（个人 Sidecar 首次消费前按 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 与 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥) 仅对本世代 `handshake_floor` 获胜 Add 及同流位置 0 最小创建锚点开放单取与历史签名核验）才可返回带治理站原签的 Full。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。须验证同作用域获胜 Add、原签与端点，缺签、Withheld、错流或错端点停止安装，同位有效异文保全证据、冻结告警。按 keypackage_claim_id 调用 ak.self.keys.keypackage_claim.read.resolve.v1，H 释放原件前重核当前可见性。设备安装并原子保存可重放 consume 意图前再核撤权、代次与会话；ACK 仅销队列，独立恢复。
 
 每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_id`、
 recipient actor 与 endpoint、`keypackage_claim_id`、canonical ciphertext 和 producer proof。客户端在首次网络

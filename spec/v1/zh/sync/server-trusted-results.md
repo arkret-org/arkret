@@ -259,7 +259,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 **历史坐标来源与双引用分离（normative）**：四类历史 selector（`account_device`、`agent`、`service`、`realm_device`）都 MUST 携闭合三坐标 required
 `committed_event_ref{event_id,commit_id,stream_position}`，其目标流唯一由请求和响应顶层的完整 `stream_ref` 派生，不再在每个 selector 内重复 `stream_ref`。不同流分批。私人流逐项核验原签来源、当前账号、端点、准入世代与历史下界，项目和 PCR 均不代答。该引用是“待验 producer 签名的 historical Event”；结果 key 的 `authorization_ref` 是“使该 key
 在该历史点有效的 accepted authorization Event”。两者 MAY 相同但 MUST 独立验证，协议不得强制相等、互相替代
-或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件和个人 Sidecar 窄历史快照引用的创建原件。普通 row来自已验证
+或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件、个人 Sidecar 窄历史快照引用的创建原件和个人 Sidecar 首次 Welcome 握手原件。普通 row来自已验证
 `realm_sync_entry.committed_events[]` 或 `stream_scan_response_body.committed_events[]` 的 `committed_event_view{commit,event}`：客户端先验证
 该 row 所属认证 self 结果的原 StreamCommit generation／stream／position／predecessor，消费 Station 先验治理签名；
 普通客户端按 §2.1 消费该原件并核对 `commit.event_id == event.event_id`，
@@ -289,6 +289,8 @@ historical selector 独立验证 producer 签名和原授权，不得用公开 a
 不授予其它 pre-join Event 或 PCR 读取权；同一 `since_join` reader 的普通 `Before(1)` scan仍可合法为空。
 
 **个人 Sidecar 历史窗口的创建原件（normative）。** 在 H 的已认证会话中核验 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 的窗口、签名原件、账号和 anchor。以 私人 RealmId 重类型得到创建 EventId，依据定义行的同流位置 0 与 Commit ID，经 self GET 只领该创建原件和 Commit。H 必须逐次重核已签给该主体的依据、当前准入和端点，才可按精确历史 selector 返回原始设备验签材料。接收方独立核身份、原签及四坐标。该锚点不构成连续读取区间，不用于推进游标。
+
+**个人 Sidecar 首次 Welcome 握手原件与最小创世锚点（normative）。** 尚未提交耐久 consume 收据而未转为 effective 的待加入端，仅可从 H 已认证会话下显式指定 `include_payload=true` 与 `include_authority_signatures=true` 的 `ak.self.committed_event.resource.get.v1` 绑定 Full `committed_event_view`，为两项确切握手目标构造 `historical_event`（`account_device`）selector：其一是本人当前待消费 `MlsWelcomeDelivery.commit_event_id` 所指的同流获胜 Add `ak.mls.commit`（位于本世代 `handshake_floor`）；其二是同一 `delivery.effective_scope` 私人 `RealmId` 重类型所得、位于同流位置 0（无前驱、任期 `"0"`、用途 `sidecar`、治理站为 H）的 `ak.realm.create` 最小创世锚点，仅供核验完整主人账号、来源项目与 `initial_encryption_backup_policy` 并构造 `root_context`。H 在交付上述两项单取 Full 及对应历史签名材料前，MUST 逐次逐槽重核当前真实会话、同一完整主人账号与 `active` 私人组、当前精确运行端（对自有 Agent 为完整账号、`verification_method` 与当前原签密钥授权事件，以及 active 生命周期、当前归属与问责）、当前选定 `admission_generation`、新鲜来源项目切面中双方有效入群绑定与 `read`／`deliver` 管理策略允许、本地已验 `KeyPackage` claim、组树内获胜 Add 及发往该精确端点的未失效对应 `MlsWelcomeDelivery`。批量 `queries[]` 逐槽独立裁决：位置 1 的 `ak.strand.create`、位置 2 的 `ak.mls.genesis`（其公开组态材料仅经受名册约束的 `ak.self.mls.group_state_material.read.resolve.v1` 读取）、非本端本次待消费的其它 `ak.mls.commit`、下界前历史及消费前一切业务或控制原件均 MUST 返回同形 `not_found` 或同槽 `unavailable`，禁止借合法握手槽批量夹带。该窄来源不签发完整 `RealmStateSnapshot`、不开放流扫描或 `sidecar_exchange_controls` 读取、不授予写权，且 MUST NOT 推进任何流头、历史下界或同步游标；接收端须先完成上述原件与策略验真并原子耐久保存本组 MLS 状态、`root_context` 与消费绑定，再提交 `consume` 收据转为 effective，随后按本次 Add 确立的 `readable_floor` 补读业务首包，最后方可确认删除队列中的 Welcome。
 
 redacted／reference-locked row 即使暴露 EventId 或 Commit coordinate，也没有 producer envelope 可验，历史 signer
 状态仍为 unresolved。缺 exact target coordinate 时 MAY 在已知 stream 上用正式 per-stream scan 回填；只有裸
@@ -370,7 +372,7 @@ Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 
 governor对所有新普通Realm Human Device business Event MUST 同事务冻此fact并让原StreamCommit承诺其摘要，包含local-governor Human给foreign-member的Direct 五项、ordinary/registered aggregate 与实际 Human Account Device MLS Commit，不以当前foreign member/outbox非空才条件生成。Agent runtime key、Service signing key、PCR 注册／恢复等专用 native branch MUST NOT 借用本 Account Device 来源。Human 本人 PCR 的两笔 MLS 恢复握手按 content-history §9.1 从原生授权和 prepared 清单冻结同形事实，accepted_at 仍取设备授权原 Commit 时间，私有披露门保持有效。缺source时新接纳零效果failclosed；accepted exact retry先返回原durable outcome，不重取current、重签Commit或换fact。
 
-个人 Sidecar 流内由 Human Account Device 原签的普通业务 Event 也适用上述同事务冻结与 Commit 摘要承诺。H 按 Event 的 Sidecar scope 和实际 Commit 流识别此类业务。对来自该流的普通 Full 行，H 仅在当前认证端点按 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 仍可读取该确切行时，按 §5.6 的完整 historical selector 返回原签名材料。消费方核对原 Commit 的摘要并独立验证设备原签。位于本人私人流位置 0 的 `ak.realm.create` 另依 §5.6 的精确创建依据读取。
+个人 Sidecar 流内由 Human Account Device 原签的普通业务 Event 也适用上述同事务冻结与 Commit 摘要承诺。H 按 Event 的 Sidecar scope 和实际 Commit 流识别此类业务。对来自该流的普通 Full 行，H 仅在当前认证端点按 [Sidecar §6.1](../models/sidecar.md#61-私有握手历史与排队投递normative) 仍可读取该确切行时，按 §5.6 的完整 historical selector 返回原签名材料。消费方核对原 Commit 的摘要并独立验证设备原签。位于本人私人流位置 0 的 `ak.realm.create` 与首次 Welcome 消费前的本人获胜 Add `ak.mls.commit` 另依 §5.6 登记的窄来源读取。
 
 member仅在原source authority/Commit签名、内容ID、stream连续性与合法Full披露都通过后，重算fact digest并核原完整Event实际producer与真Ed proof；原件与immutable fact同一replica事务保存，重复必须逐字相等，冲突零写/冻结。历史query沿原selector/status/key/accepted_at与端点证明包引用的闭形状与原读取授权返回，current状态后来改变不重写原实例。旧missing-source rows维持Unavailable，不回填旧Commit或扩大PCRhistory许可。
 

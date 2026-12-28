@@ -1496,6 +1496,18 @@ def valid(original, a):
             return (a.get("strategy", "original") == "original" and a.get("generation", 0) == 0
                     and a.get("kind", "realm") == "realm" and a.get("scope", "own") == "own"
                     and all(a.get(k, True) for k in ("member", "active", "authenticated", "producer_verified", "original")))
+        case "sidecar_welcome_handshake":
+            return (
+                a.get("handshake_target", "welcome_add") in ("welcome_add", "position_zero_create")
+                and a.get("endpoint_matches", True)
+                and a.get("admission_generation_current", True)
+                and a.get("desired_and_policy_allowed", True)
+                and a.get("sidecar_and_controller_match", True)
+                and not a.get("batch_smuggling", False)
+                and not a.get("premature_ack", False)
+                and not a.get("full_snapshot_or_write_before_consume", False)
+                and not a.get("duplicate_install_on_retry", False)
+            )
         case _:
             return False
 

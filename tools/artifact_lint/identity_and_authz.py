@@ -2958,6 +2958,50 @@ MEMBER_GENESIS_NEGATIVES = {'member_genesis_advances_head_or_lowers_ordinary_flo
  'member_genesis_wrong_realm_kind_scope_or_position',
  'member_genesis_wrong_station_account_or_epoch'}
 MEMBER_GENESIS_FLOWS = {'late_join_member_verifies_exact_genesis_without_ordinary_scan_row', 'exact_genesis_verification_preserves_empty_pre_join_scan_and_current_head'}
+SIDECAR_WELCOME_HANDSHAKE_RULE = {
+    'operation': 'ak.self.committed_event.resource.get.v1',
+    'carrier': 'authenticated_bound_full_committed_event_view_for_pending_sidecar_welcome_add_or_position_zero_create',
+    'realm_purpose': 'sidecar',
+    'allowed_targets': [
+        'pending_welcome_winning_add_mls_commit',
+        'same_sidecar_position_zero_realm_create',
+    ],
+    'request_binding': 'same_persistently_bound_home_station_live_agent_session_and_request_epoch',
+    'endpoint_binding': 'exact_agent_account_verification_method_key_authorization_and_current_admission_generation',
+    'current_disclosure': 'same_controller_active_sidecar_fresh_project_membership_management_policy_verified_claim_winning_add_and_live_welcome',
+    'checks': [
+        'include_payload_and_authority_signatures_true_full_view',
+        'original_event_and_commit_content_ids_and_dual_index_consistency',
+        'add_target_matches_welcome_commit_event_id_scope_and_handshake_floor',
+        'create_target_matches_sidecar_realm_id_derived_event_id_position_zero_generation_zero_and_home_station',
+        'original_committed_account_device_producer_fact_and_signature',
+        'independent_welcome_delivery_producer_signature_and_claim_lineage',
+        'per_slot_batch_isolation_rejects_non_handshake_or_pre_consume_business_targets',
+    ],
+    'coordinate_copy': 'exact_original_event_id_commit_id_stream_ref_stream_position',
+    'missing_or_unauthorized_target': 'existing_not_found_or_per_slot_unavailable_without_current_key_fallback',
+    'requires_prior_effective_consume': False,
+    'discloses_business_events_controls_or_full_snapshot_before_consume': False,
+    'changes_stream_head_history_floor_or_cursor': False,
+    'post_verify_recovery_order': 'durable_mls_and_root_context_install_before_consume_receipt_before_floor_backfill_before_welcome_ack',
+}
+SIDECAR_WELCOME_HANDSHAKE_SOURCE = 'ak.self.committed_event.resource.get.v1.pending_sidecar_welcome_handshake'
+SIDECAR_WELCOME_HANDSHAKE_NEGATIVES = {
+    'sidecar_welcome_handshake_wrong_endpoint_or_key_authorization',
+    'sidecar_welcome_handshake_superseded_admission_generation',
+    'sidecar_welcome_handshake_revoked_desired_or_project_policy',
+    'sidecar_welcome_handshake_wrong_sidecar_or_controller',
+    'sidecar_welcome_handshake_other_mls_commit_or_strand_create',
+    'sidecar_welcome_handshake_pre_floor_or_unconsumed_business_row',
+    'sidecar_welcome_handshake_batch_smuggles_non_handshake_slot',
+    'sidecar_welcome_handshake_advances_cursor_or_premature_ack',
+    'sidecar_welcome_handshake_issues_full_snapshot_or_write_before_consume',
+}
+SIDECAR_WELCOME_HANDSHAKE_FLOWS = {
+    'pending_sidecar_welcome_add_verifies_historical_signer_before_consume',
+    'pending_sidecar_welcome_verifies_position_zero_create_policy_anchor_before_consume',
+    'pending_sidecar_welcome_retry_reuses_durable_install_before_consume_and_ack',
+}
 SELF_SUBMISSION_FLOWS = {'controller_human_agent_pcr_genesis_resolves_from_original_provision_delegation_transaction', 'human_pcr_self_submission_resolves_from_original_self_admission_without_scan', 'self_submission_checks_each_aggregate_slot_without_advancing_head_or_floor', 'historical_authorization_revoked_later_keeps_original_fact_without_current_authority'}
 
 NEGATIVE_CASES = {
@@ -3140,10 +3184,12 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
         lint.fail(CONTRACT, "member Genesis must bind the exact committed-event GET and CommittedEventView")
 
     consumption = contract.get("did_evidence_boundary_registry", {}).get("governance_result_consumption_contract", {})
-    if consumption.get("historical_producer_coordinates") != 'original_authorized_self_committed_event_view_or_bound_self_submission_or_exact_member_realm_genesis_committed_event_ref':
-        lint.fail(CONTRACT, "historical source contract must retain stream rows, bound self submissions and exact member Genesis")
+    if consumption.get("historical_producer_coordinates") != 'original_authorized_self_committed_event_view_or_bound_self_submission_or_exact_member_realm_genesis_or_sidecar_welcome_handshake_committed_event_ref':
+        lint.fail(CONTRACT, "historical source contract must retain stream rows, bound self submissions, exact member Genesis and Sidecar Welcome handshake")
     if consumption.get("member_genesis_historical_source") != MEMBER_GENESIS_RULE:
         lint.fail(CONTRACT, "member Genesis source must preserve exact authenticated disclosure, producer verification and unchanged floor")
+    if consumption.get("sidecar_welcome_handshake_historical_source") != SIDECAR_WELCOME_HANDSHAKE_RULE:
+        lint.fail(CONTRACT, "Sidecar Welcome handshake source must preserve pre-consume narrow verification, batch isolation and post-consume content gates")
     if consumption.get("self_submission_historical_source") != SELF_SUBMISSION_RULE:
         lint.fail(CONTRACT, "self submission source must preserve exact binding, immutable authorization and restricted PCR rules")
 
@@ -3180,7 +3226,7 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             "ak.self.committed_event.read.scan.v1.stream_scan_response_body.committed_events",
         ]:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "fixture must retain exactly the two existing committed_event_view carrier sources")
-        if fixture.get("construction_sources") != fixture.get("carrier_sources", []) + ["self_submit.frozen_signed_request_and_bound_accepted_outcome", MEMBER_GENESIS_SOURCE]:
+        if fixture.get("construction_sources") != fixture.get("carrier_sources", []) + ["self_submit.frozen_signed_request_and_bound_accepted_outcome", MEMBER_GENESIS_SOURCE, SIDECAR_WELCOME_HANDSHAKE_SOURCE]:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "fixture must close coordinate construction over existing rows and bound self submissions")
         if fixture.get("member_genesis_rule") != MEMBER_GENESIS_RULE:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "member Genesis fixture must preserve exact authenticated disclosure, producer verification and unchanged floor")
@@ -3188,6 +3234,12 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "member Genesis fixture is missing narrow-source negative cases")
         if not MEMBER_GENESIS_FLOWS.issubset(set(fixture.get("positive_case_ids", []))):
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "member Genesis fixture is missing late-join and unchanged-floor flows")
+        if fixture.get("sidecar_welcome_handshake_rule") != SIDECAR_WELCOME_HANDSHAKE_RULE:
+            lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "Sidecar Welcome handshake fixture must preserve pre-consume narrow verification, batch isolation and post-consume content gates")
+        if not SIDECAR_WELCOME_HANDSHAKE_NEGATIVES.issubset(set(fixture.get("negative_case_ids", []))):
+            lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "Sidecar Welcome handshake fixture is missing narrow-handshake negative cases")
+        if not SIDECAR_WELCOME_HANDSHAKE_FLOWS.issubset(set(fixture.get("positive_case_ids", []))):
+            lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "Sidecar Welcome handshake fixture is missing pre-consume signer and create anchor flows")
         if fixture.get("self_submission_rule") != SELF_SUBMISSION_RULE:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "self submission fixture must preserve exact binding, immutable authorization and restricted PCR rules")
         if not SELF_SUBMISSION_FLOWS.issubset(set(fixture.get("positive_case_ids", []))):
@@ -3221,7 +3273,7 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "fixture is missing historical signer resolution liveness flows")
 
     prose = {
-        SERVER_PROSE: ("历史坐标来源与双引用分离", "MAY 相同", "不得降级成 `current_admission`", "历史签名证据解析的活性", "本次 self 提交原件", "精确 Realm 创世成员原件", "self 提交的 Human PCR 历史公钥", "同事务事实", "MUST NOT 推进"),
+        SERVER_PROSE: ("历史坐标来源与双引用分离", "MAY 相同", "不得降级成 `current_admission`", "历史签名证据解析的活性", "本次 self 提交原件", "精确 Realm 创世成员原件", "个人 Sidecar 首次 Welcome 握手原件与最小创世锚点", "self 提交的 Human PCR 历史公钥", "同事务事实", "MUST NOT 推进"),
         SYNC_PROSE: ("realm_sync_entry.committed_events[]", "stream_scan_response_body.committed_events[]", "不得新增"),
         VECTOR_PROSE: (SIGNER_KEY_HISTORICAL_COORDINATE_VECTOR_ID, "authorization_ref", "current-query 降级"),
     }

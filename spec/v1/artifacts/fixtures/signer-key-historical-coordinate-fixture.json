@@ -99,7 +99,10 @@
     "self_submission_checks_each_aggregate_slot_without_advancing_head_or_floor",
     "historical_authorization_revoked_later_keeps_original_fact_without_current_authority",
     "exact_genesis_verification_preserves_empty_pre_join_scan_and_current_head",
-    "late_join_member_verifies_exact_genesis_without_ordinary_scan_row"
+    "late_join_member_verifies_exact_genesis_without_ordinary_scan_row",
+    "pending_sidecar_welcome_add_verifies_historical_signer_before_consume",
+    "pending_sidecar_welcome_verifies_position_zero_create_policy_anchor_before_consume",
+    "pending_sidecar_welcome_retry_reuses_durable_install_before_consume_and_ack"
   ],
   "negative_case_ids": [
     "historical_selector_uses_bare_event_id",
@@ -145,13 +148,23 @@
     "member_genesis_wrong_realm_kind_scope_or_position",
     "member_genesis_wrong_station_account_or_epoch",
     "member_genesis_no_digest_forged_producer_proof",
-    "member_genesis_no_digest_only_self_consistency_without_original_authority"
+    "member_genesis_no_digest_only_self_consistency_without_original_authority",
+    "sidecar_welcome_handshake_wrong_endpoint_or_key_authorization",
+    "sidecar_welcome_handshake_superseded_admission_generation",
+    "sidecar_welcome_handshake_revoked_desired_or_project_policy",
+    "sidecar_welcome_handshake_wrong_sidecar_or_controller",
+    "sidecar_welcome_handshake_other_mls_commit_or_strand_create",
+    "sidecar_welcome_handshake_pre_floor_or_unconsumed_business_row",
+    "sidecar_welcome_handshake_batch_smuggles_non_handshake_slot",
+    "sidecar_welcome_handshake_advances_cursor_or_premature_ack",
+    "sidecar_welcome_handshake_issues_full_snapshot_or_write_before_consume"
   ],
   "construction_sources": [
     "account_subscribe.realm_sync_entry.committed_events",
     "ak.self.committed_event.read.scan.v1.stream_scan_response_body.committed_events",
     "self_submit.frozen_signed_request_and_bound_accepted_outcome",
-    "ak.self.committed_event.resource.get.v1.exact_member_realm_genesis"
+    "ak.self.committed_event.resource.get.v1.exact_member_realm_genesis",
+    "ak.self.committed_event.resource.get.v1.pending_sidecar_welcome_handshake"
   ],
   "self_submission_rule": {
     "coordinate_source": "frozen_complete_signed_request_event_and_bound_accepted_outcome_original_commit",
@@ -868,6 +881,33 @@
     "producer_verification_without_fact_digest": "requires_independent_original_native_producer_authorization_and_signature_or_existing_unavailable",
     "client_governance_discovery_allowed": false,
     "public_bundle_only_source_allowed": false
+  },
+  "sidecar_welcome_handshake_rule": {
+    "operation": "ak.self.committed_event.resource.get.v1",
+    "carrier": "authenticated_bound_full_committed_event_view_for_pending_sidecar_welcome_add_or_position_zero_create",
+    "realm_purpose": "sidecar",
+    "allowed_targets": [
+      "pending_welcome_winning_add_mls_commit",
+      "same_sidecar_position_zero_realm_create"
+    ],
+    "request_binding": "same_persistently_bound_home_station_live_agent_session_and_request_epoch",
+    "endpoint_binding": "exact_agent_account_verification_method_key_authorization_and_current_admission_generation",
+    "current_disclosure": "same_controller_active_sidecar_fresh_project_membership_management_policy_verified_claim_winning_add_and_live_welcome",
+    "checks": [
+      "include_payload_and_authority_signatures_true_full_view",
+      "original_event_and_commit_content_ids_and_dual_index_consistency",
+      "add_target_matches_welcome_commit_event_id_scope_and_handshake_floor",
+      "create_target_matches_sidecar_realm_id_derived_event_id_position_zero_generation_zero_and_home_station",
+      "original_committed_account_device_producer_fact_and_signature",
+      "independent_welcome_delivery_producer_signature_and_claim_lineage",
+      "per_slot_batch_isolation_rejects_non_handshake_or_pre_consume_business_targets"
+    ],
+    "coordinate_copy": "exact_original_event_id_commit_id_stream_ref_stream_position",
+    "missing_or_unauthorized_target": "existing_not_found_or_per_slot_unavailable_without_current_key_fallback",
+    "requires_prior_effective_consume": false,
+    "discloses_business_events_controls_or_full_snapshot_before_consume": false,
+    "changes_stream_head_history_floor_or_cursor": false,
+    "post_verify_recovery_order": "durable_mls_and_root_context_install_before_consume_receipt_before_floor_backfill_before_welcome_ack"
   },
   "member_genesis_evidence_boundary": "Contract and refusal plans only; these named cases do not claim cryptographic or live HTTP execution.",
   "self_query_correlation": {
@@ -1598,6 +1638,127 @@
         "carrier": "genesis",
         "digest": false,
         "original": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "pending_sidecar_welcome_add_verifies_historical_signer_before_consume",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "handshake_target": "welcome_add"
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "pending_sidecar_welcome_verifies_position_zero_create_policy_anchor_before_consume",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "handshake_target": "position_zero_create"
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "pending_sidecar_welcome_retry_reuses_durable_install_before_consume_and_ack",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "handshake_target": "welcome_add",
+        "duplicate_install_on_retry": false
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_wrong_endpoint_or_key_authorization",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "endpoint_matches": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_superseded_admission_generation",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "admission_generation_current": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_revoked_desired_or_project_policy",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "desired_and_policy_allowed": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_wrong_sidecar_or_controller",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "sidecar_and_controller_match": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_other_mls_commit_or_strand_create",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "handshake_target": "other_commit_or_strand"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_pre_floor_or_unconsumed_business_row",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "handshake_target": "business_row"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_batch_smuggles_non_handshake_slot",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "batch_smuggling": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_advances_cursor_or_premature_ack",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "premature_ack": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "sidecar_welcome_handshake_issues_full_snapshot_or_write_before_consume",
+      "input": {
+        "carrier": "sidecar_welcome_handshake",
+        "full_snapshot_or_write_before_consume": true
       },
       "expected": {
         "accepted": false

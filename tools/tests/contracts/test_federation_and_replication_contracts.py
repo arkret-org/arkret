@@ -3393,6 +3393,28 @@ def decide(vector, data):
         return dict(conformant=data["caller"] == "outsider" and
                     data["observed"] == dict.fromkeys(surfaces, 0))
     if vector == "ak.vector.sidecar.revoke_fail_closed.v1":
+        if "agent_welcome_stage" in data:
+            gates_pass = (
+                data["owner_devices"] >= 1
+                and data["live_session"]
+                and data["same_controller_and_sidecar"]
+                and data["endpoint_and_key_current"]
+                and data["admission_generation_current"]
+                and data["project_and_policy_allowed"]
+                and data["claim_add_welcome_matched"]
+            )
+            handshake_disclosed = (
+                gates_pass
+                and data["target"] in {"welcome_add", "position_zero_create"}
+                and not data["batch_extra_non_handshake_slot"]
+            )
+            effective_ready = handshake_disclosed and data["durable_installed"] and data["consumed"]
+            return dict(
+                handshake_signer_disclosed=handshake_disclosed,
+                snapshot_or_business_visible=effective_ready,
+                cursor_advanced_before_consume=False,
+                welcome_ack_allowed=effective_ready and not data["retry_attempt"],
+            )
         if "owner_device_stage" in data:
             stage = data["owner_device_stage"]
             if stage == "agent_approval":
@@ -3489,7 +3511,7 @@ def accept_evidence(probe, evidence, deployment):
 class SidecarAccess(unittest.TestCase):
     def test_access(self):
         fixture = json.loads((ART / "fixtures/sidecar-access-fixture.json").read_bytes())
-        self.assertEqual(len(fixture["cases"]), 42)
+        self.assertEqual(len(fixture["cases"]), 52)
         self.assertEqual(run_named_suite(fixture), [])
         for case in fixture["cases"]:
             key = next(iter(case["expected"]))

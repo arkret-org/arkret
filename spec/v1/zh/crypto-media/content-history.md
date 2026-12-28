@@ -28,7 +28,7 @@ Realm genesis必带`initial_encryption_backup_policy`，参与原Event ID preima
 `ak.encryption_backup.epoch_content_roots.v1`，create-locked。该字段不自动激活MLS。
 Sidecar 与其它 Realm 同样只从该 Realm 创世读取策略，不继承来源项目或主人 PCR。Sidecar 的 MLS 创世与私人流创建同时提交。
 
-H 向获权端提供验证策略所需的最小创世证明。所有 Realm 的 roster manifest 均不重复声明策略，后入端仍受本世代历史下界限制。
+H 向获权端提供验证策略所需的最小创世证明：首次 Welcome 消费前按 [server-trusted-results §5.6](../sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥) 的窄握手门仅披露同流位置 0 的 `ak.realm.create` 原件及其历史设备签名材料以供核验 `initial_encryption_backup_policy` 并构造 `C_root`，生效后按 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 窗口核验。所有 Realm 的 roster manifest 均不重复声明策略，后入端仍受本世代历史下界限制。
 
 未知、reserved、未实现的scheme／strategy及其不匹配组合MUST拒绝，不得忽略字段或静默降级。
 未来策略／格式用新的稳定v1 ID登记closed schema、KDF、能力、授权／耐久语义及正反向向量后激活，

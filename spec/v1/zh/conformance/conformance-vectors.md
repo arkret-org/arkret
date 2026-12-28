@@ -485,8 +485,8 @@ verified row 到达、没有后续 Account 帧且产品 fold 已有变化时，�
 sibling Account、foreign admission、非 Human actual producer、registration 早序缺授权、current row 补事实、
 缺授权四坐标、推进 head/floor、PCR history 读取前置与 current-query fallback 都必须零写拒绝。
 
-精确 Realm 创世成员来源继续归 `ak.vector.signer_key.historical_commit_coordinate.v1`：晚入组
-`since_join` 成员可以独立验证 exact Genesis，同时普通 pre-join scan保持为空、head/floor不变。
+精确 Realm 创世成员来源与个人 Sidecar 首次 Welcome 窄握手来源继续归 `ak.vector.signer_key.historical_commit_coordinate.v1`：晚入组
+`since_join` 成员可以独立验证 exact Genesis，同时普通 pre-join scan保持为空、head/floor不变；个人 Sidecar 待消费端可在提交 `consume` 前单取本人获胜 Add `ak.mls.commit` 与同流位置 0 `ak.realm.create` 最小创世策略锚点并独立验主人设备原签、落盘 `root_context` 与消费绑定后再 `consume`、补读首包与 ACK，换端点、换准入代次、撤权、错组、其它提交、下界前或未消费业务行、批量夹带、消费前发完整快照及提前 ACK／推进游标均必须拒绝。
 错误 Realm／kind／scope／position／generation、sibling或失效 Device、非成员、PCR、其它 pre-join Event、
 原 fact缺失或 current backfill、仅治理签名而未独立验 producer均必须拒绝。fixture仅登记合同和反例计划，
 实际密码学及HTTP执行由消费者具名验收，不能用计划声明替代。

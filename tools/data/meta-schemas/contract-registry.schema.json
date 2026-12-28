@@ -1610,7 +1610,8 @@
             "account_device_historical_signer_delivery",
             "snapshot_consumption",
             "account_device_live_forward_source",
-            "member_genesis_historical_source"
+            "member_genesis_historical_source",
+            "sidecar_welcome_handshake_historical_source"
           ],
           "properties": {
             "roles": {
@@ -2111,6 +2112,87 @@
                 },
                 "public_bundle_only_source_allowed": {
                   "type": "boolean"
+                }
+              }
+            },
+            "sidecar_welcome_handshake_historical_source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operation",
+                "carrier",
+                "realm_purpose",
+                "allowed_targets",
+                "request_binding",
+                "endpoint_binding",
+                "current_disclosure",
+                "checks",
+                "coordinate_copy",
+                "missing_or_unauthorized_target",
+                "requires_prior_effective_consume",
+                "discloses_business_events_controls_or_full_snapshot_before_consume",
+                "changes_stream_head_history_floor_or_cursor",
+                "post_verify_recovery_order"
+              ],
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "carrier": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "realm_purpose": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "allowed_targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "request_binding": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "endpoint_binding": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "current_disclosure": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "coordinate_copy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "missing_or_unauthorized_target": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "requires_prior_effective_consume": {
+                  "type": "boolean"
+                },
+                "discloses_business_events_controls_or_full_snapshot_before_consume": {
+                  "type": "boolean"
+                },
+                "changes_stream_head_history_floor_or_cursor": {
+                  "type": "boolean"
+                },
+                "post_verify_recovery_order": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
             }

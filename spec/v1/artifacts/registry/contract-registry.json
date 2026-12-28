@@ -32650,7 +32650,7 @@
       "new_operations": false,
       "authority_origin": "current_governance_station_original_commit_or_snapshot",
       "local_context_binding": "persistent_station_selection_plus_authenticated_full_account_and_request_epoch",
-      "historical_producer_coordinates": "original_authorized_self_committed_event_view_or_bound_self_submission_or_exact_member_realm_genesis_committed_event_ref",
+      "historical_producer_coordinates": "original_authorized_self_committed_event_view_or_bound_self_submission_or_exact_member_realm_genesis_or_sidecar_welcome_handshake_committed_event_ref",
       "failure": "existing_operation_refusal_or_unavailable_no_state_advancement",
       "self_submission_historical_source": {
         "coordinate_source": "frozen_complete_signed_request_event_and_bound_accepted_outcome_original_commit",
@@ -32791,6 +32791,33 @@
         "producer_verification_without_fact_digest": "requires_independent_original_native_producer_authorization_and_signature_or_existing_unavailable",
         "client_governance_discovery_allowed": false,
         "public_bundle_only_source_allowed": false
+      },
+      "sidecar_welcome_handshake_historical_source": {
+        "operation": "ak.self.committed_event.resource.get.v1",
+        "carrier": "authenticated_bound_full_committed_event_view_for_pending_sidecar_welcome_add_or_position_zero_create",
+        "realm_purpose": "sidecar",
+        "allowed_targets": [
+          "pending_welcome_winning_add_mls_commit",
+          "same_sidecar_position_zero_realm_create"
+        ],
+        "request_binding": "same_persistently_bound_home_station_live_agent_session_and_request_epoch",
+        "endpoint_binding": "exact_agent_account_verification_method_key_authorization_and_current_admission_generation",
+        "current_disclosure": "same_controller_active_sidecar_fresh_project_membership_management_policy_verified_claim_winning_add_and_live_welcome",
+        "checks": [
+          "include_payload_and_authority_signatures_true_full_view",
+          "original_event_and_commit_content_ids_and_dual_index_consistency",
+          "add_target_matches_welcome_commit_event_id_scope_and_handshake_floor",
+          "create_target_matches_sidecar_realm_id_derived_event_id_position_zero_generation_zero_and_home_station",
+          "original_committed_account_device_producer_fact_and_signature",
+          "independent_welcome_delivery_producer_signature_and_claim_lineage",
+          "per_slot_batch_isolation_rejects_non_handshake_or_pre_consume_business_targets"
+        ],
+        "coordinate_copy": "exact_original_event_id_commit_id_stream_ref_stream_position",
+        "missing_or_unauthorized_target": "existing_not_found_or_per_slot_unavailable_without_current_key_fallback",
+        "requires_prior_effective_consume": false,
+        "discloses_business_events_controls_or_full_snapshot_before_consume": false,
+        "changes_stream_head_history_floor_or_cursor": false,
+        "post_verify_recovery_order": "durable_mls_and_root_context_install_before_consume_receipt_before_floor_backfill_before_welcome_ack"
       }
     },
     "agent_authority_evidence_contract": {
