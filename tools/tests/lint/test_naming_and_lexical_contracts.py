@@ -332,29 +332,17 @@ def _build_compliant_virtual_extension_schema() -> dict:
 
 
 def _run_all_virtual_schema_checks(
-    base_docs: dict[str, dict],
+    base_docs: nc.SchemaIndex,
     probe_doc: dict,
     *,
     probe_scoped: bool = False,
 ) -> list[str]:
     """Run every schema-scanning naming contract check against base_docs + probe_doc in memory."""
     probe_file = "applet-extension-probe.schema.json"
-    if probe_scoped:
-        keep = {
-            "common-ids.schema.json",
-            "string-profiles.schema.json",
-            "timestamps.schema.json",
-            "decimal-integers.schema.json",
-            "agent-operations.schema.json",
-        }
-        docs = {k: v for k, v in base_docs.items() if k in keep}
-    else:
-        docs = dict(base_docs)
-    docs[probe_file] = probe_doc
-    lint = Lint()
+    docs = nc.SchemaIndex({probe_file: probe_doc}, base=base_docs)
+    lint = Lint(schema_index=docs)
 
     with (
-        mock.patch.object(nc, "_schema_documents", return_value=docs),
         mock.patch.object(nc, "load_schema_documents", return_value=docs),
     ):
         nc.check_wire_property_name_case(lint, docs)
@@ -603,7 +591,16 @@ class VirtualExtensionSchemaZeroAllowlistTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         lint = Lint()
-        cls.base_docs = nc._schema_documents(lint)
+        documents = nc._schema_documents(lint)
+        cls.base_docs = nc.SchemaIndex(documents)
+        keep = {
+            "common-ids.schema.json",
+            "string-profiles.schema.json",
+            "timestamps.schema.json",
+            "decimal-integers.schema.json",
+            "agent-operations.schema.json",
+        }
+        cls.scoped_docs = nc.SchemaIndex({k: v for k, v in documents.items() if k in keep})
         assert not lint.errors, lint.errors
 
     def test_compliant_virtual_extension_schema_passes_all_naming_checks_without_data_edits(
@@ -616,10 +613,10 @@ class VirtualExtensionSchemaZeroAllowlistTests(unittest.TestCase):
     def test_virtual_extension_schema_negative_mutations_are_caught_on_every_axis(self) -> None:
         def mutate_and_assert(label: str, mutator, expected_substring: str) -> None:
             with self.subTest(axis=label):
-                probe = copy.deepcopy(_build_compliant_virtual_extension_schema())
+                probe = _build_compliant_virtual_extension_schema()
                 mutator(probe)
                 errors = _run_all_virtual_schema_checks(
-                    self.base_docs, probe, probe_scoped=True
+                    self.scoped_docs, probe, probe_scoped=True
                 )
                 self.assertTrue(
                     any(expected_substring in err for err in errors),
@@ -876,7 +873,7 @@ class ConsolidatedUnitAndMutationContractTests(unittest.TestCase):
         self.assertTrue(rows)
         sample = rows[0]
         target_file = sample["schema"].removeprefix("schemas/")
-        mutated_docs = copy.deepcopy(docs)
+        mutated_docs = {**docs, target_file: copy.deepcopy(docs[target_file])}
         _, obj = nc._resolve_object(mutated_docs, sample["schema"], sample["path"])
         self.assertIsInstance(obj, dict)
         obj.setdefault("properties", {})[sample["forbidden"]] = {"type": "string"}

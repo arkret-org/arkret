@@ -5872,6 +5872,13 @@ from tools.artifact_lint import prose
 
 
 class StructuralVocabularyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        lint = Lint()
+        cls.schema_index = _naming_contracts_gate.build_naming_index(lint)
+        if lint.errors:
+            raise AssertionError(lint.errors)
+
     def registry(self):
         return json.loads(CANONICAL_LEXEME_REGISTRY_PATH.read_text(encoding="utf-8"))
 
@@ -5881,7 +5888,7 @@ class StructuralVocabularyTest(unittest.TestCase):
         def load(lint, path):
             return copy.deepcopy(registry) if path == CANONICAL_LEXEME_REGISTRY_PATH else original(lint, path)
 
-        lint = Lint()
+        lint = Lint(schema_index=self.schema_index)
         with patch.object(_naming_contracts_gate, "load_json", side_effect=load):
             _naming_contracts_gate.check_naming_predicates(lint)
         return [error for error in lint.errors if "registered_structural_vocabulary" in error]

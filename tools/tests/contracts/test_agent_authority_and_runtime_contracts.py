@@ -184,7 +184,13 @@ from tools.artifact_lint.core import build_schema_registry
 
 class AgentRuntimeContractTest(unittest.TestCase):
     def setUp(self):
+        from functools import cache
+        from tools.generators import regenerate_agent_authority_evidence_fixture as evidence
+
         self.documents = {}
+        # The generator reads only the fixed Station/controller histories. The
+        # runtime checks still verify every signature and every mutated input.
+        self.build_expected = cache(evidence.build_fixture)
 
     def check_mutation(self, filename, mutate):
         original = contract.load_json
@@ -202,7 +208,10 @@ class AgentRuntimeContractTest(unittest.TestCase):
             applied = True
             return value
 
-        with patch.object(contract, 'load_json', mutated):
+        with (
+            patch.object(contract, 'load_json', mutated),
+            patch('tools.generators.regenerate_agent_authority_evidence_fixture.build_fixture', self.build_expected),
+        ):
             lint = contract.Lint(schema_registry=build_schema_registry())
             contract.check_agent_runtime_contract(lint)
         self.assertTrue(applied, filename)

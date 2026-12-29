@@ -27,19 +27,15 @@ from tools.checks import check_formal_models
 class IdentifierRoleSuffixAndDomainValueGateTest(unittest.TestCase):
     def test_frontier_and_leaves_are_rejected_as_typed_object_id_roles(self) -> None:
         base_docs = naming_contracts._schema_documents(Lint())
+        index = naming_contracts.SchemaIndex(base_docs)
         probe_target = "stream-commit.schema.json"
         for forbidden_name in ("frontier", "delivery_frontier", "leaves"):
-            mutated_docs = copy.deepcopy(base_docs)
-            mutated_docs[probe_target]["properties"][forbidden_name] = {
+            changed = copy.deepcopy(base_docs[probe_target])
+            changed["properties"][forbidden_name] = {
                 "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
-            lint = Lint()
-            with mock.patch.object(
-                naming_contracts,
-                "_schema_documents",
-                return_value=mutated_docs,
-            ):
-                naming_contracts.check_identifier_role_suffix_contracts(lint)
+            lint = Lint(schema_index=naming_contracts.SchemaIndex({probe_target: changed}, base=index))
+            naming_contracts.check_identifier_role_suffix_contracts(lint)
             self.assertTrue(
                 any(
                     "NC-IDROLE-001" in err and forbidden_name in err

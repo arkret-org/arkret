@@ -269,7 +269,9 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
             _approval_gate.load_json = original
 
     def _new_errors(self, mutate) -> list[str]:
-        return sorted(set(self._run(mutate)) - set(self._run()))
+        if not hasattr(self, "_original_errors"):
+            self._original_errors = frozenset(self._run())
+        return sorted(set(self._run(mutate)) - self._original_errors)
 
     @staticmethod
     def _block(documents: dict[Path, dict]) -> dict:

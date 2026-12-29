@@ -1502,16 +1502,18 @@ TARGET_KINDS = {"event", "operation"}
 CARRIER_CLASSES = {"event_submission", "non_event_operation"}
 
 
-def _normalize_ref(base_file: Path, ref: str) -> tuple[Path, str]:
-    path_text, separator, fragment_text = ref.partition("#")
-    if path_text.startswith("schemas/"):
-        path = (ARTIFACTS / path_text).resolve()
-    elif path_text:
-        path = (base_file.parent / path_text).resolve()
-    else:
-        path = base_file.resolve()
-    fragment = "#" + fragment_text if separator else "#"
-    return path, fragment
+def _normalize_ref(base_file: Path, ref: str, references: dict[tuple[Path, str], Path]) -> tuple[Path, str]:
+    path_text, _, fragment = ref.partition("#")
+    key = base_file, path_text
+    if key not in references:
+        if path_text.startswith("schemas/"):
+            path = ARTIFACTS / path_text
+        elif path_text:
+            path = base_file.parent / path_text
+        else:
+            path = base_file
+        references[key] = path.resolve()
+    return references[key], "#" + fragment
 
 
 def _pointer_child(fragment: str, key: str) -> str:
@@ -1528,8 +1530,8 @@ def _schema_location_reachable(
 ) -> bool:
     """Return whether a request schema can reach the exact carrier location."""
 
-    start = _normalize_ref(ACTION_REGISTRY, start_ref)
-    target = _normalize_ref(ACTION_REGISTRY, target_ref)
+    start = _normalize_ref(ACTION_REGISTRY, start_ref, references)
+    target = _normalize_ref(ACTION_REGISTRY, target_ref, references)
     # Only reference edges need a pointer lookup. Carry the actual child
     # through containment edges instead of walking from the root each time.
     unresolved = object()
@@ -1556,10 +1558,7 @@ def _schema_location_reachable(
         if isinstance(node, dict):
             ref = node.get("$ref")
             if isinstance(ref, str):
-                filename, _, pointer = ref.partition("#")
-                if (path, filename) not in references:
-                    references[path, filename] = _normalize_ref(path, filename)[0] if filename else path
-                queue.append(((references[path, filename], "#" + pointer), unresolved))
+                queue.append((_normalize_ref(path, ref, references), unresolved))
             for key, child in node.items():
                 queue.append(((path, _pointer_child(fragment, key)), child))
         elif isinstance(node, list):
@@ -1568,8 +1567,8 @@ def _schema_location_reachable(
     return False
 
 
-def _resolve_schema_node(lint: Lint, ref: str) -> tuple[Path, Any] | None:
-    path, fragment = _normalize_ref(ACTION_REGISTRY, ref)
+def _resolve_schema_node(lint: Lint, ref: str, references: dict[tuple[Path, str], Path]) -> tuple[Path, Any] | None:
+    path, fragment = _normalize_ref(ACTION_REGISTRY, ref, references)
     document = load_json(lint, path)
     if document is None:
         return None
@@ -1711,14 +1710,14 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
                 ACTION_REGISTRY,
                 f"{where} carrier_schema_ref is not reachable from the canonical request schema",
             )
-        resolved = _resolve_schema_node(lint, carrier_ref)
+        resolved = _resolve_schema_node(lint, carrier_ref, references)
         if resolved is not None:
             carrier_path, node = resolved
             if not isinstance(node, dict) or node.get("type") != "array" or node.get("minItems") != 1:
                 lint.fail(ACTION_REGISTRY, f"{where} carrier schema must be a non-empty array")
             else:
                 item_ref = (node.get("items") or {}).get("$ref") if isinstance(node.get("items"), dict) else None
-                if not isinstance(item_ref, str) or _normalize_ref(carrier_path, item_ref) != _normalize_ref(ACTION_REGISTRY, evidence_ref):
+                if not isinstance(item_ref, str) or _normalize_ref(carrier_path, item_ref, references) != _normalize_ref(ACTION_REGISTRY, evidence_ref, references):
                     lint.fail(ACTION_REGISTRY, f"{where} items do not reference evidence_schema_ref")
 
     mls_routes = {

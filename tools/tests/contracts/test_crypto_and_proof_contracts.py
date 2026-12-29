@@ -96,10 +96,40 @@ TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT = Path(__file__).resolve()
 sys.path.insert(0, str(TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT))
 
 from tools.artifact_lint import proof_context_schemas as _detached_sig_gate
+from collections.abc import Mapping
 from tools.tests.helpers import in_memory_artifact_mutation
+
+
+class _MutationDocuments(Mapping):
+    """Materialize a private writable tree only for keys accessed by a mutator."""
+
+    def __init__(self, sources):
+        self.sources = sources
+        self.edits = {}
+
+    def __iter__(self):
+        return iter(self.sources)
+
+    def __len__(self):
+        return len(self.sources)
+
+    def __getitem__(self, key):
+        if key not in self.edits:
+            self.edits[key] = json.loads(self.sources[key])
+        return self.edits[key]
 from tools.artifact_lint.core import Lint, build_schema_registry
 
 ARTIFACTS = TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT / "spec/v1/artifacts"
+
+
+class MutationDocumentIsolationTest(unittest.TestCase):
+    def test_accessed_documents_are_private_and_untouched_sources_stay_lazy(self):
+        sources = {"selected": '{"nested":[1]}', "other": '{}'}
+        first = _MutationDocuments(sources)
+        first["selected"]["nested"].append(2)
+        self.assertEqual(first["selected"]["nested"], [1, 2])
+        self.assertEqual(set(first.edits), {"selected"})
+        self.assertEqual(_MutationDocuments(sources)["selected"], {"nested": [1]})
 
 
 class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
@@ -113,12 +143,15 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
         self.sources = {name: path.read_text(encoding="utf-8") for name, path in self.paths.items()}
 
     def errors_after(self, mutate) -> list[str]:
-        documents = {name: json.loads(source) for name, source in self.sources.items()}
+        documents = _MutationDocuments(self.sources)
         mutate(documents)
         # Host validation uses the same on-disk graph as the release runner.
         # The registration check independently reads all four mutated inputs.
         lint = Lint(schema_registry=build_schema_registry())
-        texts = {path: json.dumps(documents[name]) for name, path in self.paths.items()}
+        texts = {
+            path: json.dumps(documents.edits[name]) if name in documents.edits else self.sources[name]
+            for name, path in self.paths.items()
+        }
         with in_memory_artifact_mutation(texts=texts):
             _detached_sig_gate.check_detached_object_signature_registration(lint)
         return lint.errors
@@ -1464,6 +1497,7 @@ from tools.artifact_lint.core import Lint, build_schema_registry
 
 class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def setUp(self) -> None:
+        self.originals = {}
         self.sources = {
             path.resolve(): path.read_text(encoding="utf-8")
             for path in (
@@ -1495,7 +1529,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         return fixture["foreign_human_historical_signer_delivery"]["crypto_transcript"]
 
     def run_gate(self, mutate=None, text_mutate=None) -> list[str]:
-        documents = {path: json.loads(source) for path, source in self.sources.items()}
+        documents = _MutationDocuments(self.sources)
         texts = self.texts.copy()
         if mutate:
             mutate(documents)
@@ -1506,7 +1540,13 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
         def load_json(lint, path):  # type: ignore[no-untyped-def]
             resolved = Path(path).resolve()
-            return documents[resolved] if resolved in documents else original_json(lint, path)
+            if resolved in documents.edits:
+                return documents.edits[resolved]
+            if resolved not in self.sources:
+                return original_json(lint, path)
+            if resolved not in self.originals:
+                self.originals[resolved] = json.loads(self.sources[resolved])
+            return self.originals[resolved]
 
         def read_text(path):  # type: ignore[no-untyped-def]
             resolved = Path(path).resolve()
