@@ -138,6 +138,7 @@ from .identity_and_authz import (
 )
 from .mls_roster_client_roles import check_mls_roster_client_roles
 from .naming_contracts import (
+    build_naming_index,
     check_audit_field_contracts,
     check_collection_field_contracts,
     check_classification_discipline_declarative,
@@ -457,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         timing=args.timing,
     )
     known = foundation["registries"]
+    lint.schema_index = build_naming_index(lint)
 
     run_lint_phase(
         2,

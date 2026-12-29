@@ -430,6 +430,57 @@ def _run_all_virtual_schema_checks(
     return errors
 
 
+class SchemaIndexTests(unittest.TestCase):
+    def test_index_matches_independent_traversals(self):
+        lint = Lint()
+        documents = nc._schema_documents(lint)
+        self.assertEqual(lint.errors, [])
+        index = nc.SchemaIndex(documents)
+        self.assertEqual(list(index), list(documents))
+        for name, doc in documents.items():
+            with self.subTest(file=name):
+                positions = index.file(name)
+                self.assertEqual(positions.nodes, tuple(naming.enumerate_schema_nodes(name, doc, reference_document=doc)))
+                self.assertEqual(positions.owners, tuple(naming.enumerate_property_owners(name, doc)))
+                self.assertEqual(positions.properties, tuple(naming.enumerate_schema_properties(name, doc)))
+                self.assertEqual(positions.types, tuple(naming.enumerate_schema_type_names(name, doc)))
+                self.assertEqual(positions.enums, tuple(naming.enumerate_schema_enums(name, doc)))
+
+    def test_new_snapshot_observes_same_size_edits(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(nc, "SCHEMA_DIR", Path(tmp)):
+            path = Path(tmp) / "value.json"
+            path.write_text('{"const":"a"}', encoding="utf-8")
+            first = nc.build_naming_index(Lint())
+            path.write_text('{"const":"b"}', encoding="utf-8")
+            second = nc.build_naming_index(Lint())
+            self.assertEqual(first[path.name]["const"], "a")
+            self.assertEqual(second[path.name]["const"], "b")
+
+    def test_overlay_reuses_local_facts_and_invalidates_transitive_and_missing_refs(self):
+        docs = {
+            "a.json": {"properties": {"key": {"$ref": "b.json"}}},
+            "b.json": {"$ref": "c.json#/$defs/a~1b"},
+        }
+        base = nc.SchemaIndex(docs)
+        docs["a.json"]["properties"].clear()
+        shape = base.file("a.json").properties[0].shape
+        with self.assertRaises(TypeError):
+            shape["$ref"] = "#"
+        self.assertEqual(nc.resolve_terminal_constraints(base, "a.json", shape), ())
+        first = nc.SchemaIndex({"c.json": {"$defs": {"a/b": {"enum": ["x"]}}}}, base=base)
+        self.assertEqual(nc.resolve_terminal_constraints(first, "a.json", shape), (("enum", "x"),))
+        with self.assertRaises(TypeError):
+            first["c.json"]["$defs"]["a/b"]["enum"].append("y")
+        changed = nc.SchemaIndex({"c.json": {"$defs": {"a/b": {"type": "integer"}}}}, base=first)
+        self.assertIs(first.file("a.json").nodes, changed.file("a.json").nodes)
+        self.assertEqual(nc.resolve_terminal_constraints(changed, "a.json", shape), (("type", '"integer"'),))
+        self.assertEqual(nc.resolve_terminal_constraints(first, "a.json", shape), (("enum", "x"),))
+        cyclic = nc.SchemaIndex({"b.json": {"$ref": "b.json"}}, base=first)
+        self.assertEqual(nc.resolve_terminal_constraints(cyclic, "a.json", shape), ())
+
+
 class LiveNamingWorkspaceContractTests(unittest.TestCase):
     """Verify all consolidated live naming checks pass across the active workspace."""
 
@@ -527,9 +578,12 @@ class LiveNamingWorkspaceContractTests(unittest.TestCase):
             nc.check_evidence_material_annotations,
             http_naming.check_http_naming,
         ]
+        load = Lint()
+        index = nc.build_naming_index(load)
+        self.assertEqual(load.errors, [])
         for fn in checks:
             with self.subTest(check=fn.__name__):
-                lint = Lint()
+                lint = Lint(schema_index=index)
                 fn(lint)
                 self.assertEqual(lint.errors, [], f"{fn.__name__} failed: {lint.errors[:5]}")
 

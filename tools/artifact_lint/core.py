@@ -38,7 +38,10 @@ from functools import lru_cache
 
 from pathlib import Path
 
-from typing import Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable
+
+if TYPE_CHECKING:
+    from .naming_index import SchemaIndex
 
 
 try:
@@ -211,7 +214,10 @@ def is_write_operation(operation_id: str) -> bool:
 
 
 class Lint:
-    def __init__(self, *, schema_registry: Registry | None = None) -> None:
+    def __init__(
+        self, *, schema_registry: Registry | None = None, schema_index: SchemaIndex | None = None,
+    ) -> None:
+        self.schema_index = schema_index
         self.errors: list[str] = []
         self.schema_registry = schema_registry
 
