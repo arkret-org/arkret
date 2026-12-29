@@ -6,7 +6,9 @@ import json
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from jsonschema import Draft202012Validator, ValidationError, validators
 
+from tools.artifact_lint.core import build_schema_registry
 from tools.generators.lib.session_grant_reference import b64u, jcs_text, strict_base64url
 from tools.tests.contracts.test_http_admission_and_continuation import EDGE, read, validator
 
@@ -22,10 +24,38 @@ MANIFEST = validator(ACCOUNT + "account_erasure_affected_peer_manifest")
 RECORD = validator(ACCOUNT + "account_status_record")
 RESOLVE_REQ = validator(ACCOUNT + "account_status_resolve_request_body")
 RESOLVE_RESP = validator(ACCOUNT + "account_status_resolve_response_body")
-STATUS = validator(ACCOUNT + "account_erasure_status_response_body")
 HOME = "ak:did_core:web:home.example"
 ORIGIN = "ak:did_core:web:origin.example"
 CURSOR_PLACEHOLDER = "ak:cursor:" + ("A" * 43)
+
+
+def _page_unique_items(validator, enabled, instance, schema):
+    """Compare whole JSON objects only within buckets that can contain equal items."""
+    if not enabled or not validator.is_type(instance, "array") or len(instance) < 2:
+        return
+    standard = Draft202012Validator.VALIDATORS["uniqueItems"]
+    buckets = {}
+    for item in instance:
+        key = item.get("service_id", item.get("receipt_id")) if type(item) is dict else None
+        if type(key) is not str:
+            yield from standard(validator, enabled, instance, schema)
+            return
+        buckets.setdefault(key, []).append(item)
+
+    # Equal objects must share their string ID. The converse is not guaranteed.
+    for candidates in buckets.values():
+        if len(candidates) > 1 and any(standard(validator, enabled, candidates, schema)):
+            yield ValidationError(f"{instance!r} has non-unique elements")
+            return
+
+
+def _status_validator():
+    base = validator(ACCOUNT + "account_erasure_status_response_body")
+    page_validator = validators.extend(Draft202012Validator, {"uniqueItems": _page_unique_items})
+    return page_validator(base.schema, registry=build_schema_registry(), format_checker=base.format_checker)
+
+
+STATUS = _status_validator()
 
 
 def wire(value):

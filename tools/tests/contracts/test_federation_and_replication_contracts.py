@@ -4386,6 +4386,56 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             with self.subTest(mutation=mutation):
                 self.assertFalse(s.offline_complete(mutated, s.ORIGIN, keys))
 
+    def test_erasure_page_uniqueness_matches_draft_for_collisions_and_fallbacks(self):
+        from jsonschema import Draft202012Validator
+        from tools.tests.contracts import erasure_snapshot as s
+
+        for field in ("service_id", "receipt_id"):
+            first = {field: "shared", "data": [1, {"a": False, "b": None}]}
+            reordered = {"data": [1.0, {"b": None, "a": False}], field: "shared"}
+            different = {field: "shared", "data": [True, {"a": False, "b": None}]}
+            other = {**first, field: "other"}
+            for items in (
+                [first, different, other],
+                [first, different, other, reordered],
+                [first, {field: "shared", "data": list(reversed(first["data"]))}],
+                [first, {}, {}, other],
+                [{field: 1}, {field: 1.0}],
+                [True, 1, False, 0],
+                [first, None, reordered],
+                [], [first], None,
+            ):
+                for enabled in (True, False):
+                    schema = {"uniqueItems": enabled}
+                    with self.subTest(field=field, items=items, enabled=enabled):
+                        expected = Draft202012Validator(schema)
+                        actual = s.STATUS.evolve(schema=schema)
+                        self.assertEqual(
+                            [e.message for e in actual.iter_errors(items)],
+                            [e.message for e in expected.iter_errors(items)],
+                        )
+
+    def test_erasure_page_compares_only_items_sharing_an_id(self):
+        from unittest.mock import patch
+        from jsonschema import Draft202012Validator
+        from tools.tests.contracts import erasure_snapshot as s
+
+        standard = Draft202012Validator.VALIDATORS["uniqueItems"]
+        compared = []
+
+        def record_groups(validator, enabled, items, schema):
+            compared.append(items)
+            yield from standard(validator, enabled, items, schema)
+
+        page = s.STATUS.evolve(schema={"uniqueItems": True})
+        for field in ("service_id", "receipt_id"):
+            rows = [{field: str(i), "data": 0} for i in range(128)]
+            rows.append({field: "0", "data": 1})
+            compared.clear()
+            with patch.dict(Draft202012Validator.VALIDATORS, uniqueItems=record_groups):
+                page.validate(rows)
+            self.assertEqual(compared, [[rows[0], rows[-1]]])
+
     def test_holder_erasure_response_budget_boundaries_and_large_fanout(self):
         from tools.tests.contracts import erasure_snapshot as s
 
@@ -4624,6 +4674,12 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
                 has_more=False,
             )
             s.STATUS.validate(body)
+            for field in ("peers", "receipts"):
+                if body[field]:
+                    duplicate = dict(reversed(body[field][0].items()))
+                    mixed = {**body, field: [*body[field], duplicate]}
+                    errors = list(s.STATUS.iter_errors(mixed))
+                    self.assertTrue(any(e.validator == "uniqueItems" and list(e.path) == [field] for e in errors))
             self.assertTrue(s.offline_complete(body, origin, keys))
             self.assertFalse(s.offline_complete(body, origin, {}))
             self.assertFalse(s.STATUS.is_valid(dict(body, total_receipt_count=0, receipts=[])))
