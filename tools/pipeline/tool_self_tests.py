@@ -17,7 +17,9 @@ from pathlib import Path
 
 # Keep module fixtures together. Unclassified modules, generators and tests
 # launching subprocesses run serially after all workers have exited.
+COLLABORATION = "tools.tests.contracts.test_collaboration_and_object_contracts"
 PARALLEL_MODULES = (
+    COLLABORATION,
     "tools.tests.lint.test_naming_and_lexical_contracts",
     "tools.tests.contracts.test_agent_authority_and_runtime_contracts",
     "tools.tests.contracts.test_crypto_and_proof_contracts",
@@ -36,6 +38,11 @@ PARALLEL_MODULES = (
     "tools.tests.contracts.test_mls_and_keypackage_contracts",
     "tools.tests.lint.test_http_and_operation_binding_lint",
     "tools.tests.contracts.test_http_admission_and_continuation",
+    "tools.tests.contracts.test_direct_conversation_signal_contracts",
+    "tools.tests.contracts.test_direct_conversation_contracts",
+    "tools.tests.contracts.test_problem_dispatch",
+    "tools.tests.contracts.test_event_acceptance",
+    "tools.tests.contracts.test_applet_and_mimi_contracts",
 )
 
 
@@ -99,13 +106,22 @@ def _run(suite):
     return result.wasSuccessful(), result.executed, stream.getvalue()
 
 
+def _serial_fixture(case):
+    # The clean-rebuild fixture launches a subprocess in its own checkout.
+    cls = type(case)
+    return cls.__module__ == COLLABORATION and cls.__name__ == "GovernanceTests"
+
+
 def _run_module(name):
-    return _run(unittest.defaultTestLoader.loadTestsFromName(name))
+    suite = unittest.defaultTestLoader.loadTestsFromName(name)
+    if name == COLLABORATION:
+        suite = unittest.TestSuite(case for case in _cases(suite) if not _serial_fixture(case))
+    return _run(suite)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
+    parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     jobs = parser.parse_args(argv).jobs
     if jobs < 1:
         parser.error("--jobs must be positive")
@@ -116,6 +132,11 @@ def main(argv=None):
     cases = list(_cases(discovered))
     expected = Counter(case.id() for case in cases)
     modules = {type(case).__module__ for case in cases}
+    # A future module-level fixture must stay in one process.
+    if COLLABORATION in modules and any(
+        hasattr(sys.modules[COLLABORATION], hook) for hook in ("setUpModule", "tearDownModule", "load_tests")
+    ):
+        modules.remove(COLLABORATION)
     parallel = [name for name in PARALLEL_MODULES if name in modules] if jobs > 1 else []
     results = []
     if parallel:
@@ -123,7 +144,7 @@ def main(argv=None):
             max_workers=jobs, mp_context=multiprocessing.get_context("spawn"), initializer=_protect_workspace,
         ) as pool:
             results.extend(zip(parallel, pool.map(_run_module, parallel)))
-    serial = [case for case in cases if type(case).__module__ not in parallel]
+    serial = [case for case in cases if type(case).__module__ not in parallel or _serial_fixture(case)]
     if serial:
         results.append(("serial", _run(unittest.TestSuite(serial))))
     actual = Counter()

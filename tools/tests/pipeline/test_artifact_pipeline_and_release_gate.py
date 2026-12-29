@@ -626,6 +626,32 @@ from tools.pipeline.release_tool_manifest import MANIFEST_PATH, load_manifest, r
 
 
 class ToolTestSchedulingTest(unittest.TestCase):
+    def test_rebuild_class_stays_serial_and_module_fixtures_prevent_splitting(self):
+        import io
+        import sys
+        from contextlib import redirect_stdout
+        from tools.pipeline import tool_self_tests as runner
+
+        suite = unittest.defaultTestLoader.loadTestsFromName(runner.COLLABORATION)
+        cases = list(runner._cases(suite))
+        rebuild = [case for case in cases if runner._serial_fixture(case)]
+        self.assertTrue(any(case.id().endswith(".test_clean_rebuild_preserves_drift") for case in rebuild))
+        with mock.patch.object(runner, "_run", side_effect=list):
+            self.assertCountEqual(runner._run_module(runner.COLLABORATION) + rebuild, cases)
+
+        def record(group):
+            return True, [case.id() for case in group], ""
+
+        with (
+            mock.patch.object(sys.modules[runner.COLLABORATION], "setUpModule", create=True),
+            mock.patch.object(unittest.defaultTestLoader, "discover", return_value=suite),
+            mock.patch.object(runner, "_run", side_effect=record),
+            mock.patch.object(runner, "ProcessPoolExecutor") as pool,
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(runner.main(["--jobs", "2"]), 0)
+            pool.assert_not_called()
+
     def test_serial_fallback_and_duplicate_ids_are_counted(self):
         import io
         from contextlib import redirect_stdout
