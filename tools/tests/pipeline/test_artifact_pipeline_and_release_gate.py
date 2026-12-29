@@ -625,6 +625,44 @@ from pathlib import Path
 from tools.pipeline.release_tool_manifest import MANIFEST_PATH, load_manifest, registered_runners
 
 
+class ToolTestSchedulingTest(unittest.TestCase):
+    def test_serial_fallback_and_duplicate_ids_are_counted(self):
+        import io
+        from contextlib import redirect_stdout
+        from tools.pipeline import tool_self_tests as runner
+
+        case = unittest.FunctionTestCase(lambda: None)
+        suite = unittest.TestSuite([case, unittest.TestSuite([case])])
+        with mock.patch.object(runner.unittest.defaultTestLoader, "discover", return_value=suite), \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(runner.main(["--jobs", "2"]), 0)
+        self.assertIn("Ran 2 tests", output.getvalue())
+
+    def test_missing_or_extra_execution_and_failed_result_block_the_gate(self):
+        import io
+        from contextlib import redirect_stdout
+        from tools.pipeline import tool_self_tests as runner
+
+        case = unittest.FunctionTestCase(lambda: None)
+        suite = unittest.TestSuite([case])
+        for ok, ids in ((True, []), (True, [case.id(), case.id()]), (False, [case.id()])):
+            with self.subTest(ok=ok, ids=ids), redirect_stdout(io.StringIO()), \
+                    mock.patch.object(runner.unittest.defaultTestLoader, "discover", return_value=suite), \
+                    mock.patch.object(runner, "_run", return_value=(ok, ids, "")):
+                self.assertEqual(runner.main(["--jobs", "1"]), 1)
+
+    def test_worker_rejects_shared_writes_and_commands(self):
+        from tools.pipeline import tool_self_tests as runner
+
+        with mock.patch.object(runner.sys, "addaudithook") as install:
+            runner._protect_workspace()
+        audit = install.call_args.args[0]
+        with self.assertRaises(RuntimeError):
+            audit("open", (str(Path(runner.tempfile.gettempdir()).parent / "shared.json"), "w", runner.os.O_WRONLY))
+        with self.assertRaises(RuntimeError):
+            audit("subprocess.Popen", ("python",))
+
+
 class ReleaseToolManifestTest(unittest.TestCase):
     def test_workflow_commands_match_supported_entrypoints(self):
         import yaml

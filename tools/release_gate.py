@@ -493,7 +493,7 @@ def release_checks(strict: bool, tier: str) -> list[tuple[str, list[str]]]:
         "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
         "formal_models": lambda: [sys.executable, "-B", "-m", "tools.checks.check_formal_models"],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
-        "tool_self_tests": lambda: [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools/tests", "-t", ".", "-p", "test_*.py"],
+        "tool_self_tests": lambda: [sys.executable, "-B", "-m", "tools.pipeline.tool_self_tests"],
     }
     registered = registered_runners(
         "release_strict" if strict else "release_default", command_builders

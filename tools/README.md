@@ -14,6 +14,7 @@
 
 - 默认发布门禁：`python tools/release_gate.py`（执行 `artifact_pipeline.py check`、`check_formal_models` 与站点 `crossref`）。
 - 用 `--tier=l1` 选择协议工具，用 `--tier=l2` 选择站点交叉引用。默认检查全部层级，各层均验证全局发布前置条件。严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况、有界形式模型并运行工具单测。
+- 严格门禁的自测可独立运行 `python -B -m tools.pipeline.tool_self_tests`。默认最多四个进程，`--jobs 1` 可串行排查。先完整发现测试，只并行调度已核对读写行为的模块。并行进程限制写入临时目录，拒绝启动外部命令。新模块、生成检查与需要启动子进程的模块留在串行阶段。执行结果必须与发现的测试 ID 和各自次数一致。
 - 有界形式模型门禁：`python -B -m tools.checks.check_formal_models`。
 - 命名覆盖检查：`python -m tools.checks.check_naming_coverage --require-full`。
 - 确定性生成检查：`python -m tools.checks.check_artifact_determinism`。
