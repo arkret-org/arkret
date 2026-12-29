@@ -82,10 +82,15 @@ def implementation_references(root: Path, codes: set[str]) -> set[str]:
             for path in (root.parent / repo / folder).rglob("*.rs"):
                 if "generated" in path.parts or "target" in path.parts:
                     continue
-                used.update(m.lower() for m in constant.findall(_read_text(path)))
+                # This scan visits each source once. Avoid a stat, canonical
+                # path lookup and cache eviction for every file in the workspace.
+                source = path.read_text(encoding="utf-8", errors="ignore")
+                if "ReasonCode" in source:
+                    used.update(m.lower() for m in constant.findall(source))
     for folder in ("artifact_lint", "generators", "checks"):
         for path in (root / "tools" / folder).rglob("*.py"):
-            used.update(codes.intersection(_TOKEN_RE.findall(_read_text(path))))
+            source = path.read_text(encoding="utf-8", errors="ignore")
+            used.update(codes.intersection(_TOKEN_RE.findall(source)))
     return used & codes
 
 

@@ -12,6 +12,7 @@ from tools.generators.lib.native_proof import Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from tools.generators.lib.content_history import b64, jcs, unb64
+from tools.generators.lib.reference_json import jcs_chunks
 
 INTENT_FIELDS = {'replacement', 'inventory_digest', 'inventory_entry', 'nonce_base64url'}
 SOURCE_FIELDS = INTENT_FIELDS | {'destination_service_id', 'delivery_challenge_base64url',
@@ -20,7 +21,10 @@ SOURCE_FIELDS = INTENT_FIELDS | {'destination_service_id', 'delivery_challenge_b
 
 
 def digest(value):
-    return 'sha256:' + hashlib.sha256(jcs(value)).hexdigest()
+    running = hashlib.sha256()
+    for chunk in jcs_chunks(value):
+        running.update(chunk)
+    return 'sha256:' + running.hexdigest()
 
 
 def census_commitment(predecessors, endpoints):
@@ -100,23 +104,27 @@ def stage_page(pages, page, source, route, *, lease, now=0, limit=SINGLE_LIMIT, 
     current = prefixes.get(kind, dict(size=2, offset=0, last=None, running=hashlib.sha256(b'[')))
     counts = dict(zip(ARRAYS, [source['census_commitment'][k] for k in ('predecessor_count', 'superseded_count')]))
     if (kind not in counts or not 0 <= start < counts[kind] or start % PAGE_LIMIT
-            or len(items) != min(PAGE_LIMIT, counts[kind] - start)
-            or len(jcs(page)) > BODY_LIMIT
+            or not isinstance(items, list) or len(items) != min(PAGE_LIMIT, counts[kind] - start)):
+        raise ValueError('failed_precondition')
+    # The envelope already includes both array brackets. Use the exact same
+    # bytes for the body budget, the strict order check and the running hash.
+    encoded_items = list(map(jcs, items))
+    payload = b','.join(encoded_items)
+    if (len(jcs(dict(page, items=[]))) + len(payload) > BODY_LIMIT
             or start != current['offset']
             or (kind == ARRAYS[1] and counts[ARRAYS[0]] != prefixes.get(ARRAYS[0], {}).get('offset', 0))):
         raise ValueError('failed_precondition')
     offset, size, last, running = current['offset'], current['size'], current['last'], current['running'].copy()
-    for item in items:
-        encoded = jcs(item)
+    for encoded in encoded_items:
         if last is not None and last >= encoded:
             raise ValueError('failed_precondition')
-        if offset:
-            running.update(b',')
-            size += 1
-        size += len(encoded)
-        running.update(encoded)
-        offset += 1
         last = encoded
+    if offset:
+        running.update(b',')
+        size += 1
+    running.update(payload)
+    size += len(payload)
+    offset += len(encoded_items)
     if size + sum(prefixes.get(k, {}).get('size', 2) for k in ARRAYS if k != kind) > limit:
         pages.clear()
         lease.clear()

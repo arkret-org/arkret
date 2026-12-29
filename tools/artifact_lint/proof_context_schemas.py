@@ -1110,18 +1110,20 @@ def _decode_detached_b64u(value: Any) -> bytes | None:
 OWNER_TRANSFER_CONTEXT = "ak.realm_owner_transfer_acceptance_signature.v1"
 
 
-def validate_owner_transfer_reference(sample: dict) -> dict:
+def validate_owner_transfer_reference(sample: dict, *, lint: Lint | None = None) -> dict:
     """Real two-party signature bytes against explicitly qualified source inputs.
 
     This is reference conformance, never a native PCR/current source verifier.
     The durable acceptance/replay and cross-service source gates remain separate.
     """
     from .collaboration_and_mls import verify_producer
+    if lint is None:
+        lint = Lint()
     event, source, root = sample["event"], sample["successor_source"], sample["prestate_root"]
     outer = sample["outer_signer_basis"]
     for ref, value in (("schemas/event-envelope.schema.json", event),
                        ("schemas/current-state.schema.json#/$defs/realm_authority_root_value", root)):
-        errors = jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE, ref, value)
+        errors = jsonschema_errors(lint, DETACHED_OBJECT_SIGNATURE_FIXTURE, ref, value)
         if errors:
             raise ValueError("owner-transfer schema: " + str(errors))
     if event["kind"] != "ak.realm.owner.transfer" or event["scope_ref"]["kind"] != "realm":
@@ -1147,11 +1149,11 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
     if not instant(source["not_before"]) <= instant(sample["evaluation_at"]) < instant(source["expires_at"]):
         raise ValueError("owner-transfer Device key window")
     for field in ("authorization_event_id",):
-        if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
+        if jsonschema_errors(lint, DETACHED_OBJECT_SIGNATURE_FIXTURE,
                              "schemas/common-ids.schema.json#/$defs/event_id", source[field]):
             raise ValueError("owner-transfer original Device source coordinate")
     for field in ("authorized_device_generation", "current_generation_ref"):
-        if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
+        if jsonschema_errors(lint, DETACHED_OBJECT_SIGNATURE_FIXTURE,
                              "schemas/recovery-session.schema.json#/$defs/device_generation", source[field]):
             raise ValueError("owner-transfer Device generation coordinate")
     if "scopes" in source and (not isinstance(source["scopes"], list)
@@ -1166,7 +1168,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
     intent = {"scope_ref": copy.deepcopy(event["scope_ref"]), "actor_id": copy.deepcopy(event["actor_id"]),
               "payload_without_successor_acceptance": {key: copy.deepcopy(event["payload"][key])
                    for key in ("expected_commit_id", "patch")}}
-    if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
+    if jsonschema_errors(lint, DETACHED_OBJECT_SIGNATURE_FIXTURE,
                          "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript", intent):
         raise ValueError("owner-transfer closed finite intent")
     digest = "sha256:" + hashlib.sha256(_detached_jcs(intent)).hexdigest()
@@ -1190,7 +1192,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
     return intent
 
 
-def run_owner_transfer_case(original: dict, name: str) -> str:
+def run_owner_transfer_case(original: dict, name: str, *, lint: Lint | None = None) -> str:
     from tools.generators.regenerate_detached_object_signature_kat import (
         KEY_A_SEED, OWNER_TRANSFER_AUTHOR_VM, make_signature, owner_transfer_intent,
         public_key, sign_owner_transfer_event,
@@ -1247,11 +1249,13 @@ def run_owner_transfer_case(original: dict, name: str) -> str:
     # A malicious current controller can re-sign every changed payload; it still
     # cannot fabricate the independently selected successor's acceptance.
     if name != "modified_outer_signature": sample["event"] = sign_owner_transfer_event(event)
-    validate_owner_transfer_reference(sample)
+    validate_owner_transfer_reference(sample, lint=lint)
     return "accept"
 
 
-def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evidence_ref=None, at=None, at_commit=None) -> None:
+def validate_owner_transfer_transport_reference(
+    sample: dict, evidence=None, evidence_ref=None, at=None, at_commit=None, *, lint: Lint | None = None,
+) -> None:
     """Verify actual C bytes and reference binding; not native HTTPS/history proof."""
     from datetime import datetime
     from .fixtures import base58btc_decode
@@ -1259,11 +1263,13 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     query=transport["query"]
     evidence=transport["evidence"] if evidence is None else evidence
     evidence_ref=transport["evidence_ref"] if evidence_ref is None else evidence_ref
-    intent=validate_owner_transfer_reference(sample)
+    if lint is None:
+        lint = Lint()
+    intent = validate_owner_transfer_reference(sample, lint=lint)
     event,source=sample["event"],sample["successor_source"]
     for ref,value in (("schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",query),
                       ("schemas/account-device-signer-evidence.schema.json",evidence)):
-        errors=jsonschema_errors(Lint(),DETACHED_OBJECT_SIGNATURE_FIXTURE,ref,value)
+        errors=jsonschema_errors(lint,DETACHED_OBJECT_SIGNATURE_FIXTURE,ref,value)
         if errors: raise ValueError("owner-transfer source schema: "+str(errors))
     if (query["purpose"]!="realm_owner_transfer_acceptance" or query["requester_account_id"]!=event["actor_id"]["account_id"]
             or query["relationship_basis"]!={"kind":"realm_membership","realm_id":event["scope_ref"]["realm_id"]}
@@ -1313,7 +1319,7 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     Ed25519PublicKey.from_public_bytes(decode(key["x"])).verify(decode(core["signature"]),signing_input)
 
 
-def run_owner_transfer_transport_case(original: dict, name: str) -> str:
+def run_owner_transfer_transport_case(original: dict, name: str, *, lint: Lint | None = None) -> str:
     sample=copy.deepcopy(original)
     transport=sample['transport']
     evidence,ref,at=transport['evidence'],transport['evidence_ref'],None
@@ -1336,7 +1342,7 @@ def run_owner_transfer_transport_case(original: dict, name: str) -> str:
     else: raise ValueError('unregistered owner-transfer source mutation')
     if name in ('c_signature_changed','c_intent_digest_changed','ordinary_c_row_for_owner'):
         ref='ak:signer_evidence:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(_detached_jcs(evidence)).digest()).rstrip(b'=').decode('ascii')
-    validate_owner_transfer_transport_reference(sample,evidence,ref,at,at_commit)
+    validate_owner_transfer_transport_reference(sample, evidence, ref, at, at_commit, lint=lint)
     return 'accept'
 
 
@@ -1349,7 +1355,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
     if sample != owner_transfer_fixture():
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "owner-transfer deterministic source/signature bytes drift")
     try:
-        intent = validate_owner_transfer_reference(sample)
+        intent = validate_owner_transfer_reference(sample, lint=lint)
         if (sample["acceptance"] != sample["event"]["payload"]["successor_acceptance"]
                 or sample["unsigned_projection"] != intent
                 or sample["unsigned_jcs_utf8_hex"] != _detached_jcs(intent).hex()
@@ -1361,14 +1367,14 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
     if sample.get("cases") != expected_cases:
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, "owner-transfer closed mutation matrix changed")
     for name, expected in OWNER_TRANSFER_CASES:
-        try: actual = run_owner_transfer_case(sample, name)
+        try: actual = run_owner_transfer_case(sample, name, lint=lint)
         except (ValueError, KeyError, TypeError, InvalidSignature): actual = "reject"
         if actual != expected:
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"owner-transfer {name}: expected {expected}, got {actual}")
     try:
-        validate_owner_transfer_transport_reference(sample)
+        validate_owner_transfer_transport_reference(sample, lint=lint)
         transport=sample["transport"]
-        validate_owner_transfer_transport_reference(sample,transport["fresh_evidence"],transport["fresh_evidence_ref"],"2026-09-20T00:00:30.000Z")
+        validate_owner_transfer_transport_reference(sample,transport["fresh_evidence"],transport["fresh_evidence_ref"], "2026-09-20T00:00:30.000Z", lint=lint)
         stable=lambda body:{k:v for k,v in body.items() if k not in ("producer_device_evidence","successor_device_evidence")}
         if (stable(transport["forward_body"])!=stable(transport["fresh_forward_body"])
                 or transport["full_http_body_digest"]==transport["fresh_full_http_body_digest"]
@@ -1385,7 +1391,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
     if sample.get("transport",{}).get("cases") != [{"name":name,"expected_result":result} for name,result in OWNER_TRANSFER_TRANSPORT_CASES]:
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE,"owner-transfer registered source replay matrix drift")
     for name,expected in OWNER_TRANSFER_TRANSPORT_CASES:
-        try: actual=run_owner_transfer_transport_case(sample,name)
+        try: actual=run_owner_transfer_transport_case(sample, name, lint=lint)
         except (ValueError,KeyError,TypeError,InvalidSignature): actual="reject"
         if actual!=expected: lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE,f"owner-transfer source {name}: expected {expected}, got {actual}")
     rows = [r for r in registry.get("domain_separations", []) if r.get("domain") == OWNER_TRANSFER_CONTEXT]

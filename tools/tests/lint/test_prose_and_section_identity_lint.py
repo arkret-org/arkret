@@ -1229,6 +1229,12 @@ class ReasonCodeProducerLintTest(unittest.TestCase):
                 path.write_text(content, encoding="utf-8")
             live = {"recording_state_transition_invalid", "scope_ref_mismatch"}
             self.assertEqual(implementation_references(root, live | {"unused"}), live)
+            call = root.parent / "coland/crates/domain/src/call.rs"
+            call.write_text("ReasonCode  ::\n OTHER", encoding="utf-8")
+            self.assertEqual(
+                implementation_references(root, live | {"unused", "other"}),
+                {"scope_ref_mismatch", "other"},
+            )
 
     def test_referenced_code_passes(self) -> None:
         errors = run(registry_with(active("bound_code")), REFERENCING_SCHEMA)

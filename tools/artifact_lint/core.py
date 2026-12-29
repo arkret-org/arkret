@@ -220,6 +220,7 @@ class Lint:
         self.schema_index = schema_index
         self.errors: list[str] = []
         self.schema_registry = schema_registry
+        self._mounted_validators = {}
 
     def rel(self, path: Path) -> str:
         try:
@@ -1627,17 +1628,31 @@ def jsonschema_errors(
     if Draft202012Validator is None or RefResolver is None:
         lint.fail(owner, "jsonschema is required for declared schema validation; install jsonschema")
         return []
-    schema_path = resolve_artifact_schema_ref(lint, owner, schema_ref)
-    if schema_path is None:
-        return []
-    fragment = "#" + schema_ref.split("#", 1)[1] if "#" in schema_ref else "#"
-    try:
-        validator = schema_validator(
-            schema_path, fragment, shared_registry=lint.schema_registry,
-        )
-    except Exception as exc:
-        lint.fail(owner, f"schema_ref fragment cannot be resolved: {schema_ref}: {exc}")
-        return []
+    # Only a caller-supplied, fixed registry owns a reusable validation
+    # session. Loose files, overlays and non-canonical paths use normal lookup.
+    key = ARTIFACTS, schema_ref
+    mounted = lint._mounted_validators.get(key)
+    if mounted is not None and mounted[0] is lint.schema_registry and mounted[1].is_file():
+        validator = mounted[2]
+    else:
+        schema_path = resolve_artifact_schema_ref(lint, owner, schema_ref)
+        if schema_path is None:
+            return []
+        path_ref, _, pointer = schema_ref.partition("#")
+        try:
+            validator = schema_validator(
+                schema_path, "#" + pointer, shared_registry=lint.schema_registry,
+            )
+        except Exception as exc:
+            lint.fail(owner, f"schema_ref fragment cannot be resolved: {schema_ref}: {exc}")
+            return []
+        if (
+            lint.schema_registry is not None
+            and path_ref == "schemas/" + schema_path.name
+            and schema_path == ARTIFACTS / path_ref
+            and lint.schema_registry.get("https://arkret.org/v1/" + path_ref) is not None
+        ):
+            lint._mounted_validators[key] = lint.schema_registry, schema_path, validator
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         try:

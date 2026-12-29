@@ -1324,6 +1324,16 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
 class JcsTests(unittest.TestCase):
     """RFC 8785 orders by UTF-16 code unit, which is not Python's str order."""
 
+    def test_array_stream_preserves_bytes_and_validates_late_values(self):
+        from tools.generators.lib.reference_json import jcs_bytes, jcs_chunks
+
+        for count in (0, 1, 1024, 1025, 2048, 2049):
+            rows = [{"\ufffd": i, "\U00010000": ["\n", True, None]} for i in range(count)]
+            self.assertEqual(b"".join(jcs_chunks(rows)), jcs_bytes(rows))
+        for bad in (2 ** 53, -(2 ** 53), 0.25, "\ud800", {"\udfff": 1}, {3: True}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                list(jcs_chunks([None] * 1024 + [bad]))
+
     def test_property_names_sort_by_utf16_code_unit(self) -> None:
         # U+FFFD is below U+10000 by code point, but its UTF-16 encoding
         # (FFFD) is above the high surrogate (D800) that starts U+10000.

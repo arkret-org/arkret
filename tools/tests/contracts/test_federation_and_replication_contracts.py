@@ -4386,6 +4386,33 @@ class GenesisEndpointDeliveryTests(unittest.TestCase):
             with self.subTest(mutation=mutation):
                 self.assertFalse(s.offline_complete(mutated, s.ORIGIN, keys))
 
+    def test_page_references_preserve_dynamic_scope_and_error_paths(self):
+        from tools.tests.contracts import erasure_snapshot as s
+
+        page_validator = s._page_validator_class()
+        for field in ("left", "right"):
+            schema = {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://example.org/outer",
+                "$dynamicAnchor": "node",
+                "required": [field],
+                "$defs": {"tree": {
+                    "$id": "tree",
+                    "$dynamicAnchor": "node",
+                    "properties": {"children": {"type": "array", "items": {"$dynamicRef": "#node"}}},
+                }},
+                "$ref": "tree",
+            }
+            original = s.Draft202012Validator(schema)
+            cached = page_validator(schema)
+            for child in ({field: 1}, {}, {field: 2, "children": [{}]}):
+                instance = {field: 1, "children": [child, child]}
+
+                def errors(check):
+                    return [(list(e.path), list(e.schema_path), e.message) for e in check.iter_errors(instance)]
+
+                self.assertEqual(errors(cached), errors(original))
+
     def test_erasure_page_uniqueness_matches_draft_for_collisions_and_fallbacks(self):
         from jsonschema import Draft202012Validator
         from tools.tests.contracts import erasure_snapshot as s

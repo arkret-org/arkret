@@ -3630,6 +3630,27 @@ class SchemaValidationCacheTest(unittest.TestCase):
                 self.assertFalse(second.is_valid('first'))
                 self.assertTrue(first.is_valid('first'))
 
+    def test_mounted_validator_rechecks_instances_and_tracks_registry_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts, request = self.make_graph(directory, 'first')
+            with patch.object(core, 'ARTIFACTS', artifacts):
+                lint = core.Lint(schema_registry=core.build_schema_registry())
+                ref = 'schemas/request.schema.json'
+                with patch.object(core, 'schema_validator', wraps=core.schema_validator) as factory:
+                    self.assertEqual(core.jsonschema_errors(lint, request, ref, 'first'), [])
+                    self.assertTrue(core.jsonschema_errors(lint, request, ref, 'other'))
+                    self.assertEqual(factory.call_count, 1)
+                    value = artifacts / 'schemas/value.schema.json'
+                    body = json.loads(value.read_text(encoding='utf-8'))
+                    body['const'] = 'replacement'
+                    value.write_text(json.dumps(body), encoding='utf-8')
+                    lint.schema_registry = core.build_schema_registry()
+                    self.assertTrue(core.jsonschema_errors(lint, request, ref, 'first'))
+                    self.assertEqual(core.jsonschema_errors(lint, request, ref, 'replacement'), [])
+                    self.assertEqual(factory.call_count, 2)
+                self.assertEqual(lint.errors, [])
+
+
     def test_same_schema_id_in_another_checkout_keeps_its_own_base(self):
         with tempfile.TemporaryDirectory() as left, tempfile.TemporaryDirectory() as right:
             artifacts_a, request_a = self.make_graph(left, 'left')

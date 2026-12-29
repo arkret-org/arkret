@@ -7,6 +7,7 @@ import json
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from jsonschema import Draft202012Validator, ValidationError, validators
+from referencing.exceptions import Unresolvable
 
 from tools.artifact_lint.core import build_schema_registry
 from tools.generators.lib.session_grant_reference import b64u, jcs_text, strict_base64url
@@ -49,9 +50,36 @@ def _page_unique_items(validator, enabled, instance, schema):
             return
 
 
+def _page_validator_class():
+    """Reuse successful lookups only within the exact same resolver scope."""
+    targets = {}
+    standard = Draft202012Validator.VALIDATORS["$ref"]
+
+    def reference(current, ref, instance, schema):
+        resolver = getattr(current, "_resolver", None)
+        if resolver is None or getattr(current, "_ref_resolver", None) is not None:
+            yield from standard(current, ref, instance, schema)
+            return
+        key = id(resolver), ref
+        if key not in targets:
+            try:
+                resolved = resolver.lookup(ref)
+            except Unresolvable:
+                yield from standard(current, ref, instance, schema)
+                return
+            if len(targets) >= 1024:
+                targets.clear()
+            # Keep the resolver alive so an id can never alias another scope.
+            targets[key] = resolver, resolved
+        resolved = targets[key][1]
+        yield from current.descend(instance, resolved.contents, resolver=resolved.resolver)
+
+    return validators.extend(Draft202012Validator, {"uniqueItems": _page_unique_items, "$ref": reference})
+
+
 def _status_validator():
     base = validator(ACCOUNT + "account_erasure_status_response_body")
-    page_validator = validators.extend(Draft202012Validator, {"uniqueItems": _page_unique_items})
+    page_validator = _page_validator_class()
     return page_validator(base.schema, registry=build_schema_registry(), format_checker=base.format_checker)
 
 

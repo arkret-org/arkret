@@ -1167,7 +1167,7 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
         before = len(lint.errors)
         try:
             verify_attestation(ev["attestation"], "ak.agent_authority_state_evidence.v1")
-            probe = Lint()
+            probe = Lint(schema_registry=lint.schema_registry)
             check_json_instance_against_schema(probe, path, name, schema, ev)
             if expected == "schema_violation":
                 require(probe.errors, "negative_schema_accepted")
@@ -3264,7 +3264,7 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             check_json_instance_against_schema(lint, SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "target", "schemas/" + COMMITTED_REF[2:], dict(selector_ref, stream_ref=stream))
             check_json_instance_against_schema(lint, SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "authorization", "schemas/" + COMMITTED_REF[2:], authorization_ref)
             legacy = dict(selector, committed_event_ref=dict(selector_ref, stream_ref=stream))
-            probe = Lint()
+            probe = Lint(schema_registry=lint.schema_registry)
             check_json_instance_against_schema(probe, SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "repeated stream", schema, legacy)
             if not probe.errors:
                 lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "historical selector permitted repeated target stream")
@@ -3415,7 +3415,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     if handoff.get("properties", {}).get("private_state_digest", {}).get("$ref") != fixed_ref:
         lint.fail(AUTHORITY_SCHEMA, "handoff private_state_digest must be fixed SHA256")
 
-def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
+def _foreign_human_transcript_errors(transcript: dict, *, schema_registry=None) -> list[str]:
     """Published-key byte KAT only; no PCR/current/SQL admission is implied."""
     import base64
     import copy
@@ -3497,10 +3497,10 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(transcript['replication']=={'event_submission':{'event':event},'source_commit':commit,'producer_signer_fact':fact},'replication_originals')
         scan=transcript['peer_scan'];check(scan['committed_events']==[{'commit':commit,'event':event}],'scan_original_rows');check(scan['producer_signer_facts']==[fact],'scan_exact_one_fact')
         schema = "schemas/authority-commit-operations.schema.json#/$defs/peer_stream_scan_response_body"
-        accepted = Lint()
+        accepted = Lint(schema_registry=schema_registry)
         check_json_instance_against_schema(accepted, SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "peer scan", schema, scan)
         check(not accepted.errors, "scan_wire_schema")
-        probe = Lint()
+        probe = Lint(schema_registry=schema_registry)
         check_json_instance_against_schema(probe, SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "legacy scan", schema, dict(scan, producer_signer_facts=[entry]))
         check(bool(probe.errors), "scan_rejects_handoff_wrapper")
         h=transcript['handoff'];hu={key:value for key,value in h.items() if key not in ['old_authority_signature','new_authority_acceptance_signature']}
@@ -3541,5 +3541,5 @@ def _check_foreign_human_crypto_transcript(lint: Lint) -> None:
     if not isinstance(transcript, dict):
         lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "real Human/Commit cryptographic transcript is missing")
         return
-    for branch in _foreign_human_transcript_errors(transcript):
+    for branch in _foreign_human_transcript_errors(transcript, schema_registry=lint.schema_registry):
         lint.fail(SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE, "foreign Human cryptographic KAT: " + branch)
