@@ -246,10 +246,10 @@ from tools.artifact_lint import identity_and_authz as _approval_gate
 class ApprovalRequirementEligibilityTest(unittest.TestCase):
     def _run(self, mutate=None) -> list[str]:
         original = _approval_gate.load_json
+        # load_contract_json already builds a fresh tree for each mutation.
         originals = {
-            _approval_gate.ACTION_REGISTRY.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.ACTION_REGISTRY)),
-            _approval_gate.OPERATION_REGISTRY.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.OPERATION_REGISTRY)),
-            _approval_gate.APPROVAL_SCHEMA.resolve(): copy.deepcopy(original(_approval_gate.Lint(), _approval_gate.APPROVAL_SCHEMA)),
+            path.resolve(): original(_approval_gate.Lint(), path)
+            for path in (_approval_gate.ACTION_REGISTRY, _approval_gate.OPERATION_REGISTRY, _approval_gate.APPROVAL_SCHEMA)
         }
         if mutate is not None:
             mutate(originals)
@@ -274,6 +274,19 @@ class ApprovalRequirementEligibilityTest(unittest.TestCase):
     @staticmethod
     def _block(documents: dict[Path, dict]) -> dict:
         return documents[_approval_gate.ACTION_REGISTRY.resolve()]["approval_requirement_eligibility"]
+
+    def test_reachability_preserves_pointer_escapes_and_cycles(self) -> None:
+        base = _approval_gate.ACTION_REGISTRY.parent
+        documents = {
+            (base / "a.json").resolve(): {"$ref": "./b.json#/a~1b/0"},
+            (base / "b.json").resolve(): {"a/b": [{"~": {}, "$ref": "a.json#"}]},
+        }
+        references = {}
+        for pointer, expected in (("1", False), ("0/~0", True), ("0/missing", False)):
+            with self.subTest(pointer=pointer):
+                self.assertEqual(_approval_gate._schema_location_reachable(
+                    _approval_gate.Lint(), "a.json#", "b.json#/a~1b/" + pointer, documents, references
+                ), expected)
 
     def test_live_registry_is_closed(self) -> None:
         self.assertEqual(self._run(), [])

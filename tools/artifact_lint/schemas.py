@@ -163,26 +163,49 @@ def check_foundational_schema_dependency_direction(lint: Lint) -> None:
 
 
 
-def ensure_relative_file(lint: Lint, owner: Path, base: Path, ref: str, label: str) -> Path | None:
+class _ReferenceFiles:
+    """Reuse file work within one check. Each occurrence still validates its own pointer."""
+
+    def __init__(self) -> None:
+        self.root = ROOT.resolve()
+        self.paths: dict[Path, Path] = {}
+        self.documents: dict[Path, Any] = {}
+
+    def resolve(self, path: Path) -> Path:
+        if path not in self.paths:
+            self.paths[path] = path.resolve()
+        return self.paths[path]
+
+    def document(self, path: Path) -> Any:
+        if path not in self.documents:
+            self.documents[path] = json.loads(path.read_text(encoding="utf-8"))
+        return self.documents[path]
+
+
+def ensure_relative_file(
+    lint: Lint, owner: Path, base: Path, ref: str, label: str, *, files: _ReferenceFiles | None = None
+) -> Path | None:
+    if files is None:
+        files = _ReferenceFiles()
     if ref.startswith("#"):
         # Local fragments are just as capable of drifting as cross-file ones.
         # Validate them against the owning JSON document instead of treating
         # the absence of a file component as success.
-        ensure_cross_file_pointer(lint, owner, owner, ref, label)
+        ensure_cross_file_pointer(lint, owner, owner, ref, label, files=files)
         return owner
     ref_path = split_ref(ref)
     if not ref_path:
         return None
-    target = (base / ref_path).resolve()
+    target = files.resolve(base / ref_path)
     try:
-        target.relative_to(ROOT.resolve())
+        target.relative_to(files.root)
     except ValueError:
         lint.fail(owner, f"{label} escapes repository: {ref}")
         return None
     if not target.exists():
         lint.fail(owner, f"{label} target does not exist: {ref}")
         return target
-    ensure_cross_file_pointer(lint, owner, target, ref, label)
+    ensure_cross_file_pointer(lint, owner, target, ref, label, files=files)
     return target
 
 
@@ -194,7 +217,7 @@ SCHEMA_ANNOTATION_POINTER_RE = re.compile(
 
 
 def ensure_schema_annotation_pointers(
-    lint: Lint, owner: Path, annotation: str, label: str
+    lint: Lint, owner: Path, annotation: str, label: str, *, files: _ReferenceFiles | None = None
 ) -> None:
     """Resolve machine-recognizable schema pointers in comments and descriptions."""
     for match in SCHEMA_ANNOTATION_POINTER_RE.finditer(annotation):
@@ -210,7 +233,7 @@ def ensure_schema_annotation_pointers(
                 base = ARTIFACTS / "schemas"
             else:
                 base = owner.parent
-        ensure_relative_file(lint, owner, base, ref, f"{label} schema pointer")
+        ensure_relative_file(lint, owner, base, ref, f"{label} schema pointer", files=files)
 
 
 _STABLE_CORE_ID_FIELDS = {
@@ -281,7 +304,7 @@ def check_stable_identity_fields_use_core_id(lint: Lint) -> None:
 
 
 def ensure_cross_file_pointer(
-    lint: Lint, owner: Path, target: Path, ref: str, label: str
+    lint: Lint, owner: Path, target: Path, ref: str, label: str, *, files: _ReferenceFiles | None = None
 ) -> None:
     """Resolve the ``#/...`` fragment of a cross-file ``$ref`` inside the target document.
 
@@ -295,7 +318,7 @@ def ensure_cross_file_pointer(
     if not fragment.startswith("/"):
         return
     try:
-        document = json.loads(target.read_text(encoding="utf-8"))
+        document = (files if files is not None else _ReferenceFiles()).document(target)
     except (OSError, json.JSONDecodeError):
         return
     node: Any = document
@@ -388,6 +411,7 @@ def check_event_reference_inventory(lint: Lint) -> None:
 
 
 def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
+    files = _ReferenceFiles()
     # The current-wire rejection guard intentionally names forbidden fields
     # that are absent from active registries.
     drift_tracking_files = {"forbidden-wire-fields.json"}
@@ -418,10 +442,10 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
                     profile_ids.update(PROFILE_ID_TOKEN_RE.findall(key))
                     if key == "$ref" and isinstance(child, str):
                         ensure_relative_file(
-                            lint, path, path.parent, child, f"{child_path} $ref"
+                            lint, path, path.parent, child, f"{child_path} $ref", files=files
                         )
                     if key in {"$comment", "description"} and isinstance(child, str):
-                        ensure_schema_annotation_pointers(lint, path, child, child_path)
+                        ensure_schema_annotation_pointers(lint, path, child, child_path, files=files)
                     visit(child, child_path)
             elif isinstance(value, list):
                 for index, child in enumerate(value):
@@ -447,7 +471,7 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
     for yaml_path in sorted((ARTIFACTS / "openapi").glob("*.yaml")) + sorted((ARTIFACTS / "bindings").glob("*.yaml")):
         text = yaml_path.read_text(encoding="utf-8")
         for ref in YAML_REF_RE.findall(text):
-            ensure_relative_file(lint, yaml_path, yaml_path.parent, ref, "$ref")
+            ensure_relative_file(lint, yaml_path, yaml_path.parent, ref, "$ref", files=files)
         for schema_id in SCHEMA_ID_TOKEN_RE.findall(text):
             if schema_id not in known["schema_ids"]:
                 lint.fail(yaml_path, f"unknown schema id reference: {schema_id}")

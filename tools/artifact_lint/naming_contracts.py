@@ -62,7 +62,6 @@ from .naming import (
     external_literal_property_names,
     local_schema_reference,
     naive_property_occurrences,
-    naive_property_population,
     nc_artifact_001,
     nc_bool_001,
     nc_code_001,
@@ -967,14 +966,14 @@ def _registered_schema_reference(documents: dict[str, Any], current_file: str, r
     if not isinstance(current, dict):
         return None
     try:
-        base = current.get("$id", (SCHEMA_DIR / current_file).as_uri())
+        base = current["$id"] if "$id" in current else (SCHEMA_DIR / current_file).as_uri()
         absolute = urldefrag(base)[0] + reference if reference.startswith("#") else urljoin(base, reference)
         resource, fragment = urldefrag(absolute)
         target_file = current_file if reference.startswith("#") else urlsplit(resource).path.rsplit("/", 1)[-1]
         target = documents.get(target_file)
         if not isinstance(target, dict):
             return None
-        if resource not in {target.get("$id"), (SCHEMA_DIR / target_file).as_uri()}:
+        if resource != target.get("$id") and resource != (SCHEMA_DIR / target_file).as_uri():
             return None
         fragment = unquote(fragment, errors="strict")
         return target_file, "#" + fragment if fragment else ""
@@ -1580,11 +1579,12 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
     _check_duplicate_representation_suffixes(lint, documents)
     observed_representation_profiles: dict[str, set[str]] = {}
     for file_name, document in documents.items():
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             owner_pointer = occurrence.pointer.rsplit("/properties/", 1)[0]
             if occurrence.name in external_properties.get(owner_pointer, ()):
                 continue
@@ -1637,7 +1637,8 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
         )
 
     for file_name, document in documents.items():
-        for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
+        for pointer, node in nodes:
             if isinstance(node, dict) and "x-arkret-identifier-role" in node:
                 irole = node["x-arkret-identifier-role"]
                 if not isinstance(irole, str) or irole not in ALLOWED_IDENTIFIER_ROLES:
@@ -1648,9 +1649,9 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
                     )
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             owner_pointer = occurrence.pointer.rsplit("/properties/", 1)[0]
             lexical_owner = (
                 "external_literal"
@@ -2123,11 +2124,12 @@ def check_collection_field_contracts(lint: Lint) -> None:
 
     documents = _schema_documents(lint)
     for file_name, document in documents.items():
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             owner_pointer = occurrence.pointer.rsplit("/properties/", 1)[0]
             if occurrence.name in external_properties.get(owner_pointer, ()):
                 continue
@@ -2415,11 +2417,12 @@ def check_identifier_value_categories(lint: Lint) -> None:
     allowed_colon_prefixes = {"ak", "did", "sha256", "blake3", "geo", "acct"}
 
     for file_name, document in documents.items():
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+        for pointer, node in nodes:
             if isinstance(node, dict):
                 if isinstance(node.get("pattern"), str):
                     m_pre = pseudo_prefix_re.match(node["pattern"])
@@ -2437,7 +2440,7 @@ def check_identifier_value_categories(lint: Lint) -> None:
                             f"allowed={sorted(INLINE_IDENTIFIER_CATEGORIES)}",
                         )
 
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             name = occurrence.name
             if isinstance(occurrence.shape, dict) and occurrence.shape.get("type") == "null":
                 continue
@@ -2635,11 +2638,12 @@ def check_duration_field_units(lint: Lint) -> None:
     """Close NC-DURATION-001 using bounded integer *_ms and inline x-arkret-member-role."""
     documents = _schema_documents(lint)
     for file_name, document in documents.items():
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             owner_pointer = occurrence.pointer.rsplit("/properties/", 1)[0]
             if occurrence.name in external_properties.get(owner_pointer, ()):
                 continue
@@ -2737,11 +2741,12 @@ def check_slug_field_closure(lint: Lint) -> None:
                     entity_names.add(entity)
 
     for file_name, document in documents.items():
+        nodes = tuple(enumerate_schema_nodes(file_name, document, reference_document=document))
         external_properties = {
             owner.pointer: _effective_external_property_names(document, owner.pointer, owner.node)
-            for owner in enumerate_property_owners(file_name, document)
+            for owner in enumerate_property_owners(file_name, document, nodes=nodes)
         }
-        for occurrence in enumerate_schema_properties(file_name, document):
+        for occurrence in enumerate_schema_properties(file_name, document, nodes=nodes):
             owner_pointer = occurrence.pointer.rsplit("/properties/", 1)[0]
             if occurrence.name in external_properties.get(owner_pointer, ()):
                 continue
@@ -3806,6 +3811,16 @@ def check_semantic_naming(lint: Lint) -> None:
     paths += sorted((ARTIFACTS / "openapi").glob("*.yaml"))
     context_cache: dict[int, tuple[SchemaReferenceContext, dict[int, str]]] = {}
 
+    artifacts_root = ARTIFACTS.resolve()
+
+    @functools.cache
+    def resolved_path(path: Path) -> Path:
+        return path.resolve()
+
+    @functools.cache
+    def role_document(path: Path):
+        return load_json(lint, path)
+
     def role_context(context_document: dict[str, Any]):
         key = id(context_document)
         if key not in context_cache:
@@ -3819,7 +3834,7 @@ def check_semantic_naming(lint: Lint) -> None:
         return context_cache[key]
 
     for path in paths:
-        document = load_yaml(lint, path) if path.suffix == ".yaml" else load_json(lint, path)
+        document = load_yaml(lint, path) if path.suffix == ".yaml" else role_document(path)
         if not isinstance(document, dict):
             continue
         if path.suffix == ".yaml":
@@ -3871,11 +3886,11 @@ def check_semantic_naming(lint: Lint) -> None:
                 if file_name.startswith("https://arkret.org/v1/schemas/"):
                     target_path = ARTIFACTS / "schemas" / file_name.rsplit("/", 1)[-1]
                 else:
-                    target_path = (context_path.parent / file_name).resolve() if file_name else context_path
-                if not target_path.resolve().is_relative_to(ARTIFACTS.resolve()):
+                    target_path = resolved_path(context_path.parent / file_name) if file_name else context_path
+                if not resolved_path(target_path).is_relative_to(artifacts_root):
                     return node
                 target_document = (
-                    context_document if target_path == context_path else load_json(lint, target_path)
+                    context_document if target_path == context_path else role_document(target_path)
                 )
                 if not isinstance(target_document, dict):
                     return node
@@ -5840,18 +5855,18 @@ def check_naming_predicates(lint: Lint) -> None:
         if schema_data is None:
             continue
         file_name = schema_path.name
-        expected_names |= naive_property_population(schema_data)
-        expected_paths |= {
-            (file_name, pointer, name)
-            for pointer, name in naive_property_occurrences(schema_data)
-        }
+        # Keep the independent walk separate from the shared schema positions.
+        expected = naive_property_occurrences(schema_data)
+        expected_names.update(name for _, name in expected)
+        expected_paths.update((file_name, pointer, name) for pointer, name in expected)
+        nodes = tuple(enumerate_schema_nodes(file_name, schema_data, reference_document=schema_data))
         is_dto_mirror = file_name == "service-operation-dtos.schema.json"
         external_by_owner = {
             owner.pointer: external_literal_property_names(owner.node)
-            for owner in enumerate_property_owners(file_name, schema_data)
+            for owner in enumerate_property_owners(file_name, schema_data, nodes=nodes)
         }
 
-        for occurrence in enumerate_schema_properties(file_name, schema_data):
+        for occurrence in enumerate_schema_properties(file_name, schema_data, nodes=nodes):
             name = occurrence.name
             pointer = occurrence.pointer
             shape = occurrence.shape
@@ -5882,7 +5897,7 @@ def check_naming_predicates(lint: Lint) -> None:
                 if set(shape_is["enum"]) != STAGE_VALUES:
                     lint.fail(schema_path, f"{pointer} reuses reserved stage outside the 8-value axis")
 
-        for type_name in enumerate_schema_type_names(file_name, schema_data):
+        for type_name in enumerate_schema_type_names(file_name, schema_data, nodes=nodes):
             def_node = resolve_json_pointer(schema_data, "#" + type_name.pointer)
             declared_role = def_node.get("x-arkret-name-role") if isinstance(def_node, dict) else None
             normalized_type_snake = _to_snake(type_name.name) if type_name.name[:1].isupper() else type_name.name
@@ -5931,7 +5946,7 @@ def check_naming_predicates(lint: Lint) -> None:
             if nc_lexeme_001(type_name.name):
                 lint.fail(schema_path, f"{type_name.pointer} violates NC-LEXEME-001 (`{type_name.name}`)")
 
-        for enum_occurrence in enumerate_schema_enums(file_name, schema_data):
+        for enum_occurrence in enumerate_schema_enums(file_name, schema_data, nodes=nodes):
             for value in enum_occurrence.values:
                 if isinstance(value, str) and value in FORBIDDEN_SYMBOLIC_LITERALS:
                     lint.fail(
@@ -6072,6 +6087,9 @@ def check_naming_predicates(lint: Lint) -> None:
                 f"{rule_id} must declare enforcement as predicate, registry or predicate+registry",
             )
 
+    # The exception match is path-specific. Only cache the pure spelling test.
+    invalid_lexeme = functools.lru_cache(maxsize=8192)(nc_lexeme_001)
+
     def check_key(path: Path, relative_path: str, where: str, key: str | None) -> None:
         if not key:
             return
@@ -6094,7 +6112,7 @@ def check_naming_predicates(lint: Lint) -> None:
                 f"{where} violates the time naming convention for `{key}`; use `{replacement}`",
             )
             return
-        if nc_lexeme_001(key):
+        if invalid_lexeme(key):
             lint.fail(path, f"{where} violates NC-LEXEME-001 (`{key}`)")
             return
         if key != "station_did" and (key == "service_did" or "_service_did" in key):
@@ -6132,7 +6150,7 @@ def check_naming_predicates(lint: Lint) -> None:
                 or value.startswith("ak.")
                 or value.startswith("arkret_")
             )
-            if is_contract_name and nc_lexeme_001(value):
+            if is_contract_name and invalid_lexeme(value):
                 lint.fail(path, f"{json_path} violates NC-LEXEME-001 (`{value}`)")
 
     json_paths = [p for p in all_json_files() if not _is_wire_guard_file(p)]

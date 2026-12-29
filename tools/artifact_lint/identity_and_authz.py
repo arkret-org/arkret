@@ -1523,40 +1523,48 @@ def _schema_location_reachable(
     lint: Lint,
     start_ref: str,
     target_ref: str,
+    documents: dict[Path, Any],
+    references: dict[tuple[Path, str], Path],
 ) -> bool:
     """Return whether a request schema can reach the exact carrier location."""
 
     start = _normalize_ref(ACTION_REGISTRY, start_ref)
     target = _normalize_ref(ACTION_REGISTRY, target_ref)
-    queue = [start]
+    # Only reference edges need a pointer lookup. Carry the actual child
+    # through containment edges instead of walking from the root each time.
+    unresolved = object()
+    queue = [(start, unresolved)]
     visited: set[tuple[Path, str]] = set()
-    documents: dict[Path, Any] = {}
     while queue:
-        location = queue.pop()
+        location, node = queue.pop()
         if location in visited:
             continue
         visited.add(location)
         if location == target:
             return True
         path, fragment = location
-        if path not in documents:
-            document = load_json(lint, path)
-            if document is None:
+        if node is unresolved:
+            if path not in documents:
+                document = load_json(lint, path)
+                if document is None:
+                    continue
+                documents[path] = document
+            try:
+                node = resolve_json_pointer(documents[path], fragment)
+            except (KeyError, IndexError, TypeError, ValueError):
                 continue
-            documents[path] = document
-        try:
-            node = resolve_json_pointer(documents[path], fragment)
-        except (KeyError, IndexError, TypeError, ValueError):
-            continue
         if isinstance(node, dict):
             ref = node.get("$ref")
             if isinstance(ref, str):
-                queue.append(_normalize_ref(path, ref))
-            for key in node:
-                queue.append((path, _pointer_child(fragment, key)))
+                filename, _, pointer = ref.partition("#")
+                if (path, filename) not in references:
+                    references[path, filename] = _normalize_ref(path, filename)[0] if filename else path
+                queue.append(((references[path, filename], "#" + pointer), unresolved))
+            for key, child in node.items():
+                queue.append(((path, _pointer_child(fragment, key)), child))
         elif isinstance(node, list):
-            for index in range(len(node)):
-                queue.append((path, _pointer_child(fragment, str(index))))
+            for index, child in enumerate(node):
+                queue.append(((path, _pointer_child(fragment, str(index))), child))
     return False
 
 
@@ -1661,6 +1669,8 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
     if not isinstance(carriers, list) or not carriers:
         lint.fail(ACTION_REGISTRY, "approval carriers must be a non-empty array")
         carriers = []
+    documents: dict[Path, Any] = {}
+    references: dict[tuple[Path, str], Path] = {}
     for index, carrier in enumerate(carriers):
         where = f"approval carriers[{index}]"
         if not isinstance(carrier, dict) or set(carrier) != required_carrier_keys:
@@ -1696,7 +1706,7 @@ def check_approval_requirement_eligibility(lint: Lint) -> None:
                 ACTION_REGISTRY,
                 f"{where}.request_schema_ref does not equal {operation_id}'s canonical request schema",
             )
-        if not _schema_location_reachable(lint, request_ref, carrier_ref):
+        if not _schema_location_reachable(lint, request_ref, carrier_ref, documents, references):
             lint.fail(
                 ACTION_REGISTRY,
                 f"{where} carrier_schema_ref is not reachable from the canonical request schema",

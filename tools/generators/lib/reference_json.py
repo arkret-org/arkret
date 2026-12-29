@@ -3,7 +3,26 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from typing import Any
+
+
+_STRING_ENCODER = json.JSONEncoder(ensure_ascii=False, allow_nan=False)
+
+
+def _quoted(value: str) -> str:
+    encoded = _STRING_ENCODER.encode(value)
+    encoded.encode("utf-8", errors="strict")
+    return encoded
+
+
+@lru_cache(maxsize=256)
+def _object_fields(keys: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+    """Reuse ordering and escaped names across rows without retaining their values."""
+    return tuple(
+        (key, _quoted(key) + ":")
+        for key in sorted(keys, key=lambda key: key.encode("utf-16-be", errors="strict"))
+    )
 
 
 def jcs_text(value: Any) -> str:
@@ -20,18 +39,14 @@ def jcs_text(value: Any) -> str:
     if isinstance(value, float):
         raise ValueError("floating-point values are not supported by reference vectors")
     if isinstance(value, str):
-        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
-        encoded.encode("utf-8", errors="strict")
-        return encoded
+        return _quoted(value)
     if isinstance(value, list):
         return "[" + ",".join(jcs_text(item) for item in value) + "]"
     if isinstance(value, dict):
         if any(not isinstance(key, str) for key in value):
             raise ValueError("JCS object property names must be strings")
-        return "{" + ",".join(
-            jcs_text(key) + ":" + jcs_text(value[key])
-            for key in sorted(value, key=lambda key: key.encode("utf-16-be", errors="strict"))
-        ) + "}"
+        fields = _object_fields(tuple(value))
+        return "{" + ",".join(prefix + jcs_text(value[key]) for key, prefix in fields) + "}"
     raise ValueError(f"unsupported JCS value type: {type(value).__name__}")
 
 

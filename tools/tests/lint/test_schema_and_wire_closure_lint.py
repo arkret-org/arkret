@@ -3278,6 +3278,30 @@ TEST_SCHEMA_REF_POINTER_LINT_TARGET = TEST_SCHEMA_REF_POINTER_LINT_ROOT / "spec"
 
 
 class SchemaRefPointerLintTest(unittest.TestCase):
+    def test_repeated_pointers_keep_each_diagnostic_and_reload_on_next_check(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            owner = root / "owner.schema.json"
+            target = root / "target.schema.json"
+            document = {"allOf": [{"$ref": "target.schema.json#/x"}] * 2}
+            known = {"schema_ids": set(), "profiles": set()}
+            with (
+                patch.object(schemas, "ROOT", root),
+                patch.object(schemas, "ARTIFACTS", root),
+                patch.object(schemas, "all_json_files", return_value=[owner]),
+                patch.object(schemas, "load_json", return_value=document),
+            ):
+                target.write_text("{}", encoding="utf-8")
+                lint = Lint()
+                schemas.check_schema_refs(lint, known)
+                self.assertEqual(len(lint.errors), 2, lint.errors)
+                for i in range(2):
+                    self.assertIn(f"$.allOf[{i}].$ref", lint.errors[i])
+                target.write_text('{"x": 1}', encoding="utf-8")
+                lint = Lint()
+                schemas.check_schema_refs(lint, known)
+                self.assertEqual(lint.errors, [])
+
     def test_existing_local_pointer_passes(self) -> None:
         lint = Lint()
         ensure_relative_file(lint, TEST_SCHEMA_REF_POINTER_LINT_TARGET, TEST_SCHEMA_REF_POINTER_LINT_TARGET.parent, "#/$defs/actor_profile_update_payload", "probe")

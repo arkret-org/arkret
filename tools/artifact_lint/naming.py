@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 import string
 from urllib.parse import unquote, urlsplit, urljoin, urldefrag
-from typing import Any, Callable, Iterator, NamedTuple
+from typing import Any, Callable, Iterable, Iterator, NamedTuple
 
 FORBIDDEN_BOOLEAN_PREFIXES = (
     "allow_",
@@ -331,6 +331,8 @@ def enumerate_schema_nodes(file_name: str, node: Any, pointer: str = "", *, refe
     subschemas. A real local reference can make such a target a schema, without
     promoting its unreferenced siblings or inheriting an external-owner marker.
     """
+    map_keys = sorted(SCHEMA_MAP_KEYWORDS)
+    child_keys = sorted(SCHEMA_ARRAY_KEYWORDS | SCHEMA_SINGLE_KEYWORDS)
     seen = set()
     pending = [(pointer, node)]
     resolver = reference_context if reference_context is not None else (SchemaReferenceContext(reference_document, reference_roots) if reference_document is not None else None)
@@ -342,11 +344,11 @@ def enumerate_schema_nodes(file_name: str, node: Any, pointer: str = "", *, refe
         yield path, value
         if not isinstance(value, dict):
             continue
-        for key in sorted(SCHEMA_MAP_KEYWORDS):
+        for key in map_keys:
             children = value.get(key)
             if isinstance(children, dict):
                 pending.extend((f"{path}/{key}/{_escape(name)}", child) for name, child in children.items())
-        for key in sorted(SCHEMA_ARRAY_KEYWORDS | SCHEMA_SINGLE_KEYWORDS):
+        for key in child_keys:
             children = value.get(key)
             if isinstance(children, list) and (key in SCHEMA_ARRAY_KEYWORDS or key == "items"):
                 pending.extend((f"{path}/{key}/{index}", child) for index, child in enumerate(children))
@@ -362,10 +364,14 @@ def enumerate_schema_nodes(file_name: str, node: Any, pointer: str = "", *, refe
                     pending.append(target)
 
 
-def enumerate_schema_properties(file_name: str, document: Any) -> Iterator[PropertyOccurrence]:
+def enumerate_schema_properties(
+    file_name: str, document: Any, *, nodes: Iterable[tuple[str, Any]] | None = None,
+) -> Iterator[PropertyOccurrence]:
     """Yield every declared property occurrence, including inside ``$defs``."""
 
-    for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+    if nodes is None:
+        nodes = enumerate_schema_nodes(file_name, document, reference_document=document)
+    for pointer, node in nodes:
         if not isinstance(node, dict):
             continue
         properties = node.get("properties")
@@ -380,7 +386,9 @@ def enumerate_schema_properties(file_name: str, document: Any) -> Iterator[Prope
             )
 
 
-def enumerate_property_owners(file_name: str, document: Any) -> Iterator[PropertyOwner]:
+def enumerate_property_owners(
+    file_name: str, document: Any, *, nodes: Iterable[tuple[str, Any]] | None = None,
+) -> Iterator[PropertyOwner]:
     """Yield every object node that declares ``properties``, with its own names.
 
     ``enumerate_schema_properties`` flattens the same population into individual
@@ -389,7 +397,9 @@ def enumerate_property_owners(file_name: str, document: Any) -> Iterator[Propert
     the node does not declare directly.
     """
 
-    for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+    if nodes is None:
+        nodes = enumerate_schema_nodes(file_name, document, reference_document=document)
+    for pointer, node in nodes:
         if not isinstance(node, dict):
             continue
         properties = node.get("properties")
@@ -398,14 +408,22 @@ def enumerate_property_owners(file_name: str, document: Any) -> Iterator[Propert
         yield PropertyOwner(file_name, pointer, node, tuple(properties))
 
 
-def enumerate_schema_enums(file_name: str, document: Any) -> Iterator[EnumOccurrence]:
-    for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+def enumerate_schema_enums(
+    file_name: str, document: Any, *, nodes: Iterable[tuple[str, Any]] | None = None,
+) -> Iterator[EnumOccurrence]:
+    if nodes is None:
+        nodes = enumerate_schema_nodes(file_name, document, reference_document=document)
+    for pointer, node in nodes:
         if isinstance(node, dict) and isinstance(node.get("enum"), list):
             yield EnumOccurrence(file_name, f"{pointer}/enum", node["enum"])
 
 
-def enumerate_schema_type_names(file_name: str, document: Any) -> Iterator[TypeNameOccurrence]:
-    for pointer, node in enumerate_schema_nodes(file_name, document, reference_document=document):
+def enumerate_schema_type_names(
+    file_name: str, document: Any, *, nodes: Iterable[tuple[str, Any]] | None = None,
+) -> Iterator[TypeNameOccurrence]:
+    if nodes is None:
+        nodes = enumerate_schema_nodes(file_name, document, reference_document=document)
+    for pointer, node in nodes:
         if not isinstance(node, dict):
             continue
         definitions = node.get("$defs")

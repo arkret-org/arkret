@@ -1541,8 +1541,7 @@ def schema_validator(
     schema_path: Path, fragment: str, *, shared_registry: Registry | None = None,
 ) -> Any:
     schema_path = schema_path.resolve()
-    canonical = schema_path.parent == (ARTIFACTS / "schemas").resolve()
-    if shared_registry is None and canonical:
+    if shared_registry is None and schema_path.parent == (ARTIFACTS / "schemas").resolve():
         shared_registry = build_schema_registry()
     stat = schema_path.stat()
     key = (str(schema_path), fragment, id(shared_registry), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
@@ -1628,7 +1627,7 @@ def jsonschema_errors(
     fragment = "#" + schema_ref.split("#", 1)[1] if "#" in schema_ref else "#"
     try:
         validator = schema_validator(
-            schema_path.resolve(), fragment, shared_registry=lint.schema_registry,
+            schema_path, fragment, shared_registry=lint.schema_registry,
         )
     except Exception as exc:
         lint.fail(owner, f"schema_ref fragment cannot be resolved: {schema_ref}: {exc}")

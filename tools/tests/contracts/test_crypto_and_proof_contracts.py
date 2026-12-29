@@ -87,9 +87,7 @@ class EncryptedEnvelopeSchemaTest(unittest.TestCase):
 
 import copy
 import json
-import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -98,49 +96,32 @@ TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT = Path(__file__).resolve()
 sys.path.insert(0, str(TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT))
 
 from tools.artifact_lint import proof_context_schemas as _detached_sig_gate
-from tools.artifact_lint.core import Lint
+from tools.tests.helpers import in_memory_artifact_mutation
+from tools.artifact_lint.core import Lint, build_schema_registry
 
 ARTIFACTS = TEST_DETACHED_OBJECT_SIGNATURE_REGISTRATION_GATE_ROOT / "spec/v1/artifacts"
 
 
 class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.registry = json.loads((ARTIFACTS / "registry/proof-context-registry.json").read_text(encoding="utf-8"))
-        self.vector = json.loads((ARTIFACTS / "registry/vector-registry.json").read_text(encoding="utf-8"))
-        self.signature_schema = json.loads((ARTIFACTS / "schemas/detached-object-signature.schema.json").read_text(encoding="utf-8"))
-        self.fixture = json.loads((ARTIFACTS / "fixtures/detached-object-signature-kat-fixture.json").read_text(encoding="utf-8"))
+        self.paths = {
+            "registry": _detached_sig_gate.PROOF_CONTEXT_REGISTRY,
+            "vector": _detached_sig_gate.VECTOR_REGISTRY,
+            "signature_schema": _detached_sig_gate.DETACHED_OBJECT_SIGNATURE_SCHEMA,
+            "fixture": _detached_sig_gate.DETACHED_OBJECT_SIGNATURE_FIXTURE,
+        }
+        self.sources = {name: path.read_text(encoding="utf-8") for name, path in self.paths.items()}
 
     def errors_after(self, mutate) -> list[str]:
-        documents = {
-            "registry": copy.deepcopy(self.registry),
-            "vector": copy.deepcopy(self.vector),
-            "signature_schema": copy.deepcopy(self.signature_schema),
-            "fixture": copy.deepcopy(self.fixture),
-        }
+        documents = {name: json.loads(source) for name, source in self.sources.items()}
         mutate(documents)
-        with tempfile.TemporaryDirectory() as directory:
-            artifacts = Path(directory) / "artifacts"
-            shutil.copytree(ARTIFACTS / "schemas", artifacts / "schemas")
-            (artifacts / "registry").mkdir(parents=True)
-            (artifacts / "fixtures").mkdir(parents=True)
-            paths = {
-                "registry": artifacts / "registry/proof-context-registry.json",
-                "vector": artifacts / "registry/vector-registry.json",
-                "signature_schema": artifacts / "schemas/detached-object-signature.schema.json",
-                "fixture": artifacts / "fixtures/detached-object-signature-kat-fixture.json",
-            }
-            for name, path in paths.items():
-                path.write_text(json.dumps(documents[name]), encoding="utf-8", newline="\n")
-            lint = Lint()
-            with (
-                mock.patch.object(_detached_sig_gate, "ARTIFACTS", artifacts),
-                mock.patch.object(_detached_sig_gate, "PROOF_CONTEXT_REGISTRY", paths["registry"]),
-                mock.patch.object(_detached_sig_gate, "VECTOR_REGISTRY", paths["vector"]),
-                mock.patch.object(_detached_sig_gate, "DETACHED_OBJECT_SIGNATURE_SCHEMA", paths["signature_schema"]),
-                mock.patch.object(_detached_sig_gate, "DETACHED_OBJECT_SIGNATURE_FIXTURE", paths["fixture"]),
-            ):
-                _detached_sig_gate.check_detached_object_signature_registration(lint)
-            return lint.errors
+        # Host validation uses the same on-disk graph as the release runner.
+        # The registration check independently reads all four mutated inputs.
+        lint = Lint(schema_registry=build_schema_registry())
+        texts = {path: json.dumps(documents[name]) for name, path in self.paths.items()}
+        with in_memory_artifact_mutation(texts=texts):
+            _detached_sig_gate.check_detached_object_signature_registration(lint)
+        return lint.errors
 
     def assert_red(self, mutate, phrase: str) -> None:
         errors = self.errors_after(mutate)
@@ -1447,6 +1428,17 @@ class ReferenceJsonTest(unittest.TestCase):
                 jcs_text(value)
         self.assertEqual(jcs_text(-9_007_199_254_740_991), "-9007199254740991")
 
+    def test_repeated_object_keys_still_encode_and_validate_each_value(self):
+        row = {"b": [1], 'a"': "old"}
+        self.assertEqual(jcs_text(row), r'{"a\"":"old","b":[1]}')
+        row['a"'] = "new"
+        row["b"].append(2)
+        self.assertEqual(jcs_text(row), r'{"a\"":"new","b":[1,2]}')
+        for invalid in ("\ud800", 1.5, 9_007_199_254_740_992):
+            row["b"][-1] = invalid
+            with self.subTest(invalid=repr(invalid)), self.assertRaises(ValueError):
+                jcs_text(row)
+
     def test_invalid_unicode_and_object_names_fail(self):
         for value in ("\ud800", {"\udfff": "x"}, {1: "x"}):
             with self.subTest(value=repr(value)), self.assertRaises(ValueError):
@@ -1467,17 +1459,13 @@ TEST_SIGNER_KEY_HISTORICAL_COORDINATE_GATE_ROOT = Path(__file__).resolve().paren
 sys.path.insert(0, str(TEST_SIGNER_KEY_HISTORICAL_COORDINATE_GATE_ROOT))
 
 from tools.artifact_lint import identity_and_authz as _signer_coord_gate
-from tools.artifact_lint.core import Lint
-
-
-def load(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+from tools.artifact_lint.core import Lint, build_schema_registry
 
 
 class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.documents = {
-            path.resolve(): load(path)
+        self.sources = {
+            path.resolve(): path.read_text(encoding="utf-8")
             for path in (
                 _signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_SCHEMA,
                 _signer_coord_gate.AUTHORITY_SCHEMA,
@@ -1502,9 +1490,13 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
             )
         }
 
+    def foreign_transcript(self) -> dict:
+        fixture = json.loads(self.sources[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()])
+        return fixture["foreign_human_historical_signer_delivery"]["crypto_transcript"]
+
     def run_gate(self, mutate=None, text_mutate=None) -> list[str]:
-        documents = copy.deepcopy(self.documents)
-        texts = copy.deepcopy(self.texts)
+        documents = {path: json.loads(source) for path, source in self.sources.items()}
+        texts = self.texts.copy()
         if mutate:
             mutate(documents)
         if text_mutate:
@@ -1513,15 +1505,17 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         original_text = _signer_coord_gate.read_text
 
         def load_json(lint, path):  # type: ignore[no-untyped-def]
-            return documents.get(Path(path).resolve(), original_json(lint, path))
+            resolved = Path(path).resolve()
+            return documents[resolved] if resolved in documents else original_json(lint, path)
 
         def read_text(path):  # type: ignore[no-untyped-def]
-            return texts.get(Path(path).resolve(), original_text(path))
+            resolved = Path(path).resolve()
+            return texts[resolved] if resolved in texts else original_text(path)
 
         _signer_coord_gate.load_json = load_json
         _signer_coord_gate.read_text = read_text
         try:
-            lint = Lint()
+            lint = Lint(schema_registry=build_schema_registry())
             _signer_coord_gate.check_signer_key_historical_coordinate(lint)
             return lint.errors
         finally:
@@ -1990,11 +1984,11 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
 
     def test_foreign_human_real_signatures_recompute_independently(self) -> None:
-        transcript = self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"]
+        transcript = self.foreign_transcript()
         self.assertEqual(_signer_coord_gate._foreign_human_transcript_errors(transcript), [])
 
     def test_foreign_human_every_signed_leaf_mutation_is_rejected(self) -> None:
-        original = self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"]
+        original = self.foreign_transcript()
         def leaves(value, path=()):
             if isinstance(value, dict):
                 for key, child in value.items():
@@ -2015,7 +2009,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
                     self.assertTrue(_signer_coord_gate._foreign_human_transcript_errors(changed))
 
     def test_same_event_same_key_second_authentic_origin_cannot_replace_governor_choice(self) -> None:
-        transcript = copy.deepcopy(self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"])
+        transcript = self.foreign_transcript()
         self.assertEqual(_signer_coord_gate._foreign_human_transcript_errors(transcript), [])
         transcript["origin_attestation"] = transcript["alternate_authentic_origin_attestation"]
         transcript["origin_binding"] = transcript["alternate_origin_binding"]
@@ -2024,7 +2018,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_forward_core_only_signed_preimage_is_not_wrapper_proof(self) -> None:
         from tools.generators.regenerate_foreign_human_signer_transcript import b64u, jcs, sign_ed25519, KEY_A_SEED
-        transcript = copy.deepcopy(self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"])
+        transcript = self.foreign_transcript()
         unsigned = copy.deepcopy(transcript["origin_binding"])
         transcript["origin_attestation"]["signature"] = b64u(sign_ed25519(b64u(KEY_A_SEED), jcs(unsigned)))
         errors = _signer_coord_gate._foreign_human_transcript_errors(transcript)
@@ -2032,7 +2026,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_commit_valid_station_signature_does_not_replace_content_id_check(self) -> None:
         from tools.generators.regenerate_detached_object_signature_kat import make_signature, KEY_A_SEED
-        transcript = copy.deepcopy(self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"])
+        transcript = self.foreign_transcript()
         commit = transcript["commit"]
         commit["stream_position"] += 1
         unsigned = {key:value for key,value in commit.items() if key != "signature"}
@@ -2040,7 +2034,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assertIn("commit_content_id", _signer_coord_gate._foreign_human_transcript_errors(transcript))
 
     def test_peer_scan_and_handoff_missing_original_facts_are_rejected(self) -> None:
-        original = self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"]
+        original = self.foreign_transcript()
         for field in ["peer_scan", "handoff_inventory"]:
             transcript = copy.deepcopy(original)
             if field == "peer_scan":
@@ -2054,7 +2048,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def test_handoff_resigned_incomplete_inventory_cannot_replace_fenced_set(self) -> None:
         from tools.generators.regenerate_foreign_human_signer_transcript import sha, typed_id
         from tools.generators.regenerate_detached_object_signature_kat import make_signature, KEY_A_SEED, KEY_B_SEED
-        t = copy.deepcopy(self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"])
+        t = self.foreign_transcript()
         t["handoff_inventory"] = []
         h = t["handoff"]
         old_vm = h["old_authority_signature"]["verification_method"]
@@ -2072,7 +2066,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assertFalse(any("InvalidSignature" in error for error in errors))
 
     def test_handoff_duplicate_and_extra_inventory_rejected(self) -> None:
-        original = self.documents[_signer_coord_gate.SIGNER_KEY_HISTORICAL_COORDINATE_FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"]
+        original = self.foreign_transcript()
         t = copy.deepcopy(original)
         t["handoff_inventory"].append(copy.deepcopy(t["handoff_inventory"][0]))
         self.assertIn("handoff_inventory_duplicate", _signer_coord_gate._foreign_human_transcript_errors(t))
