@@ -464,6 +464,48 @@ from tools.checks.check_public_type_duplicates import object_duplicates
 
 
 class PublicTypeDuplicateTests(unittest.TestCase):
+    def test_object_order_is_ignored_but_json_values_remain_distinct(self):
+        values = [True, 1, 1.0, '1', False, 0, 0.0, -0.0, None, 'null',
+                  {}, [], [1, 2], [2, 1], {'x': True}, {'x': 1}]
+        definitions = {}
+        expected = set()
+        for index, value in enumerate(values):
+            fields = {'data': {'const': value}, 'id': {'type': 'string'}}
+            definitions[f'a{index}'] = {'type': 'object', 'properties': fields}
+            definitions[f'b{index}'] = {'properties': dict(reversed(fields.items())), 'type': 'object'}
+            expected.add(frozenset(f'one.schema.json#/$defs/{prefix}{index}' for prefix in ('a', 'b')))
+        self.assertEqual(object_duplicates({'one.schema.json': {'$defs': definitions}}), expected)
+
+    def test_shared_reference_paths_do_not_require_expanded_json(self):
+        from unittest.mock import patch
+
+        definitions = {'leaf': {'type': 'string', 'minLength': 1}}
+        previous = 'leaf'
+        for depth in range(10):
+            name = f'branch{depth}'
+            definitions[name] = {'allOf': [{'$ref': f'#/$defs/{previous}'} for _ in range(2)]}
+            previous = name
+        for name in ('first', 'second'):
+            definitions[name] = {'type': 'object', 'properties': {'item': {'$ref': f'#/$defs/{previous}'}}}
+        documents = {'one.schema.json': {'$defs': definitions}}
+        expected = frozenset({'one.schema.json#/$defs/first', 'one.schema.json#/$defs/second'})
+        dumps = json.dumps
+        leaf_visits = 0
+
+        def scalar_dumps(value, **kwargs):
+            nonlocal leaf_visits
+            if isinstance(value, (dict, list)):
+                self.fail('duplicate checking must not serialize expanded containers')
+            if value == 'string':
+                leaf_visits += 1
+            return dumps(value, **kwargs)
+
+        with patch.object(json, 'dumps', scalar_dumps):
+            self.assertEqual(object_duplicates(documents), {expected})
+            self.assertLessEqual(leaf_visits, 2)
+            definitions['second']['properties']['item']['maxLength'] = 5
+            self.assertFalse(object_duplicates(documents))
+
     def test_empty_and_nonempty_strings_remain_distinct_through_shared_refs(self):
         documents = {'one.schema.json': {'$defs': {
             'text': {'type': 'string'},

@@ -126,6 +126,27 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
             resolved_shapes[key] = shape(node, owner, seen)
         return resolved_shapes[key]
 
+    # Referenced shapes form a DAG. Serializing each root would expand every
+    # shared subtree once per path. Intern exact child keys once per check.
+    structure_ids: dict[tuple, int] = {}
+    node_ids: dict[int, tuple[dict | list, int]] = {}
+
+    def structure_key(value) -> int | str:
+        if not isinstance(value, (dict, list)):
+            # JSON spelling separates true, 1 and 1.0; container IDs are integers.
+            return json.dumps(value, ensure_ascii=False)
+        identity = id(value)
+        if identity in node_ids:
+            return node_ids[identity][1]
+        if isinstance(value, dict):
+            key = ('object', tuple((name, structure_key(value[name])) for name in sorted(value)))
+        else:
+            key = ('array', tuple(structure_key(child) for child in value))
+        number = structure_ids.setdefault(key, len(structure_ids))
+        # Retain the normalized node so its identity cannot be reused.
+        node_ids[identity] = (value, number)
+        return number
+
     groups = defaultdict(list)
     for file_name, document in documents.items():
         declarations = [('', document), *[('/$defs/' + name, node)
@@ -134,8 +155,7 @@ def object_duplicates(documents: dict[str, dict]) -> set[frozenset[str]]:
             if not isinstance(node, dict) or node.get('type') != 'object' or not node.get('properties'):
                 continue
             normalized = shape(node, file_name, frozenset())
-            key = json.dumps(normalized, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
-            groups[key].append(file_name + '#' + pointer)
+            groups[structure_key(normalized)].append(file_name + '#' + pointer)
     return {frozenset(owners) for owners in groups.values() if len(owners) > 1}
 
 
