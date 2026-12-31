@@ -13097,12 +13097,14 @@
         "max_window_ms": 10000
       },
       "short_liveness_attestation": {
-        "description": "Short-lived endpoint liveness, consent write/read, and media capture attestation windows bounded at 30,000 ms with up to 30,000 ms future clock-skew allowance.",
+        "description": "Short-lived endpoint liveness, DPoP timestamp, consent write/read, and media capture attestation windows bounded at 30,000 ms with up to 30,000 ms future clock-skew allowance.",
         "allowed_tolerance_ids": [
-          "ak.time_tolerance.authorization_start.v1"
+          "ak.time_tolerance.authorization_start.v1",
+          "ak.time_tolerance.single_use_proof.v1"
         ],
         "allowed_directions": [
-          "future_only"
+          "future_only",
+          "symmetric_timestamp"
         ],
         "max_future_skew_ms": 30000,
         "min_window_ms": 30000,
@@ -13121,7 +13123,7 @@
         "max_window_ms": 60000
       },
       "standard_single_use_proof": {
-        "description": "Standard 300,000 ms (5-minute) single-use cryptographic proof, HTTP signature, DPoP, claim, and recovery ceremony windows with 30,000 ms future clock-skew allowance.",
+        "description": "Standard 300,000 ms (5-minute) single-use cryptographic proof, HTTP signature, claim, and recovery ceremony windows with 30,000 ms future clock-skew allowance.",
         "allowed_tolerance_ids": [
           "ak.time_tolerance.single_use_proof.v1",
           "ak.time_tolerance.authorization_start.v1"
@@ -13725,22 +13727,22 @@
       {
         "scenario_id": "ak.time_tolerance.dpop.v1",
         "tolerance_id": "ak.time_tolerance.single_use_proof.v1",
-        "clock_tier": "standard_single_use_proof",
-        "direction": "future_only",
-        "comparison": "issued_at <= now + tolerance and now < expiry; lifetime <= 300000 ms",
+        "clock_tier": "short_liveness_attestation",
+        "direction": "symmetric_timestamp",
+        "comparison": "Compare integer Unix seconds under ak.dpop.freshness.v1, inclusive in both directions; no expires parameter.",
         "failure": "reject",
         "window": {
           "subject": "iat",
           "phase": "transport",
           "clock": "verifier",
           "precision_ms": 1000,
-          "min_delta_ms": -300000,
-          "min_inclusive": false,
-          "expiry": "strict",
-          "max_lifetime_ms": 300000,
+          "min_delta_ms": -30000,
+          "min_inclusive": true,
+          "expiry": "none",
+          "max_lifetime_ms": null,
           "elapsed": "none",
           "max_elapsed_ms": null,
-          "rule": "整数秒，重放记录覆盖完整窗口",
+          "rule": "按 ak.dpop.freshness.v1 比较整数秒，重放记录覆盖最后一个可接受的完整秒",
           "replay_floor_ms": 60000
         },
         "prose_bindings": [
@@ -13767,6 +13769,24 @@
           {
             "case_id": "dpop_future_outside",
             "boundary": "future",
+            "beyond_limit_ms": 1000,
+            "accepted": false
+          },
+          {
+            "case_id": "dpop_past_inside",
+            "boundary": "past",
+            "beyond_limit_ms": -1000,
+            "accepted": true
+          },
+          {
+            "case_id": "dpop_past_limit",
+            "boundary": "past",
+            "beyond_limit_ms": 0,
+            "accepted": true
+          },
+          {
+            "case_id": "dpop_past_outside",
+            "boundary": "past",
             "beyond_limit_ms": 1000,
             "accepted": false
           }

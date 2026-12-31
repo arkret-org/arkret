@@ -1521,6 +1521,28 @@ from tools.checks.identity_clock import (
 
 
 class IdentityClock(TestCase):
+    def test_directory_contracts_reference_the_registered_issuance_bound(self):
+        from tools.artifact_lint.core import ARTIFACTS
+
+        for path in (
+            ARTIFACTS.parent / "zh/crypto-media/device-key-directory.md",
+            ARTIFACTS / "schemas/keys-operations.schema.json",
+            ARTIFACTS / "schemas/account-device-signer-evidence.schema.json",
+        ):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("ak.time_tolerance.endpoint_attestation.v1", text)
+            self.assertNotRegex(text, r"attested_at\s*(?:<=|≤)\s*\w+\s*\+\s*[0-9]")
+
+    def test_formal_endpoint_clock_keeps_expiry_chain_and_revocation_strict(self):
+        from tools.formal.uaa_mls_race import liveness_attestation_valid as valid
+
+        for ahead, accepted in ((1, True), (30_000, True), (30_001, False)):
+            self.assertEqual(valid(0, ahead, ahead + 30_000, None, False), accepted)
+        self.assertFalse(valid(30_000, 0, 30_000, None, False))
+        self.assertFalse(valid(0, 0, 30_001, None, False))
+        self.assertFalse(valid(0, 1, 30_001, 30_000, False))
+        self.assertFalse(valid(0, 1, 30_001, None, True))
+
     def test_chain_expiry_applies_only_to_affirmative_nonempty_paths(self):
         self.assertTrue(private_response_shape(True, 0, 110_000))
         self.assertTrue(private_response_shape(False, 1, 110_000))
@@ -1851,10 +1873,21 @@ class ChallengeClockTests(unittest.TestCase):
         rows = {row['scenario_id']: row for row in registry['scenarios']}
         magnitude = {row['tolerance_id']: row['value'] for row in registry['tolerances']}
         cls.skew_ms = magnitude[rows['ak.time_tolerance.dpop.v1']['tolerance_id']]
+        cls.window = rows['ak.time_tolerance.dpop.v1']['window']
+        cls.profile = next(p for p in catalog['http_signature_contract_registry']['freshness_profiles']
+                           if p['freshness_profile'] == 'ak.dpop.freshness.v1')
         fixture = json.loads((ARTIFACTS / 'fixtures/websocket-binding-fixture.json').read_text('utf8'))
         kat = fixture['dpop_kat']
         cls.iat = kat['decoded']['claims']['iat']
         cls.ttl_ms = (instant(kat['expires_at']) - instant(kat['issued_at'])) // timedelta(milliseconds=1)
+
+    def test_websocket_and_http_share_the_independent_dpop_profile(self):
+        self.assertEqual(self.window['min_delta_ms'], -1000 * self.profile['iat_past_seconds'])
+        self.assertTrue(self.window['min_inclusive'])
+        self.assertEqual(self.skew_ms, 1000 * self.profile['iat_future_seconds'])
+        self.assertEqual(self.window['replay_floor_ms'], 1000 * self.profile['jti_retention_seconds'])
+        self.assertIsNone(self.window['max_lifetime_ms'])
+        self.assertEqual(self.window['expiry'], 'none')
 
     def test_consumption_not_receipt_decides(self):
         self.assertEqual(self.ttl_ms, 5000)

@@ -359,6 +359,33 @@
       }
     },
     {
+      "case_id": "dpop_past_inside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -29000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_past_limit",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_past_outside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -31000,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
       "case_id": "candidate_exchange_future_inside",
       "scenario_id": "ak.time_tolerance.candidate_exchange.v1",
       "boundary": "future",
@@ -3421,85 +3448,22 @@
       "case_id": "dpop_minimum_delta_below",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -301000,
+      "value_ms": -31000,
       "accepted": false
     },
     {
       "case_id": "dpop_minimum_delta_equal",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -300000,
-      "accepted": false
+      "value_ms": -30000,
+      "accepted": true
     },
     {
       "case_id": "dpop_minimum_delta_above",
       "scenario_id": "ak.time_tolerance.dpop.v1",
       "check": "minimum_delta",
-      "value_ms": -299000,
+      "value_ms": -29000,
       "accepted": true
-    },
-    {
-      "case_id": "dpop_positive_lifetime_below",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "positive_lifetime",
-      "value_ms": -1000,
-      "accepted": false
-    },
-    {
-      "case_id": "dpop_positive_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "positive_lifetime",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "dpop_positive_lifetime_above",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "positive_lifetime",
-      "value_ms": 1000,
-      "accepted": true
-    },
-    {
-      "case_id": "dpop_maximum_lifetime_below",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 299000,
-      "accepted": true
-    },
-    {
-      "case_id": "dpop_maximum_lifetime_equal",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 300000,
-      "accepted": true
-    },
-    {
-      "case_id": "dpop_maximum_lifetime_above",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "maximum_lifetime",
-      "value_ms": 301000,
-      "accepted": false
-    },
-    {
-      "case_id": "dpop_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "now_minus_expiry",
-      "value_ms": -1000,
-      "accepted": true
-    },
-    {
-      "case_id": "dpop_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "dpop_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.dpop.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 1000,
-      "accepted": false
     },
     {
       "case_id": "candidate_exchange_minimum_delta_below",

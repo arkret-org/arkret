@@ -6452,8 +6452,9 @@ for magnitude, direction, step, slugs in [
         "server_challenge target_proof inline_recovery "
     )),
     ("single_use_proof", "future_only", 1000, (
-        "http_signature dpop "
+        "http_signature "
     )),
+    ("single_use_proof", "symmetric_timestamp", 1000, "dpop"),
     ("authorization_start", "not_applicable", 1, (
         "endpoint_history websocket_challenge "
         "session_budget agent_issuance_budget media_token_remaining "
@@ -6483,7 +6484,11 @@ def _validate_window(lint, row, tolerance):
         return False
     if not all(isinstance(w[k], str) and w[k] for k in ("phase", "subject", "clock", "rule")):
         lint.fail(CONTRACT, f"{sid}: invalid phase, subject, clock or rule")
-    if row["tolerance_id"] == "ak.time_tolerance.single_use_proof.v1" and (
+    if sid == "ak.time_tolerance.dpop.v1":
+        if (w["expiry"] != "none" or w["max_lifetime_ms"] is not None
+                or w["precision_ms"] != 1000 or w["subject"] != "iat"):
+            lint.fail(CONTRACT, f"{sid}: DPoP compares whole-second iat without expires")
+    elif row["tolerance_id"] == "ak.time_tolerance.single_use_proof.v1" and (
         w["expiry"] != "strict" or not isinstance(w["max_lifetime_ms"], int)
         or not 0 < w["max_lifetime_ms"] <= 300000
     ):
@@ -6801,6 +6806,22 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
             }
             if actual_boundaries != expected_boundaries or len(boundary_rows) != len(expected_boundaries):
                 lint.fail(CONTRACT, f"{label}.boundary_cases do not close the canonical edges")
+
+    dpop = scenarios.get("ak.time_tolerance.dpop.v1")
+    if dpop and valid_windows and dpop.get("tolerance_id") in tolerances:
+        http = document.get("http_signature_contract_registry")
+        profiles = http.get("freshness_profiles") if isinstance(http, dict) else None
+        profile = next((p for p in profiles if isinstance(p, dict)
+                        and p.get("freshness_profile") == "ak.dpop.freshness.v1"), {}) if isinstance(profiles, list) else {}
+        window = dpop["window"]
+        skew = tolerances[dpop["tolerance_id"]]["value"]
+        if (any(type(profile.get(k)) is not int for k in (
+                "iat_past_seconds", "iat_future_seconds", "jti_retention_seconds"))
+                or -profile["iat_past_seconds"] * 1000 != window["min_delta_ms"]
+                or profile["iat_future_seconds"] * 1000 != skew
+                or profile["jti_retention_seconds"] * 1000 != window.get("replay_floor_ms")
+                or not window["min_inclusive"]):
+            lint.fail(CONTRACT, "DPoP clock and replay bounds differ from ak.dpop.freshness.v1")
 
     if set(scenarios) != set(EXPECTED_SCENARIOS):
         lint.fail(CONTRACT, f"{REGISTRY_KEY}.scenarios must be the closed protocol set")

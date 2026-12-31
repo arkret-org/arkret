@@ -1,9 +1,11 @@
 """EndpointLivenessAttestation dual upper bound, G revocation precedence, and depth=2 parent vs root race."""
 from typing import NamedTuple
 
+from tools.checks.identity_clock import liveness, rule
+
 ATTESTED_AT_MS = 0
-LIVENESS_WINDOW_MS = 30_000
-SKEW_TOLERANCE_MS = 60_000
+SKEW_TOLERANCE_MS, _WINDOW = rule("endpoint_attestation")
+LIVENESS_WINDOW_MS = _WINDOW["max_lifetime_ms"]
 PARENT_CERT_EXPIRES_AT_MS = 25_000
 LEAF_CERT_EXPIRES_AT_MS = 60_000
 MIN_CHAIN_CERT_EXPIRES_AT_MS = min(PARENT_CERT_EXPIRES_AT_MS, LEAF_CERT_EXPIRES_AT_MS)
@@ -42,14 +44,10 @@ def safe(s):
 
 
 def liveness_attestation_valid(now, attested_at, expires_at, min_chain_cert_expires_at, known_revoked):
-    """Verify G reception formula: dual upper bound, +60s skew on attested_at only, and revocation fence."""
-    if known_revoked:
-        return False
-    if not (0 < expires_at - attested_at <= LIVENESS_WINDOW_MS):
-        return False
+    """Verify G reception formula: dual upper bound, registered skew on attested_at only, and revocation fence."""
     if min_chain_cert_expires_at is not None and expires_at > min_chain_cert_expires_at:
         return False
-    return attested_at <= now + SKEW_TOLERANCE_MS and now < expires_at
+    return liveness(True, attested_at, expires_at, now, history=False, revoked=known_revoked)
 
 
 def edges(s, mutate=False):
@@ -88,7 +86,7 @@ def edges(s, mutate=False):
         else:
             yield "overlong chain attestation", s
 
-    # 60_000ms skew tolerance applies only to attested_at, never extending expires_at.
+    # Registered skew tolerance applies only to attested_at, never extending expires_at.
     if not s.accepted and DUAL_CAP_EXPIRES_AT_MS <= s.now < DUAL_CAP_EXPIRES_AT_MS + SKEW_TOLERANCE_MS and not s.known:
         if mutate == "skew extends expiry":
             yield "skewed expired attestation", s._replace(
