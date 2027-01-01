@@ -640,17 +640,65 @@ class ToolTestSchedulingTest(unittest.TestCase):
             self.assertCountEqual(runner._run_module(runner.COLLABORATION) + rebuild, cases)
 
         def record(group):
-            return True, [case.id() for case in group], ""
+            return True, [case.id() for case in group], {"passed": len(cases)}, ""
 
         with (
             mock.patch.object(sys.modules[runner.COLLABORATION], "setUpModule", create=True),
-            mock.patch.object(unittest.defaultTestLoader, "discover", return_value=suite),
+            mock.patch.object(unittest.TestLoader, "discover", return_value=suite),
             mock.patch.object(runner, "_run", side_effect=record),
             mock.patch.object(runner, "ProcessPoolExecutor") as pool,
             redirect_stdout(io.StringIO()),
         ):
             self.assertEqual(runner.main(["--jobs", "2"]), 0)
             pool.assert_not_called()
+
+    def test_parallel_eligibility_does_not_depend_on_test_host(self):
+        from tools.pipeline import tool_self_tests as runner
+
+        modules = {runner.COLLABORATION, runner.PARALLEL_MODULES[1]}
+        workers, scheduled, _ = runner.schedule(modules, 8, isolated=True, collaboration_fixture=False)
+        self.assertEqual(workers, 2)
+        self.assertCountEqual(scheduled, modules)
+        workers, scheduled, _ = runner.schedule(modules, 8, isolated=True, collaboration_fixture=True)
+        self.assertEqual(workers, 1)
+        self.assertNotIn(runner.COLLABORATION, scheduled)
+        workers, scheduled, reason = runner.schedule(modules, 8, isolated=False, collaboration_fixture=False)
+        self.assertEqual((workers, scheduled), (1, []))
+        self.assertIn("auditing", reason)
+
+    def test_unapproved_skip_blocks_even_with_another_success(self):
+        import io
+        from contextlib import redirect_stdout
+        from tools.pipeline import tool_self_tests as runner
+
+        def missing_dependency():
+            raise unittest.SkipTest("missing dependency")
+
+        for others in ([], [unittest.FunctionTestCase(lambda: None)]):
+            suite = unittest.TestSuite([unittest.FunctionTestCase(missing_dependency), *others])
+            with mock.patch.object(unittest.TestLoader, "discover", return_value=suite), redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(runner.main(["--jobs", "1"]), 1)
+            self.assertIn("missing_dependency: missing dependency", output.getvalue())
+            self.assertIn(f"passed={len(others)} skipped=1", output.getvalue())
+
+    def test_loader_failure_and_zero_passes_block_the_gate(self):
+        import io
+        from contextlib import redirect_stdout
+        from tools.pipeline import tool_self_tests as runner
+
+        class KnownFailure(unittest.TestCase):
+            @unittest.expectedFailure
+            def runTest(self):
+                self.fail("known")
+
+        for errors in (["broken import"], []):
+            loader = unittest.TestLoader()
+            loader.errors = errors
+            with mock.patch.object(unittest, "TestLoader", return_value=loader), \
+                    mock.patch.object(loader, "discover", return_value=unittest.TestSuite([KnownFailure()])), \
+                    redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(runner.main(["--jobs", "1"]), 1)
+            self.assertIn("broken import" if errors else "expected_failures=1", output.getvalue())
 
     def test_serial_fallback_and_duplicate_ids_are_counted(self):
         import io
@@ -659,7 +707,7 @@ class ToolTestSchedulingTest(unittest.TestCase):
 
         case = unittest.FunctionTestCase(lambda: None)
         suite = unittest.TestSuite([case, unittest.TestSuite([case])])
-        with mock.patch.object(runner.unittest.defaultTestLoader, "discover", return_value=suite), \
+        with mock.patch.object(runner.unittest.TestLoader, "discover", return_value=suite), \
                 redirect_stdout(io.StringIO()) as output:
             self.assertEqual(runner.main(["--jobs", "2"]), 0)
         self.assertIn("Ran 2 tests", output.getvalue())
@@ -673,8 +721,8 @@ class ToolTestSchedulingTest(unittest.TestCase):
         suite = unittest.TestSuite([case])
         for ok, ids in ((True, []), (True, [case.id(), case.id()]), (False, [case.id()])):
             with self.subTest(ok=ok, ids=ids), redirect_stdout(io.StringIO()), \
-                    mock.patch.object(runner.unittest.defaultTestLoader, "discover", return_value=suite), \
-                    mock.patch.object(runner, "_run", return_value=(ok, ids, "")):
+                    mock.patch.object(runner.unittest.TestLoader, "discover", return_value=suite), \
+                    mock.patch.object(runner, "_run", return_value=(ok, ids, {"passed": len(ids)}, "")):
                 self.assertEqual(runner.main(["--jobs", "1"]), 1)
 
     def test_worker_rejects_shared_writes_and_commands(self):

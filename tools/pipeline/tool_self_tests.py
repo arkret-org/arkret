@@ -93,6 +93,11 @@ class _Result(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.executed = []
+        self.passed = 0
+
+    def addSuccess(self, test):
+        self.passed += 1
+        super().addSuccess(test)
 
     def startTest(self, test):
         self.executed.append(test.id())
@@ -103,7 +108,13 @@ def _run(suite):
     stream = io.StringIO()
     with redirect_stdout(stream), redirect_stderr(stream):
         result = unittest.TextTestRunner(stream=stream, resultclass=_Result, verbosity=0).run(suite)
-    return result.wasSuccessful(), result.executed, stream.getvalue()
+    for case, reason in result.skipped:
+        print(f"Unapproved skip: {case.id()}: {reason}", file=stream)
+    counts = Counter(
+        passed=result.passed, skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
+        failures=len(result.failures), errors=len(result.errors), unexpected_successes=len(result.unexpectedSuccesses),
+    )
+    return result.wasSuccessful() and not result.skipped, result.executed, counts, stream.getvalue()
 
 
 def _serial_fixture(case):
@@ -119,29 +130,48 @@ def _run_module(name):
     return _run(suite)
 
 
+def schedule(modules, requested, *, isolated, collaboration_fixture):
+    """Only split the rebuild class when the whole module has no shared fixture."""
+    if requested == 1:
+        return 1, [], "serial requested"
+    if not isolated:
+        return 1, [], "directory descriptor auditing unavailable"
+    parallel = [
+        name for name in PARALLEL_MODULES if name in modules
+        and not (name == COLLABORATION and collaboration_fixture)
+    ]
+    if not parallel:
+        return 1, [], "no eligible modules"
+    return min(requested, len(parallel)), parallel, "audited modules"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     jobs = parser.parse_args(argv).jobs
     if jobs < 1:
         parser.error("--jobs must be positive")
-    if os.name == "posix" and not Path("/proc/self/fd").is_dir():
-        jobs = 1
     started = time.perf_counter()
-    discovered = unittest.defaultTestLoader.discover("tools/tests", pattern="test_*.py", top_level_dir=".")
+    loader = unittest.TestLoader()
+    discovered = loader.discover("tools/tests", pattern="test_*.py", top_level_dir=".")
+    if loader.errors:
+        print("Discovery failed:", *loader.errors, sep="\n")
+        return 1
     cases = list(_cases(discovered))
     expected = Counter(case.id() for case in cases)
     modules = {type(case).__module__ for case in cases}
-    # A future module-level fixture must stay in one process.
-    if COLLABORATION in modules and any(
+    fixture = COLLABORATION in modules and any(
         hasattr(sys.modules[COLLABORATION], hook) for hook in ("setUpModule", "tearDownModule", "load_tests")
-    ):
-        modules.remove(COLLABORATION)
-    parallel = [name for name in PARALLEL_MODULES if name in modules] if jobs > 1 else []
+    )
+    workers, parallel, reason = schedule(
+        modules, jobs, isolated=os.name != "posix" or Path("/proc/self/fd").is_dir(),
+        collaboration_fixture=fixture,
+    )
+    print(f"Workers requested={jobs} effective={workers} ({reason})")
     results = []
     if parallel:
         with ProcessPoolExecutor(
-            max_workers=jobs, mp_context=multiprocessing.get_context("spawn"), initializer=_protect_workspace,
+            max_workers=workers, mp_context=multiprocessing.get_context("spawn"), initializer=_protect_workspace,
         ) as pool:
             results.extend(zip(parallel, pool.map(_run_module, parallel)))
     serial = [case for case in cases if type(case).__module__ not in parallel or _serial_fixture(case)]
@@ -149,11 +179,17 @@ def main(argv=None):
         results.append(("serial", _run(unittest.TestSuite(serial))))
     actual = Counter()
     passed = bool(expected)
-    for group, (ok, executed, output) in results:
+    totals = Counter()
+    for group, (ok, executed, counts, output) in results:
         print(f"=== {group} ({len(executed)} tests) ===")
         print(output, end="")
+        totals.update(counts)
         actual.update(executed)
         passed &= ok
+    print("Results:", " ".join(f"{kind}={count}" for kind, count in totals.items()))
+    if not totals["passed"]:
+        print("No passing tests")
+        passed = False
     if actual != expected:
         print(f"Test inventory mismatch: missing={expected - actual}, extra={actual - expected}")
         passed = False

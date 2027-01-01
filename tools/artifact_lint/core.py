@@ -1649,7 +1649,7 @@ def jsonschema_errors(
         if (
             lint.schema_registry is not None
             and path_ref == "schemas/" + schema_path.name
-            and schema_path == ARTIFACTS / path_ref
+            and schema_path == ARTIFACTS.resolve() / path_ref
             and lint.schema_registry.get("https://arkret.org/v1/" + path_ref) is not None
         ):
             lint._mounted_validators[key] = lint.schema_registry, schema_path, validator

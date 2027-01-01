@@ -3651,6 +3651,20 @@ class SchemaValidationCacheTest(unittest.TestCase):
                 self.assertEqual(lint.errors, [])
 
 
+    def test_relative_artifacts_root_mounts_only_canonical_paths(self):
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            artifacts, request = self.make_graph(directory, 'first')
+            root = Path(os.path.relpath(artifacts))
+            with patch.object(core, 'ARTIFACTS', root):
+                lint = core.Lint(schema_registry=core.build_schema_registry())
+                canonical = 'schemas/request.schema.json'
+                for ref in (canonical, 'schemas/./request.schema.json'):
+                    self.assertEqual(core.jsonschema_errors(lint, request, ref, 'first'), [])
+                self.assertEqual(list(lint._mounted_validators), [(root, canonical)])
+                self.assertEqual(lint.errors, [])
+
     def test_same_schema_id_in_another_checkout_keeps_its_own_base(self):
         with tempfile.TemporaryDirectory() as left, tempfile.TemporaryDirectory() as right:
             artifacts_a, request_a = self.make_graph(left, 'left')
