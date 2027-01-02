@@ -3,7 +3,7 @@ title: Sidecar
 status: candidate
 normative: true
 stability: v1
-updated: 2026-12-28
+updated: 2027-01-02
 ---
 
 ## 0. 规范语言
@@ -141,7 +141,15 @@ H 与 G 同站时直接读本地权威项目切面。异站按项目头新鲜度
 
 每个请求在自身所属讨论内绑定 Exchange。项目请求发往 M，发送端先完成 attach，再冻结 source_track_ref、可选的来源创建 Event 锚点、source_hlc 和 client_order_key，空讨论锚在起点。原生请求用 M 或指定私人讨论，省略来源和锚点。两类请求均保留寻址和协调者规则。端点验签解密后核请求、回复、控制同 S、同 Strand、同 Exchange，逐项核原件、来源与有效挂载。缺证时不执行、不回显、不调用工具，不自动降级为原生请求。合法私人历史仍可在 S 阅读。锚点撤回可合法定位时保留位置，缺页等待，失权停止投影。相同锚点按 source_hlc、client_order_key、请求 EventId 逐字升序，组内按 S 提交位置。来源分组只读当前获权标题，不建镜像。
 
-获准端按原保护方式验签和必要的解密，再按 `exchange_handle`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。合并已验同切面快照各页与连续流尾部时，按原事件去重、核验因果并依提交顺序恢复，禁止用分页顺序裁决。终态与 sidecar_exchange_ref、response_event_ids 定位必须与受权全流重放一致。
+获准端按原保护方式验签和必要的解密，再按 `exchange_handle`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。读取侧折叠不改写已提交原件，并严格分离**切面完整性门（切面级失败关闭）**与**交换状态机归约（单条越界或未胜出事件的零迁移忽略）**两层：
+
+1. **切面完整性与密码学验证门（失败关闭）**：若同切面快照缺页、连续 `StreamCommit` 链断裂、受权可读下界内缺少 `Full` 原件、`StreamCommit` 或 `producer_proof` 验签失败、缺少历史签名材料或对应 MLS Epoch 密钥、或认证密文解密与内层闭合 Schema 校验失败，消费端 MUST 对整份候选切面失败关闭，不得以“去重”或“已有终态”为由跳过任何原件的认证与解密，亦不得安装不完整投影或推进检查点。
+2. **交换域状态机纯归约（单条非法或冗余迁移零副作用忽略）**：整份受权切面内的原件全部通过第 1 层认证与解密后，单条私密消息或 `ak.sidecar.exchange.control` 若不满足交换域状态机前置条件（错作者身份、携带 `executed_by` 或 `applet_id`、未知或未胜出的 `request_event_id`、`basis_event_ids` 非规范排序极大因果头或外层 critical `after` 未逐项覆盖、终态 `response_event_ids` 与 `basis_event_ids` 因果闭包内已验证 `user_facing_response` 集合不逐项相等、`cancel`／`fail` 在非空响应集下发起、`reassign_coordinator` 的 `expected_coordinator_agent_id` 与当前有效协调者失配或新协调者不在请求寻址集合／签发切面无有效准入、同序列未胜出兄弟项、或晚于已生效吸收终态序列的后续控制与回复），MUST 仅作为不可变日志原件保留，对该 Exchange 产生**零状态迁移**且不进入 `folded_checkpoint`，MUST NOT 因单条失效、迟到或同主并发冗余控制令该 Exchange 或整条私人流的折叠失败。
+3. **规范信封摘要与同序列兄弟裁决（`ak.vector.sidecar.canonical_sibling_digest.v1`）**：定义已接纳事件的规范信封摘要为完整 `EventEnvelope`（含 `event_id` 与 `producer_proof`）经 RFC 8785 JCS 规范化字节的 32 字节 SHA-256 摘要 `SHA-256(RFC8785_JCS(accepted_event_envelope))`，比较序固定为 32 字节无符号字节序最大值（等价于 64 位小写十六进制逐字最大值）；**严禁**按 `EventId` 字符串或无证明正文摘要、设备 `created_at`／HLC、网络到达顺序、快照分页顺序或 `StreamCommit.stream_position` 裁决同序列兄弟项：
+   - **首步请求兄弟项**：同一 `(realm_id, strand_id, exchange_handle)` 下，单独满足主人请求前置条件且外层 critical `after` 不依赖同交换其他事件的 `role="request"` 原件互为同序列请求兄弟项，仅规范信封摘要最大者胜出为唯一 `private_request_event_id`（初始 `coordinator_assignment_event_id` 等于该 `private_request_event_id`）；未胜出请求及引用其 `event_id` 的回复与控制均不进入该 Exchange 投影。
+   - **同序列控制兄弟项与动作吸收**：在胜出请求 $R^*$ 与当前有效指派锚点 $A_s$ 下，两条控制事件属于同一控制序列当且仅当两者同属 `(realm_id, strand_id, exchange_handle)`、`request_event_id == R*`、规范化 `basis_event_ids` 逐项相等（记为 $B$）、在外层 critical `after` 上互不因果依赖，且各自相对同一共同因果前态 `closure(B)` 独立满足全部控制前置条件（`closure(B)` 同时覆盖 $R^*$ 与 $A_s$ 且不含已生效终态控制，`B` 恰好为 `closure(B)` 内已验证贡献事实的极大因果头，终态 `response_event_ids` 精确等于 `closure(B)` 内已验证 `user_facing_response` 集合 $V(B)$）。同一控制序列的合法候选集中只要存在合法终态控制（`close`、`cancel` 或 `fail`），终态控制即吸收同前沿的 `reassign_coordinator`，并在合法终态控制子集内取规范信封摘要最大者作为唯一 `terminal_event_id`（$V(B)$ 非空时仅 `close` 合法，`status` 恒为 `"complete"` 且回复集恒为 $V(B)$；$V(B)$ 为空时合法 `close`、`cancel`、`fail` 均映射至 `status="failed"`，由该摘要胜者唯一决定 `terminal_event_id` 与 `failure_reason_code`）。仅当同序列无任何合法终态控制时，才在合法 `reassign_coordinator` 候选中取规范信封摘要最大者胜出，并将 `coordinator_agent_id` 与 `coordinator_assignment_event_id` 推进至该胜出控制事件。
+4. **异因果前沿排序、终态单调吸收与迟到兄弟重算**：同一 Exchange 下不同控制序列 $(A_s, B)$ 按该序列合法候选在 `S` 权威流中的最小提交位置 $p_{\min}(A_s, B) = \min \text{stream\_position}$ 依序演进。一旦较早序列将 Exchange 置入终态（`complete` 或 `failed`），终态对所有 $p_{\min}$ 更晚的异前沿序列以及引用终态事件后追加的控制或回复严格单调吸收，后续项一律零状态迁移忽略且不得冒充首达终态序列的兄弟项；一旦某序列胜出 `reassign_coordinator` 将指派锚点更新为 $A_{s+1}$，任何 $p_{\min}$ 更晚但 `closure(B)` 未覆盖 $A_{s+1}$ 的异前沿控制均因前态指派过期而忽略。首达终态序列的更高摘要兄弟项在较晚提交位置到达时，消费端在完整验证新切面后**原子重算本地投影**（将 `terminal_event_id` 与 `folded_checkpoint` 更新为更高摘要胜者，被取代的同序列旧兄弟退出贡献集），MUST NOT 因终态指针在同序列兄弟间切换而重开 Exchange、二次执行 Agent、重复调用工具或触发隐式发布。合并已验同切面快照各页与连续流尾部、增量消费、删除本地缓存重启与受权全流重放，在同一受权切面上得到的 `private_request_event_id`、`status`、`terminal_event_id`、`failure_reason_code`、`user_facing_response_event_ids`、`folded_checkpoint` 及 `sidecar_exchange_ref` 解析结果 MUST 逐字段一致。
+5. **自动收尾发起端与离线／失权接管**：在线默认仅由签发胜出请求 $R^*$ 的当前有效主人设备 `D_req` 在折叠到当前有效协调者 `completes_exchange=true` 的已验回复后自动排入 `close`，并在实际提交前重核最新已验切面仍无 `terminal_event_id` 且本地无在途同请求控制。当 `D_req` 仍在当前主人 PCR `device_generation` 内处于 `active`（仅离线或未打开会话）时，其他已生效主人设备（`current_controller_device_ready=true`）MUST NOT 在自动渲染路径抢发 `close`，但允许主人在任一已生效设备上同步并验证 `S` 最新完整切面后**显式发起** `close`、`cancel`、`fail` 或 `reassign_coordinator`；当从已验主人 PCR 与 `SidecarView` 可确定性判定 `D_req` 已撤销（`ak.device.revoke`）或已被新的 PCR `device_generation` 取代时，`D_req` 永久不再具备控制写权，树内当前有效且已生效的主人设备在验证最新完整切面仍未终态后 MAY 自动接管签发 `close`（多台已生效设备同时在线时优先由规范 `device_id` 字节序最大者发起；若仍发生跨端并发提交，统一由第 3 条规范信封摘要规则确定性收敛）。全程不在 `H` 增加任何控制明文、`exchange_handle` 或接管状态索引。
 
 提供 Sidecar 上下文交互的客户端 MUST 在原 source Strand 的讨论中，向当前获授权的 controller
 合并展示普通 Strand 消息及其 Sidecar 的已验证 request 与显式 user-facing response，并明确标记
@@ -154,14 +162,14 @@ pin／折叠只调整局部呈现，不改变该默认阅读入口。读取自�
 包括同一 source Strand 的其它成员；共享历史、通知、未读与搜索 MUST NOT 因该投影产生私密内容或
 Sidecar 存在差异。controller 本人看到请求／回复不创建普通 Event，也不构成显式发布。
 
-独立私人工作空间与公共讨论内固定合并呈现并存。S 内无 mention 仍写本人讨论。整理到另一讨论时在目标中另签引用消息，metadata 的 `sidecar_exchange_ref` 只含同 S 的 request_event_id。与 reply_to_id 和交互绑定互斥，加密时仅在认证密文内。引用可多处存在，撤回仅影响本引用。引用不触发 Agent，展开和模型输入须逐次验证原请求及历史下界，不可读时只显示占位。
+独立私人工作空间与公共讨论内固定合并呈现并存。S 内无 mention 仍写本人讨论。整理到另一讨论时在目标中另签引用消息，metadata 的 `sidecar_exchange_ref` 只含同 S 的 `request_event_id`（不携带 `terminal_event_id` 或 `exchange_handle`）。与 `reply_to_id` 和交互绑定互斥，加密时仅在认证密文内。引用可多处存在，撤回仅影响本引用。引用不触发 Agent，展开和模型输入须逐次在当前已验切面核实 `request_event_id` 命中可读下界内某 Exchange 的唯一胜出 `private_request_event_id`（指向未胜出请求兄弟、未知 ID 或低于可读下界时只显示不可执行占位且不得进入模型输入）；同序列终态控制兄弟重算不改变该引用的有效性。
 
 真正发布到普通 Strand 必须由 controller 对最终 allowlist payload 显式确认，并创建一条新的普通
 Strand Event：
 
 - 新 Event 有自己的 Event ID、签名、scope 与 authorization；
 - 不复制 private Event envelope；
-- 不泄漏 `realm_id`、private Event ID、MLS material、Agent scratchpad/tool output、exchange/control plaintext；
+- 不泄漏 `realm_id`、private Event ID（含 `terminal_event_id`）、MLS material、Agent scratchpad/tool output、exchange/control plaintext；显式发布的共享 Event 在共享 Realm 中独立有效，后续私人流控制兄弟到达或投影重算既不影响已发布共享 Event，亦不得触发二次发布；
 - 失败或重试不得产生部分 shared durable output。
 
 
@@ -254,7 +262,7 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 
 ## 10. 验收不变量
 
-测试必须覆盖缺第三槽或多叶创世回滚、端点权限不随叶继承、同主第二设备未入树时经备份根无叶恢复历史且不阻断首台设备的 Agent Add 与首发、同主设备单独确认后绑定准确设备与授权代次及当前组状态入树、领包后设备撤销或切换授权代次或读者变化中止旧操作、跨站领包拒绝、丢回执精确重放复用原分配、失鲜期间拒绝交付但允许切独用、租约与排队输出原子失效、旧世代 consume 被拒、重入不泄漏独用历史。
+测试必须覆盖缺第三槽或多叶创世回滚、端点权限不随叶继承、同主第二设备未入树时经备份根无叶恢复历史且不阻断首台设备的 Agent Add 与首发、同主设备单独确认后绑定准确设备与授权代次及当前组状态入树、领包后设备撤销或切换授权代次或读者变化中止旧操作、跨站领包拒绝、丢回执精确重放复用原分配、同主多设备在相同因果前沿并发提交终态或改派控制时按完整已接纳 `EventEnvelope` 规范 SHA-256 摘要字节序最大值收敛（含迟到更高摘要兄弟原子重算投影且零重执行／零隐式发布、终态吸收同前沿改派与滞后前沿控制、单条非法或冗余控制零迁移忽略不阻断整流恢复、请求设备在线独立收尾及离线显式接管与撤销／换代后自动接管）、失鲜期间拒绝交付但允许切独用、租约与排队输出原子失效、旧世代 consume 被拒、重入不泄漏独用历史。
 
 ## 11. 规范性引用
 

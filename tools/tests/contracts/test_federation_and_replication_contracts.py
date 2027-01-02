@@ -3370,12 +3370,324 @@ class SharedResultClosureTest(unittest.TestCase):
 
 # --- Suite section: test_sidecar_access ---
 """Executable reference decisions for Sidecar authorization and isolated probe evidence."""
+import base64
 from functools import cache
+import hashlib
 import json
 from pathlib import Path
 import unittest
 
 ART = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
+
+
+def _canonical_jcs_bytes(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _derive_event_id_from_envelope(envelope):
+    unsigned = {k: v for k, v in envelope.items() if k not in {"event_id", "producer_proof"}}
+    digest = hashlib.sha256(_canonical_jcs_bytes(unsigned)).digest()
+    token = base64.urlsafe_b64encode(b"\x01" + digest).rstrip(b"=").decode("ascii")
+    return "ak:event:" + token
+
+
+def _accepted_envelope_digest_bytes(envelope):
+    return hashlib.sha256(_canonical_jcs_bytes(envelope)).digest()
+
+
+def _outer_critical_after_ids(envelope):
+    refs = envelope.get("semantic_refs") or []
+    return {
+        ref["id"]
+        for ref in refs
+        if ref.get("role") == "after"
+        and ref.get("critical") is True
+        and isinstance(ref.get("id"), str)
+    }
+
+
+def fold_canonical_sibling_exchange(data):
+    fail_closed = dict(
+        cut_installed=False,
+        status=None,
+        winning_request_event_id=None,
+        winning_terminal_event_id=None,
+        failure_reason_code=None,
+        coordinator_agent_id=None,
+        ignored_event_ids=[],
+        auto_close_permitted=False,
+        explicit_takeover_permitted=False,
+        sidecar_exchange_ref_valid=False,
+        reexecutes_or_publishes=False,
+    )
+    if not data.get("cut_complete", False):
+        return fail_closed
+
+    deduped = {}
+    for item in data.get("events", []):
+        if not item.get("signature_and_aead_valid", False):
+            return fail_closed
+        envelope = item["envelope"]
+        expected_id = _derive_event_id_from_envelope(envelope)
+        if envelope.get("event_id") != expected_id:
+            return fail_closed
+        prior = deduped.get(expected_id)
+        if prior is not None:
+            if prior["envelope"] != envelope or prior["stream_position"] != item["stream_position"]:
+                return fail_closed
+            continue
+        deduped[expected_id] = item
+
+    events_by_id = dict(deduped)
+    all_exchange_ids = set(events_by_id)
+    ignored_ids = set()
+
+    request_candidates = []
+    for eid, item in events_by_id.items():
+        if item["decrypted_role"] != "request":
+            continue
+        after_ids = _outer_critical_after_ids(item["envelope"])
+        valid_req = (
+            item.get("actor_is_controller", False)
+            and not item.get("executed_by_or_applet", False)
+            and bool(item.get("addressed_agent_ids"))
+            and not (after_ids & (all_exchange_ids - {eid}))
+        )
+        if valid_req:
+            request_candidates.append(item)
+        else:
+            ignored_ids.add(eid)
+
+    if not request_candidates:
+        return dict(
+            cut_installed=True,
+            status=None,
+            winning_request_event_id=None,
+            winning_terminal_event_id=None,
+            failure_reason_code=None,
+            coordinator_agent_id=None,
+            ignored_event_ids=sorted(ignored_ids),
+            auto_close_permitted=False,
+            explicit_takeover_permitted=False,
+            sidecar_exchange_ref_valid=False,
+            reexecutes_or_publishes=False,
+        )
+
+    winning_request = max(request_candidates, key=lambda item: _accepted_envelope_digest_bytes(item["envelope"]))
+    winning_req_id = winning_request["event_id"]
+    for item in request_candidates:
+        if item["event_id"] != winning_req_id:
+            ignored_ids.add(item["event_id"])
+
+    addressed_agents = list(winning_request["addressed_agent_ids"])
+    coordinator = addressed_agents[0]
+    assignment_id = winning_req_id
+    contributing_parents = {winning_req_id: set()}
+    valid_response_items = {}
+    for eid, item in sorted(events_by_id.items(), key=lambda pair: pair[1]["stream_position"]):
+        if item["decrypted_role"] != "user_facing_response":
+            continue
+        after_ids = _outer_critical_after_ids(item["envelope"])
+        valid_resp = (
+            item.get("request_event_id") == winning_req_id
+            and not item.get("executed_by_or_applet", False)
+            and item.get("actor_agent_id") in addressed_agents
+            and item.get("actor_eligible_at_cut", False)
+            and winning_req_id in after_ids
+        )
+        if valid_resp:
+            valid_response_items[eid] = item
+        else:
+            ignored_ids.add(eid)
+
+    control_items = [item for item in events_by_id.values() if item["decrypted_role"] == "control"]
+    consumed_control_ids = set()
+    winning_terminal_id = None
+    failure_reason = None
+    terminal_stream_position = None
+    terminal_responses = None
+
+    def active_contributing_parents(max_position=None):
+        parents = dict(contributing_parents)
+        for rid, ritem in sorted(valid_response_items.items(), key=lambda pair: pair[1]["stream_position"]):
+            if max_position is not None and ritem["stream_position"] > max_position:
+                continue
+            after_ids = _outer_critical_after_ids(ritem["envelope"])
+            if any(events_by_id.get(aid, {}).get("decrypted_role") == "control" and aid not in contributing_parents for aid in after_ids):
+                continue
+            parents[rid] = {aid for aid in after_ids if aid in parents}
+        return parents
+
+    def closure_of(basis_ids, parents):
+        visited = set()
+        stack = list(basis_ids)
+        while stack:
+            cur = stack.pop()
+            if cur in visited or cur not in parents:
+                continue
+            visited.add(cur)
+            stack.extend(parents[cur])
+        return visited
+
+    def maximal_heads(node_set, parents):
+        dominated = set()
+        for nid in node_set:
+            dominated.update(parents[nid] & node_set)
+        return sorted(node_set - dominated)
+
+    while True:
+        frontier_groups = {}
+        for item in control_items:
+            cid = item["event_id"]
+            if cid in consumed_control_ids:
+                continue
+            basis = item.get("basis_event_ids") or []
+            if not (
+                item.get("actor_is_controller", False)
+                and not item.get("executed_by_or_applet", False)
+                and item.get("request_event_id") == winning_req_id
+                and len(basis) >= 1
+                and basis == sorted(set(basis))
+            ):
+                continue
+            after_ids = _outer_critical_after_ids(item["envelope"])
+            if not set(basis).issubset(after_ids):
+                continue
+            parents = active_contributing_parents(max_position=item["stream_position"])
+            if not all(bid in parents for bid in basis):
+                continue
+            closed = closure_of(basis, parents)
+            if winning_req_id not in closed or assignment_id not in closed:
+                continue
+            if maximal_heads(closed, parents) != basis:
+                continue
+            covered_responses = sorted(rid for rid in closed if rid in valid_response_items)
+            action = item.get("action")
+            if action == "close":
+                if item.get("response_event_ids") != covered_responses:
+                    continue
+            elif action == "cancel":
+                if covered_responses or item.get("response_event_ids") != []:
+                    continue
+            elif action == "fail":
+                if covered_responses or item.get("response_event_ids") != [] or not item.get("failure_reason_code"):
+                    continue
+            elif action == "reassign_coordinator":
+                if (
+                    item.get("expected_coordinator_agent_id") != coordinator
+                    or item.get("coordinator_agent_id") not in addressed_agents
+                    or not item.get("target_coordinator_eligible", False)
+                ):
+                    continue
+            else:
+                continue
+            frontier_groups.setdefault(tuple(basis), []).append((item, covered_responses))
+
+        clean_groups = {}
+        for basis_key, pairs in frontier_groups.items():
+            group_ids = {pair[0]["event_id"] for pair in pairs}
+            independent = [
+                pair
+                for pair in pairs
+                if not (_outer_critical_after_ids(pair[0]["envelope"]) & (group_ids - {pair[0]["event_id"]}))
+            ]
+            if independent:
+                clean_groups[basis_key] = independent
+
+        if not clean_groups:
+            break
+
+        next_basis = min(
+            clean_groups,
+            key=lambda bkey: min(pair[0]["stream_position"] for pair in clean_groups[bkey]),
+        )
+        step_pairs = clean_groups[next_basis]
+        step_controls = [pair[0] for pair in step_pairs]
+        covered_responses = step_pairs[0][1]
+        for ctrl in step_controls:
+            consumed_control_ids.add(ctrl["event_id"])
+
+        terminals = [ctrl for ctrl in step_controls if ctrl["action"] in {"close", "cancel", "fail"}]
+        if terminals:
+            winner = max(terminals, key=lambda ctrl: _accepted_envelope_digest_bytes(ctrl["envelope"]))
+            winning_terminal_id = winner["event_id"]
+            terminal_stream_position = min(ctrl["stream_position"] for ctrl in step_controls)
+            terminal_responses = covered_responses
+            for ctrl in step_controls:
+                if ctrl["event_id"] != winning_terminal_id:
+                    ignored_ids.add(ctrl["event_id"])
+            if covered_responses:
+                failure_reason = None
+            elif winner["action"] == "close":
+                failure_reason = "controller_closed_empty"
+            elif winner["action"] == "cancel":
+                failure_reason = "controller_cancelled"
+            else:
+                failure_reason = winner["failure_reason_code"]
+            break
+
+        winner = max(step_controls, key=lambda ctrl: _accepted_envelope_digest_bytes(ctrl["envelope"]))
+        for ctrl in step_controls:
+            if ctrl["event_id"] != winner["event_id"]:
+                ignored_ids.add(ctrl["event_id"])
+        coordinator = winner["coordinator_agent_id"]
+        assignment_id = winner["event_id"]
+        contributing_parents[assignment_id] = set(next_basis)
+
+    for ctrl in control_items:
+        cid = ctrl["event_id"]
+        if cid != winning_terminal_id and cid not in contributing_parents:
+            ignored_ids.add(cid)
+
+    if winning_terminal_id is not None:
+        for rid, ritem in valid_response_items.items():
+            if rid not in terminal_responses and ritem["stream_position"] > terminal_stream_position:
+                ignored_ids.add(rid)
+        status = "complete" if terminal_responses else "failed"
+    else:
+        open_parents = active_contributing_parents()
+        live_responses = [rid for rid in valid_response_items if rid in open_parents]
+        status = "responding" if live_responses else "delivered"
+
+    probe = data.get("takeover_probe") or {}
+    completes_exchange = any(
+        ritem.get("completes_exchange", False) and ritem.get("actor_agent_id") == coordinator
+        for rid, ritem in valid_response_items.items()
+        if rid not in ignored_ids
+    )
+    is_open_completable = winning_terminal_id is None and status == "responding" and completes_exchange
+    candidate_ready = bool(
+        probe.get("candidate_device_active_current_generation", False)
+        and probe.get("candidate_device_effective", False)
+    )
+    explicit_takeover_permitted = bool(winning_terminal_id is None and candidate_ready)
+    if probe.get("candidate_device_id") and probe.get("candidate_device_id") == probe.get("request_device_id"):
+        auto_close_permitted = is_open_completable and candidate_ready
+    elif probe.get("request_device_active_current_generation", True):
+        auto_close_permitted = False
+    else:
+        auto_close_permitted = bool(
+            is_open_completable and candidate_ready and probe.get("candidate_is_max_ready_device_id", False)
+        )
+
+    probed_ref = data.get("probed_ref_request_event_id")
+    ref_valid = bool(
+        probed_ref == winning_req_id and data.get("request_at_or_above_readable_floor", True)
+    )
+
+    return dict(
+        cut_installed=True,
+        status=status,
+        winning_request_event_id=winning_req_id,
+        winning_terminal_event_id=winning_terminal_id,
+        failure_reason_code=failure_reason,
+        coordinator_agent_id=coordinator,
+        ignored_event_ids=sorted(ignored_ids),
+        auto_close_permitted=auto_close_permitted,
+        explicit_takeover_permitted=explicit_takeover_permitted,
+        sidecar_exchange_ref_valid=ref_valid,
+        reexecutes_or_publishes=False,
+    )
 
 
 @cache
@@ -3387,6 +3699,8 @@ def time_rule(name):
 
 
 def decide(vector, data):
+    if vector == "ak.vector.sidecar.canonical_sibling_digest.v1":
+        return fold_canonical_sibling_exchange(data)
     if vector == "ak.vector.sidecar.existence_privacy.v1":
         surfaces = {"account_event", "relation", "directory_realm", "directory_controller",
                     "notification", "source_commit"}
@@ -3511,13 +3825,92 @@ def accept_evidence(probe, evidence, deployment):
 class SidecarAccess(unittest.TestCase):
     def test_access(self):
         fixture = json.loads((ART / "fixtures/sidecar-access-fixture.json").read_bytes())
-        self.assertEqual(len(fixture["cases"]), 52)
+        self.assertEqual(len(fixture["cases"]), 66)
         self.assertEqual(run_named_suite(fixture), [])
         for case in fixture["cases"]:
             key = next(iter(case["expected"]))
             case["expected"][key] = not case["expected"][key]
             self.assertIn(case["case_id"], run_named_suite(fixture))
             case["expected"][key] = not case["expected"][key]
+
+    def test_canonical_sibling_digest_invariants(self):
+        from tools.checks.check_content_history_contract import ContentHistoryContractTest
+
+        fixture = json.loads((ART / "fixtures/sidecar-access-fixture.json").read_bytes())
+        sibling_cases = [
+            case
+            for case in fixture["cases"]
+            if case["vector"] == "ak.vector.sidecar.canonical_sibling_digest.v1"
+        ]
+        self.assertEqual(len(sibling_cases), 14)
+        validator = ContentHistoryContractTest()
+        validator.setUpClass()
+
+        for case in sibling_cases:
+            events = list(case["input"].get("events", []))
+            for item in events:
+                validator.validate("event-envelope.schema.json#", item["envelope"])
+                if item["decrypted_role"] == "control" and item.get("schema_valid_plaintext", True):
+                    plaintext = {
+                        "schema": "ak.schema.sidecar_exchange_control.v1",
+                        "exchange_handle": "exchange-fixture-0000001",
+                        "request_event_id": item["request_event_id"],
+                        "basis_event_ids": item["basis_event_ids"],
+                        "action": item["action"],
+                    }
+                    if item["action"] in {"close", "cancel", "fail"}:
+                        plaintext["response_event_ids"] = item["response_event_ids"]
+                        if item["action"] == "fail":
+                            plaintext["failure_reason_code"] = item["failure_reason_code"]
+                    else:
+                        plaintext["expected_coordinator_agent_id"] = item["expected_coordinator_agent_id"]
+                        plaintext["coordinator_agent_id"] = item["coordinator_agent_id"]
+                    validator.validate("sidecar-exchange-control.schema.json#", plaintext)
+
+            reordered_input = {**case["input"], "events": list(reversed(events))}
+            self.assertEqual(
+                fold_canonical_sibling_exchange(reordered_input),
+                case["expected"],
+                case["case_id"],
+            )
+
+            for field in (
+                "winning_terminal_event_id",
+                "winning_request_event_id",
+                "status",
+                "failure_reason_code",
+                "auto_close_permitted",
+                "explicit_takeover_permitted",
+                "sidecar_exchange_ref_valid",
+            ):
+                if field not in case["expected"]:
+                    continue
+                original = case["expected"][field]
+                mutated = (not original) if isinstance(original, bool) else "__drifted__"
+                case["expected"][field] = mutated
+                self.assertIn(case["case_id"], run_named_suite(fixture))
+                case["expected"][field] = original
+
+        late_win = next(
+            c for c in sibling_cases if c["case_id"] == "same_frontier_dual_device_close_late_higher_digest_wins"
+        )
+        controls = [e for e in late_win["input"]["events"] if e["decrypted_role"] == "control"]
+        self.assertEqual(len(controls), 2)
+        early, late = sorted(controls, key=lambda e: e["stream_position"])
+        self.assertLess(early["stream_position"], late["stream_position"])
+        self.assertGreater(early["envelope"]["created_at"], late["envelope"]["created_at"])
+        self.assertGreater(early["event_id"], late["event_id"])
+        early_unsigned = {k: v for k, v in early["envelope"].items() if k not in {"event_id", "producer_proof"}}
+        late_unsigned = {k: v for k, v in late["envelope"].items() if k not in {"event_id", "producer_proof"}}
+        self.assertGreater(
+            hashlib.sha256(_canonical_jcs_bytes(early_unsigned)).digest(),
+            hashlib.sha256(_canonical_jcs_bytes(late_unsigned)).digest(),
+        )
+        self.assertGreater(
+            _accepted_envelope_digest_bytes(late["envelope"]),
+            _accepted_envelope_digest_bytes(early["envelope"]),
+        )
+        self.assertEqual(late_win["expected"]["winning_terminal_event_id"], late["event_id"])
 
     def test_control_snapshot(self):
         from tools.generators.lib.content_history import b64, jcs
@@ -3558,12 +3951,37 @@ class SidecarAccess(unittest.TestCase):
                         value={**event["payload"]["encrypted_payload"], "ciphertext": token * 8})
 
         def fold(rows):
-            # Model already authenticated controls and their private response locations.
+            deduped_rows = {}
+            for row in rows:
+                deduped_rows[row["selector"]["control_event_id"]] = row
+            by_exchange = {}
+            for cid, row in deduped_rows.items():
+                by_exchange.setdefault(decrypted[cid]["exchange_handle"], []).append(row)
             result = {}
-            for row in sorted(rows, key=lambda r: r["revision"]["stream_position"]):
-                control = decrypted[row["selector"]["control_event_id"]]
-                result[control["exchange_handle"]] = (control["action"], control["sidecar_exchange_ref"],
-                                                   control["response_event_ids"])
+            for exchange, ex_rows in by_exchange.items():
+                frontiers = {}
+                for row in ex_rows:
+                    cid = row["selector"]["control_event_id"]
+                    frontiers.setdefault(decrypted[cid]["frontier_seq"], []).append(row)
+                state = None
+                for seq in sorted(frontiers, key=lambda s: min(r["revision"]["stream_position"] for r in frontiers[s])):
+                    candidates = frontiers[seq]
+                    terminals = [
+                        r for r in candidates
+                        if decrypted[r["selector"]["control_event_id"]]["action"] in {"close", "cancel", "fail"}
+                    ]
+                    pool = terminals if terminals else candidates
+                    winner = max(pool, key=lambda r: hashlib.sha256(jcs(r)).digest())
+                    control = decrypted[winner["selector"]["control_event_id"]]
+                    state = (
+                        control["action"],
+                        control["sidecar_exchange_ref"],
+                        control["response_event_ids"],
+                        winner["selector"]["control_event_id"],
+                    )
+                    if terminals:
+                        break
+                result[exchange] = state
             return result
 
         n = scenario["prior_controls"]
@@ -3571,8 +3989,10 @@ class SidecarAccess(unittest.TestCase):
             row = make_row(i)
             self.assertEqual(accept(row, 1 << 30), "accepted")
             exchange = i % 3
+            frontier_seq = i if i <= n else n + 1
             decrypted[row["selector"]["control_event_id"]] = dict(exchange_handle=exchange, action=action,
-                sidecar_exchange_ref=("source", exchange), response_event_ids=[i] if action == "close" else [])
+                frontier_seq=frontier_seq, sidecar_exchange_ref=("source", exchange),
+                response_event_ids=[i] if action == "close" else [])
         self.assertEqual(len(stored), scenario["accepted_rows"])
         validator.validate("current-state.schema.json#/$defs/current_sidecar_exchange_controls", row)
         exact = "exact-current-state-read.schema.json#/$defs/sidecar_exact_selector"
@@ -3598,7 +4018,7 @@ class SidecarAccess(unittest.TestCase):
             size += int(bool(pages[-1])) + length
             pages[-1].append(item)
         self.assertGreaterEqual(len(pages), scenario["min_pages"])
-        restored = fold([item for page in reversed(pages) for item in page] + stream[n:])
+        restored = fold([item for page in reversed(pages) for item in page] + stream[n:] + [stream[-1]])
         self.assertEqual(restored, fold(stream))
         self.assertEqual({v[0] for v in restored.values()}, {"close", "cancel", "fail"})
 

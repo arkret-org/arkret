@@ -5075,14 +5075,16 @@
     },
     {
       "vector": "ak.vector.sidecar.canonical_sibling_digest.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "sidecar",
+      "description": "Same-sequence request and control siblings choose the bytewise maximum SHA-256 digest of the canonical accepted Event envelope (RFC 8785 JCS including event_id and producer_proof), never Event id string order, unsigned body digest, HLC, arrival, pagination or stream_position; terminal actions absorb same-frontier reassignments and later frontiers, late winning siblings atomically re-project without re-execution or implicit publish, invalid domain controls fold as zero-transition no-ops while incomplete or unauthenticated cuts fail closed, and controller device takeover exposes zero server plaintext index.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json",
+        "spec/v1/zh/models/sidecar.md",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ],
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
-      ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Same-sequence request and control siblings choose the bytewise maximum canonical accepted Event envelope digest, never Event id, HLC, arrival or database order. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector through vector or covers_vectors, with executable accept and reject cases for each decision point above.",
-      "source_refs": [
-        "spec/v1/zh/models/sidecar.md"
       ]
     },
     {

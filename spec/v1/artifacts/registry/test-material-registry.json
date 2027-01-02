@@ -1203,6 +1203,27 @@
       "sources": [
         "spec/v1/artifacts/fixtures/schema-validation-fixture.json"
       ]
+    },
+    {
+      "value": "did:webvh:z6mkagentalpha:agent.example#runtime-1-fixture",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:alice.example#device-1-fixture",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:alice.example#device-2-fixture",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json"
+      ]
     }
   ]
 }

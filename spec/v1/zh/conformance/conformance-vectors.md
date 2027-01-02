@@ -620,8 +620,7 @@ creator 设备只从该 genesis Event 唯一 producer proof 的 `verification_me
 `ak.vector.sidecar.accepted_request_identity.v1` MUST 证明：runtime producer 与 controller consumer 只把交换身份
 绑定到已接纳的 request Event id，并拒绝消息级、本地意图与未被接纳的身份。
 
-`ak.vector.sidecar.canonical_sibling_digest.v1` MUST 证明：同序列的 request 与 control 兄弟项按 canonical
-已接纳 Event envelope 摘要的字节序最大值选取，绝不使用 Event id、到达顺序或数据库顺序。
+`ak.vector.sidecar.canonical_sibling_digest.v1` MUST 证明：同序列的 request 与 control 兄弟项（同一私人流、Strand、`exchange_handle`、胜出 `request_event_id`、当前有效指派锚点与相同规范 `basis_event_ids` 且外层 critical `after` 互不依赖的合法候选）按完整已接纳 `EventEnvelope`（含 `event_id` 与 `producer_proof`）的 RFC 8785 JCS SHA-256 32 字节无符号字节序最大值选取，绝不使用 `EventId` 字符串或无证明正文摘要、设备时间／HLC、到达顺序、分页顺序或 `stream_position`；同前沿合法终态控制吸收非终态改派，较早序列一旦进入终态即单调吸收后续异前沿控制与终态后非法追加控制；迟到更高摘要同序列兄弟在完整切面验证通过后原子重算本地投影而不触发二次 Agent 执行、工具调用或隐式发布；单条交换域前置条件失配的控制作零迁移忽略而不使已验证切面整体失败，而缺页、断链、坏签或解密失败仍对候选切面整体失败关闭；请求设备仍在本代 `active` 时禁止其他设备自动抢发 `close` 但允许已生效设备显式接管，请求设备撤销或换代失权后允许已生效当前设备确定性自动接管且不在站点增加明文索引。参考判定与正反例见 [Sidecar 访问夹具](../../artifacts/fixtures/sidecar-access-fixture.json)。
 
 `ak.vector.sidecar.exchange_binding_closed_loop.v1` MUST 证明：显式响应闭环——runtime 的 addressed 与 self
 资格、重启去重门、协调者完成策略、因果 request refs、controller 校验、非回显情形的 fail-closed 处理，

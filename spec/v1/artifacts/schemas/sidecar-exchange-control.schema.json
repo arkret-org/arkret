@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/sidecar-exchange-control.schema.json",
   "title": "Arkret Sidecar Exchange Control",
-  "description": "Closed plaintext encrypted inside the payload of ak.sidecar.exchange.control. Only the Sidecar controller may author this durable private-Strand Event. It is the sole source of coordinator reassignment and terminal exchange state.",
+  "description": "Closed plaintext encrypted inside the payload of ak.sidecar.exchange.control. Only an effective Sidecar controller device may author this durable private-Strand Event. It is the sole source of coordinator reassignment and terminal exchange state; concurrent valid controls sharing one request, active coordinator assignment and canonical basis_event_ids without mutual causal after-dependency resolve by the bytewise maximum SHA-256 digest of the complete accepted EventEnvelope, while invalid or post-terminal domain transitions fold as zero-state-transition no-ops.",
   "type": "object",
   "required": [
     "schema",

@@ -94,7 +94,7 @@
     },
     "terminal_event_id": {
       "$ref": "#/$defs/event_id",
-      "description": "Controller-authored ak.sidecar.exchange.control Event that produced complete or failed."
+      "description": "Winning controller-authored ak.sidecar.exchange.control Event that produced complete or failed in the verified cut (selected by bytewise maximum SHA-256 digest of the complete accepted EventEnvelope among same-sequence terminal siblings)."
     },
     "folded_checkpoint": {
       "$ref": "#/$defs/folded_checkpoint"
